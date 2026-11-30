@@ -199,3 +199,30 @@ These legacy feature items should be reviewed as a separate release/consolidatio
 4. **Tracker hygiene:** reconcile PR #148 with this main-branch roadmap, update README to link to the canonical default-branch document, and ensure future status changes are written to this single file. Until the PR is reconciled, use `docs/PROJECT_ROADMAP.md` on `main` as the accessible live roadmap.
 
 **Execution result:** This pass verified the PR #171 state and review gap and updated the main-branch roadmap. No production dependency files were modified, no PRs were merged or closed, and no privileged capability was enabled. The next actionable task is independent dependency/API review; that review cannot be self-assigned or represented as completed by the implementation author.
+
+
+## Latest execution update (2026-11-30)
+
+### macOS nested System/Data and diagnostic bulk-probe review
+
+- **PR #173 — nested System/Data regression:** exact head `262194542fba081285a1b2ffbdde209c14d2fd65`. Rust Core Tests [#46003225466](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46003225466) passed on Ubuntu, Windows, and macOS; Contract Validation [#46003225480](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46003225480) passed. The macOS job ran the native metadata/probe check, prepared the nested APFS fixture, executed the nested APFS boundary test, and cleaned up the fixture. PR #173 remains open/draft and has no submitted review or inline thread.
+- **PR #106 — diagnostic C probe review:** reviewed the current branch head `c3f35dae2c628ff795869f7c62f26fb38913de2f`. Earlier fixes already covered exact NUL termination, embedded-NUL rejection, absolute path validation, payload overlap, and the Darwin filename limit. Remaining findings were attrreference/payload alignment, unchecked offset arithmetic, continuing with missing requested returned attributes, and unchecked bulk-record cursor advancement.
+- **PR #175 — corrected parser hardening:** applied the correction directly on top of PR #106's current head, preserving its extended evidence output and earlier parser fixes. New head `53d9285c7b1410431c095b786f9e1434473ef6c9`. Rust Core Tests [#46455375665](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46455375665) passed on Ubuntu, macOS, and Windows. The macOS job compiled and executed the C probe with warnings-as-errors, passed the sandbox capability test, and completed the nested APFS fixture and cleanup. Linux bind-mount/distinct-filesystem checks and the Windows NTFS fixture also passed. No Contract Validation run was returned for this C-probe-only diff; it is not marked passed. PR #175 remains open/draft and has no independent review.
+- **PR #174 — superseded draft:** an initial correction was created from PR #173's older source snapshot. It did not preserve the latest PR #106 diagnostic parser. The change was reapplied correctly on PR #106 in #175. PR #174 was updated to identify it as superseded; it remains open/draft for the final secondary PR/branch audit and must not be merged.
+- The review record is now in [`docs/security/MACOS_DIAGNOSTIC_BULK_PROBE_REVIEW.md`](security/MACOS_DIAGNOSTIC_BULK_PROBE_REVIEW.md). It distinguishes the author's first-pass review from independent security approval and records the exact CI results and residual test gap.
+
+### Live branch and review status
+
+- The live GitHub branch search returned **176 branches** (100 on page one and 76 on page two, including `main`). This updates the prior 175-branch snapshot.
+- **All branches reviewed: NO.** The census is complete for this snapshot, but every branch head, unique commit set, review thread, CI evidence, and final disposition has not been audited. A review of a related PR or a green CI run does not mark a branch fully reviewed. Keep all remaining branches in the existing branch-review backlog.
+- PR review checks found no independent review for #173, #106, #107, #110, or #175. PR #112 has a self-authored COMMENTED review/thread only; it is not independent approval. Do not represent the native security stack as independently reviewed.
+- The canonical status record on the default branch remains this `docs/PROJECT_ROADMAP.md`. The historical `docs/PROJECT_PROGRESS_TRACKER.md` is still only on the open/draft PR #148 branch, not on `main`; do not direct future work to that branch-only path as if it were the default-branch tracker.
+
+### Remaining acceptance gates and next queue
+
+1. Add a host-independent synthetic C record-fixture harness for the diagnostic parser, covering truncated records, missing required attributes, unaligned attrreferences/payloads, invalid lengths/offsets, overlapping payloads, embedded NULs, and optional/nonzero per-entry errors. The current native workflow compiles/runs against a real macOS host but does not exercise every malformed-record branch deterministically.
+2. Keep issue #74 open until the documented Apple `SF_FIRMLINK` behavior and hosted APFS observations are authoritatively reconciled. Do not infer a firmlink authorization signal from `SF_NOUNLINK`, pathname differences, or the system map alone.
+3. Obtain an independent native security review of the full #104/#106/#107/#108/#110/#112 dependency stack and the new #175 change. The implementation author's self-review and passing CI do not satisfy this gate.
+4. Continue the exact-head review of remaining code-bearing branches using the 176-branch inventory. Mark a branch reviewed only after its unique diff and disposition are verified. Defer branch deletion and superseded-PR closure until the secondary audit confirms all unique work is preserved.
+
+**Execution result:** PR #173's exact-head CI is green; PR #175's corrected diagnostic parser is green on the three-runner Rust Core Tests workflow; the diagnostic review record and this roadmap were updated. PRs remain open/draft. No PR was merged or closed, no branch was deleted, issue #74 remains open, and privileged writes, patch application, command execution, approval grants, and execution tokens remain disabled.
