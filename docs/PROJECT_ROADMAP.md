@@ -282,3 +282,10 @@ These legacy feature items should be reviewed as a separate release/consolidatio
 ### PR #176 exact-head CI progress — 2026-11-30
 
 Run [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337) targets exact head `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd`. Ubuntu has passed core tests and both Linux mount-boundary checks with cleanup. Windows has prepared its NTFS fixture and is running core tests. macOS remains queued, so the native C compile and expanded synthetic harness are not yet validated. Keep the task pending until all three jobs complete; Contract Validation remains unconfirmed.
+
+
+### PR #176 retry and PR #175 coding review — 2026-11-30
+
+- PR #176 exact-head Rust Core Tests run #46464968337 attempt 1 concluded failure because the macOS job was cancelled; Ubuntu and Windows passed. The cancelled macOS job yielded no logs/step summaries, so this is not a confirmed code failure or a passing native validation. The macOS job was re-run; attempt 2 is queued on the same exact head. Exact-head validation remains pending.
+- Reviewed PR #175 C diagnostic parser at head 53d9285c7b1410431c095b786f9e1434473ef6c9. Scoped review covered checked arithmetic, attrreference alignment/ranges, fixed-field layout, required attrs, optional entry errors, NUL/path rules, payload overlap, and bulk cursor handling. No new actionable defect was established; this is implementation-author review, not independent approval. Review comment posted on PR #175.
+- PRs #175 and #176 remain draft/open. No merge, close, or branch deletion. Issue #74 and independent native security review remain blockers.
