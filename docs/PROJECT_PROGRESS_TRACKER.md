@@ -945,3 +945,33 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - Corrected the test with checked UTF-8 conversion for the mapping entry name in commit `262194542fba081285a1b2ffbdde209c14d2fd65`. This is test-only; no production code changed.
 - Fresh exact-head Contract Validation #46003225480 and Rust Core Tests #46003225466 are now running on the corrected head. Validation remains pending; PR #173 stays draft/open until the macOS job exercises the nested mapping assertions.
 - Precision correction: the C probe's `NAME_MAX * 3 + 1` buffer is 766 bytes when Darwin `NAME_MAX` is 255, matching the Rust parser's effective limit. This is not an undersized-buffer defect; the review now recommends making the assumption explicit rather than treating it as a demonstrated gap. Alignment and embedded-NUL checks remain valid findings.
+
+
+## Latest execution update — 2026-11-30 — PR #104 adapter review continuation
+
+### Tracker reconciliation and next review target
+
+- Re-read the canonical tracker on branch `docs/project-progress-tracker` and reconciled the native-filesystem review sequence with the latest main-branch diagnostic-probe review.
+- The tracker’s next native adapter review target was PR #104, following the PR #106 probe review. Re-reviewed PR #104's complete current adapter implementation at head `a52d5b64929c10c3596b45db38ca902ac8f88ecc`, including `attr_reference_range`, `parse_bulk_entry_record`, `bulk_entry_path_no_firmlink`, `preflight_entry_path`, the scan bounds, and synthetic malformed-record tests.
+- The prior tracker finding is fixed in this head: the name payload must begin after the name-reference structure plus the flags and path-reference fixed fields, and must end before the path payload. The parser also checks 4-byte alignment, declared record size, required returned attributes, optional per-entry error framing/nonzero errors, payload bounds, exact NUL termination, absolute path form, and a 16,384-entry scan cap.
+- The scan opens a fresh directory file description per request, avoiding shared `getattrlistbulk` offsets. The adapter compares the kernel-returned entry path with the retained parent descriptor path plus the requested child name before continuing to the open/read path.
+- Existing Rust synthetic fixtures cover valid/max-name records, optional error-field omission, truncated/oversized records, fixed-field and payload overlap, malformed references, terminators, relative paths, nonzero per-entry errors, missing returned attributes, and concurrent scans.
+- **Review result:** no new actionable parser defect established in this scoped re-review. This is implementation-author review, not independent security approval. The earlier fixed-field/name-path overlap finding is resolved at the reviewed head.
+- Posted the scoped re-review disposition on [PR #104](https://github.com/Veeresh-11/Loco-Agent/pull/104) and created [`docs/security/MACOS_BULK_ADAPTER_REVIEW.md`](https://github.com/Veeresh-11/Loco-Agent/blob/main/docs/security/MACOS_BULK_ADAPTER_REVIEW.md) on main with scope, checks, prior-finding reconciliation, fixture coverage, residual risks, and disposition.
+- The PR #104 Rust synthetic fixtures do not exercise the separate C diagnostic parser. The C parser's deterministic malformed-record coverage remains an independent follow-up.
+
+### Next task — C diagnostic parser synthetic fixtures
+
+- **Next implementation task:** add deterministic synthetic record fixtures for `scripts/macos-firmlink-record-probe.c`, covering malformed/truncated records, missing requested attributes, unaligned references/payloads, invalid offsets/lengths, fixed-field/payload overlap, embedded NULs, and optional/nonzero per-entry errors.
+- Prefer a testable parser boundary returning structured errors over process termination from parser internals. Keep the diagnostic executable's behavior fail-closed and keep the C probe separate from production authorization.
+- Validate the fixture suite on macOS CI with warnings-as-errors; retain the real-host probe execution as a separate integration/evidence step. Do not infer that a synthetic parser pass resolves Apple's `SF_FIRMLINK` versus hosted `SF_NOUNLINK` discrepancy.
+- Estimate: **1–2 focused working days**, excluding independent review.
+- Issue #74 remains open; independent native security review remains outstanding. Keep PRs draft/open and do not merge or delete branches as part of this scoped review.
+
+### Branch and PR disposition
+
+- Live branch inventory last fully paginated in the preceding pass: **178 branches**. This is a census, not review coverage; all branches reviewed remains **NO**.
+- PR #104 remains open/draft. PR #175 remains open/draft with exact-head Rust Core Tests green; no independent review has been submitted.
+- No PRs were merged or closed and no branches were deleted. No production authorization behavior or privileged capability was enabled.
+
+**Execution result:** the ordered PR #104 adapter review was completed and recorded. The next task is the synthetic C diagnostic parser fixture suite. The tracker remains on its PR #148 documentation branch; it is not yet integrated into main.
