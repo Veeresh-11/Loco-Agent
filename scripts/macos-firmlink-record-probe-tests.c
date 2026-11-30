@@ -1,0 +1,260 @@
+/*
+ * Synthetic record tests for the macOS getattrlistbulk diagnostic parser.
+ * The fixtures are byte buffers; no host filesystem layout is consulted.
+ */
+#define main firmlink_record_probe_main
+#include "macos-firmlink-record-probe.c"
+#undef main
+
+#include <sys/wait.h>
+
+typedef struct {
+    unsigned char *bytes;
+    size_t length;
+    size_t name_reference_offset;
+    size_t path_reference_offset;
+    size_t name_payload_offset;
+    size_t path_payload_offset;
+} fixture_t;
+
+static size_t align4(size_t value) {
+    return (value + 3u) & ~(size_t)3u;
+}
+
+static fixture_t make_fixture(const unsigned char *name, size_t name_length,
+                              const unsigned char *path, size_t path_length,
+                              int include_error, uint32_t entry_error) {
+    fixture_t f = {0};
+    const size_t header = sizeof(uint32_t) + sizeof(attribute_set_t);
+    const size_t error_size = include_error ? sizeof(uint32_t) : 0;
+    const size_t reference_size = sizeof(attrreference_t);
+    const size_t flags_offset = header + error_size + reference_size;
+    f.name_reference_offset = header + error_size;
+    f.path_reference_offset = flags_offset + sizeof(uint32_t);
+    f.name_payload_offset = f.path_reference_offset + reference_size;
+    f.path_payload_offset = align4(f.name_payload_offset + name_length);
+    f.length = f.path_payload_offset + path_length;
+    f.bytes = calloc(1, f.length);
+    if (f.bytes == NULL) {
+        perror("calloc");
+        exit(1);
+    }
+
+    uint32_t record_length = (uint32_t)f.length;
+    memcpy(f.bytes, &record_length, sizeof(record_length));
+
+    attribute_set_t returned;
+    memset(&returned, 0, sizeof(returned));
+    returned.commonattr = ATTR_CMN_NAME | ATTR_CMN_FLAGS |
+                          (include_error ? ATTR_CMN_ERROR : 0);
+    returned.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH;
+    memcpy(f.bytes + sizeof(uint32_t), &returned, sizeof(returned));
+
+    if (include_error) {
+        memcpy(f.bytes + header, &entry_error, sizeof(entry_error));
+    }
+
+    attrreference_t name_reference = {
+        .attr_dataoffset = (int32_t)(f.name_payload_offset - f.name_reference_offset),
+        .attr_length = (uint32_t)name_length
+    };
+    attrreference_t path_reference = {
+        .attr_dataoffset = (int32_t)(f.path_payload_offset - f.path_reference_offset),
+        .attr_length = (uint32_t)path_length
+    };
+    memcpy(f.bytes + f.name_reference_offset, &name_reference, sizeof(name_reference));
+    memcpy(f.bytes + flags_offset, &(uint32_t){0x00100000u}, sizeof(uint32_t));
+    memcpy(f.bytes + f.path_reference_offset, &path_reference, sizeof(path_reference));
+    memcpy(f.bytes + f.name_payload_offset, name, name_length);
+    memcpy(f.bytes + f.path_payload_offset, path, path_length);
+    return f;
+}
+
+static void free_fixture(fixture_t *f) {
+    free(f->bytes);
+    memset(f, 0, sizeof(*f));
+}
+
+static attrreference_t read_reference(const fixture_t *f, size_t offset) {
+    attrreference_t reference;
+    memcpy(&reference, f->bytes + offset, sizeof(reference));
+    return reference;
+}
+
+static void write_reference(fixture_t *f, size_t offset, attrreference_t reference) {
+    memcpy(f->bytes + offset, &reference, sizeof(reference));
+}
+
+static void set_returned_attributes(fixture_t *f, uint32_t common, uint32_t fork) {
+    attribute_set_t returned;
+    memcpy(&returned, f->bytes + sizeof(uint32_t), sizeof(returned));
+    returned.commonattr = common;
+    returned.forkattr = fork;
+    memcpy(f->bytes + sizeof(uint32_t), &returned, sizeof(returned));
+}
+
+static int parser_exit_code(const unsigned char *record, size_t length) {
+    pid_t child = fork();
+    if (child < 0) {
+        perror("fork");
+        exit(1);
+    }
+    if (child == 0) {
+        int null_fd = open("/dev/null", O_WRONLY);
+        if (null_fd >= 0) {
+            (void)dup2(null_fd, STDOUT_FILENO);
+            (void)dup2(null_fd, STDERR_FILENO);
+            close(null_fd);
+        }
+        dump_record(record, length);
+        _exit(0);
+    }
+
+    int status = 0;
+    if (waitpid(child, &status, 0) != child || !WIFEXITED(status)) {
+        return -1;
+    }
+    return WEXITSTATUS(status);
+}
+
+static void expect_case(const char *label, const unsigned char *record,
+                        size_t length, int expected_exit) {
+    int actual = parser_exit_code(record, length);
+    if (actual != expected_exit) {
+        fprintf(stderr, "FAIL %s: expected exit %d, got %d\n",
+                label, expected_exit, actual);
+        exit(1);
+    }
+    printf("PASS %s\n", label);
+}
+
+int main(void) {
+    static const unsigned char valid_name[] = "System";
+    static const unsigned char valid_path[] = "/System";
+    static const unsigned char no_nul_name[] = {'S','y','s','t','e','m'};
+    static const unsigned char no_nul_path[] = {'/','S','y','s','t','e','m'};
+
+    fixture_t f = make_fixture(valid_name, sizeof(valid_name),
+                               valid_path, sizeof(valid_path), 1, 0);
+    expect_case("valid record with ATTR_CMN_ERROR", f.bytes, f.length, 0);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 0, 0);
+    expect_case("valid record without optional ATTR_CMN_ERROR", f.bytes, f.length, 0);
+    expect_case("truncated record", f.bytes, f.length - 1, 2);
+
+    uint32_t wrong_length = (uint32_t)(f.length + 4);
+    memcpy(f.bytes, &wrong_length, sizeof(wrong_length));
+    expect_case("declared length mismatch", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    set_returned_attributes(&f, ATTR_CMN_FLAGS | ATTR_CMN_ERROR,
+                            ATTR_CMNEXT_NOFIRMLINKPATH);
+    expect_case("missing ATTR_CMN_NAME", f.bytes, f.length, 2);
+    set_returned_attributes(&f, ATTR_CMN_NAME | ATTR_CMN_FLAGS | ATTR_CMN_ERROR, 0);
+    expect_case("missing no-firmlink path attribute", f.bytes, f.length, 2);
+    set_returned_attributes(&f, ATTR_CMN_NAME | ATTR_CMN_ERROR,
+                            ATTR_CMNEXT_NOFIRMLINKPATH);
+    expect_case("missing ATTR_CMN_FLAGS", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 7);
+    expect_case("nonzero per-entry error", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    attrreference_t reference = read_reference(&f, f.name_reference_offset);
+    reference.attr_dataoffset += 1;
+    write_reference(&f, f.name_reference_offset, reference);
+    expect_case("unaligned name payload", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    reference = read_reference(&f, f.name_reference_offset);
+    reference.attr_dataoffset = -1;
+    write_reference(&f, f.name_reference_offset, reference);
+    expect_case("negative name reference offset", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    reference = read_reference(&f, f.name_reference_offset);
+    reference.attr_length = UINT32_MAX;
+    write_reference(&f, f.name_reference_offset, reference);
+    expect_case("oversized name payload length", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    reference = read_reference(&f, f.name_reference_offset);
+    reference.attr_dataoffset = (int32_t)(f.path_reference_offset -
+                                          f.name_reference_offset);
+    reference.attr_length = 2;
+    write_reference(&f, f.name_reference_offset, reference);
+    f.bytes[f.path_reference_offset] = 'X';
+    f.bytes[f.path_reference_offset + 1] = '\0';
+    expect_case("name payload overlaps later fixed field", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    reference = read_reference(&f, f.name_reference_offset);
+    reference.attr_length = 2;
+    reference.attr_dataoffset = (int32_t)(f.name_payload_offset -
+                                          f.name_reference_offset);
+    write_reference(&f, f.name_reference_offset, reference);
+    attrreference_t path_reference = read_reference(&f, f.path_reference_offset);
+    path_reference.attr_dataoffset = (int32_t)(f.name_payload_offset -
+                                               f.path_reference_offset);
+    path_reference.attr_length = 2;
+    write_reference(&f, f.path_reference_offset, path_reference);
+    f.bytes[f.name_payload_offset] = '/';
+    f.bytes[f.name_payload_offset + 1] = '\0';
+    expect_case("name and path payload overlap", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    static const unsigned char embedded_name[] = {'S','y','s','\0','t','e','m','\0'};
+    f = make_fixture(embedded_name, sizeof(embedded_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    expect_case("embedded NUL in name", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    static const unsigned char embedded_path[] = {'/','S','y','s','\0','t','e','m','\0'};
+    f = make_fixture(valid_name, sizeof(valid_name), embedded_path,
+                     sizeof(embedded_path), 1, 0);
+    expect_case("embedded NUL in path", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    static const unsigned char relative_path[] = "System";
+    f = make_fixture(valid_name, sizeof(valid_name), relative_path,
+                     sizeof(relative_path), 1, 0);
+    expect_case("relative no-firmlink path", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    path_reference = read_reference(&f, f.path_reference_offset);
+    path_reference.attr_dataoffset += 1;
+    write_reference(&f, f.path_reference_offset, path_reference);
+    expect_case("unaligned path payload", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), no_nul_path,
+                     sizeof(no_nul_path), 1, 0);
+    expect_case("unterminated path", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(no_nul_name, sizeof(no_nul_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    expect_case("unterminated name", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    puts("All synthetic macOS bulk-record parser fixtures passed.");
+    return 0;
+}
