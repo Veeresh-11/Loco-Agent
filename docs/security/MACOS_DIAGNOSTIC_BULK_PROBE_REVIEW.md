@@ -95,3 +95,8 @@ Rust Core Tests run [#46463334752](https://github.com/Veeresh-11/Loco-Agent/acti
 The initial head `0db2f9997ea1741e25cc22c6c5b99911cf9f5600` passed Rust Core Tests [#46463334752](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463334752) on all three runners. The macOS native probe/synthetic harness step, core tests, sandbox capability check, nested APFS boundary test, and cleanup all passed.
 
 Reviewing the fixture source found that its negative-offset case computed a positive but unaligned address. Corrected it so the computed payload offset is truly negative and added an `INT32_MAX` positive-offset case. New head `8aa16d8ccbeb77c60647c5f6047203536cde6d43`; exact-head rerun is pending. The previous green run does not validate this corrected head.
+
+
+### PR #176 corrected-head CI queued — 2026-11-30
+
+Rust Core Tests [#46463734660](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463734660) is queued for corrected head `8aa16d8ccbeb77c60647c5f6047203536cde6d43`. The previous head passed all three runners, but the negative-offset fixture was corrected afterward; the prior pass does not validate this head. Exact-head status remains pending.
