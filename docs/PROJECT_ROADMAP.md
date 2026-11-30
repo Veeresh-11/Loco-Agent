@@ -268,3 +268,12 @@ These legacy feature items should be reviewed as a separate release/consolidatio
 - Follow-up coverage gaps: negative/extreme path references; internally consistent truncation of the optional error/fixed-field area; and the outer multi-record bulk cursor loop, which is not exercised because the harness calls `dump_record` directly. These are test-coverage gaps, not established production defects.
 - Exact-head Rust Core Tests [#46463734660](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463734660): Ubuntu and Windows passed; macOS remains queued. No Contract Validation run is confirmed. The earlier green run on the prior head does not validate this corrected head.
 - PR #176 remains open/draft. This scoped implementation-author review is not independent security approval. Issue #74 and the full independent review gate remain open; no merge/closure or branch deletion is authorized by this update.
+
+
+### PR #176 follow-up fixture coverage and cursor review — 2026-11-30
+
+- Expanded the synthetic C fixture suite at PR #176 head `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd` to cover negative/extreme path-reference offsets and oversized path payload length; internally consistent truncation of optional `ATTR_CMN_ERROR` and name-reference fixed fields; and the outer bulk-record cursor path.
+- Extracted the existing bounded multi-record loop into `dump_bulk_records`, used by the real `getattrlistbulk` path, and added fixtures for two concatenated valid records, excess count, zero count, undersized record header, and declared record length exceeding remaining bytes.
+- Scoped source review found the helper extraction preserves the existing checked header, record-bound, and cursor-advance checks; no new defect was established. Review comment 7285109670 was posted on PR #176.
+- Exact-head Rust Core Tests [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337) is pending. Previous exact-head run #46463734660 was cancelled after the branch advanced. Contract Validation is not confirmed.
+- PR #176 remains open/draft pending exact-head validation and independent native security review. This diagnostic test work does not resolve issue #74 or authorize interpreting `SF_NOUNLINK` as a firmlink signal. No merge/closure or branch deletion is part of this task.
