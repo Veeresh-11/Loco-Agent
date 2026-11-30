@@ -213,7 +213,7 @@ These legacy feature items should be reviewed as a separate release/consolidatio
 
 ### Live branch and review status
 
-- The live GitHub branch search returned **176 branches** (100 on page one and 76 on page two, including `main`). This updates the prior 175-branch snapshot.
+- The live GitHub branch search returned **178 branches** (100 on page one and 78 on page two; a final page check returned zero additional branches, including `main`). This updates the prior 175-branch snapshot.
 - **All branches reviewed: NO.** The census is complete for this snapshot, but every branch head, unique commit set, review thread, CI evidence, and final disposition has not been audited. A review of a related PR or a green CI run does not mark a branch fully reviewed. Keep all remaining branches in the existing branch-review backlog.
 - PR review checks found no independent review for #173, #106, #107, #110, or #175. PR #112 has a self-authored COMMENTED review/thread only; it is not independent approval. Do not represent the native security stack as independently reviewed.
 - The canonical status record on the default branch remains this `docs/PROJECT_ROADMAP.md`. The historical `docs/PROJECT_PROGRESS_TRACKER.md` is still only on the open/draft PR #148 branch, not on `main`; do not direct future work to that branch-only path as if it were the default-branch tracker.
@@ -223,6 +223,6 @@ These legacy feature items should be reviewed as a separate release/consolidatio
 1. Add a host-independent synthetic C record-fixture harness for the diagnostic parser, covering truncated records, missing required attributes, unaligned attrreferences/payloads, invalid lengths/offsets, overlapping payloads, embedded NULs, and optional/nonzero per-entry errors. The current native workflow compiles/runs against a real macOS host but does not exercise every malformed-record branch deterministically.
 2. Keep issue #74 open until the documented Apple `SF_FIRMLINK` behavior and hosted APFS observations are authoritatively reconciled. Do not infer a firmlink authorization signal from `SF_NOUNLINK`, pathname differences, or the system map alone.
 3. Obtain an independent native security review of the full #104/#106/#107/#108/#110/#112 dependency stack and the new #175 change. The implementation author's self-review and passing CI do not satisfy this gate.
-4. Continue the exact-head review of remaining code-bearing branches using the 176-branch inventory. Mark a branch reviewed only after its unique diff and disposition are verified. Defer branch deletion and superseded-PR closure until the secondary audit confirms all unique work is preserved.
+4. Continue the exact-head review of remaining code-bearing branches using the 178-branch inventory. Mark a branch reviewed only after its unique diff and disposition are verified. Defer branch deletion and superseded-PR closure until the secondary audit confirms all unique work is preserved.
 
 **Execution result:** PR #173's exact-head CI is green; PR #175's corrected diagnostic parser is green on the three-runner Rust Core Tests workflow; the diagnostic review record and this roadmap were updated. PRs remain open/draft. No PR was merged or closed, no branch was deleted, issue #74 remains open, and privileged writes, patch application, command execution, approval grants, and execution tokens remain disabled.
