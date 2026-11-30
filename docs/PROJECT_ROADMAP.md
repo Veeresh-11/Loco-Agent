@@ -277,3 +277,8 @@ These legacy feature items should be reviewed as a separate release/consolidatio
 - Scoped source review found the helper extraction preserves the existing checked header, record-bound, and cursor-advance checks; no new defect was established. Review comment 7285109670 was posted on PR #176.
 - Exact-head Rust Core Tests [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337) is pending. Previous exact-head run #46463734660 was cancelled after the branch advanced. Contract Validation is not confirmed.
 - PR #176 remains open/draft pending exact-head validation and independent native security review. This diagnostic test work does not resolve issue #74 or authorize interpreting `SF_NOUNLINK` as a firmlink signal. No merge/closure or branch deletion is part of this task.
+
+
+### PR #176 exact-head CI progress — 2026-11-30
+
+Run [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337) targets exact head `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd`. Ubuntu has passed core tests and both Linux mount-boundary checks with cleanup. Windows has prepared its NTFS fixture and is running core tests. macOS remains queued, so the native C compile and expanded synthetic harness are not yet validated. Keep the task pending until all three jobs complete; Contract Validation remains unconfirmed.
