@@ -289,3 +289,10 @@ Run [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/4646496
 - PR #176 exact-head Rust Core Tests run #46464968337 attempt 1 concluded failure because the macOS job was cancelled; Ubuntu and Windows passed. The cancelled macOS job yielded no logs/step summaries, so this is not a confirmed code failure or a passing native validation. The macOS job was re-run; attempt 2 is queued on the same exact head. Exact-head validation remains pending.
 - Reviewed PR #175 C diagnostic parser at head 53d9285c7b1410431c095b786f9e1434473ef6c9. Scoped review covered checked arithmetic, attrreference alignment/ranges, fixed-field layout, required attrs, optional entry errors, NUL/path rules, payload overlap, and bulk cursor handling. No new actionable defect was established; this is implementation-author review, not independent approval. Review comment posted on PR #175.
 - PRs #175 and #176 remain draft/open. No merge, close, or branch deletion. Issue #74 and independent native security review remain blockers.
+
+### PR #173 nested System/Data regression coding review — 2026-11-30
+
+- Reviewed PR #173 exact head 262194542fba081285a1b2ffbdde209c14d2fd65, including the test-only nested mapping regression and the production bulk-parser/preflight functions it invokes. No new actionable defect was established in this scoped implementation-author review.
+- Exact-head Rust Core Tests #46003225466 passed Ubuntu, Windows, and macOS; Contract Validation #46003225480 passed. The macOS job completed the native probe and nested APFS fixture.
+- Review comment #7285719618 and `docs/security/MACOS_BULK_ADAPTER_REVIEW.md` record the result. PR #173 remains draft/open; independent native security review and issue #74 remain blockers.
+- PR #176 exact-head run #46464968337 attempt 1 had its macOS job cancelled; attempt 2 was queued, with Ubuntu and Windows passed at the latest poll. Do not mark #176 validated until the macOS retry completes.
