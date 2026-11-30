@@ -117,6 +117,36 @@ static int parser_exit_code(const unsigned char *record, size_t length) {
     return WEXITSTATUS(status);
 }
 
+static int bulk_parser_exit_code(const unsigned char *buffer, size_t length,
+                                   int count) {
+    pid_t child = fork();
+    if (child < 0) { perror("fork"); exit(1); }
+    if (child == 0) {
+        int null_fd = open("/dev/null", O_WRONLY);
+        if (null_fd >= 0) {
+            (void)dup2(null_fd, STDOUT_FILENO);
+            (void)dup2(null_fd, STDERR_FILENO);
+            close(null_fd);
+        }
+        dump_bulk_records(buffer, length, count);
+        _exit(0);
+    }
+    int status = 0;
+    if (waitpid(child, &status, 0) != child || !WIFEXITED(status)) return -1;
+    return WEXITSTATUS(status);
+}
+
+static void expect_bulk_case(const char *label, const unsigned char *buffer,
+                             size_t length, int count, int expected_exit) {
+    int actual = bulk_parser_exit_code(buffer, length, count);
+    if (actual != expected_exit) {
+        fprintf(stderr, "FAIL %s: expected exit %d, got %d\n",
+                label, expected_exit, actual);
+        exit(1);
+    }
+    printf("PASS %s\n", label);
+}
+
 static void expect_case(const char *label, const unsigned char *record,
                         size_t length, int expected_exit) {
     int actual = parser_exit_code(record, length);
@@ -251,6 +281,96 @@ int main(void) {
     path_reference.attr_dataoffset += 1;
     write_reference(&f, f.path_reference_offset, path_reference);
     expect_case("unaligned path payload", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    path_reference = read_reference(&f, f.path_reference_offset);
+    path_reference.attr_dataoffset = -(int32_t)(f.path_reference_offset + 1u);
+    write_reference(&f, f.path_reference_offset, path_reference);
+    expect_case("negative computed path payload offset", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    path_reference = read_reference(&f, f.path_reference_offset);
+    path_reference.attr_dataoffset = INT32_MAX;
+    write_reference(&f, f.path_reference_offset, path_reference);
+    expect_case("maximum positive path reference offset", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    path_reference = read_reference(&f, f.path_reference_offset);
+    path_reference.attr_length = UINT32_MAX;
+    write_reference(&f, f.path_reference_offset, path_reference);
+    expect_case("oversized path payload length", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    {
+        const size_t header = sizeof(uint32_t) + sizeof(attribute_set_t);
+        const size_t truncated_length = header + sizeof(uint16_t);
+        unsigned char *truncated = calloc(1, truncated_length);
+        uint32_t declared_length = (uint32_t)truncated_length;
+        attribute_set_t returned = {0};
+        returned.commonattr = ATTR_CMN_NAME | ATTR_CMN_FLAGS | ATTR_CMN_ERROR;
+        returned.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH;
+        memcpy(truncated, &declared_length, sizeof(declared_length));
+        memcpy(truncated + sizeof(uint32_t), &returned, sizeof(returned));
+        expect_case("truncated optional ATTR_CMN_ERROR field",
+                    truncated, truncated_length, 2);
+        free(truncated);
+    }
+
+    {
+        const size_t header = sizeof(uint32_t) + sizeof(attribute_set_t);
+        const size_t truncated_length = header + sizeof(attrreference_t) - 1u;
+        unsigned char *truncated = calloc(1, truncated_length);
+        uint32_t declared_length = (uint32_t)truncated_length;
+        attribute_set_t returned = {0};
+        returned.commonattr = ATTR_CMN_NAME | ATTR_CMN_FLAGS;
+        returned.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH;
+        memcpy(truncated, &declared_length, sizeof(declared_length));
+        memcpy(truncated + sizeof(uint32_t), &returned, sizeof(returned));
+        expect_case("truncated name attrreference fixed field",
+                    truncated, truncated_length, 2);
+        free(truncated);
+    }
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    {
+        fixture_t second = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                                        sizeof(valid_path), 1, 0);
+        size_t combined_length = f.length + second.length;
+        unsigned char *combined = malloc(combined_length);
+        if (combined == NULL) { perror("malloc"); exit(1); }
+        memcpy(combined, f.bytes, f.length);
+        memcpy(combined + f.length, second.bytes, second.length);
+        expect_bulk_case("two concatenated valid bulk records",
+                         combined, combined_length, 2, 0);
+        expect_bulk_case("bulk count exceeds available records",
+                         combined, combined_length, 3, 2);
+        expect_bulk_case("bulk count zero", combined, combined_length, 0, 0);
+        free(combined);
+        free_fixture(&second);
+    }
+    {
+        uint32_t too_short = 1;
+        memcpy(f.bytes, &too_short, sizeof(too_short));
+        expect_bulk_case("bulk record shorter than fixed header",
+                         f.bytes, f.length, 1, 2);
+    }
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    {
+        uint32_t beyond_buffer = (uint32_t)(f.length + 1u);
+        memcpy(f.bytes, &beyond_buffer, sizeof(beyond_buffer));
+        expect_bulk_case("bulk record length exceeds remaining buffer",
+                         f.bytes, f.length, 1, 2);
+    }
     free_fixture(&f);
 
     f = make_fixture(valid_name, sizeof(valid_name), no_nul_path,
