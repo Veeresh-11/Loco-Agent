@@ -177,9 +177,17 @@ int main(void) {
     f = make_fixture(valid_name, sizeof(valid_name), valid_path,
                      sizeof(valid_path), 1, 0);
     reference = read_reference(&f, f.name_reference_offset);
-    reference.attr_dataoffset = -1;
+    reference.attr_dataoffset = -(int32_t)(f.name_reference_offset + 1u);
     write_reference(&f, f.name_reference_offset, reference);
-    expect_case("negative name reference offset", f.bytes, f.length, 2);
+    expect_case("negative computed name payload offset", f.bytes, f.length, 2);
+    free_fixture(&f);
+
+    f = make_fixture(valid_name, sizeof(valid_name), valid_path,
+                     sizeof(valid_path), 1, 0);
+    reference = read_reference(&f, f.name_reference_offset);
+    reference.attr_dataoffset = INT32_MAX;
+    write_reference(&f, f.name_reference_offset, reference);
+    expect_case("maximum positive name reference offset", f.bytes, f.length, 2);
     free_fixture(&f);
 
     f = make_fixture(valid_name, sizeof(valid_name), valid_path,
