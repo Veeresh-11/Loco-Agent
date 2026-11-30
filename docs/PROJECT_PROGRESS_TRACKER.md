@@ -1014,3 +1014,14 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - Exact-head Rust Core Tests run [#46463734660](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463734660) is queued for corrected head `8aa16d8ccbeb77c60647c5f6047203536cde6d43`.
 - Previous head `0db2f9997ea1741e25cc22c6c5b99911cf9f5600` passed the complete Rust Core Tests matrix, but its negative-offset fixture was corrected afterward; that prior pass does not validate the new head.
 - Current status remains **Submitted / exact-head validation pending**. No Contract Validation run is confirmed.
+
+
+### PR #176 synthetic fixture coding review — 2026-11-30
+
+- Re-read the current tracker and reviewed the complete `scripts/macos-firmlink-record-probe-tests.c` harness and its macOS workflow integration at exact head `8aa16d8ccbeb77c60647c5f6047203536cde6d43`.
+- No false-positive expectation or new parser defect was established in the current fixture cases. The corrected negative computed name offset is genuinely below zero; the `INT32_MAX` name offset is out of bounds; fixed-field overlap and name/path payload overlap exercise separate parser rejection paths.
+- The valid records with and without optional `ATTR_CMN_ERROR`, missing required attributes, nonzero per-entry error, alignment, payload bounds, exact terminators, embedded NULs, relative path, and overlap cases were checked against the actual `dump_record` implementation.
+- Coverage gaps to carry forward (not identified production defects): no negative/extreme path-reference fixture; no fixture truncating the optional error/fixed-field area while keeping the declared record length internally consistent; and the harness calls `dump_record` directly, so it does not exercise the outer multi-record `getattrlistbulk` cursor loop.
+- Posted this scoped review on [PR #176](https://github.com/Veeresh-11/Loco-Agent/pull/176) as comment 7285028844. This is implementation-author review, not independent security approval.
+- Exact-head Rust Core Tests [#46463734660](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463734660) is still queued for macOS; Ubuntu and Windows have passed. The previous head's green run does not validate this corrected head. No Contract Validation run is confirmed.
+- **Status:** implementation submitted; scoped source review complete; exact-head validation pending. Keep PR #176 draft/open. Next: await macOS job, address any failure, then decide whether to add the listed coverage before closing this task. Issue #74 and independent native security review remain open blockers.
