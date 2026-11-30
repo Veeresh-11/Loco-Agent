@@ -114,3 +114,18 @@ Reviewed the complete `scripts/macos-firmlink-record-probe-tests.c` source and t
 - The harness invokes `dump_record` directly and does not exercise the outer multi-record `getattrlistbulk` cursor/header loop.
 
 The review disposition was posted on PR #176 (comment 7285028844). Exact-head Rust Core Tests [#46463734660](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463734660) remains queued for macOS; Ubuntu and Windows have passed. Contract Validation is not confirmed. Keep the PR draft pending exact-head macOS validation and a decision on the coverage follow-ups. This is implementation-author review, not independent security approval. Issue #74 remains open and no `SF_NOUNLINK` authorization inference is permitted.
+
+
+### PR #176 path-reference and bulk-cursor fixture follow-up — 2026-11-30
+
+Current PR #176 head: `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd`.
+
+The three previously recorded coverage gaps were addressed:
+
+1. **Path attrreference extremes:** synthetic cases now exercise a negative computed path payload address, `INT32_MAX` positive offset, and `UINT32_MAX` payload length.
+2. **Fixed-field truncation:** new buffers have internally consistent declared/available lengths but truncate the optional `ATTR_CMN_ERROR` value, or provide a name attrreference one byte shorter than its fixed structure.
+3. **Outer bulk cursor:** the existing record loop was extracted into `dump_bulk_records(buffer, buffer_len, count)`, called by the actual diagnostic `getattrlistbulk` path. Synthetic tests exercise two concatenated valid records, excess count, zero count, a too-short record header, and a record length larger than the remaining buffer.
+
+**Coding review:** the extraction preserves the original checked header-end, minimum record length, remaining-buffer, checked cursor advance, and record dispatch ordering. The new fixtures reach the corresponding parser/cursor fail-closed branches. No new defect was established in this scoped review. Review comment 7285109670 is recorded on PR #176.
+
+**Validation:** Rust Core Tests [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337) is pending on exact head `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd`. The preceding run #46463734660 was cancelled after the branch advanced. No pass is claimed for the current head; Contract Validation is not confirmed. Keep PR #176 draft until exact-head CI completes. This review is not independent security approval; issue #74 remains open.
