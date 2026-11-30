@@ -1046,3 +1046,18 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - Windows is in progress at `Run core unit tests`; the NTFS fixture was prepared successfully.
 - macOS job remains queued. Its native `clang -Wall -Wextra -Werror` compile/run of the diagnostic parser and expanded synthetic harness is not yet validated.
 - Exact-head matrix remains pending. Do not mark this task fully validated until the macOS job and Windows job complete successfully. Contract Validation remains unconfirmed.
+
+
+### PR #176 cancelled macOS attempt and retry — 2026-11-30
+
+- Polled exact-head Rust Core Tests [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337), targeting `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd`. Attempt 1 concluded **failure**: Ubuntu and Windows completed successfully, but the macOS job was cancelled. The cancelled job exposed no step summaries and its log download returned BlobNotFound, so no compiler/test failure is established; equally, the required native macOS harness result is not validated.
+- Re-ran the cancelled macOS job through GitHub Actions. Attempt 2 is now queued on the same exact head; its new macOS job is `142025998832`. Ubuntu is already successful in attempt 2. Continue polling until macOS and Windows complete and inspect the macOS native-probe step. Contract Validation remains unconfirmed.
+- PR #176 stays open/draft. Status: implementation and scoped coding review complete; exact-head CI **pending retry**. Do not infer success from the first attempt's Linux/Windows results or from the earlier green run on a previous head.
+
+### Next coding review — PR #175 diagnostic C parser hardening — 2026-11-30
+
+- After reconciling the PR #176 test/validation status, reviewed PR #175's complete one-file diff and resulting `scripts/macos-firmlink-record-probe.c` at exact head `53d9285c7b1410431c095b786f9e1434473ef6c9`.
+- Inspected checked size arithmetic, attrreference bounds/alignment/signed offsets, fixed-field separation, required returned attributes, optional/nonzero entry errors, exact NUL rules, absolute path requirement, payload non-overlap, bounded copies, and outer bulk header/count/cursor handling.
+- **Review result:** no new actionable defect established in this scoped implementation-author review. The diagnostic parser does not grant authority or interpret `SF_NOUNLINK` as firmlink proof. PR #175 has no review submissions or inline review threads; this comment is not independent approval.
+- Posted the review result to [PR #175](https://github.com/Veeresh-11/Loco-Agent/pull/175) (comment 7285696804). PR #175 remains open/draft. Exact-head Rust Core Tests #46455375665 previously passed all three OS jobs; Contract Validation was not reported for this C-only change.
+- **Next:** finish exact-head PR #176 macOS retry. Then continue the native-filesystem chain's independent review / issue #74 evidence reconciliation; do not merge or close the stack until independent review and the documented signal discrepancy are resolved. All branches reviewed remains **NO**.
