@@ -129,3 +129,22 @@ The three previously recorded coverage gaps were addressed:
 **Coding review:** the extraction preserves the original checked header-end, minimum record length, remaining-buffer, checked cursor advance, and record dispatch ordering. The new fixtures reach the corresponding parser/cursor fail-closed branches. No new defect was established in this scoped review. Review comment 7285109670 is recorded on PR #176.
 
 **Validation:** Rust Core Tests [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337) is pending on exact head `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd`. The preceding run #46463734660 was cancelled after the branch advanced. No pass is claimed for the current head; Contract Validation is not confirmed. Keep PR #176 draft until exact-head CI completes. This review is not independent security approval; issue #74 remains open.
+
+
+## PR #175 scoped parser review — 2026-11-30
+
+**Reviewed head:** `53d9285c7b1410431c095b786f9e1434473ef6c9`  
+**Review type:** implementation-author scoped coding review; not independent security approval.
+
+Reviewed the complete corrective diff and resulting C parser. The checks inspected were:
+
+- checked `add_size` arithmetic for fixed fields, attribute payloads, and outer bulk cursor progression;
+- attrreference structure bounds, 4-byte alignment, signed relative offsets, payload alignment, minimum fixed-field separation, payload length limits, and record bounds;
+- required returned `ATTR_CMN_NAME`, `ATTR_CMN_FLAGS`, and `ATTR_CMNEXT_NOFIRMLINKPATH` bits;
+- optional `ATTR_CMN_ERROR` framing and rejection of nonzero per-entry errors;
+- exact NUL termination, embedded-NUL rejection, absolute no-firmlink path, and name/path payload non-overlap;
+- bounded copies and the bulk count/header/remaining-buffer/cursor checks used by the actual `getattrlistbulk` path.
+
+**Result:** no new actionable defect was established in this scoped review. The PR's diagnostic parser does not turn flags or path strings into authorization. PR #175 has no independent review submission or inline review thread at this check. The review comment was posted to the PR; it is not independent approval.
+
+Exact-head Rust Core Tests [#46455375665](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46455375665) passed Ubuntu, macOS, and Windows. Contract Validation was not reported for this C-only change. Keep PR #175 draft/open pending independent native security review and resolution of issue #74's documented `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy.
