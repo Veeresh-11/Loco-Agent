@@ -62,3 +62,17 @@ No new actionable parser defect was established in this scoped re-review.
 ## Disposition
 
 **Scoped implementation-author review: no new actionable finding.** Prior fixed-field/name-path overlap finding is resolved in this head. Keep PR #104 and its dependent stack draft/open; do not merge or close based on this review. Continue with the C diagnostic parser's synthetic-fixture coverage, then obtain independent native security review and reconcile issue #74 before any production acceptance.
+## PR #173 nested System/Data mapping regression — scoped coding review — 2026-11-30
+
+**Reviewed head:** `262194542fba081285a1b2ffbdde209c14d2fd65`  
+**Review type:** implementation-author scoped coding review; not independent security approval.
+
+Reviewed the complete test-only change in `core/loco-core/src/macos_snapshot_adapter.rs` and the production `bulk_entry_path_no_firmlink` / `preflight_entry_path` functions it exercises.
+
+The regression reads the OS-provided `/usr/share/firmlinks` map, selects nested `/System/Library/` mappings, opens each mapping's parent, queries the kernel no-firmlink path through the hardened bulk-record parser, compares it with the corresponding Data-volume target, and requires `preflight_entry_path` to return `FirmlinkBoundary`. The test itself does not open or read the mapped target, and it asserts at least one mapping was exercised.
+
+**Result:** no new actionable defect was established in this scoped review.
+
+Exact-head Rust Core Tests [#46003225466](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46003225466) passed Ubuntu, Windows, and macOS. The macOS job completed the native probe, nested APFS fixture, core tests, sandbox capability check, and cleanup. Contract Validation [#46003225480](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46003225480) also passed at this exact head.
+
+This regression is evidence for the OS-provided nested System/Data mappings on the tested macOS runner. It does not resolve issue #74's documented `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy, prove every supported OS/filesystem configuration, or replace independent native security review. PR #173 remains draft/open.
