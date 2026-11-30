@@ -1025,3 +1025,15 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - Posted this scoped review on [PR #176](https://github.com/Veeresh-11/Loco-Agent/pull/176) as comment 7285028844. This is implementation-author review, not independent security approval.
 - Exact-head Rust Core Tests [#46463734660](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463734660) is still queued for macOS; Ubuntu and Windows have passed. The previous head's green run does not validate this corrected head. No Contract Validation run is confirmed.
 - **Status:** implementation submitted; scoped source review complete; exact-head validation pending. Keep PR #176 draft/open. Next: await macOS job, address any failure, then decide whether to add the listed coverage before closing this task. Issue #74 and independent native security review remain open blockers.
+
+
+### PR #176 fixture-coverage expansion and cursor review — 2026-11-30
+
+- Executed the follow-up task from the prior coding review on branch `test/macos-diagnostic-c-record-fixtures`.
+- Added synthetic path-reference cases for a genuinely negative computed payload offset, `INT32_MAX` offset, and `UINT32_MAX` payload length.
+- Added internally consistent short-record fixtures: the declared length matches the available bytes while the optional `ATTR_CMN_ERROR` field is truncated, and a name `attrreference_t` fixed field is one byte short. These reach the parser's fixed-field bounds checks rather than only the declared-vs-available length mismatch check.
+- Extracted the existing outer multi-record cursor loop into `dump_bulk_records(buffer, buffer_len, count)` and made the real `getattrlistbulk` path call this helper. The helper retains checked header-end arithmetic, minimum/remaining record-length checks, checked monotonic cursor advancement, and dispatch to `dump_record`.
+- Added bulk-helper fixtures for two concatenated valid records, count exceeding available records, zero count, too-short record header, and record length exceeding remaining buffer.
+- Current PR #176 head: `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd`. Scoped source review of the helper extraction and new fixtures found the original cursor validation order preserved and no new defect established. Posted review comment 7285109670 on [PR #176](https://github.com/Veeresh-11/Loco-Agent/pull/176).
+- Exact-head Rust Core Tests [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337) is pending; no compile/test pass is claimed yet. Earlier run #46463734660 was cancelled after the branch advanced, so it is not validation of this head. Contract Validation remains unconfirmed.
+- **Status:** implementation and scoped coding review complete; exact-head CI pending. Keep PR #176 draft/open. This remains diagnostic/test-only and is not independent security approval. Issue #74 and independent native security review remain open gates.
