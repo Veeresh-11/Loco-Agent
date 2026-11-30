@@ -42,8 +42,10 @@ The API returns an entry count, not the number of bytes written. Accordingly, th
 
 PR #175 head: `53d9285c7b1410431c095b786f9e1434473ef6c9`.
 
-- Rust Core Tests run [#46455375665](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46455375665): in progress at the last poll. Ubuntu completed successfully, including bind-mount and distinct-filesystem boundary checks. macOS completed native metadata/probe execution and nested APFS fixture setup; core tests were still running. Windows completed NTFS fixture setup; core tests were still running.
-- No Contract Validation run was returned for this C-probe-only head. Do not record that gate as passed.
+- Rust Core Tests run [#46455375665](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46455375665): **passed** on Ubuntu, macOS, and Windows.
+- The macOS job compiled the probe with `clang -Wall -Wextra -Werror`, executed it, passed the sandbox-capability check, prepared and verified the nested APFS fixture, and detached the fixture successfully.
+- The Windows job prepared and verified the real NTFS mountpoint fixture; the Linux job passed real bind-mount and distinct-filesystem mount-boundary checks.
+- No Contract Validation run was returned for this C-probe-only head. That separate gate is **not claimed**.
 - The probe's native execution is specifically exercised in the macOS job by compiling with `clang -Wall -Wextra -Werror` and running the binary before the Rust tests.
 
 PR #173's separate nested System/Data regression remains validated at head `262194542fba081285a1b2ffbdde209c14d2fd65`: Rust Core Tests [#46003225466](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46003225466) and Contract Validation [#46003225480](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46003225480) both succeeded. That PR remains a draft and has no review submissions or review threads.
@@ -67,6 +69,6 @@ A branch is only considered reviewed after its exact head SHA, unique commits ve
 ## PR disposition
 
 - PR #173: open/draft; exact-head Rust and contract checks passed; review submissions/threads: none.
-- PR #175: open/draft; corrective diagnostic parser; exact-head CI pending at the time of this document.
+- PR #175: open/draft; corrective diagnostic parser; exact-head Rust Core Tests passed on all three runners in #46455375665; Contract Validation was not triggered/reported for this diff.
 - PR #174: open/draft but superseded because it was based on PR #173's older probe snapshot. Its correction was reapplied on PR #106 in #175. Keep #174 for the final secondary PR/branch audit; do not merge it.
 - No PRs were merged or closed. No privileged workspace writes, patch application, command execution, approval grants, or execution tokens were enabled.
