@@ -72,3 +72,14 @@ A branch is only considered reviewed after its exact head SHA, unique commits ve
 - PR #175: open/draft; corrective diagnostic parser; exact-head Rust Core Tests passed on all three runners in #46455375665; Contract Validation was not triggered/reported for this diff.
 - PR #174: open/draft but superseded because it was based on PR #173's older probe snapshot. Its correction was reapplied on PR #106 in #175. Keep #174 for the final secondary PR/branch audit; do not merge it.
 - No PRs were merged or closed. No privileged workspace writes, patch application, command execution, approval grants, or execution tokens were enabled.
+
+
+## Synthetic C fixture follow-up — 2026-11-30
+
+- Submitted [PR #176](https://github.com/Veeresh-11/Loco-Agent/pull/176) on top of PR #175's exact head `53d9285c7b1410431c095b786f9e1434473ef6c9`.
+- Added `scripts/macos-firmlink-record-probe-tests.c`, a byte-buffer fixture harness that includes the production diagnostic parser translation unit and invokes the actual `dump_record` parser in child processes so malformed cases can assert the fail-closed exit code without terminating the test runner.
+- Added fixtures for valid records with and without optional `ATTR_CMN_ERROR`; truncated and declared-length mismatch records; missing requested attributes; nonzero per-entry errors; unaligned name/path payloads; negative and oversized name references; name overlap with later fixed fields; name/path payload overlap; embedded NULs; relative paths; and unterminated names/paths.
+- Updated the macOS Rust Core Tests workflow to compile the harness with `clang -Wall -Wextra -Werror` and execute it before the real-host probe. Synthetic fixtures are independent of host filesystem layout; compilation/execution is still macOS-runner-specific because the probe uses Darwin's attrlist ABI.
+- PR #176 head: `0db2f9997ea1741e25cc22c6c5b99911cf9f5600`. No exact-head workflow run was returned at the last poll; compile/test validation remains **pending**. The harness has not been claimed as compiled or passed locally.
+- Scope is diagnostic/test-only. No production adapter or authorization behavior changed. Issue #74 and the `SF_FIRMLINK` / `SF_NOUNLINK` discrepancy remain unresolved.
+- Next: inspect the exact-head macOS CI result and any compiler/test failure, then review the harness for false-positive fixtures and update this record. Independent native security review remains outstanding.
