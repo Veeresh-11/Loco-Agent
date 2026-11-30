@@ -1,0 +1,72 @@
+# macOS diagnostic bulk-probe review
+
+**Review date:** 2026-11-30  
+**Review type:** First-pass implementation-author review; not independent security approval  
+**Scope:** Diagnostic-only `scripts/macos-firmlink-record-probe.c` on PR #106, followed by the parser-hardening correction in PR #175.
+
+## Review baseline
+
+- PR #106: `test/macos-firmlink-extended-bulk-evidence`
+- Reviewed head before correction: `c3f35dae2c628ff795869f7c62f26fb38913de2f`
+- Corrective PR: [#175](https://github.com/Veeresh-11/Loco-Agent/pull/175)
+- Corrective commit: `53d9285c7b1410431c095b786f9e1434473ef6c9`
+- PR #175 is stacked directly on the exact PR #106 head so its patch retains the latest evidence and parser changes.
+
+## Findings on the reviewed parser
+
+The existing probe already contained important defensive checks: record-length equality, minimum record size, bounds on name/path attribute references, an absolute no-firmlink path, embedded-NUL rejection, a name/path payload-overlap check, and a maximum filename buffer sized for Darwin's 255-byte `NAME_MAX` in UTF-8.
+
+The review found additional gaps:
+
+1. **Attribute-reference alignment:** neither the attrreference structure offsets nor the referenced payload starts were required to be 4-byte aligned.
+2. **Unchecked offset arithmetic:** several fixed-field and payload calculations used direct addition before comparing with the record boundary. The record is size-bounded, but checked arithmetic makes the parser's safety argument explicit and robust to future changes.
+3. **Incomplete returned-attribute validation:** name, flags, and the no-firmlink path could be absent from the returned attribute mask even though the diagnostic probe requests them. Continuing with a partial layout risks interpreting later fields at the wrong offset or emitting incomplete evidence.
+4. **Bulk-record cursor arithmetic:** the outer loop used unchecked cursor additions when reading a record header and advancing to the next record.
+
+The prior embedded-NUL, absolute-path, minimum-payload, and payload-overlap checks were already present in the reviewed PR #106 head; they were retained rather than reported as new findings. The 766-byte name buffer was also confirmed correct for Darwin's 255-byte filename limit and is not a defect.
+
+## Correction in PR #175
+
+The correction is confined to the C diagnostic probe; it does not change the Rust production adapter or any authorization decision.
+
+- Added checked `add_size` arithmetic.
+- Added a shared attrreference range validator that checks reference bounds, 4-byte reference/payload alignment, minimum fixed-field separation, payload length, and record bounds.
+- Requires `ATTR_CMN_NAME`, `ATTR_CMN_FLAGS`, and `ATTR_CMNEXT_NOFIRMLINKPATH` before interpreting this requested diagnostic record.
+- Preserves exact NUL termination, embedded-NUL rejection, absolute-path validation, and non-overlap checks.
+- Parses optional `ATTR_CMN_ERROR` only when the returned mask includes it, and fails on a non-zero per-entry error.
+- Uses checked arithmetic for the outer record header and cursor advance.
+
+The API returns an entry count, not the number of bytes written. Accordingly, the implementation validates each of the reported records against the fixed buffer capacity and advances by a checked record length; it does not incorrectly compare the cursor to the entry count as though that count were a byte length.
+
+## Exact-head validation
+
+PR #175 head: `53d9285c7b1410431c095b786f9e1434473ef6c9`.
+
+- Rust Core Tests run [#46455375665](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46455375665): in progress at the last poll. Ubuntu completed successfully, including bind-mount and distinct-filesystem boundary checks. macOS completed native metadata/probe execution and nested APFS fixture setup; core tests were still running. Windows completed NTFS fixture setup; core tests were still running.
+- No Contract Validation run was returned for this C-probe-only head. Do not record that gate as passed.
+- The probe's native execution is specifically exercised in the macOS job by compiling with `clang -Wall -Wextra -Werror` and running the binary before the Rust tests.
+
+PR #173's separate nested System/Data regression remains validated at head `262194542fba081285a1b2ffbdde209c14d2fd65`: Rust Core Tests [#46003225466](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46003225466) and Contract Validation [#46003225480](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46003225480) both succeeded. That PR remains a draft and has no review submissions or review threads.
+
+## Residual gaps and acceptance limits
+
+- This C file is a diagnostic probe, not a production authorization primitive.
+- This patch does not establish that `SF_NOUNLINK` is equivalent to `SF_FIRMLINK`, nor that a path string is an authorization signal.
+- Issue #74 remains open. The documented Apple `SF_FIRMLINK` behavior and the hosted APFS observations remain unreconciled.
+- The workflow executes the probe against the hosted macOS filesystem, but it does not yet provide a host-independent synthetic C record-fixture suite that deliberately exercises every malformed-record branch. Add such a harness if this parser becomes reusable or security-critical.
+- No independent reviewer has approved PR #106 or PR #175. This self-review is not independent security approval.
+
+## Branch-review census
+
+The current GitHub branch inventory contains **176 branches** (100 on the first page and 76 on the second, including `main`). The inventory is complete for this snapshot; source review is not.
+
+**All branches reviewed: NO.**
+
+A branch is only considered reviewed after its exact head SHA, unique commits versus its base/main, associated PR and review threads, CI evidence, and disposition have been inspected. A branch name, green CI run, or review of a related PR is not sufficient. Remaining branches stay in the repository-wide review backlog. No branches were deleted during this pass.
+
+## PR disposition
+
+- PR #173: open/draft; exact-head Rust and contract checks passed; review submissions/threads: none.
+- PR #175: open/draft; corrective diagnostic parser; exact-head CI pending at the time of this document.
+- PR #174: open/draft but superseded because it was based on PR #173's older probe snapshot. Its correction was reapplied on PR #106 in #175. Keep #174 for the final secondary PR/branch audit; do not merge it.
+- No PRs were merged or closed. No privileged workspace writes, patch application, command execution, approval grants, or execution tokens were enabled.
