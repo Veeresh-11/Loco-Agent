@@ -226,3 +226,15 @@ These legacy feature items should be reviewed as a separate release/consolidatio
 4. Continue the exact-head review of remaining code-bearing branches using the 178-branch inventory. Mark a branch reviewed only after its unique diff and disposition are verified. Defer branch deletion and superseded-PR closure until the secondary audit confirms all unique work is preserved.
 
 **Execution result:** PR #173's exact-head CI is green; PR #175's corrected diagnostic parser is green on the three-runner Rust Core Tests workflow; the diagnostic review record and this roadmap were updated. PRs remain open/draft. No PR was merged or closed, no branch was deleted, issue #74 remains open, and privileged writes, patch application, command execution, approval grants, and execution tokens remain disabled.
+
+
+## Native adapter coding-review continuation — 2026-11-30
+
+- Re-read the canonical detailed tracker branch `docs/project-progress-tracker`. Its next ordered adapter review target was PR #104 following the #106 diagnostic probe review.
+- Re-reviewed PR #104's exact current head `a52d5b64929c10c3596b45db38ca902ac8f88ecc`, including the complete macOS adapter parser, bulk directory scan, preflight comparison, and synthetic Rust record fixtures.
+- The prior cross-field/name-path overlap finding recorded in the tracker is fixed at this head: the name payload is constrained after the complete fixed-field area and before the path payload. Existing checks cover record bounds, required attributes, optional/nonzero per-entry errors, 4-byte attrreference/payload alignment, NUL termination, absolute path form, scan cap, fresh directory file descriptions, and bounded parsing.
+- Existing Rust synthetic fixtures cover malformed records for the adapter parser. No new actionable defect was established in this scoped implementation-author re-review. This is not independent security approval.
+- Posted the review disposition to [PR #104](https://github.com/Veeresh-11/Loco-Agent/pull/104) and added [`docs/security/MACOS_BULK_ADAPTER_REVIEW.md`](security/MACOS_BULK_ADAPTER_REVIEW.md) to main.
+- **Next task:** add deterministic synthetic malformed-record fixtures for the separate C diagnostic parser `scripts/macos-firmlink-record-probe.c`. The Rust adapter's fixture suite does not test the C parser. Target cases include truncation, missing requested attributes, unaligned references/payloads, invalid offsets/lengths, overlap, embedded NULs, and optional/nonzero entry errors. Estimate: 1–2 focused working days. Keep the C probe diagnostic-only and do not treat this test work as resolution of issue #74.
+- Tracker branch `docs/project-progress-tracker` was updated in commit `23b05aa342de169ca3f7b60063b37fc6d8d676aa`; PR #148 remains draft/open and the tracker has not been merged into main.
+- No PRs were merged or closed and no branches were deleted. Issue #74 and independent native security review remain open gates.
