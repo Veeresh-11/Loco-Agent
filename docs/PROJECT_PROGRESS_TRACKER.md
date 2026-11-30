@@ -1037,3 +1037,12 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - Current PR #176 head: `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd`. Scoped source review of the helper extraction and new fixtures found the original cursor validation order preserved and no new defect established. Posted review comment 7285109670 on [PR #176](https://github.com/Veeresh-11/Loco-Agent/pull/176).
 - Exact-head Rust Core Tests [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337) is pending; no compile/test pass is claimed yet. Earlier run #46463734660 was cancelled after the branch advanced, so it is not validation of this head. Contract Validation remains unconfirmed.
 - **Status:** implementation and scoped coding review complete; exact-head CI pending. Keep PR #176 draft/open. This remains diagnostic/test-only and is not independent security approval. Issue #74 and independent native security review remain open gates.
+
+
+### PR #176 exact-head CI poll — 2026-11-30
+
+- Run [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337) is now queued/running for exact head `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd`.
+- Ubuntu completed successfully, including core tests, Linux bind-mount and distinct-filesystem boundary checks, and cleanup.
+- Windows is in progress at `Run core unit tests`; the NTFS fixture was prepared successfully.
+- macOS job remains queued. Its native `clang -Wall -Wextra -Werror` compile/run of the diagnostic parser and expanded synthetic harness is not yet validated.
+- Exact-head matrix remains pending. Do not mark this task fully validated until the macOS job and Windows job complete successfully. Contract Validation remains unconfirmed.
