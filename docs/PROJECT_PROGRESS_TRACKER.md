@@ -1007,3 +1007,10 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - A source review of the harness found the original negative-offset test only generated a positive but unaligned computed address. Corrected the fixture to force a genuinely negative computed payload offset and added an `INT32_MAX` positive-offset case.
 - Corrected head: `8aa16d8ccbeb77c60647c5f6047203536cde6d43`. A fresh exact-head run is pending; the earlier green run is not evidence for the corrected head.
 - PR #176 remains draft/open. Keep status **Submitted / exact-head validation pending** until the rerun completes. No Contract Validation result is confirmed.
+
+
+### PR #176 corrected-head rerun queued — 2026-11-30
+
+- Exact-head Rust Core Tests run [#46463734660](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463734660) is queued for corrected head `8aa16d8ccbeb77c60647c5f6047203536cde6d43`.
+- Previous head `0db2f9997ea1741e25cc22c6c5b99911cf9f5600` passed the complete Rust Core Tests matrix, but its negative-offset fixture was corrected afterward; that prior pass does not validate the new head.
+- Current status remains **Submitted / exact-head validation pending**. No Contract Validation run is confirmed.
