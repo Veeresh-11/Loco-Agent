@@ -9,82 +9,152 @@
 #include <unistd.h>
 #include <errno.h>
 
+static int add_size(size_t left, size_t right, size_t *result) {
+    if (right > SIZE_MAX - left) return 0;
+    *result = left + right;
+    return 1;
+}
+
+static int get_reference_range(const unsigned char *record, size_t record_len,
+                               size_t reference_offset, size_t minimum_payload_offset,
+                               size_t minimum_length, size_t maximum_length,
+                               size_t *payload_start, size_t *payload_end) {
+    attrreference_t reference;
+    size_t reference_end, end;
+    int64_t signed_start;
+
+    if (!add_size(reference_offset, sizeof(reference), &reference_end) ||
+        reference_end > record_len || reference_offset % sizeof(uint32_t) != 0) return 0;
+    memcpy(&reference, record + reference_offset, sizeof(reference));
+    signed_start = (int64_t)reference_offset + (int64_t)reference.attr_dataoffset;
+    if (signed_start < 0 || (uint64_t)signed_start > SIZE_MAX) return 0;
+    *payload_start = (size_t)signed_start;
+
+    if (*payload_start % sizeof(uint32_t) != 0 ||
+        *payload_start < reference_end || *payload_start < minimum_payload_offset ||
+        reference.attr_length < minimum_length || reference.attr_length > maximum_length ||
+        !add_size(*payload_start, (size_t)reference.attr_length, &end) ||
+        end > record_len) return 0;
+
+    *payload_end = end;
+    return 1;
+}
+
 static void dump_record(const unsigned char *record, size_t record_len) {
-    uint32_t declared_len = 0;
+    uint32_t declared_len = 0, entry_error = 0, flags = 0;
     attribute_set_t returned;
+    const size_t header_size = sizeof(uint32_t) + sizeof(attribute_set_t);
+    size_t offset, name_start = 0, name_end = 0, path_start = 0, path_end = 0;
+    size_t flags_offset = 0;
+    char name[NAME_MAX * 3 + 1] = {0};
+    char nofirmlink_path[PATH_MAX + 1] = {0};
+
+    if (record == NULL || record_len < header_size || record_len > 64u * 1024u) {
+        fprintf(stderr, "invalid record buffer length: %zu\n", record_len);
+        exit(2);
+    }
     memcpy(&declared_len, record, sizeof(declared_len));
-    if (declared_len != record_len || record_len < sizeof(uint32_t) + sizeof(attribute_set_t)) {
-        fprintf(stderr, "invalid record length: declared=%u available=%zu\n", declared_len, record_len);
+    if ((size_t)declared_len != record_len) {
+        fprintf(stderr, "record length mismatch: declared=%u available=%zu\n",
+                declared_len, record_len);
+        exit(2);
+    }
+    memcpy(&returned, record + sizeof(uint32_t), sizeof(returned));
+
+    /* This probe requests all three attributes; missing fields invalidate the sample. */
+    if ((returned.commonattr & ATTR_CMN_NAME) == 0 ||
+        (returned.commonattr & ATTR_CMN_FLAGS) == 0 ||
+        (returned.forkattr & ATTR_CMNEXT_NOFIRMLINKPATH) == 0) {
+        fprintf(stderr, "required attributes missing: common=0x%08x fork=0x%08x\n",
+                returned.commonattr, returned.forkattr);
         exit(2);
     }
 
-    memcpy(&returned, record + sizeof(uint32_t), sizeof(returned));
-    size_t offset = sizeof(uint32_t) + sizeof(returned);
-    uint32_t entry_error = 0;
+    offset = header_size;
     if (returned.commonattr & ATTR_CMN_ERROR) {
-        if (offset + sizeof(entry_error) > record_len) {
+        size_t error_end;
+        if (!add_size(offset, sizeof(entry_error), &error_end) || error_end > record_len) {
             fprintf(stderr, "truncated ATTR_CMN_ERROR\n");
             exit(2);
         }
         memcpy(&entry_error, record + offset, sizeof(entry_error));
-        offset += sizeof(entry_error);
+        if (entry_error != 0) {
+            fprintf(stderr, "per-entry getattrlistbulk error=%u\n", entry_error);
+            exit(2);
+        }
+        offset = error_end;
     }
 
-    char name[NAME_MAX * 3 + 1];
-    name[0] = '\0';
-    if (returned.commonattr & ATTR_CMN_NAME) {
-        attrreference_t name_ref;
-        if (offset + sizeof(name_ref) > record_len) {
-            fprintf(stderr, "truncated ATTR_CMN_NAME reference\n");
+    {
+        size_t reference_end, minimum_payload;
+        if (!add_size(offset, sizeof(attrreference_t), &reference_end) ||
+            !add_size(reference_end, sizeof(uint32_t) + sizeof(attrreference_t),
+                      &minimum_payload) ||
+            !get_reference_range(record, record_len, offset, minimum_payload,
+                                 2, sizeof(name), &name_start, &name_end)) {
+            fprintf(stderr, "invalid ATTR_CMN_NAME reference\n");
             exit(2);
         }
-        memcpy(&name_ref, record + offset, sizeof(name_ref));
-        int64_t name_start = (int64_t)offset + (int64_t)name_ref.attr_dataoffset;
-        if (name_start < 0 || name_ref.attr_length == 0 ||
-            (uint64_t)name_start + name_ref.attr_length > record_len ||
-            name_ref.attr_length > sizeof(name)) {
-            fprintf(stderr, "invalid name reference: offset=%lld length=%u record=%zu\n",
-                    (long long)name_start, name_ref.attr_length, record_len);
+        if (record[name_end - 1] != '\0' ||
+            memchr(record + name_start, '\0', name_end - name_start - 1) != NULL) {
+            fprintf(stderr, "name is not exactly NUL terminated\n");
             exit(2);
         }
-        const unsigned char *name_bytes = record + (size_t)name_start;
-        if (name_bytes[name_ref.attr_length - 1] != '\0') {
-            fprintf(stderr, "name is not NUL terminated\n");
-            exit(2);
-        }
-        memcpy(name, name_bytes, name_ref.attr_length);
-        offset += sizeof(name_ref);
+        memcpy(name, record + name_start, name_end - name_start);
+        offset = reference_end;
     }
 
-    uint32_t flags = 0;
-    int has_flags = (returned.commonattr & ATTR_CMN_FLAGS) != 0;
-    size_t flags_offset = offset;
-    if (has_flags) {
-        if (offset + sizeof(flags) > record_len) {
+    flags_offset = offset;
+    {
+        size_t flags_end;
+        if (!add_size(offset, sizeof(flags), &flags_end) || flags_end > record_len) {
             fprintf(stderr, "truncated ATTR_CMN_FLAGS\n");
             exit(2);
         }
         memcpy(&flags, record + offset, sizeof(flags));
+        offset = flags_end;
+    }
+
+    {
+        size_t reference_end;
+        if (!add_size(offset, sizeof(attrreference_t), &reference_end) ||
+            !get_reference_range(record, record_len, offset, reference_end,
+                                 2, sizeof(nofirmlink_path), &path_start, &path_end)) {
+            fprintf(stderr, "invalid ATTR_CMNEXT_NOFIRMLINKPATH reference\n");
+            exit(2);
+        }
+        if (record[path_start] != '/' || record[path_end - 1] != '\0' ||
+            memchr(record + path_start, '\0', path_end - path_start - 1) != NULL) {
+            fprintf(stderr, "no-firmlink path must be absolute and exactly NUL terminated\n");
+            exit(2);
+        }
+        if (name_start < path_end && path_start < name_end) {
+            fprintf(stderr, "name and no-firmlink path payloads overlap\n");
+            exit(2);
+        }
+        memcpy(nofirmlink_path, record + path_start, path_end - path_start);
+        offset = reference_end;
+    }
+
+    if (offset > record_len || name[0] == '\0' || nofirmlink_path[0] != '/') {
+        fprintf(stderr, "record fixed fields exceed record boundary\n");
+        exit(2);
     }
 
     if (strcmp(name, "Users") == 0 || strcmp(name, "Applications") == 0 ||
-        strcmp(name, "Library") == 0 || strcmp(name, "System") == 0) {
+        strcmp(name, "Library") == 0 || strcmp(name, "private") == 0 ||
+        strcmp(name, "System") == 0 || strcmp(name, "usr") == 0) {
         printf("entry=%s record_len=%u returned_common=0x%08x error=%u ",
                name, declared_len, returned.commonattr, entry_error);
-        if (has_flags) {
-            printf("flags=0x%08x flags_offset=%zu ", flags, flags_offset);
-        } else {
-            printf("flags=NOT_RETURNED ");
-        }
-        printf("raw=");
-        size_t dump_len = record_len < 64 ? record_len : 64;
-        for (size_t i = 0; i < dump_len; ++i) {
-            printf("%02x", record[i]);
+        printf("flags=0x%08x flags_offset=%zu nofirmlink_path=%s raw=",
+               flags, flags_offset, nofirmlink_path);
+        {
+            size_t dump_len = record_len < 64 ? record_len : 64;
+            for (size_t i = 0; i < dump_len; ++i) printf("%02x", record[i]);
         }
         printf("\n");
     }
 }
-
 
 static void print_path_api_flags(int rootfd, const char *path) {
     struct attrlist attrs;
