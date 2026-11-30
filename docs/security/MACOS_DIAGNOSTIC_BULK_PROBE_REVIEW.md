@@ -60,7 +60,7 @@ PR #173's separate nested System/Data regression remains validated at head `2621
 
 ## Branch-review census
 
-The current GitHub branch inventory contains **176 branches** (100 on the first page and 76 on the second, including `main`). The inventory is complete for this snapshot; source review is not.
+The current GitHub branch inventory contains **178 branches** (100 on the first page and 78 on the second, with an empty final page; includes `main`). The inventory is complete for this snapshot; source review is not.
 
 **All branches reviewed: NO.**
 
