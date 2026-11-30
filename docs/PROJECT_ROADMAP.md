@@ -251,3 +251,11 @@ These legacy feature items should be reviewed as a separate release/consolidatio
 - Detailed findings and pending validation are recorded in [`docs/security/MACOS_DIAGNOSTIC_BULK_PROBE_REVIEW.md`](security/MACOS_DIAGNOSTIC_BULK_PROBE_REVIEW.md). The PR #104 adapter re-review is in [`docs/security/MACOS_BULK_ADAPTER_REVIEW.md`](security/MACOS_BULK_ADAPTER_REVIEW.md).
 - The detailed tracker branch `docs/project-progress-tracker` was updated in commit `cd642c67e624e3523ff3074ee83449c3f2e68f91`; PR #148 remains open/draft and not merged into main.
 - Next: inspect PR #176's exact-head macOS CI and fix any compile/test failures. No PRs were merged or closed; no branches were deleted; independent native security review and issue #74 remain open gates.
+
+
+### PR #176 fixture correction and exact-head rerun — 2026-11-30
+
+- Initial PR #176 head `0db2f9997ea1741e25cc22c6c5b99911cf9f5600` passed Rust Core Tests [#46463334752](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463334752) across Ubuntu, macOS and Windows. The macOS native step compiled/executed the C fixture harness; the macOS core tests, sandbox check, nested APFS boundary and cleanup also passed.
+- Harness source review found that the original negative-offset fixture only produced a positive but unaligned computed address. Corrected it to produce a truly negative computed offset and added an INT32_MAX offset case.
+- Current PR #176 head: `8aa16d8ccbeb77c60647c5f6047203536cde6d43`. Exact-head Rust Core Tests [#46463734660](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463734660) is queued; the prior run is not treated as validation for this new head. Contract Validation is not confirmed.
+- Tracker branch `docs/project-progress-tracker` updated in commit `2568afd2362072cd9eec911f114560138ac56e44`; PR #148 remains draft/open and not merged.
