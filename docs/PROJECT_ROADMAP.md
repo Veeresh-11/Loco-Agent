@@ -238,3 +238,16 @@ These legacy feature items should be reviewed as a separate release/consolidatio
 - **Next task:** add deterministic synthetic malformed-record fixtures for the separate C diagnostic parser `scripts/macos-firmlink-record-probe.c`. The Rust adapter's fixture suite does not test the C parser. Target cases include truncation, missing requested attributes, unaligned references/payloads, invalid offsets/lengths, overlap, embedded NULs, and optional/nonzero entry errors. Estimate: 1–2 focused working days. Keep the C probe diagnostic-only and do not treat this test work as resolution of issue #74.
 - Tracker branch `docs/project-progress-tracker` was updated in commit `23b05aa342de169ca3f7b60063b37fc6d8d676aa`; PR #148 remains draft/open and the tracker has not been merged into main.
 - No PRs were merged or closed and no branches were deleted. Issue #74 and independent native security review remain open gates.
+
+
+## Synthetic C diagnostic parser fixture implementation — 2026-11-30
+
+- Submitted [PR #176](https://github.com/Veeresh-11/Loco-Agent/pull/176), stacked on PR #175's exact head `53d9285c7b1410431c095b786f9e1434473ef6c9`.
+- Added `scripts/macos-firmlink-record-probe-tests.c`, which constructs synthetic attrlist record byte buffers and invokes the actual C diagnostic parser in child processes to assert valid exit and fail-closed exit codes.
+- Fixture cases include valid records with and without optional `ATTR_CMN_ERROR`, truncation/declared-length mismatch, missing attributes, nonzero per-entry errors, unaligned references/payloads, negative/oversized references, fixed-field overlap, name/path payload overlap, embedded NULs, relative paths, and missing terminators.
+- Updated the Rust Core Tests macOS workflow to compile the harness with `clang -Wall -Wextra -Werror` and execute it before the real-host probe.
+- Exact head `0db2f9997ea1741e25cc22c6c5b99911cf9f5600`; no exact-head run was returned at the last poll. macOS compilation and fixture execution are **pending**; no pass is claimed.
+- The harness is diagnostic/test-only and does not alter the production Rust adapter or authorization behavior. Issue #74 and the `SF_FIRMLINK` / `SF_NOUNLINK` discrepancy remain unresolved.
+- Detailed findings and pending validation are recorded in [`docs/security/MACOS_DIAGNOSTIC_BULK_PROBE_REVIEW.md`](security/MACOS_DIAGNOSTIC_BULK_PROBE_REVIEW.md). The PR #104 adapter re-review is in [`docs/security/MACOS_BULK_ADAPTER_REVIEW.md`](security/MACOS_BULK_ADAPTER_REVIEW.md).
+- The detailed tracker branch `docs/project-progress-tracker` was updated in commit `cd642c67e624e3523ff3074ee83449c3f2e68f91`; PR #148 remains open/draft and not merged into main.
+- Next: inspect PR #176's exact-head macOS CI and fix any compile/test failures. No PRs were merged or closed; no branches were deleted; independent native security review and issue #74 remain open gates.
