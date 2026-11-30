@@ -166,6 +166,45 @@ static void dump_record(const unsigned char *record, size_t record_len) {
     }
 }
 
+static void dump_bulk_records(const unsigned char *buffer, size_t buffer_len,
+                               int count) {
+    size_t cursor = 0;
+
+    if (buffer == NULL || count < 0) {
+        fprintf(stderr, "invalid bulk record buffer or count\n");
+        exit(2);
+    }
+
+    for (int i = 0; i < count; ++i) {
+        size_t header_end;
+        if (!add_size(cursor, sizeof(uint32_t), &header_end) ||
+            header_end > buffer_len) {
+            fprintf(stderr, "record header outside buffer\n");
+            exit(2);
+        }
+
+        uint32_t record_len = 0;
+        memcpy(&record_len, buffer + cursor, sizeof(record_len));
+        size_t remaining = buffer_len - cursor;
+        if (record_len < sizeof(uint32_t) + sizeof(attribute_set_t) ||
+            (size_t)record_len > remaining) {
+            fprintf(stderr, "invalid bulk record length=%u remaining=%zu\n",
+                    record_len, remaining);
+            exit(2);
+        }
+
+        size_t next_cursor;
+        if (!add_size(cursor, (size_t)record_len, &next_cursor) ||
+            next_cursor <= cursor || next_cursor > buffer_len) {
+            fprintf(stderr, "bulk record cursor overflow\n");
+            exit(2);
+        }
+
+        dump_record(buffer + cursor, (size_t)record_len);
+        cursor = next_cursor;
+    }
+}
+
 static void print_path_api_flags(int rootfd, const char *path) {
     struct attrlist attrs;
     memset(&attrs, 0, sizeof(attrs));
@@ -254,38 +293,7 @@ int main(void) {
             break;
         }
 
-        size_t cursor = 0;
-        for (int i = 0; i < count; ++i) {
-            size_t header_end;
-            if (!add_size(cursor, sizeof(uint32_t), &header_end) ||
-                header_end > sizeof(buffer)) {
-                fprintf(stderr, "record header outside buffer\n");
-                close(dirfd);
-                return 2;
-            }
-
-            uint32_t record_len = 0;
-            memcpy(&record_len, buffer + cursor, sizeof(record_len));
-            size_t remaining = sizeof(buffer) - cursor;
-            if (record_len < sizeof(uint32_t) + sizeof(attribute_set_t) ||
-                (size_t)record_len > remaining) {
-                fprintf(stderr, "invalid bulk record length=%u remaining=%zu\n",
-                        record_len, remaining);
-                close(dirfd);
-                return 2;
-            }
-
-            size_t next_cursor;
-            if (!add_size(cursor, (size_t)record_len, &next_cursor) ||
-                next_cursor <= cursor || next_cursor > sizeof(buffer)) {
-                fprintf(stderr, "bulk record cursor overflow\n");
-                close(dirfd);
-                return 2;
-            }
-
-            dump_record(buffer + cursor, (size_t)record_len);
-            cursor = next_cursor;
-        }
+        dump_bulk_records(buffer, sizeof(buffer), count);
     }
 
     print_path_api_flags(dirfd, "Users");
