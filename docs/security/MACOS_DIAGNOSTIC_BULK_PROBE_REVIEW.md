@@ -83,3 +83,8 @@ A branch is only considered reviewed after its exact head SHA, unique commits ve
 - PR #176 head: `0db2f9997ea1741e25cc22c6c5b99911cf9f5600`. No exact-head workflow run was returned at the last poll; compile/test validation remains **pending**. The harness has not been claimed as compiled or passed locally.
 - Scope is diagnostic/test-only. No production adapter or authorization behavior changed. Issue #74 and the `SF_FIRMLINK` / `SF_NOUNLINK` discrepancy remain unresolved.
 - Next: inspect the exact-head macOS CI result and any compiler/test failure, then review the harness for false-positive fixtures and update this record. Independent native security review remains outstanding.
+
+
+### PR #176 initial CI observation — 2026-11-30
+
+Rust Core Tests run [#46463334752](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463334752) is running on exact head `0db2f9997ea1741e25cc22c6c5b99911cf9f5600`. Ubuntu completed successfully. The macOS native metadata/probe step completed successfully; it includes compiling and executing the new synthetic fixture harness with `clang -Wall -Wextra -Werror`. macOS and Windows core-test jobs remained in progress at the last poll. The full matrix is not yet green and no Contract Validation result is confirmed for this head.
