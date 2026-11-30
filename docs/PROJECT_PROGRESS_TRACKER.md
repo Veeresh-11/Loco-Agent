@@ -999,3 +999,11 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - The macOS “Inspect native macOS firmlink metadata” step completed successfully. This step compiles and executes both the real-host diagnostic probe and the new synthetic C fixture harness with `clang -Wall -Wextra -Werror`; therefore the harness compile and fixture process returned success on the macOS runner.
 - macOS and Windows Cargo/core test jobs were still in progress at the last poll. The full matrix is **not yet green**; no Contract Validation result has been confirmed for this head.
 - PR #176 description and the review record were updated to distinguish the successful harness step from the still-pending full matrix.
+
+
+### PR #176 fixture review correction — 2026-11-30
+
+- The initial head `0db2f9997ea1741e25cc22c6c5b99911cf9f5600` completed Rust Core Tests run [#46463334752](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46463334752) successfully on Ubuntu, macOS, and Windows. macOS native probe/synthetic fixture compilation and execution, core tests, sandbox capability check, nested APFS boundary test, and fixture cleanup all passed.
+- A source review of the harness found the original negative-offset test only generated a positive but unaligned computed address. Corrected the fixture to force a genuinely negative computed payload offset and added an `INT32_MAX` positive-offset case.
+- Corrected head: `8aa16d8ccbeb77c60647c5f6047203536cde6d43`. A fresh exact-head run is pending; the earlier green run is not evidence for the corrected head.
+- PR #176 remains draft/open. Keep status **Submitted / exact-head validation pending** until the rerun completes. No Contract Validation result is confirmed.
