@@ -1,6 +1,6 @@
 # LOCO Agent — Project Progress Tracker
 
-**Last reconciled:** 2026-11-26  
+**Last reconciled:** 2026-11-30  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
 
 ## How to use this tracker
