@@ -184,3 +184,12 @@ The exact source and test were re-fetched at head 36bbc51 and inspected; the cha
 ## C path-API diagnostic fix CI progress — 2026-12-01
 
 Exact-head TypeScript CI #46564420565 passed on Node 20 and Node 22: both logs show 3 suites / 34 tests passed, including the sidecar-client tests, with compile and lint steps completed. Exact-head Rust Core Tests #46564420777 has passed Ubuntu and macOS; the macOS job compiled all three C probes with `clang -Wall -Wextra -Werror`, the synthetic harness printed the new descriptor-probe continuation PASS and all-fixtures-passed message, Rust tests reported 121 passed / 0 failed / 1 ignored, and APFS cleanup completed. Windows remained in progress at the latest poll. Full Rust matrix is not yet claimed; Contract Validation is not associated/confirmed.
+
+
+## Exact-head diagnostic matrix complete and PR #173 test-evidence review — 2026-12-01
+
+PR #176 head `36bbc51c4c6934438c18e5400d265857efc5182e` is now validated by exact-head TypeScript CI #46564420565 (Node 20 and 22; 3 suites / 34 tests each) and Rust Core Tests #46564420777 (Ubuntu, macOS and Windows). The Windows log confirms 121 passed / 0 failed / 1 ignored, the real secondary NTFS mountpoint test passed, and the VHDX was detached during cleanup. The macOS log confirms strict C compilation, the omitted-path-flags continuation regression and synthetic fixtures passed. Contract Validation is not associated/confirmed for this exact head. Existing non-fatal Windows compiler warnings remain.
+
+A scoped review of PR #173 at exact head `262194542fba081285a1b2ffbdde209c14d2fd65` found that its host-map-driven nested System/Library test verifies the no-firmlink path and directly asserts `preflight_entry_path()` returns `FirmlinkBoundary`. However, it does not invoke the adapter's `capture()` path or instrument the later `openat`/content-read boundary, so the test name/description's “before open” claim is stronger than the actual evidence. Review comment #7299248300 requests an end-to-end capture-path assertion or narrower wording. This is a test-evidence gap, not a demonstrated production authorization defect.
+
+This test remains cross-volume System/Data evidence only. It does not close the same-volume nested-firmlink gap, resolve issue #74's `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy, or constitute independent native security approval. The adapter remains unaccepted for production authorization until those gates and independent review are satisfied.
