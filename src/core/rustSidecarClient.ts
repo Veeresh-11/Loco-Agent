@@ -54,6 +54,10 @@ export class RustSidecarClient implements vscodeDisposable {
 
   async evaluate(proposal: JsonObject, signal?: AbortSignal): Promise<SidecarDecision> {
     if (this.busy) throw new Error('A sidecar request is already in progress.');
+    const submittedProposalId = proposal.proposalId;
+    if (typeof submittedProposalId !== 'string' || !isValidId(submittedProposalId)) {
+      throw new Error('Invalid proposal ID.');
+    }
     this.busy = true;
     try {
       throwIfAborted(signal);
@@ -71,6 +75,7 @@ export class RustSidecarClient implements vscodeDisposable {
       const decision = response.decision;
       if (decision.contractVersion !== PROTOCOL_VERSION ||
           typeof decision.proposalId !== 'string' ||
+          decision.proposalId !== submittedProposalId ||
           !['deny', 'approval_required', 'allow'].includes(String(decision.decision)) ||
           typeof decision.reasonCode !== 'string' || !/^[A-Z0-9_]{1,64}$/.test(decision.reasonCode) ||
           typeof decision.message !== 'string' || decision.message.length > 2000) {
