@@ -117,3 +117,15 @@ Run [#46560033604](https://github.com/Veeresh-11/Loco-Agent/actions/runs/4656003
 PR #175 exact head `53d9285c7b1410431c095b786f9e1434473ef6c9` was reviewed for checked size arithmetic, attrreference relative-offset bounds, required returned attributes, optional per-entry error handling, fixed-field ordering, 4-byte alignment, payload bounds, exact NUL termination, absolute no-firmlink path, name/path overlap, and bulk cursor advancement. No new actionable defect was established. Review comment [#7298664028](https://github.com/Veeresh-11/Loco-Agent/pull/175#issuecomment-7298664028) records the scope. This is implementation-author review, not independent security approval.
 
 PR #176 current head `c9208be56bc38db2123f8a819391bfbbe310bcc1` passed Rust Core Tests [#46560402409](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560402409) on Ubuntu, Windows, and macOS. The macOS job compiled both C files with `clang -Wall -Wextra -Werror`; the returned-flags tests passed for present, omitted, and truncated fields; the existing synthetic bulk parser suite passed; the native probe ran on macOS 26.7.2 (25G332); nested APFS fixture cleanup completed. Contract Validation is not confirmed. The fix is diagnostic-only and does not resolve issue #74 or establish production authorization semantics.
+
+
+## PR #104 descriptor/path binding follow-up — 2026-12-01
+
+**Reviewed head:** `a52d5b64929c10c3596b45db38ca902ac8f88ecc`  
+**Review type:** implementation-author scoped coding review; not independent security approval.
+
+Re-read the live adapter and patch with focus on the descriptor/path binding sequence and bulk scan. Confirmed that each scan opens a fresh directory file description relative to the retained parent; enumeration is bounded; each record length and returned-attribute bitmap is checked; the parser validates fixed-field ordering, aligned checked attrreference ranges, terminators, absolute path shape and name/path payload separation; and malformed records or nonzero per-entry errors fail closed. The preflight path must equal the retained parent descriptor's no-firmlink path joined with the requested name. After open, the descriptor path is compared with the preflight path and checked beneath the retained root, with filesystem identity, file type, link count and before/after metadata checks retained.
+
+**Result:** no new actionable implementation defect was established in this scoped pass. Posted follow-up comment [#7298819067](https://github.com/Veeresh-11/Loco-Agent/pull/104#issuecomment-7298819067).
+
+**Evidence gap:** available native tests cover real System/Data mappings, ordinary entries, symlink controls and concurrent scans, but do not demonstrate a same-volume nested-firmlink adversarial case. Therefore the path-equality and descriptor-binding chain is not established for that topology. This review does not replace independent security review or resolve issue #74's documented `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy. Keep PR #104 and its dependent stack draft/open; no production security acceptance.
