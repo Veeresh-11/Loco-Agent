@@ -1196,3 +1196,10 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - The prior sidecar proposal-ID fix remains validated on previous exact head 16677eb (Rust Core Tests #46563903711 and TypeScript CI #46563903230); latest diagnostic commits supersede that head and require fresh CI before PR status is updated.
 - Issue #74, the same-volume nested-firmlink evidence gap, independent native security review, and Contract Validation remain unresolved/not confirmed. PR #176 remains draft/open; no PRs merged/closed and no branches deleted. All branches reviewed remains NO.
 - Next: inspect exact-head CI #46564420565/#46564420777 and C strict compile output; then continue review of the production adapter descriptor/path acquisition sequence without relaxing the native acceptance gates.
+
+
+### C path-API diagnostic fix CI progress — 2026-12-01
+
+- Exact-head TypeScript CI #46564420565 completed successfully on Node 20 and Node 22. Both logs show all 3 suites and all 34 tests passed, including `rustSidecarClient.test.ts`; compile and lint steps completed.
+- Exact-head Rust Core Tests #46564420777: Ubuntu and macOS jobs completed successfully. The macOS job confirms all three C probes compiled under `clang -Wall -Wextra -Werror`; the synthetic harness printed `PASS descriptor probe continues when path flags are omitted` and `All synthetic macOS bulk-record parser fixtures passed`; Rust tests reported 121 passed, 0 failed, 1 ignored; APFS fixture cleanup completed. Windows job remains in progress at the latest poll.
+- Status for commits f1139bc... and 36bbc51... is **TypeScript matrix passed; Rust macOS/Ubuntu passed; Windows pending**. Do not mark full Rust matrix green until the Windows job concludes. Contract Validation not associated/confirmed.
