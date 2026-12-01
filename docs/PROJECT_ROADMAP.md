@@ -302,3 +302,11 @@ Run [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/4646496
 - PR #176 exact-head Rust Core Tests #46464968337 attempt 2 passed Ubuntu, Windows, and macOS. The macOS log confirms strict-warning compilation of the probe and fixture harness, all synthetic fixtures passing, 121 Rust tests passing (1 ignored), sandbox capability check, nested APFS fixture, and cleanup. Contract Validation is not confirmed for this commit.
 - PR #106 path-API diagnostic review found the `fgetattrlist` result path reads flags without verifying `ATTR_CMN_FLAGS` in the returned bitmap; posted finding #7298334650. This is diagnostic evidence integrity, not authorization. Fix and regression check required in the descendant probe branch.
 - Updated the tracker, bulk adapter review, and firmlink evidence note. Keep PRs draft/open; issue #74 and independent native security review remain blockers.
+
+
+### PR #176 returned-flags fix and PR #104 scoped review — 2026-12-01
+
+- Fixed the reviewed diagnostic `fgetattrlist` omission in commit `309f46b1551695e2b5b056f26e688818d22e885e`: shared result decoding validates `ATTR_CMN_FLAGS` in the returned bitmap before reading flags and reports `NOT_RETURNED` when absent.
+- Added synthetic present/omitted/truncated returned-flags regression cases. Exact-head Rust Core Tests #46560033604 was queued/in progress at update time; do not claim validation until all jobs pass and macOS logs are inspected. Contract Validation is unconfirmed.
+- PR #104 scoped review covered the parser's bounds/bitmap/error handling, entry path payload validation, independent directory scan offsets, bounded enumeration, and fail-closed pre-open comparison. No new actionable defect established; comment #7298468572. This is not independent security approval.
+- Same-volume nested-firmlink evidence and issue #74's `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy remain unresolved. Keep stack draft/open.
