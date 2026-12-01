@@ -89,3 +89,19 @@ Reviewed the complete PR #106 patch: the C bulk-record diagnostic, the path-API 
 This finding affects diagnostic evidence integrity, not authorization behavior. It was posted to [PR #106 comment #7298334650](https://github.com/Veeresh-11/Loco-Agent/pull/106#issuecomment-7298334650). The old PR #106 snapshot's bulk parser also predates the later stricter parser/cursor work in PRs #175/#176; those later changes do not automatically fix the separate `fgetattrlist` returned-bit omission.
 
 **Disposition:** one actionable follow-up remains. Keep the native evidence stack draft/open until fixed, tested, and independently reviewed. Issue #74's `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy remains unresolved.
+
+
+## PR #104 bulk-entry adapter scoped coding review — 2026-12-01
+
+**Reviewed head:** `a52d5b64929c10c3596b45db38ca902ac8f88ecc`  
+**Review type:** implementation-author scoped coding review; not independent security approval.
+
+Reviewed the bulk-entry parser's returned-attribute and per-entry-error handling, checked attrreference arithmetic and payload bounds, name/path terminators and payload separation, fresh directory open-file-description for each scan, bounded directory enumeration, and fail-closed comparison of the kernel-returned entry path against the retained parent descriptor path plus requested name before opening.
+
+**Result:** no new actionable defect was established in this pass. Review comment [#7298468572](https://github.com/Veeresh-11/Loco-Agent/pull/104#issuecomment-7298468572) records the scope and limitations.
+
+**Remaining limitations:** the PR explicitly lacks a same-volume nested-firmlink adversarial fixture. The documented issue #74 discrepancy between published `SF_FIRMLINK` semantics and hosted `SF_NOUNLINK` observations remains unresolved. This review does not establish production confinement correctness or replace independent security review.
+
+## PR #176 returned-flags diagnostic fix — 2026-12-01
+
+Commit `309f46b1551695e2b5b056f26e688818d22e885e` adds shared safe result decoding for `getattrlistat` and `fgetattrlist`: validate the record length, read the returned bitmap, require `ATTR_CMN_FLAGS` before consuming the flags word, and emit `flags=NOT_RETURNED` if omitted. Synthetic tests cover present, omitted, and truncated flags results. Exact-head Rust Core Tests #46560033604 was queued/in progress when recorded; validation remains pending the complete matrix and macOS logs. Diagnostic-only, no authorization changes.
