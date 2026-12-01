@@ -141,3 +141,10 @@ Reviewed the TypeScript parent client and its descendant capability-handshake ch
 **Actionable finding:** `RustSidecarClient.evaluate()` checks that `decision.proposalId` is a string but does not compare it to the proposal ID submitted in the current request. The transport request ID correlates the response frame but does not bind the nested proposal identifier. Consequently, a well-formed `allow` decision carrying another proposal's ID could be returned to the caller for the current proposal. Requested capturing and validating the submitted ID, requiring exact equality before returning the decision, and adding a mismatch regression that verifies rejection and child termination.
 
 Posted [PR #103 comment #7298913003](https://github.com/Veeresh-11/Loco-Agent/pull/103#issuecomment-7298913003). No code fix or test execution is claimed in this review. This is a protocol-integrity issue, not evidence that the sidecar grants execution or workspace-write authority. PR #103 remains draft/open. This review does not replace independent security review or resolve issue #74.
+
+
+## PR #103 sidecar proposal-ID binding fix — 2026-12-01
+
+The actionable proposal-binding finding was implemented on descendant PR #176 branch test/macos-diagnostic-c-record-fixtures without rewriting the parent branch history. Commit 72e16e87fab6b050a1a68bc799863b84ed97bdfd validates and captures the submitted proposal ID before sidecar evaluation and requires the returned decision's proposalId to match exactly. Commit 315b97c4f1572a652d9395e64908d7258ddc9171 adds a fake-sidecar mismatch regression asserting rejection and child termination.
+
+The modified code was re-read after commit; the mismatch reaches the existing catch/termination path before a decision can be returned. Exact-head workflow lookup currently exposes no associated PR-triggered run, so execution/CI status remains pending and unverified. Do not treat the test as passing until exact-head CI and its logs are inspected. This is protocol-integrity hardening only; it does not enable privileged operations, resolve issue #74, supply same-volume nested-firmlink evidence, or replace independent security review.
