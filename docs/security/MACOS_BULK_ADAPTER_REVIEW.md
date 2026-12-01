@@ -172,3 +172,10 @@ PR #176 exact head `16677ebd02eda2e1853593cd45d6a480b031feee` passed Rust Core T
 A subsequent scoped review of the current C path-API diagnostic found two diagnostic-quality issues in `print_path_api_flags()`: when `getattrlistat` returns a valid buffer whose returned bitmap omits `ATTR_CMN_FLAGS`, the function logs `NOT_RETURNED` and returns before collecting the independent `fgetattrlist` observation; and six path-API output format strings contain a doubled backslash before `n`, printing literal `\\n` rather than line breaks. The separate APFS volume identity probe was inspected without an additional finding. Posted PR #176 comment #7299079873. No code fix or test execution is claimed for these new findings. They affect diagnostic evidence completeness/readability, not production authorization.
 
 Issue #74's `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy, same-volume nested-firmlink evidence gap, and independent native security review remain unresolved. This scoped implementation-author review is not independent security approval.
+
+
+## C path-API diagnostic review fixes — 2026-12-01
+
+The two diagnostic-quality findings from scoped review comment #7299079873 were implemented on PR #176. Commit f1139bcfad67dd920307348d45ec8f237d2000aa changes print_path_api_flags() so a valid getattrlistat response omitting ATTR_CMN_FLAGS is reported but does not suppress the independent fgetattrlist observation; malformed responses still return early. It also corrects six doubled newline escapes. Commit 36bbc51c4c6934438c18e5400d265857efc5182e adds a regression for continuation behavior on omitted/present/malformed status values.
+
+The exact source and test were re-fetched at head 36bbc51 and inspected; the changes are present and no doubled newline escapes remain in the path probe. Exact-head TypeScript CI #46564420565 and Rust Core Tests #46564420777 are queued, so validation remains pending. These changes improve diagnostic completeness/readability only and do not change production authorization semantics. Issue #74, same-volume nested-firmlink evidence, independent native review and Contract Validation remain unresolved/not confirmed.
