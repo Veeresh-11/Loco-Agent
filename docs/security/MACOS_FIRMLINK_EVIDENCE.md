@@ -90,3 +90,10 @@ A subsequent source review found that the name payload lower bound reserved the 
 PR #106 updated head `ba088e03e610e5c835f6b131b90a22ac75334877` passed Rust Core Tests run [#45997726375](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45997726375) on Ubuntu, Windows and macOS. The parser robustness fixes are validated by that matrix; the flag semantics discrepancy remains unresolved.
 
 PR #107 has been reconciled onto the validated #106 head in merge commit `e013d8e0fa5be7e14e0a4ed38a50bfe5cdeda5bb`. Exact-head Contract Validation [#45998186236](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998186236) was in progress and Rust Core Tests [#45998186291](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998186291) queued at the last poll. These workflows must complete on the reconciled commit before #107 is considered CI-green.
+
+
+## Returned-flags diagnostic correction — 2026-12-01
+
+Follow-up to the PR #106 review finding: commit `309f46b1551695e2b5b056f26e688818d22e885e` adds `read_returned_flags` and uses it for both `getattrlistat` and `fgetattrlist` results. The helper validates the returned record length and checks `ATTR_CMN_FLAGS` in the returned bitmap before reading the subsequent flags word. If the bit is absent, the probe emits `flags=NOT_RETURNED`; malformed or truncated results are rejected.
+
+Synthetic fixtures now cover (1) a present flags bit and correct extraction, (2) an omitted bit with a sentinel value proving the following bytes are not read as flags, and (3) a truncated flags field. Exact-head Rust Core Tests [#46560033604](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560033604) was queued/in progress when recorded; this correction is not considered CI-validated until the full matrix and macOS fixture log complete. Diagnostic-only; no authorization behavior changes. Issue #74's native signal discrepancy remains unresolved.
