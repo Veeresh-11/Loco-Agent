@@ -1,6 +1,6 @@
 # LOCO Agent — Project Progress Tracker
 
-**Last reconciled:** 2026-11-30  
+**Last reconciled:** 2026-12-01  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
 
 ## How to use this tracker
@@ -1071,3 +1071,12 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - Posted scoped review comment [#7285719618](https://github.com/Veeresh-11/Loco-Agent/pull/173#issuecomment-7285719618), and updated `docs/security/MACOS_BULK_ADAPTER_REVIEW.md`. This remains implementation-author review, not independent security approval.
 - PR #173 remains open/draft. The nested System/Data regression improves evidence but does not resolve issue #74 or certify general firmlink confinement. No PRs were merged/closed and no branches were deleted.
 - **Next:** complete PR #176 attempt 2 macOS job and record exact-head outcome; then continue independent native security review and issue #74 reconciliation. All branches reviewed remains **NO**.
+
+### PR #176 exact-head CI completion and PR #106 diagnostic probe review — 2026-12-01
+
+- Exact-head Rust Core Tests [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46464968337), attempt 2, completed **successfully** on head `3e4018f6fa8b305557fc005b2c03cbbe13bec4cd`. Ubuntu, Windows, and macOS all passed. The macOS log confirms both C files compiled with `clang -Wall -Wextra -Werror`, the synthetic fixture harness printed `All synthetic macOS bulk-record parser fixtures passed`, Rust tests reported 121 passed / 0 failed / 1 ignored, sandbox capability check passed, nested APFS fixture passed, and cleanup detached the APFS image.
+- The only workflow associated with this exact commit is Rust Core Tests; Contract Validation is not associated/confirmed. PR #176 is therefore **Rust Core Tests CI green**, not fully accepted. Keep draft/open pending any required independent review and the stack's unresolved native-security gates.
+- Completed the next scoped review of PR #106's diagnostic evidence probe at head `c3f35dae2c628ff795869f7c62f26fb38913de2f`. Found one actionable diagnostic correctness issue: the `fgetattrlist` branch reads/prints the flags word without first requiring `ATTR_CMN_FLAGS` in the returned bitmap. If the bit is omitted in a sufficiently long record, unrelated bytes may be presented as flags. Posted finding [#7298334650](https://github.com/Veeresh-11/Loco-Agent/pull/106#issuecomment-7298334650). This is evidence integrity, not an authorization bypass.
+- PR #106's bulk parser/cursor code is an older snapshot; the stricter parser and synthetic harness validation are in descendant PRs #175/#176. The identified `fgetattrlist` check remains a follow-up for the current descendant probe branch; do not mark the evidence probe fully reviewed/accepted until corrected and tested.
+- Updated `docs/security/MACOS_BULK_ADAPTER_REVIEW.md` and the PR #106 evidence note. PRs #104/#106/#175/#176 remain open/draft; no merge/closure or branch deletion. Issue #74 remains open; never equate `SF_NOUNLINK` with `SF_FIRMLINK`.
+- **Next:** fix the missing `ATTR_CMN_FLAGS` returned-bit check in the current descendant C probe, add/execute an appropriate regression check, then update exact-head CI and review records. Independent native security review remains a separate gate.
