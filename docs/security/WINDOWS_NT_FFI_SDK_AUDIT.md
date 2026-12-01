@@ -158,3 +158,12 @@ Together with the repository's raw runtime probes on Windows Server 2022 build 2
 ## Review disposition
 
 The static x64 layout comparison found no field-size or offset mismatch in the declarations listed above. This is not independent approval. Keep the Windows FFI and workspace snapshot PR stack draft until the `OBJ_DONT_REPARSE` user-mode contract discrepancy, expanded Windows version matrix, and independent native security review are resolved.
+
+
+## PR #112 exact-head Windows adapter follow-up review — 2026-12-01
+
+Reviewed PR #112 at exact head da6b484b908fc56364e43bbfa01aad0b3de85739. The scoped pass covered canonical volume-GUID root validation and fixed-local/NTFS admission; retained root and per-component handle-relative opens; OBJ_DONT_REPARSE use with post-open reparse/directory attribute checks; FILE_ID_INFO volume and file identity; all-zero 128-bit ID sentinel rejection; final regular-file type, link-count and size checks; bounded reads; and before/after metadata/identity comparison. The final file open's sharing mode does not grant concurrent writers or deleters compatible sharing. No additional actionable defect was established in this implementation-author pass. PR comment [#7299478467](https://github.com/Veeresh-11/Loco-Agent/pull/112#issuecomment-7299478467) records the review scope and result. This is not independent security approval.
+
+Exact-head Rust Core Tests [#45949106596](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45949106596) passed all nine matrix jobs; Contract Validation [#45949106692](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45949106692) passed. Both Windows Server 2022/2025 jobs reported 124 passed / 0 failed / 1 ignored; the real secondary NTFS volume fixture and the all-zero/nonzero file-ID tests passed. macOS 15 arm64 and Intel each reported 130 passed / 0 failed / 1 ignored. These are exact-runner observations, not universal platform guarantees.
+
+Disposition unchanged: retain OBJ_DONT_REPARSE, post-open checks, and fail-closed behavior. The user-mode NtCreateFile documentation caveat remains unresolved; the tested matrix does not cover other Windows releases, architectures, filesystems, redirectors, or filter drivers. Keep PR #112 draft/open pending authoritative contract clarification and independent native security review.
