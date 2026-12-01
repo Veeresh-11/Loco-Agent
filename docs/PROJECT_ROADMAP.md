@@ -310,3 +310,9 @@ Run [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/4646496
 - Added synthetic present/omitted/truncated returned-flags regression cases. Exact-head Rust Core Tests #46560033604 was queued/in progress at update time; do not claim validation until all jobs pass and macOS logs are inspected. Contract Validation is unconfirmed.
 - PR #104 scoped review covered the parser's bounds/bitmap/error handling, entry path payload validation, independent directory scan offsets, bounded enumeration, and fail-closed pre-open comparison. No new actionable defect established; comment #7298468572. This is not independent security approval.
 - Same-volume nested-firmlink evidence and issue #74's `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy remain unresolved. Keep stack draft/open.
+
+
+### PR #176 returned-flags fixture CI correction — 2026-12-01
+
+- Run #46560033604 failed at macOS strict compilation of the synthetic C harness due to a literal escaped newline in the test invocation. The diagnostic probe compiled and ran; the fixture harness did not. Ubuntu core tests passed and Windows was cancelled. This is a source compile failure, not an environmental cancellation.
+- Corrected the harness entrypoint in commit `a75d3f53b9d580ccebc9ea8528915fcf0f6b573b`. Exact-head CI for this corrected commit was not yet visible; validation remains pending. Do not claim the regression fixtures passed.
