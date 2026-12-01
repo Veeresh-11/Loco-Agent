@@ -1137,3 +1137,15 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - **Status:** actionable finding open; no code fix or test execution is claimed. This is protocol-integrity hardening, not evidence of a privileged-operation authorization bypass. PR #103 remains draft/open; its dependent PR #104 and broader stack remain unmerged. This scoped review is not independent security approval.
 - Issue #74 remains open. Same-volume nested-firmlink evidence and independent native security review remain release gates. No PRs merged/closed; no branches deleted. All branches reviewed remains **NO**.
 - **Next:** fix the proposal-ID binding on the current descendant client branch, add and run the mismatched-proposal regression, validate the exact head across CI, then review the updated client and preserve all native-firmlink acceptance gates.
+
+
+### PR #103 sidecar proposal-ID binding fix on descendant PR #176 — 2026-12-01
+
+- Executed the prior next task on the current top descendant branch test/macos-diagnostic-c-record-fixtures (PR #176), preserving the existing stacked history without rewriting parent branches.
+- Source commit 72e16e87fab6b050a1a68bc799863b84ed97bdfd updates src/core/rustSidecarClient.ts: capture the submitted proposal.proposalId, require it to satisfy the existing protocol ID grammar before starting/evaluating, and reject any returned decision.proposalId that is not an exact match.
+- Test commit 315b97c4f1572a652d9395e64908d7258ddc9171 updates src/__tests__/rustSidecarClient.test.ts: the fake sidecar can return a different semantic proposal ID; the regression expects rejection and verifies child termination. Existing matching-ID and transport request-ID mismatch tests remain.
+- Re-reviewed the modified client and test: the check is performed before returning a decision, independent of transport request-ID correlation; mismatch flows through the existing catch/terminate fail-closed path. No privileged operation is enabled by this client result.
+- Validation: exact head is 315b97c4f1572a652d9395e64908d7258ddc9171. Workflow lookup currently returns no associated PR-triggered run; test execution and CI are therefore pending/unverified. Do not claim the new regression passed until exact-head Node/TypeScript CI is visible and its test logs are inspected. PR #176 remains draft/open.
+- Posted a follow-up note on PR #103 to link the implementation in its descendant branch. This scoped implementation-author review is not independent security approval.
+- Native acceptance gates are unchanged: issue #74 remains open; no supported resolution of the SF_FIRMLINK / hosted SF_NOUNLINK discrepancy, same-volume nested-firmlink evidence, or independent native security review is claimed. All branches reviewed remains NO. No PRs merged/closed and no branches deleted.
+- Next: obtain and inspect exact-head TypeScript CI for 315b97c4...; if the workflow is not automatically triggered, use the repository's supported CI trigger or record the limitation. Then continue the next unreviewed component without relaxing native acceptance gates.
