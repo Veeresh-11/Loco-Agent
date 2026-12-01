@@ -205,7 +205,9 @@ static void dump_bulk_records(const unsigned char *buffer, size_t buffer_len,
     }
 }
 
-/* 1: flags safely available; 0: requested attribute omitted; -1: malformed. */
+/* 1: flags safely available; 0: requested attribute omitted; -1: malformed.
+ * The returned bitmap, not the requested bitmap, governs field decoding.
+ */
 static int read_returned_flags(const unsigned char *buffer, size_t capacity,
                                attribute_set_t *returned, uint32_t *flags) {
     uint32_t length = 0;
