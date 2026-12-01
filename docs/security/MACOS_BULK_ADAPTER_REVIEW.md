@@ -76,3 +76,16 @@ The regression reads the OS-provided `/usr/share/firmlinks` map, selects nested 
 Exact-head Rust Core Tests [#46003225466](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46003225466) passed Ubuntu, Windows, and macOS. The macOS job completed the native probe, nested APFS fixture, core tests, sandbox capability check, and cleanup. Contract Validation [#46003225480](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46003225480) also passed at this exact head.
 
 This regression is evidence for the OS-provided nested System/Data mappings on the tested macOS runner. It does not resolve issue #74's documented `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy, prove every supported OS/filesystem configuration, or replace independent native security review. PR #173 remains draft/open.
+
+## PR #106 native diagnostic evidence probe review — 2026-12-01
+
+**Reviewed head:** `c3f35dae2c628ff795869f7c62f26fb38913de2f`  
+**Review type:** implementation-author scoped coding review; not independent security approval.
+
+Reviewed the complete PR #106 patch: the C bulk-record diagnostic, the path-API comparison helper, the Rust Core Tests path-filter change, and the evidence note. Exact-head descendant validation in PR #176 run #46464968337 attempt 2 also confirms the current hardened probe and synthetic harness compile with `clang -Wall -Wextra -Werror`; all synthetic fixtures passed, Rust Core Tests passed on all three OS jobs, the sandbox capability check and nested APFS fixture passed, and cleanup completed.
+
+**Actionable finding:** `print_path_api_flags()` checks `ATTR_CMN_FLAGS` in the returned bitmap for the `getattrlistat` result, but the subsequent `fgetattrlist` success path only checks buffer length. It copies the returned bitmap and then unconditionally reads the following 4 bytes as flags without verifying `(returned.commonattr & ATTR_CMN_FLAGS) != 0`. If that attribute is omitted in a sufficiently long result, the probe can print unrelated bytes as a flags value. Require the returned bit before reading/printing the field and emit an explicit `flags=NOT_RETURNED` result otherwise.
+
+This finding affects diagnostic evidence integrity, not authorization behavior. It was posted to [PR #106 comment #7298334650](https://github.com/Veeresh-11/Loco-Agent/pull/106#issuecomment-7298334650). The old PR #106 snapshot's bulk parser also predates the later stricter parser/cursor work in PRs #175/#176; those later changes do not automatically fix the separate `fgetattrlist` returned-bit omission.
+
+**Disposition:** one actionable follow-up remains. Keep the native evidence stack draft/open until fixed, tested, and independently reviewed. Issue #74's `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy remains unresolved.
