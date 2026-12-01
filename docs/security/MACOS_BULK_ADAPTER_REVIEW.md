@@ -129,3 +129,15 @@ Re-read the live adapter and patch with focus on the descriptor/path binding seq
 **Result:** no new actionable implementation defect was established in this scoped pass. Posted follow-up comment [#7298819067](https://github.com/Veeresh-11/Loco-Agent/pull/104#issuecomment-7298819067).
 
 **Evidence gap:** available native tests cover real System/Data mappings, ordinary entries, symlink controls and concurrent scans, but do not demonstrate a same-volume nested-firmlink adversarial case. Therefore the path-equality and descriptor-binding chain is not established for that topology. This review does not replace independent security review or resolve issue #74's documented `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy. Keep PR #104 and its dependent stack draft/open; no production security acceptance.
+
+
+## PR #103 TypeScript sidecar proposal binding review — 2026-12-01
+
+**Reviewed head:** `15e9a8ce6d7d1a974fc04e369e8fffb899119916`  
+**Review type:** implementation-author scoped coding review; not independent security approval.
+
+Reviewed the TypeScript parent client and its descendant capability-handshake changes for handshake validation, runtime capability-name validation/lifecycle, single-request serialization, transport request-ID correlation, frame parsing, timeout/cancellation termination, and decision payload validation.
+
+**Actionable finding:** `RustSidecarClient.evaluate()` checks that `decision.proposalId` is a string but does not compare it to the proposal ID submitted in the current request. The transport request ID correlates the response frame but does not bind the nested proposal identifier. Consequently, a well-formed `allow` decision carrying another proposal's ID could be returned to the caller for the current proposal. Requested capturing and validating the submitted ID, requiring exact equality before returning the decision, and adding a mismatch regression that verifies rejection and child termination.
+
+Posted [PR #103 comment #7298913003](https://github.com/Veeresh-11/Loco-Agent/pull/103#issuecomment-7298913003). No code fix or test execution is claimed in this review. This is a protocol-integrity issue, not evidence that the sidecar grants execution or workspace-write authority. PR #103 remains draft/open. This review does not replace independent security review or resolve issue #74.
