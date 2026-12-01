@@ -222,6 +222,11 @@ static int read_returned_flags(const unsigned char *buffer, size_t capacity,
     return 1;
 }
 
+static int should_probe_descriptor_after_path_result(int flags_status) {
+    /* A missing requested attribute is evidence, not a reason to skip the second API. */
+    return flags_status >= 0;
+}
+
 static void print_path_api_flags(int rootfd, const char *path) {
     struct attrlist attrs;
     memset(&attrs, 0, sizeof(attrs));
@@ -242,15 +247,18 @@ static void print_path_api_flags(int rootfd, const char *path) {
     int flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
     if (flags_status < 0) {
         memcpy(&length, buffer, sizeof(length));
-        printf("getattrlistat path=%s malformed_length=%u\\n", path, length);
+        printf("getattrlistat path=%s malformed_length=%u\n", path, length);
+        return;
+    }
+    if (!should_probe_descriptor_after_path_result(flags_status)) {
         return;
     }
     if (flags_status == 0) {
-        printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\\n", path, returned.commonattr);
-        return;
+        printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n", path, returned.commonattr);
+    } else {
+        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
+               path, flags, returned.commonattr);
     }
-    printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\\n",
-           path, flags, returned.commonattr);
 
     int childfd = openat(rootfd, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (childfd < 0) {
@@ -267,12 +275,12 @@ static void print_path_api_flags(int rootfd, const char *path) {
     } else {
         int flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
         if (flags_status > 0) {
-            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\\n", path, flags, returned.commonattr);
+            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n", path, flags, returned.commonattr);
         } else if (flags_status == 0) {
-            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\\n", path, returned.commonattr);
+            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\n", path, returned.commonattr);
         } else {
             memcpy(&length, buffer, sizeof(length));
-            printf("fgetattrlist path=%s malformed_length=%u\\n", path, length);
+            printf("fgetattrlist path=%s malformed_length=%u\n", path, length);
         }
     }
     close(childfd);
