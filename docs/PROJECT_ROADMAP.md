@@ -296,3 +296,9 @@ Run [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/4646496
 - Exact-head Rust Core Tests #46003225466 passed Ubuntu, Windows, and macOS; Contract Validation #46003225480 passed. The macOS job completed the native probe and nested APFS fixture.
 - Review comment #7285719618 and `docs/security/MACOS_BULK_ADAPTER_REVIEW.md` record the result. PR #173 remains draft/open; independent native security review and issue #74 remain blockers.
 - PR #176 exact-head run #46464968337 attempt 1 had its macOS job cancelled; attempt 2 was queued, with Ubuntu and Windows passed at the latest poll. Do not mark #176 validated until the macOS retry completes.
+
+### PR #176 exact-head green and PR #106 probe review finding — 2026-12-01
+
+- PR #176 exact-head Rust Core Tests #46464968337 attempt 2 passed Ubuntu, Windows, and macOS. The macOS log confirms strict-warning compilation of the probe and fixture harness, all synthetic fixtures passing, 121 Rust tests passing (1 ignored), sandbox capability check, nested APFS fixture, and cleanup. Contract Validation is not confirmed for this commit.
+- PR #106 path-API diagnostic review found the `fgetattrlist` result path reads flags without verifying `ATTR_CMN_FLAGS` in the returned bitmap; posted finding #7298334650. This is diagnostic evidence integrity, not authorization. Fix and regression check required in the descendant probe branch.
+- Updated the tracker, bulk adapter review, and firmlink evidence note. Keep PRs draft/open; issue #74 and independent native security review remain blockers.
