@@ -105,3 +105,8 @@ Reviewed the bulk-entry parser's returned-attribute and per-entry-error handling
 ## PR #176 returned-flags diagnostic fix — 2026-12-01
 
 Commit `309f46b1551695e2b5b056f26e688818d22e885e` adds shared safe result decoding for `getattrlistat` and `fgetattrlist`: validate the record length, read the returned bitmap, require `ATTR_CMN_FLAGS` before consuming the flags word, and emit `flags=NOT_RETURNED` if omitted. Synthetic tests cover present, omitted, and truncated flags results. Exact-head Rust Core Tests #46560033604 was queued/in progress when recorded; validation remains pending the complete matrix and macOS logs. Diagnostic-only, no authorization changes.
+
+
+## PR #176 returned-flags regression test compile failure and correction — 2026-12-01
+
+Run [#46560033604](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560033604) failed at the macOS `clang -Wall -Wextra -Werror` compile of the synthetic fixture harness because the test invocation contained a literal escaped newline. The diagnostic probe compiled and executed, but the synthetic tests did not run. Corrected in commit `a75d3f53b9d580ccebc9ea8528915fcf0f6b573b`; exact-head validation remains pending. Do not treat the returned-flags regression as tested until a new macOS run confirms the three new fixtures.
