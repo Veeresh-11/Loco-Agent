@@ -1250,3 +1250,49 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - The Windows security audit update was committed on PR #112's head branch as documentation-only commit 5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0. Its diff changes only docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md; no adapter code or tests changed.
 - The latest PR #112 head is therefore 5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0, while the nine-job Rust matrix and Contract Validation results recorded above ran against the immediately preceding code head da6b484b908fc56364e43bbfa01aad0b3de85739. No workflows were associated with the documentation-only commit (the workflow path filters do not include this audit document), and the combined status list is empty. Do not label the new documentation commit itself as freshly CI-validated; the reviewed/tested code is unchanged from the validated parent.
 - PR #112 remains draft/open pending authoritative OBJ_DONT_REPARSE contract clarification and independent native security review.
+
+
+## Live reconciliation — 2026-12-01 (continuation handoff)
+
+### Repository and open-PR census
+
+- Repository default branch: `main`. Canonical progress tracker for this workstream remains `docs/PROJECT_PROGRESS_TRACKER.md` on `docs/project-progress-tracker` (PR #148 / reconciliation PR #172 ancestry). A direct lookup on `main` does not find this tracker; do not silently switch the source of truth.
+- Re-enumerated `GET /branches?per_page=100`: page 1 has 100 branches and page 2 has 79 branches, for **179 branches** at this snapshot. This supersedes the older 175-branch count. Every branch head must still be reviewed individually before it can be marked reviewed.
+- Re-enumerated open PRs: page 1 has 100 and page 2 has 55, for **155 open PRs** at this snapshot. Open PRs are not necessarily unique active work (several are stacked/ancestor branches); map each to its branch/head and unique delta before cleanup.
+- **All branches reviewed? NO.** A complete branch inventory is not a code review. Every branch not reviewed at its current exact head SHA remains pending in the repository-wide coding-review / secondary-audit backlog. No branches were deleted and no PRs were merged/closed in this pass.
+- The repository metadata reports default branch `main`; the tracker branch is not mainline yet. Do not describe the tracker as already merged into main.
+
+### PR #176 — current diagnostic/sidecar descendant status
+
+- Current branch: `test/macos-diagnostic-c-record-fixtures`; current PR head: `36bbc51c4c6934438c18e5400d265857efc5182e`; base: `fix/macos-diagnostic-probe-record-bounds-v2` (PR #175 branch).
+- Six changed files: Rust Core Tests workflow, firmlink evidence note, synthetic C record fixture harness, diagnostic C probe, TypeScript sidecar client test, and TypeScript sidecar client.
+- Exact-head Rust Core Tests [#46564420777](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46564420777) passed Ubuntu, macOS and Windows. macOS strict C compilation used `clang -Wall -Wextra -Werror`; the synthetic parser fixtures and returned-flags continuation case passed; APFS boundary fixture cleanup completed. Windows NTFS mount fixture passed and was detached.
+- Exact-head TypeScript CI [#46564420565](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46564420565) passed Node 20 and Node 22; three suites / 34 tests passed on each, including proposal-ID mismatch rejection and sidecar termination.
+- No Contract Validation workflow is associated with this exact head; leave that gate **not confirmed**, not passed.
+- The proposal-ID binding fix and C diagnostic returned-bitmap/path-API corrections are implemented and tested on this head. The C changes remain diagnostic-only; they do not resolve issue #74 or authorize using observed flags/path strings as a security decision.
+- Formal PR reviews: no review submissions and no inline review threads returned for #176 at this check; no requested reviewers. Existing PR comments are author-posted implementation notes, not independent approval.
+- PR #176 remains open/draft. Keep independent native review separate from implementation-author review.
+
+### PR #112 — platform matrix and Windows review disposition
+
+- Current PR #112 head is documentation-only commit `5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0`, parent `da6b484b908fc56364e43bbfa01aad0b3de85739). The nine-job Rust matrix and Contract Validation runs recorded in the earlier entry apply to the parent code head, not to the documentation-only head itself; workflow path filters did not trigger a new validation run for the documentation-only commit.
+- The scoped Windows adapter review found no additional actionable defect at the prior code head. This is implementation-author review, not independent security approval.
+- Keep `OBJ_DONT_REPARSE`, post-open reparse/identity checks, and fail-closed behavior. The user-mode `NtCreateFile` documentation-contract caveat remains unresolved; evidence is bounded to the exact hosted x64/NTFS builds tested.
+- PR #112 remains open/draft. Do not represent the docs-only head as newly CI-validated.
+
+### Active blockers and next execution order
+
+1. Obtain an independent native security review (reviewer must not be the implementation author) covering the macOS, Windows and Linux workspace adapters, their threat model, races, and supported-platform matrix.
+2. Resolve the macOS `SF_FIRMLINK` versus hosted `SF_NOUNLINK` observation using authoritative Apple/APFS evidence; never use `SF_NOUNLINK`, `sunlnk`, `st_dev`, or path-string heuristics as a substitute authorization signal.
+3. Obtain authoritative clarification or an independently reviewed safe alternative for the Windows `OBJ_DONT_REPARSE` / user-mode `NtCreateFile` contract.
+4. Continue the branch-by-branch review backlog by unique commit delta and exact head SHA; prioritize code-bearing native and authority branches, then documentation/test-only branches, then stale/zero-unique-commit ancestors.
+5. Complete approval/authenticator, runtime executable verification, and release provenance gates before any privileged operations. Workspace writes, patch application, command execution, approval grants and execution tokens remain disabled.
+6. Only after acceptance: integrate stacked changes in dependency order, run a secondary audit of all remaining PRs/branches, close only demonstrably superseded PRs, and delete only branches whose unique work is preserved.
+
+### Change log — 2026-12-01
+
+- Corrected branch census from the old 175 snapshot to the live 179 branch snapshot (100 + 79).
+- Added live open-PR census (155 across two pages).
+- Reconciled PR #176 exact-head Rust/TypeScript CI as passed and Contract Validation as unconfirmed.
+- Reaffirmed that no branch is considered reviewed solely because it was inventoried or belongs to a PR with green CI.
+- Reaffirmed pending independent review and the unresolved macOS/Windows native API acceptance gates.
