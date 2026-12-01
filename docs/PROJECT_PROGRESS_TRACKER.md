@@ -1149,3 +1149,11 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - Posted a follow-up note on PR #103 to link the implementation in its descendant branch. This scoped implementation-author review is not independent security approval.
 - Native acceptance gates are unchanged: issue #74 remains open; no supported resolution of the SF_FIRMLINK / hosted SF_NOUNLINK discrepancy, same-volume nested-firmlink evidence, or independent native security review is claimed. All branches reviewed remains NO. No PRs merged/closed and no branches deleted.
 - Next: obtain and inspect exact-head TypeScript CI for 315b97c4...; if the workflow is not automatically triggered, use the repository's supported CI trigger or record the limitation. Then continue the next unreviewed component without relaxing native acceptance gates.
+
+
+### Exact-head CI status update for sidecar proposal-ID fix — 2026-12-01
+
+- Correction to the earlier pending note: workflows are now visible for exact head 315b97c4f1572a652d9395e64908d7258ddc9171. Rust Core Tests run #46563680463 and TypeScript CI run #46563680681 are both in progress.
+- Rust Core Tests: Ubuntu completed successfully; macOS completed successfully, including the sandbox capability check, nested APFS mount-boundary test and APFS fixture cleanup. Windows remains in progress. This is not yet a complete matrix pass.
+- TypeScript CI: Node 20 and Node 22 are still in progress. Node 20 npm install and compile succeeded; its Jest run is active. Node 22 npm install remains active at this snapshot. The mismatched-proposal regression result is not yet verified from logs.
+- Keep the fix status **implemented; exact-head CI in progress**. Do not claim tests passed or change PR #176 out of draft. No Contract Validation run is associated/confirmed at this snapshot.
