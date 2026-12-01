@@ -1099,3 +1099,10 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - Corrected the test entrypoint in follow-up commit `a75d3f53b9d580ccebc9ea8528915fcf0f6b573b` (the call is now on a real new line). This does not change the returned-flags helper or production code. Exact-head workflow association for the corrected commit was not yet visible at the time of this tracker update; validation remains **pending**.
 - Do not describe the returned-flags regression as tested until a new macOS run compiles and executes all three synthetic fixtures (present, omitted, truncated) with `clang -Wall -Wextra -Werror`, and the complete matrix result is recorded.
 - PR #176 remains draft/open. Previous PR #176 head's successful CI does not validate either follow-up commit. Contract Validation remains unconfirmed for the follow-up.
+
+
+### Corrected PR #176 head and fresh CI queued — 2026-12-01
+
+- The test-entrypoint correction was committed at `a75d3f53b9d580ccebc9ea8528915fcf0f6b573b`. An evidence-note documentation commit then advanced the same PR branch and caused the run associated with that intermediate code head (#46560276829) to be cancelled before tests ran; no pass is claimed from that cancelled run.
+- Added a final comment-only C source change to ensure the workflow runs against the branch's current exact head, `c9208be56bc38db2123f8a819391bfbbe310bcc1`. Rust Core Tests [#46560402409](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560402409) is now **pending** for this exact head. Validation remains pending; inspect macOS strict compile and fixture output before updating status to green.
+- Current source still contains the returned-bitmap guard and the corrected real-newline test invocation. No further commits should be made to the PR branch until this run completes, to avoid superseding the exact-head validation.
