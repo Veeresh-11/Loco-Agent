@@ -11,6 +11,7 @@ class FakeChild extends EventEmitter {
   signalCode: NodeJS.Signals | null = null;
   killed = false;
   mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' = 'normal';
+  decisionProposalId = 'p-1';
   capabilities = ['proposal_evaluation'];
 
   constructor() {
@@ -29,7 +30,7 @@ class FakeChild extends EventEmitter {
         response = {
           protocolVersion: '1.0', messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
-          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Proposal accepted for evaluation only.' }
+          decision: { contractVersion: '1.0', proposalId: this.decisionProposalId, decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Proposal accepted for evaluation only.' }
         };
       } else {
         response = { protocolVersion: '1.0', messageType: 'shutdown', requestId: request.requestId, accepted: true };
@@ -103,6 +104,13 @@ describe('RustSidecarClient', () => {
     child.mode = 'wrong-id';
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
       .rejects.toThrow(/response ID/i);
+  });
+
+  it('rejects a decision bound to a different proposal ID and terminates the sidecar', async () => {
+    child.decisionProposalId = 'p-2';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/proposal ID/i);
+    expect(child.killed).toBe(true);
   });
 
   it('rejects oversized stdout frames', async () => {
