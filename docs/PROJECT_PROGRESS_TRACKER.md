@@ -1184,3 +1184,15 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - Posted review comment [#7299079873](https://github.com/Veeresh-11/Loco-Agent/pull/176#issuecomment-7299079873). These findings affect diagnostic completeness/readability, not production authorization. No fix or test execution is claimed for these new findings yet.
 - Issue #74, same-volume nested-firmlink evidence and independent native security review remain blockers. PR #176 remains draft/open; no PRs merged/closed and no branches deleted. All branches reviewed remains **NO**.
 - Next task: correct the two path-API diagnostic issues, add synthetic/helper coverage where practical for independent result collection and newline output, run exact-head C strict compile and CI, then continue remaining native adapter review.
+
+
+### C path-API diagnostic review findings executed — 2026-12-01
+
+- Followed the next task from scoped review comment #7299079873. Implemented both diagnostic-quality fixes on PR #176 branch test/macos-diagnostic-c-record-fixtures.
+- Commit f1139bcfad67dd920307348d45ec8f237d2000aa changes scripts/macos-firmlink-record-probe.c: a valid getattrlistat response with omitted ATTR_CMN_FLAGS is now reported as NOT_RETURNED without suppressing the independent openat + fgetattrlist measurement; malformed buffers still return early. The six affected path-API format strings now use actual newline escapes.
+- Commit 36bbc51c4c6934438c18e5400d265857efc5182e adds synthetic test coverage for the continuation policy: missing/present flag states continue; malformed status does not.
+- Re-fetched source/test at the new exact head and confirmed the helper, branch behavior, regression test and absence of doubled newline escapes. PR #176 body and follow-up comment were updated with the fix and CI status.
+- Exact-head TypeScript CI #46564420565 and Rust Core Tests #46564420777 are queued for 36bbc51; validation remains pending. No test/compile pass is claimed for these latest commits until logs are inspected.
+- The prior sidecar proposal-ID fix remains validated on previous exact head 16677eb (Rust Core Tests #46563903711 and TypeScript CI #46563903230); latest diagnostic commits supersede that head and require fresh CI before PR status is updated.
+- Issue #74, the same-volume nested-firmlink evidence gap, independent native security review, and Contract Validation remain unresolved/not confirmed. PR #176 remains draft/open; no PRs merged/closed and no branches deleted. All branches reviewed remains NO.
+- Next: inspect exact-head CI #46564420565/#46564420777 and C strict compile output; then continue review of the production adapter descriptor/path acquisition sequence without relaxing the native acceptance gates.
