@@ -188,7 +188,8 @@ static void test_read_returned_flags(void) {
     puts("PASS truncated returned flags field rejected");
 }
 
-int main(void) {\n    test_read_returned_flags();
+int main(void) {
+    test_read_returned_flags();
     static const unsigned char valid_name[] = "System";
     static const unsigned char valid_path[] = "/System";
     static const unsigned char no_nul_name[] = {'S','y','s','t','e','m'};
