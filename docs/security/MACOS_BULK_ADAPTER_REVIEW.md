@@ -158,3 +158,8 @@ Correction to the earlier pending note: exact-head workflows are now visible for
 ## Proposal-ID mismatch test correction — 2026-12-01
 
 Exact-head Rust Core Tests #46563680463 passed Ubuntu, macOS and Windows. Exact-head TypeScript CI #46563680681 failed on Node 20 with 33 passed / 1 failed: the client rejected the mismatched proposal but returned the generic invalid-payload message, while the regression expected a proposal-ID-specific message. The mismatch was rejected, but the test assertion did not pass and this head is not accepted. Corrected in commit 16677ebd02eda2e1853593cd45d6a480b031feee by splitting the exact proposal-ID equality check into an explicit branch that throws a dedicated mismatch error before generic payload validation. Re-read source and test confirm the intended code and regression are present. Fresh exact-head TypeScript CI is pending; no test pass is claimed until Node 20/22 logs confirm it.
+
+
+## Corrected proposal-ID mismatch branch CI — 2026-12-01
+
+PR #176 now points to exact head 16677ebd02eda2e1853593cd45d6a480b031feee. Its body records the sidecar follow-up and the first mismatch-test assertion failure/correction. Fresh exact-head Rust Core Tests #46563903711 and TypeScript CI #46563903230 are active; at the latest poll, all three Rust OS jobs and both Node 20/22 jobs remained in progress. No exact-head pass is claimed. The source contains the dedicated mismatch error and the regression remains present.
