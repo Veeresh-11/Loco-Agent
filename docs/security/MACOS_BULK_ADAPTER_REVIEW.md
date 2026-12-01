@@ -110,3 +110,10 @@ Commit `309f46b1551695e2b5b056f26e688818d22e885e` adds shared safe result decodi
 ## PR #176 returned-flags regression test compile failure and correction — 2026-12-01
 
 Run [#46560033604](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560033604) failed at the macOS `clang -Wall -Wextra -Werror` compile of the synthetic fixture harness because the test invocation contained a literal escaped newline. The diagnostic probe compiled and executed, but the synthetic tests did not run. Corrected in commit `a75d3f53b9d580ccebc9ea8528915fcf0f6b573b`; exact-head validation remains pending. Do not treat the returned-flags regression as tested until a new macOS run confirms the three new fixtures.
+
+
+## PR #175 scoped parser review and PR #176 returned-flags CI result — 2026-12-01
+
+PR #175 exact head `53d9285c7b1410431c095b786f9e1434473ef6c9` was reviewed for checked size arithmetic, attrreference relative-offset bounds, required returned attributes, optional per-entry error handling, fixed-field ordering, 4-byte alignment, payload bounds, exact NUL termination, absolute no-firmlink path, name/path overlap, and bulk cursor advancement. No new actionable defect was established. Review comment [#7298664028](https://github.com/Veeresh-11/Loco-Agent/pull/175#issuecomment-7298664028) records the scope. This is implementation-author review, not independent security approval.
+
+PR #176 current head `c9208be56bc38db2123f8a819391bfbbe310bcc1` passed Rust Core Tests [#46560402409](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560402409) on Ubuntu, Windows, and macOS. The macOS job compiled both C files with `clang -Wall -Wextra -Werror`; the returned-flags tests passed for present, omitted, and truncated fields; the existing synthetic bulk parser suite passed; the native probe ran on macOS 26.7.2 (25G332); nested APFS fixture cleanup completed. Contract Validation is not confirmed. The fix is diagnostic-only and does not resolve issue #74 or establish production authorization semantics.
