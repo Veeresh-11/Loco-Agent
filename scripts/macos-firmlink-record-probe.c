@@ -205,6 +205,21 @@ static void dump_bulk_records(const unsigned char *buffer, size_t buffer_len,
     }
 }
 
+/* 1: flags safely available; 0: requested attribute omitted; -1: malformed. */
+static int read_returned_flags(const unsigned char *buffer, size_t capacity,
+                               attribute_set_t *returned, uint32_t *flags) {
+    uint32_t length = 0;
+    const size_t header_size = sizeof(length) + sizeof(*returned);
+    if (buffer == NULL || returned == NULL || flags == NULL || capacity < header_size) return -1;
+    memcpy(&length, buffer, sizeof(length));
+    if ((size_t)length < header_size || (size_t)length > capacity) return -1;
+    memcpy(returned, buffer + sizeof(length), sizeof(*returned));
+    if ((returned->commonattr & ATTR_CMN_FLAGS) == 0) return 0;
+    if ((size_t)length < header_size + sizeof(*flags)) return -1;
+    memcpy(flags, buffer + header_size, sizeof(*flags));
+    return 1;
+}
+
 static void print_path_api_flags(int rootfd, const char *path) {
     struct attrlist attrs;
     memset(&attrs, 0, sizeof(attrs));
@@ -220,24 +235,19 @@ static void print_path_api_flags(int rootfd, const char *path) {
         return;
     }
 
-    uint32_t length = 0;
+    uint32_t length = 0, flags = 0;
     attribute_set_t returned;
-    memcpy(&length, buffer, sizeof(length));
-    if (length < sizeof(length) + sizeof(returned) ||
-        length > sizeof(buffer)) {
-        printf("getattrlistat path=%s malformed_length=%u\n", path, length);
+    int flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
+    if (flags_status < 0) {
+        memcpy(&length, buffer, sizeof(length));
+        printf("getattrlistat path=%s malformed_length=%u\\n", path, length);
         return;
     }
-    memcpy(&returned, buffer + sizeof(length), sizeof(returned));
-    if ((returned.commonattr & ATTR_CMN_FLAGS) == 0 ||
-        length < sizeof(length) + sizeof(returned) + sizeof(uint32_t)) {
-        printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n",
-               path, returned.commonattr);
+    if (flags_status == 0) {
+        printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\\n", path, returned.commonattr);
         return;
     }
-    uint32_t flags = 0;
-    memcpy(&flags, buffer + sizeof(length) + sizeof(returned), sizeof(flags));
-    printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
+    printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\\n",
            path, flags, returned.commonattr);
 
     int childfd = openat(rootfd, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
@@ -253,15 +263,14 @@ static void print_path_api_flags(int rootfd, const char *path) {
     if (result != 0) {
         printf("fgetattrlist path=%s error=%d\n", path, errno);
     } else {
-        memcpy(&length, buffer, sizeof(length));
-        if (length >= sizeof(length) + sizeof(returned) + sizeof(uint32_t) &&
-            length <= sizeof(buffer)) {
-            memcpy(&returned, buffer + sizeof(length), sizeof(returned));
-            memcpy(&flags, buffer + sizeof(length) + sizeof(returned), sizeof(flags));
-            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n",
-                   path, flags, returned.commonattr);
+        int flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
+        if (flags_status > 0) {
+            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\\n", path, flags, returned.commonattr);
+        } else if (flags_status == 0) {
+            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\\n", path, returned.commonattr);
         } else {
-            printf("fgetattrlist path=%s malformed_length=%u\n", path, length);
+            memcpy(&length, buffer, sizeof(length));
+            printf("fgetattrlist path=%s malformed_length=%u\\n", path, length);
         }
     }
     close(childfd);

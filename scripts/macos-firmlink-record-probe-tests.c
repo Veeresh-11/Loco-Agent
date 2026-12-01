@@ -158,7 +158,37 @@ static void expect_case(const char *label, const unsigned char *record,
     printf("PASS %s\n", label);
 }
 
-int main(void) {
+static void test_read_returned_flags(void) {
+    const size_t header = sizeof(uint32_t) + sizeof(attribute_set_t);
+    unsigned char buffer[sizeof(uint32_t) + sizeof(attribute_set_t) + sizeof(uint32_t)] = {0};
+    uint32_t length = (uint32_t)sizeof(buffer), flags = 0, expected = 0x00100000u;
+    attribute_set_t returned = {0}, actual = {0};
+    returned.commonattr = ATTR_CMN_FLAGS;
+    memcpy(buffer, &length, sizeof(length));
+    memcpy(buffer + sizeof(length), &returned, sizeof(returned));
+    memcpy(buffer + header, &expected, sizeof(expected));
+    if (read_returned_flags(buffer, sizeof(buffer), &actual, &flags) != 1 || flags != expected) {
+        fprintf(stderr, "FAIL returned flags extraction\\n"); exit(1);
+    }
+    puts("PASS returned ATTR_CMN_FLAGS is extracted");
+    returned.commonattr = 0;
+    memcpy(buffer + sizeof(length), &returned, sizeof(returned));
+    flags = 0xdeadbeefu;
+    if (read_returned_flags(buffer, sizeof(buffer), &actual, &flags) != 0 || flags != 0xdeadbeefu) {
+        fprintf(stderr, "FAIL omitted returned flags handling\\n"); exit(1);
+    }
+    puts("PASS omitted ATTR_CMN_FLAGS is not read");
+    returned.commonattr = ATTR_CMN_FLAGS;
+    memcpy(buffer + sizeof(length), &returned, sizeof(returned));
+    length = (uint32_t)(header + sizeof(uint16_t));
+    memcpy(buffer, &length, sizeof(length));
+    if (read_returned_flags(buffer, sizeof(buffer), &actual, &flags) != -1) {
+        fprintf(stderr, "FAIL truncated returned flags handling\\n"); exit(1);
+    }
+    puts("PASS truncated returned flags field rejected");
+}
+
+int main(void) {\n    test_read_returned_flags();
     static const unsigned char valid_name[] = "System";
     static const unsigned char valid_path[] = "/System";
     static const unsigned char no_nul_name[] = {'S','y','s','t','e','m'};
