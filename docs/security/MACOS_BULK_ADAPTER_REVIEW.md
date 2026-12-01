@@ -163,3 +163,12 @@ Exact-head Rust Core Tests #46563680463 passed Ubuntu, macOS and Windows. Exact-
 ## Corrected proposal-ID mismatch branch CI — 2026-12-01
 
 PR #176 now points to exact head 16677ebd02eda2e1853593cd45d6a480b031feee. Its body records the sidecar follow-up and the first mismatch-test assertion failure/correction. Fresh exact-head Rust Core Tests #46563903711 and TypeScript CI #46563903230 are active; at the latest poll, all three Rust OS jobs and both Node 20/22 jobs remained in progress. No exact-head pass is claimed. The source contains the dedicated mismatch error and the regression remains present.
+
+
+## Exact-head sidecar validation and next C diagnostic review — 2026-12-01
+
+PR #176 exact head `16677ebd02eda2e1853593cd45d6a480b031feee` passed Rust Core Tests #46563903711 on Ubuntu/macOS/Windows and TypeScript CI #46563903230 on Node 20/22. Both Node logs confirm `rustSidecarClient.test.ts` passed, all 3 suites and all 34 tests passed, and compile/lint completed. The proposal-ID mismatch regression therefore passes on both supported CI Node versions. macOS logs confirm all three C probes compiled with `clang -Wall -Wextra -Werror`, synthetic parser fixtures passed, Rust tests were 121 passed / 0 failed / 1 ignored, and the nested APFS fixture was detached. Contract Validation is not associated/confirmed for this exact head.
+
+A subsequent scoped review of the current C path-API diagnostic found two diagnostic-quality issues in `print_path_api_flags()`: when `getattrlistat` returns a valid buffer whose returned bitmap omits `ATTR_CMN_FLAGS`, the function logs `NOT_RETURNED` and returns before collecting the independent `fgetattrlist` observation; and six path-API output format strings contain a doubled backslash before `n`, printing literal `\\n` rather than line breaks. The separate APFS volume identity probe was inspected without an additional finding. Posted PR #176 comment #7299079873. No code fix or test execution is claimed for these new findings. They affect diagnostic evidence completeness/readability, not production authorization.
+
+Issue #74's `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy, same-volume nested-firmlink evidence gap, and independent native security review remain unresolved. This scoped implementation-author review is not independent security approval.
