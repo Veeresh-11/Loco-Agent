@@ -1157,3 +1157,11 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 - Rust Core Tests: Ubuntu completed successfully; macOS completed successfully, including the sandbox capability check, nested APFS mount-boundary test and APFS fixture cleanup. Windows remains in progress. This is not yet a complete matrix pass.
 - TypeScript CI: Node 20 and Node 22 are still in progress. Node 20 npm install and compile succeeded; its Jest run is active. Node 22 npm install remains active at this snapshot. The mismatched-proposal regression result is not yet verified from logs.
 - Keep the fix status **implemented; exact-head CI in progress**. Do not claim tests passed or change PR #176 out of draft. No Contract Validation run is associated/confirmed at this snapshot.
+
+
+### Sidecar proposal-ID regression assertion correction — 2026-12-01
+
+- Exact-head Rust Core Tests run #46563680463 passed Ubuntu, macOS and Windows. macOS logs confirm the sandbox capability check, nested APFS boundary test and fixture cleanup succeeded.
+- Exact-head TypeScript CI run #46563680681 failed on Node 20: 33 tests passed and the new mismatch test failed only because the client returned the generic Invalid sidecar decision payload error while the test expected a proposal-ID-specific message. The code did reject the mismatched decision and entered the existing termination path; however, the regression did not pass, so this head is not accepted. Node 22 was still running at this point.
+- Corrected the source in commit 16677ebd02eda2e1853593cd45d6a480b031feee: explicitly compare the returned proposal ID with the submitted ID and throw a dedicated mismatch error before generic payload-shape validation. The equality condition is no longer hidden inside the generic validation expression. The mismatch regression remains unchanged and now asserts the dedicated error.
+- Re-read the exact source and test on the corrected branch; both changes are present. Exact-head workflows for 16677eb... are not yet visible in the latest lookup. Validation remains **pending**; do not claim the regression passed until fresh Node 20/22 test logs pass. PR #176 remains draft/open.
