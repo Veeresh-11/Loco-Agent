@@ -316,3 +316,10 @@ Run [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/4646496
 
 - Run #46560033604 failed at macOS strict compilation of the synthetic C harness due to a literal escaped newline in the test invocation. The diagnostic probe compiled and ran; the fixture harness did not. Ubuntu core tests passed and Windows was cancelled. This is a source compile failure, not an environmental cancellation.
 - Corrected the harness entrypoint in commit `a75d3f53b9d580ccebc9ea8528915fcf0f6b573b`. Exact-head CI for this corrected commit was not yet visible; validation remains pending. Do not claim the regression fixtures passed.
+
+
+### PR #176 returned-bitmap fix exact-head CI green; PR #175 scoped review — 2026-12-01
+
+- Current PR #176 head `c9208be56bc38db2123f8a819391bfbbe310bcc1` passed exact-head Rust Core Tests [#46560402409](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560402409) on Ubuntu, Windows, and macOS. The macOS strict C compile succeeded; synthetic cases passed for returned flags present, omitted, and truncated; all bulk parser fixtures passed; the native probe ran on macOS 26.7.2 (25G332); nested APFS fixture cleanup completed. Contract Validation is not confirmed for this head.
+- PR #175 scoped review at `53d9285c7b1410431c095b786f9e1434473ef6c9` found no new actionable defect across checked reference arithmetic/bounds, returned attrs, per-entry errors, alignment, fixed-field layout, NUL/path rules, payload overlap, and bulk cursor checks. Comment #7298664028 records the review. Implementation-author review only; not independent security approval.
+- Issue #74's documented `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy and same-volume nested-firmlink fixture gap remain unresolved. Keep the stack draft/open.
