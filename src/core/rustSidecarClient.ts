@@ -73,9 +73,11 @@ export class RustSidecarClient implements vscodeDisposable {
         throw new Error('Unexpected sidecar response.');
       }
       const decision = response.decision;
+      if (decision.proposalId !== submittedProposalId) {
+        throw new Error('Sidecar decision proposal ID did not match the submitted proposal.');
+      }
       if (decision.contractVersion !== PROTOCOL_VERSION ||
           typeof decision.proposalId !== 'string' ||
-          decision.proposalId !== submittedProposalId ||
           !['deny', 'approval_required', 'allow'].includes(String(decision.decision)) ||
           typeof decision.reasonCode !== 'string' || !/^[A-Z0-9_]{1,64}$/.test(decision.reasonCode) ||
           typeof decision.message !== 'string' || decision.message.length > 2000) {
