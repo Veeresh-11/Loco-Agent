@@ -1518,3 +1518,37 @@ Every branch below remains pending unless the dated review register explicitly r
 - Updated live open-PR inventory: 155 PRs.
 - Added PR #54 macOS adapter rename-out race finding to the coding-review backlog and updated its security document.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-02 (PR #55 Linux race-test review)
+
+### Live inventory and branch-review status
+
+- Refreshed complete branch pagination: **179 branches** (100 + 79).
+- Refreshed open pull-request pagination: **155 open PRs** (100 + 55).
+- PR #55 branch `security/linux-intermediate-directory-race-tests` remains at exact head `16c95dea3a40cf2463c8cac35f30ca99c69b5920`.
+- **All branches reviewed? NO.** The inventory is complete, but branch enumeration is not code review. Each branch remains pending unless a dated coding-review entry records the exact current head SHA. The existing exact-head branch inventory above remains the authoritative pending list; no branch is promoted to reviewed by this census.
+
+### PR #55 review result
+
+- PR: [#55 test(linux): exercise intermediate-directory swap races](https://github.com/Veeresh-11/Loco-Agent/pull/55); draft/open; stacked on PR #54.
+- Reviewed changed file: `core/loco-core/src/linux_snapshot_adapter.rs`; exact PR head `16c95dea3a40cf2463c8cac35f30ca99c69b5920`. The production adapter code is unchanged; this is a test-only delta.
+- Adapter path acquisition uses one descriptor-relative `openat2` call with `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`; no adapter escape was demonstrated by this test review.
+- **Finding:** the barrier does not guarantee reader/writer overlap. There is no assertion that a capture ran while the intermediate path was renamed or while the outside symlink was installed, nor that a fail-closed acquisition was observed. The writer may finish before the reader is scheduled and all 400 captures can pass after restoration. The test is stress coverage, not deterministic evidence that the race window was exercised.
+- **Required correction:** coordinate a phase where the outside symlink remains installed during a capture and assert fail-closed behavior; add an observed-overlap assertion to the stress phase. Retain the outside-sentinel and digest checks. Do not overstate this test as proving race resistance.
+- Exact-head CI: Rust Core Tests run [#45173309705](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45173309705) passed on Ubuntu/macOS/Windows; Contract Validation run [#45173309746](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45173309746) passed. The Linux-only test executes on the Linux runner. CI success does not resolve the determinism finding.
+- No independent review submissions or inline review threads were present. A top-level PR comment records the finding. PR #55 remains draft/open; no merge/close/delete action taken.
+- Respective document updated: `docs/security/LINUX_SNAPSHOT_ACQUISITION_PLAN.md` on the PR #55 branch with exact-head review evidence, finding, and acceptance criteria.
+
+### Next review order
+
+1. PR #56 `test/macos-intermediate-directory-swap-race` — inspect its test determinism, retained-descriptor behavior, outside-sentinel assertions, and exact-head macOS CI; keep PR #55's correction pending in parallel.
+2. PR #53 `security/windows-bounded-file-snapshot` — revalidate current head and unique delta against the Windows adapter review record, including root binding and identity checks.
+3. Continue remaining native adapter/platform test branches in dependency order, then authority/approval branches, then CI/dependency/documentation branches.
+4. Reconcile every branch to PR ancestry and unique commits. Set all-branches YES only after every exact current head has a dated review record.
+
+### Change log — 2026-12-02
+
+- Reconfirmed 179 branches and 155 open PRs using complete pagination.
+- Reviewed PR #55 exact head and recorded the race-test determinism finding in the PR discussion and Linux acquisition plan.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
