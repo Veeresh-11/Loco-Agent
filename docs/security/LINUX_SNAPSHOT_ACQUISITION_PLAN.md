@@ -49,3 +49,14 @@ Pin the exact rustix version and API, review signatures, and compile/test on Lin
 - Open-handle metadata does not make file contents immutable; digest describes captured bytes, and consistency guarantees need testing.
 - Hard links are not path escapes but may expose content linked from elsewhere; define provenance policy if required.
 - NO_XDEV is not mandatory until compatibility tradeoffs are assessed.
+
+
+## Review follow-up — 2026-12-02 (PR #55)
+
+PR #55 (`security/linux-intermediate-directory-race-tests`) adds an adversarial intermediate-directory rename/symlink stress test in `core/loco-core/src/linux_snapshot_adapter.rs`. Reviewed exact PR head `16c95dea3a40cf2463c8cac35f30ca99c69b5920`; the production adapter implementation is unchanged by this test-only PR. The adapter resolves the requested path in one `openat2` call relative to the retained root descriptor with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS`, and opens the final object read-only/nonblocking.
+
+**Review finding — test does not prove the race window was exercised.** The test uses a two-party barrier to release the writer and reader, then runs 200 pathname swaps and 400 captures. It does not synchronize capture attempts with the writer's rename/symlink-installed phase, record that any capture overlapped that phase, or assert that an acquisition failure occurred. The writer can finish before the reader is scheduled and the test can still pass. Thus the test is useful stress coverage but is not deterministic evidence that the race window was exercised. Keep the claim bounded; do not treat the passing test as proof of race resistance.
+
+**Required follow-up:** add deterministic coordination that holds the outside symlink in place while capture is attempted and asserts fail-closed behavior; additionally make the stress phase prove reader/writer overlap (for example with explicit phase signaling and an observed-overlap assertion). Preserve the outside sentinel assertion and validate successful captures/digests. A deterministic test must not depend only on scheduler luck.
+
+**Validation evidence:** exact-head Rust Core Tests run #45173309705 passed on Ubuntu, macOS, and Windows; Contract Validation run #45173309746 passed. The Linux-only test executes on the Linux runner; the other platform jobs provide target compile/test coverage. No independent review submissions or inline review threads were present when inspected. CI success does not resolve the test determinism finding. PR #55 remains draft/open and is not accepted for merge.
