@@ -37,3 +37,14 @@ The PR CI must compile and run the Windows-only tests on `windows-latest`, as we
 - A documented supported Windows version and filesystem matrix.
 
 No path-based fallback is permitted. If a required operation or guarantee is unavailable, the Windows adapter must remain unavailable.
+
+
+## Review follow-up — 2026-12-02 (PR #53)
+
+Reviewed PR #53 exact head `dd286e0f7efc71ae2f4478ba6a1fd34ce115967c`, including `core/loco-core/src/windows_root_handle.rs` and this document. The read-only adapter traverses from a volume-GUID root using retained directory handles and uses native `NtCreateFile` for relative opens. Descendant directory opens omit `FILE_SHARE_DELETE`, and final-file opens use `FILE_SHARE_READ`, which are intentionally conservative sharing policies that pin objects against rename/delete and concurrent writes while handles remain open.
+
+**Acceptance finding — the implementation does not enforce its documented filesystem support boundary.** `WindowsWorkspaceRoot::open` calls `GetDriveTypeW` and accepts `DRIVE_FIXED`; that identifies drive type, not filesystem type. No filesystem-name/type check is performed before the adapter is enabled. Consequently a fixed local volume with a non-NTFS filesystem is not rejected, although this document explicitly says non-NTFS behavior is not claimed. The adapter also derives identity from the legacy `BY_HANDLE_FILE_INFORMATION` 64-bit file index, whose uniqueness/availability must not be assumed across unvalidated filesystems.
+
+**Required follow-up:** either enforce the supported filesystem allowlist at root acquisition and fail closed for every unvalidated filesystem, or validate and document the semantics/identity guarantees for each admitted filesystem. If NTFS is the only supported target, query the filesystem type from the opened volume and reject anything else before exposing the adapter. Keep the existing native `NtCreateFile`/FFI contract, `OBJ_DONT_REPARSE`, NTSTATUS handling, and file identity review as separate independent native-review gates; green cross-platform CI is not a substitute for Windows API contract review.
+
+**Validation:** exact-head Rust Core Tests run #45171377621 passed on Ubuntu, macOS, and Windows; Contract Validation run #45171377675 passed. The Windows-only tests execute on the Windows runner; other platform jobs provide compile/test coverage only. No independent review submissions or inline review threads were present. PR #53 remains draft/open and is not accepted for merge.
