@@ -273,3 +273,10 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## Review follow-up — 2026-12-02 (PR #56)
+
+Reviewed PR #56 exact head `459c3f723a88da3fd34f858233ef50bff50f44d7`. The added macOS test swaps an intermediate pathname for an outside symlink, but the moved real directory is renamed to another name **inside** the workspace. It therefore does not test the retained-descriptor escape where the adapter opens an intermediate directory, an attacker moves that directory outside the workspace on the same filesystem, and the adapter then opens the final file relative to the retained descriptor. The adapter's `st_dev` equality check does not prove continued ancestry under the root.
+
+High-priority follow-up: deterministic pause after intermediate acquisition; rename the opened directory outside the workspace on the same device; resume and assert that no outside sentinel bytes can be captured. Implement race-resistant ancestry/confinement or explicitly keep this macOS adapter unavailable for security-sensitive confinement if the platform cannot guarantee it. Do not use a racy path-string check. Also add phase coordination/observed-overlap assertions to the symlink-swap stress test. Exact-head Rust Core Tests run #45174757146 and Contract Validation run #45174756537 passed, but CI does not cover the retained-descriptor rename-out case. PR #56 remains draft/open pending correction and independent native review.
