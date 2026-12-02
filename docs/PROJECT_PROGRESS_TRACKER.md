@@ -1552,3 +1552,29 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reconfirmed 179 branches and 155 open PRs using complete pagination.
 - Reviewed PR #55 exact head and recorded the race-test determinism finding in the PR discussion and Linux acquisition plan.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-02 (PR #56 macOS race-test review)
+
+### PR #56 review result
+
+- PR: [#56 test(macos): exercise intermediate-directory swap races](https://github.com/Veeresh-11/Loco-Agent/pull/56); branch `test/macos-intermediate-directory-swap-race`; exact head `459c3f723a88da3fd34f858233ef50bff50f44d7`; base PR #55; draft/open.
+- Reviewed `core/loco-core/src/macos_snapshot_adapter.rs` and `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md`.
+- **High-priority finding:** test moves the real `nested` directory to `workspace/nested-held-{index}` (still inside workspace), then installs an outside symlink at the original name. This tests symlink replacement rejection but not the retained-directory-descriptor escape: after the adapter opens an intermediate directory, an attacker may rename that directory outside the workspace on the same device before the adapter opens the final file relative to the retained descriptor. The adapter checks `st_dev == root_device`, but same-device equality is not proof of ancestry beneath the root.
+- **Required test/fix:** deterministically pause after intermediate directory acquisition; move the opened directory outside the workspace on the same filesystem/device; resume capture and assert no outside sentinel bytes are returned. Implement race-resistant ancestry/confinement, or narrow the claim and keep macOS adapter unavailable for security-sensitive confinement if the platform cannot guarantee it. Do not use a racy path-string check. The symlink stress test also needs explicit phase coordination or observed reader/writer overlap; its barrier alone is insufficient.
+- Exact-head CI: Rust Core Tests run [#45174757146](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45174757146) passed; Contract Validation run [#45174756537](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45174756537) passed. CI does not exercise the retained-descriptor rename-out scenario.
+- No independent review submissions or inline review threads were present. Top-level PR comment records the finding. PR #56 remains draft/open; no merge/close/delete action taken.
+- Respective documents updated on PR #56 branch: `docs/security/MACOS_SNAPSHOT_ADAPTER.md` and `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` with the exact-head finding and acceptance requirements.
+
+### Next review order
+
+1. PR #53 `security/windows-bounded-file-snapshot` — revalidate current head and unique delta against the Windows adapter review record, including root binding and identity checks.
+2. Keep PR #55 deterministic Linux race-test correction and PR #56 macOS retained-descriptor confinement correction as blocking follow-ups; do not accept their green CI as security closure.
+3. Continue remaining native adapter/platform test branches in dependency order, then authority/approval branches, then CI/dependency/documentation branches.
+4. Reconcile every branch to PR ancestry and unique commits. **All branches reviewed: NO** until every exact current head has a dated review record.
+
+### Change log — 2026-12-02
+
+- Reviewed PR #56 exact head and recorded the retained-descriptor rename-out confinement gap; updated the macOS security adapter doc and development roadmap on the PR branch.
+- Reconfirmed complete inventory: 179 branches and 155 open PRs; all branches reviewed: NO.
+- No PRs merged/closed and no branches deleted.
