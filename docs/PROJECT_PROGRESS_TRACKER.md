@@ -3672,3 +3672,11 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Change log — 2026-12-04
 - Reviewed patch-validation grammar, workspace path-read race boundary, snapshot contract and process-local approval clock; recorded two medium contract/parser findings and preserved existing TOCTOU/cross-restart limitations.
 - Updated controlled-write security documentation; retained repository-wide review counts at 56 reviewed / 124 pending across 180 branches. **All branches reviewed: NO.**
+
+
+## PR #90 exact-head CI retry update — 2026-12-04
+
+- The original Rust Core Tests run #47366482273 had Ubuntu and Windows success but its macOS job was cancelled; no macOS failure log was available from the cancelled job. Contract Validation #47366482266 remains successful.
+- Re-ran only the cancelled macOS job using GitHub Actions job retry. The new attempt is job **145180798203**; it is currently **queued**. The new Ubuntu job **145180799961** and Windows job **145180802023** are already successful. Overall Rust Core Tests run #47366482273 is queued pending macOS.
+- PR #90 remains open/draft at code head `61330e6564e6067a56bfd0ff582dffefc72d6c9d`. Do not mark the post-lock remediation gate complete until the retried macOS job succeeds and the exact-head diff/test review is finished.
+- This retry does not change the branch-review accounting: **56 reviewed / 124 pending / 180 total**; **All branches reviewed: NO.**
