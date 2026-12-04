@@ -1379,7 +1379,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `fix/retrieval-evaluation-dedup` — `c9de1650dc383dceaf9288d119ba077b585067fc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-portable-path-c1-controls` — `7477b4146be22b75d39c5096d22256018710b4a0` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-sidecar-ci-scope` — `590ba5c5462223b21e85e6484357f7fbbed32e81` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `fix/v2-relative-path-byte-limit` — `2e5269b8d64f800c95bccea86e185a90ef09dbc4` — new draft PR #180; implementation/source self-review recorded in the 2026-12-04 continuation, but formal independent review is pending. Rust and TypeScript boundary/DTO tests consume a shared ASCII/multibyte fixture; prior exact-head TypeScript CI and Contract Validation passed, while fresh workflows for this latest documentation/fixture head are not yet returned. Do not count as independently reviewed or complete.
+- `fix/v2-relative-path-byte-limit` — `2e5269b8d64f800c95bccea86e185a90ef09dbc4` — draft PR #180; source self-review recorded, independent review pending. Exact-head TypeScript CI #47391046930, Contract Validation #47391046925 and Authority Native Artifact Builds #47391047005 passed; Rust Core Tests #47391046934 has 8/9 matrix jobs successful, with macOS 15 still queued at latest poll. Do not count as independently reviewed or complete.
 - `hardening-path-boundary-tests` — `392cd82af24d9bb34fcaf8a992cfbc8e4a8dea09` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `impl/authority-approval-protocol-v21-rebased` — `8f5bdc351896962d052058353cdf33acf88e1aa5` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `impl/authority-approval-protocol-v21` — `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -4352,3 +4352,37 @@ Every branch below remains pending unless the dated review register explicitly r
 - Implemented v2 relative-path UTF-8 byte checks in Rust and TypeScript, added shared cross-language boundary vectors consumed by both test suites, added Rust DTO serialization tests and a focused request schema, and routed v2 handler responses through typed DTOs.
 - Opened draft PR #180. Runtime tests and exact-head CI remain unverified; independent review pending.
 - Refreshed branch census to 183 names and added the new implementation branch to the existing review backlog. Preserved **All product branches reviewed: NO**.
+
+
+## Coding-review continuation — canonical digests and audit-event contract parity (2026-12-04)
+
+### Exact-head scope
+- Continued the parent branch `build/authority-native-artifact-matrix`; parent PR #140 is open/draft. Its review-document update advanced the branch head to `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`.
+- Compared parent branch against `main`: **515 commits ahead / 49 behind / 83 changed files**. The 83-path unique-delta ledger remains open.
+- Reviewed `core/loco-core/src/canonical_action_digest.rs`, `canonical_snapshot_digest.rs`, `audit_event.rs`, `workspace_snapshot.rs`, `portable_path.rs`, `lib.rs`, the canonical action digest specification, Rust/TypeScript/Python digest examples and audit-event schema/tests. Exact source blob IDs and findings are recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md` (commit `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`).
+
+### Review results
+1. **Medium — audit-event schema/Rust validator parity gap.** Rust rejects whitespace-only event/task/proposal identifiers, blank or over-128-byte detail keys, and detail strings over 2,000 bytes. The JSON Schema allows whitespace-only IDs, empty proposalId, and unbounded detail keys/strings. Conversely, the schema tests enable `FormatChecker` for `occurredAt`, but Rust `AuditEvent::validate` does not validate timestamp syntax or length. Add common positive/negative fixtures and align both validators; syntactic timestamp validation must not be described as timestamp authenticity.
+2. **Low — canonical action digest required cross-language edge-case tests are incomplete.** The normative v1 specification requires Unicode UTF-8 byte lengths, absent-vs-present-empty optionals, empty args vs one empty arg, argument boundary/order, field changes and variant changes in all implementations. Rust has partial edge coverage; TypeScript and Python currently test only the three primary fixed vectors. Add the remaining edge cases to both languages and preferably share vectors.
+3. **Positive control — canonical digest encoding is domain-separated and unambiguous for the documented fields.** Action/snapshot prefixes differ; strings are length-prefixed UTF-8; integer encoding is big-endian; optionals have explicit presence markers; action variants and argument order are preserved. The spec correctly says a digest is not an approval signature or authorization.
+4. **Positive control — snapshot digest binds declared metadata, not acquisition trust.** The snapshot digest covers contract version, workspace ID, path, file kind, byte length, content digest and opaque identity. The snapshot contract correctly disclaims proof of secure acquisition/freshness. Retain the validate-before-digest caller precondition and never treat the digest as native filesystem attestation.
+5. **Boundary confirmed — audit DTO is not redaction or trusted-time infrastructure.** The Rust module explicitly does not redact sensitive values or authenticate timestamps; a test shows sensitive scalar content can pass validation. Future storage integration needs a separate classification/redaction policy.
+
+### Validation and branch review status
+- This was source-level review only; no source behavior changed and no tests were run in this review segment.
+- PR #180 exact head `2e5269b8d64f800c95bccea86e185a90ef09dbc4`: TypeScript CI #47391046930 passed (Node 20/22); Contract Validation #47391046925 passed; Authority Native Artifact Builds #47391047005 passed (four targets plus VSIX packaging). Rust Core Tests #47391046934 has eight successful jobs and one macOS 15 job still queued at latest poll.
+- PR #180 remains draft/open; independent review submissions and inline review threads are both zero. It is not counted as independently reviewed or security accepted.
+- Re-fetched branch inventory: **183 live unique names**, with **0 live names missing** from tracker text. Recorded row accounting remains **56 reviewed / 126 pending / 1 tracker-only / 183 total**. **All product branches reviewed: NO.** Branch-name coverage does not verify exact current head SHAs.
+- Parent `build/authority-native-artifact-matrix` remains pending its complete 83-path ledger, inherited findings, exact-head CI and independent review. No PR was merged/closed and no branch was deleted.
+
+### Next task
+1. Poll the final PR #180 macOS 15 Rust job to terminal and obtain independent review before any promotion.
+2. Align Rust audit-event validation with `contracts/audit-event.schema.json` and add shared schema/Rust regression fixtures.
+3. Complete the required TypeScript/Python canonical-digest edge-case tests.
+4. Continue reconciling the parent 83-path unique delta and inherited findings; then review the next pending exact-head product branch.
+5. Keep protocol 2.0 stable and privileged writes, patch application and command execution disabled.
+
+### Change log — 2026-12-04
+- Reviewed canonical action/snapshot digest implementations and audit-event DTO/schema parity at the parent branch exact head.
+- Recorded the audit-event validation/schema mismatch and missing TypeScript/Python digest edge-case coverage in the controlled-write security design.
+- Reconciled 183 live branch names to the tracker (0 missing); preserved 56 reviewed / 126 pending / 1 tracker-only and **All product branches reviewed: NO**.
