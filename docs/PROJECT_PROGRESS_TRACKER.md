@@ -1465,7 +1465,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/windows-bounded-file-snapshot` — `a4bae545566a8e5961ea2aa0b7c3f824d02646ba` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-ffi-x64-abi` — `624a106af15542a7863f10a04a38d5e550c1c28c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-file-id-info` — `f79c1c381ce0ac2657373b0ad7927c103bd885be` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/windows-native-root-prototype` — `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/windows-native-root-prototype` — `ac7ceaee73a3d49b87d88dd5e531dc9c3fd71563` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-ntfs-allowlist` — `468a248f26b3a4c8c989739caa570db1ba7bf285` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-path-validation-cases` — `f4d090d43c39c4718ccc95f98a46bf2cbd7275dc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-root-handle-acquisition-gate` — `b2f93a0f6c1bbd851053049b57ff3c6c91693789` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1641,3 +1641,10 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reconfirmed 155 open PRs.
 - Reviewed PR #52 exact head and recorded filesystem admission, volume-mount-point coverage, rename assertion, symlink skip, and native FFI acceptance gates in the PR discussion and Windows security note.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+
+### PR #52 documentation-head reconciliation — 2026-12-04
+
+- The code review was performed against the PR #52 code head `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. The review follow-up was then committed to `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` as documentation-only commit `ac7ceaee73a3d49b87d88dd5e531dc9c3fd71563`; PR #52 now points to that documentation head.
+- The Rust Core Tests run #45169188911 and Contract Validation run #45169189020 are evidence for code head `52cc705...`, not fresh CI on the documentation-only head. No code changed in the follow-up.
+- Updated the exact branch-head inventory row for `security/windows-native-root-prototype` to the current PR head. The tracker branch's own SHA is necessarily the pre-update census snapshot; this tracker update advances it again.
