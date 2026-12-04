@@ -2704,3 +2704,31 @@ Every branch below remains pending unless the dated review register explicitly r
 - Confirmed the exact live head of `build/authority-native-artifact-matrix` and reviewed the dependency/lockfile, protocol parsing, workflow trigger/pinning, approval prototype and platform-adapter sections described above.
 - Added findings for missing Cargo.lock/locked builds, duplicate JSON keys, incomplete artifact workflow path filters, mutable action/toolchain references, and the unintegrated approval path; recorded platform-specific support limits and the unresolved Windows FFI contract.
 - Kept the branch pending; exact-head branch counts unchanged at 45 reviewed and 133 pending. No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (build/authority-native-artifact-matrix: TypeScript parent bridge)
+
+### Scope and exact-head status
+
+- Continued the same exact-head review at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`, already verified identical to the live branch.
+- Reviewed `src/core/rustSidecarClient.ts` and `src/__tests__/rustSidecarClient.test.ts` (the two TypeScript files in this branch's unique diff). Also checked `src/extension.ts` and `src/core/locoAgent.ts` against `main`; both blobs are identical to main and are not integration changes in this branch.
+- The client has useful fail-closed transport controls: fixed protocol v2, one in-flight request, request-ID correlation, bounded frames/stderr/restarts/request count, strict UTF-8/JSON parsing, timeouts, cancellation, child termination, exact outer response-key checks, portable path checks and bounded capture acknowledgements. Tests cover normal flow, wrong response IDs, legacy downgrade, malformed capabilities, oversized frames, cancellation, timeouts, child exit, duplicate in-flight calls, and workspace handle/path/limit validation.
+
+### Finding
+
+1. **Medium/High — decision proposal identity is not checked against the request.** `RustSidecarClient.evaluate(proposal)` validates that the returned `decision.proposalId` is a bounded non-empty string, but it does not require it to equal the submitted `proposal.proposalId`. Transport request-ID correlation alone does not bind the policy result to the exact proposal payload. Require a valid submitted proposal ID and exact equality on the response; add a test where the sidecar returns a different proposal ID for the correctly correlated request and assert the client terminates/rejects. Consider also enforcing exact keys on the nested decision object, not only the outer envelope.
+2. **Integration remains absent, not a new branch-only code change.** `src/extension.ts` and `src/core/locoAgent.ts` are byte-identical to `main`: activation does not construct/dispose `RustSidecarClient`, and the normal task path still reads files through `vscode.workspace.fs` and executes the restricted Git subprocess directly. The sidecar client is therefore an isolated transport prototype on this branch, not an active enforcement boundary. Do not describe this branch as production-integrated; retain the existing production-integration blocker and require activation lifecycle, workspace registration/revocation, Rust-owned content consumption, and bypass-removal tests in a later integration change.
+3. **Medium — no packaged executable resolver is supplied.** The client deliberately requires an injected `resolveExecutable` callback and correctly documents that it must resolve only an extension-packaged binary. This branch does not provide the production resolver or prove that it selects the correct target artifact, verifies packaged-file integrity/permissions, or fails closed when the artifact is missing. Keep native packaging/launch integration as a separate release gate.
+
+### Disposition and next work
+
+- No source change was made to the product branch; this is a review-only continuation. Keep `build/authority-native-artifact-matrix` pending because the branch's 80-file/494-commit unique stack is not fully reviewed and findings remain unresolved.
+- Next review work on this branch: finish the uninspected adapter/test/documentation diffs and verify artifact/package contents against the platform matrix. Then independently review the remaining branch diff before changing its status.
+- Exact-head register remains **45 product branches reviewed; 133 product branches pending; 1 tracker branch** (179 total). **All branches reviewed: NO.** Live branch names and backlog rows remain reconciled at 179/179; exact-head SHA review is still required for every pending branch.
+- No PRs merged/closed and no branches deleted.
+
+### Change log — 2026-12-04
+
+- Reviewed the TypeScript v2 sidecar client and its adversarial tests; recorded missing proposal-ID binding and missing packaged-executable resolver/integration evidence.
+- Confirmed extension activation and the normal agent task path are unchanged from `main`, so the sidecar is not yet the production enforcement path.
+- Kept the large authority-artifact branch pending; repository-wide counts remain unchanged. No PRs merged/closed and no branches deleted.
