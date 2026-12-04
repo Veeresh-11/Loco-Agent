@@ -1379,6 +1379,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `fix/retrieval-evaluation-dedup` — `c9de1650dc383dceaf9288d119ba077b585067fc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-portable-path-c1-controls` — `7477b4146be22b75d39c5096d22256018710b4a0` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-sidecar-ci-scope` — `590ba5c5462223b21e85e6484357f7fbbed32e81` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `fix/v2-relative-path-byte-limit` — `999bfaa0760cdb800a70abe1f5768623337eecfb` — new draft PR #180; implementation/source self-review recorded in the 2026-12-04 continuation, but formal independent review is pending. Rust and TypeScript boundary/DTO tests added; TypeScript CI passed on this exact head, Contract Validation/Rust Core Tests/native artifact builds still running at last poll. Do not count as independently reviewed or complete.
 - `hardening-path-boundary-tests` — `392cd82af24d9bb34fcaf8a992cfbc8e4a8dea09` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `impl/authority-approval-protocol-v21-rebased` — `8f5bdc351896962d052058353cdf33acf88e1aa5` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `impl/authority-approval-protocol-v21` — `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -4326,11 +4327,11 @@ Every branch below remains pending unless the dated review register explicitly r
 - Protocol 2.0 wire shapes are unchanged. No write, patch, or command capability was introduced.
 
 ### Validation status
-- GitHub patch re-fetch confirms four changed implementation/contract files at the exact PR head.
-- Rust unit tests and a dedicated TypeScript boundary test were added for exact-limit and over-limit ASCII/multibyte paths. Neither test suite has yet been independently executed outside CI.
-- The code head advanced to `999bfaa0760cdb800a70abe1f5768623337eecfb` when the TypeScript boundary test was added. Workflow runs for this latest exact head had not appeared at the time of this tracker update; prior-head TypeScript CI #47390405314 and Contract Validation #47390405230 succeeded, while prior-head Rust Core Tests #47390405187 and Authority Native Artifact Builds #47390405137 were still queued/in progress. Recheck all workflows on the latest head before treating validation as complete.
+- GitHub patch re-fetch confirms five implementation/contract/test files plus the security-design record (six changed files total) at the exact PR head.
+- Rust unit tests and a dedicated TypeScript boundary test were added for exact-limit and over-limit ASCII/multibyte paths. Exact-head TypeScript CI #47390601194 passed on Node 20 and Node 22; Rust Core Tests #47390600940 and Authority Native Artifact Builds #47390600989 remain queued/in progress, and Contract Validation #47390601187 remains in progress at last poll.
+- Latest exact-head workflow evidence: TypeScript CI #47390601194 passed both Node 20 and Node 22; Contract Validation #47390601187 is still running; Rust Core Tests #47390600940 and Authority Native Artifact Builds #47390600989 are still running/queued. No overall CI-green claim is made.
 - PR #180 is draft/open with zero submitted reviews and zero inline review threads in the current result. Independent review remains required.
-- The focused schema is not yet proven to be included in the repository's contract-validation workflow. Add schema/fixture wiring and a TypeScript boundary test before marking this task complete.
+- The dedicated TypeScript boundary test is now present and TypeScript CI passed. Contract Validation is running, but its completion is still needed to confirm the focused schema is accepted by the contract gate; no shared fixture has yet been added.
 
 ### Live branch census and coding-review register
 - Re-fetched all branch pages after creating the implementation branch: **183 live unique branch names** (100 + 82 + 1); the final page after cursor `MTgz` was empty.
