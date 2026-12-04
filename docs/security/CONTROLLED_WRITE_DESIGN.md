@@ -41,3 +41,34 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Code-review continuation — patch validation and workspace snapshot boundary (2026-12-04)
+
+Reviewed at the exact `build/authority-native-artifact-matrix` head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`:
+
+- `core/loco-core/src/patch_validation.rs` (blob `2612e797112b8b7a60ae6ab520fe18ce1491c26d`)
+- `core/loco-core/src/workspace_fs.rs` (blob `f6ea20dfeef3186246231ddcaeb9ea0a53bdc12c`)
+- `core/loco-core/src/workspace_snapshot.rs` (blob `5d79ca5c9d41e2c9578d8db6d22662c1d23a2806`)
+- `core/loco-core/src/approval_clock.rs` (blob `2233ea4b892caab3a83d07ab39885788135db588`)
+- `core/loco-core/src/lib.rs` (module export only for `patch_validation` in the inspected root)
+- `contracts/action-proposal.schema.json`
+
+### Finding — medium: unified-diff hunk offsets are not validated
+
+`range_count()` strips either leading sign and, for a comma range, parses only the count after the comma. It discards the start offset without validating that it is a decimal integer; it also does not enforce '-' for the old range and '+' for the new range. Consequently a malformed hunk header such as `@@ -not-a-number,1 +also-not-a-number,1 @@` can pass the range-count stage when the body has one removed and one added line. The existing tests cover count mismatch and invalid body lines but not malformed offsets or wrong range signs.
+
+Required remediation before treating this as a strict unified-diff parser: parse the full hunk grammar (old/new sign, decimal start, optional decimal count, and closing marker), reject overflow and malformed offsets, and add adversarial fixtures for nonnumeric/overflow offsets, wrong signs, malformed delimiters and multiple hunks. Keep the validator bounded by the existing byte limit.
+
+This is a parser-correctness finding, **not a demonstrated authorization bypass**. The module explicitly states it is validation-only and provides no patch-application or write API. No resulting-content digest is computed here. Do not use an `Ok(())` result as permission to write or as proof that a separate patch engine will interpret the patch identically.
+
+### Workspace/snapshot disposition
+
+- `workspace_fs.rs` performs path validation, then path-based metadata lookup, then a separate path-based open/read. A concurrent rename/symlink/reparse substitution can race those operations. The module itself explicitly documents this TOCTOU limitation and says it is not wired into execution. This remains a **blocking production-integration gap**, not an accepted safe read/write primitive.
+- `workspace_snapshot.rs` validates metadata shape and binding equality only. Its comments correctly disclaim proof of secure acquisition or freshness; the opaque identity is only required to be present/non-empty and is not interpreted by this contract.
+- `approval_clock.rs` detects backward wall-clock movement within the process and supplies process-local monotonic elapsed time. Its own documentation correctly states that it cannot detect rollback across process/machine restart; persistent process-epoch invalidation is a separate store concern.
+- The inspected action-proposal schema requires the patch target path and patch string, but `expectedTargetSha256` is optional at schema level while `validate_patch_proposal()` requires it. Add a contract regression or make the schema require the digest if this validator is the intended contract boundary. The current schema validator may otherwise accept a proposal that the Rust validator rejects.
+
+### Status
+
+This is a scoped source review of four Rust files and the proposal schema, not completion of the parent branch's 83-path ledger. No source behavior was changed and no CI result is claimed by this review. Keep all write/patch/command execution capabilities disabled. Independent security review, race-resistant handle-relative acquisition, immediate target identity/freshness revalidation, and a fully specified patch parser/application contract remain required.
