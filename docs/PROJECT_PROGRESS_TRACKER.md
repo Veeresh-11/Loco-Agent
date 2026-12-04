@@ -2954,3 +2954,44 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed Linux, macOS and Windows native snapshot adapter acquisition paths and adversarial tests at active head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
 - Reaffirmed the Windows `OBJ_DONT_REPARSE` SDK/FFI gate; added the missing all-zero FILE_ID_INFO policy check and macOS bounded directory-scan availability limit to the review findings.
 - Reconfirmed 494-ahead/48-behind/83-file active-branch scope and 179 unique live branches. Branch remains pending; 45 product branches reviewed, 133 pending; all branches reviewed NO. No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (TypeScript sidecar client and action/contract schemas)
+
+### Exact-head verification and review scope
+
+- Reviewed active branch `build/authority-native-artifact-matrix` at exact head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`. Compare against `main`: 494 commits ahead, 48 behind, 83 changed files.
+- Inspected `src/core/rustSidecarClient.ts`, `src/__tests__/rustSidecarClient.test.ts`, TypeScript/Node/Python/Rust canonical action-digest implementations and tests, Rust snapshot-binding digest, digest v1 specification, action-proposal/audit-event/security-decision/sidecar-stdio schemas and their Python validators, contract README, and root package scripts.
+- This segment is a source review only. No repository test command was executed in this review environment; no CI result is inferred from source inspection.
+
+### Findings and disposition
+
+1. **Medium/High — TypeScript sidecar client does not bind returned decision proposal ID to the submitted proposal.** `RustSidecarClient.evaluate` checks that the returned `proposalId` is non-empty and bounded, but never compares it to the request's `proposal.proposalId`. The fake-child tests always return `p-1` for `p-1`, so a cross-proposal decision is not covered. Require exact equality and terminate/fail closed on mismatch; add a mismatch regression test.
+2. **Medium — TypeScript sidecar response parser accepts duplicate JSON object keys.** `onStdout` uses `JSON.parse` before exact-key and envelope validation. Duplicate keys are collapsed by the parser, so the subsequent checks cannot detect ambiguity. Use a duplicate-key-rejecting parser at the raw frame boundary or define and enforce an unambiguous canonical frame parser; test duplicate envelope and nested decision fields. This is the client-side counterpart to the raw-frame duplicate-key issue already recorded for Rust.
+3. **High — TypeScript canonical u64 encoder does not enforce the v1 unsigned integer domain.** `canonicalActionDigest.ts` converts with `BigInt(value)` and writes via `setBigUint64` without checking safe integer precision, non-negativity, or the u64 maximum. Negative and out-of-range values wrap; unsafe JS numbers may already have lost precision. Add explicit number/bigint validation and boundary tests. The Python helper also accepts `bool` as an integer because `bool` subclasses `int`; reject booleans for numeric fields to keep the helper's accepted domain aligned with the JSON contract.
+4. **Medium — required digest conformance vectors remain incomplete in TypeScript and Python.** Both implementations test only the three normative baseline vectors. The specification additionally requires Unicode byte-length checks, absent versus present-empty optional strings, empty argument list versus one empty argument, one argument with spaces versus multiple arguments, field/variant changes, and argument-order changes. Rust covers Unicode byte length, absent versus present numeric option, and argument boundaries, but the full required matrix is not symmetric across languages. Add shared vectors and execute them in all three languages.
+5. **Medium — audit-event schema's scalar detail map is not quantitatively bounded.** It caps the number of detail properties at 32 and restricts values to scalar types, but does not bound property-name length, string value length, or numeric magnitude. Add explicit limits and tests; align Rust validation with the schema.
+6. **Medium — action-proposal path schema permits rooted backslash/UNC paths.** The `workspaceRelativePath` pattern rejects forward-slash roots and drive prefixes and blocks parent segments, but does not reject a leading backslash or UNC-style root. Add platform-neutral rooted-path cases to the schema tests and tighten the shared portable-path policy.
+7. **Medium — security-decision schema allows `decision: allow` without bounded expiry.** `expiresAt` is optional for every decision, and no conditional requirement ties it to `allow`. Make allow decisions require a bounded expiry and test absent, expired/invalid, and present expiry cases.
+8. **High — published sidecar stdio schema is protocol v1 while the TypeScript client and Rust authority implement protocol v2.** The schema's version constants are `1.0`, it omits workspace registration/capture/revocation request and response variants, and advertises only `proposal_evaluation`; the runtime client requires `2.0` and four capabilities. The README also says the contract is not wired into runtime. Publish a v2 schema (or clearly version the v1 artifact as legacy), validate actual v2 examples and test both request/response directions in CI.
+9. **Medium — JSON Schema validation tests do not cover the known path and semantic edge cases.** Proposal tests cover unknown fields and version, but not rooted-backslash/UNC paths, reserved platform names, empty/dot components, or all traversal spellings. Security-decision tests check only example, unknown field, and digest format; they do not test allow-expiry semantics. Audit tests check scalar-only and max property count, but not key/value/numeric bounds. Expand tests with the schema fixes.
+
+### Positive controls and limitations
+
+- The TypeScript client enforces v2 handshake, request-ID correlation, one in-flight request, bounded request count/frame/stderr, strict UTF-8 decode, timeout/cancellation termination, restart budget, exact outer response keys, capability validation, workspace handle/path/size checks, and bounded capture acknowledgements. The code explicitly documents that an `allow` policy result is not an execution capability and capture returns an acknowledgement only.
+- Action digest encoding uses a domain-separated prefix, variant tags, big-endian u64 lengths, UTF-8 byte lengths, explicit optional markers, and stable normative SHA-256 vectors in TypeScript, Python, and Rust. Rust snapshot binding is separately domain-separated and binds contract/workspace/path/type/length/content digest/file identity.
+- Schemas deny unknown properties and bound many IDs, fields, frame values, patch size, argument counts, and messages. Those positive constraints do not address the missing semantic relationships and cross-version drift listed above.
+- Root package scripts expose compile, Jest, lint, and package commands. Source review does not prove they pass on this branch; no test execution is claimed.
+
+### Disposition and next task
+
+- Keep `build/authority-native-artifact-matrix` **pending**. This segment reviewed the TypeScript bridge, action-digest implementations/tests, and contract/schema files, but the 83-file diff still needs complete file-by-file reconciliation and open findings need fixes or an explicit accepted disposition.
+- Next review segment: finish the remaining Rust portable-path/workspace-snapshot/patch-validation and authority protocol/approval code/tests, then reconcile all C probes and architecture/security documentation against the compare file list. After source reconciliation, inspect exact-head CI runs and ancestry before considering promotion.
+- Live branch census: 179 names (100 + 79), 179 unique. Coding-review status remains **45 product branches reviewed / 133 pending / 1 tracker branch**. **All branches reviewed: NO.** Keep all 133 pending product branches in the existing coding-review backlog; a branch-name census is not evidence of code review.
+- No product source changes, PR merges/closures, or branch deletions were made in this segment.
+
+### Change log — 2026-12-04
+
+- Reviewed TypeScript sidecar client/tests, cross-language action digest implementations/tests, snapshot digest, contract schemas/validators, contract README, and root package scripts at active head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
+- Recorded proposal-ID response binding, duplicate-key parsing, u64 input-domain, conformance-vector, audit detail bounds, portable path, allow-expiry, and protocol schema v1/v2 drift findings.
+- Reconfirmed 494-ahead/48-behind/83-file active branch scope and 179 unique live branches. Branch remains pending; 45 product branches reviewed, 133 pending; all branches reviewed NO. No PRs merged/closed and no branches deleted.
