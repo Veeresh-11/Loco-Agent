@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `d20aa53fdde02e9303b291c3faf481eb63dd0b2d` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `004a0bed1d423a952301359ee30e38014542050b` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1479,7 +1479,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `test/authority-v2-adversarial-handler` — `d8d3c0fe7bd941eb64d89676b4f7fe0ca03f076f` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/linux-bind-mounted-workspace-root` — `ddee8b86b00debbf55912540df986b273ec832dd` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/linux-distinct-filesystem-mount-boundary` — `a816d32c01b9bc910d0345f7648b74e823299e69` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `test/linux-real-bind-mount-boundary` — `dc5f51419261011d4971076693457bcec7562e17` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `test/linux-real-bind-mount-boundary` — `dc5f51419261011d4971076693457bcec7562e17` — reviewed at exact head; same-device real bind-mount sentinel and RESOLVE_NO_XDEV fail-closed assertion reviewed; cleanup masks umount failure and finding posted in PR #71 comment #7410956765. Fix and rerun Linux CI.
 - `test/linux-tmpfs-mount-boundary` — `143587fcd6394dea41f886d9a7957f147761711d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/linux-tmpfs-workspace-root` — `27e565bd3da80b797766ad2cb27aad648e7416b3` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-15-firmlink-matrix` — `5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1869,6 +1869,31 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed PR #69 exact head and posted blocking cleanup finding #7410946984.
 - Updated the exact-head backlog row for `test/macos-nested-apfs-mount-boundary`; PR #70 remains reviewed at its exact head but dependent on PR #69 acceptance.
 - **All branches reviewed: NO.** 179 branches are inventoried; all rows without dated exact-head review remain pending. No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #71 Linux real bind-mount boundary)
+
+### PR #71 — same-device Linux bind mount
+
+- PR: [#71 test(linux): require real bind-mount boundary validation](https://github.com/Veeresh-11/Loco-Agent/pull/71); branch `test/linux-real-bind-mount-boundary`; exact reviewed head `dc5f51419261011d4971076693457bcec7562e17`; base PR #70; draft/open.
+- Reviewed the workflow fixture, Linux native test and PR discussion/review state.
+- Positive: fixture creates an external sentinel and a real bind mount below the workspace. The native test asserts the workspace and mountpoint have the same `st_dev`, verifies the sentinel through the mount, then requires snapshot capture to fail closed. This specifically exercises the same-device bind-mount boundary and the intended `RESOLVE_NO_XDEV` policy.
+- Exact-head Rust Core Tests [#45187459253](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45187459253) and Contract Validation [#45187459247](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45187459247) passed.
+- **Blocking cleanup finding:** the always-run Linux cleanup script uses `set +e`, attempts `sudo umount`, skips deletion if the mount remains, but unconditionally exits 0. A failed unmount can leave a privileged bind mount in the runner namespace while CI reports cleanup success. Required: re-check mount state, emit diagnostics and exit nonzero if still mounted; preserve fixture directories until mount absence is confirmed.
+- Finding posted as [PR comment #7410956765](https://github.com/Veeresh-11/Loco-Agent/pull/71#issuecomment-7410956765). No prior review submissions, inline threads or comments were present. Keep PR #71 draft/open until cleanup is fail-visible and exact-head Linux CI reruns.
+
+### Updated next review order
+
+1. PR #72 `test/linux-distinct-filesystem-mount-boundary` — review real distinct-filesystem mount setup, explicit native assertion, filesystem/device identity, and cleanup semantics. PR #71 is the same-device bind-mount case; PR #72 is separate and must not be conflated.
+2. Fix and rerun cleanup handling in PR #69 (macOS detach) and PR #71 (Linux umount); both currently suppress cleanup failure.
+3. PR #57/#59 deterministic race-window fixes; PR #64 SDK ABI probe; PR #66 approval freshness semantics; PR #67 handle-bound filesystem identity.
+4. Continue remaining native Windows/macOS/Linux branches, then authority/approval and CI/dependency branches in dependency order.
+5. **All branches reviewed: NO** until every exact current branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #71 at exact head; posted cleanup-failure finding #7410956765.
+- Updated the exact-head backlog row for `test/linux-real-bind-mount-boundary`; kept the cleanup fix as an acceptance gate.
+- **All branches reviewed: NO.** The full 179-branch inventory remains reconciled; unreviewed rows remain pending. No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
 
