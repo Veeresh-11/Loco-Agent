@@ -37,3 +37,20 @@ The PR CI must compile and run the Windows-only tests on `windows-latest`, as we
 - A documented supported Windows version and filesystem matrix.
 
 No path-based fallback is permitted. If a required operation or guarantee is unavailable, the Windows adapter must remain unavailable.
+
+
+## Coding review follow-up — 2026-12-04 (PR #52)
+
+Reviewed PR #52 exact head 52cc705ed21a65d039c96ddfda3e3f01cf75f6bc, including core/loco-core/src/windows_root_handle.rs, the target-specific dependency/module changes, and this prototype note. The implementation uses a retained volume-GUID root handle and one-component NtCreateFile opens relative to retained parent handles. Descendant directory handles omit FILE_SHARE_DELETE; the test attempts workspace and child-directory rename while those handles remain open. Reparse rejection combines OBJ_DONT_REPARSE with post-open handle attribute inspection. Microsoft's OBJECT_ATTRIBUTES reference documents OBJ_DONT_REPARSE as failing when name parsing encounters a reparse point; the relative RootDirectory semantics are also documented. This supports the intended flag semantics, but does not replace runtime compatibility testing or independent FFI review.
+
+**Acceptance finding — volume type is checked, filesystem type is not.** WindowsWorkspaceRoot::open accepts DRIVE_FIXED from GetDriveTypeW, but that API classifies drive type (fixed/removable/remote/etc.), not filesystem type. The implementation does not query the filesystem name from the opened volume. As a result, a fixed ReFS or other non-NTFS volume can pass the current admission check even though this prototype explicitly says non-NTFS behavior is not claimed. Enforce an explicit supported filesystem allowlist from the opened volume and fail closed on unvalidated types, or validate and document each filesystem's reparse, sharing, and identity semantics before admitting it.
+
+**Test-coverage findings:**
+
+1. The tests create and reject an NTFS directory junction (IO_REPARSE_TAG_MOUNT_POINT), but do not create a true volume mount-point/mounted-folder crossing to a second volume. The design gate calls for rejecting volume mount-point crossings; add a Windows test that attempts that configuration and proves it fails closed (or explicitly records why the CI environment cannot provide it).
+2. The rename/share tests assert only that std::fs::rename(...).is_err(). An unrelated permission or environment failure would also satisfy those assertions. Assert the expected sharing-violation/access-denied result and verify the original entry/identity remains unchanged, so the test proves the no-delete-share contract rather than merely observing any failure.
+3. The directory-symlink test returns normally when symlink creation is unavailable, which reports a passing test rather than an explicit skip. Emit a clear skip reason or use a CI capability gate and record whether the case actually executed. The separate junction test is useful coverage but does not make the symlink test's result observable.
+
+**Native ABI gate remains open:** the repr(C) declarations for UNICODE_STRING, OBJECT_ATTRIBUTES, IO_STATUS_BLOCK, and the extern system NtCreateFile declaration are consistent with the documented field/parameter shapes at static review. Still require explicit size/alignment assertions and compile/runtime validation for every supported Windows architecture (at minimum x64; include x86/ARM64 only if claimed), exact NTSTATUS/IoStatusBlock error handling, and an independent Windows-native review. Do not infer universal behavior from one windows-latest run.
+
+**Exact-head validation:** Rust Core Tests run #45169188911 passed on Ubuntu, macOS, and Windows; Contract Validation run #45169189020 passed. The Windows-only tests execute on the Windows runner; the other platform jobs do not exercise Windows APIs. No PR reviews, inline threads, or prior discussion comments were present at review time. PR #52 remains draft/open and is not accepted for merge. No production adapter, file-read, write, approval, or execution path is introduced by this PR.
