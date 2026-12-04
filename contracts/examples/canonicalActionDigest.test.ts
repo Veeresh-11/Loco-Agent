@@ -12,12 +12,9 @@ const fixture = JSON.parse(
 ) as DigestFixture;
 
 describe("Canonical action digest v1 shared vectors", () => {
-  const digests = new Map<string, string>();
-
-  test.each(fixture.vectors)("$name", async ({ name, action, sha256 }) => {
+  test.each(fixture.vectors)("$name", async ({ action, sha256 }) => {
     const actual = await canonicalActionDigest(action);
     expect(actual).toBe(sha256);
-    digests.set(name, actual);
   });
 
   test.each(fixture.distinctPairs)("$left differs from $right", async ({ left, right }) => {
