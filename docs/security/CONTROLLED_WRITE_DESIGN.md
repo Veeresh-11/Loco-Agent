@@ -627,3 +627,10 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Run Rust unit tests and TypeScript validation/boundary tests at the exact PR head; wire the new schema and fixtures into contract CI.
 - Independently review the handler's typed DTO serialization and the path-length boundary before promotion.
 - Continue with additive 2.1 negotiation design only after v2.0 fixture/schema parity is proven.
+
+
+### Follow-up — shared cross-language boundary vectors
+- Added `contracts/authority-protocol-v2-relative-path-vectors.json` with ASCII and multibyte cases at 4,096 bytes and 4,097 bytes.
+- Rust DTO unit tests now consume the shared fixture with `include_str!`; the TypeScript sidecar boundary test reads the same fixture. This removes separate hard-coded test vectors and makes the UTF-8 byte semantics cross-language comparable.
+- TypeScript CI and Contract Validation passed on the immediately preceding implementation head `999bfaa0760cdb800a70abe1f5768623337eecfb` (runs #47390601194 and #47390601187). Rust Core Tests #47390600940 and Authority Native Artifact Builds #47390600989 were still running/queued at the last poll.
+- Adding the shared fixture and wiring both test suites advances the PR head; all workflow conclusions must be rechecked on the new exact head before acceptance. Independent review remains pending.
