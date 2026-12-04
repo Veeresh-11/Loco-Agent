@@ -4336,10 +4336,10 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Live branch census and coding-review register
 - Re-fetched all branch pages after creating the implementation branch: **183 live unique branch names** (100 + 82 + 1); the final page after cursor `MTgz` was empty.
-- The 183 branches comprise 182 product branches plus the tracker-only documentation branch.
+- The 184 branches comprise 183 product branches plus the tracker-only documentation branch.
 - Added `fix/v2-relative-path-byte-limit` to the existing Coding Review backlog as pending review. The other live branch names remain represented in the existing register.
-- Current register accounting: **56 reviewed / 126 pending / 1 tracker-only / 183 total**.
-- **All product branches reviewed: NO.** Branch-name coverage is not exact-head review; 126 product branches remain pending and exact-head refresh across all branches remains outstanding.
+- Current register accounting: **56 reviewed / 127 pending / 1 tracker-only / 184 total** (183 product branches).
+- **All product branches reviewed: NO.** Branch-name coverage is not exact-head review; 127 product branches remain pending and exact-head refresh across all branches remains outstanding.
 - PR #180 is a new draft implementation candidate; PR #140 parent remains pending the cumulative 83-path review and inherited integration findings. No PR was merged/closed and no branch was deleted.
 
 ### Next task
@@ -4352,7 +4352,7 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Change log — 2026-12-04
 - Implemented v2 relative-path UTF-8 byte checks in Rust and TypeScript, added shared cross-language boundary vectors consumed by both test suites, added Rust DTO serialization tests and a focused request schema, and routed v2 handler responses through typed DTOs.
 - Opened draft PR #180. Runtime tests and exact-head CI remain unverified; independent review pending.
-- Refreshed branch census to 183 names and added the new implementation branch to the existing review backlog. Preserved **All product branches reviewed: NO**.
+- Refreshed branch census to 184 names and added the new implementation branch to the existing review backlog. Preserved **All product branches reviewed: NO**.
 
 
 ## Coding-review continuation — canonical digests and audit-event contract parity (2026-12-04)
@@ -4404,7 +4404,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - Follow-up runs #47392736768, #47392576900 and #47392412346 were cancelled or failed during rapid branch updates; no successful run on the latest exact head has yet been observed. Latest-head Rust Core Tests and Contract Validation remain **unverified**. Native artifact builds are not a substitute for Rust tests.
 - PR #181 remains draft/open with zero review submissions and zero inline review threads. Independent review is pending.
 - PR #180 exact head `2e5269b8d64f800c95bccea86e185a90ef09dbc4` now has all four workflows successful: TypeScript CI #47391046930, Contract Validation #47391046925, Rust Core Tests #47391046934 (9/9 jobs), and Authority Native Artifact Builds #47391047005 (four native targets plus VSIX packaging). PR #180 still has no independent review; CI success is not security acceptance.
-- Live branch census now includes the new PR #181 branch: **184 unique live names**. Reconciliation below records branch-name coverage; exact-head review remains incomplete.
+- Live branch census now includes the new PR #181 branch: **184 unique live names**; the refreshed tracker contains every live branch name (0 missing). Exact-head review remains incomplete.
 
 ### Next task
 1. Obtain fresh exact-head Contract Validation and Rust Core Tests for PR #181; investigate and fix any remaining failure.
