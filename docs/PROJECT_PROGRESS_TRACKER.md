@@ -3887,3 +3887,9 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Change log — 2026-12-04
 - Reviewed workspace factory/registry and v2 registration/capture call sites; verified Linux/Windows/macOS ignored-fixture setup and workflow invocations against executed PR #90 job steps.
 - Recorded the unauthenticated selected-root provenance boundary, retained Linux root-filesystem admission gap, fixture evidence by platform, and artifact-only PR #140 run status in the security design and tracker. All branches reviewed remains NO.
+
+
+### CI outcome correction — 2026-12-04
+- Final poll supersedes the earlier queued statuses: PR #140 run #47380193984 ended with Linux x86_64, Windows x86_64 and macOS Intel artifact builds successful, macOS arm64 **cancelled**, and dependent VSIX packaging **cancelled**. The four-target artifact/package gate is incomplete. Current PR #140 head is documentation-only commit de04f246d44564964314a306edfd6592cd7b97fc; the workflow path filter did not trigger a new artifact run for that documentation-only change.
+- PR #90 Rust Core Tests run #47366482273 ended **failure** because macOS job 145197437364 was cancelled; Ubuntu and Windows succeeded. A non-cancelled macOS run is still required.
+- Branch accounting unchanged: 180 live branches / 180 tracker rows, 0 missing / 0 stale; **56 reviewed / 124 pending**; **All branches reviewed: NO**. No PR was merged or closed.
