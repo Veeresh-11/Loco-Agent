@@ -486,3 +486,21 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 ### Next task
 - Implement the duplicate-aware Rust inbound parser and actual-handler adversarial tests on a dedicated child branch/PR, preserving the v2 wire contract; run Rust Core Tests on the exact new head and review the parser independently.
 - In parallel after that remediation, finalize the canonical proposal-ID grammar and shared Rust/TypeScript vectors. Then return to the protocol 2.1 shared fixture and version/capability negotiation design.
+
+
+## Coding-review implementation update — 2026-12-04 (Rust raw-frame duplicate-key rejection)
+
+### Implementation submitted
+- Added PR [#178](https://github.com/Veeresh-11/Loco-Agent/pull/178), branch `fix/rust-authority-duplicate-json-key-rejection`, against `build/authority-native-artifact-matrix`.
+- Exact implementation head: `b1b6f5a973b90238ae04536e543389eb19b99fe2`; changed source blob: `c45bacc0ab642ebab86875b76cdf1f26b9198304`.
+- `authority_v2.rs` now walks each raw UTF-8 JSON frame with a recursive Serde `DeserializeSeed` before materializing `serde_json::Value` or any typed DTO. Every object has a decoded-key set; duplicate members (including escape-equivalent spellings) are rejected.
+- The same helper is used for the initial hello and every subsequent request. JSON nesting is capped at 128 levels; excessive nesting and malformed JSON fail closed.
+- Added actual-handler tests for a duplicate nested hello member, escaped-equivalent hello keys, duplicate follow-up envelope request IDs, duplicate nested proposal/action members, and excessive nesting. Invalid hello emits no handshake success; invalid later frames emit no success/decision response.
+- Protocol 2.0 message shapes and capabilities are unchanged. No approval, privileged write, patch application or command execution was enabled.
+
+### Validation and remaining gates
+- Exact-head Contract Validation run [#47385982025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982025) completed successfully.
+- Exact-head Rust Core Tests run [#47385982026](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982026) was **in progress** at this update. Authority Native Artifact Builds run [#47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932) was also in progress. Do not claim Rust matrix or artifact validation green until those exact-head runs finish.
+- No local cargo test was run in this environment. PR #178 has no independent review submissions or inline review threads at this check; it remains draft/open.
+- The proposal-ID grammar mismatch is not fixed by this PR: TypeScript's trailing-line-terminator edge case, Rust's permissive validation and the schema's broader string rule remain a separate next task. Shared Rust/TypeScript identifier vectors are still required.
+- This is an implementation submission and source-level review, not independent security approval. Keep the parent branch and PR #178 unmerged until exact-head CI, independent parser review, proposal-ID parity and parent integration gates pass.
