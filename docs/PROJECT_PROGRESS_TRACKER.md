@@ -4331,7 +4331,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - Rust unit tests and a dedicated TypeScript boundary test were added for exact-limit and over-limit ASCII/multibyte paths. Exact-head TypeScript CI #47390601194 passed on Node 20 and Node 22; Rust Core Tests #47390600940 and Authority Native Artifact Builds #47390600989 remain queued/in progress, and Contract Validation #47390601187 remains in progress at last poll.
 - Latest exact-head workflow evidence: TypeScript CI #47390601194 passed both Node 20 and Node 22; Contract Validation #47390601187 is still running; Rust Core Tests #47390600940 and Authority Native Artifact Builds #47390600989 are still running/queued. No overall CI-green claim is made.
 - PR #180 is draft/open with zero submitted reviews and zero inline review threads in the current result. Independent review remains required.
-- The dedicated TypeScript boundary test is now present and TypeScript CI passed. Contract Validation is running, but its completion is still needed to confirm the focused schema is accepted by the contract gate; no shared fixture has yet been added.
+- The dedicated TypeScript boundary test is present and TypeScript CI passed; Contract Validation also passed on the exact head, confirming the schema is accepted by that workflow. A shared cross-language fixture is still outstanding.
 
 ### Live branch census and coding-review register
 - Re-fetched all branch pages after creating the implementation branch: **183 live unique branch names** (100 + 82 + 1); the final page after cursor `MTgz` was empty.
@@ -4344,7 +4344,7 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Next task
 1. Complete Rust and TypeScript test execution at the exact #180 head and wire the focused v2 schema plus byte-boundary fixtures into contract CI.
 2. Obtain independent review of #180; do not merge based only on source presence.
-3. Continue the next pending exact-head branch and the parent branch's remaining unique-path ledger.
+3. After the #180 Rust/native matrix reaches terminal status and independent review is requested, continue the next pending exact-head branch and the parent branch's remaining unique-path ledger.
 4. Draft the additive protocol 2.1 supported-version/capability negotiation contract while keeping v2.0 strict.
 5. Keep privileged writes, patch application and command execution disabled until all native filesystem, authority, approval and independent review gates pass.
 
