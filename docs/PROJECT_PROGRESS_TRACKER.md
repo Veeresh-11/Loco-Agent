@@ -2630,3 +2630,37 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed all three architecture/threat-model files on `architecture/polyglot-foundation`; confirmed their blob identities match the already reviewed architecture files.
 - Recorded the JSON-RPC vs NDJSON terminology mismatch and absence of exact-head CI evidence.
 - Updated exact-head counts to 45 product branches reviewed, 133 pending, plus one tracker branch.
+
+
+## Scoped coding review — 2026-12-04 (build/authority-native-artifact-matrix)
+
+### Exact-head and scope
+
+- Live branch `build/authority-native-artifact-matrix` is identical to tracker-recorded head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8` (0 ahead / 0 behind).
+- Compared with `main`, this is a very large stacked branch: 494 commits ahead, 48 behind, with 80 changed files in the unique delta. A complete review of all 80 files and 494 commits is not claimed here.
+- Performed a scoped review of `.github/workflows/authority-native-artifact-builds.yml`, `core/loco-core/Cargo.toml`, and `package.json` at this exact branch head.
+- Exact-head Authority Native Artifact Builds workflow run #45569754321 completed successfully. This is workflow evidence only; it does not close the review findings below.
+
+### Findings from scoped review
+
+1. **Supply-chain pinning gap:** the artifact workflow uses mutable action/toolchain references (`actions/checkout@v4`, `dtolnay/rust-toolchain@stable`, `actions/upload-artifact@v4`, `actions/download-artifact@v4`, `actions/setup-node@v4`). Use verified full commit-SHA pins with documented update automation and least-privilege permissions. A separate immutable-action branch exists but this workflow file itself must be checked for the pinned versions at its final accepted head.
+2. **Non-reproducible Cargo build invocation:** `cargo build --release` is invoked without `--locked`. Require a committed Cargo.lock and `--locked` (or `--frozen`) for release artifact builds; fail if lockfile resolution would change.
+3. **Lint coverage regression in the stacked package manifest:** `package.json` sets `lint` to only `src/core/rustSidecarClient.ts` and its test, while moving the prior full `eslint src --ext ts` command to `lint:legacy`. The standard CI invokes `lint`, not `lint:legacy`; this excludes the rest of the extension source and can produce a misleading green result. Restore full-source lint or explicitly gate a temporary baseline/exclusion with a tracked expiry.
+4. **Review scope limitation:** this branch includes the entire Rust authority, platform adapters, approval store, protocol, extension bridge, workflows and docs in a single large stack. The scoped workflow review does not validate native filesystem code, approval logic, protocol implementation, or packaging behavior end-to-end.
+
+- Positive: workflow requests only `contents: read`, uses separate platform jobs, uploads per-target binaries, checks non-empty staged files, and verifies all four expected native paths are present in the VSIX listing.
+- No conclusion is made that native artifacts are safe or release-ready; the run proves only that this workflow completed successfully on the recorded head.
+- Disposition: **partial/scoped review only; keep the branch pending in the exact-head register** until all 80 files/unique changes are reviewed and the above findings are resolved or explicitly accepted by independent review.
+
+### Next review work
+
+1. Continue this branch's full-diff review by dependency order: Cargo lock/dependency graph and action pinning; then Rust approval store and authority protocol; then Linux/macOS/Windows filesystem adapters; then TypeScript parent bridge and package contents.
+2. Do not mark this branch reviewed based on one workflow or a scoped file inspection.
+3. Current full inventory remains 179 branches, 45 product branches reviewed, 133 product branches pending, plus one tracker branch. **All branches reviewed: NO.**
+4. Next independent branch after this scoped stack review: `ci/automated-quality-gates`; verify its live head before inspecting the full diff.
+
+### Change log — 2026-12-04
+
+- Reviewed the artifact build/package workflow and package/Cargo manifests at exact head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
+- Recorded mutable action/toolchain refs, missing `--locked` build enforcement, narrowed lint coverage, and the 80-file/494-commit review limitation.
+- Exact-head workflow #45569754321 passed; branch remains pending overall. No PRs merged/closed and no branches deleted.
