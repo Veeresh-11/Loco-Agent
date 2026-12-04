@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `64e27d9fc7712adbb17f40bbd2f71984d2cf5ed6` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `e88fa583252216b0f2314ef946fbbc2c75f821ae` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1434,12 +1434,12 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/platform-authenticator-review` — `a53dc3190b7ef6c00243d997e432355f164e04aa` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/portable-invalid-character-tests` — `92870126190dbafab247cb05957e6f7e6e748f0d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/portable-snapshot-path-hardening` — `7bbfb77e4068038eade910115db67621704d65ef` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/random-approval-challenge-nonce` — `a89300917000fbc08d0fdfa50d48eef9320f6b62` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/random-approval-challenge-nonce` — `a89300917000fbc08d0fdfa50d48eef9320f6b62` — reviewed at exact head; OS CSPRNG 256-bit nonce generation and strict 64-hex consume validation checked; exact-head CI passed. Inherits PR #83 stale-time finding #7411104564. Review comment #7411111484.
 - `security/reject-hardlinked-snapshot-targets` — `4ff60bd3c0b4691aa8d3df27a5ff928819875045` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/remove-unused-uuid` — `62c46a0fab38dc40affc0eacff0040fda3bac835` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/rust-audit-event-dto` — `3848db1aa6989d36ec32e7b98a2ebce1ecdc2416` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/rust-core-policy-prototype` — `a69941d7bd540e5524e5d3750c55a6346225518b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/rust-owned-approval-clock` — `2b19247d975ba7800ec2a030d0d94366aeaf2665` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/rust-owned-approval-clock` — `2b19247d975ba7800ec2a030d0d94366aeaf2665` — reviewed at exact head; Rust-owned clock/TTL/rollback guard checked; blocking stale-time-before-IMMEDIATE-lock finding posted in PR #83 comment #7411104564. Fix and add deterministic lock-wait expiry test.
 - `security/rust-workspace-path-validation` — `76e770b305a7433e493c037853c571f466e5006a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/rust-workspace-registry-v1` — `4142b0dd89fab1dff745865104d4f4aefe9c9ee1` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/security-decision-contract-alignment` — `0be5e964591139f3ac6e1fda324aff337975932c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2117,6 +2117,35 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #81 exact head; trust-boundary design is scoped correctly, with inherited stale-doc and ID-bound findings retained.
 - Updated exact-head backlog row for `design/authenticated-approval-boundary`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #83–#84 Rust-owned approval time and nonce)
+
+### PR #83 — Rust-owned approval clock
+
+- PR: [#83 feat(security): make approval store own challenge time](https://github.com/Veeresh-11/Loco-Agent/pull/83); branch `security/rust-owned-approval-clock`; exact reviewed head `2b19247d975ba7800ec2a030d0d94366aeaf2665`; draft/open.
+- Reviewed the new process-wide `SystemApprovalClock`, `OnceLock<Mutex<Option<u64>>>` backward-time guard, bounded 1–300 second TTL, and API migration that removes caller-supplied timestamps. Exact-head Rust Core Tests [#45324423421](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45324423421) and Contract Validation [#45324423448](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45324423448) passed.
+- **Blocking finding — time sampled before SQLite lock:** `consume()` reads the clock before acquiring `TransactionBehavior::Immediate`, which may wait up to the 5-second busy timeout. A challenge can expire during the wait and still be consumed using the stale pre-lock timestamp. Move clock sampling after lock acquisition and add a deterministic held-lock/clock-advance test. Finding posted as [PR comment #7411104564](https://github.com/Veeresh-11/Loco-Agent/pull/83#issuecomment-7411104564).
+- Wall-clock rollback across process/machine restart remains explicitly unresolved. Challenge IDs were still caller-supplied at this head. Keep draft/open.
+
+### PR #84 — cryptographically random challenge nonce
+
+- PR: [#84 feat(security): generate cryptographic approval challenge nonces](https://github.com/Veeresh-11/Loco-Agent/pull/84); branch `security/random-approval-challenge-nonce`; exact reviewed head `a89300917000fbc08d0fdfa50d48eef9320f6b62`; base PR #83; draft/open.
+- Reviewed the `getrandom` 32-byte OS entropy call, lowercase 64-hex encoding, entropy-failure propagation, caller-ID removal and exact format validation on consume. The nonce is bound to action digest and store-owned expiry; docs correctly state it is not authenticated approval.
+- Exact-head Rust Core Tests [#45324816580](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45324816580) and Contract Validation [#45324816690](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45324816690) passed.
+- No new blocking defect in the unique PR #84 diff. It inherits PR #83's stale-time-before-lock finding #7411104564; do not accept the stack until fixed. Review posted as [PR comment #7411111484](https://github.com/Veeresh-11/Loco-Agent/pull/84#issuecomment-7411111484).
+
+### Updated next review order
+
+1. PR #85 `security/approval-clock-monotonic-deadline` — review monotonic deadline semantics, wall-clock jumps, sleep/resume, process restart and how persisted expiry is reconciled.
+2. PR #86 platform-authenticator/nonce binding and verification boundary; then continue subsequent platform-specific branches in dependency order.
+3. Fix PR #83 stale time read before lock; PR #79 ID bounds are improved by #84; PR #69/71 cleanup; PR #57/#59 deterministic races; PR #64 SDK ABI; PR #66 freshness; PR #67 handle-bound FS identity.
+4. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #83 and #84 exact heads; recorded stale-clock-after-lock acceptance gate and nonce-generation evidence.
+- Updated exact-head backlog rows for `security/rust-owned-approval-clock` and `security/random-approval-challenge-nonce`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
