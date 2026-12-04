@@ -196,3 +196,32 @@ This review adds no runtime source changes. Keep build/authority-native-artifact
 
 ### Status
 Keep build/authority-native-artifact-matrix pending. Duplicate-key rejection is a high-severity parser-boundary defect; the v1-only schema is a high-severity contract coverage gap for the implemented v2 protocol; v2 framing and process lifecycle tests need expansion. This pass changes documentation only, not runtime code. Do not enable writes, commands, or approval claims.
+
+
+## Protocol v2 DTO, TypeScript parity and schema-harness review — 2026-12-04
+
+### Exact source scope
+- core/loco-core/src/authority_protocol_v2.rs — blob cb1e7d8e6de59eac369cff29c6e13eb81b2dc498
+- core/loco-core/src/authority_protocol_v2_session.rs — blob a71e3e4cae1e9cca863c4cfad5dc5453ad3628f4
+- src/core/rustSidecarClient.ts — blob 7c5c96408fee7d94d3d891b02fcab8fe5abe7e4d
+- src/__tests__/rustSidecarClient.test.ts — blob c0a4f8a971017ae51230128c491f79eab2ebbde1
+- contracts/sidecar-stdio.schema.json — blob 533375e7a633958cd5143eb4d95b27c7c5ab4116
+- contracts/tests/test_sidecar_stdio_schema.py — blob 43e5eb537803c8a12c534815468a82adf84bafb7
+
+### Findings and parity notes
+
+1. **High — no v2 schema or schema validation fixtures exist in the repository path reviewed.** The only contracts/sidecar-stdio.schema.json is v1-only. Attempts to retrieve likely standalone v2 schema paths (contracts/authority-protocol-v2.schema.json and contracts/workspace-capture.schema.json) returned not found at this exact branch head. The Python harness loads only the v1 sidecar schema and action-proposal schema, and every test fixture is v1. This confirms the prior v2 contract coverage gap rather than a naming-only discrepancy.
+2. **Medium — relative-path byte limit remains absent across Rust and TypeScript.** CaptureWorkspaceFileRequestV2::validate() applies portable lexical validation but no explicit byte-length ceiling. RustSidecarClient.captureWorkspaceFile() checks handle, path grammar and maxBytes but likewise has no path byte cap. The overall frame cap bounds the total request, but a long path can still incur DTO/string allocation and validation before native filesystem rejection. Add a shared documented MAX_RELATIVE_PATH_BYTES, enforce it before native calls/cloning, and test exact max/max+1 in Rust and TS; mirror the rule in v2 schema.
+3. **Medium — error-message maximum differs between published v1 schema and TypeScript response validation.** contracts/sidecar-stdio.schema.json allows error.message up to 1024 characters, while the TypeScript client accepts at most 512. This may cause the schema to accept an error response the client rejects. Align the contract and client on one explicit bound and add max/max+1 fixtures. Current Rust handlers emit fixed short error strings, but the wire contract should still be consistent.
+4. **Medium — frame byte boundary convention needs an explicit cross-language test.** Rust read_frame counts the newline in read_until and rejects count greater than MAX_FRAME_BYTES; TypeScript checks newline + 1 greater than MAX_FRAME_BYTES. These appear aligned for complete frames, but the published schema cannot express framing and current process tests only assert a v1 over-limit case. Add cross-implementation exact-boundary and max+1 raw byte tests, including CRLF, and centralize/document whether the cap includes the line terminator.
+5. **Low/coverage — v2 DTO/session unit tests are stronger than v2 process integration tests.** DTO tests cover selected-root, display-name, handle, portable path, byte limit, version and unknown-field behavior; session tests cover handshake, duplicate IDs, terminal shutdown and request budget. TypeScript tests cover v2 handshake, operation acknowledgements, path/handle/capture bounds, response IDs, timeouts, cancellation and serialization. However, response schemas are handwritten hasExactKeys checks, and process integration tests do not cover the full set of those invalid cases. Preserve these as separate unit/client/process gates.
+6. **Positive parity:** Rust and TypeScript both use protocol 2.0, a 12 MiB frame ceiling, a 10 MiB capture ceiling, 4096 request budget, 128-character request IDs, 4096-byte selected-root limit, 128-byte display-name limit, 64-character lowercase-hex handles, and portable relative-path lexical checks. Both keep captures acknowledgement-only; client comments explicitly state that policy allow is not execution authority.
+7. **Response contract caveat:** Rust declares serializable v2 response DTOs but the reviewed handler emits serde_json::json! values directly. The schema harness does not instantiate/validate these response shapes. Add response fixtures generated from the same field contract and validate exact key sets and field constraints for hello, registration, capture, revocation, shutdown and error responses.
+
+### Test disposition
+- Inspected existing Rust DTO/session unit tests, TypeScript client tests and Python schema harness; no tests were executed in this review pass.
+- No v2 JSON Schema was found at the likely contract paths. Do not describe the existing v1 schema tests as validating v2.
+- No runtime code was changed; no CI or test-green claim is made.
+
+### Status
+Keep the parent branch pending. The v2 schema/response contract gap, duplicate raw JSON key handling, relative-path byte ceiling, error-message bound mismatch and exact frame-boundary coverage remain open. Details are scoped findings, not authorization bypasses or evidence that the read-only capture prototype provides approval.
