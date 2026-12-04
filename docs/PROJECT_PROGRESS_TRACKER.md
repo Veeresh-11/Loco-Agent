@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `af03126a3a90f05510cfe212694caa93f0575761` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `c05019e020ed8de1ffa4e4fa61d5b705197b5c0c` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1419,7 +1419,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/linux-root-handle-acquisition` — `03c07d372193a38c5e40d34bb00da791fb52897b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/linux-snapshot-adversarial-tests` — `10a0762ab93f9f6f9491b21e48429cf28efde0f2` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/macos-apfs-filesystem-admission` — `b15e48ec836b7713e90d461f00d2010544265d44` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/macos-firmlink-volume-identity` — `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/macos-firmlink-volume-identity` — `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` — reviewed at exact head; retained-handle `f_fsid` compared at root/intermediate/final descriptors; System-to-Data same-`st_dev`/distinct-`f_fsid` test passed on macOS. Review comment #7411028049. Same-volume firmlink behavior and independent Darwin ABI review remain open.
 - `security/macos-handle-snapshot-adapter` — `ef155b669cd82a1b502a3790efd282034adfc483` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/msal-uuid-11-node20-candidate` — `f718d30afa0d2571fdd5110ce9ed029cad59c80c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/native-filesystem-api-review` — `e7dab6d7f39916b17253d79323fd498fbff9149e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1993,6 +1993,31 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #76 at exact head; recorded the native System/Data `f_fsid` distinction and its scope.
 - Updated exact-head backlog row for `investigate/macos-apfs-volume-identity`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #77 macOS handle-derived volume identity)
+
+### PR #77 — production volume-boundary control
+
+- PR: [#77 security(macos): confine snapshots by handle volume identity](https://github.com/Veeresh-11/Loco-Agent/pull/77); branch `security/macos-firmlink-volume-identity`; exact reviewed head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`; base PR #76; draft/open.
+- Reviewed the full macOS adapter diff. `filesystem_id` calls `fstatfs` on the live descriptor, retains the root `f_fsid`, and compares each opened intermediate directory and final file descriptor against that root identity in addition to `st_dev`. Query failure and all-zero root identity fail closed.
+- The native regression test opens `/` and `/Users`, asserts same `st_dev` but different `f_fsid`, creates a sentinel under the hosted runner's home directory, constructs a test-only root adapter and requires capture to fail closed before target content acquisition.
+- Exact-head Rust Core Tests [#45322641807](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45322641807) passed Ubuntu/macOS/Windows; Contract Validation [#45322641628](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45322641628) passed. Inspected macOS job #138205173894: `rejects_system_to_data_firmlink_by_handle_volume_identity` executed and passed.
+- No blocking defect identified in this scoped diff. Review posted as [PR comment #7411028049](https://github.com/Veeresh-11/Loco-Agent/pull/77#issuecomment-7411028049). This enforces handle-derived volume confinement for the observed System/Data APFS boundary; it does not detect a hypothetical same-volume firmlink. Keep issue #74 open for that distinct case.
+- Independent Darwin `fsid_t`/`f_fsid` ABI review remains appropriate. The test-only `/` adapter must not affect public root admission. Keep PR #77 draft/open pending independent review and dependency-ordered integration.
+
+### Updated next review order
+
+1. PR #78 `docs/macos-volume-boundary-validation` — reconcile the recorded APFS/System/Data evidence and ensure it does not overstate same-volume firmlink detection or universal support.
+2. PR #79–#86 approval-store/authenticated-boundary stack — inspect persistent challenge replay, input/resource bounds, concurrency, monotonic deadlines, restart invalidation and cryptographic nonce lifecycle in dependency order.
+3. PR #69/71 cleanup failure fixes; PR #57/#59 deterministic race fixes; PR #64 SDK ABI probe; PR #66 approval freshness; PR #67 handle-bound filesystem identity.
+4. Continue remaining platform/native branches, then authority, CI/dependency and docs branches.
+5. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #77 at exact head; verified the macOS same-`st_dev`/distinct-`f_fsid` regression on the native macOS job.
+- Updated exact-head backlog row for `security/macos-firmlink-volume-identity`; kept same-volume firmlink scope and independent ABI review open.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
