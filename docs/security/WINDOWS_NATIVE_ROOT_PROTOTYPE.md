@@ -37,3 +37,14 @@ The PR CI must compile and run the Windows-only tests on `windows-latest`, as we
 - A documented supported Windows version and filesystem matrix.
 
 No path-based fallback is permitted. If a required operation or guarantee is unavailable, the Windows adapter must remain unavailable.
+
+
+## Coding review follow-up — 2026-12-04 (PR #67 NTFS filesystem admission)
+
+- PR: [#67 security(windows): allow only tested NTFS volumes](https://github.com/Veeresh-11/Loco-Agent/pull/67); branch `security/windows-ntfs-allowlist`; exact code head reviewed: `468a248f26b3a4c8c989739caa570db1ba7bf285`; base PR #66; draft/open.
+- Reviewed `core/loco-core/src/windows_root_handle.rs` and this native-root security note. The change adds a narrow NTFS-only allowlist and rejects a failed filesystem query or any returned name other than NTFS. This is the correct direction for an explicit support boundary; ReFS/FAT/exFAT remain unsupported.
+- **Blocking finding — path-based filesystem query is not bound to the acquired root handle:** `query_filesystem_name(volume_guid_root)` calls `GetVolumeInformationW` on the volume-GUID path before `CreateFileW` acquires the retained root handle. The later `FILE_ID_INFO` identity is not used to prove that the queried filesystem name belongs to the exact opened volume instance. A volume/path state change between the query and open can invalidate the allowlist decision. Acquire/validate the root handle first, then obtain filesystem identity from that handle using a documented handle-bound API or a rigorously validated procedure that proves the queried volume is the one represented by the retained handle; fail closed if the binding cannot be established.
+- **Coverage gap:** the new Windows test confirms only that the hosted CI temp volume is NTFS and admitted. It does not exercise non-NTFS rejection, query failure, malformed/empty filesystem-name output, or query/open identity mismatch. Add deterministic tests around an injectable query/binding boundary and native unsupported-filesystem coverage on a suitable VM. Do not expand beyond NTFS.
+- Exact-head CI: Rust Core Tests [#45182767243](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182767243) passed Ubuntu, Windows, and macOS jobs; Contract Validation [#45182767334](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182767334) passed. Windows-gated tests ran on Windows. CI does not resolve the handle-binding finding or establish non-NTFS behavior.
+- No prior PR review submissions, inline review threads, or discussion comments were present. Review finding posted as [top-level PR comment #7410390717](https://github.com/Veeresh-11/Loco-Agent/pull/67#issuecomment-7410390717). This is a source-level review, not independent Windows-native security approval.
+- PR #67 remains draft/open and unaccepted pending handle-bound filesystem identity and stronger tests. No PRs merged/closed and no branches deleted.
