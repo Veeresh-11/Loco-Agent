@@ -4166,3 +4166,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - Rust Core Tests #47386954543 remains **in progress** across its platform matrix; Ubuntu 22.04, 24.04 and 26.04 jobs have completed successfully, with macOS and Windows jobs still running/queued.
 - Authority Native Artifact Builds #47386954517 remains **in progress/queued**; Linux x86_64 binary build has passed, remaining platform builds are running/queued.
 - PR #179 exact head remains `1f98dfb15a1382ea5234571ab9c13572303f2865`, draft/open. Independent review has not yet been submitted. Do not mark this task complete or merge until exact-head Rust and TypeScript CI and independent review pass.
+
+
+### Register head refresh — 2026-12-04 (PR #140 CI-status documentation commit)
+- Refreshed `build/authority-native-artifact-matrix` to current PR #140 head `5af091bb290ba45bbef46320fd932873aaaef24d` after recording the PR #179 CI poll in the security design. Parent branch remains pending full review.
