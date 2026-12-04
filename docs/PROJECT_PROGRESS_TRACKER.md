@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `a019736bca7ad33f13024e3e82c46c6d91210ed9` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `da670c4261a87aefd8ecbfbfce10217af5434786` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2520,7 +2520,7 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Refreshed the current branch census: 179 branches (100 + 79), 155 open PRs (100 + 55). Compared all branch names/SHAs with the register: no missing names, no stale names, and no product-branch SHA mismatches. Only the tracker branch advances with each tracker commit.
 - Updated the latest exact-head backlog occurrence for the branches reviewed in this continuation. Historical snapshots earlier in the document are preserved.
-- Reviewed-at-exact-head rows in this latest register now include PRs #57–#59, #64, #66, #69–#73, #75–#81, #83–#104, #173 and #176 where the recorded SHA matches the reviewed head. All other current branch rows remain pending.
+- Reviewed-at-exact-head rows in this continuation include PRs #57–#59, #64, #66, #69–#73, #75–#81, #83–#100, #102–#104, #173 and #176 where the recorded SHA matches the reviewed head. All other current branch rows remain pending.
 - **All branches reviewed: NO.** The 179-branch inventory is reconciled; the unreviewed exact-head rows remain in the existing coding-review backlog. No PRs merged/closed and no branches deleted.
 ## Tracker integrity repair — 2026-12-04
 
@@ -2528,3 +2528,8 @@ Every branch below remains pending unless the dated review register explicitly r
 - Added the missing current branch row `test/macos-diagnostic-c-record-fixtures` at exact head `36bbc51c4c6934438c18e5400d265857efc5182e`; its review findings are recorded in PR #176 comment #7411460145.
 - The current branch register is intended to contain all 179 live branches exactly once. The tracker branch itself advances with this repair commit; its row records the pre-update head above.
 - **All branches reviewed: NO.** All unreviewed rows remain pending; no PRs merged/closed and no branches deleted.
+### Register counts — 2026-12-04
+
+- Current register: 179 unique branch rows; 43 product branches have exact-head review records, 135 product branches remain pending, and one row is the tracker branch itself.
+- The current branch/PR inventory remains 179 branches and 155 open PRs. All product branch names and SHAs match; only the tracker branch changes with this commit.
+- **All branches reviewed: NO.**
