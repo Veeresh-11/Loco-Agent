@@ -10,6 +10,7 @@ const MAX_STDERR_BYTES = 16 * 1024;
 const MAX_STARTS = 3;
 const MAX_REQUESTS_PER_PROCESS = 4096;
 const MAX_CAPTURE_BYTES = 10 * 1024 * 1024;
+const MAX_RELATIVE_PATH_BYTES = 4096;
 
 type JsonObject = Record<string, unknown>;
 type SpawnSidecar = (executable: string) => cp.ChildProcessWithoutNullStreams;
@@ -120,7 +121,10 @@ export class RustSidecarClient implements vscodeDisposable {
     signal?: AbortSignal
   ): Promise<WorkspaceCaptureAcknowledgement> {
     if (!isWorkspaceHandle(workspaceHandle)) throw new Error('Workspace handle is invalid.');
-    if (!isSafePortableRelativePath(relativePath)) throw new Error('Workspace relative path is invalid.');
+    if (typeof relativePath !== 'string' || Buffer.byteLength(relativePath, 'utf8') > MAX_RELATIVE_PATH_BYTES ||
+        !isSafePortableRelativePath(relativePath)) {
+      throw new Error('Workspace relative path is invalid.');
+    }
     if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_CAPTURE_BYTES) {
       throw new Error('Workspace capture byte limit is invalid.');
     }

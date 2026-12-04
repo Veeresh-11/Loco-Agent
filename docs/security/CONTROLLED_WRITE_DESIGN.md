@@ -597,3 +597,40 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Keep protocol 2.0 strict and stable. Draft the 2.1 version/capability negotiation contract before implementation, including explicit supported versions, selected version, required/optional capabilities and downgrade rejection.
 - Reconcile #178/#179 child changes into the parent only after independent review and exact-head CI; re-run parent integration CI after rebasing/merging.
 - No runtime code or tests were changed/executed in this review pass. This is a scoped source review, not independent security approval. Privileged writes, patch application and command execution remain disabled.
+
+
+## Implementation continuation — 2026-12-04 (protocol-v2 relative-path byte ceiling and typed responses)
+
+### Change scope
+- Implementation branch: `fix/v2-relative-path-byte-limit`; draft PR #180 targets parent `build/authority-native-artifact-matrix`.
+- Exact PR head at documentation update: `3a442e6bbe33922eb1602b4ebdbaa2df7d8c0c91`.
+- Rust DTO and boundary tests: `core/loco-core/src/authority_protocol_v2.rs`.
+- Rust handler: `core/loco-core/src/bin/loco_authority/authority_v2.rs`.
+- TypeScript client: `src/core/rustSidecarClient.ts`.
+- New focused contract: `contracts/authority-protocol-v2-capture-request.schema.json`.
+
+### Implemented
+1. Added `MAX_RELATIVE_PATH_BYTES = 4096` to the Rust v2 DTO contract and reject oversized UTF-8 paths using Rust string byte length before constructing `SnapshotCaptureRequest`.
+2. Added the same 4,096-byte guard in the TypeScript parent client using `Buffer.byteLength(relativePath, 'utf8')` before transport. Runtime non-string input is rejected.
+3. Added Rust boundary tests for exactly 4,096 and 4,097 bytes using ASCII and multibyte UTF-8 input.
+4. Added a focused v2 capture-request JSON Schema. It documents `x-maxUtf8Bytes: 4096` and explicitly warns that JSON Schema `maxLength` is character-based, so Rust/TypeScript byte checks remain normative.
+5. Replaced ad-hoc handler success/error frame construction for workspace registration, capture, revocation and errors with serializable response DTOs. The handler's message writer now accepts any `Serialize` value; hello and shutdown success messages also use local typed structs. Added exact serialized-shape tests for the three workspace success DTOs and error DTO.
+
+### Validation and limitations
+- GitHub patch inspection confirms the four implementation/contract files are in PR #180 and the intended guards/DTO routing are present at the current head.
+- No exact-head workflow runs or status checks were returned at the latest poll. Rust tests have been added but were not executed in this environment; TypeScript runtime tests were not added/executed. The new schema has not yet been demonstrated as wired into the repository's contract-validation workflow.
+- PR #180 is draft/open, with no review submissions or inline review threads at this poll. Do not treat it as CI-green, reviewed, merged or security-accepted.
+- Protocol 2.0 request/response field shapes remain unchanged. Protocol 2.1 version/capability negotiation remains design-only and is not part of this change.
+- This implementation does not enable writes, patch application or command execution.
+
+### Follow-up
+- Run Rust unit tests and TypeScript validation/boundary tests at the exact PR head; wire the new schema and fixtures into contract CI.
+- Independently review the handler's typed DTO serialization and the path-length boundary before promotion.
+- Continue with additive 2.1 negotiation design only after v2.0 fixture/schema parity is proven.
+
+
+### Follow-up — shared cross-language boundary vectors
+- Added `contracts/authority-protocol-v2-relative-path-vectors.json` with ASCII and multibyte cases at 4,096 bytes and 4,097 bytes.
+- Rust DTO unit tests now consume the shared fixture with `include_str!`; the TypeScript sidecar boundary test reads the same fixture. This removes separate hard-coded test vectors and makes the UTF-8 byte semantics cross-language comparable.
+- TypeScript CI and Contract Validation passed on the immediately preceding implementation head `999bfaa0760cdb800a70abe1f5768623337eecfb` (runs #47390601194 and #47390601187). Rust Core Tests #47390600940 and Authority Native Artifact Builds #47390600989 were still running/queued at the last poll.
+- Adding the shared fixture and wiring both test suites advances the PR head; all workflow conclusions must be rechecked on the new exact head before acceptance. Independent review remains pending.
