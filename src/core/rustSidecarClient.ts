@@ -397,8 +397,8 @@ interface vscodeDisposable { dispose(): void; }
 function parseJsonRejectingDuplicateKeys(text: string): unknown {
   let index = 0;
   const skipWhitespace = () => {
-    while (index < text.length && (text[index] === ' ' || text[index] === '\\n' ||
-      text[index] === '\\r' || text[index] === '\\t')) index += 1;
+    while (index < text.length && (text[index] === ' ' || text[index] === '\n' ||
+      text[index] === '\r' || text[index] === '\t')) index += 1;
   };
   const parseString = (): string => {
     const start = index;
@@ -407,7 +407,7 @@ function parseJsonRejectingDuplicateKeys(text: string): unknown {
     while (index < text.length) {
       const character = text[index++];
       if (character === '"') return JSON.parse(text.slice(start, index)) as string;
-      if (character === '\\\\') index += 1;
+      if (character === '\\') index += 1;
     }
     throw new Error('Unterminated JSON string.');
   };
@@ -452,7 +452,7 @@ function parseJsonRejectingDuplicateKeys(text: string): unknown {
       throw new Error('Unterminated JSON array.');
     }
     const start = index;
-    while (index < text.length && ![' ', '\\n', '\\r', '\\t', ',', ']', '}'].includes(text[index])) index += 1;
+    while (index < text.length && ![' ', '\n', '\r', '\t', ',', ']', '}'].includes(text[index])) index += 1;
     if (index === start) throw new Error('Expected JSON value.');
   };
 
