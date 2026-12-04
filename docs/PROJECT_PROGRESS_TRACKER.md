@@ -3982,3 +3982,38 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Change log — 2026-12-04
 - Completed scoped Rust approval/schema/handler review. Recorded missing approval lifecycle wiring, pre-lock freshness sampling, incomplete decision schema binding, v2/v1 response-shape mismatch and duplicate-key parser gap.
 - Reconciled branch-name inventory to the existing 180-row register; review coverage remains 56/124 and **All branches reviewed: NO**.
+
+
+## Coding-review continuation — 2026-12-04 (cross-language approval DTO/client and schema harness)
+
+### Next task executed from previous tracker entry
+- Reviewed Rust protocol v2 DTOs and handler, TypeScript `RustSidecarClient` and Jest mock-sidecar tests, Rust v1 security-decision DTO, published JSON Schema, and both Contract Validation and TypeScript CI workflows.
+- Re-read the proposed `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`: it remains proposed/not authorized. The proposed protocol 2.1 is explicitly additive; protocol 2.0 must remain unchanged.
+- Detailed source blobs, findings and dispositions are recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md`, updated at commit `f7901866d99e53abd3db1f2b9acdf46f0d974788`.
+
+### Results
+1. **Critical — protocol 2.1 is not implemented.** Rust and TypeScript remain hard-coded to protocol 2.0. No strict issue/consume DTOs, handler branches, TypeScript client methods, challenge response types or 2.1 capability negotiation exist. The existing v2 handler supports policy evaluation and read-only workspace registration/capture/revoke only.
+2. **High — no full cross-language approval fixture set in inspected client tests.** The TypeScript mock-sidecar suite covers 2.0 handshake, evaluation, workspace lifecycle, cancellation, limits and response correlation; it does not cover 2.1 challenge issue/consume, full action DTO round-trip or challenge metadata.
+3. **High — contract CI workflows are separate.** Contract Validation covers `contracts/**` and `core/loco-core/**`; TypeScript CI covers `src/**/*.ts`. They run language-local tests but do not share a fixture corpus to prove Rust/TypeScript wire parity. Add common 2.1 fixtures consumed by both suites.
+4. **High — v1 decision contract remains incomplete/distinct.** Rust challenge DTO omits snapshot digest; expiry and challenge fields are optional for all decision types; v2 handler emits raw policy decision in a v2 envelope, not the v1 SecurityDecisionContract. Keep the three contracts distinct and versioned.
+5. **High — parent-head TypeScript response does not bind proposal ID to request.** `evaluate` checks response proposal ID shape but not equality with submitted proposal ID. Open PR #177 proposes exact equality and request ID validation; it is not merged into the reviewed parent.
+6. **Medium — PR #177's new ASCII proposal-ID validator is stricter than schema/Rust.** The schema permits any non-empty string up to 128 characters and Rust policy rejects only blank IDs; TypeScript `isValidId` allows only ASCII alphanumeric plus `._:-`. Align all three and add parity vectors.
+7. **Duplicate-key boundary:** PR #177 proposes duplicate-key rejection on TypeScript response frames, including nested objects. It does not resolve duplicate-key collapse on Rust inbound frames because the Rust handler still materializes `serde_json::Value` before DTO validation. PR #177 remains open/unmerged.
+8. No runtime code was changed and no tests were executed in this source-review pass. No approval/authentication claim or privileged execution was enabled.
+
+### Branch register reconciliation and correction
+- Re-fetched both branch-search pages: **180 live unique branch names** (100 + 80). The existing Coding Review register has **180 unique branch rows**, **0 missing names**, and **0 stale names**. No new branch-name rows need adding.
+- **Correction to the prior aggregate:** counting the auditable per-row status text yields **53 product branches marked reviewed** (49 explicit “reviewed at exact head” rows plus 4 “independently reviewed/reviewed exact head” rows), **126 pending**, and **1 documentation-only tracker branch**. This supersedes the older aggregate of 56 reviewed / 124 pending / 180 total, which does not match the row-level register. Product branch total is 179; 53 + 126 = 179.
+- This is a row-status reconciliation, not proof that all stored SHAs still equal live branch heads. The branch-search API exposes names only; exact live head SHA verification remains outstanding.
+- **All product branches reviewed: NO.** Keep all 126 pending branches in the existing Coding Review section. Parent `build/authority-native-artifact-matrix` remains pending full review; this scoped pass does not complete its 83-path ledger.
+- PR #177 and PR #140 remain open; no PR merge/closure or branch deletion was performed.
+
+### Status and next task
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at `f7901866d99e53abd3db1f2b9acdf46f0d974788`.
+- Tracker now records the cross-language DTO/client review, the workflow parity gap, the open proposal-ID mismatch and the remaining Rust inbound duplicate-key issue.
+- Next: review raw Rust stdio frame parsing and PR #177's duplicate-key parser at exact heads; determine duplicate-key coverage on both directions and reconcile proposal-ID character rules. Then add shared Rust/TypeScript protocol 2.1 fixtures and explicit version/capability negotiation design before implementation.
+- Keep protocol 2.0 unchanged and all privileged writes, patch application and command execution disabled until the approval boundary is authenticated, implemented and independently reviewed.
+
+### Change log — 2026-12-04
+- Completed cross-language approval DTO/client and schema-workflow review. Recorded absent 2.1 implementation, missing shared fixtures, v1/v2 schema divergence, proposal-ID correlation defect, proposal-ID character parity gap and incomplete Rust inbound duplicate-key protection.
+- Reconciled branch register by row-level states: 53 product branches reviewed, 126 pending, 1 tracker-only; 180 live branch names match 180 register names. **All product branches reviewed: NO.**
