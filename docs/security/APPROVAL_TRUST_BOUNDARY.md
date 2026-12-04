@@ -205,3 +205,9 @@ The implementation has now been committed on PR #90 branch `security/sqlite-stor
 - Current exact-head Contract Validation run #47366482266 and Rust Core Tests run #47366482273 are pending. Do not consider this gate closed until both complete successfully across the configured platform matrix and the final source is reviewed independently.
 
 **Disposition:** implementation committed; validation pending; inherited finding remains open; PR #90 remains draft/open. This does not enable human-authenticated approval or privileged operations.
+
+
+### PR #90 exact-head CI update — 2026-12-04
+- Contract Validation #47366482266 passed, including the Rust core test command.
+- Rust Core Tests #47366482273: Ubuntu passed core tests and Linux mount-boundary checks; Windows passed core tests and real NTFS mount-boundary checks; macOS was still queued at the latest status check.
+- Full platform-matrix validation remains pending until macOS completes successfully. Keep the post-lock freshness gate open and do not promote the approval store to production authority.
