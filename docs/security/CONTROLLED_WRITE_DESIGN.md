@@ -103,3 +103,34 @@ Required follow-up: define a documented `MAX_RELATIVE_PATH_BYTES` at the protoco
 ### Status
 
 No additional confirmed authorization bypass was found in these scoped modules. The relative-path field bound is a medium hardening requirement. The parent branch remains pending: this pass is another subset of its 83 changed paths, not a complete branch or independent security review. No source behavior was changed and no test run is newly claimed here.
+
+
+## Linux snapshot adapter review — 2026-12-04
+
+Reviewed the Linux retained-root snapshot adapter and its adversarial tests at the code content currently present on PR #140 / branch `build/authority-native-artifact-matrix`:
+
+- `core/loco-core/src/linux_snapshot_adapter.rs` (blob `e3acc33691f9a7997e8228c2da4ed9b754f2ba8d`)
+- Cross-checked `snapshot_payload.rs` (blob `2820ecf6998ac70fff2cfde90e1d619eba68bd00`), `portable_path.rs` (blob `251415ac450c7f43bd1c0c1c525e9867aea26f1a`), and `core/loco-core/Cargo.toml` (blob `1e0667cf002bd274836894b1cbb754f0181030fa`).
+
+### Finding — medium: workspace-root filesystem type is not admitted or constrained
+
+`LinuxWorkspaceSnapshotAdapter::new()` opens and retains a directory handle with `openat2`, rejects symlink components, and checks that the opened directory identity matches the canonical diagnostic path. However, it does not inspect the filesystem type associated with the retained root handle or enforce a tested filesystem support policy. `capture()` uses `RESOLVE_NO_XDEV`, which prevents traversal across mount points *below* the root; it does not constrain the filesystem on which the root itself resides. As written, the adapter can accept a root hosted on an unverified network, FUSE, overlay, or other filesystem whose identity, timestamp, cache-coherency, and mutation semantics have not been established for this design.
+
+Required remediation before broad Linux support claims: define the supported filesystem/kernel matrix; identify the filesystem from the retained root handle (not by re-resolving a pathname); fail closed for unverified filesystem types or explicitly scope the adapter to a documented caller-enforced allowlist; and add positive/negative tests for each admitted and rejected type. Do not infer that `RESOLVE_NO_XDEV` provides filesystem-type admission.
+
+This is a **support-boundary / assurance gap**, not a demonstrated path escape or authorization bypass. The openat2 resolution flags still provide the documented lexical/namespace protections within the tested environment; the unverified-root-filesystem question remains unresolved.
+
+### Reviewed controls and adversarial coverage
+
+- Root acquisition uses `openat2` with `NO_SYMLINKS | NO_MAGICLINKS`, checks the opened handle is a directory, and compares device/inode identity against the canonical diagnostic path. Capture is rooted at the retained handle and uses `BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV`.
+- Capture rejects non-regular files, hard-linked files under the strict provenance policy, files exceeding the request/global byte ceiling, and short/extra reads. It uses `O_NONBLOCK` to avoid blocking on FIFO opens, and compares device, inode, length, link count, mtime and ctime before/after the bounded read.
+- Inspected tests cover symlinked/non-directory roots, retained-root survival after pathname replacement, regular and empty files, symlink/traversal and intermediate-symlink rejection, missing targets, hard links, FIFO rejection, exact/over byte limits, atomic replacement stress, intermediate-directory symlink swap stress, bind-mount crossing, and CI-prepared bind/tmpfs/distinct-filesystem root and crossing fixtures.
+- The in-process bind-mount test intentionally returns early when the runner lacks mount permission; the dedicated ignored CI fixtures are needed to provide actual mount-boundary evidence. Do not count a permission-skipped local test as a passing mount assertion.
+- Metadata-before/after comparison is explicitly best-effort, not an atomic filesystem snapshot guarantee. The captured-byte digest establishes the bytes returned, not a guarantee that a concurrent writer could not mutate the file during the read and restore observable metadata on every filesystem.
+
+### Exact-head validation and status
+
+- PR #140 is open/draft at head `4f89d04a24e130f8990eacbb9e850f21720623b3`; the adapter code blob reviewed above is unchanged by the latest documentation-only head.
+- Exact-head Authority Native Artifact Builds run [#47373835017](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47373835017) completed successfully: Linux x86_64, Windows x86_64, macOS arm64 and macOS Intel release builds, artifact uploads, VSIX packaging and executable archive-membership assertions all passed.
+- This workflow did **not** run the Rust unit/adversarial test suite or Contract Validation. No exact-head test execution for the adapter's race/mount fixtures is claimed by this run. Require the Rust Core Tests and Contract Validation workflows on the current PR head, including applicable Linux bind-mount and distinct-filesystem fixtures, before treating test validation as complete.
+- Keep the parent branch pending. This review covers the Linux adapter and its in-file tests, not all 83 changed paths, the inherited findings, or independent native security acceptance. No production filesystem support claim, write capability, merge or branch cleanup is authorized by this review.
