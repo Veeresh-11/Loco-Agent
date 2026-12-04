@@ -191,3 +191,17 @@ A follow-up source review of the current PR #90 stack head `3a86a7337d48167970d3
 Required remediation remains: acquire the IMMEDIATE transaction before sampling both clocks; derive issuance expiry, monotonic deadline and persistent cleanup cutoff from post-lock readings; retain the SQLite-transaction then monotonic-deadline-mutex ordering. Add deterministic two-connection tests with an explicit lock-wait handshake (not only sleeps), advance injected wall and monotonic clocks while blocked, release the writer, and prove expired consumption is rejected and issuance TTL starts after lock acquisition. Test that clock failures roll back without partial rows/cache state.
 
 This review reconfirms a blocking freshness defect; no source fix was made in this pass. PR #90 remains open/draft and has no independent review submissions or inline threads. Historical Contract Validation run #45327152699 and Rust Core Tests run #45327152665 passed on the then-tested head, but do not cover lock-wait expiry. Do not treat these results as satisfying the missing regression. Human-authenticator verification and privileged operations remain disabled.
+
+
+## Approval-store post-lock remediation — implementation status 2026-12-04
+
+The implementation has now been committed on PR #90 branch `security/sqlite-storage-bounds`, current head `61330e6564e6067a56bfd0ff582dffefc72d6c9d`.
+
+- `issue()` acquires the SQLite IMMEDIATE transaction and validates the active process epoch before sampling wall and monotonic time. It calculates Unix expiry, monotonic deadline and persistent cleanup cutoff from those post-lock readings.
+- `consume()` acquires the IMMEDIATE transaction and validates the active process epoch before sampling time or reading challenge state. It therefore no longer evaluates a challenge using timestamps taken before a SQLite busy wait.
+- The database-transaction → deadline-cache-mutex ordering is preserved.
+- Added file-backed, two-connection regressions using a synchronized test-only SQLite busy-handler callback. The tests explicitly signal that the second connection is blocked, advance injected clocks while blocked, release the lock, and verify expired consumption fails closed and issuance TTL starts from the post-lock readings. Added issuance clock-failure rollback/no-row coverage.
+- Initial CI on intermediate commit `584b19b55c859ddcd46ea0d329bf291526dd3bfb` exposed two test harness compile issues: rusqlite's busy-handler API requires a function pointer rather than a capturing closure, and the blocker store needed a mutable binding. Both were corrected in current head `61330e6`.
+- Current exact-head Contract Validation run #47366482266 and Rust Core Tests run #47366482273 are pending. Do not consider this gate closed until both complete successfully across the configured platform matrix and the final source is reviewed independently.
+
+**Disposition:** implementation committed; validation pending; inherited finding remains open; PR #90 remains draft/open. This does not enable human-authenticated approval or privileged operations.
