@@ -222,6 +222,16 @@ impl ApprovalStore {
             return Err(StoreError::InvalidChallenge);
         }
         let challenge_id = generate_challenge_id().map_err(StoreError::Entropy)?;
+        let digest = action_digest(action).map_err(|_| StoreError::InvalidChallenge)?;
+
+        // Acquire SQLite's write reservation before sampling time. A busy wait
+        // must not consume the challenge TTL or make the cleanup cutoff stale.
+        // Keep the database-transaction -> deadline-cache-mutex lock order.
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
+
+        // Clock failures return before any row/cache mutation; dropping tx rolls
+        // back the write transaction.
         let now = self.clock.now_unix_seconds().map_err(StoreError::Clock)?;
         let monotonic_now = self.clock.monotonic_now().map_err(StoreError::Clock)?;
         let monotonic_deadline = monotonic_now.checked_add(Duration::from_secs(ttl_seconds)).ok_or(StoreError::InvalidChallenge)?;
@@ -229,17 +239,12 @@ impl ApprovalStore {
         if expires_at_unix > i64::MAX as u64 {
             return Err(StoreError::InvalidChallenge);
         }
-        let digest = action_digest(action).map_err(|_| StoreError::InvalidChallenge)?;
+        prune_persistent_challenges(&tx, now, &self.process_epoch)?;
         let challenge = ApprovalChallenge {
             challenge_id,
             action_digest: digest,
             expires_at_unix,
         };
-        // Always acquire SQLite's write reservation before the shared deadline
-        // mutex. consume follows the same lock order, preventing lock inversion.
-        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
-        prune_persistent_challenges(&tx, now, &self.process_epoch)?;
         if persistent_capacity_reached(&tx)? {
             // Commit bounded cleanup even when admission is denied, allowing
             // subsequent requests to make progress through old rows.
@@ -272,16 +277,16 @@ impl ApprovalStore {
         if !is_valid_challenge_id(challenge_id) {
             return Err(StoreError::InvalidChallenge);
         }
+        // Acquire the write reservation before sampling time or reading state.
+        // SQLite busy waits must not let a challenge pass using stale timestamps.
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
+
         let now_unix = self.clock.now_unix_seconds().map_err(StoreError::Clock)?;
         let monotonic_now = self.clock.monotonic_now().map_err(StoreError::Clock)?;
         if now_unix > i64::MAX as u64 {
             return Err(StoreError::InvalidChallenge);
         }
-
-        // Acquire the write reservation before reading challenge state. This
-        // serializes concurrent consumers across independent SQLite connections.
-        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
         let record: Option<(String, u64, Option<u64>, String)> = tx.query_row(
             "SELECT action_digest, expires_at, consumed_at, process_epoch FROM approval_challenges WHERE challenge_id=?1",
             params![challenge_id],
@@ -363,6 +368,38 @@ mod tests {
         }
     }
 
+    fn test_store_pair_at(now: u64) -> (ApprovalStore, ApprovalStore, Arc<TestClock>) {
+        let clock = Arc::new(TestClock::new(now));
+        let epoch = "shared-test-process-epoch".to_string();
+        let first = ApprovalStore::initialize_with_epoch(
+            Connection::open_in_memory().unwrap(),
+            clock.clone(),
+            epoch.clone(),
+        ).unwrap();
+        let second = ApprovalStore::initialize_with_epoch(
+            Connection::open_in_memory().unwrap(),
+            clock.clone(),
+            epoch,
+        ).unwrap();
+        (first, second, clock)
+    }
+
+    fn install_lock_wait_handshake(
+        store: &ApprovalStore,
+        entered: std::sync::mpsc::Sender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+    ) {
+        use std::sync::atomic::AtomicBool;
+        let notified = Arc::new(AtomicBool::new(false));
+        let release = Arc::new(Mutex::new(release));
+        store.conn.busy_handler(Some(move |_retry_count| {
+            if !notified.swap(true, Ordering::SeqCst) {
+                let _ = entered.send(());
+            }
+            release.lock().unwrap().recv().is_ok()
+        })).unwrap();
+    }
+
     fn sample_action() -> ProposedAction {
         ProposedAction::RunCommand {
             executable: "echo".into(), args: vec!["hello".into()],
@@ -405,6 +442,90 @@ mod tests {
             store.consume(&challenge.challenge_id, &action),
             Err(StoreError::AlreadyConsumedOrExpired)
         ));
+    }
+
+    #[test]
+    fn consume_rechecks_expiry_after_waiting_for_immediate_transaction() {
+        use std::sync::mpsc;
+        use std::time::Duration as StdDuration;
+
+        let (mut issuer, mut consumer, clock) = test_store_pair_at(100);
+        let action = sample_action();
+        let challenge = issuer.issue(&action, 10).unwrap();
+
+        let blocker = issuer.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        install_lock_wait_handshake(&consumer, entered_tx, release_rx);
+
+        let challenge_id = challenge.challenge_id.clone();
+        let worker = std::thread::spawn(move || consumer.consume(&challenge_id, &action));
+        entered_rx.recv_timeout(StdDuration::from_secs(5))
+            .expect("consumer must signal that SQLite is waiting for the write lock");
+
+        clock.set(110);
+        clock.advance_monotonic(10_000);
+        drop(blocker);
+        release_tx.send(()).unwrap();
+
+        assert!(matches!(
+            worker.join().unwrap(),
+            Err(StoreError::AlreadyConsumedOrExpired)
+        ));
+        assert!(!issuer.is_consumed(&challenge.challenge_id).unwrap());
+    }
+
+    #[test]
+    fn issue_starts_wall_and_monotonic_ttl_after_lock_wait() {
+        use std::sync::mpsc;
+        use std::time::Duration as StdDuration;
+
+        let (blocker_store, mut issuer, clock) = test_store_pair_at(100);
+        let blocker = blocker_store.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        install_lock_wait_handshake(&issuer, entered_tx, release_rx);
+
+        let action = sample_action();
+        let worker = std::thread::spawn(move || issuer.issue(&action, 10));
+        entered_rx.recv_timeout(StdDuration::from_secs(5))
+            .expect("issuer must signal that SQLite is waiting for the write lock");
+
+        clock.set(150);
+        clock.advance_monotonic(50_000);
+        drop(blocker);
+        release_tx.send(()).unwrap();
+
+        let (mut issuer, challenge) = {
+            let challenge = worker.join().unwrap().unwrap();
+            // Re-open with the same process epoch so this test can consume the
+            // challenge and verify its monotonic deadline starts post-lock.
+            let clock_trait: Arc<dyn ApprovalClock> = clock.clone();
+            let store = ApprovalStore::initialize_with_epoch(
+                Connection::open_in_memory().unwrap(),
+                clock_trait,
+                "shared-test-process-epoch".to_string(),
+            ).unwrap();
+            (store, challenge)
+        };
+        assert_eq!(challenge.expires_at_unix, 160);
+        clock.set(159);
+        clock.advance_monotonic(9_999);
+        assert!(issuer.consume(&challenge.challenge_id, &sample_action()).is_ok());
+    }
+
+    #[test]
+    fn issue_clock_failure_rolls_back_without_persisting_a_challenge() {
+        let (mut store, clock) = test_store_at(100);
+        clock.fail_with(ApprovalClockError::ClockMovedBackward);
+        assert!(matches!(
+            store.issue(&sample_action(), 10),
+            Err(StoreError::Clock(ApprovalClockError::ClockMovedBackward))
+        ));
+        let count: u64 = store.conn.query_row(
+            "SELECT COUNT(*) FROM approval_challenges", [], |row| row.get(0),
+        ).unwrap();
+        assert_eq!(count, 0);
     }
 
     #[test]
