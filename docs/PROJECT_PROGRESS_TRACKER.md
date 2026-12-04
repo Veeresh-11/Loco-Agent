@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `358c84d541a2b3d1d050b61837ce3ee0df839493` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `docs/project-progress-tracker` — `e45a3cf006d1fd19167b231d6c9996bd8fdef2f5` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1499,7 +1499,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `test/windows-junction-race-retry` — `2471e6ea950c6ca24895e02982c936f0dff47d20` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/windows-obj-dont-reparse-runtime-probe` — `5b55ac42231aae4253830c545dc430c400d2d16f` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/windows-preexisting-share-conflict` — `6b101dee9dcad77d048812c2311b4970c15f5030` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `test/windows-real-volume-mountpoint` — `f07175b81f7e6c0526f08c829adb18b6db22dc43` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `test/windows-real-volume-mountpoint` — `f07175b81f7e6c0526f08c829adb18b6db22dc43` — reviewed at exact head; real secondary NTFS VHDX/mounted-folder fixture, distinct volume GUIDs, fail-closed capture, explicit test invocation and cleanup verified from Windows logs; review comment #7410934595. NTFS/hosted-runner scope only.
 - `test/windows-sdk-abi-probe` — `34392a1594160fa616944d6e8aca5e64dd640471` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/windows-symlink-reparse-coverage` — `0f955a203aef37535c35e3d328a570f1e41fc6cd` — reviewed at exact head; symlink creation fails test rather than silently skipping; descendant PR #59 Windows matrix exercised both tests successfully; inherits unresolved PR #57 finding. Review comment #7410910842.
 - `test/windows-volume-mountpoint-coverage` — `43b4397877885a8c5277bb83d642051468ab9a32` — review state: reviewed at code head 92d9d75f3cb886da4849f3213f8465292fbab6cf; documentation-only review follow-up at current head 43b4397877885a8c5277bb83d642051468ab9a32; real two-volume mounted-folder test remains outstanding.
@@ -1802,6 +1802,47 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed PR #58 at exact head; confirmed symlink creation cannot silently skip and that descendant PR #59's Windows job executed both tests.
 - Reviewed PR #59 at exact head and posted the deterministic writer/capture overlap finding.
 - Updated exact-head backlog rows for PR #64, #66, #57, #58 and #59.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #70 real Windows secondary-volume mountpoint)
+
+### Repository-wide branch census reconciliation
+
+- Refetched GitHub REST branch pages 1 and 2: **179 branches**. Compared every live branch name and commit SHA against the existing 179-row exact-head coding-review register: no missing names, no stale names, and no changed SHAs except `docs/project-progress-tracker`, which is expected to advance with this tracker update. The tracker row records its pre-update head `e45a3cf006d1fd19167b231d6c9996bd8fdef2f5`.
+- Refetched open PR pages 1 and 2: **155 open PRs**. This is the full paginated count for this census.
+- The exact-head register remains the authoritative pending queue. Branches with no dated review for their current SHA remain pending; review status is not inferred from green CI or PR metadata.
+- **All branches reviewed: NO.** The inventory is complete (179/179 names and SHAs reconciled), but only a subset have dated code-review records. All other rows remain pending.
+
+### PR #70 — real Windows secondary-volume mountpoint
+
+- PR: [#70 test(windows): verify real secondary-volume mount boundary](https://github.com/Veeresh-11/Loco-Agent/pull/70); branch `test/windows-real-volume-mountpoint`; exact reviewed head `f07175b81f7e6c0526f08c829adb18b6db22dc43`; base PR #69; draft/open.
+- Reviewed the complete workflow, native test, development roadmap and native filesystem API review note.
+- Windows workflow creates/attaches a VHDX, creates and formats an NTFS partition, mounts it beneath a temporary workspace, checks the mount's volume GUID and NTFS filesystem, exports the workspace path, and explicitly invokes the ignored native test.
+- The native test proves workspace and nested mount resolve to distinct volume-GUID roots, verifies the secondary NTFS root is independently admitted, and requires workspace-relative capture to fail closed.
+- Exact-head Rust Core Tests run [#45186946850](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946850) passed Ubuntu/macOS/Windows; Contract Validation [#45186946764](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946764) passed. Inspected Windows job [#137734945279](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946850) and its logs: fixture setup succeeded; standard Windows tests passed; dedicated `rejects_real_secondary_ntfs_volume_mountpoint` test passed (1/1); cleanup ran and DiskPart reported successful VHDX detach.
+- No prior review submissions, inline threads or comments were present. Review posted as [PR comment #7410934595](https://github.com/Veeresh-11/Loco-Agent/pull/70#issuecomment-7410934595). No blocking finding identified in the scoped diff.
+- Acceptance remains limited to hosted Windows NTFS. This does not validate ReFS/FAT/exFAT, removable/network volumes, arbitrary filter drivers or every mount-manager race. Independent Windows native API/FFI review remains required. Keep PR #70 draft/open; no merge/close/delete action taken.
+
+### PR #58 and #59 completion checkpoint
+
+- PR #58 exact head `0f955a203aef37535c35e3d328a570f1e41fc6cd` reviewed: both symlink tests use `.expect` for link creation, so they fail rather than silently skip when privilege is unavailable. The descendant PR #59 Windows job passed with both tests executed. Review comment #7410910842. PR #58 inherits unresolved PR #57 junction-window finding.
+- PR #59 exact head `f2e5c0a27ec6cad8a1039a7e4477615d61720718` reviewed. The complete-payload and digest assertions are useful, but the shared start barrier does not guarantee writer/capture overlap. Finding posted as PR comment #7410904464; deterministic overlap remains required. Exact-head Rust matrix and Contract Validation passed, but green CI does not resolve the finding.
+- Existing PR #57 finding remains open: its reader is not synchronized to a guaranteed installed-junction window. PR #59 inherits the PR #58/#57 stack; do not accept descendants until the upstream race-test requirement is resolved.
+
+### Updated next review order
+
+1. PR #69 `test/macos-nested-apfs-mount-boundary` — review the APFS sparse-image fixture, actual distinct-volume evidence, adapter containment assertion, and detach/cleanup. This is the base dependency of PR #70 and must be reviewed before accepting that stack.
+2. PR #57 and #59 deterministic race-window fixes; verify actual adversarial overlap, not shared-start barriers.
+3. PR #64 independent Windows SDK ABI probe; PR #66 approval freshness/file-ID semantics; PR #67 handle-bound filesystem identity fix.
+4. Continue Linux mount-boundary branches (#71–#72), remaining Windows native branches, macOS firmlink/platform branches, then authority/approval and CI/dependency work in dependency order.
+5. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reconciled all 179 live branch names and SHAs against the tracker register; only the tracker branch advanced due to its own update.
+- Reviewed PR #70 and verified exact-head Windows setup, real mounted-volume test and cleanup from job logs.
+- Completed scoped reviews for PR #58 and #59; recorded deterministic overlap findings and exact-head CI evidence.
+- Updated exact-head backlog rows for PR #57–#59, #64, #66, and #70.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
