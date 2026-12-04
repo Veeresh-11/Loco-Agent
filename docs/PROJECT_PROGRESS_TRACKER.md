@@ -1372,6 +1372,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `feat/safe-patch-preview-rollback` — `d75ddc50268f24665106c99eb5390a5dee0a442c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `feat/typescript-rust-sidecar-client` — `d30c70c5f485b2905aed78dd16bb593af3089d8b` — reviewed at exact head; blocking proposal-ID binding, strict response/capability validation, duplicate-key parser and full-source lint scope findings in PR #94 comment #7411248227.
 - `fix/typescript-sidecar-proposal-binding-and-json-duplicates` — `b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357` — **reviewed at exact head on 2026-12-04** (PR #177 comment #7415109715); submitted proposal ID is validated and decision proposal ID must match; recursive duplicate-key scanner checks decoded object keys before JSON.parse. Exact-head TypeScript CI #47352006953 passed Node 20/22 install, compile, Jest and lint. Follow-up coverage requested for escaped-equivalent duplicate keys and deeply nested frames. Author review only; independent review pending.
+- `fix/audit-event-contract-parity` — `8b8273eb6672f33fefd83d7a795449a7e295ec55` — draft PR #181; Rust audit-event validator/schema parity changes and regression tests submitted. Initial Contract Validation #47392412346 failed because the workflow lacked an active date-time format checker; pinned rfc3339-validator and a checker-registration test were added. Follow-up runs on intermediate commits were cancelled by subsequent pushes; no successful exact-head CI result is established yet. Independent review pending.
 - `fix/authority-action-pin-validation-checkout` — `e439dd86ae40aed01cf348bc32bc051bef7a74f6` — reviewed at exact head (PR #145 review #6075946519); bootstrap checkout uses a pinned SHA with `persist-credentials: false`, and build/package checkouts disable credential persistence. Exact-head run #45590338482 passed validator, four native builds and packaging/archive checks. Inherits #144 regex/YAML parser evasion finding; independent review and explicit Rust compiler-version pin (#152) remain.
 - `fix/linux-snapshot-exact-read-length` — `03a315d836b26aab043a26e849410664778defe9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/macos-diagnostic-probe-record-bounds` — `8efafe468260b6a9edfa54132a2225b117cd3c57` — **reviewed at exact head; blocked/pending remediation**. PR #174 review comment #7415513042: bulk parser requires `ATTR_CMNEXT_NOFIRMLINKPATH`, but `main()` never sets `attrs.forkattr` in the `getattrlistbulk` request; no exact-head CI run found.
@@ -1379,7 +1380,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `fix/retrieval-evaluation-dedup` — `c9de1650dc383dceaf9288d119ba077b585067fc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-portable-path-c1-controls` — `7477b4146be22b75d39c5096d22256018710b4a0` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-sidecar-ci-scope` — `590ba5c5462223b21e85e6484357f7fbbed32e81` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `fix/v2-relative-path-byte-limit` — `2e5269b8d64f800c95bccea86e185a90ef09dbc4` — draft PR #180; source self-review recorded, independent review pending. Exact-head TypeScript CI #47391046930, Contract Validation #47391046925 and Authority Native Artifact Builds #47391047005 passed; Rust Core Tests #47391046934 has 8/9 matrix jobs successful, with macOS 15 still queued at latest poll. Do not count as independently reviewed or complete.
+- `fix/v2-relative-path-byte-limit` — `2e5269b8d64f800c95bccea86e185a90ef09dbc4` — draft PR #180; source self-review recorded, independent review pending. Exact-head TypeScript CI #47391046930, Contract Validation #47391046925, Authority Native Artifact Builds #47391047005 and Rust Core Tests #47391046934 all passed; all 9 Rust matrix jobs completed successfully. Do not count as independently reviewed or security accepted.
 - `hardening-path-boundary-tests` — `392cd82af24d9bb34fcaf8a992cfbc8e4a8dea09` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `impl/authority-approval-protocol-v21-rebased` — `8f5bdc351896962d052058353cdf33acf88e1aa5` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `impl/authority-approval-protocol-v21` — `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -4386,3 +4387,31 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed canonical action/snapshot digest implementations and audit-event DTO/schema parity at the parent branch exact head.
 - Recorded the audit-event validation/schema mismatch and missing TypeScript/Python digest edge-case coverage in the controlled-write security design.
 - Reconciled 183 live branch names to the tracker (0 missing); preserved 56 reviewed / 126 pending / 1 tracker-only and **All product branches reviewed: NO**.
+
+
+## Implementation continuation — audit-event contract parity (2026-12-04)
+
+### Task executed
+- Implemented the next finding from the canonical digest/audit-event review on branch `fix/audit-event-contract-parity`, draft PR [#181](https://github.com/Veeresh-11/Loco-Agent/pull/181), based on parent `build/authority-native-artifact-matrix`.
+- Current PR #181 source head: `8b8273eb6672f33fefd83d7a795449a7e295ec55`; the security-design implementation record is included on the branch.
+- Rust `AuditEvent::validate` now checks bounded RFC3339 syntax/calendar shape, non-whitespace identifiers, and detail key/string character bounds consistent with the schema.
+- Updated `contracts/audit-event.schema.json` for matching identifier, timestamp, detail-key and detail-string bounds, and explicit null values accepted by Rust Option fields.
+- Added Rust and Python regressions for invalid/valid timestamps, whitespace identifiers, oversized detail keys/strings, and explicit null optionals.
+- Contract Validation initially failed at #47392412346 because the workflow environment did not register date-time in jsonschema's FormatChecker; the workflow now pins `rfc3339-validator==0.1.4` and the test asserts that the checker is active. The initial failure is recorded and not hidden.
+
+### Validation status
+- PR #181's initial Contract Validation run #47392412346 failed: 21 passed / 1 failed because date-time FormatChecker was not registered. The workflow dependency and test were corrected.
+- Follow-up runs #47392736768, #47392576900 and #47392412346 were cancelled or failed during rapid branch updates; no successful run on the latest exact head has yet been observed. Latest-head Rust Core Tests and Contract Validation remain **unverified**. Native artifact builds are not a substitute for Rust tests.
+- PR #181 remains draft/open with zero review submissions and zero inline review threads. Independent review is pending.
+- PR #180 exact head `2e5269b8d64f800c95bccea86e185a90ef09dbc4` now has all four workflows successful: TypeScript CI #47391046930, Contract Validation #47391046925, Rust Core Tests #47391046934 (9/9 jobs), and Authority Native Artifact Builds #47391047005 (four native targets plus VSIX packaging). PR #180 still has no independent review; CI success is not security acceptance.
+- Live branch census now includes the new PR #181 branch: **184 unique live names**. Reconciliation below records branch-name coverage; exact-head review remains incomplete.
+
+### Next task
+1. Obtain fresh exact-head Contract Validation and Rust Core Tests for PR #181; investigate and fix any remaining failure.
+2. Complete TypeScript/Python canonical action digest edge-case coverage from the normative v1 spec.
+3. Continue the parent 83-path ledger and review the next pending exact-head product branch.
+4. Obtain independent reviews for #180 and #181 before promotion. Keep v2.0 stable and privileged operations disabled.
+
+### Change log — 2026-12-04
+- Added Rust audit-event timestamp/identifier/detail bounds and aligned JSON Schema semantics, with Rust/Python regression coverage and a pinned RFC3339 checker in Contract Validation.
+- Preserved explicit limitation: audit-event validation does not provide redaction, trusted time, storage or authorization.
