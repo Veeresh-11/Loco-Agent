@@ -1,6 +1,6 @@
 # LOCO Agent — Project Progress Tracker
 
-**Last reconciled:** 2026-12-01  
+**Last reconciled:** 2026-12-04  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
 
 ## How to use this tracker
@@ -3156,3 +3156,44 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed TypeScript Rust sidecar client and its regression tests at active head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
 - Recorded missing response proposal-ID equality check, duplicate JSON-key acceptance in the TypeScript raw-frame parser, and absent regression tests for both cases.
 - Reconfirmed 494-ahead/48-behind/83-file scope and 179 unique live branch names. Coding-review status remains 45 reviewed, 133 pending, 1 tracker branch; all branches reviewed NO. No tests executed, source edits, PR merges/closures, or branch deletions.
+
+
+## Implementation follow-up — 2026-12-04 (TypeScript sidecar proposal binding and duplicate-key rejection)
+
+### Work executed
+
+- Created branch fix/typescript-sidecar-proposal-binding-and-json-duplicates from active review branch build/authority-native-artifact-matrix at base SHA c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8.
+- Updated src/core/rustSidecarClient.ts:
+  - Reject evaluation requests whose proposalId is missing, malformed, or outside the bounded protocol identifier syntax.
+  - Require the returned decision proposalId to equal the exact submitted proposal ID; malformed or mismatched decisions terminate the sidecar and fail closed.
+  - Replace direct JSON.parse response handling with a raw-frame duplicate-key scanner that checks every JSON object at every nesting level before native JSON parsing/materialization. Escaped property names are decoded before duplicate comparison.
+- Updated src/__tests__/rustSidecarClient.test.ts with regression cases for a validly correlated but wrong proposal ID, duplicate envelope keys, and duplicate keys inside the nested decision object.
+- Created PR #177 (https://github.com/Veeresh-11/Loco-Agent/pull/177), targeting build/authority-native-artifact-matrix. PR head: b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357; base SHA: c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8. Three commits, two changed files. PR is open and unmerged.
+- Exact-head TypeScript CI run #47352006953 (https://github.com/Veeresh-11/Loco-Agent/actions/runs/47352006953) was created for the PR head. At the time of this tracker update, Node 20 and Node 22 jobs were in progress at npm ci; compile, Jest and lint steps had not yet run. No passing test/CI claim is made. Recheck this exact SHA before promotion.
+
+### Review and validation notes
+
+- The strict frame scanner rejects duplicate keys recursively, including escaped spellings that decode to the same key. Native JSON.parse remains responsible for full JSON grammar and object construction after the duplicate scan.
+- The tests deliberately exercise both the top-level envelope and nested decision payload; the proposal identity test keeps the transport request ID correctly correlated so it isolates the distinct proposal-binding invariant.
+- This is a targeted remediation only. The Rust v1/v2 raw-frame duplicate-key finding remains open and is not fixed by the TypeScript parser change. The broader authority integration, capture-content consumption, authenticated human approval, freshness/reacquisition, and privileged write/command gates remain disabled/unimplemented.
+- No local test command was executed; GitHub Actions is the validation source. PR #177 has no independent review recorded in this update. Do not merge until exact-head Node 20/22 compile, Jest and lint pass, the diff is reviewed, and required branch-level/security review is satisfied.
+
+### Branch inventory and coding-review backlog
+
+- Live branch census now returns 100 branches on page one and 80 on page two: **180 unique branch names**.
+- Existing product-branch review count remains **45 reviewed**. The newly created implementation branch fix/typescript-sidecar-proposal-binding-and-json-duplicates is added to the existing pending coding-review backlog because its PR is open and has not received independent review. Product branches pending therefore increase from 133 to **134**. The canonical tracker branch remains 1.
+- Current accounting: **45 product branches reviewed / 134 product branches pending / 1 tracker branch = 180 total branch names**. **All branches reviewed: NO.** Branch-name inventory is not a substitute for individual source review.
+- Keep the existing 133 pending product branch names unchanged and add fix/typescript-sidecar-proposal-binding-and-json-duplicates as an additional pending branch. Do not remove any branch from the coding-review section based on PR creation or author-side inspection.
+- Active base branch build/authority-native-artifact-matrix remains pending at c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8, 494 ahead / 48 behind main, 83 changed files. PR #177 is a dependent fix proposal against that branch, not an integration into main.
+
+### Next task
+
+- Recheck exact-head run #47352006953 for Node 20/22 completion and inspect compile/Jest/lint outcomes. Fix any failures on PR #177 and update this tracker with the exact resulting head and CI evidence.
+- After the targeted TypeScript fix is validated and independently reviewed, continue the individual source review of the remaining 134 pending product branches. Keep all unresolved Rust raw-frame parsing, schema/version mismatch, approval, native API, dependency/toolchain, path/patch and integration findings open until independently resolved.
+- No PRs were merged or closed and no branches were deleted in this segment.
+
+### Change log — 2026-12-04
+
+- Implemented TypeScript proposal-ID binding and recursive duplicate-JSON-key rejection; added three focused regression tests; opened PR #177 against the active authority artifact branch.
+- Exact-head TypeScript CI run #47352006953 was observed in progress for Node 20 and Node 22 at dependency installation; no tests or lint success claimed.
+- Updated live branch accounting to 180 unique names, 45 reviewed, 134 pending, 1 tracker branch. Added the new fix branch to the pending coding-review backlog. **All branches reviewed: NO.**
