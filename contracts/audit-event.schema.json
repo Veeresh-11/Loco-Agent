@@ -35,7 +35,10 @@
       "pattern": "\\S"
     },
     "proposalId": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "minLength": 1,
       "maxLength": 128,
       "pattern": "\\S"
@@ -45,7 +48,12 @@
         "read_file",
         "propose_patch",
         "run_command",
-        "unknown"
+        "unknown",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
       ]
     },
     "eventType": {
@@ -70,15 +78,24 @@
       ]
     },
     "reasonCode": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^[A-Z0-9_]{1,64}$"
     },
     "actionDigest": {
-      "type": "string",
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^[a-fA-F0-9]{64}$"
     },
     "details": {
-      "type": "object",
+      "type": [
+        "object",
+        "null"
+      ],
       "maxProperties": 32,
       "description": "Non-sensitive, bounded metadata only.",
       "propertyNames": {
