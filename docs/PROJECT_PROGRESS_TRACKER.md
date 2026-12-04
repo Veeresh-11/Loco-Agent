@@ -3554,3 +3554,29 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed PR #108 exact head against PR #173, inspected production preflight/open ordering and native C probe, and recorded the limitation that the Rust regression does not instrument capture's no-open/no-read boundary.
 - Verified exact-head Rust Core Tests and Contract Validation; posted PR comment #7415632852.
 - Reconciled 180 live branches and updated accounting to 53 reviewed / 127 pending; **All branches reviewed: NO**.
+
+
+## Coding-review continuation — 2026-12-04 (approval-store post-lock clock revalidation)
+
+### Exact-head source review
+- Reopened the canonical tracker on `docs/project-progress-tracker` and rechecked PRs #83, #86, #89 and #90. PR #90 is open/draft at head `3a86a7337d48167970d340e082e2d8d065655d13`, based on PR #89 head `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`; PR #89 is based on PR #86 head `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`. The source file reviewed is `core/loco-core/src/approval_store.rs` (blob `f025c6fe5d22aaaa3f19a5d388451b698445c381`).
+- Confirmed both `issue()` and `consume()` call `now_unix_seconds()` and `monotonic_now()` before acquiring `TransactionBehavior::Immediate`. PR #90 configures a 5-second busy timeout. This preserves the known stale-time window while SQLite waits for a write reservation.
+- In `consume()`, a lock holder can keep the operation waiting while the challenge expires; after the lock becomes available, the code checks the earlier wall/monotonic samples and supplies the earlier wall value to the conditional UPDATE. This can allow a challenge that is expired at the time of actual consumption to pass stale checks. In `issue()`, pre-lock samples similarly shorten the challenge TTL and make persistent-pruning cutoff stale.
+- Existing concurrent-consumer tests prove single consumption, but not time passing during a lock wait. No explicit busy-handler/test handshake or post-lock clock sampling regression was found in the current stack.
+
+### Review finding and remediation requirements
+- Reconfirmed the blocking finding previously posted in [PR #90 comment #7415412260](https://github.com/Veeresh-11/Loco-Agent/pull/90#issuecomment-7415412260). No duplicate PR comment was posted.
+- Required fix: begin the IMMEDIATE transaction first, then sample wall and monotonic clocks; calculate issue expiry/deadline and persistent-pruning cutoff after lock acquisition; consume using fresh post-lock values. Preserve the database-transaction → deadline-cache-mutex ordering.
+- Required deterministic tests: connection A holds IMMEDIATE; connection B begins issue/consume and signals that its SQLite busy handler is waiting; advance injected clocks past the deadline; release A; assert consume rejects and leaves the challenge unconsumed, and issue starts its TTL only after the wait. Verify clock errors after lock acquisition roll back without a database row or deadline-cache entry. Avoid sleep-only synchronization.
+- Historical exact-head runs for PR #90: Contract Validation #45327152699 and Rust Core Tests #45327152665 passed. These predate the missing regression and cannot satisfy this finding. PR #90 formal review submissions and inline review threads are empty; this author-side review is not independent security approval.
+
+### Branch inventory and coding-review status
+- Refreshed the live branch pagination: **180 unique branches** (100 + 80). The tracker currently says 52 reviewed / 128 pending, but a fully reconciled exact-head branch register was not independently reconstructed from the tracker body in this pass; preserve its conservative register count rather than incrementing based solely on this repeated review. **All branches reviewed: NO.**
+- No PRs were merged or closed and no branches were deleted. PRs #83/#86/#89/#90 remain open/draft; issue #74 and independent native security review remain open.
+
+### Next task
+- Implement the post-lock time-sampling correction and deterministic two-connection regression on the approval-store stack, then run exact-head Rust Core Tests and Contract Validation. Do not advance privileged approval integration or merge the stack until this finding is fixed and independently reviewed.
+
+### Change log — 2026-12-04
+- Re-fetched current PR #90 source and verified the pre-lock sampling order remains unchanged; documented the stale expiry/cutoff consequences and required deterministic test design in the approval trust-boundary document.
+- Reconciled the live branch count at 180; retained conservative review accounting (52 reviewed / 128 pending) and **All branches reviewed: NO**. No PRs or branches were cleaned up.
