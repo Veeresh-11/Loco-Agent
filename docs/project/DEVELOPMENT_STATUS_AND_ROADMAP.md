@@ -274,3 +274,23 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## Coding review follow-up — 2026-12-04 (PR #60 Windows mounted-folder root admission)
+
+Reviewed PR #60 exact code head `92d9d75f3cb886da4849f3213f8465292fbab6cf`.
+
+### Reviewed scope
+
+- `core/loco-core/src/windows_root_handle.rs`: the new Windows-gated test passes a normal `tempfile::tempdir()` DOS path to `WindowsWorkspaceRoot::open` and requires `InvalidVolumeGuidRoot`; it also rejects extended drive-letter namespace and UNC strings in the volume-GUID parser.
+- This is useful lexical/root-admission coverage: the API refuses a caller-supplied DOS path before attempting a native volume-root open.
+- The PR's existing limitation statement is correct: this test does not create a real volume mount point backed by a second volume and does not prove traversal across one is rejected.
+
+### Review disposition and remaining evidence
+
+- No confirmed defect in the narrow lexical/root-admission behavior tested.
+- **Acceptance gap remains:** the fixture is an ordinary temporary directory, not an actual mounted-folder root. It does not exercise the upstream resolver that converts a selected workspace path into a volume-GUID root plus relative components. Therefore it does not settle whether a selected mounted-folder root is rejected or accepted as an independent root, and does not prove the resolver cannot broaden the trusted root.
+- Required follow-up: on a privileged native Windows VM with two test volumes, create a real mounted-folder volume mount point; select that mounted-folder path as the workspace; exercise the actual resolver and adapter entry point; assert the declared root policy and that no traversal/capture escapes the selected boundary. Keep this separate from junction and lexical parser tests.
+- PR review comment: https://github.com/Veeresh-11/Loco-Agent/pull/60#issuecomment-7410293358
+- Exact-head Rust Core Tests run #45178926550 concluded failure at workflow level: Ubuntu and Windows jobs passed; macOS was cancelled. Contract Validation run #45178926525 passed. The Windows job did execute and pass, but this does not prove real secondary-volume mount-point behavior.
+- PR #60 remains draft/open. Do not claim full real-volume-mount coverage or close the PR #51 design gate on this evidence. No merge/close/delete action taken.
