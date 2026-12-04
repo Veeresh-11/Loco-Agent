@@ -3920,3 +3920,33 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Change log — 2026-12-04
 - Completed scoped review of path validation, unified-diff validation and extension execution sinks. Recorded direct TypeScript write bypass, incomplete hunk grammar, validator non-integration, dangling-symlink preflight weakness and PowerShell runner boundary. All branches reviewed remains NO.
+
+
+## Coding-review continuation — 2026-12-04 (provider/webview to privileged sink reachability)
+
+### Exact-head scope and result
+- Reviewed PR #140 / branch `build/authority-native-artifact-matrix` at head `0f4ececa4a8ce70c5080ae20a3313d222ebbf64e`.
+- Inspected current source blobs: `src/core/locoAgent.ts` `974f6f264af65d9c40fbbf53452bcf7342fac647`; `src/runners/powershellRunner.ts` `6dbe44d552bfe913e833d74b955f48ab2b717e51`; `src/ui/webview/index.ts` `6c97fdb93323594ccba4cf31fb1d6872676152ed`; `src/extension.ts` `4036c08451cf1cf20edae9f842df4ab2c44ddc1b`; `src/providers/providerManager.ts` `dfbb4f7d843e43fde9d669e04d5552343636526e`.
+- Traced the active webview message handler and `loco.runAgent` command to `LOCOAgent.runTask`, through `ProviderManager.generate`, and back to text display/logging. Repository searches for `applyPatch`, `PowerShellRunner.run`, `new PowerShellRunner`, `PowerShellRunner`, `applyThreeWayMerge` and `runTask(` returned no caller for either privileged sink.
+
+### Findings
+1. The current webview accepts a prompt and calls `runTask`; it posts provider output as text. The extension command also calls `runTask`; no patch or shell-dispatch action is present in the inspected active paths.
+2. **Critical integration hazard remains:** public `LOCOAgent.applyPatch` reads and writes an arbitrary caller-supplied path through `vscode.workspace.fs` and TypeScript three-way merge, without Rust sidecar, native retained handle, expected digest, approval store or target revalidation. No call site was found at this head. Record this as an exposed callable sink and future integration blocker, **not** a demonstrated provider-to-write path.
+3. **High integration hazard remains:** `PowerShellRunner.run` accepts arbitrary script text and executes `powershell.exe -Command` after a modal prompt. No call site was found at this head. The modal is not an authenticated Rust approval challenge or command policy. No active provider-to-PowerShell path was observed.
+4. `LOCOAgent.runTask` separately reads `job.filePath` using path-based `vscode.workspace.fs.readFile` before provider submission; this TypeScript read path is not the Rust retained-handle snapshot boundary.
+5. Source review and text search do not constitute a formal whole-program call-graph proof; dynamically constructed references or unindexed/generated code are not ruled out.
+
+### Disposition and validation
+- Recommended: remove/disable both sinks until a single authenticated Rust-owned approval + retained-handle execution path exists; add static call-site regression gates and source-to-sink tests before any reintroduction.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `ef2c3faa4a1c2e94f27203206dace1a351432fc1`.
+- No runtime source changed and no tests were run in this review pass. No exploit was executed. This is implementation-author source review, not independent security approval.
+- PR #140 remains open/draft; no PRs merged/closed and no branches deleted.
+
+### Branch review register
+- Reconciled live GitHub branch pages: **180 unique branches** (100 + 80). Existing tracker register: 180 unique rows, 0 missing, 0 stale names.
+- Exact-head review accounting unchanged at **56 reviewed / 124 pending / 180 total**. The scoped file review does not complete the parent's 83-path ledger. **All branches reviewed: NO.**
+- Next: continue the remaining Rust schema/approval call sites in the parent branch, then review the next pending exact-head branch in the existing register. Keep writes, patch application and command execution disabled until remediation and independent review pass.
+
+### Change log — 2026-12-04
+- Completed provider/webview-to-sink reachability review; clarified that direct write and PowerShell methods are exposed but currently unreferenced in the inspected active call paths.
+- Updated controlled-write security design and project tracker; branch census remains 180, review count remains 56/124, all branches reviewed NO.
