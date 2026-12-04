@@ -1324,7 +1324,7 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 
 Every branch below remains pending unless the dated review register explicitly records the exact same SHA as reviewed. For previously reviewed branches whose head has advanced, review the unique diff since the recorded SHA before changing status.
 
-- `architecture/action-contracts` — `a9fc23f1906fd002ad99fe0e51579052d76fe57c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `architecture/action-contracts` — `a9fc23f1906fd002ad99fe0e51579052d76fe57c` — reviewed at exact head on 2026-12-04; schema/docs review found path absolute-form gaps, non-expiring `allow` decisions permitted by schema, and unbounded audit `details`; findings recorded in Coding review continuation below. No CI run found for this commit.
 - `architecture/polyglot-foundation` — `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `build/authority-native-artifact-matrix` — `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `ci/automated-quality-gates` — `a86ab0488cda6d67fae63e6a3c881bbef4e97936` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2563,3 +2563,39 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed PR #93 at exact head `9b884836ee1b76aee60be0217d478edb124263db`; confirmed successful Contract Validation #45328109250 and Rust Core Tests #45328109282.
 - Recorded duplicate JSON key handling, ambiguous request-limit boundary, frame/error test gaps, and parent deadline dependency.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (architecture/action-contracts)
+
+### Branch review — `architecture/action-contracts`
+
+- Exact branch head: `a9fc23f1906fd002ad99fe0e51579052d76fe57c`. Confirmed the live branch ref is identical to this SHA using commit comparison (0 ahead / 0 behind).
+- Compared against `main`: branch is 9 commits ahead and 48 behind; merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. Unique delta contains nine added contract/architecture/threat-model files: action proposal, security decision and audit event schemas; examples; contract README; polyglot architecture, migration roadmap and threat model.
+- Reviewed all nine added files at the exact branch head. No workflow runs were returned for this SHA for either push or pull_request events; schema/contract CI is therefore **not verified** in this review.
+- Positive findings: proposal schema rejects unknown top-level/action fields; version is explicit; action types are enumerated; documentation correctly states model output is untrusted, JSON Schema is not authorization, filesystem validation must occur at point of use, and Rust remains the authority. Threat model covers prompt injection, traversal, approval replay, bypass, provider abuse, IPC, secrets, unsafe writes, DoS and supply chain.
+
+### Findings — remediation required before this contract is accepted
+
+1. **Blocking contract gap — allow decisions can be non-expiring.** `security-decision.schema.json` requires `issuedAt` but leaves `expiresAt` optional for every decision. The contract README says an `allow` must be narrowly scoped and time-limited. The schema currently accepts an `allow` decision with no expiry. Add conditional schema rules that require a bounded expiry for allow decisions (and define the permitted relationship between issuedAt/expiresAt); add negative/positive validator fixtures.
+2. **Path-schema absolute-path gap.** `workspaceRelativePath` rejects a leading forward slash and drive-letter prefix, but does not reject a leading backslash/UNC path. A value such as `\\\\server\\share\\file` or `\\Windows\\system.ini` can pass the schema pattern despite being absolute on Windows. Reject both leading slash forms and test UNC, rooted-backslash, drive-relative, mixed-separator and parent-segment variants. This remains a syntactic defense only; Rust must still resolve and enforce the actual filesystem boundary.
+3. **Audit event resource bounds are incomplete.** `details` is described as bounded metadata but has no `maxProperties`, key length/pattern restriction, or string-value maximum; an event can therefore contain arbitrarily many/large metadata keys and strings. Bound property count, key length and string values, and set numeric limits; test over-limit cases.
+4. **Patch size unit is ambiguous.** JSON Schema `maxLength` constrains string characters, not UTF-8 bytes. The schema sets patch maxLength to 1,000,000 but the contract does not define the corresponding byte cap. Define both character and encoded-byte limits at the receiving implementation and test multi-byte payloads around the boundary.
+5. **Approval/expiry semantics are underspecified in schema.** `approvalChallenge` is optional without decision-dependent validation, and `expiresAt` is optional. Define the exact allowed shape for `deny`, `approval_required`, and `allow`; do not infer authorization from schema-valid shape alone. Ensure runtime validation enforces challenge/action-digest binding and freshness.
+
+- Example patch digest is a syntactically valid placeholder (`aaaa…`); mark it explicitly as illustrative and ensure examples are never treated as real approval evidence.
+- Documentation correctly warns that `format: date-time` requires format assertion; CI must prove the chosen validator enables format checking.
+- Disposition: mark this branch reviewed at its exact head, but keep the contract **not accepted** until findings 1–5 are addressed and validator tests pass. This review is a contract/design review, not proof of runtime enforcement or an independent security approval.
+
+### Branch census and review status — 2026-12-04
+
+- Refreshed both live branch-search pages: **179 branch names** (100 + 79). The exact-head register contains **179 unique rows** with no missing live names, stale names or duplicate rows.
+- Before this review, the tracker counted 43 product branches reviewed at exact head, 135 product branches pending, plus the tracker branch's documentation-only self-update. This review adds one product branch: **44 product branches reviewed; 134 product branches pending; 1 tracker branch**.
+- **All branches reviewed? NO.** The full inventory is reconciled, but 134 product branches remain pending exact-head code review. The branch search endpoint supplies names only; current SHAs were independently verified here only for `architecture/action-contracts`. Do not infer that every other register SHA still matches its live branch head without a per-branch compare.
+- Next coding-review target: `architecture/polyglot-foundation` at the SHA recorded in the exact-head register; verify its live head first, then inspect its full unique diff. Continue in dependency order after that.
+- No PRs merged/closed and no branches deleted.
+
+### Change log — 2026-12-04
+
+- Reviewed all nine files in `architecture/action-contracts` at exact head; recorded five contract/security findings and no CI evidence.
+- Refreshed branch-name census and exact-head register consistency: 179/179 names accounted for.
+- Updated exact-head review counts to 44 product branches reviewed, 134 pending, plus one tracker branch.
