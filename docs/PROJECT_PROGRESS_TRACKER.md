@@ -4115,3 +4115,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - Authority Native Artifact Builds run [#47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932): all four native binary build jobs succeeded; VSIX packaging remained **in progress** at this update.
 - PR #178 exact-head Rust and contract CI are green. The PR remains draft/open and has no independent review submission or inline thread. Status: **CI green; independent review pending**. Do not mark complete or merge.
 - Proposal-ID grammar parity remains the next implementation/review task after the parser's independent review; protocol 2.1 shared fixtures and capability negotiation follow that gate.
+
+
+### Register head refresh — 2026-12-04 (post-validation security-document update)
+- Refreshed parent branch `build/authority-native-artifact-matrix` to PR #140's latest head `e5783e853dc47c5d0c51517485c11e4c81643b41` after the exact-head CI result was added to `docs/security/CONTROLLED_WRITE_DESIGN.md`. Parent review remains pending full review.
