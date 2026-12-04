@@ -439,6 +439,11 @@ function isValidId(value: string): boolean {
   return value.length >= 1 && value.length <= 128 && /^[A-Za-z0-9._:-]+$/.test(value);
 }
 
+/** Canonical cross-language proposal ID: 1-128 ASCII bytes in [A-Za-z0-9._:-]. */
+function isValidProposalId(value: string): boolean {
+  return value.length >= 1 && value.length <= 128 && !/[^A-Za-z0-9._:-]/.test(value);
+}
+
 function delay(milliseconds: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, milliseconds));
 }
