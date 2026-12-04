@@ -297,3 +297,8 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - The workflow YAML contains explicit setup and invocation for the ignored platform fixtures; however, execution evidence is platform/run-specific. Linux and Windows fixture steps passed on PR #90's run; macOS was cancelled. PR #140's artifact build does not substitute for these tests.
 - No runtime source was changed and no tests were executed in this review pass. This is a scoped source/workflow review, not a full independent native security audit.
 - Keep the parent branch pending full 83-path review. Keep writes, patch application, commands and human-approval claims disabled until the host selection trust boundary, native support matrix, authenticated approval, fresh snapshot binding and independent review are accepted.
+
+
+### CI status correction — 2026-12-04
+- Final poll of PR #140 run #47380193984: Linux x86_64, Windows x86_64 and macOS Intel artifact builds succeeded; macOS arm64 was **cancelled**, and the dependent VSIX packaging job was also **cancelled**. Therefore the run is not green and the four-target artifact/package gate is incomplete. The documentation-only update moved PR #140 to head de04f246d44564964314a306edfd6592cd7b97fc; the workflow path filter covers core/loco-core and its own YAML, so this docs-only head did not itself trigger another artifact run.
+- Final poll of PR #90 run #47366482273: overall failure due to the macOS Rust Core Tests job being cancelled; Ubuntu and Windows passed as recorded above. Obtain a fresh, non-cancelled macOS run before treating the platform matrix as complete.
