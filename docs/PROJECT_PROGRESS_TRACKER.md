@@ -3205,3 +3205,10 @@ Every branch below remains pending unless the dated review register explicitly r
 - Node 22 job completed successfully: npm ci, npm run compile, Jest, and npm run lint all completed with success.
 - Node 20 job has completed npm ci and npm run compile successfully; Jest remains in progress and lint is pending. The overall TypeScript CI run remains in progress.
 - PR #177 review submissions remain empty at the time of this check. Keep PR open and unmerged. Do not mark the TypeScript remediation fully validated until Node 20 Jest and lint also complete successfully and independent review is recorded.
+
+
+### Final exact-head CI result — 2026-12-04 (PR #177)
+
+- Exact PR-head workflow run #47352006953 completed with conclusion success for SHA b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357.
+- Both Node 20 and Node 22 jobs passed npm ci, TypeScript compilation, Jest, and ESLint. This is exact-head TypeScript CI evidence for PR #177; it is not Rust, contract-schema, native-platform, or full repository CI evidence.
+- PR #177 still has no submitted review entries in the review list at this check. Status: **CI green; independent review pending; not merged**. Keep the PR open until independent review and parent-branch integration gates are satisfied.
