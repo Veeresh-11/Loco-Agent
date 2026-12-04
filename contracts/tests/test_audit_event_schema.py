@@ -57,3 +57,8 @@ def test_audit_event_detail_keys_and_strings_are_bounded():
     event = load_example()
     event["details"] = {"value": "é" * 2001}
     assert list(VALIDATOR.iter_errors(event))
+
+def test_rfc3339_format_checker_is_available_and_assertive():
+    checker = FormatChecker()
+    assert checker.conforms("2026-11-18T10:30:00Z", "date-time")
+    assert not checker.conforms("2026-02-30T10:30:00Z", "date-time")
