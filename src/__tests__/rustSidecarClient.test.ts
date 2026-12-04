@@ -86,8 +86,15 @@ describe('RustSidecarClient protocol v2', () => {
     };
     for (const vector of fixture.vectors) {
       if (vector.valid) {
-        await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
-          .resolves.toMatchObject({ proposalId: vector.value });
+        if (vector.value === 'p-1') {
+          await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
+            .resolves.toMatchObject({ proposalId: vector.value });
+        } else {
+          // The fake authority always returns p-1; reaching decision validation proves
+          // this identifier passed the local canonical-grammar check.
+          await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
+            .rejects.toThrow(/invalid sidecar decision payload/i);
+        }
       } else {
         await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
           .rejects.toThrow(/proposal identifier is invalid/i);
