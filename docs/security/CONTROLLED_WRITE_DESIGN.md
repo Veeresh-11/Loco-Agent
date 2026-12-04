@@ -130,7 +130,7 @@ This is a **support-boundary / assurance gap**, not a demonstrated path escape o
 
 ### Exact-head validation and status
 
-- PR #140 is open/draft at head `4f89d04a24e130f8990eacbb9e850f21720623b3`; the adapter code blob reviewed above is unchanged by the latest documentation-only head.
+- At the time of the source review, PR #140 was open/draft at head `4f89d04a24e130f8990eacbb9e850f21720623b3`; the subsequent documentation-only review update was committed as `4c4efbb3c2ad6277979cda253b1c0fc6de44d464`. The adapter code blob reviewed above was unchanged by that documentation update.
 - Exact-head Authority Native Artifact Builds run [#47373835017](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47373835017) completed successfully: Linux x86_64, Windows x86_64, macOS arm64 and macOS Intel release builds, artifact uploads, VSIX packaging and executable archive-membership assertions all passed.
 - This workflow did **not** run the Rust unit/adversarial test suite or Contract Validation. No exact-head test execution for the adapter's race/mount fixtures is claimed by this run. Require the Rust Core Tests and Contract Validation workflows on the current PR head, including applicable Linux bind-mount and distinct-filesystem fixtures, before treating test validation as complete.
 - Keep the parent branch pending. This review covers the Linux adapter and its in-file tests, not all 83 changed paths, the inherited findings, or independent native security acceptance. No production filesystem support claim, write capability, merge or branch cleanup is authorized by this review.
