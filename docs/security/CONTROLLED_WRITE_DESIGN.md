@@ -263,3 +263,37 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 ### Status
 - Scoped macOS and Windows source/test review completed; no runtime source changed and no tests were executed in this review pass.
 - Keep build/authority-native-artifact-matrix pending full 83-path review and open findings. The macOS/Windows platform scope is recorded with support and test caveats; Linux filesystem admission, duplicate JSON keys, v2 schema, path byte ceiling, approval freshness and capture-to-approval integration remain open.
+
+
+## Native acquisition call-site and CI fixture-wiring review — 2026-12-04
+
+### Exact source scope
+- core/loco-core/src/workspace_factory.rs — blob ebf3bd24f0f2a7f61409e9955a52293d874ee507
+- core/loco-core/src/workspace_registry.rs — blob 7f6a621710c9a182d45e01d65dcd07313a0ccab2
+- core/loco-core/src/bin/loco_authority/authority_v2.rs — blob 22b01355cbe8931764883ecee037f1f0bdf03c29
+- core/loco-core/src/bin/loco-authority.rs — blob 2bb2d19c91ac24363b52e1afffd6a6c84f251abe
+- core/loco-core/src/linux_snapshot_adapter.rs — blob e3acc33691f9a7997e8228c2da4ed9b754f2ba8d
+- core/loco-core/src/workspace_fs.rs — blob f6ea20dfeef3186246231ddcaeb9ea0a53bdc12c
+- core/loco-core/src/workspace_snapshot.rs — blob 5d79ca5c9d41e2c9578d8db6d22662c1d23a2806
+- .github/workflows/authority-native-artifact-builds.yml — blob ed1fb8546d73587857f3d55587f0543fe8e2aa3d
+- .github/workflows/rust-core-tests.yml — blob ce52334e43ef88ebc649714fcebbb4f84b1f49ff
+
+### Native acquisition call graph and findings
+1. **Factory dispatch:** create_workspace_adapter() accepts an explicit selected root and delegates to Linux openat2, macOS retained-descriptor/APFS, or Windows volume-GUID/NTFS adapter. Unsupported OSes fail closed. Windows conversion rejects UNC/traversal and derives a volume GUID plus relative path using bounded Win32 buffers. Factory comments and tests correctly distinguish a retained root handle from approval or execution permission.
+2. **Registry lifecycle:** WorkspaceRegistry owns adapters and their retained root handles until revocation/drop, caps registrations at 16, mints 256-bit random process-local handles with bounded collision retries, and exposes only bounded capture/revoke. It deliberately has no lock because current stdio handling is serial. If request concurrency is added, explicit synchronization and capture serialization are required. Handles are lookup identifiers, not OS capabilities or authentication.
+3. **v2 call site:** registerWorkspace validates the request then calls register_selected_workspace(selected_root); captureWorkspaceFile validates the relative path/limit, captures through the wire handle and immediately drops the CapturedWorkspaceSnapshot, returning only captured=true and byteLength. No file bytes or trusted metadata cross the protocol. This confirms the read-only boundary, but also confirms the previously recorded integration gap: the handler does not bind capture to ApprovalStore issue/consume, a policy proposal, or fresh recapture at approval consumption.
+4. **High trust-boundary gap — selected-root provenance is not authenticated by this call graph.** The sidecar validates the selected_root string and acquires a native handle, but this code does not itself prove that the string came from a genuine host UI selection gesture or authenticate the stdio peer. Treat the selection as trusted only under an explicitly documented and tested host/sidecar process boundary. Do not describe registration or the opaque handle as user authentication. Add a host-to-sidecar trust contract and negative process tests before any privilege-bearing operation is enabled.
+5. **Linux root filesystem limitation remains:** openat2 root admission uses NO_SYMLINKS and NO_MAGICLINKS, verifies the retained directory against canonical-path metadata, and descendant capture uses BENEATH, NO_SYMLINKS, NO_MAGICLINKS and NO_XDEV. Root admission does not inspect/allowlist the filesystem type of the retained root itself. NO_XDEV constrains descendants, not the root's hosting filesystem. Keep the prior medium finding: define and enforce a tested root filesystem support matrix or fail closed for unsupported filesystem semantics.
+6. **Legacy path-based helper remains isolated:** workspace_fs.rs explicitly documents the path-validation-to-open TOCTOU and says it is not wired into agent execution. Do not route privileged reads/writes through it; use only the native retained-handle adapters. workspace_snapshot.rs validates contract fields only and is not acquisition evidence.
+
+### Workflow fixture wiring and executed evidence
+1. **Authority Native Artifact Builds workflow:** trigger filters cover core/loco-core and the workflow file. Its jobs compile four release targets and package/inspect the VSIX. It contains no Rust unit tests, adversarial fixture setup, or Contract Validation. Successful artifact build/package jobs must not be reported as native security-test evidence.
+2. **Rust Core Tests workflow wiring:** the workflow provisions and explicitly invokes ignored Linux real bind-mount, distinct ext4 filesystem, tmpfs descendant, tmpfs root and bind-mounted root fixtures; it provisions and invokes a real Windows NTFS volume-mountpoint fixture; and it provisions and invokes the ignored nested APFS volume fixture on macOS. Setup and teardown steps are present. The workflow path filters include Rust source and native C probes for pull requests; the push filter does not include the Windows C probe path, a previously recorded workflow-trigger coverage gap.
+3. **PR #90 run #47366482273 exact code head:** overall conclusion is failure because the macOS job 145197437364 was cancelled. Ubuntu job 145197440724 succeeded and executed the real Linux bind-mount and distinct-filesystem fixtures; Windows job 145197439893 succeeded and executed the real NTFS mountpoint fixture. These are positive platform-specific results, not a green cross-platform matrix. The macOS nested APFS fixture was not run in this run.
+4. **PR #140 run #47380193984 exact current head c8ae00d4dde5b8851f20559c9a02997010de1d7b:** Linux x86_64, Windows x86_64 and macOS Intel release-build jobs succeeded when polled; macOS arm64 remained queued. This run is artifact-only and does not execute the Rust fixture workflow. Do not claim it is complete or use it as a security test result until the final job concludes.
+
+### Review disposition
+- No new native path escape was demonstrated in this scoped call-site review. The principal unresolved issue is provenance/authentication of selected-root registration at the host/sidecar boundary, in addition to the previously documented Linux root filesystem support and capture-to-approval integration gaps.
+- The workflow YAML contains explicit setup and invocation for the ignored platform fixtures; however, execution evidence is platform/run-specific. Linux and Windows fixture steps passed on PR #90's run; macOS was cancelled. PR #140's artifact build does not substitute for these tests.
+- No runtime source was changed and no tests were executed in this review pass. This is a scoped source/workflow review, not a full independent native security audit.
+- Keep the parent branch pending full 83-path review. Keep writes, patch application, commands and human-approval claims disabled until the host selection trust boundary, native support matrix, authenticated approval, fresh snapshot binding and independent review are accepted.
