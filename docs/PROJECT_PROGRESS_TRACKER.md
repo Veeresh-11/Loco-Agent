@@ -1352,9 +1352,9 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/complete-typescript-operation-inventory` — `3416964f94bf021ff8295b82d05f21c12a045ed2` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/local-storage-ipc-security-boundary` — `a9328a73b01c12b8827af62850fb89ec60e65abe` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `c05019e020ed8de1ffa4e4fa61d5b705197b5c0c` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `5b5722ec5e78a3295b9a87cbbb7b197d8defbf75` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2018,6 +2018,30 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #77 at exact head; verified the macOS same-`st_dev`/distinct-`f_fsid` regression on the native macOS job.
 - Updated exact-head backlog row for `security/macos-firmlink-volume-identity`; kept same-volume firmlink scope and independent ABI review open.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #78 APFS volume-boundary documentation)
+
+### PR #78 — documentation accuracy review
+
+- PR: [#78 docs(security): record APFS volume-boundary validation](https://github.com/Veeresh-11/Loco-Agent/pull/78); branch `docs/macos-volume-boundary-validation`; exact reviewed head `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8`; base PR #77; draft/open.
+- Reviewed all three changed documentation files. The new `f_fsid` section correctly distinguishes handle-derived cross-volume confinement from universal/same-volume firmlink detection and cites the exact PR #77 native evidence.
+- **Documentation accuracy finding:** `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` and `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` retain older paragraphs claiming PR #73 added a `getattrlistbulk` `SF_FIRMLINK` check and a native firmlink rejection test. PR #73's current exact head has no such production check or firmlink-specific test; it only adds diagnostics and explicitly disclaims firmlink containment. Its current macOS workflow ran the nested APFS test, not a firmlink rejection test. Correct both stale paragraphs to diagnostic-only/unresolved and link issue #74.
+- The roadmap also says PRs #6–#77 are 72 PRs. PR #74 is an issue, not a PR (GitHub pull request #74 returns 404); correct the range count to the actual PR inventory or avoid the arithmetic.
+- Review finding posted as [PR comment #7411042825](https://github.com/Veeresh-11/Loco-Agent/pull/78#issuecomment-7411042825). This is a docs-only PR; no CI run is expected or claimed. Keep draft/open until the text corrections are made and rechecked against exact PR #73 code.
+
+### Updated next review order
+
+1. PR #79 `security/approval-store-input-bounds` — review bounds, parsing, storage invariants and denial behavior.
+2. PR #80 concurrent approval consumption; PR #81 authenticated approval boundary; continue PR #82–#86 trusted-time, restart invalidation, nonce and platform-authenticator dependencies in order.
+3. Keep issue #74 same-volume firmlink semantics open; PR #77 only enforces different-volume identity boundaries.
+4. Resolve PR #69/71 cleanup failure handling, PR #57/#59 deterministic race windows, PR #64 independent SDK ABI review, PR #66 approval freshness and PR #67 handle-bound filesystem identity.
+5. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #78 at exact head; requested correction of stale PR #73 firmlink-enforcement claims and incorrect PR count.
+- Updated exact-head backlog row for `docs/macos-volume-boundary-validation`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
