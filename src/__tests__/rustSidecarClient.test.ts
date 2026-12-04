@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import { EventEmitter } from 'events';
 import { PassThrough } from 'stream';
 import type * as cp from 'child_process';
@@ -76,6 +78,22 @@ describe('RustSidecarClient protocol v2', () => {
   });
 
   afterEach(async () => client.shutdown());
+
+  it('matches the shared canonical proposal ID parity vectors', async () => {
+    const fixturePath = path.join(process.cwd(), 'contracts', 'proposal-id-vectors.json');
+    const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8')) as {
+      vectors: Array<{ value: string; valid: boolean }>;
+    };
+    for (const vector of fixture.vectors) {
+      if (vector.valid) {
+        await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
+          .resolves.toMatchObject({ proposalId: vector.value });
+      } else {
+        await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
+          .rejects.toThrow(/proposal identifier is invalid/i);
+      }
+    }
+  });
 
   it('requires a v2 handshake and correlates a policy decision', async () => {
     const decision = await client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' });
