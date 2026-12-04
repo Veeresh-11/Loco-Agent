@@ -259,6 +259,19 @@ mod tests {
 
 
     #[test]
+    fn accepts_rfc3339_timestamps_with_fraction_and_numeric_offset() {
+        let mut e = event();
+        for timestamp in [
+            "2026-11-18T10:30:00Z",
+            "2026-11-18t10:30:00.123+05:30",
+            "2024-02-29T23:59:59-00:00",
+        ] {
+            e.occurred_at = timestamp.into();
+            assert_eq!(e.validate(), Ok(()), "{timestamp}");
+        }
+    }
+
+    #[test]
     fn rejects_invalid_or_oversized_timestamps() {
         let mut e = event();
         for timestamp in [
