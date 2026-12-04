@@ -513,3 +513,20 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Authority Native Artifact Builds run [#47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932): all four target-specific binary build jobs succeeded; the dependent VSIX packaging job remained **in progress** at this check. This packaging workflow is supplementary to the parser test gate.
 - PR #178 exact-head Rust and contract CI gates are green. PR #178 remains draft/open with no independent review submissions or inline threads. It is therefore **CI green; independent review pending**, not complete or merge-approved.
 - The parser implementation has now passed exact-head compilation and adversarial tests across all nine Rust CI targets. Proposal-ID grammar parity and shared identifier vectors remain open follow-up work.
+
+
+## Coding-review implementation update — 2026-12-04 (canonical proposal-ID parity)
+
+### Implementation submitted
+- Draft PR [#179](https://github.com/Veeresh-11/Loco-Agent/pull/179), branch `fix/canonical-proposal-id-validation`, exact head `1f98dfb15a1382ea5234571ab9c13572303f2865`.
+- Canonical rule: proposal IDs are 1–128 ASCII bytes using only `[A-Za-z0-9._:-]`. Whitespace, Unicode, control characters and line terminators are rejected.
+- Shared parity vectors are stored in `contracts/proposal-id-vectors.json` and consumed by Rust and TypeScript tests. Cases include LF/CR/U+2028/U+2029, Unicode, NUL/C0/DEL and the 128/129 length boundary.
+- Rust policy evaluation now calls `is_valid_proposal_id`. TypeScript uses `isValidProposalId` with explicit disallowed-character detection, rather than a JavaScript end-anchored regex vulnerable to final line terminators. The schema combines a permitted-character pattern with a disallowed-character guard.
+- Request-ID validation is intentionally unchanged. Protocol 2.0 wire shape and capabilities remain unchanged; no privileged execution was enabled.
+
+### Validation and review gates
+- TypeScript CI #47386954573: in progress.
+- Rust Core Tests #47386954543: queued/in progress.
+- Contract Validation #47386957570: in progress.
+- Authority Native Artifact Builds #47386954517: queued.
+- Exact-head CI and independent security review remain required. PR #179 remains draft/open.
