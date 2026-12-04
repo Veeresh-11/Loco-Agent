@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `f937fbfcd9a09557d29c70b36361824b8760fdf3` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `docs/project-progress-tracker` — `e71e8842cf1189cb18d0a689ee046b62c3e1402e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1412,7 +1412,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/glob-minimatch-node20-candidate` — `562bad242a10ce0dadddfa980441dd8572a4d943` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/invalidate-approval-challenges-on-restart` — `4763e74c1e5c761e5e064d46340587188d0b3523` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/isolate-vsce-node22-toolchain` — `a57073ec581cd15ff022c63429f7c760fe1ef709` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/linux-intermediate-directory-race-tests` — `16c95dea3a40cf2463c8cac35f30ca99c69b5920` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/linux-intermediate-directory-race-tests` — `c4371895e3d7e447aa05c5a694f2c6d76575c186` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/linux-no-mount-crossing` — `31f7bc93702ba393d87ce9650f339c92d327ba68` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/linux-openat2-acquisition-design` — `fa98375916c77e4ac99dc71f65b38a4aac2e3e20` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/linux-openat2-snapshot-adapter` — `aed9b690a930168f70a2c9be9bc8ed3f71a524f6` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1462,7 +1462,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/typescript-eslint-v7-remediation` — `8ad8004ca57bf1ac0bef86abd4f3d1f69a7561c0` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/typescript-eslint-v8-remediation` — `198645acb8639362c28032387044ff9ace5b930b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/typescript-operation-regression-gate` — `488fe97d9276570239c29e7964aefa43cdfee5b9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/windows-bounded-file-snapshot` — `dd286e0f7efc71ae2f4478ba6a1fd34ce115967c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/windows-bounded-file-snapshot` — `a4bae545566a8e5961ea2aa0b7c3f824d02646ba` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-ffi-x64-abi` — `624a106af15542a7863f10a04a38d5e550c1c28c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-file-id-info` — `f79c1c381ce0ac2657373b0ad7927c103bd885be` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-native-root-prototype` — `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1489,7 +1489,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `test/macos-diagnostic-c-record-fixtures` — `36bbc51c4c6934438c18e5400d265857efc5182e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-firmlink-extended-bulk-evidence` — `bee16c6261bbe614010d407626f3b8b8292bd586` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-firmlink-volume-boundary` — `eb0928ff1519b6c3606823ff41433fbc8ecf2004` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `test/macos-intermediate-directory-swap-race` — `459c3f723a88da3fd34f858233ef50bff50f44d7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `test/macos-intermediate-directory-swap-race` — `147164f5e28359dc4a3cbb59bc43d8c38c57eb8a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-nested-apfs-mount-boundary` — `b9159e4f41f4338c0386022f293743e41b45c94a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-nested-firmlink-preflight` — `db225ce9e29b73d92afd095b7b028d2fa45f29d8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-nested-system-data-mappings` — `9e36e45b46f4becf4e84fb18d3a465ce84a26257` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1604,3 +1604,40 @@ Every branch below remains pending unless the dated review register explicitly r
 - Revalidated PR #53 exact head and recorded missing filesystem-type admission enforcement; updated Windows prototype security document and PR discussion.
 - Complete branch/open-PR inventory remains 179/155; all branches reviewed: NO.
 - No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (PR #52 Windows root-handle prototype)
+
+### Repository-wide inventory and branch-review status
+
+- Refreshed GitHub branch pagination: **179 branches** (100 + 79); refreshed open PR pagination: **155 open PRs** (100 + 55).
+- Reconciled the exact branch names and SHAs in the existing coding-review backlog against this census. No branch was added or removed. The branch-head list was refreshed to the current census; documentation branches that receive commits during this tracker update naturally advance after the census snapshot.
+- **All branches reviewed? NO.** The inventory is complete, but most exact branch heads remain pending. A branch is reviewed only when the dated register records the exact same SHA and inspected delta. Branch census, PR existence, or green CI do not count as code review.
+
+### PR #52 review result
+
+- PR: [#52 security(windows): prototype trusted root and relative directory handles](https://github.com/Veeresh-11/Loco-Agent/pull/52); branch security/windows-native-root-prototype; exact head 52cc705ed21a65d039c96ddfda3e3f01cf75f6bc; base PR #51; draft/open.
+- Reviewed core/loco-core/src/windows_root_handle.rs, core/loco-core/Cargo.toml, core/loco-core/src/lib.rs, and docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md.
+- Positive implementation evidence: opens a canonical volume-GUID root; traverses one validated component at a time relative to retained parent handles; combines OBJ_DONT_REPARSE with post-open reparse-attribute checks; denies delete sharing on retained descendant directories. Microsoft's OBJECT_ATTRIBUTES documentation supports the intended OBJ_DONT_REPARSE and RootDirectory semantics. Static FFI review did not identify a confirmed struct-layout defect, but independent Windows-native review remains required.
+- **Finding 1 — filesystem support boundary:** GetDriveTypeW == DRIVE_FIXED checks drive type, not filesystem type. The root API does not query the filesystem name from the opened volume, so fixed ReFS/non-NTFS volumes can pass even though non-NTFS behavior is not claimed. Require a filesystem allowlist or validate/document every admitted filesystem; fail closed otherwise. This is a support-boundary mismatch, not a reproduced exploit.
+- **Finding 2 — test gap:** suite tests an NTFS directory junction but not a true volume mount-point/mounted-folder crossing to a second volume. Add explicit fail-closed test or record why the CI environment cannot create it.
+- **Finding 3 — weak rename assertions:** rename(...).is_err() accepts unrelated permission/environment failures. Assert the expected sharing violation/access denied and verify entry/identity remains unchanged.
+- **Finding 4 — silent symlink-test skip:** the test returns successfully if symlink creation is unavailable. Report an explicit skip/capability result so CI distinguishes executed coverage from skipped coverage.
+- **Native FFI gate:** manual repr(C) declarations and extern system NtCreateFile look consistent with documented structures at static inspection, but require size/alignment assertions, target-architecture validation, precise NTSTATUS/IoStatusBlock handling, and independent native review.
+- Exact-head CI: Rust Core Tests [#45169188911](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45169188911) passed on Ubuntu/macOS/Windows; Contract Validation [#45169189020](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45169189020) passed. Windows-only tests execute on Windows; non-Windows jobs do not validate Windows APIs.
+- No PR review submissions, inline threads, or prior discussion comments existed at review time. Finding posted as a top-level PR comment. Respective security note updated on the PR branch. PR #52 remains draft/open; no merge/close/delete action taken.
+
+### Next review order
+
+1. PR #51 Windows trusted-root design gate — inspect the exact design against the implementation and ensure every acceptance condition is covered by testable criteria, including volume mount points and filesystem admission.
+2. Continue the remaining Windows native branches: filesystem allowlist, FFI x64 ABI, file-ID semantics, reparse/mount-point races, and SDK ABI probes. Keep PR #52 and #53 unaccepted pending native API/filesystem gates.
+3. Keep PR #55 Linux deterministic race-test correction and PR #56 macOS retained-descriptor rename-out confinement correction as blocking follow-ups.
+4. Continue other native adapter/platform branches, then authority/approval branches, then CI/dependency/documentation branches. Reconcile each exact head before marking reviewed.
+5. **All branches reviewed: NO** until all current branch heads have dated review records.
+
+### Change log — 2026-12-04
+
+- Reconciled the complete 179-branch inventory against the prior 179-branch snapshot; no branch additions/removals. Refreshed the exact SHA list.
+- Reconfirmed 155 open PRs.
+- Reviewed PR #52 exact head and recorded filesystem admission, volume-mount-point coverage, rename assertion, symlink skip, and native FFI acceptance gates in the PR discussion and Windows security note.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
