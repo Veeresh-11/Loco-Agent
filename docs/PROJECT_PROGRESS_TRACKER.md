@@ -1375,7 +1375,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `fix/authority-action-pin-validation-checkout` — `e439dd86ae40aed01cf348bc32bc051bef7a74f6` — reviewed at exact head (PR #145 review #6075946519); bootstrap checkout uses a pinned SHA with `persist-credentials: false`, and build/package checkouts disable credential persistence. Exact-head run #45590338482 passed validator, four native builds and packaging/archive checks. Inherits #144 regex/YAML parser evasion finding; independent review and explicit Rust compiler-version pin (#152) remain.
 - `fix/linux-snapshot-exact-read-length` — `03a315d836b26aab043a26e849410664778defe9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/macos-diagnostic-probe-record-bounds` — `8efafe468260b6a9edfa54132a2225b117cd3c57` — **reviewed at exact head; blocked/pending remediation**. PR #174 review comment #7415513042: bulk parser requires `ATTR_CMNEXT_NOFIRMLINKPATH`, but `main()` never sets `attrs.forkattr` in the `getattrlistbulk` request; no exact-head CI run found.
-- `fix/macos-diagnostic-probe-record-bounds-v2` — `53d9285c7b1410431c095b786f9e1434473ef6c9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `fix/macos-diagnostic-probe-record-bounds-v2` — `53d9285c7b1410431c095b786f9e1434473ef6c9` — **reviewed at exact head**. PR #175 confirms the #174 missing-forkattr request is corrected (`attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH`, `FSOPT_ATTR_CMN_EXTENDED`); exact-head Rust Core Tests #46455375665 passed Ubuntu/macOS/Windows. Inherited `getattrlistat`-error descriptor-continuation finding remains tracked on #176; same-volume nested-firmlink evidence and issue #74 remain open. Review comment #7415549870.
 - `fix/retrieval-evaluation-dedup` — `c9de1650dc383dceaf9288d119ba077b585067fc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-portable-path-c1-controls` — `7477b4146be22b75d39c5096d22256018710b4a0` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-sidecar-ci-scope` — `590ba5c5462223b21e85e6484357f7fbbed32e81` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -3499,3 +3499,29 @@ Every branch below remains pending unless the dated review register explicitly r
 - Rechecked approval-store PR heads #83/#86/#89/#90; no post-lock expiry remediation found.
 - Reviewed PR #174 exact head, identified the missing fork-attribute request, posted comment #7415513042 and updated its exact-head backlog status.
 - Reconciled 180 live branches; updated register accounting to 51 reviewed / 129 pending and **All branches reviewed: NO**.
+
+
+## Coding-review continuation — 2026-12-04 (PR #175 exact-head request/parser parity follow-up)
+
+### Exact-head review
+- Reopened the tracker and selected its next task: recheck PR #175 at exact head `53d9285c7b1410431c095b786f9e1434473ef6c9`, branch `fix/macos-diagnostic-probe-record-bounds-v2`, base `c3f35dae2c628ff795869f7c62f26fb38913de2f`.
+- Compared PR #175 with the prior PR #174 finding. PR #175 now sets `attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH` and passes `FSOPT_ATTR_CMN_EXTENDED` to `getattrlistbulk()`. The required `returned.forkattr` parser check is therefore consistent with the live request construction. The #174 finding remains valid at #174's own exact head; the descendant correction must not be projected onto #174.
+- Rechecked the complete C parser/request call path and the `print_path_api_flags()` path/descriptor diagnostic. No new distinct parser/request mismatch was established. The path API still returns immediately on `getattrlistat()` syscall failure, suppressing independent `openat()` + `fgetattrlist()` observation; this inherited diagnostic continuation finding is already recorded against #176 and remains open there.
+
+### Exact-head validation and disposition
+- Rust Core Tests run [#46455375665](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46455375665) passed all three jobs: Ubuntu, macOS and Windows.
+- This matrix does not establish native runtime execution of the standalone macOS probe, independent security approval, same-volume nested-firmlink evidence, or resolution of issue #74's `SF_FIRMLINK` / `SF_NOUNLINK` semantics.
+- Posted exact-head follow-up in [PR #175 comment #7415549870](https://github.com/Veeresh-11/Loco-Agent/pull/175#issuecomment-7415549870). PR #175 remains open/draft; no merge or closure action taken.
+
+### Live branch inventory and coding-review status
+- Refreshed both GitHub branch pages: **180 live branches**, **180 unique names** (100 + 80), no duplicates. Every live branch name is represented in the existing coding-review backlog; no missing names.
+- Updated the exact-head backlog row for `fix/macos-diagnostic-probe-record-bounds-v2` from pending to reviewed. Accounting is now **52 reviewed entries / 128 pending entries / 180 total**. **All branches reviewed: NO.** The remaining 128 pending branches remain listed in the coding-review register; branch inventory is not a substitute for code review.
+- PR #175 and #174 remain open/draft; PR #176's ID-validation and descriptor-continuation findings remain open. No branches were deleted and no PRs were merged/closed.
+
+### Next review task
+- Continue with the next pending branch in the native filesystem dependency chain: `test/macos-nested-firmlink-preflight` (PR #108). Review its current exact head, compare its unique diff with the previously reviewed nested System/Data mapping coverage in PR #173, inspect whether the preflight test proves the intended no-open/containment property, and verify exact-head macOS CI. Keep issue #74 open until the flag semantics discrepancy is resolved with authoritative evidence.
+
+### Change log — 2026-12-04
+- Revalidated PR #175 request/parser parity against the #174 finding and verified exact-head three-platform Rust CI.
+- Posted follow-up comment #7415549870 and updated the exact-head backlog row.
+- Reconciled 180 live branches and updated accounting to 52 reviewed / 128 pending; **All branches reviewed: NO**.
