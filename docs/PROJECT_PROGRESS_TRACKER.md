@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `d9b848c7eb1550d995a056bf16b400be59f75bcc` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `32dd47fee5891ea5c15745eb9cd04aa0ed082d88` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1388,7 +1388,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `integration/snapshot-approval-native-stack` — `14ce4d420c401d3e5ddf4e1983e7816de8974444` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `investigate/macos-apfs-volume-identity` — `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `investigate/macos-fcntl-nofirmlink` — `cdaf70e0fa835f8df61ae13148721f782bcbe779` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `investigate/macos-firmlink-native-records` — `09d9e66718589ae1e10fc36d8adcf001cc74873d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `investigate/macos-firmlink-native-records` — `09d9e66718589ae1e10fc36d8adcf001cc74873d` — reviewed at exact head; raw C probe confirms tested `/Users`, `/Applications`, `/Library` entry flags and path/handle queries return `0x00100000`, not `SF_FIRMLINK`; diagnostic-only, no production enforcement. Review comment #7410998796; issue #74 remains open.
 - `investigate/macos-stat-firmlink-flags` — `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `main` — `58e5887884115f1116fde332b3885aafa5be7146` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/action-approval-binding` — `28a0c286fd11a650ba6fd7bfa2a72385d9130b43` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1945,6 +1945,30 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #73 exact head and found no current firmlink enforcement/test despite the PR title; posted blocking finding #7410981718.
 - Updated exact-head backlog row for `test/macos-firmlink-volume-boundary`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #75 raw macOS firmlink records)
+
+### PR #75 — diagnostic native record probe
+
+- PR: [#75 test(macos): inspect raw firmlink attribute records](https://github.com/Veeresh-11/Loco-Agent/pull/75); branch `investigate/macos-firmlink-native-records`; exact reviewed head `09d9e66718589ae1e10fc36d8adcf001cc74873d`; base PR #73; draft/open.
+- Reviewed the 203-line C probe and workflow integration. The probe uses SDK types, validates record bounds/name references/optional per-entry error and flags field, and prints raw record bytes. It is diagnostic-only and does not alter production capture behavior.
+- Exact-head macOS log on macOS 26.7.2 build 25G332 shows `getattrlistbulk` returns `ATTR_CMN_FLAGS = 0x00100000` for `/Users`, `/Applications`, and `/Library`; `/System` returned `0x00080000`. Descriptor-relative `getattrlistat` and `fgetattrlist` also return `0x00100000`; `openat(O_NOFOLLOW)` succeeds. These values do not equal `SF_FIRMLINK = 0x00800000`.
+- Exact-head Rust Core Tests [#45321068097](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45321068097) completed successfully across Ubuntu, macOS and Windows. MacOS job #138199466878 compiled/executed the probe; APFS fixture/test/cleanup passed. The run provides diagnostic evidence only, not a firmlink rejection test.
+- No blocking issue found in the diagnostic-only scope. Review posted as [PR comment #7410998796](https://github.com/Veeresh-11/Loco-Agent/pull/75#issuecomment-7410998796). Keep PR #75 draft/open; issue #74 remains unresolved and no firmlink enforcement is established.
+
+### Updated next review order
+
+1. PR #76 `investigate/macos-apfs-volume-identity` — inspect the APFS volume identity experiment and whether it can distinguish System/Data/firmlink traversal from ordinary same-volume paths.
+2. PR #77 `security/macos-firmlink-volume-identity` and PR #78 validation notes — review the production control claim against the actual identity evidence; do not confuse cross-volume rejection with same-volume firmlink entry detection.
+3. Continue PR #79–#81 approval-store validation and authenticated approval boundary work only after native snapshot evidence is correctly scoped.
+4. Fix PR #69/71 cleanup failure handling, PR #57/59 deterministic races, PR #64 SDK ABI review, PR #66 approval freshness and PR #67 handle-bound filesystem identity.
+5. **All branches reviewed: NO** until every current exact head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #75 at exact head and verified native macOS raw-record output; recorded negative `SF_FIRMLINK` evidence without reinterpreting unrelated flags.
+- Updated exact-head backlog row for `investigate/macos-firmlink-native-records`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
