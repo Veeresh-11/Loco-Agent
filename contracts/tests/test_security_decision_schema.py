@@ -22,3 +22,8 @@ def test_approval_challenge_digest_format_is_enforced():
     example = json.loads((ROOT / "examples" / "security-decision.json").read_text(encoding="utf-8"))
     example["approvalChallenge"]["actionDigest"] = "bad"
     assert list(VALIDATOR.iter_errors(example))
+
+def test_message_is_required():
+    example = json.loads((ROOT / "examples" / "security-decision.json").read_text(encoding="utf-8"))
+    del example["message"]
+    assert list(VALIDATOR.iter_errors(example))
