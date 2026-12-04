@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `351bf01d63777b8e945fd8458a7d05675b5ba2ac` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `655e6f24b48fd84a65beb1317ecca25888a8d65c` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1431,7 +1431,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/patch-proposal-validation` — `37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/persistent-approval-replay-store` — `4b8b7fe42c7ce2ab7398951dd77006d6772d0995` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/persistent-approval-retention` — `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/platform-authenticator-review` — `a53dc3190b7ef6c00243d997e432355f164e04aa` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/platform-authenticator-review` — `a53dc3190b7ef6c00243d997e432355f164e04aa` — reviewed at exact head; Windows WebAuthn, macOS LA/Secure Enclave and Linux libfido2 capability claims appropriately scoped; no authenticator selected. Inherits PR #86 blocking runtime findings #7411141711. Review comment #7411154354.
 - `security/portable-invalid-character-tests` — `92870126190dbafab247cb05957e6f7e6e748f0d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/portable-snapshot-path-hardening` — `7bbfb77e4068038eade910115db67621704d65ef` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/random-approval-challenge-nonce` — `a89300917000fbc08d0fdfa50d48eef9320f6b62` — reviewed at exact head; OS CSPRNG 256-bit nonce generation and strict 64-hex consume validation checked; exact-head CI passed. Inherits PR #83 stale-time finding #7411104564. Review comment #7411111484.
@@ -2195,6 +2195,31 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #86 at exact head; posted three blocking findings on clock sampling, deadline map bounds and post-commit orphan handling.
 - Updated exact-head backlog row for `security/approval-monotonic-deadlines`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #87 platform authenticator capability survey)
+
+### PR #87 — cross-platform authenticator research
+
+- PR: [#87 Review cross-platform approval authenticator capabilities](https://github.com/Veeresh-11/Loco-Agent/pull/87); branch `security/platform-authenticator-review`; exact reviewed head `a53dc3190b7ef6c00243d997e432355f164e04aa`; base PR #86; draft/open.
+- Reviewed the new capability survey in `docs/security/APPROVAL_TRUST_BOUNDARY.md`.
+- Windows WebAuthn/Windows Hello is described as a candidate native assertion path with RP/client-data/UV verification gates. macOS LocalAuthentication is correctly distinguished from a signed action-bound assertion; Secure Enclave/Keychain is treated as a separate protected-key envelope requiring enrollment/recovery and app identity. Linux libfido2 is correctly described as an optional roaming-key/device path, not a universal built-in platform authenticator.
+- The survey correctly avoids claiming the authenticator displays the full LOCO action, requires Rust-side verification, and mandates fail-closed behavior without UP/UV or supported device. No authenticator is selected.
+- No runtime CI is expected for this docs-only PR. No new runtime test result is claimed. No material factual/security overclaim identified in the new text.
+- Inherited blockers remain: PR #86 has blocking clock-sampling, unbounded deadline-registry and post-commit orphan findings #7411141711; the trust-boundary docs also retain stale PR #73 firmlink-enforcement wording flagged in PR #78 comment #7411042825. Review posted as [PR comment #7411154354](https://github.com/Veeresh-11/Loco-Agent/pull/87#issuecomment-7411154354).
+- Keep PR #87 draft/open pending inherited fixes and the remaining RP/application identity, transaction-display, same-user threat model, enrollment/recovery, IPC and independent platform security gates.
+
+### Updated next review order
+
+1. PR #88 platform authenticator prototype — inspect whether it implements a native user-presence assertion or only a local key-signing shortcut; verify nonce/RP/action binding and downgrade behavior.
+2. PR #89–#90 authenticator verifier and enrollment/recovery integration, if present; keep platform-specific capability and protocol boundaries explicit.
+3. Fix PR #83/#86 post-lock freshness and deadline-map lifecycle; PR #79–#84 nonce/ID/clock issues; PR #69/71 cleanup; PR #57/#59 race tests; PR #64 SDK ABI and PR #67 handle identity.
+4. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #87 exact head; confirmed platform capability claims are carefully scoped and authenticator selection remains open.
+- Updated exact-head backlog row for `security/platform-authenticator-review`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
