@@ -4158,3 +4158,11 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Register head refresh — 2026-12-04 (canonical proposal-ID design update)
 - Refreshed `build/authority-native-artifact-matrix` to current PR #140 head `717b0b92a89020c4f0d80033e20bb529924fa888` after the security design document update. Parent branch remains pending full code review; this head refresh does not count as review.
 - PR #179's base branch has advanced through documentation-only commits after PR creation. Recheck mergeability/base integration before any merge decision; do not treat the original PR base SHA as current.
+
+
+### PR #179 CI poll — 2026-12-04
+- Contract Validation #47386957570 has completed **successfully**.
+- TypeScript CI #47386954573 remains **in progress** on Node 20 and Node 22.
+- Rust Core Tests #47386954543 remains **in progress** across its platform matrix; Ubuntu 22.04, 24.04 and 26.04 jobs have completed successfully, with macOS and Windows jobs still running/queued.
+- Authority Native Artifact Builds #47386954517 remains **in progress/queued**; Linux x86_64 binary build has passed, remaining platform builds are running/queued.
+- PR #179 exact head remains `1f98dfb15a1382ea5234571ab9c13572303f2865`, draft/open. Independent review has not yet been submitted. Do not mark this task complete or merge until exact-head Rust and TypeScript CI and independent review pass.
