@@ -182,3 +182,12 @@ For `consume()`, a challenge may expire while the caller is waiting, but the pos
 Existing expiry and concurrency tests do not cover expiry during the SQLite busy wait. Exact-head green Rust/contract CI for PRs #83, #86, #89 and #90 does not close this finding. The follow-up is recorded in [PR #90 review comment #7415412260](https://github.com/Veeresh-11/Loco-Agent/pull/90#issuecomment-7415412260).
 
 This remains an author-side review checkpoint, not independent security approval. The approval store is still a prototype and must not authorize production writes or commands until the expiry, authenticator, IPC identity, storage protection and target-freshness gates are independently satisfied.
+
+
+## Approval-store clock sampling review — 2026-12-04
+
+A follow-up source review of the current PR #90 stack head `3a86a7337d48167970d340e082e2d8d065655d13` reconfirmed that `ApprovalStore::issue()` and `ApprovalStore::consume()` sample both the wall clock and monotonic clock before calling `transaction_with_behavior(TransactionBehavior::Immediate)`. The connection is configured with a 5-second SQLite busy timeout. If an operation waits for a writer lock and the challenge deadline passes during that wait, `consume()` can compare expiry against pre-wait timestamps and the SQL conditional update also receives the stale wall-clock value. Issuance similarly computes expiry and pruning cutoffs before the lock is acquired.
+
+Required remediation remains: acquire the IMMEDIATE transaction before sampling both clocks; derive issuance expiry, monotonic deadline and persistent cleanup cutoff from post-lock readings; retain the SQLite-transaction then monotonic-deadline-mutex ordering. Add deterministic two-connection tests with an explicit lock-wait handshake (not only sleeps), advance injected wall and monotonic clocks while blocked, release the writer, and prove expired consumption is rejected and issuance TTL starts after lock acquisition. Test that clock failures roll back without partial rows/cache state.
+
+This review reconfirms a blocking freshness defect; no source fix was made in this pass. PR #90 remains open/draft and has no independent review submissions or inline threads. Historical Contract Validation run #45327152699 and Rust Core Tests run #45327152665 passed on the then-tested head, but do not cover lock-wait expiry. Do not treat these results as satisfying the missing regression. Human-authenticator verification and privileged operations remain disabled.
