@@ -11,6 +11,7 @@ pub const MAX_SELECTED_ROOT_BYTES: usize = 4096;
 pub const MAX_DISPLAY_NAME_BYTES: usize = 128;
 pub const MAX_WORKSPACE_HANDLE_BYTES: usize = 64;
 pub const MAX_CAPTURE_BYTES: usize = 10 * 1024 * 1024;
+pub const MAX_RELATIVE_PATH_BYTES: usize = 4096;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ProtocolV2ValidationError {
@@ -121,7 +122,8 @@ impl CaptureWorkspaceFileRequestV2 {
             || !self.workspace_handle.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
             return Err(ProtocolV2ValidationError::InvalidWorkspaceHandle);
         }
-        if !crate::portable_path::is_safe_portable_relative_path(&self.relative_path) {
+        if self.relative_path.len() > MAX_RELATIVE_PATH_BYTES
+            || !crate::portable_path::is_safe_portable_relative_path(&self.relative_path) {
             return Err(ProtocolV2ValidationError::InvalidRelativePath);
         }
         if self.max_bytes == 0 || self.max_bytes > MAX_CAPTURE_BYTES {
@@ -251,6 +253,24 @@ mod tests {
         assert_eq!(request.validate(), Err(ProtocolV2ValidationError::InvalidByteLimit));
         request.max_bytes = 0;
         assert_eq!(request.validate(), Err(ProtocolV2ValidationError::InvalidByteLimit));
+    }
+
+    #[test]
+    fn capture_relative_path_enforces_utf8_byte_limit_at_exact_boundary() {
+        let mut request = valid_capture();
+        request.relative_path = "a".repeat(MAX_RELATIVE_PATH_BYTES);
+        assert_eq!(request.validate(), Ok(()));
+
+        request.relative_path.push('a');
+        assert_eq!(request.validate(), Err(ProtocolV2ValidationError::InvalidRelativePath));
+
+        request.relative_path = "é".repeat(MAX_RELATIVE_PATH_BYTES / 2);
+        assert_eq!(request.relative_path.len(), MAX_RELATIVE_PATH_BYTES);
+        assert_eq!(request.validate(), Ok(()));
+
+        request.relative_path = format!("{}é", "a".repeat(MAX_RELATIVE_PATH_BYTES - 1));
+        assert_eq!(request.relative_path.len(), MAX_RELATIVE_PATH_BYTES + 1);
+        assert_eq!(request.validate(), Err(ProtocolV2ValidationError::InvalidRelativePath));
     }
 
     #[test]
