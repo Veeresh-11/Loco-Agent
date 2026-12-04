@@ -650,3 +650,10 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Confirm exact-head Rust Core Tests and Contract Validation for PR #181, inspect any failures, and request independent review.
 - Complete the cross-language canonical action digest edge-case tests in TypeScript and Python.
 - Continue the parent 83-path ledger and branch-by-branch exact-head review. Keep privileged writes, patch application and command execution disabled.
+
+
+### Follow-up — schema format assertion and optional-null parity
+- Initial Contract Validation run #47392412346 failed because the runner's installed jsonschema environment did not register the optional date-time FormatChecker (the checker silently treated the format as unknown). Added pinned rfc3339-validator==0.1.4 to the contract workflow and a regression that asserts the checker is registered and rejects an impossible calendar date.
+- Aligned optional Rust Option<T> deserialization with the schema by allowing explicit null for proposalId, actionType, reasonCode, actionDigest and details; added matching Rust/Python acceptance tests.
+- Tightened Rust timestamp validation to reject leap-second seconds=60, matching the configured RFC3339 validator's behavior. Accepted UTC, fractional-second and numeric-offset forms remain covered.
+- Latest source/schema/test/workflow head before this documentation update: 98e7ad9b27a24022f09c8ec6aa86a4143ff6c457. The initial failure is not treated as resolved until fresh exact-head Contract Validation and Rust Core Tests complete successfully.
