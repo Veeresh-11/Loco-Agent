@@ -1327,7 +1327,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `architecture/action-contracts` — `a9fc23f1906fd002ad99fe0e51579052d76fe57c` — reviewed at exact head on 2026-12-04; schema/docs review found path absolute-form gaps, non-expiring `allow` decisions permitted by schema, and unbounded audit `details`; findings recorded in Coding review continuation below. No CI run found for this commit.
 - `architecture/polyglot-foundation` — `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8` — reviewed at exact head on 2026-12-04; all three architecture/threat-model files are byte-identical to the already reviewed files on `architecture/action-contracts`; found JSON-RPC vs custom NDJSON terminology mismatch. No CI run found.
 - `build/authority-native-artifact-matrix` — `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `ci/automated-quality-gates` — `a86ab0488cda6d67fae63e6a3c881bbef4e97936` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `ci/automated-quality-gates` — `a86ab0488cda6d67fae63e6a3c881bbef4e97936` — **reviewed at exact head on 2026-12-04**; reviewed `.github/workflows/quality.yml` and `.eslintrc.json`; Node 20/22 Quality Gates run #44119059326 passed compile, Jest and ESLint. Findings and scope limits are recorded in the 2026-12-04 coding-review continuation. The branch remains 48 commits behind main and is not a merge candidate without rebase/reconciliation.
 - `ci/enforce-immutable-authority-action-pins` — `bfcac60fac94875c3c369c585ecc6980ae3a4855` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `ci/lock-authority-cargo-dependencies` — `33ca68877f087fded146f814c33dc56ded80a550` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `ci/native-filesystem-platform-matrix` — `6411f55e71497e7484ca368a38f3781106ba024a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -3212,3 +3212,41 @@ Every branch below remains pending unless the dated review register explicitly r
 - Exact PR-head workflow run #47352006953 completed with conclusion success for SHA b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357.
 - Both Node 20 and Node 22 jobs passed npm ci, TypeScript compilation, Jest, and ESLint. This is exact-head TypeScript CI evidence for PR #177; it is not Rust, contract-schema, native-platform, or full repository CI evidence.
 - PR #177 still has no submitted review entries in the review list at this check. Status: **CI green; independent review pending; not merged**. Keep the PR open until independent review and parent-branch integration gates are satisfied.
+
+
+## Coding review continuation — 2026-12-04 (ci/automated-quality-gates)
+
+### Exact-head verification and reviewed scope
+
+- Reviewed the next pending branch from the existing coding-review backlog: ci/automated-quality-gates.
+- The tracker-listed SHA a86ab0488cda6d67fae63e6a3c881bbef4e97936 matches the live branch exactly (compare result identical, 0 ahead / 0 behind).
+- Compared the branch with main: 5 commits ahead, 48 behind; changed files are .github/workflows/quality.yml and .eslintrc.json.
+- Inspected the full quality workflow and ESLint configuration, including PR/push triggers, permissions, concurrency, Node matrix, npm ci, compile, Jest, lint, action references and rule overrides.
+- Exact-head Quality Gates run #44119059326 completed successfully. Both Node 20 and Node 22 jobs passed locked install, TypeScript compilation, Jest and ESLint.
+
+### Findings and disposition
+
+1. **Medium — lint configuration permits important findings without failing the quality gate.** .eslintrc.json turns off no-explicit-any, disables the base no-unused-vars rule, and configures @typescript-eslint/no-unused-vars as warning rather than error. As a result, uses of any are not flagged by this rule and unused TypeScript variables can be reported without failing CI. Decide and document whether these are intentional transitional exceptions; otherwise enable no-explicit-any and make TypeScript unused-variable findings errors, then remediate existing violations before tightening the gate.
+2. **Medium — action references are mutable tags, not immutable reviewed SHAs.** quality.yml uses actions/checkout@v4 and actions/setup-node@v4. The workflow has contents:read and no write permissions, which is a positive least-privilege control, but tags can move. Pin third-party actions to full verified commit SHAs and record the reviewed upstream release/version.
+3. **Scope limitation — this workflow is a TypeScript quality gate, not the complete repository security gate.** It runs Node 20/22 install, compile, Jest and ESLint. It does not run Rust/native adapter tests, contract JSON Schema validation, dependency/security audit, packaging-boundary checks, or artifact provenance verification. These may be covered by separate workflows, but this workflow's success must not be represented as full repository validation.
+
+### Controls confirmed
+
+- Workflow triggers on PRs targeting main or the workflow branch, on pushes to main, and via workflow_dispatch; it does not depend on a broad path filter that could silently skip changed TypeScript source.
+- Workflow and job permissions are read-only (contents:read). Concurrency cancels superseded runs; jobs have a 15-minute timeout; Node 20 and 22 are tested independently with fail-fast disabled.
+- npm ci is used before compile, Jest and lint. Exact-head CI run #44119059326 passed all four steps on both Node versions.
+- Branch remains 48 commits behind main. Its five-commit delta and two-file scope are reviewed at the exact recorded head, but the branch must be reconciled/rebased before any integration decision.
+
+### Coding-review status update
+
+- Mark ci/automated-quality-gates reviewed at exact SHA a86ab0488cda6d67fae63e6a3c881bbef4e97936 in the existing coding-review backlog.
+- The newly created fix/typescript-sidecar-proposal-binding-and-json-duplicates branch remains pending independent review; PR #177 is CI green on Node 20/22 but has no review submission and is not merged.
+- Current live census remains **180 unique branches**. Updated accounting: **46 product branches reviewed / 133 product branches pending / 1 tracker branch**. **All branches reviewed: NO.**
+- The 133 remaining pending product branches stay in the existing coding-review section. Do not remove or merge any pending branch based only on CI success or name inventory.
+- Next branch in the existing backlog to inspect: ci/enforce-immutable-authority-action-pins at recorded SHA bfcac60fac94875c3c369c585ecc6980ae3a4855. Reconfirm the live head before reviewing; if it advanced, review the unique diff first.
+
+### Change log — 2026-12-04
+
+- Reviewed ci/automated-quality-gates at exact SHA a86ab0488cda6d67fae63e6a3c881bbef4e97936; recorded lint-rule weaknesses, mutable action tags, and the workflow's TypeScript-only validation scope.
+- Confirmed exact-head Quality Gates run #44119059326 passed Node 20 and Node 22 install, compile, Jest and lint.
+- Updated coding-review accounting to 46 reviewed, 133 pending, 1 tracker branch across 180 unique branches. **All branches reviewed: NO.**
