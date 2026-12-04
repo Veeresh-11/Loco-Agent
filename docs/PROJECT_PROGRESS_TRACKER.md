@@ -3950,3 +3950,35 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Change log — 2026-12-04
 - Completed provider/webview-to-sink reachability review; clarified that direct write and PowerShell methods are exposed but currently unreferenced in the inspected active call paths.
 - Updated controlled-write security design and project tracker; branch census remains 180, review count remains 56/124, all branches reviewed NO.
+
+
+## Coding-review continuation — 2026-12-04 (Rust decision schema and approval lifecycle call sites)
+
+### Next task executed from the prior tracker entry
+- Continued the parent branch `build/authority-native-artifact-matrix` 83-path review ledger with the Rust protocol v2 DTO/session, approval binding/clock/store, decision contract, crate policy model, v2 handler and published decision JSON Schema.
+- Exact source blob IDs and full findings are recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md` under the matching dated heading. Security document update commit: `25c58271d3223e0bc7de8dd45ad9b1c56e3c60e6`.
+
+### Results
+1. **Critical integration blocker confirmed:** ApprovalStore issue/consume and snapshot binding APIs are not called by the v2 stdio handler. The handler evaluates policy, registers/captures/revokes read-only workspaces, but does not implement capture-to-challenge-to-authenticated-approval-to-fresh-capture-to-consume. Captured bytes are dropped after capture and only acknowledgement/byteLength is returned. `ApprovalRequired` remains a policy result, not execution authority.
+2. **High — stale time sampled before lock:** `ApprovalStore::consume` samples wall and monotonic clocks and checks snapshot age before acquiring the SQLite `IMMEDIATE` transaction. Lock wait can make the challenge expire or snapshot exceed the freshness window before the later checks, while the function reuses the earlier timestamps. Re-sample and re-check inside the acquired transaction; add deterministic lock-delay expiry/freshness tests.
+3. **High — decision contract mismatch:** Rust `SecurityDecisionContract` and `contracts/security-decision.schema.json` allow `expiresAt` and `approvalChallenge` to be absent for all decision kinds, including `allow`. The wire challenge omits the internal challenge's snapshot digest. The schema does not encode the full binding.
+4. **High — v2 response is not the published v1 contract:** v2 handler wraps raw `SecurityDecision` in a protocol envelope and does not construct `SecurityDecisionContract`; nested decision lacks request ID and issued/expiry/challenge metadata expected by the v1 schema. Define a distinct v2 response DTO/schema or an explicit versioned adapter and test actual handler output.
+5. **Medium — duplicate JSON keys remain unguarded:** strict DTO deserialization happens after parsing into generic `serde_json::Value`; duplicate keys may be collapsed before `deny_unknown_fields` validation. Existing duplicate-key finding remains open.
+6. Positive controls confirmed: 256-bit random challenge IDs, TTL cap 300 seconds, snapshot-age cap 30 seconds, process-epoch invalidation, action/snapshot digest binding, SQLite immediate single-use consumption, unique request IDs and 4096-request session budget. These do not establish authenticated human approval.
+7. No runtime code or tests were changed/executed; no exploit was run. This was scoped implementation-source review, not independent security approval.
+
+### Branch and PR review reconciliation
+- Re-fetched both branch pages: **180 live names / 180 unique** (100 + 80). Compared them to the existing coding-review register: **180 register rows / 180 unique**, **0 missing live names / 0 stale register names**. No new branch-name rows need to be added; retain the existing backlog rather than duplicate entries.
+- The branch-search API returns branch names but not branch head SHAs. Therefore this pass verifies complete name coverage, not that every stored SHA is still the current head. The exact-head register must be refreshed with per-branch head metadata before claiming a complete current-head audit.
+- Preserve canonical exact-head review accounting: **56 reviewed / 124 pending / 180 total**. **All branches reviewed: NO.** All 124 pending branches remain in the existing coding-review section. The parent branch remains pending full review; this scoped file group does not close its 83-path ledger.
+- Open PR inventory was refreshed (the search result is capped at 100); PR #140 remains open/draft and no merge, PR closure or branch deletion was performed.
+
+### Status and next task
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at `25c58271d3223e0bc7de8dd45ad9b1c56e3c60e6`.
+- Tracker update records this review; no runtime changes or test results are claimed.
+- Next: inspect the remaining cross-language approval DTO/client and schema test harness to establish exact v2 request/response parity; then review the raw stdio frame parser and duplicate-key rejection path. Continue reconciling each remaining path in the parent 83-path ledger. Keep all privileged writes and command execution disabled. After the parent ledger, resume the next pending exact-head branch in the repository-wide register.
+- Do not merge/close PRs or delete branches until implementation TODOs, all exact-head reviews, independent code review and the scheduled secondary security audit are complete.
+
+### Change log — 2026-12-04
+- Completed scoped Rust approval/schema/handler review. Recorded missing approval lifecycle wiring, pre-lock freshness sampling, incomplete decision schema binding, v2/v1 response-shape mismatch and duplicate-key parser gap.
+- Reconciled branch-name inventory to the existing 180-row register; review coverage remains 56/124 and **All branches reviewed: NO**.
