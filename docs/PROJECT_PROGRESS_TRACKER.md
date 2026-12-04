@@ -4106,3 +4106,12 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Register head refresh — 2026-12-04 (PR #140 documentation commit)
 - Refreshed `build/authority-native-artifact-matrix` from `470594de78c4271734e57d9e2ff886ea05ae4bdf` to current PR #140 head `433865025d9f0825bfed71ee4748a33a7351b19d` after the controlled-write design update. Its row remains **pending full review**; this is a head-pointer refresh only.
 - PR #178 remains based on the same parent branch; the parser change is isolated to `authority_v2.rs`. Exact-head CI remains pending as recorded above.
+
+
+### Exact-head validation update — 2026-12-04 (PR #178 Rust matrix)
+- Rust Core Tests run [#47385982026](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982026) completed **successfully** across all nine targets: Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15 arm64/Intel and macOS 26 arm64/Intel.
+- Inspected the Ubuntu 22.04 job log: core library tests reported **147 passed / 0 failed / 5 ignored**; the loco-authority binary target ran the five new duplicate-key handler tests and all five passed. All other eight matrix jobs also completed successfully.
+- Contract Validation run [#47385982025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982025) completed **successfully**.
+- Authority Native Artifact Builds run [#47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932): all four native binary build jobs succeeded; VSIX packaging remained **in progress** at this update.
+- PR #178 exact-head Rust and contract CI are green. The PR remains draft/open and has no independent review submission or inline thread. Status: **CI green; independent review pending**. Do not mark complete or merge.
+- Proposal-ID grammar parity remains the next implementation/review task after the parser's independent review; protocol 2.1 shared fixtures and capability negotiation follow that gate.
