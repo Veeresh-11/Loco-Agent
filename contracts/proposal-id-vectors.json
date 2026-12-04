@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Canonical proposal identifier parity vectors",
+  "description": "ASCII-only identifiers of 1-128 bytes using letters, digits, dot, underscore, colon and hyphen. No whitespace, controls, Unicode, or line terminators.",
+  "maxBytes": 128,
+  "allowedPattern": "^[A-Za-z0-9._:-]+$",
+  "vectors": [
+    {
+      "value": "p",
+      "valid": true
+    },
+    {
+      "value": "proposal-1",
+      "valid": true
+    },
+    {
+      "value": "A.Z_9:x-y",
+      "valid": true
+    },
+    {
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": true
+    },
+    {
+      "value": "",
+      "valid": false
+    },
+    {
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "valid": false
+    },
+    {
+      "value": " ",
+      "valid": false
+    },
+    {
+      "value": "proposal id",
+      "valid": false
+    },
+    {
+      "value": "proposal\n",
+      "valid": false
+    },
+    {
+      "value": "proposal\r",
+      "valid": false
+    },
+    {
+      "value": "proposal ",
+      "valid": false
+    },
+    {
+      "value": "proposal ",
+      "valid": false
+    },
+    {
+      "value": "é",
+      "valid": false
+    },
+    {
+      "value": "💾",
+      "valid": false
+    },
+    {
+      "value": "proposal\u0000",
+      "valid": false
+    },
+    {
+      "value": "proposal\u001f",
+      "valid": false
+    },
+    {
+      "value": "proposal",
+      "valid": false
+    }
+  ]
+}
