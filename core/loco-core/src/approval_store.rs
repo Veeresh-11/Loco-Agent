@@ -386,20 +386,34 @@ mod tests {
         (directory, first, second, clock)
     }
 
+    struct TestBusyHook {
+        entered: std::sync::mpsc::Sender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+        notified: bool,
+    }
+
+    static TEST_BUSY_HOOK: OnceLock<Mutex<Option<TestBusyHook>>> = OnceLock::new();
+    static TEST_BUSY_HOOK_LOCK: Mutex<()> = Mutex::new(());
+
+    fn test_busy_handler(_retry_count: i32) -> bool {
+        let hook = TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None));
+        let mut guard = hook.lock().unwrap();
+        let Some(state) = guard.as_mut() else { return false; };
+        if !state.notified {
+            state.notified = true;
+            let _ = state.entered.send(());
+        }
+        state.release.recv().is_ok()
+    }
+
     fn install_lock_wait_handshake(
         store: &ApprovalStore,
         entered: std::sync::mpsc::Sender<()>,
         release: std::sync::mpsc::Receiver<()>,
     ) {
-        use std::sync::atomic::AtomicBool;
-        let notified = Arc::new(AtomicBool::new(false));
-        let release = Arc::new(Mutex::new(release));
-        store.conn.busy_handler(Some(move |_retry_count| {
-            if !notified.swap(true, Ordering::SeqCst) {
-                let _ = entered.send(());
-            }
-            release.lock().unwrap().recv().is_ok()
-        })).unwrap();
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() =
+            Some(TestBusyHook { entered, release, notified: false });
+        store.conn.busy_handler(Some(test_busy_handler)).unwrap();
     }
 
     fn sample_action() -> ProposedAction {
@@ -451,6 +465,7 @@ mod tests {
         use std::sync::mpsc;
         use std::time::Duration as StdDuration;
 
+        let _busy_guard = TEST_BUSY_HOOK_LOCK.lock().unwrap();
         let (_directory, mut issuer, mut consumer, clock) = test_store_pair_at(100);
         let action = sample_action();
         let challenge = issuer.issue(&action, 10).unwrap();
@@ -475,6 +490,7 @@ mod tests {
             Err(StoreError::AlreadyConsumedOrExpired)
         ));
         assert!(!issuer.is_consumed(&challenge.challenge_id).unwrap());
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() = None;
     }
 
     #[test]
@@ -482,7 +498,8 @@ mod tests {
         use std::sync::mpsc;
         use std::time::Duration as StdDuration;
 
-        let (_directory, blocker_store, mut issuer, clock) = test_store_pair_at(100);
+        let _busy_guard = TEST_BUSY_HOOK_LOCK.lock().unwrap();
+        let (_directory, mut blocker_store, mut issuer, clock) = test_store_pair_at(100);
         let blocker = blocker_store.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
         let (entered_tx, entered_rx) = mpsc::channel();
         let (release_tx, release_rx) = mpsc::channel();
@@ -509,6 +526,7 @@ mod tests {
         clock.set(159);
         clock.advance_monotonic(9_999);
         assert!(issuer.consume(&challenge.challenge_id, &sample_action()).is_ok());
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() = None;
     }
 
     #[test]
