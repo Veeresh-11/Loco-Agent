@@ -1339,7 +1339,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `consolidation/validated-feature-stack` — `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `contract/workspace-read-request-v1` — `76cbb675e132053fd5e35b9e3d986b717cdac4aa` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `design/approval-snapshot-binding-v1` — `c990d4e086f0572a7d168ed9627875903aabda27` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `design/authenticated-approval-boundary` — `b2e15bcf701cbd9045b4c1d6b232e3a166211706` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `design/authenticated-approval-boundary` — `b2e15bcf701cbd9045b4c1d6b232e3a166211706` — reviewed at exact head; trust-boundary ADR and platform survey correctly keep authenticator selection/replay/time/target-freshness as gates; inherits stale PR #73 docs finding #7411042825 and PR #79 ID-bound finding #7411060431. Review comment #7411083312.
 - `design/authority-approval-binding-v1` — `0697bc834049c2ad7dd82d81dc4a753c70c12d26` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `design/authority-approval-issue-consume-contract` — `25c15b442f1afa2994caed2039b7735a5cff9bfa` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `design/authority-workspace-protocol-v1` — `a5e3cc4ffd3342bf71bb1ca9e8a1bfc4a2293a22` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `6dd4c2880782f6aa7212aa2b8025ce11c21f6ff2` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `64e27d9fc7712adbb17f40bbd2f71984d2cf5ed6` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2091,6 +2091,32 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #80 at exact head; verified IMMEDIATE transaction and two-connection one-time consumption test.
 - Updated exact-head backlog row for `security/approval-store-concurrent-consumption`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #81 authenticated approval trust boundary)
+
+### PR #81 — design gate and platform API survey
+
+- PR: [#81 docs(security): define authenticated approval trust boundary](https://github.com/Veeresh-11/Loco-Agent/pull/81); branch `design/authenticated-approval-boundary`; exact reviewed head `b2e15bcf701cbd9045b4c1d6b232e3a166211706`; base PR #80; draft/open.
+- Reviewed the new Approval Trust Boundary design, migration roadmap and development-status additions.
+- Positive: the ADR makes Python/provider output untrusted, TypeScript presentation-only, Rust the sole challenge/time/verification/consumption authority, OS authenticators candidate trust anchors, and SQLite replay state non-authoritative against same-user tampering. It binds assertion requirements to nonce/action digest/application identity/user presence and requires immediate target freshness revalidation.
+- Platform survey is research-only and does not prematurely select a common authenticator: Windows WebAuthn is a candidate; macOS LocalAuthentication/Keychain needs a cryptographic action-binding design; Linux platform-authenticator availability remains unresolved.
+- No runtime CI is expected for this documentation-only PR. It references PR #80's existing successful exact-head Rust/contract evidence; no new runtime test result is claimed.
+- Inherited correction required: `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` still contains a false/stale PR #73 statement that firmlink detection via `SF_FIRMLINK` is implemented and tested. PR #78 comment #7411042825 requested the correction; it remains unresolved in this descendant. PR #81 also inherits PR #79's unbounded challenge-ID finding #7411060431. Review posted as [PR comment #7411083312](https://github.com/Veeresh-11/Loco-Agent/pull/81#issuecomment-7411083312).
+- No new protocol-design blocker found in the unique additions. Keep PR #81 draft/open until inherited documentation and implementation gates are resolved; no merge/close/delete action taken.
+
+### Updated next review order
+
+1. PR #82 platform authenticator capability investigation — inspect exact native API claims, proof-of-user-presence semantics, same-user threat model, application/RP identity, enrollment/recovery, and fail-closed downgrade behavior.
+2. PR #83–#86 trusted-time, nonce, authenticator enrollment, restart invalidation and platform-specific verification in dependency order.
+3. Fix PR #79 challenge-ID bounds; PR #69/71 cleanup failures; PR #57/#59 deterministic races; PR #64 SDK ABI; PR #66 approval freshness; PR #67 handle-bound filesystem identity.
+4. Correct inherited PR #73 documentation in PR #78/descendants; keep issue #74 open.
+5. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #81 exact head; trust-boundary design is scoped correctly, with inherited stale-doc and ID-bound findings retained.
+- Updated exact-head backlog row for `design/authenticated-approval-boundary`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
