@@ -10,14 +10,95 @@ use loco_core::{
     evaluate, ActionProposal, PolicyConfig,
 };
 use loco_core::{snapshot_payload::SnapshotCaptureRequest, workspace_registry::WorkspaceRegistry};
-use serde::Deserialize;
+use serde::{
+    de::{self, DeserializeSeed, MapAccess, SeqAccess, Visitor},
+    Deserialize,
+};
 use serde_json::{json, Value};
 use std::{
+    collections::HashSet,
+    fmt,
     io::{self, BufRead, Read, Write},
     path::Path,
 };
 
 const MAX_FRAME_BYTES: usize = 12 * 1024 * 1024;
+
+const MAX_JSON_NESTING: usize = 128;
+
+/// Walk raw JSON before Value/DTO construction so duplicate members cannot be
+/// silently overwritten by serde_json::Value.
+struct DuplicateKeySeed {
+    depth: usize,
+}
+
+impl<'de> DeserializeSeed<'de> for DuplicateKeySeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        if self.depth > MAX_JSON_NESTING {
+            return Err(de::Error::custom("JSON nesting limit exceeded"));
+        }
+        deserializer.deserialize_any(DuplicateKeyVisitor { depth: self.depth })
+    }
+}
+
+struct DuplicateKeyVisitor {
+    depth: usize,
+}
+
+impl<'de> Visitor<'de> for DuplicateKeyVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a JSON value without duplicate object keys")
+    }
+
+    fn visit_bool<E>(self, _value: bool) -> Result<(), E> { Ok(()) }
+    fn visit_i64<E>(self, _value: i64) -> Result<(), E> { Ok(()) }
+    fn visit_u64<E>(self, _value: u64) -> Result<(), E> { Ok(()) }
+    fn visit_f64<E>(self, _value: f64) -> Result<(), E> { Ok(()) }
+    fn visit_str<E>(self, _value: &str) -> Result<(), E> { Ok(()) }
+    fn visit_string<E>(self, _value: String) -> Result<(), E> { Ok(()) }
+    fn visit_unit<E>(self) -> Result<(), E> { Ok(()) }
+
+    fn visit_seq<A>(self, mut sequence: A) -> Result<(), A::Error>
+    where
+        A: SeqAccess<'de>,
+    {
+        while sequence.next_element_seed(DuplicateKeySeed { depth: self.depth + 1 })?.is_some() {}
+        Ok(())
+    }
+
+    fn visit_map<A>(self, mut object: A) -> Result<(), A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        let mut keys = HashSet::new();
+        while let Some(key) = object.next_key::<String>()? {
+            if !keys.insert(key) {
+                return Err(de::Error::custom("duplicate JSON object key"));
+            }
+            object.next_value_seed(DuplicateKeySeed { depth: self.depth + 1 })?;
+        }
+        Ok(())
+    }
+}
+
+/// Validate raw bytes first, then materialize the ordinary JSON value. Keys
+/// are compared after JSON escape decoding, so equivalent spellings collide.
+fn parse_frame_value(frame: &[u8]) -> Result<Value, String> {
+    let text = std::str::from_utf8(frame).map_err(|_| "frame is not UTF-8".to_string())?;
+    let mut deserializer = serde_json::Deserializer::from_str(text);
+    DuplicateKeySeed { depth: 0 }
+        .deserialize(&mut deserializer)
+        .map_err(|error| error.to_string())?;
+    deserializer.end().map_err(|error| error.to_string())?;
+    serde_json::from_str(text).map_err(|error| error.to_string())
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -110,8 +191,8 @@ pub fn run<R: BufRead, W: Write>(
     reader: &mut R,
     writer: &mut W,
 ) -> Result<(), String> {
-    let first_text = std::str::from_utf8(&first_frame).map_err(|_| "frame is not UTF-8".to_string())?;
-    let first_value: Value = serde_json::from_str(first_text).map_err(|_| "frame is not valid JSON".to_string())?;
+    let first_value = parse_frame_value(&first_frame)
+        .map_err(|_| "frame is not valid JSON or contains duplicate keys".to_string())?;
     let hello: HelloRequestV2 = serde_json::from_value(first_value)
         .map_err(|_| "invalid protocol v2 hello".to_string())?;
     hello.validate().map_err(|_| "invalid protocol v2 hello".to_string())?;
@@ -144,8 +225,8 @@ pub fn run<R: BufRead, W: Write>(
             Some(frame) => frame,
             None => return Ok(()), // EOF drops the registry and every retained root handle.
         };
-        let text = std::str::from_utf8(&frame).map_err(|_| "frame is not UTF-8".to_string())?;
-        let value: Value = serde_json::from_str(text).map_err(|_| "frame is not valid JSON".to_string())?;
+        let value = parse_frame_value(&frame)
+            .map_err(|_| "frame is not valid JSON or contains duplicate keys".to_string())?;
         let message_type = value.get("messageType").and_then(Value::as_str)
             .ok_or_else(|| "messageType is missing or invalid".to_string())?;
         let id = request_id(&value).unwrap_or("");
@@ -259,5 +340,63 @@ pub fn run<R: BufRead, W: Write>(
                 return Err("unknown protocol v2 message type".into());
             }
         }
+    }
+}
+
+
+#[cfg(test)]
+mod duplicate_key_handler_tests {
+    use super::*;
+    use std::io::Cursor;
+
+    fn hello() -> Vec<u8> {
+        br#"{"protocolVersion":"2.0","messageType":"hello","requestId":"hello-1","client":{"name":"loco-vscode-extension","version":"0.1.0"}}"#.to_vec()
+    }
+
+    fn run_with(first: Vec<u8>, subsequent: Vec<u8>) -> (Result<(), String>, Vec<u8>) {
+        let mut reader = io::BufReader::new(Cursor::new(subsequent));
+        let mut writer = Vec::new();
+        let result = run(first, &mut reader, &mut writer);
+        (result, writer)
+    }
+
+    #[test]
+    fn duplicate_keys_in_initial_hello_are_rejected_before_handshake_response() {
+        let first = br#"{"protocolVersion":"2.0","messageType":"hello","requestId":"hello-1","client":{"name":"loco-vscode-extension","name":"attacker","version":"0.1.0"}}"#.to_vec();
+        let (result, output) = run_with(first, Vec::new());
+        assert!(result.unwrap_err().contains("duplicate keys"));
+        assert!(output.is_empty(), "invalid hello must not receive a success response");
+    }
+
+    #[test]
+    fn escaped_equivalent_keys_in_initial_hello_are_rejected() {
+        let first = br#"{"protocolVersion":"2.0","messageType":"hello","requestId":"hello-1","request\u0049d":"hello-2","client":{"name":"loco-vscode-extension","version":"0.1.0"}}"#.to_vec();
+        let (result, output) = run_with(first, Vec::new());
+        assert!(result.unwrap_err().contains("duplicate keys"));
+        assert!(output.is_empty());
+    }
+
+    #[test]
+    fn duplicate_envelope_keys_in_followup_frame_are_rejected() {
+        let request = br#"{"protocolVersion":"2.0","messageType":"shutdown","requestId":"shutdown-1","requestId":"shutdown-2"}"#;
+        let (result, output) = run_with(hello(), [request.as_slice(), b"\n"].concat());
+        assert!(result.unwrap_err().contains("duplicate keys"));
+        assert_eq!(String::from_utf8(output).unwrap().lines().count(), 1,
+            "duplicate-key frame must not receive a success response");
+    }
+
+    #[test]
+    fn duplicate_nested_proposal_action_keys_are_rejected() {
+        let request = br#"{"protocolVersion":"2.0","messageType":"evaluate","requestId":"evaluate-1","proposal":{"contractVersion":"1.0","proposalId":"p-1","taskId":"task-1","createdAt":"2026-12-04T00:00:00Z","action":{"path":"src/main.rs","path":"src/other.rs"}}}"#;
+        let (result, output) = run_with(hello(), [request.as_slice(), b"\n"].concat());
+        assert!(result.unwrap_err().contains("duplicate keys"));
+        assert_eq!(String::from_utf8(output).unwrap().lines().count(), 1,
+            "duplicate nested proposal frame must not produce a decision");
+    }
+
+    #[test]
+    fn duplicate_scanner_rejects_excessive_nesting() {
+        let nested = format!("{}0{}", "[".repeat(MAX_JSON_NESTING + 2), "]".repeat(MAX_JSON_NESTING + 2));
+        assert!(parse_frame_value(nested.as_bytes()).is_err());
     }
 }
