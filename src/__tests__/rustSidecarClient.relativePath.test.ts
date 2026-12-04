@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import { EventEmitter } from 'events';
 import { PassThrough } from 'stream';
 import type * as cp from 'child_process';
@@ -80,20 +82,33 @@ describe('RustSidecarClient relative path UTF-8 byte limit', () => {
 
   afterEach(async () => client.shutdown());
 
-  it('accepts ASCII and multibyte paths at exactly 4,096 UTF-8 bytes', async () => {
+  const loadVectors = () => {
+    const fixturePath = path.join(process.cwd(), 'contracts', 'authority-protocol-v2-relative-path-vectors.json');
+    return JSON.parse(fs.readFileSync(fixturePath, 'utf8')) as {
+      maxUtf8Bytes: number;
+      cases: Array<{ name: string; path: string; utf8Bytes: number; valid: boolean }>;
+    };
+  };
+
+  it('accepts shared ASCII and multibyte vectors at the UTF-8 byte boundary', async () => {
+    const fixture = loadVectors();
+    expect(fixture.maxUtf8Bytes).toBe(4096);
     const handle = 'a'.repeat(64);
-    await expect(client.captureWorkspaceFile(handle, 'a'.repeat(4096), 1))
-      .resolves.toEqual({ captured: true, byteLength: 1 });
-    await expect(client.captureWorkspaceFile(handle, 'é'.repeat(2048), 1))
-      .resolves.toEqual({ captured: true, byteLength: 1 });
+    for (const vector of fixture.cases.filter(item => item.valid)) {
+      expect(Buffer.byteLength(vector.path, 'utf8')).toBe(vector.utf8Bytes);
+      await expect(client.captureWorkspaceFile(handle, vector.path, 1))
+        .resolves.toEqual({ captured: true, byteLength: 1 });
+    }
   });
 
-  it('rejects paths above 4,096 UTF-8 bytes before starting or sending to the sidecar', async () => {
+  it('rejects shared over-limit vectors before starting or sending to the sidecar', async () => {
+    const fixture = loadVectors();
     const handle = 'a'.repeat(64);
-    await expect(client.captureWorkspaceFile(handle, 'a'.repeat(4097), 1))
-      .rejects.toThrow(/relative path is invalid/i);
-    await expect(client.captureWorkspaceFile(handle, 'é'.repeat(2048) + 'a', 1))
-      .rejects.toThrow(/relative path is invalid/i);
+    for (const vector of fixture.cases.filter(item => !item.valid)) {
+      expect(Buffer.byteLength(vector.path, 'utf8')).toBe(vector.utf8Bytes);
+      await expect(client.captureWorkspaceFile(handle, vector.path, 1))
+        .rejects.toThrow(/relative path is invalid/i);
+    }
     expect(child.killed).toBe(false);
   });
 });
