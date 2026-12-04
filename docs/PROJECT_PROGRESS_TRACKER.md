@@ -1493,7 +1493,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `test/macos-firmlink-volume-boundary` — `eb0928ff1519b6c3606823ff41433fbc8ecf2004` — reviewed at exact head; no firmlink enforcement/test exists in current diff; only diagnostics and nested-APFS test run. Blocking finding posted in PR #73 comment #7410981718; earlier signal mismatch #7121196759 remains unresolved.
 - `test/macos-intermediate-directory-swap-race` — `147164f5e28359dc4a3cbb59bc43d8c38c57eb8a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-nested-apfs-mount-boundary` — `b9159e4f41f4338c0386022f293743e41b45c94a` — reviewed at exact head; APFS sparse-image fixture and distinct-device boundary assertion reviewed; blocking cleanup finding posted in PR #69 comment #7410946984. Exact-head tests pass, but detach-failure cleanup must fail visibly and preserve the backing image.
-- `test/macos-nested-firmlink-preflight` — `db225ce9e29b73d92afd095b7b028d2fa45f29d8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `test/macos-nested-firmlink-preflight` — `db225ce9e29b73d92afd095b7b028d2fa45f29d8` — reviewed at exact head; compared with PR #173, confirmed direct `preflight_entry_path()` rejection and correct preflight-before-`openat` ordering in `capture()`; no end-to-end no-open/no-read claim. Native C bulk probe verifies mapped Data-volume paths. Review comment #7415632852; issue #74 and independent native review remain open.
 - `test/macos-nested-system-data-mappings` — `9e36e45b46f4becf4e84fb18d3a465ce84a26257` — independently reviewed exact head; OS firmlink-map nested System/Library entries and direct preflight rejection checked; claim correctly excludes capture no-open proof. Review comment #7411488334; issue #74 remains open.
 - `test/macos-openat-resolve-beneath-firmlink` — `9786b155d7716fdf9699fd86fc593f4b90307d2e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/windows-final-file-mutation-race` — `f2e5c0a27ec6cad8a1039a7e4477615d61720718` — reviewed at exact head; deterministic writer/capture overlap finding posted in PR #59 comment #7410904464; exact-head CI passed; keep pending acceptance until overlap synchronization is fixed.
@@ -3519,9 +3519,38 @@ Every branch below remains pending unless the dated review register explicitly r
 - PR #175 and #174 remain open/draft; PR #176's ID-validation and descriptor-continuation findings remain open. No branches were deleted and no PRs were merged/closed.
 
 ### Next review task
-- Continue with the next pending branch in the native filesystem dependency chain: `test/macos-nested-firmlink-preflight` (PR #108). Review its current exact head, compare its unique diff with the previously reviewed nested System/Data mapping coverage in PR #173, inspect whether the preflight test proves the intended no-open/containment property, and verify exact-head macOS CI. Keep issue #74 open until the flag semantics discrepancy is resolved with authoritative evidence.
+- Continue with the next pending native filesystem branch, `test/macos-openat-resolve-beneath-firmlink` at recorded head `9786b155d7716fdf9699fd86fc593f4b90307d2e`. Reconfirm its live head and dependency/base, inspect the exact unique diff and whether `RESOLVE_BENEATH` is actually enforced on every relevant open path, then verify exact-head macOS CI. Keep issue #74 and independent native review open.
 
 ### Change log — 2026-12-04
 - Revalidated PR #175 request/parser parity against the #174 finding and verified exact-head three-platform Rust CI.
 - Posted follow-up comment #7415549870 and updated the exact-head backlog row.
 - Reconciled 180 live branches and updated accounting to 52 reviewed / 128 pending; **All branches reviewed: NO**.
+
+
+## Coding-review continuation — 2026-12-04 (PR #108 nested firmlink preflight exact-head review)
+
+### Exact-head review
+- Reopened the tracker and reviewed PR #108 at exact head `db225ce9e29b73d92afd095b7b028d2fa45f29d8`, branch `test/macos-nested-firmlink-preflight`, base `677e9bf2859102df37141d3aca4e734ef51a62d1`. Compared it with PR #173 exact head `9e36e45b46f4becf4e84fb18d3a465ce84a26257` and inspected the production adapter call order.
+- Rust test enumerates OS-provided `/usr/share/firmlinks` entries below `/System/Library`, opens each parent and requires `preflight_entry_path()` to return `FirmlinkBoundary`. This is materially the same direct-helper assertion as PR #173, with the added native C probe and security-note update.
+- In production `capture()`, `preflight_entry_path()` is called immediately before each descendant-directory `openat` and before the final-file `openat`. The test itself calls the helper directly, however; it does not execute `capture()` or instrument `openat`/content reads. Therefore the evidence supports direct preflight rejection and confirms the helper is in the pre-open production sequence, but is not an end-to-end no-open/no-read proof. The PR claim should remain scoped accordingly.
+- The native C probe independently uses `getattrlistbulk` with `ATTR_CMNEXT_NOFIRMLINKPATH`, validates returned record/name/path-reference bounds and compares the returned no-firmlink path with the mapped Data-volume target. This is supplementary native metadata evidence, not a test of the Rust capture boundary.
+- No new actionable defect was established in this scoped test/probe review. No same-volume synthetic-firmlink claim is made. Issue #74 and independent native security review remain unresolved.
+
+### Exact-head validation and review action
+- Rust Core Tests [#45347343947](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45347343947) passed Windows, Ubuntu and macOS jobs.
+- Contract Validation [#45347343935](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45347343935) passed.
+- The macOS job's native firmlink metadata probe and nested APFS fixture/boundary checks passed, per the exact-head validation record. This is hosted-runner evidence, not a general atomic confinement guarantee or independent security approval.
+- Posted scoped review result and limitations in [PR #108 comment #7415632852](https://github.com/Veeresh-11/Loco-Agent/pull/108#issuecomment-7415632852). PR #108 remains draft/open and stacked; no merge/closure action taken.
+
+### Live branch inventory and coding-review status
+- Refreshed both GitHub branch pages: **180 live branches**, **180 unique names** (100 + 80), no duplicates.
+- The exact-head backlog row for `test/macos-nested-firmlink-preflight` is now marked reviewed. Register accounting is **53 reviewed entries / 127 pending entries / 180 total**. **All branches reviewed: NO.** All live branch names remain represented in the coding-review backlog.
+- No PRs were merged or closed and no branches were deleted. Issue #74, inherited dependency findings and independent native review remain open.
+
+### Next review task
+- Review `test/macos-openat-resolve-beneath-firmlink` at recorded head `9786b155d7716fdf9699fd86fc593f4b90307d2e`; reconfirm the live head/base and inspect whether `RESOLVE_BENEATH` is enforced on every relevant open path, then verify exact-head macOS CI.
+
+### Change log — 2026-12-04
+- Reviewed PR #108 exact head against PR #173, inspected production preflight/open ordering and native C probe, and recorded the limitation that the Rust regression does not instrument capture's no-open/no-read boundary.
+- Verified exact-head Rust Core Tests and Contract Validation; posted PR comment #7415632852.
+- Reconciled 180 live branches and updated accounting to 53 reviewed / 127 pending; **All branches reviewed: NO**.
