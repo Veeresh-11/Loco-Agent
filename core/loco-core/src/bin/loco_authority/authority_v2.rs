@@ -4,13 +4,15 @@
 use loco_core::{
     authority_protocol_v2::{
         CaptureWorkspaceFileRequestV2, HelloRequestV2, RegisterWorkspaceRequestV2,
-        RevokeWorkspaceRequestV2, AUTHORITY_PROTOCOL_V2,
+        RevokeWorkspaceRequestV2, ProtocolV2ErrorResponse, ProtocolV2ErrorBody,
+        WorkspaceRegisteredResponseV2, WorkspaceFileCapturedResponseV2,
+        WorkspaceRevokedResponseV2, AUTHORITY_PROTOCOL_V2,
     },
     authority_protocol_v2_session::{AuthorityProtocolV2Session, ProtocolV2SessionError},
     evaluate, ActionProposal, PolicyConfig,
 };
 use loco_core::{snapshot_payload::SnapshotCaptureRequest, workspace_registry::WorkspaceRegistry};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
     io::{self, BufRead, Read, Write},
@@ -56,7 +58,7 @@ fn read_frame<R: BufRead>(reader: &mut R) -> io::Result<Option<Vec<u8>>> {
     Ok(Some(frame))
 }
 
-fn write_message<W: Write>(writer: &mut W, value: &Value) -> io::Result<()> {
+fn write_message<W: Write, T: Serialize>(writer: &mut W, value: &T) -> io::Result<()> {
     serde_json::to_writer(&mut *writer, value)?;
     writer.write_all(b"\n")?;
     writer.flush()
@@ -69,12 +71,17 @@ fn send_error<W: Write>(
     message: &str,
     retryable: bool,
 ) -> io::Result<()> {
-    write_message(writer, &json!({
-        "protocolVersion": AUTHORITY_PROTOCOL_V2,
-        "messageType": "error",
-        "requestId": request_id,
-        "error": { "code": code, "message": message, "retryable": retryable }
-    }))
+    let response = ProtocolV2ErrorResponse {
+        protocol_version: AUTHORITY_PROTOCOL_V2.into(),
+        message_type: "error".into(),
+        request_id: request_id.to_owned(),
+        error: ProtocolV2ErrorBody {
+            code: code.to_owned(),
+            message: message.to_owned(),
+            retryable,
+        },
+    };
+    write_message(writer, &response)
 }
 
 fn random_workspace_identity() -> Result<String, String> {
@@ -123,21 +130,37 @@ pub fn run<R: BufRead, W: Write>(
     session.accept_hello(&hello.request_id).map_err(|_| "invalid protocol v2 handshake state".to_string())?;
     let mut registry = WorkspaceRegistry::new();
 
-    write_message(writer, &json!({
-        "protocolVersion": AUTHORITY_PROTOCOL_V2,
-        "messageType": "hello",
-        "requestId": hello.request_id,
-        "server": {
-            "name": "loco-rust-authority",
-            "version": env!("CARGO_PKG_VERSION"),
-            "capabilities": [
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct HelloServerV2 {
+        name: &'static str,
+        version: &'static str,
+        capabilities: [&'static str; 4],
+    }
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct HelloResponseV2 {
+        protocol_version: &'static str,
+        message_type: &'static str,
+        request_id: String,
+        server: HelloServerV2,
+    }
+    let hello_response = HelloResponseV2 {
+        protocol_version: AUTHORITY_PROTOCOL_V2,
+        message_type: "hello",
+        request_id: hello.request_id,
+        server: HelloServerV2 {
+            name: "loco-rust-authority",
+            version: env!("CARGO_PKG_VERSION"),
+            capabilities: [
                 "proposal_evaluation",
                 "workspace_registration",
                 "workspace_capture",
-                "workspace_revocation"
-            ]
-        }
-    })).map_err(|e| e.to_string())?;
+                "workspace_revocation",
+            ],
+        },
+    };
+    write_message(writer, &hello_response).map_err(|e| e.to_string())?;
 
     loop {
         let frame = match read_frame(reader).map_err(|e| format!("invalid stdio frame: {e}"))? {
@@ -161,12 +184,15 @@ pub fn run<R: BufRead, W: Write>(
                 })?;
                 let workspace_id = random_workspace_identity()?;
                 match registry.register_selected_workspace(Path::new(&request.selected_root), workspace_id) {
-                    Ok(handle) => write_message(writer, &json!({
-                        "protocolVersion": AUTHORITY_PROTOCOL_V2,
-                        "messageType": "workspaceRegistered",
-                        "requestId": request.request_id,
-                        "workspaceHandle": handle.as_str()
-                    })).map_err(|e| e.to_string())?,
+                    Ok(handle) => {
+                        let response = WorkspaceRegisteredResponseV2 {
+                            protocol_version: AUTHORITY_PROTOCOL_V2.into(),
+                            message_type: "workspaceRegistered".into(),
+                            request_id: request.request_id,
+                            workspace_handle: handle.as_str().to_owned(),
+                        };
+                        write_message(writer, &response).map_err(|e| e.to_string())?;
+                    }
                     Err(_) => {
                         send_error(writer, &request.request_id, "INVALID_WORKSPACE_SELECTION",
                             "Workspace selection could not be registered.", false).map_err(|e| e.to_string())?;
@@ -187,13 +213,14 @@ pub fn run<R: BufRead, W: Write>(
                     Ok(captured) => {
                         let byte_length = captured.bytes().len();
                         drop(captured); // trusted bytes and metadata remain Rust-internal and are discarded.
-                        write_message(writer, &json!({
-                            "protocolVersion": AUTHORITY_PROTOCOL_V2,
-                            "messageType": "workspaceFileCaptured",
-                            "requestId": request.request_id,
-                            "captured": true,
-                            "byteLength": byte_length
-                        })).map_err(|e| e.to_string())?;
+                        let response = WorkspaceFileCapturedResponseV2 {
+                            protocol_version: AUTHORITY_PROTOCOL_V2.into(),
+                            message_type: "workspaceFileCaptured".into(),
+                            request_id: request.request_id,
+                            captured: true,
+                            byte_length,
+                        };
+                        write_message(writer, &response).map_err(|e| e.to_string())?;
                     }
                     Err(_) => send_error(writer, &request.request_id, "CAPTURE_DENIED",
                         "Workspace file capture was denied.", false).map_err(|e| e.to_string())?,
@@ -208,12 +235,13 @@ pub fn run<R: BufRead, W: Write>(
                     format!("{code}: invalid protocol session")
                 })?;
                 if registry.revoke_by_wire_handle(&request.workspace_handle) {
-                    write_message(writer, &json!({
-                        "protocolVersion": AUTHORITY_PROTOCOL_V2,
-                        "messageType": "workspaceRevoked",
-                        "requestId": request.request_id,
-                        "revoked": true
-                    })).map_err(|e| e.to_string())?;
+                    let response = WorkspaceRevokedResponseV2 {
+                        protocol_version: AUTHORITY_PROTOCOL_V2.into(),
+                        message_type: "workspaceRevoked".into(),
+                        request_id: request.request_id,
+                        revoked: true,
+                    };
+                    write_message(writer, &response).map_err(|e| e.to_string())?;
                 } else {
                     send_error(writer, &request.request_id, "WORKSPACE_NOT_FOUND",
                         "Workspace registration was not found.", false).map_err(|e| e.to_string())?;
@@ -245,12 +273,21 @@ pub fn run<R: BufRead, W: Write>(
                 }
                 session.accept_shutdown(&request.request_id).map_err(|_| "invalid shutdown lifecycle".to_string())?;
                 drop(registry);
-                write_message(writer, &json!({
-                    "protocolVersion": AUTHORITY_PROTOCOL_V2,
-                    "messageType": "shutdown",
-                    "requestId": request.request_id,
-                    "accepted": true
-                })).map_err(|e| e.to_string())?;
+                #[derive(Serialize)]
+                #[serde(rename_all = "camelCase")]
+                struct ShutdownResponseV2 {
+                    protocol_version: &'static str,
+                    message_type: &'static str,
+                    request_id: String,
+                    accepted: bool,
+                }
+                let response = ShutdownResponseV2 {
+                    protocol_version: AUTHORITY_PROTOCOL_V2,
+                    message_type: "shutdown",
+                    request_id: request.request_id,
+                    accepted: true,
+                };
+                write_message(writer, &response).map_err(|e| e.to_string())?;
                 return Ok(());
             }
             "hello" => return Err("duplicate or unexpected handshake".into()),
