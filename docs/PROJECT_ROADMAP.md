@@ -323,3 +323,37 @@ Run [#46464968337](https://github.com/Veeresh-11/Loco-Agent/actions/runs/4646496
 - Current PR #176 head `c9208be56bc38db2123f8a819391bfbbe310bcc1` passed exact-head Rust Core Tests [#46560402409](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560402409) on Ubuntu, Windows, and macOS. The macOS strict C compile succeeded; synthetic cases passed for returned flags present, omitted, and truncated; all bulk parser fixtures passed; the native probe ran on macOS 26.7.2 (25G332); nested APFS fixture cleanup completed. Contract Validation is not confirmed for this head.
 - PR #175 scoped review at `53d9285c7b1410431c095b786f9e1434473ef6c9` found no new actionable defect across checked reference arithmetic/bounds, returned attrs, per-entry errors, alignment, fixed-field layout, NUL/path rules, payload overlap, and bulk cursor checks. Comment #7298664028 records the review. Implementation-author review only; not independent security approval.
 - Issue #74's documented `SF_FIRMLINK` / hosted `SF_NOUNLINK` discrepancy and same-volume nested-firmlink fixture gap remain unresolved. Keep the stack draft/open.
+
+
+## Continuation checkpoint — 2026-12-04 (Windows filesystem and CI action-pin review)
+
+This checkpoint is synchronized with the detailed tracker on branch `docs/project-progress-tracker` (tracker commit `0bac48c95e210b5cb4acd1ea9e6dfee7799e9c92`). Main remains unchanged by this work; no implementation branch has been merged.
+
+### Windows filesystem admission — PR #67
+- Current head: `2ddfcaba9cea4a4210c141553c8b30b709c431f9`; PR remains open/draft.
+- Exact-head Rust Core Tests [#47327250513](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47327250513) and Contract Validation [#47327250869](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47327250869) passed.
+- The security finding remains open: `GetVolumeInformationW` queries the volume-GUID path before `CreateFileW` obtains the retained root handle. The NTFS allowlist decision therefore is not bound to the actual opened volume handle/instance. Query-failure, malformed-output, unsupported-filesystem and identity-mismatch tests are missing. Follow-up comment #7414845668 records this at the current head.
+- Keep NTFS as the only admitted Windows filesystem and keep PR #67 draft/open until the identity binding is corrected and tested.
+
+### macOS APFS nested mount cleanup — PR #69
+- Current head `b9159e4f41f4338c0386022f293743e41b45c94a`, draft/open.
+- Re-review confirms the cleanup step can mask a failed detach, remove/attempt to remove the backing image while still mounted, and exit successfully. Follow-up comment #7414862612 records the issue.
+- Required: track partial setup, fail on detach errors, re-check mount state, preserve the image and fail nonzero if still mounted, and remove files only after confirmed detach.
+
+### Windows real secondary-volume test — PR #70
+- Head `f07175b81f7e6c0526f08c829adb18b6db22dc43`; exact-head Rust Core Tests [#45186946850](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946850) and Contract Validation [#45186946764](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946764) passed.
+- Windows CI created a secondary NTFS VHDX mounted below the workspace, executed the dedicated test, verified that capture fails closed across the volume boundary, and detached the fixture. This is evidence for the tested hosted NTFS runner only; it does not expand the filesystem allowlist.
+- The scoped review was already recorded in comment #7410934595. PR remains draft/open pending independent security review and integration gates.
+
+### Immutable action-pin validator — PRs #144 and #145
+- PR #144 head `bfcac60fac94875c3c369c585ecc6980ae3a4855` adds a pre-build action-pin validator but fails exact-head run [#45589370471](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45589370471): the validator reads the workflow file before repository checkout, causing `FileNotFoundError`. Review comment #7414929493 records the failure and a separate parser robustness issue.
+- PR #145 descendant head `e439dd86ae40aed01cf348bc32bc051bef7a74f6` adds pinned bootstrap checkout with `persist-credentials: false` and disables credential persistence in build/package checkouts. Exact-head run [#45590338482](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45590338482) passed the validator, all four native builds, packaging and archive checks.
+- The validator's line-oriented regex is not a YAML parser and may miss quoted `uses` keys or flow-style step mappings. Harden with YAML-aware validation or reject noncanonical syntax and add regression fixtures. The validator is a regression control, not an independent trust boundary, because the same PR can alter its implementation.
+
+### Repository-wide review status
+- Live branch census: **180 unique branch names** (100 + 80 across two API pages).
+- Detailed tracker accounting: **46 product branches reviewed / 133 product branches pending / 1 tracker branch**. **All branches reviewed: NO.**
+- Independent native/security review is still outstanding. No PRs were merged/closed and no branches deleted. Workspace writes, patch application, command execution and approval grants remain disabled.
+
+### Next review task
+Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependencies` at recorded head `33ca68877f087fded146f814c33dc56ded80a550`; inspect the current head and its unique delta before recording review status. Continue the secondary branch audit and final dependency-order integration only after security findings and independent review are complete.
