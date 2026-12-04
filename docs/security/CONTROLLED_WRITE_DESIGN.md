@@ -411,3 +411,45 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Live branch census was refreshed: 180 unique names across two pages. The existing tracker coding-review register contains 180 unique branch-name rows; 0 live names are missing and 0 register names are stale. The branch-search endpoint returned names only, not current head SHAs, so this census does **not** revalidate all 180 exact heads.
 - Exact-head review accounting remains the tracker's **56 reviewed / 124 pending / 180 total**. **All branches reviewed: NO.** Preserve all 124 pending rows; do not promote a branch based on this scoped parent review.
 - No PRs were merged/closed and no branches were deleted.
+
+
+## Coding-review continuation — 2026-12-04 (cross-language approval DTO, TypeScript client and contract CI)
+
+### Exact-head scope
+- Reviewed parent branch `build/authority-native-artifact-matrix`, PR #140 current head `25c58271d3223e0bc7de8dd45ad9b1c56e3c60e6`.
+- Inspected:
+  - `src/core/rustSidecarClient.ts` — blob `7c5c96408fee7d94d3d891b02fcab8fe5abe7e4d`
+  - `src/__tests__/rustSidecarClient.test.ts` — blob `c0a4f8a971017ae51230128c491f79eab2ebbde1`
+  - `core/loco-core/src/authority_protocol_v2.rs` — blob `cb1e7d8e6de59eac369cff29c6e13eb81b2dc498`
+  - `core/loco-core/src/bin/loco_authority/authority_v2.rs` — blob `22b01355cbe8931764883ecee037f1f0bdf03c29`
+  - `core/loco-core/src/security_decision_contract.rs` — blob `39b3060984c73eb56686d3ffcad427393db9bc06`
+  - `contracts/security-decision.schema.json` — blob `95a9a84c5c8a89a08965a2fb112208e6b1cbe217`
+  - `.github/workflows/contract-validation.yml` — blob `31db026aae6eb4aa7ba54d588cc68aa684ea7221`
+  - `.github/workflows/typescript-ci.yml` — blob `3011e96109b406476589d539ca5de266e8622e4b`
+- Re-read the proposed contract in `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` (default branch blob `1e1a1b8132301c25743ceba5ded7603203403ea0)); its status remains Proposed wire-contract design; implementation not yet authorized.
+
+### Findings
+1. **Critical integration gap remains — no 2.1 DTO or client lifecycle.** Rust `AUTHORITY_PROTOCOL_V2` and the TypeScript client hard-code protocol `2.0`. The Rust handler implements hello/evaluate/registerWorkspace/captureWorkspaceFile/revokeWorkspace/shutdown only. TypeScript exposes `evaluate`, registration, capture acknowledgement and revoke; its public response types are only `SidecarDecision` and `WorkspaceCaptureAcknowledgement`. There are no strict 2.1 issue/consume request/response DTOs, no `issueBindingChallenge` / `consumeBindingChallenge` client methods, and no explicit supported-version negotiation for 2.1. The proposed design requires additive 2.1 negotiation and an advertised `approval_binding_challenge` capability; do not silently add messages to the 2.0 contract.
+2. **High — no cross-language full-action/approval fixture coverage found in the inspected harness.** Existing TypeScript fake-sidecar tests hard-code 2.0 responses and cover handshake, evaluate, register/capture/revoke, malformed acknowledgements, cancellation, limits and request correlation. They do not cover challenge issue/consume, full action DTO round-trip, opaque challenge metadata or capability-gated 2.1 negotiation. The proposed design's shared Rust/TypeScript action fixtures and adversarial issue/consume cases are not present in this inspected client test file.
+3. **High — contract CI is split and does not itself enforce end-to-end parity.** Contract Validation triggers on `contracts/**` and `core/loco-core/**`, runs `contracts/tests`, canonical action digest Node vectors and Rust tests. TypeScript CI triggers on `src/**/*.ts` and runs compile/Jest/lint on Node 20 and 22. The workflows are separate; neither workflow invokes a shared fixture suite that deserializes the same 2.1 messages in both Rust and TypeScript. A schema/DTO change can therefore pass its language-local workflow without proving wire parity. Add a shared fixture directory and a validation job that runs both Rust and TypeScript against the exact same request/response corpus.
+4. **High — v1 decision DTO/schema remains incomplete and distinct from protocol 2.1.** Rust `ApprovalChallengeContract` includes only challenge ID, action digest and expiry; it omits the canonical snapshot digest present in the internal challenge. `expiresAt` and `approvalChallenge` are optional in the Rust DTO and JSON Schema for every decision kind. The v2 handler emits raw `SecurityDecision` inside a v2 envelope rather than the v1 `SecurityDecisionContract`. Do not conflate the v1 decision schema, v2 policy envelope and proposed 2.1 binding-challenge messages; define and test each versioned contract separately.
+5. **High — proposal response correlation is missing on the reviewed parent head.** `RustSidecarClient.evaluate` verifies the response proposal ID is a bounded string but does not compare it with the proposal ID sent in the request. A validly shaped decision for another proposal can therefore be returned as the current proposal's result if request IDs still correlate. Open PR #177 proposes request-ID validation plus exact proposal-ID equality; it is not merged into this parent branch. Treat that mitigation as pending until reviewed/merged and verified at the resulting exact head.
+6. **Medium — proposal-ID character constraints may diverge in PR #177's proposed fix.** PR #177 validates proposal IDs using the generic `isValidId` ASCII pattern `[A-Za-z0-9._:-]`, while the published v1 schema constrains only non-empty length up to 128 and Rust policy evaluation rejects blank IDs but does not enforce that ASCII pattern. Align the schema, Rust and TypeScript semantics before relying on the new request validation; add parity vectors for boundary length, whitespace and non-ASCII identifiers.
+7. **Duplicate-key scope:** PR #177 adds a TypeScript response parser that rejects duplicate keys at nested object depths and tests duplicates in the response envelope and nested decision. This protects sidecar-to-TypeScript response frames only. The Rust handler still parses inbound frames into `serde_json::Value` before strict DTO deserialization, so duplicate keys in client-to-Rust request frames can still be collapsed. The PR's parser is open/unmerged and does not resolve the Rust inbound parser gap.
+8. **Security boundary retained:** the proposed 2.1 design separates binding challenge issue, user-authenticator ceremony and binding consume. No authenticated human approval is currently verified; successful binding must never be called approval/authorization and grants no write/patch/command permission.
+
+### Disposition
+- This was a source and contract-workflow review. No runtime code was changed and no tests were executed in this pass. No approval protocol implementation is authorized by this review.
+- Keep protocol 2.0 unchanged. Before implementing 2.1, approve the proposed version/capability negotiation, extend internal challenge binding to workspace registration identity and revocation, add strict Rust DTOs/handler branches, add TypeScript DTO/client methods, and add shared cross-language fixtures.
+- Keep the v1 decision schema separate from 2.1 challenge DTOs. Make decision-specific expiry rules explicit and include the full snapshot binding where the contract requires it.
+- Review PR #177's TypeScript duplicate-key parser as a candidate fix, but separately implement duplicate-aware raw JSON parsing in Rust. Keep the PR pending until exact-head CI and review are complete.
+
+### Branch and PR reconciliation
+- Fresh branch census: 100 + 80 = **180 live unique branch names**. Existing coding-review register: **180 unique rows**, **0 missing names**, **0 stale names**.
+- Row-level status text currently resolves to **53 product branches marked reviewed** (49 explicitly marked reviewed at exact head plus 4 marked independently/reviewed exact head), **126 pending**, and **1 documentation-only tracker branch**. This differs from the prior aggregate 56/124/180 summary; the per-row states are the auditable basis and the aggregate should be corrected. These are recorded review states, not a fresh verification of all 180 live branch head SHAs; branch search exposes names only.
+- **All product branches reviewed: NO.** Preserve all 126 pending rows in the existing Coding Review section. No new branch names need adding because the live-name/register comparison has zero gaps.
+- PR #177 remains open; PR #140 remains open/draft. No PR was merged/closed and no branch was deleted.
+
+### Next task
+- Review the raw Rust stdio frame parser and the PR #177 duplicate-key parser/test implementation at exact heads; determine whether duplicate rejection is complete on both directions, and whether the proposed proposal-ID character contract matches Rust/schema.
+- Then add shared Rust/TypeScript 2.1 fixtures and the capability/version negotiation DTO design before implementation. Keep privileged writes, patch application and command execution disabled.
