@@ -4119,3 +4119,37 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Register head refresh — 2026-12-04 (post-validation security-document update)
 - Refreshed parent branch `build/authority-native-artifact-matrix` to PR #140's latest head `e5783e853dc47c5d0c51517485c11e4c81643b41` after the exact-head CI result was added to `docs/security/CONTROLLED_WRITE_DESIGN.md`. Parent review remains pending full review.
+
+
+## Coding-review continuation — 2026-12-04 (canonical proposal-ID parity)
+
+### Task executed
+- Implemented the next tracker task: define and enforce one proposal-ID grammar across the Rust policy, TypeScript sidecar client and published security-decision schema.
+- Created draft PR [#179](https://github.com/Veeresh-11/Loco-Agent/pull/179), branch `fix/canonical-proposal-id-validation`, based on `build/authority-native-artifact-matrix`.
+- Exact implementation head: `1f98dfb15a1382ea5234571ab9c13572303f2865`.
+- Added shared fixture `contracts/proposal-id-vectors.json` (commit `9181d20e5be2af5b6ec9938385d4b29d32f96254`) with valid and invalid cases: 1 and 128 character boundaries, 129 characters, empty and whitespace values, LF, CR, U+2028, U+2029, non-ASCII letters and emoji, NUL, C0 control and DEL.
+- Canonical grammar: **1–128 ASCII bytes**, each character from `[A-Za-z0-9._:-]`. No Unicode, whitespace, controls or line terminators.
+- Rust exports `is_valid_proposal_id` and rejects nonconforming proposals during policy evaluation.
+- TypeScript uses a dedicated `isValidProposalId` predicate based on explicit disallowed-character detection, avoiding JavaScript `$` end-anchor acceptance of a final line terminator. Existing request-ID validation is unchanged.
+- JSON Schema now has the matching allowed-character pattern and a disallowed-character guard, alongside the 1–128 length bounds.
+- Rust unit tests and TypeScript client tests both read the same JSON vector file.
+
+### Validation status
+- Exact-head TypeScript CI run [#47386954573](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47386954573): **in progress** at tracker update.
+- Exact-head Rust Core Tests run [#47386954543](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47386954543): **queued/in progress** at tracker update.
+- Exact-head Contract Validation run [#47386957570](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47386957570): **in progress** at tracker update.
+- Authority Native Artifact Builds run [#47386954517](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47386954517): **queued** at tracker update.
+- No test result is claimed until the exact-head jobs finish. Independent security review is pending; PR #179 remains draft/open.
+
+### Branch inventory and coding-review register
+- Re-fetched both live branch pages: **182 unique live branch names** (100 + 82).
+- The prior register tally was 56 reviewed / 124 pending / 1 tracker-only row. Added `fix/canonical-proposal-id-validation` as a pending independent-review row: **56 reviewed / 125 pending / 1 tracker-only row / 182 total**. Product branches: 181; reviewed + pending = 181.
+- **All product branches reviewed: NO.** All 125 pending product branches remain in the existing Coding Review backlog.
+- Branch search provides branch names only, not exact current head SHAs. This is a live name census and row-status reconciliation, not a verified current-head audit of every branch.
+- PR #178 remains open/draft, exact-head Rust and contract CI green; independent review pending. PR #177 remains open/unmerged. PR #179 is open/draft with validation pending. PR #140 remains open/draft.
+- No PRs were merged or closed and no branches were deleted.
+
+### Next task
+- Poll all four exact-head CI workflows for PR #179, resolve any failure and record final outcomes.
+- Obtain independent review for PR #178 duplicate-aware raw-frame parsing and PR #179 cross-language identifier parity. Do not merge either based solely on CI.
+- After proposal-ID parity passes review, continue the protocol 2.1 shared fixture and explicit version/capability negotiation design. Keep privileged execution disabled.
