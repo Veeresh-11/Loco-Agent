@@ -624,3 +624,22 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Align Rust audit-event validation and JSON Schema constraints with shared fixtures; test the timestamp format/length and detail bounds in both paths.
 - Complete the normative canonical digest edge-case tests in TypeScript and Python, ideally from common vectors.
 - Continue the parent branch's remaining unique-path ledger and inherited findings; then take the next pending exact-head product branch.
+
+
+## Canonical action digest v1 cross-language edge vectors — 2026-12-04
+
+### Implementation
+- Added shared fixture `contracts/fixtures/canonical-action-digest-v1-edge-cases.json`, consumed by the TypeScript Jest test, Node 24 contract test, and Python unittest.
+- Added fixed SHA-256 vectors for Unicode UTF-8 byte-length handling, absent optional values versus present empty strings, empty argument arrays versus one empty argument, a single argument containing spaces versus multiple arguments, argument ordering, changed field values, and distinct action variants.
+- Added explicit inequality-pair assertions for all six encoding boundaries. The shared fixture is the source of expected digests, avoiding independently maintained language-specific expected values.
+- Kept the normative v1 prefix, tags, field ordering, length encoding and optional markers unchanged. No production digest implementation or protocol wire format changed.
+
+### Security interpretation and limitations
+- These vectors establish deterministic encoding parity for the enumerated inputs; they do not prove that a digest is an approval signature, identity assertion, authorization decision, or secure filesystem acquisition proof.
+- The action digest remains a canonical identifier for action bytes only. Approval binding, authenticated user presence, policy enforcement and trusted snapshot acquisition remain separate gates.
+- No write, patch-application or command-execution capability is enabled.
+
+### Validation status
+- Contract Validation workflow is configured to run Python contract tests and the Node 24 shared-vector test. Exact-head results are pending until the workflow completes.
+- The TypeScript Jest contract test also consumes the same fixture; its exact CI result is pending.
+- Independent review remains required before integration.
