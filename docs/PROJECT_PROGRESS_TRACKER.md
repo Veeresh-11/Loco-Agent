@@ -2883,3 +2883,39 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed v2 DTO/session handling, v1/v2 binary entry points, approval binding/clock/store, audit and snapshot contracts, workspace factory/registry, Cargo manifest, four workflows, and root package manifest.
 - Confirmed the duplicate-key parsing gap and disconnected approval/capture path; added CI path-filter findings for package metadata and the Windows probe push path; reaffirmed mutable action/toolchain and missing-lockfile findings.
 - Exact-head workflow evidence available in lookup: Authority Native Artifact Builds #2 success only; no Rust Core Tests or Contract Validation run surfaced for this SHA. Branch remains pending; repository-wide status remains 45 reviewed / 133 pending. No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (portable paths, workspace snapshot contract, and patch validation)
+
+### Exact-head verification and review scope
+
+- Reconfirmed active branch head: `build/authority-native-artifact-matrix` at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8` (commit: https://github.com/Veeresh-11/Loco-Agent/commit/c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8).
+- Reconfirmed comparison against `main`: 494 commits ahead, 48 behind, 83 changed files. The branch remains a large, divergent stack; this four-file segment does not complete the 83-file reconciliation.
+- Reviewed at the exact head: `core/loco-core/src/path_validation.rs`, `portable_path.rs`, `workspace_snapshot.rs`, and `patch_validation.rs`, including their in-file unit tests.
+- Reconciled the live branch census again: 179 branch names over two pages (100 + 79), 179 unique. This confirms inventory only, not exact-head review of all branches.
+
+### Findings and disposition
+
+1. **High — workspace path validation is not race-resistant and must not authorize file operations.** `path_validation.rs` itself documents that it is a validation helper, not a secure read/write operation. It uses path-based `exists()` and `canonicalize()` while resolving existing prefixes and missing suffixes; a later pathname-based open can race with namespace changes. Keep it out of any privileged operation path. Use the retained-handle platform adapters and revalidate object identity/freshness at the actual operation boundary. This is consistent with the existing TOCTOU finding for `workspace_fs.rs`, not evidence that the helper is safe because its symlink tests pass.
+2. **Medium — patch hunk range parser ignores start coordinates.** `patch_validation.rs::range_count` strips the leading sign and, for comma ranges, parses only the count after the comma. It does not validate the start coordinate as an integer or validate the complete unified-diff range grammar. Malformed values such as a non-numeric start with a valid count can pass this part of validation. Parse the complete hunk range grammar or use a vetted parser; add malformed start, sign, overflow, zero-count, and boundary tests.
+3. **Medium — patch target validation does not reuse the shared portable-path contract.** The patch validator rejects empty, slash-rooted, backslash, colon, empty-component, dot and parent components, but does not call `is_safe_portable_relative_path`. Consequently Windows-reserved device names, trailing dot/space and forbidden Windows filename characters can pass this validation layer even though `portable_path.rs` rejects them. Reuse the shared validator and add cross-platform regression cases.
+4. **Low/Medium — snapshot metadata strings are not locally bounded.** `WorkspaceSnapshot::validate_contract` checks nonempty workspace ID and file identity, path validity, regular-file kind and a 64-character lowercase SHA-256 digest, but imposes no maximum lengths on `workspace_id` or opaque `file_identity`. Ensure the wire/schema boundary bounds these fields before allocation/storage, and align Rust validation with those limits. This is a resource-boundary hardening item; the contract correctly states it does not prove secure acquisition or snapshot freshness.
+
+### Positive controls and limitations
+
+- `portable_path.rs` rejects absolute/ambiguous separators, traversal and dot components, control/forbidden characters, trailing dot/space, and common Windows reserved device names (including superscript COM/LPT forms). It correctly documents that this is lexical validation only, not filesystem containment or race resistance.
+- `workspace_snapshot.rs` requires contract version 1, a portable relative path, regular-file kind, a lowercase 64-hex content digest and a nonempty adapter identity; `same_binding` compares workspace, path, kind, byte length, digest and present identity. These checks are binding metadata only and do not reacquire the target.
+- `path_validation.rs` has positive and negative lexical/symlink tests, but these do not close the later-open race. No code changes were made to the product branch during this review segment.
+
+### Disposition and next task
+
+- Keep `build/authority-native-artifact-matrix` **pending**. The four reviewed files are now reconciled; the complete 83-file diff, remaining adapter/test hunks and branch ancestry are not yet fully reconciled. Existing high-severity protocol, approval integration, supply-chain, TOCTOU and other contract findings remain open.
+- Next review segment: inspect the remaining Linux/macOS/Windows adapter implementation and test hunks against the compare file list, then reconcile the TypeScript bridge, contract/schema/digest, C probes and documentation file-by-file. Do not mark this branch reviewed until all unique changes are inspected and findings are dispositioned.
+- Repository-wide coding-review status remains **45 product branches reviewed / 133 pending / 1 tracker branch**. **All branches reviewed: NO.** All 133 pending product branches remain in the existing coding-review backlog. The 179-name census is not evidence of 179 code reviews.
+- No PRs merged/closed and no branches deleted.
+
+### Change log — 2026-12-04
+
+- Reviewed portable path validation, workspace path validation, workspace snapshot metadata contract and patch validation at the active branch's exact head, including their tests.
+- Added findings for pathname TOCTOU limits, incomplete unified-diff range parsing, missing shared portable-path validation in patch targets, and unbounded snapshot metadata identifiers.
+- Reconfirmed exact branch SHA and 494-ahead/48-behind/83-file comparison; branch remains pending. Reconciled 179 live branch names (179 unique); all-branches-reviewed remains NO, with 45 product branches reviewed and 133 pending. No PRs merged/closed and no branches deleted.
