@@ -4312,3 +4312,42 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Change log — 2026-12-04
 - Added the protocol-v2 DTO/handler/client review findings to `docs/security/CONTROLLED_WRITE_DESIGN.md` and recorded the current PR #179 Rust/TypeScript/contract/artifact workflow status.
 - Reconciled 182 live branch names to the existing tracker; no branch-name gaps. Preserved 56 reviewed / 125 pending / 1 tracker-only and **All product branches reviewed: NO**.
+
+
+## Implementation continuation — 2026-12-04 (protocol-v2 path byte ceiling and typed response DTOs)
+
+### Task executed
+- Implemented the next tracker task on `fix/v2-relative-path-byte-limit`, draft PR [#180](https://github.com/Veeresh-11/Loco-Agent/pull/180), based on parent `build/authority-native-artifact-matrix`.
+- Current exact PR head: `3a442e6bbe33922eb1602b4ebdbaa2df7d8c0c91`.
+- Added a 4,096-byte UTF-8 relative-path ceiling to Rust `CaptureWorkspaceFileRequestV2::validate` and TypeScript `captureWorkspaceFile`; validation precedes snapshot request construction/transport.
+- Added Rust boundary tests for 4,096/4,097-byte ASCII and multibyte strings.
+- Added `contracts/authority-protocol-v2-capture-request.schema.json`, documenting the normative UTF-8 byte limit and JSON Schema character-count caveat.
+- Updated the v2 handler to serialize workspace registered/captured/revoked and error responses through typed DTOs; hello/shutdown response serialization also uses typed local structs. Added exact-shape Rust serialization tests for workspace success/error DTOs.
+- Protocol 2.0 wire shapes are unchanged. No write, patch, or command capability was introduced.
+
+### Validation status
+- GitHub patch re-fetch confirms four changed implementation/contract files at the exact PR head.
+- Rust unit tests were added but not executed in this environment. TypeScript runtime/boundary tests have not yet been added or executed.
+- Exact-head GitHub workflow/status queries returned no runs/checks at this poll; **CI status: not established**, not green.
+- PR #180 is draft/open with zero submitted reviews and zero inline review threads in the current result. Independent review remains required.
+- The focused schema is not yet proven to be included in the repository's contract-validation workflow. Add schema/fixture wiring and a TypeScript boundary test before marking this task complete.
+
+### Live branch census and coding-review register
+- Re-fetched all branch pages after creating the implementation branch: **183 live unique branch names** (100 + 82 + 1); the final page after cursor `MTgz` was empty.
+- The 183 branches comprise 182 product branches plus the tracker-only documentation branch.
+- Added `fix/v2-relative-path-byte-limit` to the existing Coding Review backlog as pending review. The other live branch names remain represented in the existing register.
+- Current register accounting: **56 reviewed / 126 pending / 1 tracker-only / 183 total**.
+- **All product branches reviewed: NO.** Branch-name coverage is not exact-head review; 126 product branches remain pending and exact-head refresh across all branches remains outstanding.
+- PR #180 is a new draft implementation candidate; PR #140 parent remains pending the cumulative 83-path review and inherited integration findings. No PR was merged/closed and no branch was deleted.
+
+### Next task
+1. Complete Rust and TypeScript test execution at the exact #180 head and wire the focused v2 schema plus byte-boundary fixtures into contract CI.
+2. Obtain independent review of #180; do not merge based only on source presence.
+3. Continue the next pending exact-head branch and the parent branch's remaining unique-path ledger.
+4. Draft the additive protocol 2.1 supported-version/capability negotiation contract while keeping v2.0 strict.
+5. Keep privileged writes, patch application and command execution disabled until all native filesystem, authority, approval and independent review gates pass.
+
+### Change log — 2026-12-04
+- Implemented v2 relative-path UTF-8 byte checks in Rust and TypeScript, added Rust boundary/DTO serialization tests and a focused request schema, and routed v2 handler responses through typed DTOs.
+- Opened draft PR #180. Runtime tests and exact-head CI remain unverified; independent review pending.
+- Refreshed branch census to 183 names and added the new implementation branch to the existing review backlog. Preserved **All product branches reviewed: NO**.
