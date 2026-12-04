@@ -62,3 +62,9 @@ def test_rfc3339_format_checker_is_available_and_assertive():
     checker = FormatChecker()
     assert checker.conforms("2026-11-18T10:30:00Z", "date-time")
     assert not checker.conforms("2026-02-30T10:30:00Z", "date-time")
+
+def test_optional_audit_fields_accept_explicit_null_like_rust_options():
+    event = load_example()
+    for field in ("proposalId", "actionType", "reasonCode", "actionDigest", "details"):
+        event[field] = None
+    assert not list(VALIDATOR.iter_errors(event))
