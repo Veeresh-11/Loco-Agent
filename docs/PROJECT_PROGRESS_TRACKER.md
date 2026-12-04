@@ -2919,3 +2919,38 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed portable path validation, workspace path validation, workspace snapshot metadata contract and patch validation at the active branch's exact head, including their tests.
 - Added findings for pathname TOCTOU limits, incomplete unified-diff range parsing, missing shared portable-path validation in patch targets, and unbounded snapshot metadata identifiers.
 - Reconfirmed exact branch SHA and 494-ahead/48-behind/83-file comparison; branch remains pending. Reconciled 179 live branch names (179 unique); all-branches-reviewed remains NO, with 45 product branches reviewed and 133 pending. No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (native Linux, macOS and Windows snapshot adapters)
+
+### Exact-head verification and review scope
+
+- Reviewed the active branch `build/authority-native-artifact-matrix` at exact head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`. Comparison with `main` remains 494 commits ahead, 48 behind, and 83 changed files.
+- Inspected the native acquisition paths and in-file adversarial tests in `core/loco-core/src/linux_snapshot_adapter.rs`, `macos_snapshot_adapter.rs`, and `windows_root_handle.rs`. The review covered retained-root acquisition, component-relative opens, object/type/volume checks, bounded reads, metadata rechecks, symlink/reparse/hard-link rejection, race fixtures, and mount-boundary fixtures.
+- The full 83-file diff is not complete; this is a source review segment, not independent platform security certification. Runtime behavior still depends on the exact supported OS/kernel/filesystem/SDK and CI runner evidence.
+
+### Findings and disposition
+
+1. **High — Windows `OBJ_DONT_REPARSE` API contract remains an unresolved security dependency.** The adapter uses the manually declared x64 `NtCreateFile` ABI and `OBJ_DONT_REPARSE` for handle-relative directory and file opens. Runtime tests demonstrate ordinary opens succeed and junction traversal fails on the exercised Windows runner, but the tests assert only a negative status for flagged junctions, not the documented/expected `STATUS_REPARSE_POINT_ENCOUNTERED` result. The source maps that exact status to `ReparsePointRejected` and maps other failures generically. Obtain authoritative SDK/WDK contract confirmation and independent FFI review; preserve exact raw NTSTATUS and OS-build evidence. Do not treat the current probe as complete API-contract proof.
+2. **Medium — Windows FILE_ID_INFO all-zero identifier policy is not enforced in this branch.** `query_file_identity` accepts the returned 128-bit `file_id` without rejecting or explicitly classifying an all-zero value. Since this ID is incorporated into snapshot identity/binding, define the unsupported/sentinel policy explicitly and fail closed if zero denotes unavailable identity; add a regression test for the all-zero response. This remains an acceptance gate until reconciled with the Windows identity contract.
+3. **Medium — macOS firmlink preflight is a bounded directory scan with an explicit availability ceiling.** `bulk_entry_path_no_firmlink` scans at most 16,384 entries and fails closed if the requested component is not found within that bound. This is safe-fail behavior, but it makes larger directories unsupported for capture and can cause availability failures. Keep the bound explicit in the support matrix and test the exact boundary (16,384/16,385) on supported macOS versions; do not silently increase it without parser/memory review.
+
+### Positive controls and limitations
+
+- **Linux:** retained root descriptor; root path opened without symlink resolution; target opens use `openat2` with `BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV`; regular-file and single-hard-link checks; nonblocking open; bounded complete-length read; before/after descriptor metadata comparison; adversarial intermediate-directory replacement, root replacement, FIFO, hard-link, symlink, bind-mount, distinct-filesystem and tmpfs fixtures. Metadata comparison is best effort, not an atomic filesystem snapshot. Real mount fixtures are marked ignored in unit code and rely on the dedicated privileged CI setup.
+- **macOS:** APFS-only admission; component-by-component descriptor-relative `openat` with `O_NOFOLLOW`; retained-handle device and `f_fsid` checks; no-firmlink descriptor and directory-entry path checks; bounded bulk-record parser with returned-attribute, entry-error, offset/overlap, terminator and absolute-path validation; bounded reads and before/after metadata comparison; System/Data firmlink, nested firmlink, symlink and directory-swap tests. The adapter is intentionally not general macOS filesystem support. The descriptor path is an observation, not itself a capability or atomic ancestry proof; volume identity checks provide an additional boundary.
+- **Windows:** x86_64-only compile gate; canonical local volume-GUID root; NTFS-only admission; full x64 structure layout assertions; handle-relative `NtCreateFile`; reparse checks after open; FILE_ID_INFO identity; restrictive sharing modes; bounded reads and before/after identity/metadata comparison; symlink/junction, final/intermediate mutation, rename/share-conflict and secondary-volume fixtures. Share restrictions can cause fail-closed denial of service when incompatible existing handles are open. Runtime and SDK contract limitations remain as recorded above.
+- No product source was changed in this review segment. Existing findings for protocol integration, approval, portable patch validation, and pathname-only workspace helper remain open.
+
+### Disposition and next task
+
+- Keep `build/authority-native-artifact-matrix` **pending**. The three platform adapter implementation/test files have now been reviewed at the recorded head, but the branch's full 83-file reconciliation and all finding dispositions are not complete. In particular, the Windows native API contract and FILE_ID_INFO zero-identity policy remain open.
+- Next review segment: reconcile the remaining TypeScript bridge and contract/schema/digest implementation/tests file-by-file, then finish the C probes and architecture/security documentation against the complete compare list. Verify exact-head CI and ancestry before changing branch status.
+- Repository-wide live branch census remains 179 names (100 + 79), 179 unique. Coding-review status remains **45 product branches reviewed / 133 pending / 1 tracker branch**. **All branches reviewed: NO.** All 133 pending product branches remain in the existing coding-review backlog; the name census is not code-review evidence.
+- No PRs merged/closed and no branches deleted.
+
+### Change log — 2026-12-04
+
+- Reviewed Linux, macOS and Windows native snapshot adapter acquisition paths and adversarial tests at active head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
+- Reaffirmed the Windows `OBJ_DONT_REPARSE` SDK/FFI gate; added the missing all-zero FILE_ID_INFO policy check and macOS bounded directory-scan availability limit to the review findings.
+- Reconfirmed 494-ahead/48-behind/83-file active-branch scope and 179 unique live branches. Branch remains pending; 45 product branches reviewed, 133 pending; all branches reviewed NO. No PRs merged/closed and no branches deleted.
