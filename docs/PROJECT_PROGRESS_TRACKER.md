@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `814c67edd1898c44346b7c08aebc0943828fdabb` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `351bf01d63777b8e945fd8458a7d05675b5ba2ac` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1392,7 +1392,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `investigate/macos-stat-firmlink-flags` — `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `main` — `58e5887884115f1116fde332b3885aafa5be7146` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/action-approval-binding` — `28a0c286fd11a650ba6fd7bfa2a72385d9130b43` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/approval-monotonic-deadlines` — `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/approval-monotonic-deadlines` — `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602` — reviewed at exact head; dual wall/monotonic deadlines checked; blocking pre-lock stale clock sampling, unbounded deadline HashMap, and post-commit orphan deadline findings posted in PR #86 comment #7411141711. Fix required.
 - `security/approval-snapshot-binding` — `94f73c4163f2e9e3fa520e780b00f77cf4d65309` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/approval-store-concurrent-consumption` — `a2cad679a5f9e8402c81c5848ff92450c5f19aa7` — reviewed at exact head; SQLite IMMEDIATE transaction, 5-second busy timeout, conditional single-use UPDATE and two-connection test reviewed; CI passed. Inherits PR #79 unbounded challenge-ID finding #7411060431. Review comment #7411071900.
 - `security/approval-store-input-bounds` — `659b6c07e2331454a46a74576b48ac3993d95975` — reviewed at exact head; digest and SQLite i64 timestamp validation correct; challenge ID remains unbounded. Finding posted in PR #79 comment #7411060431; add max length/control-character validation before acceptance.
@@ -2170,6 +2170,31 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #85 at exact head; recorded process epoch semantics and subprocess-test gap.
 - Updated exact-head backlog row for `security/invalidate-approval-challenges-on-restart`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #86 monotonic approval deadlines)
+
+### PR #86 — process-local monotonic expiry
+
+- PR: [#86 Enforce monotonic approval challenge deadlines](https://github.com/Veeresh-11/Loco-Agent/pull/86); branch `security/approval-monotonic-deadlines`; exact reviewed head `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`; base PR #85; draft/open.
+- Reviewed the `ApprovalClock::monotonic_now` implementation, `Instant` origin, process-wide `MONOTONIC_DEADLINES` registry, issue/consume integration, tests and documentation.
+- Positive: consumption requires both wall-clock and monotonic deadlines; challenges without an in-memory deadline fail closed; deterministic test proves monotonic expiry while wall clock is unchanged. Exact-head Rust Core Tests [#45326035567](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45326035567) and Contract Validation [#45326035339](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45326035339) passed.
+- **Finding 1 — stale clock samples before lock:** both wall and monotonic time are read before acquiring the IMMEDIATE SQLite transaction, which may wait 5 seconds. An expired challenge may still be consumed using stale pre-wait values. Move both reads after acquiring the write reservation and test by holding the lock while advancing both clocks. This inherits PR #83 finding #7411104564.
+- **Finding 2 — unbounded process-wide map:** `MONOTONIC_DEADLINES` inserts each issued challenge but does not remove expired/failed challenges, so memory grows indefinitely. Add expiry pruning/capacity bounds and concurrency-safe lifecycle.
+- **Finding 3 — post-commit orphan:** the DB transaction commits before deadline-map insertion. If the map lock is poisoned, issue returns an error but leaves a persisted challenge without a deadline. Handle cleanup/orphan state and bound it.
+- Findings posted as [PR comment #7411141711](https://github.com/Veeresh-11/Loco-Agent/pull/86#issuecomment-7411141711). Keep PR #86 draft/open until all three are resolved and exact-head CI reruns.
+
+### Updated next review order
+
+1. PR #87 `security/approval-ipc-peer-identity` — inspect whether Rust can authenticate the calling UI/extension peer and bind requests to the intended user/session without trusting caller-supplied identity.
+2. PR #88–#90 platform authenticator prototypes, enrollment/recovery, and verifier integration; ensure no software-key or UI-click downgrade.
+3. Fix PR #83/#86 post-lock freshness; PR #86 deadline registry bounds; PR #79–#84 ID/nonce/time; PR #69/71 cleanup; PR #57/#59 deterministic races; PR #64 SDK ABI; PR #67 handle-bound FS identity.
+4. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #86 at exact head; posted three blocking findings on clock sampling, deadline map bounds and post-commit orphan handling.
+- Updated exact-head backlog row for `security/approval-monotonic-deadlines`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
