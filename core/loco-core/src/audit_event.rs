@@ -77,6 +77,81 @@ pub enum AuditValidationError {
     OversizedDetailString,
     InvalidReasonCode,
     InvalidDigest,
+    InvalidTimestamp,
+}
+
+
+fn digits(bytes: &[u8], start: usize, end: usize) -> Option<u32> {
+    let slice = bytes.get(start..end)?;
+    if !slice.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    std::str::from_utf8(slice).ok()?.parse().ok()
+}
+
+/// Validate bounded RFC3339 date-time syntax. This checks syntax/calendar
+/// shape only; it does not establish that the clock or timestamp is trusted.
+fn is_valid_rfc3339_timestamp(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    if !(20..=64).contains(&bytes.len())
+        || bytes.get(4) != Some(&b'-')
+        || bytes.get(7) != Some(&b'-')
+        || !matches!(bytes.get(10), Some(b'T' | b't'))
+        || bytes.get(13) != Some(&b':')
+        || bytes.get(16) != Some(&b':')
+    {
+        return false;
+    }
+
+    let Some(year) = digits(bytes, 0, 4) else { return false; };
+    let Some(month) = digits(bytes, 5, 7) else { return false; };
+    let Some(day) = digits(bytes, 8, 10) else { return false; };
+    let Some(hour) = digits(bytes, 11, 13) else { return false; };
+    let Some(minute) = digits(bytes, 14, 16) else { return false; };
+    let Some(second) = digits(bytes, 17, 19) else { return false; };
+
+    if year == 0 || !(1..=12).contains(&month) || !(0..=23).contains(&hour)
+        || !(0..=59).contains(&minute) || !(0..=60).contains(&second)
+    {
+        return false;
+    }
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days_in_month = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    if day == 0 || day > days_in_month {
+        return false;
+    }
+
+    let mut pos = 19;
+    if bytes.get(pos) == Some(&b'.') {
+        pos += 1;
+        let fraction_start = pos;
+        while bytes.get(pos).is_some_and(u8::is_ascii_digit) {
+            pos += 1;
+        }
+        if pos == fraction_start {
+            return false;
+        }
+    }
+
+    match bytes.get(pos) {
+        Some(b'Z' | b'z') => pos += 1,
+        Some(b'+' | b'-') => {
+            let Some(offset_hour) = digits(bytes, pos + 1, pos + 3) else { return false; };
+            let Some(offset_minute) = digits(bytes, pos + 4, pos + 6) else { return false; };
+            if bytes.get(pos + 3) != Some(&b':') || offset_hour > 23 || offset_minute > 59 {
+                return false;
+            }
+            pos += 6;
+        }
+        _ => return false,
+    }
+    pos == bytes.len()
 }
 
 impl AuditEvent {
@@ -86,12 +161,15 @@ impl AuditEvent {
         if self.contract_version != "1.0" {
             return Err(AuditValidationError::UnsupportedContractVersion);
         }
+        if !is_valid_rfc3339_timestamp(&self.occurred_at) {
+            return Err(AuditValidationError::InvalidTimestamp);
+        }
         for id in [&self.event_id, &self.task_id] {
-            if id.trim().is_empty() || id.len() > 128 {
+            if id.trim().is_empty() || id.chars().count() > 128 {
                 return Err(AuditValidationError::EmptyOrOversizedIdentifier);
             }
         }
-        if self.proposal_id.as_ref().is_some_and(|id| id.len() > 128 || id.trim().is_empty()) {
+        if self.proposal_id.as_ref().is_some_and(|id| id.chars().count() > 128 || id.trim().is_empty()) {
             return Err(AuditValidationError::EmptyOrOversizedIdentifier);
         }
         if let Some(details) = &self.details {
@@ -99,11 +177,11 @@ impl AuditEvent {
                 return Err(AuditValidationError::TooManyDetails);
             }
             for (key, value) in details {
-                if key.trim().is_empty() || key.len() > 128 {
+                if key.trim().is_empty() || key.chars().count() > 128 {
                     return Err(AuditValidationError::InvalidDetailKey);
                 }
                 if let AuditScalar::String(s) = value {
-                    if s.len() > 2000 {
+                    if s.chars().count() > 2000 {
                         return Err(AuditValidationError::OversizedDetailString);
                     }
                 }
@@ -176,6 +254,42 @@ mod tests {
     fn oversized_string_detail_is_rejected() {
         let mut e = event();
         e.details = Some(BTreeMap::from([("value".into(), AuditScalar::String("x".repeat(2001)))]));
+        assert_eq!(e.validate(), Err(AuditValidationError::OversizedDetailString));
+    }
+
+
+    #[test]
+    fn rejects_invalid_or_oversized_timestamps() {
+        let mut e = event();
+        for timestamp in [
+            "",
+            "not-a-date",
+            "2026-02-30T10:30:00Z",
+            "2026-11-18T10:30:00",
+            "2026-11-18 10:30:00Z",
+            &"2".repeat(65),
+        ] {
+            e.occurred_at = timestamp.into();
+            assert_eq!(e.validate(), Err(AuditValidationError::InvalidTimestamp), "{timestamp}");
+        }
+    }
+
+    #[test]
+    fn rejects_whitespace_only_identifiers_and_bounded_detail_violations() {
+        let mut e = event();
+        e.event_id = "   ".into();
+        assert_eq!(e.validate(), Err(AuditValidationError::EmptyOrOversizedIdentifier));
+
+        e = event();
+        e.proposal_id = Some("  ".into());
+        assert_eq!(e.validate(), Err(AuditValidationError::EmptyOrOversizedIdentifier));
+
+        e = event();
+        e.details = Some(BTreeMap::from([("k".repeat(129), AuditScalar::Boolean(true))]));
+        assert_eq!(e.validate(), Err(AuditValidationError::InvalidDetailKey));
+
+        e = event();
+        e.details = Some(BTreeMap::from([("value".into(), AuditScalar::String("é".repeat(2001)))]));
         assert_eq!(e.validate(), Err(AuditValidationError::OversizedDetailString));
     }
 
