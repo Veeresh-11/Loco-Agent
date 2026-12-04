@@ -4170,3 +4170,41 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Register head refresh — 2026-12-04 (PR #140 CI-status documentation commit)
 - Refreshed `build/authority-native-artifact-matrix` to current PR #140 head `5af091bb290ba45bbef46320fd932873aaaef24d` after recording the PR #179 CI poll in the security design. Parent branch remains pending full review.
+
+
+## Coding-review continuation — 2026-12-04 (PR #179 proposal-ID decision correlation)
+
+### Task executed
+- Followed the tracker next task: poll PR #179 exact-head CI, inspect failures, review the TypeScript proposal-ID validation and response decision path, and update the relevant security design.
+- Reviewed PR #179 original head `1f98dfb15a1382ea5234571ab9c13572303f2865`, exact TypeScript Node 20/22 job logs, Rust matrix and artifact job status, shared proposal-ID vectors, Rust policy validator, TypeScript client, tests and schema.
+- Exact source findings and remediation are recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md`, updated at commit `8de81d5b316d5cc8600688039fee7a355105a2e4`.
+
+### Results and remediation
+1. **CI failure confirmed:** TypeScript CI run #47386954573 failed on both Node 20 and Node 22. Compilation passed. The shared-vector test failed because the fake sidecar returned a fixed `p-1` decision for every valid input, while the test expected all other valid IDs to reject. The client accepted the response because it did not bind the returned proposal ID to the submitted proposal ID.
+2. **Security defect confirmed:** `RustSidecarClient.evaluate` did not validate the submitted proposal ID before transport and response validation did not enforce canonical grammar or exact proposal-ID equality. A well-formed but unrelated decision could be accepted for a different submitted proposal.
+3. **Fixed on PR #179:** client now validates the submitted proposal ID before transport; returned decision IDs must satisfy the canonical grammar and equal the submitted ID. Invalid/mismatched responses fail closed and terminate the sidecar.
+4. Updated the fake authority to echo the submitted proposal ID for shared valid vectors, and added a separate mismatched-proposal response regression that asserts rejection and termination.
+5. PR #179 new exact head: `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8`. Client fix commit `2d5b3040aee0adc1a527d8fc2a8c9bd1365026a2`; fixture test correction `5d8eedd763532f7fd405f2cff093dc490c35e78e`; explicit mismatch test commit `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8`.
+
+### Validation and review status
+- Original-head Contract Validation #47386957570 passed.
+- Original-head TypeScript CI #47386954573 failed on both Node versions: 38 tests passed and the shared-vector test failed. Rust Core Tests had eight of nine jobs successful with macOS 15 arm64 still queued at last poll; native artifact builds had three target jobs successful with aarch64 macOS queued. These are not final all-green results.
+- Fresh exact-head workflows for `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8`: Contract Validation #47387739935, Rust Core Tests #47387739901 and Authority Native Artifact Builds #47387740534 were pending at last poll. TypeScript CI was not yet present in the PR-event run list. Do not claim new-head CI green.
+- PR #179 remains draft/open; independent review submissions and inline threads remain absent. Metadata reported mergeable=false immediately after the head update; recheck after GitHub recalculates. No merge or closure.
+- PR #178 remains draft/open; its exact-head Rust Core Tests and Contract Validation passed, but no independent review submissions or inline threads were found. Keep independent review pending.
+- No privileged approval, writes, patch application or command execution were enabled.
+
+### Branch inventory and coding-review register
+- Re-fetched both live branch pages: **182 unique branch names** (100 + 82). Compared each live name against the tracker content: **182/182 names are present**; no new branch-name entry is missing from the tracker text.
+- Reconciled the current recorded row status: **56 reviewed / 125 pending / 1 tracker-only documentation row / 182 total**. Product branches: 181; reviewed + pending = 181.
+- **All product branches reviewed: NO.** All 125 pending product branches remain in the existing Coding Review backlog. This name reconciliation does not verify current head SHAs: branch search returns names only. Exact-head refresh for every branch remains outstanding.
+- Refreshed parent branch `build/authority-native-artifact-matrix` to security design commit `8de81d5b316d5cc8600688039fee7a355105a2e4`; parent branch remains pending full 83-path review.
+
+### Next task
+- Poll all fresh exact-head PR #179 workflows, inspect TypeScript and Rust failures if any, and re-review the updated client at the final CI head. Obtain independent reviews for PRs #178 and #179; do not merge solely on CI.
+- Once proposal-ID grammar and exact response correlation pass independent review, continue the protocol 2.1 shared fixture and explicit version/capability negotiation design. Preserve protocol 2.0 and keep privileged operations disabled.
+
+### Change log — 2026-12-04
+- Found and fixed the PR #179 client decision-correlation gap exposed by the shared-vector CI failure; added a mismatched-decision regression and updated the fake authority to echo request IDs.
+- Updated the security design with exact source findings, CI evidence, remediation commits and outstanding independent review.
+- Reconciled live branch names to 182; status remains 56 reviewed / 125 pending / 1 tracker-only. **All product branches reviewed: NO.** Exact live head SHA verification across all branches remains outstanding.
