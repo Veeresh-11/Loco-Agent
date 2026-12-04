@@ -273,21 +273,33 @@ mod tests {
     }
 
     #[test]
-    fn capture_relative_path_enforces_utf8_byte_limit_at_exact_boundary() {
-        let mut request = valid_capture();
-        request.relative_path = "a".repeat(MAX_RELATIVE_PATH_BYTES);
-        assert_eq!(request.validate(), Ok(()));
+    fn capture_relative_path_matches_shared_utf8_byte_boundary_vectors() {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "camelCase")]
+        struct RelativePathCase {
+            name: String,
+            path: String,
+            utf8_bytes: usize,
+            valid: bool,
+        }
+        #[derive(Deserialize)]
+        #[serde(rename_all = "camelCase")]
+        struct RelativePathFixture {
+            max_utf8_bytes: usize,
+            cases: Vec<RelativePathCase>,
+        }
 
-        request.relative_path.push('a');
-        assert_eq!(request.validate(), Err(ProtocolV2ValidationError::InvalidRelativePath));
+        let fixture: RelativePathFixture = serde_json::from_str(include_str!(
+            "../../../contracts/authority-protocol-v2-relative-path-vectors.json"
+        )).unwrap();
+        assert_eq!(fixture.max_utf8_bytes, MAX_RELATIVE_PATH_BYTES);
 
-        request.relative_path = "é".repeat(MAX_RELATIVE_PATH_BYTES / 2);
-        assert_eq!(request.relative_path.len(), MAX_RELATIVE_PATH_BYTES);
-        assert_eq!(request.validate(), Ok(()));
-
-        request.relative_path = format!("{}é", "a".repeat(MAX_RELATIVE_PATH_BYTES - 1));
-        assert_eq!(request.relative_path.len(), MAX_RELATIVE_PATH_BYTES + 1);
-        assert_eq!(request.validate(), Err(ProtocolV2ValidationError::InvalidRelativePath));
+        for case in fixture.cases {
+            let mut request = valid_capture();
+            request.relative_path = case.path;
+            assert_eq!(request.relative_path.len(), case.utf8_bytes, "{}", case.name);
+            assert_eq!(request.validate().is_ok(), case.valid, "{}", case.name);
+        }
     }
 
     #[test]
