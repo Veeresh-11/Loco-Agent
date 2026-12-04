@@ -3197,3 +3197,11 @@ Every branch below remains pending unless the dated review register explicitly r
 - Implemented TypeScript proposal-ID binding and recursive duplicate-JSON-key rejection; added three focused regression tests; opened PR #177 against the active authority artifact branch.
 - Exact-head TypeScript CI run #47352006953 was observed in progress for Node 20 and Node 22 at dependency installation; no tests or lint success claimed.
 - Updated live branch accounting to 180 unique names, 45 reviewed, 134 pending, 1 tracker branch. Added the new fix branch to the pending coding-review backlog. **All branches reviewed: NO.**
+
+
+### CI progress update — 2026-12-04 (PR #177 exact head)
+
+- Rechecked workflow run #47352006953 against PR head b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357.
+- Node 22 job completed successfully: npm ci, npm run compile, Jest, and npm run lint all completed with success.
+- Node 20 job has completed npm ci and npm run compile successfully; Jest remains in progress and lint is pending. The overall TypeScript CI run remains in progress.
+- PR #177 review submissions remain empty at the time of this check. Keep PR open and unmerged. Do not mark the TypeScript remediation fully validated until Node 20 Jest and lint also complete successfully and independent review is recorded.
