@@ -624,3 +624,16 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Align Rust audit-event validation and JSON Schema constraints with shared fixtures; test the timestamp format/length and detail bounds in both paths.
 - Complete the normative canonical digest edge-case tests in TypeScript and Python, ideally from common vectors.
 - Continue the parent branch's remaining unique-path ledger and inherited findings; then take the next pending exact-head product branch.
+
+
+## Security-decision schema required-field parity — 2026-12-04
+
+### Review finding and correction
+- Reviewed the parent branch's security-decision JSON Schema, example, Python schema tests, Rust `SecurityDecisionContract` DTO and its serialization/deserialization contract.
+- **Low — schema accepted a response that the Rust DTO cannot deserialize.** Rust's `SecurityDecisionContract.message` is a non-optional `String`, but `contracts/security-decision.schema.json` omitted `message` from its top-level `required` list. A message-less response could therefore pass the published schema and fail at the Rust DTO boundary.
+- The follow-up change adds `message` to the schema's required list and adds negative tests in Python schema validation and Rust serde deserialization. Existing optional `expiresAt` and `approvalChallenge` fields remain optional and omitted when absent.
+- This is wire-shape parity only. It does not authenticate the decision, correlate it to a request, validate timestamps, grant authorization, or enable any privileged operation.
+
+### Validation and review status
+- Exact-head Contract Validation and Rust Core Tests are pending for the implementation PR.
+- Independent review remains required; no merge or security acceptance is implied.
