@@ -1504,6 +1504,12 @@ Every branch below remains pending unless the dated review register explicitly r
 - `test/windows-symlink-reparse-coverage` — `0f955a203aef37535c35e3d328a570f1e41fc6cd` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/windows-volume-mountpoint-coverage` — `43b4397877885a8c5277bb83d642051468ab9a32` — review state: reviewed at code head 92d9d75f3cb886da4849f3213f8465292fbab6cf; documentation-only review follow-up at current head 43b4397877885a8c5277bb83d642051468ab9a32; real two-volume mounted-folder test remains outstanding.
 
+### PR #58 — preliminary CI reconciliation for next review
+
+- PR #58 exact head `0f955a203aef37535c35e3d328a570f1e41fc6cd`; draft/open. Rust Core Tests workflow #45177367441 is marked failed at workflow level, but its job breakdown shows Ubuntu and Windows jobs succeeded while macOS was cancelled. Therefore this is a cancelled/incomplete matrix, not a demonstrated test failure on the executed platforms. Contract Validation #45177367465 passed.
+- The cancelled macOS job log could not be retrieved (GitHub artifact/log endpoint returned BlobNotFound). No cause is inferred. Re-run or obtain a fresh exact-head macOS result before calling the Rust matrix green.
+- No PR #58 review submissions or inline threads were present at the last check. Its code review remains the next task: inspect symlink creation assertions, ensure the Windows test actually runs without silent skip, then confirm the macOS matrix outcome separately.
+
 ### Next review order
 
 1. PR #67 `security/windows-ntfs-allowlist` — review the handle-bound filesystem query, explicit NTFS allowlist, failure handling, and descendant volume consistency.
