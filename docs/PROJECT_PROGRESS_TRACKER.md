@@ -4239,3 +4239,37 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Change log — 2026-12-04
 - Revalidated PR #179's current exact-head TypeScript and Contract Validation success; Rust matrix remained 7/9 passed with two macOS jobs incomplete; native artifact workflow queued.
 - Refreshed live branch inventory to 182 unique names. Preserved 56 reviewed / 125 pending / 1 tracker-only status and **All product branches reviewed: NO**; no false claim of complete code review was made.
+
+
+## Coding-review continuation — 2026-12-04 (follow-up polling and protocol-v1/v2 integration review)
+
+### Follow-up validation poll
+- Rechecked PR #179 head `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` after the prior tracker entry. TypeScript CI #47387740104 and Contract Validation #47387739935 remain successful. Rust Core Tests #47387739901 and Authority Native Artifact Builds #47387740534 remain queued/incomplete; no additional pass is claimed.
+- PR #179 review submissions and inline review threads remain empty. PR #178 also has no review submissions/threads. Both remain open/draft and require independent review.
+
+### Next source-review portion completed — PR #93 and PR #137
+- Reviewed the complete PR #93 patch (bounded v1 stdio sidecar, strict DTOs, frame reader, request-ID/session limits, subprocess tests, protocol/roadmap documentation) and the complete PR #137 patch (protocol v2 actual-handler adversarial tests plus portable-path control additions).
+- PR #93 head: `9b884836ee1b76aee60be0217d478edb124263db`; base `design/rust-sidecar-stdio-protocol`.
+- PR #137 head: `d8d3c0fe7bd941eb64d89676b4f7fe0ca03f076f`; base `impl/authority-protocol-v2-session-state`.
+
+### Findings and dispositions
+1. **PR #93 — critical protocol boundary remains legacy v1:** its binary advertises/accepts protocol `1.0`, and the source creates a standalone policy-evaluation sidecar separate from the current v2 Rust authority. It must not be treated as production authority or merged as if it were the v2 implementation. The PR's own documentation correctly says there is no TypeScript process launcher, no integrated activation, no parent lifecycle/deadline enforcement and no privileged capability.
+2. **PR #93 — duplicate JSON members are not rejected:** every frame is first materialized as `serde_json::Value`, then DTO deserialization with `deny_unknown_fields` occurs. Duplicate members can be collapsed before strict DTO validation. The later PR #178 raw-frame duplicate-aware parser addresses the v2 handler path, but this v1 source remains separate and should be retired/superseded or receive equivalent parsing only if this v1 path is intentionally retained.
+3. **PR #93 — frame reader should be checked for unread-buffer preservation:** `read_frame` calls `reader.take(...)` on a borrowed `BufRead` for each frame. The `Take` wrapper is dropped after one line. Verify with a multi-frame test that bytes buffered beyond the first newline remain available on the underlying reader; add a test containing hello, evaluate and shutdown in one write (the current integration test does this and is useful evidence), and retain the successful test result only for the exact head on which it ran.
+4. **PR #93 — process request cap boundary:** the request counter increments for evaluate messages, while the post-loop `seen_ids.len() >= MAX_REQUESTS_PER_PROCESS` check also counts hello and may terminate before the documented 4,096 total-ID boundary. Define whether the limit includes handshake/shutdown and test N-1/N/N+1 explicitly. Keep this bounded, but make the contract exact.
+5. **PR #137 — test coverage is valuable but scoped:** actual handler tests exercise duplicate request IDs across frames, unknown DTO fields before registry access, cross-version request rejection, duplicate hello, EOF cleanup, oversized follow-up frames, generic invalid workspace error/no path disclosure, and retained-root cleanup after EOF. These tests do not detect duplicate JSON object members within a single frame; the #178 parser is the dedicated fix for that separate condition.
+6. **PR #137 — no confirmed patch defect in the added tests:** the invalid workspace test confirms a generic error and successful subsequent shutdown; the EOF test closes/removes the selected root after handler exit to verify retained descriptor cleanup. This is a scoped review, not independent security certification.
+7. Do not treat any v1/v2 policy result as a human approval or execution token. Rust authority integration, authenticated user presence and the complete capture→approval→freshness→consume flow remain unimplemented/blocked in the inspected integration path.
+
+### Repository branch and PR status
+- The live branch-name census remains **182 unique branches** (100 + 82). The canonical tracker continues to record **56 reviewed / 125 pending / 1 tracker-only documentation row** as its latest exact-head register accounting; this pass did not complete a full branch or parent 83-path audit.
+- **All product branches reviewed: NO.** Neither #93 nor #137 is being reclassified as a fully reviewed branch from this scoped patch review; the parent `build/authority-native-artifact-matrix` remains pending its cumulative ledger and inherited findings.
+- PR #93 and #137 remain open/draft. PR #177 remains open; #178 and #179 remain open/draft. No PR was merged/closed and no branch was deleted.
+
+### Next task
+- Continue the parent branch ledger with the remaining source-level DTO/handler integration paths, prioritizing the exact v2 operation routing and client protocol negotiation. Reconcile the stale v1 sidecar path against the current v2 implementation and decide whether v1 is to be explicitly retired/superseded, rather than maintaining two competing authority protocol paths.
+- Poll PR #179's Rust Core Tests and Native Artifact Builds until terminal; inspect failed job logs if applicable. Then obtain independent review for #178/#179. Keep protocol 2.0 wire shape stable and privileged writes/patch application/commands disabled.
+
+### Change log — 2026-12-04
+- Completed scoped review of PR #93 v1 stdio sidecar and PR #137 v2 adversarial handler tests. Recorded v1 protocol/duplicate-key/cap-boundary concerns and confirmed the #137 test scope does not replace raw-frame duplicate-member rejection.
+- Reconfirmed branch inventory at 182 unique names; preserved 56 reviewed / 125 pending / 1 tracker-only accounting. **All product branches reviewed: NO.** PR #179's Rust/artifact workflows still incomplete; no merge or cleanup action taken.
