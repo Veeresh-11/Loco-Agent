@@ -158,6 +158,23 @@ impl RevokeWorkspaceRequestV2 {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct ProtocolV2ErrorResponse {
+    pub protocol_version: String,
+    pub message_type: String,
+    pub request_id: String,
+    pub error: ProtocolV2ErrorBody,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ProtocolV2ErrorBody {
+    pub code: String,
+    pub message: String,
+    pub retryable: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WorkspaceRegisteredResponseV2 {
     pub protocol_version: String,
     pub message_type: String,
@@ -271,6 +288,58 @@ mod tests {
         request.relative_path = format!("{}é", "a".repeat(MAX_RELATIVE_PATH_BYTES - 1));
         assert_eq!(request.relative_path.len(), MAX_RELATIVE_PATH_BYTES + 1);
         assert_eq!(request.validate(), Err(ProtocolV2ValidationError::InvalidRelativePath));
+    }
+
+    #[test]
+    fn workspace_success_and_error_responses_serialize_to_exact_v2_wire_shapes() {
+        let registered = WorkspaceRegisteredResponseV2 {
+            protocol_version: AUTHORITY_PROTOCOL_V2.into(),
+            message_type: "workspaceRegistered".into(),
+            request_id: "register-1".into(),
+            workspace_handle: "a".repeat(MAX_WORKSPACE_HANDLE_BYTES),
+        };
+        assert_eq!(serde_json::to_value(registered).unwrap(), json!({
+            "protocolVersion": "2.0", "messageType": "workspaceRegistered",
+            "requestId": "register-1", "workspaceHandle": "a".repeat(64)
+        }));
+
+        let captured = WorkspaceFileCapturedResponseV2 {
+            protocol_version: AUTHORITY_PROTOCOL_V2.into(),
+            message_type: "workspaceFileCaptured".into(),
+            request_id: "capture-1".into(),
+            captured: true,
+            byte_length: 42,
+        };
+        assert_eq!(serde_json::to_value(captured).unwrap(), json!({
+            "protocolVersion": "2.0", "messageType": "workspaceFileCaptured",
+            "requestId": "capture-1", "captured": true, "byteLength": 42
+        }));
+
+        let revoked = WorkspaceRevokedResponseV2 {
+            protocol_version: AUTHORITY_PROTOCOL_V2.into(),
+            message_type: "workspaceRevoked".into(),
+            request_id: "revoke-1".into(),
+            revoked: true,
+        };
+        assert_eq!(serde_json::to_value(revoked).unwrap(), json!({
+            "protocolVersion": "2.0", "messageType": "workspaceRevoked",
+            "requestId": "revoke-1", "revoked": true
+        }));
+
+        let error = ProtocolV2ErrorResponse {
+            protocol_version: AUTHORITY_PROTOCOL_V2.into(),
+            message_type: "error".into(),
+            request_id: "capture-1".into(),
+            error: ProtocolV2ErrorBody {
+                code: "CAPTURE_DENIED".into(),
+                message: "Workspace file capture was denied.".into(),
+                retryable: false,
+            },
+        };
+        assert_eq!(serde_json::to_value(error).unwrap(), json!({
+            "protocolVersion": "2.0", "messageType": "error", "requestId": "capture-1",
+            "error": { "code": "CAPTURE_DENIED", "message": "Workspace file capture was denied.", "retryable": false }
+        }));
     }
 
     #[test]
