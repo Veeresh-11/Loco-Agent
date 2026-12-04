@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `7a08fdacaeb16efba70779e11c3697b193d321c5` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `6dd4c2880782f6aa7212aa2b8025ce11c21f6ff2` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1394,7 +1394,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/action-approval-binding` — `28a0c286fd11a650ba6fd7bfa2a72385d9130b43` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/approval-monotonic-deadlines` — `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/approval-snapshot-binding` — `94f73c4163f2e9e3fa520e780b00f77cf4d65309` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/approval-store-concurrent-consumption` — `a2cad679a5f9e8402c81c5848ff92450c5f19aa7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/approval-store-concurrent-consumption` — `a2cad679a5f9e8402c81c5848ff92450c5f19aa7` — reviewed at exact head; SQLite IMMEDIATE transaction, 5-second busy timeout, conditional single-use UPDATE and two-connection test reviewed; CI passed. Inherits PR #79 unbounded challenge-ID finding #7411060431. Review comment #7411071900.
 - `security/approval-store-input-bounds` — `659b6c07e2331454a46a74576b48ac3993d95975` — reviewed at exact head; digest and SQLite i64 timestamp validation correct; challenge ID remains unbounded. Finding posted in PR #79 comment #7411060431; add max length/control-character validation before acceptance.
 - `security/audit-event-contract-validation` — `f2317609132a3e6bc5e5e5f2df9b5e5003923ad5` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/authority-build-provenance-attestations` — `171f3c3d4197b463135baf8fd0b018c39a2d3ec5` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2067,6 +2067,30 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #79 at exact head; recorded unbounded challenge-ID finding #7411060431.
 - Updated exact-head backlog row for `security/approval-store-input-bounds`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #80 atomic approval consumption)
+
+### PR #80 — concurrent single-use challenge consumption
+
+- PR: [#80 fix(security): serialize concurrent approval consumption](https://github.com/Veeresh-11/Loco-Agent/pull/80); branch `security/approval-store-concurrent-consumption`; exact reviewed head `a2cad679a5f9e8402c81c5848ff92450c5f19aa7`; base PR #79; draft/open.
+- Reviewed the complete `approval_store.rs` diff. Each connection receives a 5-second SQLite busy timeout. `consume()` now starts an `IMMEDIATE` transaction before reading challenge state, then retains the conditional update requiring unconsumed state and unexpired timestamp; it commits only when exactly one row changes.
+- The new regression uses two independent connections to one file-backed SQLite database, synchronizes consumer starts, asserts exactly one succeeds and verifies the row is persisted as consumed.
+- Exact-head Rust Core Tests [#45323460406](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323460406) and Contract Validation [#45323460133](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323460133) passed.
+- No blocking defect found in this unique diff. A held-lock test could further demonstrate the busy-timeout wait path; the current test verifies one-time outcome across connections but not the exact timeout path.
+- PR #80 inherits PR #79's unbounded challenge-ID finding [#7411060431](https://github.com/Veeresh-11/Loco-Agent/pull/79#issuecomment-7411060431). Do not accept the dependency stack until ID length/control validation is fixed. Review posted as [PR comment #7411071900](https://github.com/Veeresh-11/Loco-Agent/pull/80#issuecomment-7411071900).
+
+### Updated next review order
+
+1. PR #81 `security/authenticated-approval-evidence` — inspect cryptographic authenticity, signer/approver identity binding, replay prevention, challenge/action/expiry binding, and failure behavior.
+2. PR #82–#86 trusted-time, nonce lifecycle, platform authentication and restart invalidation in dependency order.
+3. Resolve PR #79 ID bounds, PR #69/71 cleanup failure handling, PR #57/#59 deterministic races, PR #64 SDK ABI review, PR #66 approval freshness and PR #67 handle-bound filesystem identity.
+4. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #80 at exact head; verified IMMEDIATE transaction and two-connection one-time consumption test.
+- Updated exact-head backlog row for `security/approval-store-concurrent-consumption`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
