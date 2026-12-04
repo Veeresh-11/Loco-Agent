@@ -1716,6 +1716,47 @@ Every branch below remains pending unless the dated review register explicitly r
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 
+## Coding review continuation — 2026-12-04 (PR #57 Windows intermediate junction replacement race)
+
+### Repository inventory and branch-review status
+
+- Repository/default branch rechecked: `Veeresh-11/Loco-Agent`, default `main`.
+- Live branch search returned 179 branches (100 + 79 across two pages). The open-PR query currently returned 155 open PRs in the paginated inventory captured for this tracker cycle. These counts are a point-in-time inventory, not proof of review completion.
+- Canonical tracker is still on `docs/project-progress-tracker`; it is not integrated into `main`.
+- **All branches reviewed: NO.** Branch names and current heads must be individually inspected; a PR-specific review does not automatically review every branch at its current head. Keep every unreviewed or changed-head branch pending in the existing coding-review backlog.
+
+### PR #64 / #66 Windows ABI and identity review checkpoint
+
+- PR #64 exact head: `624a106af15542a7863f10a04a38d5e550c1c28c`; open/draft. Reviewed `core/loco-core/src/windows_root_handle.rs` and its ABI assertion additions. It adds x86_64-only compilation plus compile-time size/alignment/field-offset assertions. Exact-head Rust Core Tests run [#45182566472](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182566472) and Contract Validation [#45182566468](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182566468) passed. No review submissions, inline threads, or comments were present at review time.
+- PR #64 disposition: useful guard, but compile-time assertions over manually declared Rust structs are not an independent comparison to the Windows SDK ABI or complete proof of NT native call semantics. Require the SDK-header C probe/runtime evidence and independent Windows FFI review; keep x86/ARM64 explicitly unsupported. No approval submitted.
+- PR #66 exact head: `f79c1c381ce0ac2657373b0ad7927c103bd885be`; open/draft. Reviewed the `FILE_ID_INFO` declaration, class-18 call, no-fallback behavior, 24-byte layout assertions and stability/distinct-file test. Exact-head Rust Core Tests run [#45182566472](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182566472) and Contract Validation [#45182566468](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182566468) passed for the PR #66 head. No review submissions, inline threads, or comments were present.
+- PR #66 disposition: the code correctly documents that file IDs are volume/computer scoped and not durable approval identifiers. Keep fresh handle identity plus content digest checks mandatory at enforcement. No confirmed new defect was posted from this pass; independent SDK/FFI review and supported-filesystem validation remain open.
+
+### PR #57 — review completed with deterministic-test finding
+
+- PR: [#57 test(windows): cover intermediate junction replacement races](https://github.com/Veeresh-11/Loco-Agent/pull/57); branch `test/windows-intermediate-reparse-race`; exact reviewed head `c6d74d0319acc237b28ae3bf1e4bec3a499b5d4d`; base PR #56; open/draft.
+- Reviewed the full two-file PR patch, including the Windows junction rejection test, concurrent rename/junction replacement test, and roadmap update.
+- Positive: the direct junction test uses a distinct outside sentinel and requires capture failure. The race test validates every successful capture against the in-workspace bytes/digest and requires at least one directory replacement.
+- **Finding — race window is not proven to overlap a capture.** The writer installs a junction, yields once, then removes it/restores the directory; the reader only uses a two-party start barrier and then runs 600 captures. No synchronization proves a capture happens while the junction is definitely installed. The test can pass with writer replacements but reader captures entirely outside the attack window.
+- Required fix: writer installs junction, signals an installed-state barrier and waits; reader must attempt capture while that junction is known to exist and acknowledge the attack phase before the writer removes it. Assert the reader actually exercised the attack window; retain the no-outside-sentinel invariant and fail-closed error contract.
+- Exact-head CI for the reviewed code head: Rust Core Tests [#45176246965](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45176246965) and Contract Validation [#45176247014](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45176247014) both completed successfully. This proves the existing test passed, not that its race synchronization is adequate.
+- No review submissions, inline threads, or prior comments were present. Posted review finding as [PR comment #7410855984](https://github.com/Veeresh-11/Loco-Agent/pull/57#issuecomment-7410855984). This is first-pass self-review, not independent Windows-native approval.
+- Keep PR #57 draft/open until the deterministic attack window is implemented and the corrected exact-head Windows job passes. No PR merged/closed and no branch deleted.
+
+### Next review order
+
+1. PR #58 Windows intermediate/final symlink tests; verify they cannot pass via an unexecuted or unsupported symlink setup and inspect the exact Windows job.
+2. PR #59 final-file mutation race; verify reader/writer overlap and that a successful capture cannot be mistaken for an atomic snapshot.
+3. PR #70 real secondary-volume mount-point workflow and cleanup; verify the fixture actually creates a second NTFS volume, boundary assertions execute, and cleanup failure cannot leave unsafe state.
+4. Continue the remaining Windows branches, then reconcile Linux/macOS and authority/security branches. **All branches reviewed: NO.**
+
+### Change log — 2026-12-04
+
+- Refreshed live branch/PR inventory and retained the repository-wide exact-head review backlog.
+- Reviewed PR #64 and #66 at their current exact heads; recorded their historical exact-head CI evidence and remaining independent SDK/security gates.
+- Reviewed PR #57 and posted the deterministic race-window finding; exact-head CI is green but does not prove adversarial overlap.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
 
 ### Repository-wide inventory and branch-review status
