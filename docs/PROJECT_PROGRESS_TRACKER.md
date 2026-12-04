@@ -1328,7 +1328,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `architecture/polyglot-foundation` — `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8` — reviewed at exact head on 2026-12-04; all three architecture/threat-model files are byte-identical to the already reviewed files on `architecture/action-contracts`; found JSON-RPC vs custom NDJSON terminology mismatch. No CI run found.
 - `build/authority-native-artifact-matrix` — `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `ci/automated-quality-gates` — `a86ab0488cda6d67fae63e6a3c881bbef4e97936` — **reviewed at exact head on 2026-12-04**; reviewed `.github/workflows/quality.yml` and `.eslintrc.json`; Node 20/22 Quality Gates run #44119059326 passed compile, Jest and ESLint. Findings and scope limits are recorded in the 2026-12-04 coding-review continuation. The branch remains 48 commits behind main and is not a merge candidate without rebase/reconciliation.
-- `ci/enforce-immutable-authority-action-pins` — `bfcac60fac94875c3c369c585ecc6980ae3a4855` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `ci/enforce-immutable-authority-action-pins` — `bfcac60fac94875c3c369c585ecc6980ae3a4855` — **reviewed at exact head on 2026-12-04**; unique one-commit delta adds a pre-build pin validator. Exact-head run #45589370471 failed because the validator reads the workflow file before checkout; descendant PR #145 adds bootstrap checkout and `persist-credentials: false`. Blocking follow-up: regex scanning is not YAML parsing and can miss quoted `uses` keys/flow-style steps; review comment #7414929493. PR #144 remains draft/open; independent review pending.
 - `ci/lock-authority-cargo-dependencies` — `33ca68877f087fded146f814c33dc56ded80a550` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `ci/native-filesystem-platform-matrix` — `6411f55e71497e7484ca368a38f3781106ba024a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `ci/pin-authority-workflow-actions` — `ec744f4ca9a7ea4dad6c72b15b702c9eb7d08206` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1371,7 +1371,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `feat/rust-sidecar-stdio-server` — `9b884836ee1b76aee60be0217d478edb124263db` — reviewed at exact head; bounded Rust child stdio server/DTO/tests checked; blocking duplicate JSON key handling and request-limit off-by-one findings in PR #93 comment #7411231814.
 - `feat/safe-patch-preview-rollback` — `d75ddc50268f24665106c99eb5390a5dee0a442c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `feat/typescript-rust-sidecar-client` — `d30c70c5f485b2905aed78dd16bb593af3089d8b` — reviewed at exact head; blocking proposal-ID binding, strict response/capability validation, duplicate-key parser and full-source lint scope findings in PR #94 comment #7411248227.
-- `fix/authority-action-pin-validation-checkout` — `e439dd86ae40aed01cf348bc32bc051bef7a74f6` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `fix/authority-action-pin-validation-checkout` — `e439dd86ae40aed01cf348bc32bc051bef7a74f6` — reviewed at exact head (PR #145 review #6075946519); bootstrap checkout uses a pinned SHA with `persist-credentials: false`, and build/package checkouts disable credential persistence. Exact-head run #45590338482 passed validator, four native builds and packaging/archive checks. Inherits #144 regex/YAML parser evasion finding; independent review and explicit Rust compiler-version pin (#152) remain.
 - `fix/linux-snapshot-exact-read-length` — `03a315d836b26aab043a26e849410664778defe9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/macos-diagnostic-probe-record-bounds` — `8efafe468260b6a9edfa54132a2225b117cd3c57` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/macos-diagnostic-probe-record-bounds-v2` — `53d9285c7b1410431c095b786f9e1434473ef6c9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -3250,3 +3250,38 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed ci/automated-quality-gates at exact SHA a86ab0488cda6d67fae63e6a3c881bbef4e97936; recorded lint-rule weaknesses, mutable action tags, and the workflow's TypeScript-only validation scope.
 - Confirmed exact-head Quality Gates run #44119059326 passed Node 20 and Node 22 install, compile, Jest and lint.
 - Updated coding-review accounting to 46 reviewed, 133 pending, 1 tracker branch across 180 unique branches. **All branches reviewed: NO.**
+
+
+### Coding-review continuation — 2026-12-04 (Windows filesystem and immutable-action validation)
+
+#### PR #67 — current-head Windows NTFS allowlist recheck
+- Current head: `2ddfcaba9cea4a4210c141553c8b30b709c431f9`; branch `security/windows-ntfs-allowlist`, stacked on #66, draft/open.
+- Re-read `core/loco-core/src/windows_root_handle.rs`. The code still calls `query_filesystem_name(volume_guid_root)` / `GetVolumeInformationW` before acquiring the retained root handle via `CreateFileW`. The filesystem allow decision is not cryptographically or structurally bound to the opened volume handle/volume instance.
+- Exact-head Rust Core Tests [#47327250513](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47327250513) and Contract Validation [#47327250869](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47327250869) both succeeded. These do not resolve the handle-binding finding.
+- Missing tests remain: query failure, malformed/empty filesystem output, non-NTFS rejection, and filesystem query/root-handle mismatch. Follow-up comment #7414845668 records that the blocker persists at the current head. Keep NTFS-only and fail closed; no merge.
+
+#### PR #69 — macOS APFS mount cleanup re-review
+- Current head `b9159e4f41f4338c0386022f293743e41b45c94a`; branch `test/macos-nested-apfs-mount-boundary`, draft/open.
+- The detach cleanup still suppresses failures, does not fail when the image remains mounted, and attempts `rm -f "$image"` regardless. A failed detach can therefore be reported as success and can remove/attempt to remove the backing image while its volume remains mounted.
+- Re-review follow-up comment #7414862612 posted. Required fix: track partial setup, check detach exit code, re-check mount state, preserve the backing image and fail nonzero if still mounted; only remove mountpoint/image after confirmed detach. Existing green exact-head CI does not exercise this failure path.
+
+#### PR #70 — real Windows secondary NTFS mountpoint review
+- Current head `f07175b81f7e6c0526f08c829adb18b6db22dc43`; branch `test/windows-real-volume-mountpoint`, draft/open.
+- Reviewed VHDX creation/attachment, NTFS formatting, mounted-folder fixture, distinct volume-GUID assertion, independently admitted secondary NTFS root, and workspace-relative fail-closed capture.
+- Exact-head Rust Core Tests [#45186946850](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946850) and Contract Validation [#45186946764](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946764) passed. Windows log confirms the dedicated mountpoint test and detach ran. This is NTFS/hosted-runner evidence only, not ReFS/FAT/exFAT or universal filter-driver coverage.
+- Existing review comment #7410934595 records the scoped review. The duplicate follow-up comment #7414873109 does not represent a second independent reviewer or additional branch count.
+
+#### PR #144 / #145 — immutable action validator
+- PR #144 head `bfcac60fac94875c3c369c585ecc6980ae3a4855` has one unique commit over parent `ec744f4ca9a7ea4dad6c72b15b702c9eb7d08206`, changing only `.github/workflows/authority-native-artifact-builds.yml`.
+- Review found the validator job reads the workflow before checkout. Exact-head run [#45589370471](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45589370471) confirms `FileNotFoundError`; native builds, packaging and attestation jobs were skipped. Finding posted on PR #144 as comment #7414929493.
+- PR #145 descendant head `e439dd86ae40aed01cf348bc32bc051bef7a74f6` adds pinned bootstrap checkout and `persist-credentials: false` to the validator/build/package checkout steps. Exact-head run [#45590338482](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45590338482) succeeded across validator, four native builds, packaging and archive checks. Its existing review comment #6075946519 identifies the remaining regex/YAML parsing weakness: quoted `uses` keys and flow-style YAML mappings may evade the line regex. This must be fixed with YAML parsing or canonical-syntax enforcement and regression fixtures before the validator can be treated as robust.
+- PR #144/#145 remain draft/open. This validator is a regression check, not an independent trust boundary because the PR can modify both workflow and validator. Protected-main review and required checks remain necessary.
+
+#### Branch inventory and review status
+- Live repository census: 180 unique branch names (100 on page 1 and 80 on page 2). The detailed branch register continues to track exact branch SHAs; a name listing is not a code review.
+- PR #70 was already marked reviewed at its exact head in the register, so this pass does not increment the branch-review counter for it.
+- PR #144 is now reviewed at its exact head; PR #145's exact-head review was already recorded. The known accounting remains **46 product branches reviewed / 133 product branches pending / 1 tracker branch = 180 names**. **All branches reviewed: NO.**
+- Independent security review remains outstanding. No PRs merged or closed and no branches deleted. Workspace writes, patch application, command execution and approval grants remain disabled.
+
+#### Next review task
+- Continue with the next pending exact-head branch in the register after `ci/enforce-immutable-authority-action-pins`, starting with `ci/lock-authority-cargo-dependencies` at its recorded SHA `33ca68877f087fded146f814c33dc56ded80a550`. Reconfirm the live SHA and inspect only the unique delta from its parent/base. Keep all stacked branches unmerged until the security acceptance and independent-review gates are satisfied.
