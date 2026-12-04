@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `e88fa583252216b0f2314ef946fbbc2c75f821ae` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `814c67edd1898c44346b7c08aebc0943828fdabb` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1410,7 +1410,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/cross-language-contract-verification` — `18706772f4c78c917a0db7870da512c44c66fd9c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/fifo-snapshot-rejection-test` — `4e50bc372ba1c3ea27a525737da2712fe09e4118` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/glob-minimatch-node20-candidate` — `562bad242a10ce0dadddfa980441dd8572a4d943` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/invalidate-approval-challenges-on-restart` — `4763e74c1e5c761e5e064d46340587188d0b3523` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/invalidate-approval-challenges-on-restart` — `4763e74c1e5c761e5e064d46340587188d0b3523` — reviewed at exact head; persisted process epoch and stale-handle checks reviewed; restart test injects epochs in-process, not a real subprocess. Inherits PR #83 stale-clock-before-lock finding #7411104564. Review comment #7411128258.
 - `security/isolate-vsce-node22-toolchain` — `a57073ec581cd15ff022c63429f7c760fe1ef709` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/linux-intermediate-directory-race-tests` — `c4371895e3d7e447aa05c5a694f2c6d76575c186` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/linux-no-mount-crossing` — `31f7bc93702ba393d87ce9650f339c92d327ba68` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2146,6 +2146,30 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #83 and #84 exact heads; recorded stale-clock-after-lock acceptance gate and nonce-generation evidence.
 - Updated exact-head backlog rows for `security/rust-owned-approval-clock` and `security/random-approval-challenge-nonce`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #85 process-restart approval invalidation)
+
+### PR #85 — persisted process epoch
+
+- PR: [#85 feat(security): invalidate approval challenges across restarts](https://github.com/Veeresh-11/Loco-Agent/pull/85); branch `security/invalidate-approval-challenges-on-restart`; exact reviewed head `4763e74c1e5c761e5e064d46340587188d0b3523`; base PR #84; draft/open.
+- Reviewed the `approval_runtime` singleton epoch, challenge `process_epoch` column/migration, startup rotation, issue/consume active-epoch checks, stale-handle behavior and tests.
+- Positive: old rows migrate with empty epoch and fail closed; new challenge rows bind to current epoch; issue/consume require active runtime epoch; a stale handle fails after a different epoch takes over. Exact-head Rust Core Tests [#45325513104](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45325513104) and Contract Validation [#45325513079](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45325513079) passed.
+- Test limitation: `reopening_store_invalidates_prior_process_challenges_and_stale_handles` injects `process-one` and `process-two` in one process through `initialize_with_epoch`; it proves persisted epoch takeover logic, not actual subprocess restart or `OnceLock` process-epoch generation. Add a subprocess test or narrow the claim.
+- **Inherited blocking finding:** PR #83 samples time before acquiring the IMMEDIATE transaction, so a busy-timeout wait can allow an expired challenge to be consumed with stale time. Finding #7411104564 remains open. PR #85 does not fix it.
+- Review posted as [PR comment #7411128258](https://github.com/Veeresh-11/Loco-Agent/pull/85#issuecomment-7411128258). Keep PR #85 draft/open pending the clock fix, process-boundary evidence, and single-active-authority/IPC review.
+
+### Updated next review order
+
+1. PR #86 `security/approval-runtime-owner-lock` — inspect single-authority enforcement, database ownership/lease semantics, stale-process recovery and cross-process races.
+2. Continue platform authenticator prototype/research branches and IPC peer identity; do not treat nonce+epoch as authenticated human approval.
+3. Fix PR #83 stale-time-after-lock, PR #79/84 challenge input policy, PR #69/71 cleanup failures, PR #57/59 deterministic race windows, PR #64 SDK ABI and PR #67 handle-bound identity.
+4. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #85 at exact head; recorded process epoch semantics and subprocess-test gap.
+- Updated exact-head backlog row for `security/invalidate-approval-challenges-on-restart`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
