@@ -4101,3 +4101,8 @@ Every branch below remains pending unless the dated review register explicitly r
 - Submitted Rust raw-frame duplicate-key rejection and actual-handler regression tests in draft PR #178.
 - Added the new branch to the existing pending coding-review register. Live inventory is 181; status is 56 reviewed / 124 pending / 1 tracker-only; **All product branches reviewed: NO.**
 - Contract Validation passed; Rust Core Tests and native artifact matrix were still running. Independent review and proposal-ID parity remain pending.
+
+
+### Register head refresh — 2026-12-04 (PR #140 documentation commit)
+- Refreshed `build/authority-native-artifact-matrix` from `470594de78c4271734e57d9e2ff886ea05ae4bdf` to current PR #140 head `433865025d9f0825bfed71ee4748a33a7351b19d` after the controlled-write design update. Its row remains **pending full review**; this is a head-pointer refresh only.
+- PR #178 remains based on the same parent branch; the parser change is isolated to `authority_v2.rs`. Exact-head CI remains pending as recorded above.
