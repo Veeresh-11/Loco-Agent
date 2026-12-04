@@ -1463,8 +1463,8 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/typescript-eslint-v8-remediation` — `198645acb8639362c28032387044ff9ace5b930b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/typescript-operation-regression-gate` — `488fe97d9276570239c29e7964aefa43cdfee5b9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-bounded-file-snapshot` — `a4bae545566a8e5961ea2aa0b7c3f824d02646ba` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/windows-ffi-x64-abi` — `624a106af15542a7863f10a04a38d5e550c1c28c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/windows-file-id-info` — `f79c1c381ce0ac2657373b0ad7927c103bd885be` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/windows-ffi-x64-abi` — `624a106af15542a7863f10a04a38d5e550c1c28c` — reviewed at exact head; x64 layout assertions checked; independent Windows SDK-header/ABI verification remains pending. PR #64 remains draft/open.
+- `security/windows-file-id-info` — `f79c1c381ce0ac2657373b0ad7927c103bd885be` — reviewed at exact head; FILE_ID_INFO/no-fallback/identity scope checked; independent SDK and supported-filesystem validation remain pending. PR #66 remains draft/open.
 - `security/windows-native-root-prototype` — `ac7ceaee73a3d49b87d88dd5e531dc9c3fd71563` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-ntfs-allowlist` — `2ddfcaba9cea4a4210c141553c8b30b709c431f9` — reviewed at code head `468a248f26b3a4c8c989739caa570db1ba7bf285`; documentation-only review follow-up at current head `2ddfcaba9cea4a4210c141553c8b30b709c431f9`; handle-bound filesystem identity finding remains open, independent native approval pending.
 - `security/windows-path-validation-cases` — `f4d090d43c39c4718ccc95f98a46bf2cbd7275dc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1494,14 +1494,14 @@ Every branch below remains pending unless the dated review register explicitly r
 - `test/macos-nested-firmlink-preflight` — `db225ce9e29b73d92afd095b7b028d2fa45f29d8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-nested-system-data-mappings` — `9e36e45b46f4becf4e84fb18d3a465ce84a26257` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-openat-resolve-beneath-firmlink` — `9786b155d7716fdf9699fd86fc593f4b90307d2e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `test/windows-final-file-mutation-race` — `f2e5c0a27ec6cad8a1039a7e4477615d61720718` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `test/windows-intermediate-reparse-race` — `c6d74d0319acc237b28ae3bf1e4bec3a499b5d4d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `test/windows-final-file-mutation-race` — `f2e5c0a27ec6cad8a1039a7e4477615d61720718` — reviewed at exact head; deterministic writer/capture overlap finding posted in PR #59 comment #7410904464; exact-head CI passed; keep pending acceptance until overlap synchronization is fixed.
+- `test/windows-intermediate-reparse-race` — `c6d74d0319acc237b28ae3bf1e4bec3a499b5d4d` — reviewed at exact head; deterministic junction-window finding posted in PR #57 comments #7410855984/#7410874229; exact-head CI passed; fix pending.
 - `test/windows-junction-race-retry` — `2471e6ea950c6ca24895e02982c936f0dff47d20` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/windows-obj-dont-reparse-runtime-probe` — `5b55ac42231aae4253830c545dc430c400d2d16f` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/windows-preexisting-share-conflict` — `6b101dee9dcad77d048812c2311b4970c15f5030` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/windows-real-volume-mountpoint` — `f07175b81f7e6c0526f08c829adb18b6db22dc43` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/windows-sdk-abi-probe` — `34392a1594160fa616944d6e8aca5e64dd640471` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `test/windows-symlink-reparse-coverage` — `0f955a203aef37535c35e3d328a570f1e41fc6cd` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `test/windows-symlink-reparse-coverage` — `0f955a203aef37535c35e3d328a570f1e41fc6cd` — reviewed at exact head; symlink creation fails test rather than silently skipping; descendant PR #59 Windows matrix exercised both tests successfully; inherits unresolved PR #57 finding. Review comment #7410910842.
 - `test/windows-volume-mountpoint-coverage` — `43b4397877885a8c5277bb83d642051468ab9a32` — review state: reviewed at code head 92d9d75f3cb886da4849f3213f8465292fbab6cf; documentation-only review follow-up at current head 43b4397877885a8c5277bb83d642051468ab9a32; real two-volume mounted-folder test remains outstanding.
 
 ### PR #58 — preliminary CI reconciliation for next review
@@ -1761,6 +1761,47 @@ Every branch below remains pending unless the dated review register explicitly r
 - Refreshed live branch/PR inventory and retained the repository-wide exact-head review backlog.
 - Reviewed PR #64 and #66 at their current exact heads; recorded their historical exact-head CI evidence and remaining independent SDK/security gates.
 - Reviewed PR #57 and posted the deterministic race-window finding; exact-head CI is green but does not prove adversarial overlap.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #58 symlink reparse coverage and PR #59 final-file mutation)
+
+### Live branch census and exact-head backlog
+
+- Refreshed both pages of GitHub branch search: **179 branches** (100 + 79). The full exact-head backlog remains the 179-entry register above. Branch search returns names only; it does not expose current head SHAs. The five reviewed Windows rows below were checked against their current PR heads; other rows remain pending unless their exact SHA is explicitly recorded in a dated review entry.
+- The open-PR search returns a maximum of 100 results per call; this pass did not claim a new exhaustive open-PR count. The last fully reconciled tracker snapshot records 155 open PRs. Re-run paginated PR inventory when the connector exposes a continuation cursor.
+- **All branches reviewed: NO.** 179 branches are inventoried, but most exact heads have not received line-by-line review. Every branch row still marked pending remains in the existing coding-review backlog; no branch is considered reviewed based on census, PR existence, or CI alone.
+
+### PR #58 — Windows symlink reparse coverage
+
+- PR: [#58 test(windows): cover symlink reparse points in snapshot adapter](https://github.com/Veeresh-11/Loco-Agent/pull/58); branch `test/windows-symlink-reparse-coverage`; exact reviewed head `0f955a203aef37535c35e3d328a570f1e41fc6cd`; base PR #57; draft/open.
+- Reviewed both added tests and the roadmap diff. Intermediate-directory and final-file symlinks point to outside sentinel targets; both require snapshot acquisition to return `AcquisitionFailed`.
+- Both symlink creation calls use `.expect(...)`, so lack of Windows symlink privilege fails the test rather than silently skipping the attack path. No production adapter behavior changes.
+- PR #58's own Rust workflow #45177367441 had Ubuntu and Windows jobs pass but macOS was cancelled; Contract Validation #45177367465 passed. This is an incomplete workflow-level matrix, not an observed Windows test failure.
+- The exact PR #58 head is inherited by PR #59. Descendant Rust run [#45177881612](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45177881612) passed Ubuntu, macOS, and Windows; Windows job #137703756031 passed with the inherited symlink tests. Contract Validation [#45177881677](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45177881677) passed.
+- No prior review submissions or inline threads were present. Review result posted as [PR comment #7410910842](https://github.com/Veeresh-11/Loco-Agent/pull/58#issuecomment-7410910842). PR #58 is reviewed at this exact head but not independently mergeable: it inherits the unresolved PR #57 deterministic junction-window finding and awaits independent native Windows API review.
+
+### PR #59 — Windows final-file mutation race
+
+- PR: [#59 test(windows): cover final-file mutation during snapshot capture](https://github.com/Veeresh-11/Loco-Agent/pull/59); branch `test/windows-final-file-mutation-race`; exact reviewed head `f2e5c0a27ec6cad8a1039a7e4477615d61720718`; base PR #58; draft/open.
+- Reviewed the unique code diff and roadmap update. The test restricts successful capture bytes to two complete payloads and validates the snapshot digest; only `AcquisitionFailed` is accepted during contention. It also requires at least one successful writer operation.
+- **Finding — actual writer/capture overlap is not guaranteed.** The shared start barrier does not prove a write attempt overlaps a capture; the writer can complete its loop before the reader runs, or vice versa. `successful_writes > 0` does not establish concurrent mutation during capture. Add deterministic synchronization or phase counters that assert capture and mutation phases overlap, while retaining the complete-payload and fail-closed invariants.
+- Exact-head Rust Core Tests run [#45177881612](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45177881612) passed Ubuntu/macOS/Windows. Windows job #137703756031 passed. Contract Validation [#45177881677](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45177881677) passed. Green CI does not resolve the determinism finding.
+- No prior reviews, inline threads, or comments were present. Finding posted as [PR comment #7410904464](https://github.com/Veeresh-11/Loco-Agent/pull/59#issuecomment-7410904464). Keep PR #59 draft/open until deterministic overlap is implemented and exact-head CI reruns. It also inherits the unresolved PR #57 junction-window finding.
+
+### Updated next review order
+
+1. PR #70 `test/windows-real-volume-mountpoint` — review the real second-volume/mounted-folder fixture, selected-root policy, containment assertions, teardown and cleanup guarantees. This is the next code-bearing review.
+2. PR #57 and #59 fixes — verify deterministic adversarial overlap is asserted, not inferred from shared-start barriers.
+3. PR #64 independent Windows SDK ABI probe/review; PR #66 supported-filesystem and approval freshness semantics; PR #67 handle-bound filesystem identity correction.
+4. Continue remaining Windows native branches, then Linux and macOS mount/firmlink branches, then authority/approval, CI/dependency and documentation branches in dependency order.
+5. **All branches reviewed: NO** until every current branch head in the register has a dated exact-SHA review.
+
+### Change log — 2026-12-04
+
+- Refreshed the 179-branch inventory; kept all unreviewed exact-head rows pending.
+- Reviewed PR #58 at exact head; confirmed symlink creation cannot silently skip and that descendant PR #59's Windows job executed both tests.
+- Reviewed PR #59 at exact head and posted the deterministic writer/capture overlap finding.
+- Updated exact-head backlog rows for PR #64, #66, #57, #58 and #59.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
