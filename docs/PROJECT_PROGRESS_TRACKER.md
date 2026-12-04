@@ -1349,12 +1349,12 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/accurate-capabilities-and-limitations` — `bd561a604a29aa52f5fca8c938419ba683c20d74` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/authority-attestation-verification-readiness` — `71523ae58a98a8faf168094b38ab98cd8fefee68` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/authority-runtime-verification-contract` — `71e64e8ce84da231c0222b20fca987d30b6543d1` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/complete-typescript-operation-inventory` — `3416964f94bf021ff8295b82d05f21c12a045ed2` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `docs/complete-typescript-operation-inventory` — `3416964f94bf021ff8295b82d05f21c12a045ed2` — reviewed at exact head against source files; RAG 1 MB stat filter is not a hard read cap because stat/read are separate and readFile is unbounded. Finding #7411303861; correct doc and keep full transitive inventory pending.
 - `docs/local-storage-ipc-security-boundary` — `a9328a73b01c12b8827af62850fb89ec60e65abe` — reviewed at exact head; private storage/SQLite/WAL/IPC design accurately scoped; stale PR #83 and PR #73 roadmap claims flagged in PR #91 comment #7411200251.
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `a61e14a1430fc17b15114eb8f94c5e17ed0beea1` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `5b9ccbc3af7c70eddefa243333a9b1f0361b0d0e` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2320,6 +2320,31 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PRs #93–#97 at their exact heads; posted findings and recorded exact-head CI evidence where applicable.
 - Updated the exact-head register for the Rust sidecar, TypeScript parent, operation inventory, workspace-read contract and acquisition design branches.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #98 expanded TypeScript data-flow inventory)
+
+### PR #98 — expanded source inventory
+
+- PR: [#98 Document TypeScript workspace and data-disclosure inventory](https://github.com/Veeresh-11/Loco-Agent/pull/98); branch `docs/complete-typescript-operation-inventory`; exact reviewed head `3416964f94bf021ff8295b82d05f21c12a045ed2`; base PR #97; draft/open.
+- Reviewed the new inventory against the exact source files on the branch: `locoAgent.ts`, `ragEngine.ts`, `extension.ts`, webview host, provider manager, history store and secrets helper.
+- Positive: separates workspace path handoff, editor-context disclosure, RAG acquisition, fixed Git metadata subprocess, direct agent patch write, user-selected history export, VS Code globalState, secret storage and provider fallback. It explicitly limits audit scope and does not claim runtime behavior changed.
+- **Finding — 1 MB RAG check is not a hard read cap:** `RAGEngine.indexWorkspace` checks `stat.size > 1_000_000` and then separately calls `workspace.fs.readFile`. A file can grow/be replaced after stat, and the full new content is read without a byte-limited handle. The 1 MB threshold is only a pre-read filter, not a guaranteed maximum read. Correct the document and retain this as a resource/identity gap until bounded same-handle acquisition exists.
+- Confirmed `LOCOAgent.readFile` has no byte/containment/identity bound and hides all errors as empty string; `applyPatch` writes directly through VS Code APIs; provider fallback can move context to another provider; history has entry-count but no serialized-byte cap.
+- Review finding posted as [PR comment #7411303861](https://github.com/Veeresh-11/Loco-Agent/pull/98#issuecomment-7411303861). Docs-only; no runtime CI expected or claimed.
+
+### Updated next review order
+
+1. PR #99 next TypeScript static regression gate / privileged API audit — verify it catches direct filesystem/process APIs across the whole source tree without false confidence from a narrow lint scope.
+2. Complete transitive provider/dependency audit and define aggregate RAG byte/chunk budgets; no Rust read capability until handle-relative adapters are implemented and tested.
+3. Resolve PR #94 strict parent protocol, PR #93 duplicate-key/request cap, PR #96 path/numeric parity, and approval-store PR #83–#90 freshness/cache findings.
+4. Correct docs findings PR #73/#78/#91/#95/#98 and native cleanup/race/ABI findings.
+5. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #98 at exact head against the relevant TypeScript source files; posted the RAG pre-read-stat gap.
+- Updated exact-head backlog row for `docs/complete-typescript-operation-inventory`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
