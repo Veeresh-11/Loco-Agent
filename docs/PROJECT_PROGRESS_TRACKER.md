@@ -1466,7 +1466,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/windows-ffi-x64-abi` — `624a106af15542a7863f10a04a38d5e550c1c28c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-file-id-info` — `f79c1c381ce0ac2657373b0ad7927c103bd885be` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-native-root-prototype` — `ac7ceaee73a3d49b87d88dd5e531dc9c3fd71563` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/windows-ntfs-allowlist` — `468a248f26b3a4c8c989739caa570db1ba7bf285` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/windows-ntfs-allowlist` — `2ddfcaba9cea4a4210c141553c8b30b709c431f9` — reviewed at code head `468a248f26b3a4c8c989739caa570db1ba7bf285`; documentation-only review follow-up at current head `2ddfcaba9cea4a4210c141553c8b30b709c431f9`; handle-bound filesystem identity finding remains open, independent native approval pending.
 - `security/windows-path-validation-cases` — `f4d090d43c39c4718ccc95f98a46bf2cbd7275dc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-root-handle-acquisition-gate` — `b2f93a0f6c1bbd851053049b57ff3c6c91693789` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-root-handle-proof` — `8ea94d4323b0b468877dfcab5a1581e2ae59f402` — review state: reviewed at code head 555ad8763fac5b6ac580898240940acf87a9829b; documentation-only follow-up at 8ea94d4323b0b468877dfcab5a1581e2ae59f402; independent approval pending.
@@ -1705,13 +1705,40 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Next review order
 
-1. PR #67 Windows NTFS allowlist.
-2. PR #64 Windows x64 FFI ABI and PR #66 128-bit file identity.
-3. PR #57–#59 Windows reparse/mutation tests and PR #70 real secondary-volume mount point.
-4. Continue dependency-ordered native and repository-wide review. **All branches reviewed: NO.**
+1. PR #64 `security/windows-ffi-x64-abi` and PR #66 `security/windows-file-id-info` — inspect ABI/layout and stable 128-bit handle-derived identity claims at their current exact heads.
+2. PR #57–#59 Windows reparse/mutation tests and PR #70 real secondary-volume mount point.
+3. Continue dependency-ordered native and repository-wide review. **All branches reviewed: NO.**
 
 ### Change log — 2026-12-04
 
 - Refreshed 179 branch heads and 155 open PRs; preserved all branches in the coding-review backlog.
 - Reviewed PR #60 exact code head, posted findings, and updated the roadmap with its evidence boundary.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
+
+### Repository-wide inventory and branch-review status
+
+- Refreshed both pages of the live GitHub branch inventory: **179 branches** (100 + 79). Refreshed both pages of open PRs: **155 open PRs** (100 + 55). No branch names were added or removed from the preceding census.
+- Reconciled the complete exact-head backlog against the live branch census. The inventory remains repository-wide; branches without a dated review of their exact current SHA remain pending. The tracker branch is recorded at the pre-update census SHA and advances again when this tracker update is committed.
+- PR #67 code was reviewed at `468a248f26b3a4c8c989739caa570db1ba7bf285`; its security-document follow-up is documentation-only commit `2ddfcaba9cea4a4210c141553c8b30b709c431f9`.
+- **All branches reviewed: NO.** A complete 179-branch inventory is not a line-by-line review. Exact-head review status is recorded per branch in the existing coding-review backlog.
+
+### PR #67 review result
+
+- PR: [#67 security(windows): allow only tested NTFS volumes](https://github.com/Veeresh-11/Loco-Agent/pull/67); branch `security/windows-ntfs-allowlist`; code head `468a248f26b3a4c8c989739caa570db1ba7bf285`; base PR #66; draft/open.
+- Reviewed `core/loco-core/src/windows_root_handle.rs`, `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`, and the PR discussion/review state.
+- Positive change: root admission now uses an explicit NTFS-only allowlist and fails closed when the filesystem query fails or returns any other name. ReFS/FAT/exFAT remain unsupported.
+- **Blocking finding — filesystem identity is queried by path before root-handle acquisition:** `query_filesystem_name(volume_guid_root)` calls `GetVolumeInformationW` on the volume-GUID path, then separately opens the root with `CreateFileW`. The query is not bound to the exact handle retained as authority; a volume/path state change between calls can invalidate the allowlist decision. Acquire/validate the root handle first, then query filesystem identity from that handle using a documented handle-bound API or a rigorously validated volume-identity procedure that proves the query refers to the retained handle. Fail closed if binding cannot be established.
+- **Coverage gap:** the new test proves only that the current Windows CI temp volume is NTFS and admitted. It does not test non-NTFS rejection, query failure, malformed/empty filesystem-name output, or query/open identity mismatch. Add deterministic tests around an injectable query/binding boundary and native unsupported-filesystem coverage on a suitable VM. Do not expand the allowlist beyond NTFS.
+- Exact-head CI: Rust Core Tests [#45182767243](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182767243) passed Ubuntu, Windows, and macOS jobs; Contract Validation [#45182767334](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182767334) passed. Windows-gated tests executed on Windows. These results do not resolve the handle-binding finding or establish non-NTFS behavior.
+- No prior review submissions, inline threads, or discussion comments were present. Finding posted as [top-level PR comment #7410390717](https://github.com/Veeresh-11/Loco-Agent/pull/67#issuecomment-7410390717). This is a source-level review, not independent Windows-native security approval.
+- Updated the respective Windows native-root security note on the PR branch; docs-only follow-up commit `2ddfcaba9cea4a4210c141553c8b30b709c431f9`. PR #67 remains draft/open and unaccepted pending the handle-bound query correction and stronger tests. No PRs merged/closed and no branches deleted.
+
+### Change log — 2026-12-04
+
+- Refreshed the complete 179-branch and 155-open-PR inventories and retained all branches in the coding-review backlog.
+- Reviewed PR #67 at exact code head `468a248f26b3a4c8c989739caa570db1ba7bf285`, posted the blocking finding, and updated the Windows native-root security document.
+- Updated the exact-head backlog row for `security/windows-ntfs-allowlist` to its documentation follow-up head; next review order is PR #64/#66, then PR #57–#59/#70.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
