@@ -3086,3 +3086,38 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed the four C probes, all changed architecture/security documents, and all four workflow definitions at active head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
 - Recorded macOS probe assertion weakness, protocol/documentation drift, stale implementation-status documents, native artifact workflow path-filter gap, Windows probe push-filter gap, mutable CI action/toolchain references, and exact-head CI evidence limitations. Confirmed current firmlink-record probe guards returned flags, superseding the older low-severity finding.
 - Reconfirmed 494-ahead/48-behind/83-file active branch scope and 179 unique live branches. Branch remains pending; 45 product branches reviewed, 133 pending; all branches reviewed NO. No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (core entrypoint, package metadata, and contract examples)
+
+### Exact-head scope
+
+- Revalidated active branch `build/authority-native-artifact-matrix` at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`: comparison with `main` remains 494 commits ahead, 48 behind, and 83 changed files.
+- Reviewed the remaining core crate README and library module header, Rust binary entrypoint/dispatch, root `package.json`, `core/loco-core/Cargo.toml`, contract README, v1 sidecar schema and hello example, action proposal/security decision examples, schema validation tests, and Rust sidecar integration tests.
+- Repeated live branch census: 100 results on page one and 79 on page two, 179 unique branch names. This is inventory only, not evidence that each branch's code has been reviewed.
+
+### Findings and disposition
+
+1. **Medium — core crate README has stale implementation claims and does not describe the current native adapter/sidecar boundary.** `core/loco-core/README.md` still says no IPC/sidecar, no symlink or TOCTOU protection, and describes only an initial policy prototype, despite the checked-in v1/v2 sidecar binary and Linux/macOS/Windows acquisition adapters. Its later bounded-reader caveat correctly says the standalone pathname helper is race-prone and not wired to proposal execution. Rewrite the README to distinguish (a) implemented bounded platform adapters and sidecar protocol handling, (b) prototype policy evaluation, and (c) still-absent end-to-end task consumption, authenticated approval, and privileged write/command execution. Do not imply adapters make the ordinary extension task path secure or integrated.
+2. **Medium — contract README mixes aspirational security architecture with current runtime behavior and misstates v1 wiring.** `contracts/README.md` describes Rust independently validating workspace scope, approval evidence and target state before a controlled execution primitive, while those enforcement/approval/execution integrations are not implemented. It also says the v1 design contract is not wired into runtime code, although the Rust binary accepts v1 hello/evaluate/shutdown and the v1 integration tests exercise that path. Separate normative contract intent from implemented behavior, label v1 proposal evaluation as a runtime prototype, identify v2 as the separate workspace registration/capture/revocation protocol, and state plainly that neither protocol currently authorizes privileged operations.
+3. **Medium — v1 contract test coverage does not validate the runtime's v2 dispatch or v2 message contract.** The checked-in `contracts/sidecar-stdio.schema.json` and `test_sidecar_stdio_schema.py` validate only protocol 1.0 hello/evaluate/shutdown envelopes. The Rust integration tests separately exercise v2 registration/capture/revocation, including that capture response omits file bytes and snapshot digest. This corroborates the previously tracked v1-only schema gap; maintain distinct versioned schemas and validate v2 request/response fixtures against the actual v2 DTOs rather than treating the v1 schema as the whole sidecar contract.
+
+### Controls confirmed
+
+- The binary entrypoint reads a bounded newline-delimited frame, dispatches protocol 2.0 to the v2 handler and handles protocol 1.0 in its legacy handshake/evaluate/shutdown loop. Both paths are custom versioned NDJSON, not JSON-RPC. The initial version dispatch and both handlers deserialize through `serde_json::Value`, so duplicate-key collapse remains the previously recorded raw-frame parsing issue.
+- The v1 integration tests exercise handshake/evaluation/shutdown correlation, handshake-before-evaluation, unknown nested proposal fields, duplicate request IDs, oversized frames, and v2 registration/capture/revocation/shutdown. The v2 capture test explicitly asserts that bytes and snapshot digest are not returned; this is a bounded capture acknowledgement, not task-content delivery.
+- Root `package.json` exposes compile/test/lint/package scripts and has no explicit repository metadata; native artifact workflow packaging-input path-filter coverage remains as previously recorded. `Cargo.toml` has semver dependency requirements and no checked-in lockfile was found in the prior repository audit; locked reproducible dependency resolution remains open.
+- No tests were executed in this review segment; source and test definitions were inspected only. No test-pass claim is made for this branch head.
+
+### Status and next task
+
+- This completes source-level review of the previously identified remaining README/library/binary/package/contract-example portion, but does not complete reconciliation of every one of the 83 changed paths or resolve the accumulated findings. Keep `build/authority-native-artifact-matrix` **pending**.
+- The 133 pending product branches remain listed in the existing coding-review section; no branch names were removed or promoted. Status remains **45 product branches reviewed / 133 pending / 1 tracker branch**. **All branches reviewed: NO.** The 179-name census is not a substitute for branch-by-branch source review.
+- Next task: reconcile the remaining changed-path inventory and review/resolve the open findings, then obtain exact-head CI evidence for Rust, contract, TypeScript, and native artifact workflows. Do not merge/close PRs or delete branches until the secondary branch audit and required review gates are complete.
+- No product source changes, PR merges/closures, or branch deletions were made in this segment.
+
+### Change log — 2026-12-04
+
+- Reviewed core crate README/library entrypoint, v1/v2 Rust binary dispatch, package and Cargo metadata, contract documentation/examples/schema tests, and Rust sidecar integration tests at active head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
+- Recorded stale core README claims, contract README implementation-status overstatement, and v1-only contract schema/test coverage for the v2 runtime. Confirmed v2 capture integration test checks that payload bytes and snapshot digest are not returned.
+- Reconfirmed 494-ahead/48-behind/83-file scope and 179 unique branches. Branch remains pending; 45 product branches reviewed, 133 pending; all branches reviewed NO. No tests executed, PRs merged/closed, or branches deleted.
