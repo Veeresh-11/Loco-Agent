@@ -4208,3 +4208,34 @@ Every branch below remains pending unless the dated review register explicitly r
 - Found and fixed the PR #179 client decision-correlation gap exposed by the shared-vector CI failure; added a mismatched-decision regression and updated the fake authority to echo request IDs.
 - Updated the security design with exact source findings, CI evidence, remediation commits and outstanding independent review.
 - Reconciled live branch names to 182; status remains 56 reviewed / 125 pending / 1 tracker-only. **All product branches reviewed: NO.** Exact live head SHA verification across all branches remains outstanding.
+
+
+## Coding-review continuation — 2026-12-04 (PR #179 exact-head validation poll and branch inventory refresh)
+
+### Task executed
+- Re-opened the canonical tracker on `docs/project-progress-tracker` and verified its next queue item: poll PR #179 exact-head workflows, re-check the updated proposal-ID client and shared parity tests, and refresh the full branch-name inventory.
+- PR #179: `fix/canonical-proposal-id-validation`, head `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8`, base `build/authority-native-artifact-matrix`; remains open/draft and GitHub reports mergeable at this check.
+- Reviewed the complete PR #179 patch across `contracts/proposal-id-vectors.json`, `contracts/security-decision.schema.json`, Rust policy validation, TypeScript sidecar request/response validation and Jest tests. The patch defines the canonical proposal ID as 1–128 ASCII bytes in `[A-Za-z0-9._:-]`, rejects invalid input before transport, requires returned decision ID equality with the submitted ID, and uses common Rust/TypeScript vectors.
+
+### Exact-head CI evidence
+- TypeScript CI run [#47387740104](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387740104): completed successfully on the current PR head.
+- Contract Validation run [#47387739935](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387739935): completed successfully on the current PR head.
+- Rust Core Tests run [#47387739901](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387739901): not complete at this poll. Seven of nine jobs had passed (Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 Intel and macOS 26 Intel); macOS 26 arm64 was in progress and macOS 15 arm64 queued.
+- Authority Native Artifact Builds run [#47387740534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387740534): queued; no target/package result claimed.
+- PR #179 review submissions: none. Inline review threads: none. Independent review remains pending. Status remains **partially validated; Rust matrix/artifact checks and independent review outstanding**. No approval, write, patch or command capability is enabled.
+
+### Branch inventory and code-review status
+- Re-fetched both branch-search pages: **182 unique live branch names** (100 + 82).
+- The current tracker branch text has a prior exact-head review ledger of **56 reviewed / 125 pending / 1 tracker-only documentation row** (182 total). This is the last row-status accounting recorded by the canonical tracker; no branch-search SHA is provided by the connector, so this pass cannot refresh every live branch head SHA.
+- **All product branches reviewed: NO.** Keep the 125 pending product branches in the existing coding-review backlog. The two latest fix branches (#178 and #179) are present in that tracker history as pending review entries; this pass does not count either as reviewed because independent review is absent and #179's full CI is unfinished.
+- The repository currently has at least the 182 enumerated branches. Branch names matching the inventory do not establish current-head review. Full open-PR census and exact per-branch SHA refresh remain part of the secondary audit; do not close branches or PRs during this phase.
+
+### Review disposition and next task
+- No new defect was confirmed in the scoped PR #179 patch re-review. Positive checks: canonical ID validator is applied before request transport and to decision responses; returned ID equality is enforced; shared vectors cover ASCII boundaries and invalid Unicode/control/line-separator examples.
+- Keep the parent branch `build/authority-native-artifact-matrix` pending its cumulative review ledger and inherited security findings. Keep PRs #178 and #179 open/draft pending independent review and exact-head CI.
+- Next: finish PR #179 Rust Core Tests and native artifact workflow; if either fails, inspect job logs and fix on the same feature branch with a fresh exact-head run. Then obtain independent review for #178/#179. After those gates, continue the planned protocol 2.1 fixture and capability-negotiation design; protocol 2.0 remains unchanged.
+- No PRs were merged/closed and no branches were deleted. The final secondary audit remains scheduled after implementation tasks are complete.
+
+### Change log — 2026-12-04
+- Revalidated PR #179's current exact-head TypeScript and Contract Validation success; Rust matrix remained 7/9 passed with two macOS jobs incomplete; native artifact workflow queued.
+- Refreshed live branch inventory to 182 unique names. Preserved 56 reviewed / 125 pending / 1 tracker-only status and **All product branches reviewed: NO**; no false claim of complete code review was made.
