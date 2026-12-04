@@ -1344,17 +1344,17 @@ Every branch below remains pending unless the dated review register explicitly r
 - `design/authority-approval-issue-consume-contract` — `25c15b442f1afa2994caed2039b7735a5cff9bfa` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `design/authority-workspace-protocol-v1` — `a5e3cc4ffd3342bf71bb1ca9e8a1bfc4a2293a22` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `design/rust-authority-snapshot-integration` — `17ab28990bda36fd223cecf7e543ddd40bd1251b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `design/rust-sidecar-stdio-protocol` — `1623ad08aa05e6e6e997c54015a7d185d47c407a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `design/rust-sidecar-stdio-protocol` — `1623ad08aa05e6e6e997c54015a7d185d47c407a` — reviewed at exact head; NDJSON schema/docs scoped to proposal evaluation; raw duplicate-JSON-key detection absent from schema tests. Finding posted in PR #92 comment #7411212525.
 - `design/secure-workspace-read-acquisition` — `4acbee29e26fc93896c9f74c6adffe89f4c555cc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/accurate-capabilities-and-limitations` — `bd561a604a29aa52f5fca8c938419ba683c20d74` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/authority-attestation-verification-readiness` — `71523ae58a98a8faf168094b38ab98cd8fefee68` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/authority-runtime-verification-contract` — `71e64e8ce84da231c0222b20fca987d30b6543d1` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/complete-typescript-operation-inventory` — `3416964f94bf021ff8295b82d05f21c12a045ed2` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/local-storage-ipc-security-boundary` — `a9328a73b01c12b8827af62850fb89ec60e65abe` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `docs/local-storage-ipc-security-boundary` — `a9328a73b01c12b8827af62850fb89ec60e65abe` — reviewed at exact head; private storage/SQLite/WAL/IPC design accurately scoped; stale PR #83 and PR #73 roadmap claims flagged in PR #91 comment #7411200251.
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `cd6aa1f9c0c7d872e8e442bbab36baa1dd3497da` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `6a3b3d466dc7109a57486112fe5427b8b92d11d5` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2253,6 +2253,33 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #88–#90 at exact heads; recorded lock inversion, persistent retention, and SQLite page/WAL limits.
 - Updated exact-head backlog rows for `security/bound-approval-challenge-cache`, `security/persistent-approval-retention`, and `security/sqlite-storage-bounds`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #91–#92 local storage and sidecar protocol)
+
+### PR #91 — local storage and IPC boundary
+
+- PR #91 exact head `a9328a73b01c12b8827af62850fb89ec60e65abe` reviewed. The new document accurately distinguishes SQLite main DB page ceiling from aggregate DB/WAL/SHM/temp/backup quota, specifies private per-user storage and recovery requirements, and compares Linux/macOS/Windows peer-credential candidates without claiming they prove human approval.
+- No runtime CI is expected for docs-only scope. Inherited roadmap inaccuracies remain: PR #83 challenge IDs are described as caller-supplied despite PR #84 generating OS-random IDs, and PR #73 firmlink enforcement is overstated. Finding posted as PR #91 comment #7411200251.
+
+### PR #92 — Rust sidecar stdio protocol
+
+- PR #92 exact head `1623ad08aa05e6e6e997c54015a7d185d47c407a` reviewed. The v1 schema and protocol doc define proposal-evaluation-only NDJSON, 12 MiB bounded frames, correlation IDs, strict schema, one outstanding request, deadlines, stderr-only diagnostics, parent-owned child lifecycle, and explicit non-authorization semantics.
+- Contract Validation [#45327902987](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45327902987) passed. No Rust Core Tests are expected for this schema/docs-only PR; no working Rust binary target or TypeScript bridge exists yet.
+- **Finding — duplicate JSON keys:** the protocol says duplicate keys are rejected, but JSON Schema and the current Python tests validate parsed objects and cannot detect duplicate keys after parser collapse. Require raw-token/parser-level duplicate detection and add raw NDJSON vectors for duplicate top-level/nested keys, plus escaped control characters in IDs. Finding posted as PR #92 comment #7411212525.
+
+### Updated next review order
+
+1. PR #93 next sidecar implementation/contract integration branch — inspect raw framing parser, duplicate-key detection, bounded allocation, stdout/stderr isolation, child lifecycle and cross-language parity.
+2. Resolve PR #83/#86 stale clock reads; PR #86/#88/#89 deadline cache lifecycle and lock ordering; PR #90 DB/WAL aggregate quota limits; PR #79 challenge ID policy.
+3. Correct stale roadmap docs in PR #78/#91 descendants; keep issue #74 same-volume firmlink unresolved.
+4. Resolve native cleanup/race/ABI gates: PR #69/71 cleanup, PR #57/#59 deterministic races, PR #64 SDK ABI, PR #67 Windows filesystem identity and PR #77 macOS volume identity.
+5. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #91 and #92 at exact heads; recorded stale roadmap status and duplicate JSON key parser requirements.
+- Updated exact-head backlog rows for `docs/local-storage-ipc-security-boundary` and `design/rust-sidecar-stdio-protocol`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
