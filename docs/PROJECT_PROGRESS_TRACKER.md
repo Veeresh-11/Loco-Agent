@@ -2732,3 +2732,42 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed the TypeScript v2 sidecar client and its adversarial tests; recorded missing proposal-ID binding and missing packaged-executable resolver/integration evidence.
 - Confirmed extension activation and the normal agent task path are unchanged from `main`, so the sidecar is not yet the production enforcement path.
 - Kept the large authority-artifact branch pending; repository-wide counts remain unchanged. No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (build/authority-native-artifact-matrix: platform adapters and workspace capture stack)
+
+### Exact-head and diff-scope correction
+
+- Re-confirmed the live branch is exactly `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8` (compare against recorded SHA: identical, 0 ahead / 0 behind).
+- A fresh compare against `main` reports **494 commits ahead, 48 behind, and 83 changed files**. This supersedes the earlier 80-file count recorded in the prior continuation; use 83 as the current compare result. The branch remains a large stacked diff and this review is not a complete audit of all 83 files/494 commits.
+- The exact-head pull-request workflow lookup returned the Authority Native Artifact Builds workflow as completed/successful (run #2). The lookup did not return an exact-head Rust Core Tests matrix result; do not infer that the complete native test matrix passed on this SHA from the packaging workflow alone.
+
+### Platform adapter and adversarial-test review
+
+- **Linux adapter:** reviewed root descriptor acquisition, descendant `openat2` flags (`BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV`), regular-file and hard-link checks, bounded reads, exact byte-count checks, before/after metadata checks, and in-module adversarial tests for symlinks, root/path replacement, hard links, FIFOs, traversal, limits and mount crossings. The source-level controls are coherent for the stated Linux 5.6+ design; metadata checks remain explicitly best-effort rather than an atomic snapshot.
+- **macOS adapter:** reviewed component-wise descriptor-relative `openat` with `O_NOFOLLOW`, APFS-only root admission, device/filesystem identity checks, descriptor/no-firmlink path comparisons, `getattrlistbulk` entry-record parsing and bounds, and malformed/overlap/entry-error/firmlink/mount tests. The parser checks record sizes, requested attribute presence, offsets, non-overlap, NUL termination and absolute no-firmlink paths. The directory scan has a 16,384-entry bound and fails closed if the requested entry is not found within the bounded scan. This is narrow APFS evidence, not general macOS filesystem support.
+- **Windows adapter:** reviewed x86_64 compile gate and ABI layout assertions, canonical volume-GUID/NTFS admission, handle-relative `NtCreateFile` traversal, `OBJ_DONT_REPARSE`, post-open reparse checks, handle-derived `FILE_ID_INFO`, restrictive sharing modes, one-link policy, bounded reads and before/after metadata equality. Tests include real junction and secondary NTFS volume fixtures, plus raw status probes. The unresolved function-specific documentation/contract concern around `OBJ_DONT_REPARSE` remains open; keep independent SDK/FFI review mandatory.
+- No additional adapter escape was established in this source-level pass. This is not a security certification. Windows remains x64/NTFS only; macOS remains APFS only; Linux remains dependent on the required `openat2` semantics. Do not generalize runner evidence beyond the recorded OS/build/architecture/filesystem combinations.
+
+### Workspace lifecycle, snapshot and patch-validation review
+
+1. **High — pathname-based workspace reader remains TOCTOU-prone, but is explicitly prototype-only.** `workspace_fs.rs` calls `validate_workspace_path`, then `metadata`, then opens by pathname. The validation and open are separate operations, so a concurrent rename/symlink replacement can change the object between checks. Its module documentation explicitly disclaims race safety and the source is not wired into the authority v2 capture path. Keep it out of any privileged execution path; remove it or replace it with the retained-handle adapter before integration.
+2. **Medium — patch hunk range parser does not validate numeric start coordinates.** `patch_validation.rs::range_count` strips the leading sign and parses only the optional count after the comma; it ignores the start coordinate. Malformed headers such as non-numeric start positions can therefore pass this validator when the line counts match. Parse the full unified-diff range grammar (including numeric start/count and legal zero-count forms) or use a vetted parser, and add malformed-start tests. This remains an envelope validator only, not an apply/write API.
+3. **Medium — patch target path validation is weaker than the shared portable path contract.** `validate_patch_proposal` rejects empty/absolute/traversal/backslash/colon forms but does not call `is_safe_portable_relative_path`; Windows reserved device names, trailing dot/space and forbidden characters can pass this local target check. Reuse the shared portable-path validator and add cross-platform invalid-name tests before this validator is used by a future executor.
+4. **Integration boundary confirmed:** `workspace_factory` delegates to the platform adapters and rejects unsupported platforms; `workspace_registry` owns adapters under random 256-bit process-local handles, caps registrations at 16, and supports explicit revocation. The code and comments correctly state that handles are lookup identifiers, not authentication or approval. `workspace_snapshot`/canonical snapshot digest bind path, workspace, length, digest and identity, but validation/digest calculation alone does not reacquire the target or prove freshness.
+5. **Approval/operation gap remains:** no reviewed path consumes a verified human approval and then reopens/revalidates the target immediately before a write/command. `workspace_fs` remains an explicitly unsafe prototype; the v2 handler still discards captured bytes after acknowledgement. No write/command execution capability should be enabled on this basis.
+
+### Disposition and next work
+
+- Keep `build/authority-native-artifact-matrix` **pending** in the coding-review register. This continuation reviewed the adapter and workspace-stack files listed above, but does not cover all 83 changed files. Earlier findings (Cargo lock, duplicate JSON keys, incomplete workflow path filters, mutable action/toolchain refs, missing proposal-ID binding, no production resolver/integration, and Windows API contract) remain open.
+- Next review section: inspect the remaining contract/schema and cross-language canonical digest test files, then the remaining documentation and C probe sources; reconcile every one of the 83 compare-file entries before any status promotion.
+- Live branch census refreshed: 179 branch names (100 + 79), 179 unique. Existing coding-review backlog: 179 rows, 179 unique; no missing live names, stale names or duplicate rows.
+- Current exact-head register remains **45 product branches reviewed; 133 product branches pending; 1 tracker branch** (179 total). **All branches reviewed: NO.** The 179-name inventory is reconciled, but 133 product branches remain pending exact-head code review.
+- No PRs merged/closed and no branches deleted.
+
+### Change log — 2026-12-04
+
+- Reviewed the Linux/macOS/Windows adapter and in-module adversarial tests, workspace factory/registry/snapshot contracts, shared portable-path validator and patch validator.
+- Added findings for malformed unified-diff range coordinates and patch target path-validation drift; reaffirmed the path-based workspace reader is TOCTOU-prone and must remain disconnected from privileged operations.
+- Corrected the current branch compare scope to 83 changed files (494 ahead/48 behind); exact branch head unchanged. Confirmed one exact-head artifact-build workflow succeeded, but no full exact-head native test matrix was returned by the workflow lookup.
+- Kept the branch pending. Branch inventory remains 179; 45 product branches reviewed and 133 pending. No PRs merged/closed and no branches deleted.
