@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `2ef74c1289aabae5879b95b5d1f6bf9baf59cae2` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `d9b848c7eb1550d995a056bf16b400be59f75bcc` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1488,7 +1488,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `test/macos-bulk-record-parser-hardening-v2` — `2d2a153c8775f075f69bd79a162be550bea11472` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-diagnostic-c-record-fixtures` — `36bbc51c4c6934438c18e5400d265857efc5182e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-firmlink-extended-bulk-evidence` — `bee16c6261bbe614010d407626f3b8b8292bd586` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `test/macos-firmlink-volume-boundary` — `eb0928ff1519b6c3606823ff41433fbc8ecf2004` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `test/macos-firmlink-volume-boundary` — `eb0928ff1519b6c3606823ff41433fbc8ecf2004` — reviewed at exact head; no firmlink enforcement/test exists in current diff; only diagnostics and nested-APFS test run. Blocking finding posted in PR #73 comment #7410981718; earlier signal mismatch #7121196759 remains unresolved.
 - `test/macos-intermediate-directory-swap-race` — `147164f5e28359dc4a3cbb59bc43d8c38c57eb8a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-nested-apfs-mount-boundary` — `b9159e4f41f4338c0386022f293743e41b45c94a` — reviewed at exact head; APFS sparse-image fixture and distinct-device boundary assertion reviewed; blocking cleanup finding posted in PR #69 comment #7410946984. Exact-head tests pass, but detach-failure cleanup must fail visibly and preserve the backing image.
 - `test/macos-nested-firmlink-preflight` — `db225ce9e29b73d92afd095b7b028d2fa45f29d8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1919,6 +1919,32 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #72 at exact head; verified Linux ext4 fixture, bind-mount and ext4 test execution, and ext4 cleanup from Ubuntu logs.
 - Updated exact-head backlog row for `test/linux-distinct-filesystem-mount-boundary`; retained inherited PR #71 cleanup finding.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #73 macOS firmlink boundary claim)
+
+### PR #73 — current exact-head review
+
+- PR: [#73 test(macos): verify APFS /Users firmlink boundary](https://github.com/Veeresh-11/Loco-Agent/pull/73); branch `test/macos-firmlink-volume-boundary`; exact reviewed head `eb0928ff1519b6c3606823ff41433fbc8ecf2004`; base PR #72; draft/open.
+- Reviewed all current changed files and the exact-head macOS workflow log. The unique Rust adapter diff only reformats existing open statements and adds a comment that firmlink containment is not claimed. No parent-entry metadata lookup, `SF_FIRMLINK` enforcement, or firmlink-specific native rejection test is present at this head.
+- The workflow's `ls -ldO` and `/usr/share/firmlinks` step is diagnostic only. Exact-head Rust Core Tests [#45320296367](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45320296367) and Contract Validation [#45320296469](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45320296469) passed. Inspected macOS job #138196948114: the nested APFS test passed, but no firmlink-specific test ran. Therefore green CI does not validate firmlink rejection.
+- Earlier PR comment [#7121196759](https://github.com/Veeresh-11/Loco-Agent/pull/73#issuecomment-7121196759) records a previous experiment where the runner exposed `0x00100000`, not `SF_FIRMLINK (0x00800000)`. The current exact head does not resolve that mismatch.
+- **Blocking finding:** either keep this explicitly diagnostic/research-only, or implement a documented parent-entry firmlink signal and a native test that discovers a real firmlink and verifies capture is rejected before opening. Do not reinterpret `sunlnk`, `SF_NOUNLINK`, or unrelated flags as firmlink without authoritative evidence. Finding posted as [PR comment #7410981718](https://github.com/Veeresh-11/Loco-Agent/pull/73#issuecomment-7410981718).
+- Keep PR #73 draft/open; issue #74 remains a separate firmlink acceptance gate. No merge/close/delete action taken.
+
+### Updated next review order
+
+1. PR #75 `test(macos): inspect raw firmlink attribute records` — review the raw native-record probe, record bounds, requested attribute set/order, and whether its evidence can distinguish firmlinks from `sunlnk`/`SF_NOUNLINK` without guessing.
+2. PR #76 APFS volume identity investigation, then PR #77 handle-derived volume identity and PR #78 validation notes; reconcile same-volume firmlink semantics with actual XNU/API evidence.
+3. Fix PR #69 APFS and PR #71 Linux bind-mount cleanup failure handling; verify PR #72's ext4 cleanup remains fail-closed.
+4. PR #57/#59 deterministic race fixes; PR #64 SDK ABI probe; PR #66 approval freshness; PR #67 handle-bound filesystem identity.
+5. Continue remaining native platform and authority/approval branches in dependency order.
+6. **All branches reviewed: NO** until every exact current branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #73 exact head and found no current firmlink enforcement/test despite the PR title; posted blocking finding #7410981718.
+- Updated exact-head backlog row for `test/macos-firmlink-volume-boundary`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
