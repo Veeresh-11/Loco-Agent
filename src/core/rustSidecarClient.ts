@@ -67,6 +67,10 @@ export class RustSidecarClient implements vscodeDisposable {
   }
 
   async evaluate(proposal: JsonObject, signal?: AbortSignal): Promise<SidecarDecision> {
+    if (typeof proposal.proposalId !== 'string' || !isValidId(proposal.proposalId)) {
+      throw new Error('Proposal identifier is invalid.');
+    }
+    const expectedProposalId = proposal.proposalId;
     const response = await this.request({
       messageType: 'evaluate',
       proposal
@@ -79,7 +83,7 @@ export class RustSidecarClient implements vscodeDisposable {
     }
     const decision = response.decision;
     if (decision.contractVersion !== POLICY_CONTRACT_VERSION ||
-        typeof decision.proposalId !== 'string' || decision.proposalId.length < 1 || decision.proposalId.length > 128 ||
+        typeof decision.proposalId !== 'string' || decision.proposalId !== expectedProposalId ||
         !['deny', 'approval_required', 'allow'].includes(String(decision.decision)) ||
         typeof decision.reasonCode !== 'string' || !/^[A-Z0-9_]{1,64}$/.test(decision.reasonCode) ||
         typeof decision.message !== 'string' || decision.message.length > 2000) {
@@ -336,7 +340,7 @@ export class RustSidecarClient implements vscodeDisposable {
       let parsed: unknown;
       try {
         const text = new TextDecoder('utf-8', { fatal: true }).decode(frame);
-        parsed = JSON.parse(text);
+        parsed = parseJsonRejectingDuplicateKeys(text);
       } catch {
         this.fail(new Error('Sidecar emitted an invalid UTF-8 or JSON frame.'));
         return;
@@ -387,6 +391,77 @@ export class RustSidecarClient implements vscodeDisposable {
 }
 
 interface vscodeDisposable { dispose(): void; }
+
+
+/** Parse a protocol frame only after rejecting duplicate keys at every object depth. */
+function parseJsonRejectingDuplicateKeys(text: string): unknown {
+  let index = 0;
+  const skipWhitespace = () => {
+    while (index < text.length && (text[index] === ' ' || text[index] === '\\n' ||
+      text[index] === '\\r' || text[index] === '\\t')) index += 1;
+  };
+  const parseString = (): string => {
+    const start = index;
+    if (text[index] !== '"') throw new Error('Expected JSON string.');
+    index += 1;
+    while (index < text.length) {
+      const character = text[index++];
+      if (character === '"') return JSON.parse(text.slice(start, index)) as string;
+      if (character === '\\\\') index += 1;
+    }
+    throw new Error('Unterminated JSON string.');
+  };
+  const parseValue = (): void => {
+    skipWhitespace();
+    const character = text[index];
+    if (character === '"') {
+      parseString();
+      return;
+    }
+    if (character === '{') {
+      index += 1;
+      skipWhitespace();
+      if (text[index] === '}') { index += 1; return; }
+      const keys = new Set<string>();
+      while (index < text.length) {
+        skipWhitespace();
+        const key = parseString();
+        if (keys.has(key)) throw new Error('Duplicate JSON object key.');
+        keys.add(key);
+        skipWhitespace();
+        if (text[index++] !== ':') throw new Error('Expected JSON object colon.');
+        parseValue();
+        skipWhitespace();
+        const delimiter = text[index++];
+        if (delimiter === '}') return;
+        if (delimiter !== ',') throw new Error('Expected JSON object delimiter.');
+      }
+      throw new Error('Unterminated JSON object.');
+    }
+    if (character === '[') {
+      index += 1;
+      skipWhitespace();
+      if (text[index] === ']') { index += 1; return; }
+      while (index < text.length) {
+        parseValue();
+        skipWhitespace();
+        const delimiter = text[index++];
+        if (delimiter === ']') return;
+        if (delimiter !== ',') throw new Error('Expected JSON array delimiter.');
+      }
+      throw new Error('Unterminated JSON array.');
+    }
+    const start = index;
+    while (index < text.length && ![' ', '\\n', '\\r', '\\t', ',', ']', '}'].includes(text[index])) index += 1;
+    if (index === start) throw new Error('Expected JSON value.');
+  };
+
+  parseValue();
+  skipWhitespace();
+  if (index !== text.length) throw new Error('Unexpected trailing JSON content.');
+  // Native parsing remains responsible for full JSON grammar and value construction.
+  return JSON.parse(text) as unknown;
+}
 
 function protocolError(response: JsonObject): Error {
   const error = response.error as JsonObject;
