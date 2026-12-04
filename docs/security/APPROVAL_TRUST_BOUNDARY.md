@@ -163,3 +163,22 @@ The connection also sets `PRAGMA journal_size_limit=1048576` (1 MiB) and `PRAGMA
 The configured main-database cap is a page-based ceiling, so the effective byte limit is rounded down to a whole page. This does not bound filesystem allocation metadata, WAL shared-memory sidecar size, temporary files, backup copies, or total application storage. A true hard quota for the complete database/WAL/SHM set requires an OS/filesystem quota or a dedicated storage boundary, and remains future work. No `journal_mode=OFF` or unsafe durability downgrade is used. The approval store remains a prototype and cannot authorize production writes or commands.
 
 SQLite references: [PRAGMA max_page_count and journal_size_limit](https://www.sqlite.org/pragma.html), [WAL checkpointing and checkpoint starvation](https://www.sqlite.org/wal.html), and [SQLite database page-count limits](https://www.sqlite.org/limits.html).
+
+
+## Approval expiry must be sampled after SQLite lock acquisition — 2026-12-04
+
+The approval-store review of PRs #83, #86, #89 and #90 identified an unresolved expiry-enforcement gap. The current `issue()` and `consume()` paths sample both the Rust-owned Unix clock and monotonic clock before acquiring an SQLite `IMMEDIATE` write transaction. Each connection has a 5-second SQLite busy timeout. A caller can therefore wait for a writer lock after its time sample has been taken.
+
+For `consume()`, a challenge may expire while the caller is waiting, but the post-lock checks and conditional SQL update still use the earlier wall-clock value; the monotonic comparison likewise uses the earlier monotonic reading. If the lock is released before the busy timeout, an expired challenge can pass the stale checks. This is a security-relevant expiry enforcement gap. For `issue()`, the same ordering can shorten the effective TTL and make persistent cleanup use a stale expiry cutoff.
+
+**Required acceptance criteria:**
+
+1. Acquire the SQLite `IMMEDIATE` transaction before sampling either clock in both `issue()` and `consume()`.
+2. Derive the Unix expiry and monotonic deadline, and run persistent cleanup, from post-lock clock readings. Preserve the consistent SQLite-transaction → deadline-cache-mutex lock order.
+3. Add deterministic two-connection tests that hold a write transaction, prove the second operation is waiting for the lock, advance both injected clocks beyond a challenge deadline, then release the lock. Consumption must fail closed; issuance TTL must begin from the post-lock sample.
+4. Do not rely only on arbitrary sleeps for the lock-wait proof; use explicit test synchronization such as a SQLite busy-handler signal or equivalent.
+5. Verify clock failures after transaction acquisition roll back without consuming or partially inserting a challenge.
+
+Existing expiry and concurrency tests do not cover expiry during the SQLite busy wait. Exact-head green Rust/contract CI for PRs #83, #86, #89 and #90 does not close this finding. The follow-up is recorded in [PR #90 review comment #7415412260](https://github.com/Veeresh-11/Loco-Agent/pull/90#issuecomment-7415412260).
+
+This remains an author-side review checkpoint, not independent security approval. The approval store is still a prototype and must not authorize production writes or commands until the expiry, authenticator, IPC identity, storage protection and target-freshness gates are independently satisfied.
