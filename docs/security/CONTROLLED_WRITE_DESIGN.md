@@ -372,3 +372,42 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Exact-head register accounting remains **56 reviewed / 124 pending / 180 total**; this scoped review does not complete the parent branch's 83-path ledger. **All branches reviewed: NO.**
 - PR #140 remains open/draft at the reviewed head. No PR was merged/closed and no branch was deleted.
 - Next: continue with the remaining parent-branch Rust schema/approval call sites and then take the next pending exact-head branch from the register. Keep write/patch/command execution disabled pending remediation and independent review.
+
+
+## Coding-review continuation — 2026-12-04 (Rust decision schema and approval lifecycle call sites)
+
+### Exact-head scope
+- Reviewed PR #140 parent branch `build/authority-native-artifact-matrix`; current PR head at review start: `ef2c3faa4a1c2e94f27203206dace1a351432fc1`.
+- Inspected:
+  - `core/loco-core/src/authority_protocol_v2.rs` — blob `cb1e7d8e6de59eac369cff29c6e13eb81b2dc498`
+  - `core/loco-core/src/authority_protocol_v2_session.rs` — blob `a71e3e4cae1e9cca863c4cfad5dc5453ad3628f4`
+  - `core/loco-core/src/approval_binding.rs` — blob `ae1da2f222d7a64daa52e8b805b8c481d309e6b9`
+  - `core/loco-core/src/approval_clock.rs` — blob `2233ea4b892caab3a83d07ab39885788135db588`
+  - `core/loco-core/src/approval_store.rs` — blob `1e704c8078cf48871789223341c0c16f887ab6c0`
+  - `core/loco-core/src/security_decision_contract.rs` — blob `39b3060984c73eb56686d3ffcad427393db9bc06`
+  - `core/loco-core/src/lib.rs` — blob `8ac42d57be1d4bb0a56b5ee61ed35dd40331c327`
+  - `core/loco-core/src/bin/loco_authority/authority_v2.rs` — blob `22b01355cbe8931764883ecee037f1f0bdf03c29`
+  - `contracts/security-decision.schema.json` — blob `95a9a84c5c8a89a08965a2fb112208e6b1cbe217`
+
+### Findings and dispositions
+1. **Critical integration blocker — approval store is not wired to the protocol execution path.** `ApprovalStore::issue` and `ApprovalStore::consume` exist as Rust APIs and have unit coverage, but the inspected v2 stdio handler imports neither ApprovalStore nor approval binding. Its `evaluate` arm calls only `evaluate(&request.proposal, PolicyConfig::default())` and serializes that policy decision. The register/capture/revoke arms do not issue or consume approval challenges, and capture drops the trusted bytes before returning only `captured` and `byteLength`. Therefore no end-to-end capture -> proposal -> challenge -> authenticated user approval -> fresh capture -> consume sequence exists in this handler. A policy `ApprovalRequired` result is not an approval grant and must not be treated as executable authority.
+2. **High — approval freshness clocks are sampled before the SQLite write lock.** `ApprovalStore::consume` obtains wall-clock and monotonic timestamps and validates snapshot age before opening its `IMMEDIATE` transaction. It can then wait for SQLite's busy timeout before reading the challenge and consuming it, while reusing the pre-lock timestamps. A delay can make the snapshot older than `MAX_APPROVAL_SNAPSHOT_AGE` or the challenge expired after the pre-lock sample yet still pass the later checks against stale time. Re-sample both clocks and re-check snapshot freshness and expiry after acquiring the write reservation, before binding verification/update. Add a deterministic test that blocks transaction acquisition across the freshness/expiry boundary.
+3. **High — published decision schema and Rust DTO are not a single enforced wire contract.** `SecurityDecisionContract` makes `expiresAt` and `approvalChallenge` optional for every decision kind. The JSON Schema also makes them optional and does not conditionally require expiry for `allow`; it permits an allow decision with no expiry. More importantly, the Rust `ApprovalChallengeContract` contains `challengeId`, `actionDigest`, and `expiresAt`, but omits the snapshot digest retained in `ApprovalChallenge`. This published wire DTO cannot independently express the full action + snapshot binding that the internal store verifies. Define decision-specific schema constraints and version the full challenge contract before any consumer can rely on it.
+4. **High — v2 handler response shape bypasses the published SecurityDecisionContract.** The handler emits an outer v2 `decision` envelope containing requestId and a nested raw `SecurityDecision` from `lib.rs`. It does not construct `SecurityDecisionContract`, so the nested object has no `requestId`, `issuedAt`, `expiresAt`, or `approvalChallenge` fields required/defined by the published v1 decision schema. The v2 protocol envelope and v1 decision contract are distinct shapes; do not validate one as the other or claim schema parity. Publish and test an explicit v2 decision-response schema/DTO or deliberately adapt the handler through a versioned contract.
+5. **Medium — Rust v2 DTO strictness is local, not raw-frame duplicate-key protection.** The DTOs use `deny_unknown_fields`, and session state enforces one hello, unique request IDs, a 4096-request budget and terminal shutdown. However, handler parsing first converts each JSON frame into `serde_json::Value`, then deserializes that value into strict DTOs. Duplicate object keys can be collapsed by the generic Value parser before DTO validation. This review does not re-test the previously recorded duplicate-key issue; it remains open and requires a duplicate-aware raw JSON parser or equivalent pre-deserialization rejection.
+6. **Positive controls retained:** approval IDs are generated from 256-bit random values in the store; TTL is capped at 300 seconds; snapshot freshness is capped at 30 seconds; process epoch invalidates prior-process challenges; action and snapshot digests are compared; SQLite uses immediate transactions for single-use consumption; the v2 session bounds request count and request IDs. These controls do not provide authenticated human approval or solve the missing handler integration.
+7. **No production execution path is enabled:** crate documentation explicitly says the security core evaluates proposals only and does not execute commands or read/write workspace files. No approval endpoint, patch executor or command executor was added in this review.
+
+### Required next implementation/review work
+- Add a protocol-level approval lifecycle design and endpoint only after defining the authenticated host/sidecar trust boundary; bind challenge to workspace registration, canonical action, snapshot identity/content digest, expiry and user-approval evidence.
+- Move freshness/expiry sampling and checks inside the locked consume transaction; add deterministic lock-delay tests.
+- Define a versioned decision DTO/schema pair with conditional requirements (especially expiry and snapshot-bound challenge fields), and validate actual handler output against that schema in cross-language tests.
+- Parse raw JSON with duplicate-key rejection before conversion to generic values.
+- Keep all writes, patch application and command execution disabled until the end-to-end approval path and native retained-handle executor are implemented and independently reviewed.
+
+### Validation and branch status
+- This was source review only. No runtime source or tests were changed/executed; no exploit was run. The findings are not independent security approval.
+- Parent branch remains **pending full review**; this scoped group of Rust files does not complete its 83-path ledger.
+- Live branch census was refreshed: 180 unique names across two pages. The existing tracker coding-review register contains 180 unique branch-name rows; 0 live names are missing and 0 register names are stale. The branch-search endpoint returned names only, not current head SHAs, so this census does **not** revalidate all 180 exact heads.
+- Exact-head review accounting remains the tracker's **56 reviewed / 124 pending / 180 total**. **All branches reviewed: NO.** Preserve all 124 pending rows; do not promote a branch based on this scoped parent review.
+- No PRs were merged/closed and no branches were deleted.
