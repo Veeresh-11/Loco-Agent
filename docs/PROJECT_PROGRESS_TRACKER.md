@@ -4153,3 +4153,8 @@ Every branch below remains pending unless the dated review register explicitly r
 - Poll all four exact-head CI workflows for PR #179, resolve any failure and record final outcomes.
 - Obtain independent review for PR #178 duplicate-aware raw-frame parsing and PR #179 cross-language identifier parity. Do not merge either based solely on CI.
 - After proposal-ID parity passes review, continue the protocol 2.1 shared fixture and explicit version/capability negotiation design. Keep privileged execution disabled.
+
+
+### Register head refresh — 2026-12-04 (canonical proposal-ID design update)
+- Refreshed `build/authority-native-artifact-matrix` to current PR #140 head `717b0b92a89020c4f0d80033e20bb529924fa888` after the security design document update. Parent branch remains pending full code review; this head refresh does not count as review.
+- PR #179's base branch has advanced through documentation-only commits after PR creation. Recheck mergeability/base integration before any merge decision; do not treat the original PR base SHA as current.
