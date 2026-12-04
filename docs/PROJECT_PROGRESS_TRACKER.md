@@ -2533,3 +2533,33 @@ Every branch below remains pending unless the dated review register explicitly r
 - Current register: 179 unique branch rows; 43 product branches have exact-head review records, 135 product branches remain pending, and one row is the tracker branch itself.
 - The current branch/PR inventory remains 179 branches and 155 open PRs. All product branch names and SHAs match; only the tracker branch changes with this commit.
 - **All branches reviewed: NO.**
+
+# Coding review continuation — 2026-12-04 (PR #93 Rust sidecar child)
+
+### PR #93 — bounded Rust stdio sidecar
+
+- PR: [#93 feat(rust): add bounded stdio authority sidecar](https://github.com/Veeresh-11/Loco-Agent/pull/93); branch `feat/rust-sidecar-stdio-server`; exact reviewed head `9b884836ee1b76aee60be0217d478edb124263db`; base PR #92; draft/open.
+- Reviewed the complete child-side Rust diff, protocol/schema changes, subprocess tests, and existing PR discussion.
+- Positive implementation: uses bounded frame reads (12 MiB), stderr-only diagnostics, handshake before evaluate, strict serde unknown-field rejection for message DTOs and proposal DTOs, request ID uniqueness, 4,096 request lifecycle cap, sequential decision responses, and graceful shutdown. No workspace read/write or command execution is implemented.
+- Exact-head Contract Validation run #45328109250 passed; exact-head Rust Core Tests run #45328109282 passed (both completed successfully).
+- No formal GitHub review submissions or inline review threads were present at this head. The connector timeline contains a prior author-posted review comment with the following findings; they remain unresolved:
+  1. **Duplicate JSON object keys are not rejected before serde_json::Value parsing.** `serde_json::from_str::<Value>` accepts repeated object keys and retains the last value. Add duplicate-key rejection at raw JSON token/deserializer level before any Value construction, with top-level, nested, escaped-key, and duplicate critical-field fixtures.
+  2. **Request-limit boundary is inconsistent/off by one.** The code increments `request_count` and checks `> MAX_REQUESTS_PER_PROCESS`, then separately checks `seen_ids.len() >= MAX_REQUESTS_PER_PROCESS` after every message. Since the handshake consumes one ID, the post-loop condition can terminate at the configured count before the explicit evaluate limit response; the advertised 4,096 evaluation allowance is not actually the same as total unique IDs. Define whether the cap includes handshake/shutdown, enforce one consistent limit before accepting the next request, and test exactly at and one beyond the boundary.
+  3. **Frame/parser regression tests are incomplete.** Add explicit CRLF, exact maximum, max+1 with newline, unterminated max+1, empty/blank, invalid UTF-8, malformed JSON, duplicate keys, repeated hello, unknown message type, and unknown fields in each envelope. Include multi-frame input and assert stdout contains only complete protocol JSON lines.
+  4. **Schema/runtime error behavior differs.** Some malformed/unsupported requests terminate with stderr only while schema defines correlated error frames. Document the deliberate mapping and test every fatal/nonfatal category. Never emit an error response with an unvalidated/malformed request ID.
+  5. Child cannot enforce deadlines while blocked reading stdin; retain parent-enforced handshake/request timeout and process termination/reaping as an integration requirement in PR #94.
+- Review disposition: do not merge #93 yet. It remains a proposal-evaluation-only prototype and cannot provide authorization or enable privileged functionality.
+- Existing discussion contains findings; no new PR comment was added in this pass. Do not count a prior author comment as independent approval.
+
+### Next execution/review order
+
+1. Fix #93 duplicate-key rejection, request-limit semantics, and frame/error contract tests; rerun exact-head Contract Validation and Rust Core Tests.
+2. Re-review #94 parent bridge at its newest head after checking whether the previously recorded proposal-ID binding, exact capability/response schema, duplicate-key detection, cleanup, and full-source lint findings are resolved.
+3. Continue #176, APFS/Linux cleanup, approval-store freshness/concurrency, native filesystem trust, and cross-language parity in dependency order.
+4. Preserve fail-closed behavior: no writes, patch application, command execution, or production activation until all upstream native, approval, protocol, integration, and review gates pass.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #93 at exact head `9b884836ee1b76aee60be0217d478edb124263db`; confirmed successful Contract Validation #45328109250 and Rust Core Tests #45328109282.
+- Recorded duplicate JSON key handling, ambiguous request-limit boundary, frame/error test gaps, and parent deadline dependency.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
