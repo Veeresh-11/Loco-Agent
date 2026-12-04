@@ -3432,3 +3432,43 @@ Every branch below remains pending unless the dated review register explicitly r
 - Re-reviewed approval-store clock/expiry paths across PRs #83/#86/#89/#90 and confirmed the pre-lock sampling defect remains at PR #90's current head.
 - Posted deterministic remediation/test requirements in PR #90 comment #7415412260 and updated the approval trust-boundary document on PR #91.
 - Reconciled 180 live branches to the tracker backlog; maintained 50 reviewed / 130 pending and **All branches reviewed: NO**.
+
+
+## Coding-review continuation — 2026-12-04 (PR #176 exact-head follow-up: ID validation and descriptor diagnostic)
+
+### Exact-head review and scope
+- Revalidated PR #176 at code head `36bbc51c4c6934438c18e5400d265857efc5182e`, branch `test/macos-diagnostic-c-record-fixtures`, base `fix/macos-diagnostic-probe-record-bounds-v2`. Reviewed the current TypeScript ID validator, macOS path/descriptor diagnostic, synthetic C fixture harness, workflow invocation and prior review history.
+- The subsequent tracker/documentation-only commit advanced the PR head to `43402287a16e6aaa5b7f0d16db91962266c2cea7`; it changes `docs/security/MACOS_FIRMLINK_EVIDENCE.md) to record this review. The code reviewed remains unchanged from `36bbc51c...`. The new documentation delta was fetched and verified. Exact-head CI has not been rerun on the documentation-only head.
+
+### Confirmed finding 1 — trailing line terminator accepted by TypeScript ID validator
+- `src/core/rustSidecarClient.ts:isValidId()` still uses `/^[A-Za-z0-9._:-]+$/`. JavaScript's `$` can match immediately before a final line terminator; trailing LF, CR, U+2028 or U+2029 may therefore pass the parent-side check although the Rust byte/ASCII validator rejects them.
+- A malformed provider ID can cause the parent to start/send a request that the child rejects, consuming the bounded sidecar restart budget and causing avoidable availability loss.
+- Required: exact ASCII character validation (or explicit rejection of all line terminators) and shared TypeScript/Rust acceptance vectors for LF, CR, U+2028, U+2029 and valid boundary IDs.
+
+### Confirmed finding 2 — path API syscall error still suppresses descriptor observation
+- In `scripts/macos-firmlink-record-probe.c:print_path_api_flags()`, a nonzero `getattrlistat()` result is logged and followed by immediate return. This suppresses the independent `openat()` + `fgetattrlist()` observation even when the descriptor-based query could still succeed.
+- The new helper test checks only the pure returned-flags status policy for present/omitted/malformed data; it does not exercise the syscall-error branch or prove descriptor probing occurs after that error.
+- Required: preserve the path API errno, continue to the descriptor query when the path can still be opened, keep malformed returned-buffer data as a distinct early-return condition, and add an observable test seam covering syscall failure, omitted attribute and malformed buffer.
+
+### Exact-head CI evidence
+- TypeScript CI [#46564420565](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46564420565) passed Node 20/22, with 3 suites and 34 tests per matrix run.
+- Rust Core Tests [#46564420777](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46564420777) passed Ubuntu, macOS and Windows. The macOS job compiled and ran the synthetic C fixtures and completed APFS fixture cleanup.
+- No Contract Validation run is associated/confirmed for the reviewed code head. Passing CI does not cover the two findings above.
+
+### Review actions and disposition
+- Posted the findings, required fixes and CI evidence in [PR #176 comment #7415459064](https://github.com/Veeresh-11/Loco-Agent/pull/176#issuecomment-7415459064).
+- Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` on the PR branch. Documentation commit: `43402287a16e6aaa5b7f0d16db91962266c2cea7`; new blob: `9123d60ac4a06206629c3c30b815a068c6500966`.
+- PR #176 remains open/draft. Keep it pending until both findings are corrected and exact-head CI is rerun. These diagnostic/validation findings do not establish production authorization acceptance. Issue #74 and the approval-store post-lock freshness finding remain open.
+
+### Live branch inventory and status
+- Refreshed both live branch pages: **180 branches**, **180 unique names**, no duplicates. Every live branch name is represented in the tracker backlog; no missing names.
+- Exact-head register accounting remains **50 reviewed entries / 130 pending entries / 180 total**. PR #176 was already included in the reviewed count; this follow-up does not double-count it. **All branches reviewed: NO.**
+- The code head `36bbc51c...` has a dated review record; the current PR head `43402287...` is documentation-only and has not received a new CI run. No PRs were merged or closed, and no branches were deleted.
+
+### Next review task
+- Keep PR #176 pending for the two fixes above. Next, recheck the approval-store remediation in PRs #83/#86/#89/#90 for a new post-lock clock-sampling implementation and deterministic lock-wait regression. If no fix has been pushed, continue the next pending exact-head branch in the existing coding-review register; do not mark the inherited expiry finding resolved.
+
+### Change log — 2026-12-04
+- Re-reviewed PR #176's TypeScript ID validator and macOS diagnostic continuation at exact code head; both prior findings remain.
+- Verified exact-head TypeScript and three-platform Rust CI, posted PR comment #7415459064, and updated the corresponding macOS evidence document.
+- Reconciled all 180 live branches to the tracker backlog; maintained 50 reviewed / 130 pending and **All branches reviewed: NO**.
