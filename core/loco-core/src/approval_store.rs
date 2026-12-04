@@ -368,20 +368,22 @@ mod tests {
         }
     }
 
-    fn test_store_pair_at(now: u64) -> (ApprovalStore, ApprovalStore, Arc<TestClock>) {
+    fn test_store_pair_at(now: u64) -> (tempfile::TempDir, ApprovalStore, ApprovalStore, Arc<TestClock>) {
+        let directory = tempfile::tempdir().unwrap();
+        let database = directory.path().join("approval-lock-wait.sqlite");
         let clock = Arc::new(TestClock::new(now));
         let epoch = "shared-test-process-epoch".to_string();
         let first = ApprovalStore::initialize_with_epoch(
-            Connection::open_in_memory().unwrap(),
+            Connection::open(&database).unwrap(),
             clock.clone(),
             epoch.clone(),
         ).unwrap();
         let second = ApprovalStore::initialize_with_epoch(
-            Connection::open_in_memory().unwrap(),
+            Connection::open(&database).unwrap(),
             clock.clone(),
             epoch,
         ).unwrap();
-        (first, second, clock)
+        (directory, first, second, clock)
     }
 
     fn install_lock_wait_handshake(
@@ -449,7 +451,7 @@ mod tests {
         use std::sync::mpsc;
         use std::time::Duration as StdDuration;
 
-        let (mut issuer, mut consumer, clock) = test_store_pair_at(100);
+        let (_directory, mut issuer, mut consumer, clock) = test_store_pair_at(100);
         let action = sample_action();
         let challenge = issuer.issue(&action, 10).unwrap();
 
@@ -480,14 +482,17 @@ mod tests {
         use std::sync::mpsc;
         use std::time::Duration as StdDuration;
 
-        let (blocker_store, mut issuer, clock) = test_store_pair_at(100);
+        let (_directory, blocker_store, mut issuer, clock) = test_store_pair_at(100);
         let blocker = blocker_store.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
         let (entered_tx, entered_rx) = mpsc::channel();
         let (release_tx, release_rx) = mpsc::channel();
         install_lock_wait_handshake(&issuer, entered_tx, release_rx);
 
         let action = sample_action();
-        let worker = std::thread::spawn(move || issuer.issue(&action, 10));
+        let worker = std::thread::spawn(move || {
+            let result = issuer.issue(&action, 10);
+            (issuer, result)
+        });
         entered_rx.recv_timeout(StdDuration::from_secs(5))
             .expect("issuer must signal that SQLite is waiting for the write lock");
 
@@ -497,16 +502,8 @@ mod tests {
         release_tx.send(()).unwrap();
 
         let (mut issuer, challenge) = {
-            let challenge = worker.join().unwrap().unwrap();
-            // Re-open with the same process epoch so this test can consume the
-            // challenge and verify its monotonic deadline starts post-lock.
-            let clock_trait: Arc<dyn ApprovalClock> = clock.clone();
-            let store = ApprovalStore::initialize_with_epoch(
-                Connection::open_in_memory().unwrap(),
-                clock_trait,
-                "shared-test-process-epoch".to_string(),
-            ).unwrap();
-            (store, challenge)
+            let (issuer, result) = worker.join().unwrap();
+            (issuer, result.unwrap())
         };
         assert_eq!(challenge.expires_at_unix, 160);
         clock.set(159);
