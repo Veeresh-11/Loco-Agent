@@ -624,3 +624,29 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Align Rust audit-event validation and JSON Schema constraints with shared fixtures; test the timestamp format/length and detail bounds in both paths.
 - Complete the normative canonical digest edge-case tests in TypeScript and Python, ideally from common vectors.
 - Continue the parent branch's remaining unique-path ledger and inherited findings; then take the next pending exact-head product branch.
+
+
+## Implementation continuation — audit-event contract parity (2026-12-04)
+
+### Change scope
+- Dedicated branch `fix/audit-event-contract-parity`; draft PR #181 targets `build/authority-native-artifact-matrix`.
+- Rust DTO/validator: `core/loco-core/src/audit_event.rs`.
+- Contract schema: `contracts/audit-event.schema.json`.
+- Schema regressions: `contracts/tests/test_audit_event_schema.py`.
+- Latest implementation head before this documentation update: `61e72512b365562bafba813c83459a44727cd81f`.
+
+### Implemented
+1. Added bounded RFC3339 timestamp syntax/calendar validation in Rust, with a 64-byte maximum. This is syntax validation only; it does not authenticate wall-clock time.
+2. Aligned Rust identifier/detail bounds with JSON Schema character-count semantics: event/task/proposal identifiers must contain non-whitespace and be at most 128 characters; detail keys are nonblank and at most 128 characters; detail strings are at most 2,000 characters.
+3. Tightened the JSON Schema with matching non-whitespace identifier patterns, timestamp length, detail property-name limits and detail string limits.
+4. Added Rust tests for valid RFC3339 UTC/fractional/offset forms, malformed dates, absent timezone, leap-second behavior consistent with the schema's FormatChecker, oversized timestamps, whitespace-only IDs, and detail key/string bounds. Added Python schema tests for matching invalid cases.
+
+### Validation and limitations
+- The first exact-head workflows appeared for the pre-documentation source head; Contract Validation #47392332147 and Authority Native Artifact Builds #47392332225 were queued at the first poll. Fresh workflows must be checked against the latest head after this document update.
+- Rust/TypeScript/contract results from PR #180 do not validate PR #181. PR #181 remains draft pending its own exact-head CI and independent review.
+- No redaction, storage, trusted-time, identity or authorization capability is added. The audit DTO remains metadata-only.
+
+### Next work
+- Confirm exact-head Rust Core Tests and Contract Validation for PR #181, inspect any failures, and request independent review.
+- Complete the cross-language canonical action digest edge-case tests in TypeScript and Python.
+- Continue the parent 83-path ledger and branch-by-branch exact-head review. Keep privileged writes, patch application and command execution disabled.
