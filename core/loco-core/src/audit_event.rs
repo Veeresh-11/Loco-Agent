@@ -308,6 +308,16 @@ mod tests {
     }
 
     #[test]
+    fn optional_audit_fields_accept_explicit_null_during_deserialization() {
+        let mut value = serde_json::to_value(event()).unwrap();
+        for field in ["proposalId", "actionType", "reasonCode", "actionDigest", "details"] {
+            value[field] = serde_json::Value::Null;
+        }
+        let parsed: AuditEvent = serde_json::from_value(value).unwrap();
+        assert_eq!(parsed.validate(), Ok(()));
+    }
+
+    #[test]
     fn sensitive_content_is_not_automatically_redacted() {
         // This documents the boundary: the DTO cannot determine whether scalar
         // values contain secrets. Redaction/classification is a separate layer.
