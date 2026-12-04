@@ -3731,7 +3731,7 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Validation and status
 - Exact-head Authority Native Artifact Builds run [#47373835017](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47373835017) completed successfully for Linux x86_64, Windows x86_64, macOS arm64 and macOS Intel release builds, artifact uploads, VSIX packaging and archive-membership assertions.
 - This workflow did **not** execute Rust unit/adversarial tests or Contract Validation. Do not mark the Linux adapter test gate complete. Require Rust Core Tests and Contract Validation on the current PR head, including applicable Linux bind-mount and distinct-filesystem fixtures.
-- Updated docs/security/CONTROLLED_WRITE_DESIGN.md in commit 4c4efbb3c2ad6277979cda253b1c0fc6de44d464. The PR #140 branch head has advanced by this documentation-only commit; no runtime source changed.
+- Updated docs/security/CONTROLLED_WRITE_DESIGN.md in commit 4c4efbb3c2ad6277979cda253b1c0fc6de44d464. Posted the scoped finding and CI limitation to PR #140 in comment #7417694601. The PR #140 branch head is this documentation-only commit; no runtime source changed.
 - PR #140 remains open/draft. No source fix was made in this review pass; no merge, closure, branch deletion, production filesystem claim or privileged capability activation.
 
 ### PR #90 retry reconciliation
