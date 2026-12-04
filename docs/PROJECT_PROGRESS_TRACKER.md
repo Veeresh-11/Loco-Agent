@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `5b9ccbc3af7c70eddefa243333a9b1f0361b0d0e` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `6d2f550ee9d11b25928363260d383b2d413d0cbd` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1461,7 +1461,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/strict-unified-diff-validation` — `0f150641e8eba9b1e5b5bf7605c3533cf952dcf3` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/typescript-eslint-v7-remediation` — `8ad8004ca57bf1ac0bef86abd4f3d1f69a7561c0` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/typescript-eslint-v8-remediation` — `198645acb8639362c28032387044ff9ace5b930b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/typescript-operation-regression-gate` — `488fe97d9276570239c29e7964aefa43cdfee5b9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/typescript-operation-regression-gate` — `488fe97d9276570239c29e7964aefa43cdfee5b9` — reviewed at exact head; CI failed both Node versions at lint before static step; duplicate CI step, baseline false positives, incomplete AST syntax coverage and no inventory linkage. Findings in PR #99 comment #7411327335.
 - `security/windows-bounded-file-snapshot` — `a4bae545566a8e5961ea2aa0b7c3f824d02646ba` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-ffi-x64-abi` — `624a106af15542a7863f10a04a38d5e550c1c28c` — reviewed at exact head; x64 layout assertions checked; independent Windows SDK-header/ABI verification remains pending. PR #64 remains draft/open.
 - `security/windows-file-id-info` — `f79c1c381ce0ac2657373b0ad7927c103bd885be` — reviewed at exact head; FILE_ID_INFO/no-fallback/identity scope checked; independent SDK and supported-filesystem validation remain pending. PR #66 remains draft/open.
@@ -2345,6 +2345,32 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #98 at exact head against the relevant TypeScript source files; posted the RAG pre-read-stat gap.
 - Updated exact-head backlog row for `docs/complete-typescript-operation-inventory`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #99 TypeScript privileged-operation regression gate)
+
+### PR #99 — AST static regression guard
+
+- PR: [#99 security: add TypeScript privileged-operation regression gate](https://github.com/Veeresh-11/Loco-Agent/pull/99); branch `security/typescript-operation-regression-gate`; exact reviewed head `488fe97d9276570239c29e7964aefa43cdfee5b9`; base PR #98; draft/open.
+- Reviewed the AST scanner, TypeScript CI workflow, package script and inventory docs.
+- Exact-head TypeScript CI [#45334666975](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45334666975) failed both Node 20 and Node 22 at `npm run lint` (`no-control-regex` in `workspaceReadContract.ts:22`). The new static gate steps were skipped; no passing static-gate result exists.
+- **Finding 1:** CI workflow runs `npm run security:check-privileged-operations` twice; remove duplicate.
+- **Finding 2:** scanner reports every `fs`/`child_process`/`worker_threads` import and has only one direct-call exception, so it will flag already-inventoried baseline operations in `locoAgent.ts`, `ragEngine.ts`, and `rustSidecarClient.ts`. Add a machine-readable reviewed baseline/allowlist and fail only on newly introduced/unapproved call sites.
+- **Finding 3:** AST walk scans only `.ts`, not `.tsx/.mts/.cts`, and misses CommonJS `require`, dynamic import, `createRequire`, and common alias forms such as `const workspaceFs = vscode.workspace.fs`. Expand coverage/tests or narrow the claim.
+- **Finding 4:** the guard only checks that the inventory file exists; it does not verify that an allowlisted operation has a matching inventory record. Lint remains narrowed to selected files and is not full-source coverage.
+- Findings posted as [PR comment #7411327335](https://github.com/Veeresh-11/Loco-Agent/pull/99#issuecomment-7411327335). Keep PR #99 draft/open until all are addressed and the exact-head Node 20/22 jobs pass through the static gate.
+
+### Updated next review order
+
+1. PR #100 next implementation branch — inspect exact changes after the static-gate work; preserve exact-head review and CI evidence.
+2. Fix PR #94/#99 parent transport and static gate; PR #93 duplicate JSON keys/request limit; PR #96 cross-language contract parity; PR #98 RAG hard-cap documentation.
+3. Resolve approval-store PR #83–#90 freshness, map lock order/lifecycle and persistent quota; native PR #69/71 cleanup, PR #57/59 races, PR #64 ABI, PR #67/77 volume identity.
+4. **All branches reviewed: NO** until every exact current branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #99 exact head; recorded failed lint, duplicate CI step, baseline false positives and AST bypass gaps.
+- Updated exact-head backlog row for `security/typescript-operation-regression-gate`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
