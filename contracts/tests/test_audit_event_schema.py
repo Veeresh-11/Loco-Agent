@@ -35,3 +35,25 @@ def test_audit_event_requires_core_metadata():
     event = load_example()
     del event["outcome"]
     assert list(VALIDATOR.iter_errors(event))
+
+def test_audit_event_identifier_and_timestamp_bounds_match_rust():
+    event = load_example()
+    for field in ("eventId", "taskId", "proposalId"):
+        invalid = dict(event)
+        invalid[field] = "   "
+        assert list(VALIDATOR.iter_errors(invalid))
+    event = load_example()
+    event["occurredAt"] = "2026-02-30T10:30:00Z"
+    assert list(VALIDATOR.iter_errors(event))
+    event = load_example()
+    event["occurredAt"] = "2" * 65
+    assert list(VALIDATOR.iter_errors(event))
+
+
+def test_audit_event_detail_keys_and_strings_are_bounded():
+    event = load_example()
+    event["details"] = {"k" * 129: True}
+    assert list(VALIDATOR.iter_errors(event))
+    event = load_example()
+    event["details"] = {"value": "é" * 2001}
+    assert list(VALIDATOR.iter_errors(event))
