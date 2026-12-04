@@ -4061,3 +4061,43 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Register head refresh — 2026-12-04
 - Refreshed `build/authority-native-artifact-matrix` to current PR #140 head `470594de78c4271734e57d9e2ff886ea05ae4bdf` after the security design review commit. Its review state remains **pending full review**; this is a head pointer refresh, not a completed branch review.
+
+
+## Coding-review continuation — 2026-12-04 (Rust raw-frame duplicate-key remediation submitted)
+
+### Task executed
+- Followed the next task recorded in the tracker: implement duplicate-aware raw JSON parsing for the Rust authority's initial hello and all subsequent protocol v2 frames, preserving protocol 2.0.
+- Created draft PR [#178](https://github.com/Veeresh-11/Loco-Agent/pull/178), branch `fix/rust-authority-duplicate-json-key-rejection`, based on `build/authority-native-artifact-matrix`.
+- Exact PR head: `b1b6f5a973b90238ae04536e543389eb19b99fe2`; changed file: `core/loco-core/src/bin/loco_authority/authority_v2.rs`; blob `c45bacc0ab642ebab86875b76cdf1f26b9198304`.
+
+### Implementation results
+1. Added a raw-frame Serde visitor that checks each JSON object for duplicate decoded property names before constructing `serde_json::Value` or deserializing protocol DTOs. Escaped-equivalent key spellings are compared after JSON string decoding.
+2. Applied the check to both the first hello frame and every subsequent request frame. Malformed/duplicate-key frames fail closed; the hello path emits no success response and subsequent invalid frames emit no success/decision response.
+3. Added a deterministic maximum nesting depth of 128 to bound recursive parser work.
+4. Added actual-handler regression tests for nested duplicate keys in hello metadata, escaped-equivalent hello envelope keys, duplicate follow-up request IDs, duplicate nested proposal/action keys, and excessive nesting.
+5. Protocol 2.0 wire messages remain unchanged. The change does not implement authenticated approval or enable writes, patch application or command execution.
+
+### Validation status
+- Exact-head Contract Validation run [#47385982025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982025) completed **successfully**.
+- Exact-head Rust Core Tests run [#47385982026](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982026) was **in progress** at the time of this tracker update.
+- Exact-head Authority Native Artifact Builds run [#47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932) was **in progress**.
+- No local Rust test execution is claimed. PR #178 has no independent review submission or inline review thread at this check; it remains draft/open.
+- Proposal-ID grammar parity remains unresolved: TypeScript regex anchoring, Rust policy validation and the published schema still do not implement one shared rule. This is explicitly the next protocol hardening task after parser CI/review.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` with implementation details and exact-head evidence.
+
+### Branch register and review status
+- Re-fetched both live branch pages after creating the implementation branch: **181 unique live branch names** (100 + 81).
+- Existing register before this change: 180 rows; added `fix/rust-authority-duplicate-json-key-rejection` at exact head `b1b6f5a973b90238ae04536e543389eb19b99fe2`, status **pending independent review and exact-head validation**.
+- Reconciled current row-status tally: **56 reviewed / 124 pending / 1 tracker-only documentation row / 181 total**. Product branches: 180; reviewed + pending = 180.
+- **All product branches reviewed: NO.** All 124 pending product branches remain in the existing Coding Review backlog. Branch search returns names only, not head SHAs, so this census does not prove that every stored review SHA is current. Exact-head refresh remains a separate requirement.
+- PR #140 remains open/draft; PR #177 remains open/unmerged; PR #178 is open/draft. No PRs were merged or closed and no branches were deleted.
+
+### Next task
+- Poll exact-head Rust Core Tests run #47385982026 and Authority Native Artifact Builds run #47385981932; fix any failure on PR #178 and record the final outcomes.
+- Obtain independent review of the raw-frame parser and its adversarial tests.
+- Then define a single proposal-ID grammar across JSON Schema, Rust and TypeScript and add shared parity vectors for controls, Unicode, LF/CR/U+2028/U+2029, whitespace and length boundaries. Preserve protocol 2.0; continue to keep approval and all privileged execution disabled.
+
+### Change log — 2026-12-04
+- Submitted Rust raw-frame duplicate-key rejection and actual-handler regression tests in draft PR #178.
+- Added the new branch to the existing pending coding-review register. Live inventory is 181; status is 56 reviewed / 124 pending / 1 tracker-only; **All product branches reviewed: NO.**
+- Contract Validation passed; Rust Core Tests and native artifact matrix were still running. Independent review and proposal-ID parity remain pending.
