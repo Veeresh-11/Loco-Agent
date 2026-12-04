@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `6d2f550ee9d11b25928363260d383b2d413d0cbd` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `6344bad96446b8ba1878a06736bd13822bcac9e7` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1389,7 +1389,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `investigate/macos-apfs-volume-identity` — `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` — reviewed at exact head; native macOS probe shows `f_fsid`/mount source distinguishes System and Data volumes although `st_dev` matches; diagnostic-only, no enforcement. Review comment #7411014525; issue #74 remains open.
 - `investigate/macos-fcntl-nofirmlink` — `cdaf70e0fa835f8df61ae13148721f782bcbe779` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `investigate/macos-firmlink-native-records` — `09d9e66718589ae1e10fc36d8adcf001cc74873d` — reviewed at exact head; raw C probe confirms tested `/Users`, `/Applications`, `/Library` entry flags and path/handle queries return `0x00100000`, not `SF_FIRMLINK`; diagnostic-only, no production enforcement. Review comment #7410998796; issue #74 remains open.
-- `investigate/macos-stat-firmlink-flags` — `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `investigate/macos-stat-firmlink-flags` — `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` — reviewed at exact head; BSD `fstatat`/opened-handle flags also report `0x00100000`, not `SF_FIRMLINK`; diagnostic only. APFS cleanup still suppresses detach failure; finding #7411356671.
 - `main` — `58e5887884115f1116fde332b3885aafa5be7146` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/action-approval-binding` — `28a0c286fd11a650ba6fd7bfa2a72385d9130b43` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/approval-monotonic-deadlines` — `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602` — reviewed at exact head; dual wall/monotonic deadlines checked; blocking pre-lock stale clock sampling, unbounded deadline HashMap, and post-commit orphan deadline findings posted in PR #86 comment #7411141711. Fix required.
@@ -2371,6 +2371,30 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #99 exact head; recorded failed lint, duplicate CI step, baseline false positives and AST bypass gaps.
 - Updated exact-head backlog row for `security/typescript-operation-regression-gate`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #100 BSD stat firmlink diagnostics)
+
+### PR #100 — additional native stat surfaces
+
+- PR: [#100 test(macos): inspect BSD stat flags for firmlink entries](https://github.com/Veeresh-11/Loco-Agent/pull/100); branch `investigate/macos-stat-firmlink-flags`; exact reviewed head `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2`; draft/open.
+- Reviewed the C probe, workflow trigger, macOS adapter note and roadmap evidence.
+- Exact-head Rust Core Tests [#45360170324](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45360170324) passed Ubuntu, Windows and macOS. The macOS job compiled both C probes with `clang -Wall -Wextra -Werror` and ran them.
+- For `/Users`, `/Applications`, and `/Library`, parent-relative `fstatat(AT_SYMLINK_NOFOLLOW)`, followed `fstatat`, opened-handle `fstat`, `getattrlistat`, and `fgetattrlist` all returned `0x00100000`; no tested surface exposed `SF_FIRMLINK (0x00800000)`. This is useful negative diagnostic evidence only; it does not authorize path traversal.
+- **Blocking cleanup issue:** the APFS fixture cleanup uses `set +e`, ignores detach failure, conditionally skips mountpoint removal but still removes the image and exits 0. A failed detach can be hidden while leaving a mounted volume. This duplicates PR #69 cleanup finding #7410946984 and is posted on PR #100 as #7411356671.
+- Keep PR #100 draft/open; issue #74 remains unresolved and independent native review is required.
+
+### Updated next review order
+
+1. PR #102 onward firmlink-entry diagnostics/implementation — verify every claimed signal against exact native macOS logs and authoritative Apple/XNU semantics; distinguish diagnostics from enforcement.
+2. Resolve APFS cleanup in PR #69/#100 and Linux unmount cleanup in PR #71; ensure failures are visible and mounted resources/backing images are preserved.
+3. Continue platform branches and then approval/IPC implementation; do not mark the security core complete until inherited findings are fixed and integration is independently audited.
+4. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #100 at exact head; verified all BSD stat surfaces still report `0x00100000` on the tested macOS runner.
+- Updated exact-head backlog row for `investigate/macos-stat-firmlink-flags` and retained the duplicated APFS cleanup gate.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
