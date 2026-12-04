@@ -2806,3 +2806,41 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed contract JSON schemas/tests and TypeScript/Python/Rust canonical digest implementations and vectors.
 - Added findings for missing v2 stdio schema, TypeScript u64 wrap/precision behavior, incomplete symmetric conformance tests, unbounded audit detail values, and outstanding decision/path/duplicate-key contract gaps.
 - Kept the authority-artifact branch pending; repository-wide branch counts unchanged. No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (build/authority-native-artifact-matrix: native C probes and design/support documentation)
+
+### Exact-head and scope
+
+- Reviewed the four native C probe sources at branch head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`: `scripts/macos-apfs-volume-identity-probe.c`, `scripts/macos-firmlink-record-probe.c`, `scripts/macos-openat-resolve-beneath-firmlink-probe.c`, and `scripts/windows-ffi-abi-probe.c`.
+- Reviewed the remaining architecture, roadmap, protocol, project-status, and security design/support documents in the 83-file compare set, including the macOS firmlink/XNU evidence and support matrix, native filesystem API/CI/support matrices, Windows FFI and root-acquisition gates, v2 production-integration gap, approval/trust/snapshot-binding designs, Linux acquisition plan, local-storage/IPC boundary, polyglot threat model, and workspace-adapter research.
+- The branch remains at the same exact head; current compare remains 494 commits ahead, 48 behind, 83 changed files. This continuation covers the probe sources and documentation subset only; it does not complete the full 83-file reconciliation.
+
+### Findings
+
+1. **Medium — macOS `O_RESOLVE_BENEATH` diagnostic probe does not assert the observed outcomes.** In `scripts/macos-openat-resolve-beneath-firmlink-probe.c`, `probe_openat_beneath` returns success when `openat` fails, without distinguishing ordinary control directories (`/System`, `/usr`) from expected firmlink mappings. It also prints the descriptor no-firmlink path but does not compare it with an expected path. Consequently, the probe can exit successfully if ordinary controls unexpectedly stop opening or if mapped-entry behavior changes; CI output is observational rather than a regression assertion for those cases. Make expected outcomes explicit per case and compare opened descriptor paths with expected controls/mappings; add negative/positive regression tests.
+2. **Low — macOS firmlink probe's descriptor flags diagnostic reads a field without checking it was returned.** In `scripts/macos-firmlink-record-probe.c::print_path_api_flags`, the `fgetattrlist` success branch checks buffer length but does not require `returned.commonattr & ATTR_CMN_FLAGS` before copying/printing the flags word. If the requested attribute is omitted, the diagnostic can interpret absent/other bytes as flags. Check the returned-attribute bit before reading and report `NOT_RETURNED`/fail the probe. This is a diagnostic-probe correctness issue, not evidence of a production adapter bypass.
+3. **Windows ABI probe scope is correctly limited:** `scripts/windows-ffi-abi-probe.c` checks x64 SDK structure sizes/alignments/offsets, `OBJ_DONT_REPARSE` definition/valid-mask inclusion, `FileIdInfo`, and the `NtCreateFile` function-pointer shape. These compile-time checks do not establish the runtime semantics or resolve the user-mode function documentation mismatch; keep the independent SDK/FFI gate open as already recorded.
+4. **Documentation drift — Linux acquisition plan is stale against the implemented adapter.** `docs/security/LINUX_SNAPSHOT_ACQUISITION_PLAN.md` both describes descendant `RESOLVE_NO_XDEV` as required and later says `NO_XDEV` is not mandatory until tradeoffs are assessed; it also labels itself as having no implementation. The current adapter and later native CI records implement/test the strict descendant no-cross-mount policy. Mark the plan superseded or reconcile its status and remove contradictory policy statements.
+5. **Documentation drift — project status snapshot is historical.** `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` is explicitly dated 2026-11-23 and directs readers to recheck GitHub; its PR counts and several “still outstanding” platform tasks predate later implementation/evidence. Keep it clearly archival or refresh the snapshot and link to the canonical tracker so readers do not mistake it for current status.
+6. **Protocol/architecture naming mismatch remains open:** `docs/architecture/POLYGLOT_ARCHITECTURE.md` describes JSON-RPC over stdio, while the implemented v1/v2 protocol is custom versioned NDJSON. Reconcile the architecture description with the actual wire contract or formally adopt JSON-RPC in a separately reviewed migration. This repeats the previously recorded documentation mismatch; it is not a newly discovered implementation change.
+
+### Documentation conclusions and security boundary
+
+- The macOS evidence documents a narrow, tested System/Data APFS boundary and correctly treats descriptor-derived `f_fsid` as the post-open boundary check; `SF_FIRMLINK`, `SF_NOUNLINK`, `sunlnk`, `O_RESOLVE_BENEATH`, and `st_dev` alone are not authorization signals. The support matrices explicitly limit claims to recorded OS/build/architecture/filesystem combinations and retain unverified configurations.
+- The Windows FFI documents x64-only ABI evidence and the remaining `OBJ_DONT_REPARSE` contract caveat; SDK compile probes and Server 2022/2025 NTFS runtime observations do not create a universal API guarantee.
+- The v2 protocol, approval, local-storage/IPC, and integration documents consistently state that registration/capture acknowledgements, digests, SQLite state, policy `allow`, and UI clicks are not authenticated approval or execution authority. Production extension integration, packaged executable resolution, Rust-owned task-content consumption, authenticator selection, controlled writes, and independent security review remain gates.
+- The pathname-based workspace reader remains prototype-only; snapshot metadata/digests do not create atomic content snapshots or replace immediate pre-operation reacquisition.
+
+### Disposition and next work
+
+- Keep `build/authority-native-artifact-matrix` **pending**. The four C probe sources and remaining documentation/support subset have been reviewed, but the full 83-file compare set and 494-commit ancestry have not been reconciled file-by-file. Existing dependency, duplicate-key, schema, digest, adapter, workspace TOCTOU, patch validation, TypeScript integration, and Windows API findings remain open.
+- Next work on this branch: reconcile the remaining non-document source/workflow/package files against the exact 83-file compare list, including all authority protocol/session/approval modules, binaries, CI workflows, package metadata, and sidecar client/tests. Confirm exact-head workflow evidence independently; do not infer full platform test success from the artifact-build workflow.
+- Refreshed branch inventory: 179 live branch names across two pages (100 + 79), 179 unique. The coding-review backlog remains 179 unique rows, with no missing live names, stale names, or duplicate rows. Exact-head register remains **45 product branches reviewed; 133 product branches pending; 1 tracker branch** (179 total). **All branches reviewed: NO.** Inventory reconciliation is not code review of all exact branch heads.
+- No PRs merged/closed and no branches deleted.
+
+### Change log — 2026-12-04
+
+- Reviewed all four native C probe sources and the remaining design/support documentation in the active branch's compare scope.
+- Added a medium probe-assertion finding, a low returned-attribute parsing finding, and documentation-drift findings for the Linux acquisition plan and historical project-status snapshot; reaffirmed the JSON-RPC/NDJSON mismatch.
+- Kept the active branch pending and the repository-wide coding-review status at 45 reviewed / 133 pending. No PRs merged/closed and no branches deleted.
