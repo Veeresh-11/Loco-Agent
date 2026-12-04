@@ -1374,7 +1374,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `fix/typescript-sidecar-proposal-binding-and-json-duplicates` — `b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357` — **reviewed at exact head on 2026-12-04** (PR #177 comment #7415109715); submitted proposal ID is validated and decision proposal ID must match; recursive duplicate-key scanner checks decoded object keys before JSON.parse. Exact-head TypeScript CI #47352006953 passed Node 20/22 install, compile, Jest and lint. Follow-up coverage requested for escaped-equivalent duplicate keys and deeply nested frames. Author review only; independent review pending.
 - `fix/authority-action-pin-validation-checkout` — `e439dd86ae40aed01cf348bc32bc051bef7a74f6` — reviewed at exact head (PR #145 review #6075946519); bootstrap checkout uses a pinned SHA with `persist-credentials: false`, and build/package checkouts disable credential persistence. Exact-head run #45590338482 passed validator, four native builds and packaging/archive checks. Inherits #144 regex/YAML parser evasion finding; independent review and explicit Rust compiler-version pin (#152) remain.
 - `fix/linux-snapshot-exact-read-length` — `03a315d836b26aab043a26e849410664778defe9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `fix/macos-diagnostic-probe-record-bounds` — `8efafe468260b6a9edfa54132a2225b117cd3c57` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `fix/macos-diagnostic-probe-record-bounds` — `8efafe468260b6a9edfa54132a2225b117cd3c57` — **reviewed at exact head; blocked/pending remediation**. PR #174 review comment #7415513042: bulk parser requires `ATTR_CMNEXT_NOFIRMLINKPATH`, but `main()` never sets `attrs.forkattr` in the `getattrlistbulk` request; no exact-head CI run found.
 - `fix/macos-diagnostic-probe-record-bounds-v2` — `53d9285c7b1410431c095b786f9e1434473ef6c9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/retrieval-evaluation-dedup` — `c9de1650dc383dceaf9288d119ba077b585067fc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-portable-path-c1-controls` — `7477b4146be22b75d39c5096d22256018710b4a0` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -3472,3 +3472,30 @@ Every branch below remains pending unless the dated review register explicitly r
 - Re-reviewed PR #176's TypeScript ID validator and macOS diagnostic continuation at exact code head; both prior findings remain.
 - Verified exact-head TypeScript and three-platform Rust CI, posted PR comment #7415459064, and updated the corresponding macOS evidence document.
 - Reconciled all 180 live branches to the tracker backlog; maintained 50 reviewed / 130 pending and **All branches reviewed: NO**.
+
+
+## Coding-review continuation — 2026-12-04 (PR #174 live firmlink-record request/parser parity)
+
+### Approval-store gate recheck
+- Rechecked live PR heads for #83, #86, #89 and #90. They remain at `2b19247d975ba7800ec2a030d0d94366aeaf2665`, `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`, `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9` and `3a86a7337d48167970d340e082e2d8d065655d13`, respectively. No new post-lock clock-sampling implementation or deterministic lock-wait regression was present. Keep the inherited expiry finding open.
+
+### Next pending branch reviewed — PR #174
+- Selected the next pending branch in the tracker backlog: `fix/macos-diagnostic-probe-record-bounds`, exact head `8efafe468260b6a9edfa54132a2225b117cd3c57`, PR #174, base `262194542fba081285a1b2ffbdde209c14d2fd65`.
+- Reviewed its complete one-file C parser diff and resulting `scripts/macos-firmlink-record-probe.c`, including `get_reference_range`, `dump_record`, the `getattrlistbulk` attribute request and the parser invocation/cursor logic.
+- **Blocking functional finding:** `dump_record()` requires `returned.forkattr & ATTR_CMNEXT_NOFIRMLINKPATH` and parses that fork-attribute payload. But `main()` initializes only `attrs.commonattr` (`ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_NAME | ATTR_CMN_FLAGS | ATTR_CMN_ERROR`) and never sets `attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH` before `getattrlistbulk()`. The live kernel request therefore does not ask for the required payload, so returned records cannot satisfy the parser's mandatory check and the diagnostic will reject its actual records rather than produce the intended evidence.
+- Required: request `ATTR_CMNEXT_NOFIRMLINKPATH` through `attrs.forkattr`; add request-construction regression asserting both common/fork bitmaps; retain strict parser requirement; verify on macOS that the real syscall returns the requested fork attribute and the probe emits records. Synthetic parser fixtures alone do not prove request construction.
+- Posted the finding and remediation criteria in [PR #174 comment #7415513042](https://github.com/Veeresh-11/Loco-Agent/pull/174#issuecomment-7415513042). The PR has no separate evidence document at the checked path; this finding is recorded in the canonical tracker and PR review comment.
+- Exact-head workflow lookup for `8efafe468260b6a9edfa54132a2225b117cd3c57` returned no associated run. No CI pass is claimed. PR #174 remains open/draft; this is implementation-author scoped review, not independent security approval.
+
+### Live branch inventory and coding-review status
+- Refreshed both GitHub branch pages: **180 live branches**, **180 unique names**, no duplicates. All live branch names remain represented in the existing coding-review backlog.
+- The exact-head backlog row for `fix/macos-diagnostic-probe-record-bounds` is changed from unreviewed to **reviewed at exact head / blocked pending remediation**. Register accounting is now **51 reviewed entries / 129 pending entries / 180 total**. **All branches reviewed: NO.**
+- PR #174 was not merged or closed. No branches were deleted. The approval-store expiry finding, PR #176's two findings, and issue #74 remain open.
+
+### Next review task
+- Continue the pending backlog in dependency order. Recheck PR #175's current exact head and request/parser consistency after the #174 finding; verify any remediation and exact-head macOS CI. Do not count PR #175 as independently accepted based only on author comments. Keep the approval-store expiry finding open until its post-lock implementation and deterministic regression are present.
+
+### Change log — 2026-12-04
+- Rechecked approval-store PR heads #83/#86/#89/#90; no post-lock expiry remediation found.
+- Reviewed PR #174 exact head, identified the missing fork-attribute request, posted comment #7415513042 and updated its exact-head backlog status.
+- Reconciled 180 live branches; updated register accounting to 51 reviewed / 129 pending and **All branches reviewed: NO**.
