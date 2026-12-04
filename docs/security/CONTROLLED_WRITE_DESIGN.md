@@ -167,3 +167,32 @@ This is a **support-boundary / assurance gap**, not a demonstrated path escape o
 ### Status
 
 This review adds no runtime source changes. Keep build/authority-native-artifact-matrix pending: the approval-store defect is unresolved on this branch, capture-to-approval integration is intentionally absent, raw Rust duplicate-key rejection remains open, the schema mismatch remains open, and the complete 83-path ledger plus independent review are not complete.
+
+
+## Rust stdio raw-frame parser and contract review — 2026-12-04
+
+### Exact source scope
+- core/loco-core/src/bin/loco-authority.rs — blob 2bb2d19c91ac24363b52e1afffd6a6c84f251abe
+- core/loco-core/src/bin/loco_authority/authority_v2.rs — blob 22b01355cbe8931764883ecee037f1f0bdf03c29
+- core/loco-core/tests/sidecar_stdio.rs — blob 62164497a38fc4b1edc3c0802906b42726f515cb
+- core/loco-core/Cargo.toml — blob 1e0667cf002bd274836894b1cbb754f0181030fa
+- contracts/sidecar-stdio.schema.json — blob 533375e7a633958cd5143eb4d95b27c7c5ab4116
+- contracts/tests/test_sidecar_stdio_schema.py — blob 43e5eb537803c8a12c534815468a82adf84bafb7
+- src/core/rustSidecarClient.ts and src/__tests__/rustSidecarClient.test.ts — client/test blob c0a4f8a971017ae51230128c491f79eab2ebbde1
+
+### Findings
+
+1. **High — duplicate JSON object keys are not rejected on either Rust protocol version.** The v1 dispatcher parses each frame into serde_json::Value, then selects message type and converts with from_value. The v2 handler follows the same Value-first pattern for the hello and every subsequent frame. serde_json::Value map construction does not preserve duplicate members as a representation that the typed DTO can later reject; a malicious raw frame can therefore exploit parser differentials such as repeated protocolVersion, messageType, requestId, proposal/action members, or nested fields. deny_unknown_fields does not address duplicate names after this conversion. The stdio integration tests construct frames by serializing Value objects, so they cannot represent duplicates. Required: parse the original byte slice with a duplicate-aware deserializer that rejects repeated keys recursively at every object depth before routing or DTO construction; add raw byte fixtures for duplicates at envelope, client, proposal, action, and nested objects for both v1 and v2. Include escaped-equivalent keys (for example "requestId" and "\u0072equestId") to ensure comparison occurs on decoded key strings.
+2. **High — the published sidecar stdio JSON Schema describes only v1 while the shipped binary negotiates and implements v2.** The schema's oneOf contains v1 hello/evaluate/shutdown and response definitions only. It does not describe v2 hello, registerWorkspace, captureWorkspaceFile, revokeWorkspace, or their responses, although the binary dispatches protocol 2.0 and the TypeScript client requires v2 and the v2 capability set. A schema consumer therefore cannot validate the current production wire path using this contract; it may reject legitimate v2 frames or validate only legacy v1 behavior. Add versioned v2 definitions and examples or split versioned schemas with an explicit index, then test every implemented request/response against the matching version. Do not silently broaden v1 definitions.
+3. **Medium — v2 frame limit is not represented by a single shared contract/test constant.** Both binary entry points independently declare a 12 MiB frame cap and read at most cap+1, rejecting oversized and unterminated frames. The inspected integration test exercises only the v1 oversized-frame path. Add a v2 oversized, unterminated, blank-frame and boundary-size set, and centralize/document the shared limit to prevent version drift.
+4. **Medium — v2 request-id/session boundary coverage is incomplete in process-level tests.** The v2 session type has state-machine unit coverage elsewhere, but sidecar_stdio.rs process integration tests cover a successful lifecycle and a pre-handshake operation; they do not exercise duplicate IDs, repeated hello, post-shutdown requests, request-count ceiling, raw malformed UTF-8/JSON, unknown fields, or all cross-version message combinations through the actual v2 binary loop. Add process-level raw-frame cases to prove the state machine is wired into both protocol handlers.
+5. **Client parser observation:** the TypeScript client uses JSON.parse on child stdout and validates the resulting object envelope, exact response fields and request correlation. JSON.parse also collapses duplicate object keys; the reviewed client tests do not supply raw duplicate-key output frames. A recursive duplicate-aware parser is needed if the parent treats child output as an independently validated trust boundary. This does not substitute for the Rust request-side fix.
+6. **Positive controls:** read_frame uses BufRead::take(cap+1), requires a newline terminator and rejects empty frames; the process has request-ID uniqueness and request budgets; v1 DTOs deny unknown fields; v2 DTOs deny unknown fields; stdout is reserved for protocol frames and diagnostics go to stderr. These controls do not cure duplicate-key ambiguity or missing v2 schema coverage.
+
+### Test disposition
+- Existing Rust integration tests exercise v1 handshake/evaluate/shutdown, evaluation-before-handshake, unknown nested proposal fields, duplicate request IDs, v1 oversized frames, and v2 register/capture/revoke/shutdown plus a v2 pre-handshake operation.
+- The schema test suite exercises v1 only, including nested proposal and unknown-field rejection. It has no v2 schema fixtures because the published schema contains no v2 definitions.
+- No tests were executed in this source-review pass; no green test status is claimed. The branch's artifact-build workflow is not evidence of these parser or contract tests.
+
+### Status
+Keep build/authority-native-artifact-matrix pending. Duplicate-key rejection is a high-severity parser-boundary defect; the v1-only schema is a high-severity contract coverage gap for the implemented v2 protocol; v2 framing and process lifecycle tests need expansion. This pass changes documentation only, not runtime code. Do not enable writes, commands, or approval claims.
