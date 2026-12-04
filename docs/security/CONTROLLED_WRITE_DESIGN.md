@@ -453,3 +453,36 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 ### Next task
 - Review the raw Rust stdio frame parser and the PR #177 duplicate-key parser/test implementation at exact heads; determine whether duplicate rejection is complete on both directions, and whether the proposed proposal-ID character contract matches Rust/schema.
 - Then add shared Rust/TypeScript 2.1 fixtures and the capability/version negotiation DTO design before implementation. Keep privileged writes, patch application and command execution disabled.
+
+
+## Coding-review continuation — 2026-12-04 (raw Rust stdio JSON parser and PR #177 duplicate-key scanner)
+
+### Exact-head review scope
+- Parent integration branch / PR #140 head: `f7901866d99e53abd3db1f2b9acdf46f0d974788`.
+- Rust handler `core/loco-core/src/bin/loco_authority/authority_v2.rs`, blob `22b01355cbe8931764883ecee037f1f0bdf03c29`.
+- Rust protocol DTOs `core/loco-core/src/authority_protocol_v2.rs`, blob `cb1e7d8e6de59eac369cff29c6e13eb81b2dc498`.
+- Rust proposal model/evaluator `core/loco-core/src/lib.rs`, blob `8ac42d57be1d4bb0a56b5ee61ed35dd40331c327`.
+- TypeScript PR #177 head `b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357`:
+  - `src/core/rustSidecarClient.ts`, blob `fec7cad3c5d22402200fa0cc0e250c7d344a5d62`.
+  - `src/__tests__/rustSidecarClient.test.ts`, blob `50b4b84db5a418db5b45fd27c6cff5bad07def95`.
+- Rust adversarial handler-test PR #137 head `d8d3c0fe7bd941eb64d89676b4f7fe0ca03f076f`; changed-file patch inspected for `core/loco-core/src/bin/loco_authority/authority_v2.rs` and `core/loco-core/src/portable_path.rs`.
+- PR #177 exact-head TypeScript CI run `47352006953` completed successfully. PR #177 remains open. No local test execution is claimed.
+
+### Findings
+1. **Critical — duplicate-key JSON remains accepted on Rust inbound frames.** Both the initial hello (`serde_json::from_str::<Value>`) and every subsequent request (`serde_json::from_str::<Value>`) are materialized as generic `serde_json::Value` before strict `deny_unknown_fields` DTO deserialization. Duplicate object keys are therefore collapsed by Value construction before DTO validation. A duplicate `requestId`, `messageType`, `protocolVersion`, proposal field or nested action field can be interpreted using the surviving value rather than rejected. The later `serde_json::from_value` calls cannot recover evidence that a duplicate key existed. The first hello and all later frames need a duplicate-aware raw parser/deserializer before any Value or typed DTO is constructed.
+2. **High — existing actual-handler adversarial tests do not cover duplicate JSON keys.** PR #137 adds handler-level coverage for duplicate request IDs across messages, unknown DTO fields, version mismatch, duplicate hello, EOF and oversized frames. It does not submit a single JSON frame containing duplicate keys at the envelope, proposal or nested action level. A duplicate request ID across separate frames is a different invariant and does not cover duplicate JSON object members.
+3. **Positive finding — TypeScript PR #177's scanner rejects semantic duplicate keys recursively.** It decodes each key token through `JSON.parse` before inserting it into a per-object `Set`, so escaped-equivalent keys (for example literal `proposalId` and an escaped Unicode spelling of the same key) compare as the same decoded string. It recursively visits nested objects and arrays, then delegates full JSON grammar/value construction to native `JSON.parse`. The scanner runs before the client trusts response envelope fields. This closes the earlier TypeScript response-side duplicate-key collapse path.
+4. **Medium — PR #177 regression tests are narrower than scanner behavior.** Tests cover duplicate `protocolVersion` at envelope level and duplicate `proposalId` in nested decision object. They do not explicitly test escaped-equivalent key spellings, duplicate keys in nested arrays/objects several levels down, duplicate request IDs, or near-frame-limit nesting. Add those regression vectors. The scanner is recursive; deeply nested hostile frames may exhaust the JS call stack, but the call is inside a catch boundary and fails the frame closed. Consider an explicit nesting-depth limit to make resource behavior deterministic.
+5. **High — proposal-ID validation is not yet a cross-language contract.** PR #177's `isValidId` uses `^[A-Za-z0-9._:-]+$`; JavaScript's `$` can match before a final line terminator, so a trailing newline can pass this expression. Rust `evaluate` only rejects IDs whose trimmed value is empty; it does not impose the ASCII character set or a 128-byte/character maximum. The published decision schema allows any non-empty string up to 128 characters. The proposed check is therefore both inconsistent and not a complete implementation of its intended ASCII grammar. Define one explicit identifier rule and enforce the same rule in JSON Schema, Rust DTO/policy validation, TypeScript request and response validation, and shared fixtures. Test LF/CR/U+2028/U+2029 suffixes, control characters, Unicode, whitespace-only values and length boundaries.
+6. **Positive finding — TypeScript response proposal correlation is fixed on PR #177 head.** The client validates the submitted proposal ID before transport and requires the decision's proposal ID to equal it exactly. The test suite includes a mismatched-proposal response regression. This is a PR-head change only; it is not present in parent PR #140 until integrated.
+7. **Protocol/session distinction:** Rust's request-ID replay protection in `AuthorityProtocolV2Session` remains separate from duplicate-key parsing. Both controls are required: reject duplicate JSON members within each frame, then validate unique request IDs across the session.
+
+### Disposition
+- Treat Rust inbound duplicate-key handling as a blocking parser defect. Do not rely on `deny_unknown_fields` or post-parse DTO validation to detect duplicate keys.
+- Before merge, add one shared Rust raw-frame parser that rejects duplicate decoded keys in the initial hello and every later request, with tests proving the handler performs no operation and emits no success response for duplicate-key frames at all relevant nesting levels.
+- Keep PR #177 open pending independent review, escaped-equivalent/deep nesting tests, and canonical proposal-ID grammar parity. Its TypeScript CI success is positive exact-head evidence, not independent security approval.
+- Do not modify protocol 2.0 wire behavior beyond rejecting malformed duplicate-key frames. Do not enable approval, writes, patch application or command execution.
+
+### Next task
+- Implement the duplicate-aware Rust inbound parser and actual-handler adversarial tests on a dedicated child branch/PR, preserving the v2 wire contract; run Rust Core Tests on the exact new head and review the parser independently.
+- In parallel after that remediation, finalize the canonical proposal-ID grammar and shared Rust/TypeScript vectors. Then return to the protocol 2.1 shared fixture and version/capability negotiation design.
