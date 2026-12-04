@@ -102,3 +102,15 @@ Synthetic fixtures now cover (1) a present flags bit and correct extraction, (2)
 ## Returned-flags fixture compile correction — 2026-12-01
 
 The first exact-head run after adding the regression helper, [#46560033604](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560033604), failed at strict C compilation of `macos-firmlink-record-probe-tests.c`: the test invocation contained a literal escaped newline. The diagnostic probe compiled and executed, but the synthetic harness did not compile or run. Corrected the test entrypoint in commit `a75d3f53b9d580ccebc9ea8528915fcf0f6b573b`. New exact-head CI is pending; no fixture pass is claimed until the corrected harness is executed on macOS.
+
+
+## PR #176 follow-up review — 2026-12-04
+
+At exact head `36bbc51c4c6934438c18e5400d265857efc5182e`, two diagnostic/validation findings remain open:
+
+1. The TypeScript parent-side `isValidId()` still uses `/^[A-Za-z0-9._:-]+$/`. JavaScript's end anchor can match before a final line terminator, so trailing LF, CR, U+2028 or U+2029 can pass the parent check even though the Rust byte/ASCII validator rejects them. Add exact ASCII validation and shared parent/Rust regression vectors for all four terminators.
+2. `print_path_api_flags()` still returns immediately when `getattrlistat()` itself fails, suppressing the independent `openat()` + `fgetattrlist()` observation. The current synthetic test checks only the returned-flags status helper; it does not exercise a syscall-error branch or prove the descriptor query is attempted. Preserve the path API error as evidence and continue to the descriptor query when the path can still be opened. Keep malformed returned-buffer data as a separate early-return condition and test all three outcomes.
+
+Exact-head TypeScript CI [#46564420565](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46564420565) passed Node 20/22 (3 suites, 34 tests each). Rust Core Tests [#46564420777](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46564420777) passed Ubuntu, macOS and Windows; the macOS job compiled and ran the synthetic fixture harness and completed APFS fixture cleanup. No Contract Validation run is associated/confirmed for this exact head. The passing tests do not cover the two findings.
+
+Review details are recorded in [PR #176 comment #7415459064](https://github.com/Veeresh-11/Loco-Agent/pull/176#issuecomment-7415459064). Keep PR #176 draft/open until both issues are corrected and exact-head CI is rerun. These are diagnostic/validation findings, not evidence that the native production authorization boundary has been independently accepted. Issue #74 and the separate approval-store post-lock freshness gate remain open.
