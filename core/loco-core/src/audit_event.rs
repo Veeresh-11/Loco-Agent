@@ -111,7 +111,7 @@ fn is_valid_rfc3339_timestamp(value: &str) -> bool {
     let Some(second) = digits(bytes, 17, 19) else { return false; };
 
     if year == 0 || !(1..=12).contains(&month) || !(0..=23).contains(&hour)
-        || !(0..=59).contains(&minute) || !(0..=60).contains(&second)
+        || !(0..=59).contains(&minute) || !(0..=59).contains(&second)
     {
         return false;
     }
@@ -279,6 +279,7 @@ mod tests {
             "not-a-date",
             "2026-02-30T10:30:00Z",
             "2026-11-18T10:30:00",
+            "2026-11-18T10:30:60Z",
             "2026-11-18 10:30:00Z",
             &"2".repeat(65),
         ] {
