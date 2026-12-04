@@ -530,3 +530,11 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Contract Validation #47386957570: in progress.
 - Authority Native Artifact Builds #47386954517: queued.
 - Exact-head CI and independent security review remain required. PR #179 remains draft/open.
+
+
+### PR #179 exact-head CI poll — 2026-12-04
+- Contract Validation #47386957570: **passed**.
+- TypeScript CI #47386954573: Node 20 and Node 22 jobs still **in progress**.
+- Rust Core Tests #47386954543: Ubuntu 22.04/24.04/26.04 jobs **passed**; remaining macOS and Windows matrix jobs still running or queued.
+- Authority Native Artifact Builds #47386954517: Linux x86_64 binary build **passed**; remaining platform builds running or queued.
+- Independent review remains pending. PR #179 stays draft/open; no merge approval is implied by the partial CI results.
