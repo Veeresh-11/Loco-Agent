@@ -3331,3 +3331,36 @@ Every branch below remains pending unless the dated review register explicitly r
 - Current exact-head register accounting: **50 reviewed entries / 130 pending entries / 180 total branch entries**. The tracker branch is documentation-only; main is the default-branch baseline, not a product feature review. **All branches reviewed: NO.** The 130 pending entries remain in the existing coding-review backlog; PR #177's author review does not satisfy independent review.
 - Next code-review task remains the pending `build/authority-native-artifact-matrix` branch at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`: reconcile the 83 changed paths against the file-by-file review record, disposition accumulated findings, and obtain complete exact-head Rust, contract, TypeScript and native artifact evidence. Do not merge its dependent stack until the independent review and security gates pass.
 - No product source was modified, no PRs were merged/closed, and no branches were deleted in this review pass.
+
+
+## Coding-review continuation — 2026-12-04 (authority native artifact packaging workflow exact-head recheck)
+
+### Exact-head and diff reconciliation
+- Reconfirmed `build/authority-native-artifact-matrix` remains at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`. Its first-parent comparison is exactly one commit ahead / zero behind and changes only `.github/workflows/authority-native-artifact-builds.yml` (70 additions). The full comparison against `main` remains 494 commits ahead, 49 behind, and 83 changed files; this one-file review does not replace the full 83-file reconciliation.
+- The branch-local workflow adds a four-target Rust binary build (Linux x86_64, Windows x86_64, macOS arm64, macOS Intel), same-run artifact collection, VSIX staging/packaging, archive-path assertions, and upload of the VSIX.
+- Workflow permissions are explicitly `contents: read`; concurrency cancels superseded runs. No write permission, secret, deploy, publish, signing, or release action is present in this branch-local workflow.
+
+### Exact-head CI and artifact evidence
+- Exact-head Authority Native Artifact Builds run [#45569754321](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45569754321) completed successfully at SHA `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
+- All five jobs succeeded: four native build jobs (Linux, Windows, macOS arm64, macOS Intel) and the dependent VSIX package job. Every listed step in those jobs completed successfully, including artifact staging/upload, VSIX compilation/packaging, archive path assertions, and VSIX upload.
+- Run artifacts included four target-specific native executable archives and `loco-agent-vsix-with-authority`. GitHub reported artifact archive digests in run metadata; those digests identify uploaded artifact archives, not an independently verified executable digest or signed provenance statement.
+- This is packaging/build CI evidence only. It does not establish native runtime correctness, trusted-main provenance, binary signing, installation integrity, or full Rust/contract/TypeScript CI at this exact SHA.
+
+### Findings and disposition
+1. **Medium — mutable build inputs remain.** The workflow uses version tags `actions/checkout@v4`, `actions/upload-artifact@v4`, `actions/download-artifact@v4`, `actions/setup-node@v4`, `dtolnay/rust-toolchain@stable`, and an unpinned stable Rust channel. These are not immutable reviewed action/toolchain references. Existing immutable-action and toolchain pinning follow-ups remain required.
+2. **Medium — build is not lockfile-enforced at this exact branch head.** The Cargo command here is `cargo build --release ...` without `--locked`. The later `ci/lock-authority-cargo-dependencies` descendant records the addition of `--locked`; do not project that descendant change onto this base branch.
+3. **Medium — package assertion proves presence, not binary identity or usability.** The VSIX check asserts that four expected archive paths exist. It does not compare executable hashes to the downloaded artifacts, inspect target architecture/format, verify executable mode, or validate a signed manifest. Treat the VSIX as a CI candidate artifact, not a trusted release package. Trusted provenance verification, executable digest binding, signing and protected installation remain separate release gates.
+4. **Medium — workflow path filters do not cover all packaging inputs.** The triggers watch `core/loco-core/**` and this workflow file, but not package manifest/lockfile, VSCE configuration/ignore rules, extension TypeScript, or packaging scripts. A change limited to one of those inputs will not trigger this packaging workflow. Keep this finding open until the trigger scope or a separate required packaging gate covers those inputs.
+5. **Scope limitation — artifact retention is 14 days and the run is not a release.** The run uploads build and VSIX artifacts with 14-day retention; no publishing/signing or attestation verification is performed here.
+
+### Status
+- The branch-local workflow/package delta has now been rechecked at its exact head and its exact-head packaging run inspected. Record this as a reviewed sub-scope only; the parent branch remains **pending** because the full 83-file cumulative diff, inherited findings and independent security acceptance have not been completed.
+- The latest live branch census remains 180 unique branch names (100 + 80). Existing exact-head register accounting remains 50 reviewed entries / 130 pending entries / 180 total; **All branches reviewed: NO.** Keep all 130 pending entries in the existing coding-review backlog. Do not count the parent branch as fully reviewed based on this one-file delta.
+- No product source was modified. No PRs were merged or closed, and no branches were deleted.
+
+### Next review task
+- Continue reconciling the remaining unreviewed files in the 83-file cumulative compare, with priority on the remaining protocol/approval/adapter integration and test evidence; then verify that every compare-file entry has an explicit reviewed/not-reviewed disposition. Keep the branch pending until that reconciliation and independent review are complete.
+
+### Change log — 2026-12-04
+- Rechecked the exact first-parent workflow delta and exact-head artifact-build run #45569754321; recorded all five successful jobs, four native artifacts, VSIX archive checks, and remaining mutable-input, lockfile, path-filter and provenance limitations.
+- Preserved repository-wide review accounting at 50 reviewed / 130 pending across 180 live branches. **All branches reviewed: NO.**
