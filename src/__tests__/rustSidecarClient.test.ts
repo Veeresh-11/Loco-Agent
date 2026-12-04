@@ -12,7 +12,7 @@ class FakeChild extends EventEmitter {
   exitCode: number | null = null;
   signalCode: NodeJS.Signals | null = null;
   killed = false;
-  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
+  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' | 'wrong-proposal-id' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation'];
   workspaceHandle = 'a'.repeat(64);
 
@@ -33,7 +33,7 @@ class FakeChild extends EventEmitter {
         response = {
           protocolVersion: '2.0', messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
-          decision: { contractVersion: '1.0', proposalId: request.proposal?.proposalId, decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
+          decision: { contractVersion: '1.0', proposalId: this.mode === 'wrong-proposal-id' ? 'other-proposal' : request.proposal?.proposalId, decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
         };
       } else if (request.messageType === 'registerWorkspace') {
         response = { protocolVersion: '2.0', messageType: 'workspaceRegistered', requestId: request.requestId, workspaceHandle: this.workspaceHandle };
@@ -93,6 +93,13 @@ describe('RustSidecarClient protocol v2', () => {
           .rejects.toThrow(/proposal identifier is invalid/i);
       }
     }
+  });
+
+  it('fails closed when the sidecar decision is bound to another proposal', async () => {
+    child.mode = 'wrong-proposal-id';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/invalid sidecar decision payload/i);
+    expect(child.killed).toBe(true);
   });
 
   it('requires a v2 handshake and correlates a policy decision', async () => {
