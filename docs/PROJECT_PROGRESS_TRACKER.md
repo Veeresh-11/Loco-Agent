@@ -1325,7 +1325,7 @@ For every branch not explicitly listed as reviewed in a dated review entry, stat
 Every branch below remains pending unless the dated review register explicitly records the exact same SHA as reviewed. For previously reviewed branches whose head has advanced, review the unique diff since the recorded SHA before changing status.
 
 - `architecture/action-contracts` — `a9fc23f1906fd002ad99fe0e51579052d76fe57c` — reviewed at exact head on 2026-12-04; schema/docs review found path absolute-form gaps, non-expiring `allow` decisions permitted by schema, and unbounded audit `details`; findings recorded in Coding review continuation below. No CI run found for this commit.
-- `architecture/polyglot-foundation` — `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `architecture/polyglot-foundation` — `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8` — reviewed at exact head on 2026-12-04; all three architecture/threat-model files are byte-identical to the already reviewed files on `architecture/action-contracts`; found JSON-RPC vs custom NDJSON terminology mismatch. No CI run found.
 - `build/authority-native-artifact-matrix` — `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `ci/automated-quality-gates` — `a86ab0488cda6d67fae63e6a3c881bbef4e97936` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `ci/enforce-immutable-authority-action-pins` — `bfcac60fac94875c3c369c585ecc6980ae3a4855` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2599,3 +2599,34 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed all nine files in `architecture/action-contracts` at exact head; recorded five contract/security findings and no CI evidence.
 - Refreshed branch-name census and exact-head register consistency: 179/179 names accounted for.
 - Updated exact-head review counts to 44 product branches reviewed, 134 pending, plus one tracker branch.
+
+
+## Coding review continuation — 2026-12-04 (architecture/polyglot-foundation)
+
+### Branch review — `architecture/polyglot-foundation`
+
+- Exact branch head: `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`; verified the live branch ref is identical to this SHA (0 ahead / 0 behind).
+- Compared against `main`: 3 commits ahead, 48 behind; merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. The unique branch delta consists of three added files: `docs/architecture/POLYGLOT_ARCHITECTURE.md`, `docs/architecture/POLYGLOT_MIGRATION_ROADMAP.md`, and `docs/security/POLYGLOT_THREAT_MODEL.md`.
+- Fetched and reviewed all three files at this exact head. Their blob SHAs exactly match the corresponding three files already inspected on `architecture/action-contracts`; this is a duplicate documentation stack, not an additional implementation delta. No push or pull_request workflow runs were returned for this SHA.
+- Positive findings: incremental migration and rollback are explicit; TypeScript is presentation/integration, Python produces untrusted proposals, Rust is the enforcement authority; the threat model covers prompt injection, path traversal, stale/replayed approval, execution bypass, provider abuse, IPC, secret leakage, unsafe writes, resource exhaustion, supply chain, local-service misconfiguration and policy downgrade. It explicitly warns Rust is not a sandbox by itself.
+
+### Finding
+
+1. **Protocol terminology mismatch:** `POLYGLOT_ARCHITECTURE.md` specifies “JSON-RPC over stdio”, while the current sidecar contract and implementation use a custom versioned NDJSON envelope, not JSON-RPC framing/semantics. Correct the architecture wording to “versioned NDJSON over stdio” or formally adopt JSON-RPC with a versioned migration and compatible schemas. Do not allow the architecture document to imply a protocol contract that the implementation does not satisfy.
+
+- No additional distinct finding was found in the migration roadmap or threat model beyond the contract/schema findings recorded for `architecture/action-contracts`.
+- Disposition: reviewed at exact head; documentation is useful as a proposal but is not an accepted implementation or security approval. Resolve the protocol terminology mismatch and reconcile duplicate documentation ownership before merging either architecture branch. No PR exists for this branch in the current PR search snapshot; do not create a PR merely to duplicate content already present on another branch.
+
+### Updated branch review status — 2026-12-04
+
+- Two product branches reviewed in this continuation: `architecture/action-contracts` and `architecture/polyglot-foundation`.
+- Current exact-head register: **45 product branches reviewed; 133 product branches pending; 1 tracker branch** (179 total).
+- **All branches reviewed? NO.** 133 product branches remain pending exact-head review. All 179 branch names match the register; current SHA was independently compared only for branches reviewed in this continuation and the immediate next branch target.
+- Next coding-review target: `build/authority-native-artifact-matrix` at the exact-head SHA in the register. Verify the live branch head before reviewing the full diff and artifact/provenance claims.
+- No PRs merged/closed and no branches deleted.
+
+### Change log — 2026-12-04
+
+- Reviewed all three architecture/threat-model files on `architecture/polyglot-foundation`; confirmed their blob identities match the already reviewed architecture files.
+- Recorded the JSON-RPC vs NDJSON terminology mismatch and absence of exact-head CI evidence.
+- Updated exact-head counts to 45 product branches reviewed, 133 pending, plus one tracker branch.
