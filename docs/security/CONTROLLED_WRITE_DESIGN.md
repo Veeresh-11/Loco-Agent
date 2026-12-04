@@ -538,3 +538,30 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Rust Core Tests #47386954543: Ubuntu 22.04/24.04/26.04 jobs **passed**; remaining macOS and Windows matrix jobs still running or queued.
 - Authority Native Artifact Builds #47386954517: Linux x86_64 binary build **passed**; remaining platform builds running or queued.
 - Independent review remains pending. PR #179 stays draft/open; no merge approval is implied by the partial CI results.
+
+
+## Coding-review continuation — 2026-12-04 (proposal-ID parity PR #179 and decision correlation)
+
+### Exact-head review and CI findings
+- Reviewed PR #179, branch `fix/canonical-proposal-id-validation`, initial implementation head `1f98dfb15a1382ea5234571ab9c13572303f2865`, including the shared fixture, Rust policy validator, TypeScript client and tests, and published JSON Schema.
+- Exact-head TypeScript CI run #47386954573 failed on both Node 20 and Node 22. The failing shared-vector test assumed that a fake authority response with proposal ID `p-1` would be rejected for every other valid input. The client did not bind the response proposal ID to the submitted proposal ID, so a valid but unrelated decision was accepted.
+- Source review confirmed a second gap: `evaluate` did not validate the proposal ID before sending the request, and response validation checked only that the returned ID was a bounded string. It did not enforce the canonical grammar or equality with the submitted ID.
+
+### Remediation committed to PR #179
+- Updated `RustSidecarClient.evaluate` to reject a missing/noncanonical submitted proposal ID before transport.
+- Updated decision validation to require the returned proposal ID to satisfy the canonical grammar and equal the submitted proposal ID exactly. Invalid/mismatched decisions terminate the sidecar path fail-closed.
+- Updated the fake authority to echo the submitted proposal ID for valid vectors, allowing every shared valid vector to assert a successful matching response.
+- Added a dedicated mismatched-proposal response regression; it asserts rejection and sidecar termination.
+- New PR #179 head: `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8`. Commits include client fix `2d5b3040aee0adc1a527d8fc2a8c9bd1365026a2`, vector test correction `5d8eedd763532f7fd405f2cff093dc490c35e78e`, and explicit mismatch regression `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8`.
+- Fresh exact-head workflows for the new head were created: Contract Validation #47387739935, Rust Core Tests #47387739901 and Authority Native Artifact Builds #47387740534 were pending at the latest poll. TypeScript CI had not yet appeared in the pull-request event run list. No passing result is claimed for the new head.
+
+### Additional source-review notes
+- The original PR #179 TypeScript CI failure is confirmed from both Node job logs: compilation passed; the shared-vector test failed because the fake sidecar returned a fixed `p-1` decision for all valid inputs. The same test failed on both Node versions; remaining tests passed (38 passed, 1 failed).
+- The original PR #179 Contract Validation run #47386957570 passed. Rust Core Tests had nine matrix jobs, eight completed successfully and macOS 15 arm64 remained queued at the last poll; artifact builds had three targets successful and aarch64 macOS queued. These partial results do not substitute for fresh exact-head CI.
+- PR #179 remains draft/open. No independent review submissions or inline review threads were found. The current PR metadata reported mergeable=false after the head update; recheck after GitHub recalculates mergeability and do not merge while CI/review gates are incomplete.
+- PR #178 remains draft/open with exact-head Rust Core Tests and Contract Validation green, no independent review submissions or inline review threads. It remains pending independent review.
+- This remains an implementation-author source review, not independent security approval. Protocol 2.0 wire shape is unchanged. No approval grant, workspace write, patch application or command execution is enabled.
+
+### Disposition and next review scope
+- Keep PR #179 pending fresh exact-head TypeScript, Rust and contract CI plus independent review. Review the updated client and regression tests again at the new exact head after CI completes.
+- After proposal-ID grammar and correlation are independently reviewed, proceed to the protocol 2.1 shared fixture and explicit version/capability negotiation design recorded in the tracker. Preserve protocol 2.0 compatibility and disabled privileged operations.
