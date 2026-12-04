@@ -2771,3 +2771,38 @@ Every branch below remains pending unless the dated review register explicitly r
 - Added findings for malformed unified-diff range coordinates and patch target path-validation drift; reaffirmed the path-based workspace reader is TOCTOU-prone and must remain disconnected from privileged operations.
 - Corrected the current branch compare scope to 83 changed files (494 ahead/48 behind); exact branch head unchanged. Confirmed one exact-head artifact-build workflow succeeded, but no full exact-head native test matrix was returned by the workflow lookup.
 - Kept the branch pending. Branch inventory remains 179; 45 product branches reviewed and 133 pending. No PRs merged/closed and no branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (build/authority-native-artifact-matrix: contract schemas and cross-language digest)
+
+### Reviewed files
+
+- `contracts/action-proposal.schema.json`, `contracts/security-decision.schema.json`, `contracts/audit-event.schema.json`, and `contracts/sidecar-stdio.schema.json`.
+- Python JSON Schema tests for proposal, decision, audit-event and stdio contracts.
+- TypeScript, Python and Rust canonical action-digest implementations and the TypeScript/Python/Rust shared-vector tests.
+- `contracts/action-digest-v1.md`, `contracts/README.md`, the contract-validation workflow, and the v1 sidecar protocol documentation.
+
+### Findings
+
+1. **High — the machine-readable stdio schema is still protocol v1 only.** `contracts/sidecar-stdio.schema.json` constrains `protocolVersion` to `1.0` and describes only hello/evaluate/shutdown messages. The branch's actual TypeScript client and Rust v2 handler use protocol `2.0` and add registerWorkspace, captureWorkspaceFile, revokeWorkspace and their response shapes. No v2 schema or equivalent schema-validation suite is present in the 83-file diff. Add a separate v2 schema (or a carefully versioned schema supporting both) and validate every v2 request/response, including strict nested fields, against it in CI.
+2. **High — TypeScript canonical u64 encoder does not enforce the v1 integer domain.** `contracts/examples/canonicalActionDigest.ts::u64` converts a JavaScript number with `BigInt(value)` and writes it with `setBigUint64` without checking safe-integer, non-negative or u64 upper-bound constraints. Negative and out-of-range values can wrap modulo 2^64; unsafe JS numbers may already have lost precision. Python explicitly rejects out-of-range optional u64 values and Rust's typed `u64` cannot represent negatives. Validate number inputs with `Number.isSafeInteger`, validate bigint inputs in `[0, 2^64-1]`, and add cross-language negative/fractional/unsafe/overflow tests.
+3. **Medium — cross-language conformance tests do not meet their own published boundary requirements.** The digest spec requires each language to test Unicode UTF-8 byte lengths, absent versus present-empty optionals, empty versus one-empty argument, argument boundary/order changes, and field/variant changes. Rust covers some boundaries, but the TypeScript and Python suites currently assert only the three base vectors. Add the missing boundary vectors to every implementation so encoding drift is caught symmetrically.
+4. **Medium — audit detail values and keys remain unbounded.** The audit schema caps `details` at 32 properties and restricts values to scalars, but does not bound property-name length or string-value length, nor constrain numeric magnitude. Add key/value length and number bounds, then test them. Keep details metadata-only and never put prompt/source content or secrets there.
+5. **Previously recorded contract findings remain open:** `security-decision.schema.json` allows `allow` without a bounded `expiresAt`; the proposal path pattern does not reject every rooted-backslash/UNC form; and the decision/challenge semantics need decision-dependent requirements and runtime binding/freshness checks. The current schema tests validate only the example, unknown fields and challenge digest format, not these decision-dependent invariants.
+6. **Protocol parser finding remains open:** v2 handlers parse JSON into `serde_json::Value` before typed DTO deserialization, so duplicate object keys can be collapsed before strict DTO validation. Reject duplicates at the raw frame parser boundary and test nested duplicate keys.
+
+### CI and disposition
+
+- Contract Validation workflow uses Node 24 with `--experimental-strip-types` for the TypeScript vector test, Python `jsonschema`/pytest, and Rust tests. The workflow references mutable action/toolchain tags and runs Cargo without `--locked`; those earlier supply-chain findings remain open.
+- The schema and digest helpers are contract/prototype assets, not an approval signature or authorization primitive. No runtime integration or verified approval path is established by these vectors.
+- Keep `build/authority-native-artifact-matrix` **pending**. This section adds coverage of the contract/schema/digest files, but remaining documentation and C probe files plus reconciliation of every changed file are still outstanding.
+- Next review section: audit the four native C probe sources and remaining design/support documents, then reconcile the full 83-file compare list and record exactly which files have been reviewed.
+- Current exact-head scope remains 494 commits ahead, 48 behind, 83 changed files; live branch head remains `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
+- Branch census remains 179 live unique names and 179 unique backlog rows, with no missing/stale/duplicate entries. Exact-head register remains **45 product branches reviewed; 133 product branches pending; 1 tracker branch** (179 total). **All branches reviewed: NO.**
+- No PRs merged/closed and no branches deleted.
+
+### Change log — 2026-12-04
+
+- Reviewed contract JSON schemas/tests and TypeScript/Python/Rust canonical digest implementations and vectors.
+- Added findings for missing v2 stdio schema, TypeScript u64 wrap/precision behavior, incomplete symmetric conformance tests, unbounded audit detail values, and outstanding decision/path/duplicate-key contract gaps.
+- Kept the authority-artifact branch pending; repository-wide branch counts unchanged. No PRs merged/closed and no branches deleted.
