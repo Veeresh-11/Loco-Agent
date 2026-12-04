@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://loco-agent.dev/contracts/authority-protocol-v2-capture-request.schema.json",
+  "title": "LOCO Authority Protocol v2 captureWorkspaceFile request",
+  "description": "Strict v2.0 capture request. relativePath has a normative UTF-8 encoded byte ceiling of 4096 bytes; maxLength is a character-level guard only, and implementations MUST enforce the byte ceiling before native path processing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocolVersion", "messageType", "requestId", "workspaceHandle", "relativePath", "maxBytes"],
+  "properties": {
+    "protocolVersion": { "const": "2.0" },
+    "messageType": { "const": "captureWorkspaceFile" },
+    "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9._:-]+$" },
+    "workspaceHandle": { "type": "string", "minLength": 64, "maxLength": 64, "pattern": "^[a-f0-9]{64}$" },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "x-maxUtf8Bytes": 4096,
+      "description": "Implementations MUST reject when UTF-8 byte length exceeds 4096. JSON Schema maxLength counts characters, not UTF-8 bytes."
+    },
+    "maxBytes": { "type": "integer", "minimum": 1, "maximum": 10485760 }
+  }
+}
