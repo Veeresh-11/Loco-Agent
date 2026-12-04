@@ -3397,3 +3397,38 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed the Rust v1/v2 stdio integration-test coverage, v2 DTO/session tests, and Rust/Python security-decision contract definitions.
 - Confirmed the v1-only sidecar schema drift and added a medium contract mismatch finding: the JSON Schema omits mandatory Rust `message` from its required list.
 - Reconciled 180 live branch names against the existing backlog (all names present); maintained 50 reviewed / 130 pending and **All branches reviewed: NO**.
+
+
+## Coding-review continuation — 2026-12-04 (approval-store post-lock clock freshness)
+
+### Exact heads and scope
+- Rechecked the approval-store stack's live PR heads: PR #83 `security/rust-owned-approval-clock` at `2b19247d975ba7800ec2a030d0d94366aeaf2665`; PR #86 `security/approval-monotonic-deadlines` at `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`; PR #89 `security/persistent-approval-retention` at `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`; and PR #90 `security/sqlite-storage-bounds` at `3a86a7337d48167970d340e082e2d8d065655d13`. All remain open and draft.
+- Re-read the complete `issue()` and `consume()` implementations at PR #90's current head, plus the monotonic deadline registry, persistent cleanup/capacity code, and existing tests. PR #90's unique storage-bound diff was previously reviewed; this pass focuses on its inherited clock/expiry path.
+- PR #91's documentation branch `docs/local-storage-ipc-security-boundary` was updated to current head `e0091fc6a0b644fb9e290edbbedf71dcf45073eb`. Its new documentation-only delta was reviewed and records the same acceptance criteria. PR #91 remains open/draft.
+
+### Confirmed blocking finding — stale time sampled before SQLite lock wait
+- Both `issue()` and `consume()` sample the Rust-owned Unix clock and monotonic clock before requesting an SQLite `IMMEDIATE` transaction. The connection has a 5-second busy timeout.
+- In `consume()`, if a writer holds the database lock while a challenge reaches its expiry, the consumer can wait for that lock and then validate using the earlier wall and monotonic samples. The conditional SQL update also uses the stale wall-clock timestamp. If the lock is released before the busy timeout, an actually expired challenge can pass the stale checks. This is an expiry-enforcement security gap, not only an availability concern.
+- In `issue()`, the same ordering can shorten the effective TTL and make bounded persistent cleanup use an outdated wall-clock cutoff.
+- Existing expiry, monotonic-deadline, concurrent-consumer and storage-limit tests do not exercise expiry occurring during the SQLite busy wait.
+
+### Review action and required remediation
+- Posted the detailed follow-up and deterministic test acceptance criteria on [PR #90 comment #7415412260](https://github.com/Veeresh-11/Loco-Agent/pull/90#issuecomment-7415412260).
+- Updated `docs/security/APPROVAL_TRUST_BOUNDARY.md` on PR #91 with the post-lock sampling requirement and test plan. Exact documentation head: `e0091fc6a0b644fb9e290edbbedf71dcf45073eb`.
+- Required fix: acquire the IMMEDIATE transaction before sampling either clock in both paths; derive expiry/deadline and persistent cleanup from post-lock readings; preserve SQLite-transaction → deadline-cache-mutex ordering.
+- Required deterministic regression: connection A holds an IMMEDIATE transaction; connection B attempts issue/consume and a synchronization signal proves it is waiting; advance injected wall and monotonic clocks beyond the deadline; release A. Consume must fail closed, issuance TTL must begin from its post-lock sample, and clock failures after lock acquisition must roll back without partial state. Do not rely only on arbitrary sleeps.
+- No source-code fix was made in this pass. The stale-time finding remains blocking and inherited across PRs #83/#86/#89/#90. Their previously recorded green CI runs do not cover this scenario. No independent security approval is claimed.
+
+### Live branch inventory and status
+- Refreshed both pages of the GitHub branch list: **180 live branches** (100 + 80), all names unique and all 180 represented in the existing tracker backlog; no missing branch names.
+- Exact-head register accounting remains **50 reviewed entries / 130 pending entries / 180 total**. This is register status, not a claim that all code-bearing branches were reviewed. **All branches reviewed: NO.**
+- PR #91's documentation-only head was advanced and re-reviewed at the new exact SHA above. PR #90 remains at `3a86a7337d48167970d340e082e2d8d065655d13` and pending the blocking inherited freshness fix.
+- No PRs were merged or closed, and no branches were deleted.
+
+### Next review task
+- Revalidate PR #176 at its current exact head for the previously recorded trailing-line-terminator request-ID validation and independent descriptor-diagnostic continuation findings; inspect the unique delta and exact-head TypeScript/Rust/contract CI. Keep the approval-store freshness finding open until the post-lock regression and implementation are present.
+
+### Change log — 2026-12-04
+- Re-reviewed approval-store clock/expiry paths across PRs #83/#86/#89/#90 and confirmed the pre-lock sampling defect remains at PR #90's current head.
+- Posted deterministic remediation/test requirements in PR #90 comment #7415412260 and updated the approval trust-boundary document on PR #91.
+- Reconciled 180 live branches to the tracker backlog; maintained 50 reviewed / 130 pending and **All branches reviewed: NO**.
