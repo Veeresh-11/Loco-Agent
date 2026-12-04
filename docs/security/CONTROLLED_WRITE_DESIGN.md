@@ -597,3 +597,30 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Keep protocol 2.0 strict and stable. Draft the 2.1 version/capability negotiation contract before implementation, including explicit supported versions, selected version, required/optional capabilities and downgrade rejection.
 - Reconcile #178/#179 child changes into the parent only after independent review and exact-head CI; re-run parent integration CI after rebasing/merging.
 - No runtime code or tests were changed/executed in this review pass. This is a scoped source review, not independent security approval. Privileged writes, patch application and command execution remain disabled.
+
+
+## Coding-review continuation — canonical digests and audit-event contract parity (2026-12-04)
+
+### Exact-head scope
+- Parent branch: `build/authority-native-artifact-matrix`, head `82953692479ca20939cdb38f45dbdb28c7f140cf`.
+- Reviewed canonical action digest implementation `core/loco-core/src/canonical_action_digest.rs` (blob `a4fd6199a48f3446f5e2f4c33bc577b78464cf11`) and cross-language v1 specification `contracts/action-digest-v1.md` (blob `05649cb3666708c25fdb1b987a5a418b06f9d22b`).
+- Reviewed snapshot binding digest `core/loco-core/src/canonical_snapshot_digest.rs` (blob `d6504938a04ccf7cdb6f363dd4ae4e78156d953f`) and its input contract `core/loco-core/src/workspace_snapshot.rs` (blob `5d79ca5c9d41e2c9578d8db6d22662c1d23a2806`).
+- Reviewed audit DTO `core/loco-core/src/audit_event.rs` (blob `2459f6ec4a7c57c898e2b79c2205822f05a9e603`), schema `contracts/audit-event.schema.json` (blob `a8ae82a331e121d4994b61dcc14966b297a200f3`), and schema tests `contracts/tests/test_audit_event_schema.py` (blob `a11b7308507d47c148b0a5d4f9dd277e8aef4775`). Cross-checked Rust proposal policy/portable path validation and TypeScript/Python digest examples.
+
+### Findings and disposition
+
+1. **Medium — audit-event Rust validation and JSON Schema are not equivalent.** Rust rejects whitespace-only event/task/proposal IDs, blank or over-128-byte detail keys, and detail strings over 2,000 bytes. The schema accepts whitespace-only IDs, permits an empty proposalId, and places no maximum on detail key length or detail string length. In the other direction, the schema test enables `FormatChecker` for `occurredAt`, but `AuditEvent::validate` does not validate that field at all. A Rust-produced event can therefore pass Rust validation with a malformed or arbitrarily long timestamp that the schema checker rejects. Add shared positive/negative vectors and align both implementations on identifier presence, timestamp syntax/length, detail key bounds and detail string bounds. Preserve the documented distinction that timestamp syntax validation does not make the timestamp trusted.
+2. **Low — canonical action digest v1's required edge-case matrix is not implemented across all languages.** The normative spec requires each language to test Unicode byte lengths, absent optional versus present-empty, empty args versus one empty arg, one argument with spaces versus multiple arguments, field/argument ordering and variant changes. Rust has some local tests for Unicode, optional presence and argument boundaries, but the TypeScript and Python test files currently exercise only the three primary fixed vectors. Add the same required edge cases in TypeScript and Python and preferably share their fixtures, so a future language-specific encoder change cannot silently diverge while the three base vectors continue to pass.
+3. **Positive control — digest encoding is structurally domain-separated and unambiguous for the documented v1 fields.** Action and snapshot prefixes differ; strings use UTF-8 byte lengths, integers are big-endian, optionals have explicit presence markers, action variants have tags, and argument order is preserved. The action-digest specification explicitly says a matching digest is not an approval signature or authorization.
+4. **Positive control / limitation — snapshot digest binds the declared snapshot fields but does not prove acquisition.** The digest includes contract version, workspace ID, relative path, file kind, byte length, content digest and optional opaque identity. `WorkspaceSnapshot::validate_contract` correctly states that it validates metadata only and cannot prove secure acquisition or freshness. The digest function documents a caller precondition to validate first; keep that precondition visible and do not interpret the digest as a trusted filesystem attestation.
+5. **Boundary confirmed — audit DTO is not a redaction or trusted-time subsystem.** The module explicitly says it does not redact secrets or authenticate timestamps, and a test demonstrates sensitive scalar text can pass validation. No storage or redaction guarantee is inferred from this DTO. Any future producer/storage integration must apply an explicit data-classification/redaction policy before persistence.
+
+### Status
+- This is a scoped review of canonical digest and audit contract parity; no runtime source was changed and no test execution is claimed in this review segment.
+- The parent branch still has an 83-file unique delta and remains pending. This source slice does not close its cumulative ledger or provide independent security approval.
+- Keep all privileged writes, patch application and command execution disabled.
+
+### Next work
+- Align Rust audit-event validation and JSON Schema constraints with shared fixtures; test the timestamp format/length and detail bounds in both paths.
+- Complete the normative canonical digest edge-case tests in TypeScript and Python, ideally from common vectors.
+- Continue the parent branch's remaining unique-path ledger and inherited findings; then take the next pending exact-head product branch.
