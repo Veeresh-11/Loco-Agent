@@ -1379,7 +1379,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `fix/retrieval-evaluation-dedup` — `c9de1650dc383dceaf9288d119ba077b585067fc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-portable-path-c1-controls` — `7477b4146be22b75d39c5096d22256018710b4a0` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/typescript-sidecar-ci-scope` — `590ba5c5462223b21e85e6484357f7fbbed32e81` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `fix/v2-relative-path-byte-limit` — `999bfaa0760cdb800a70abe1f5768623337eecfb` — new draft PR #180; implementation/source self-review recorded in the 2026-12-04 continuation, but formal independent review is pending. Rust and TypeScript boundary/DTO tests added; TypeScript CI passed on this exact head, Contract Validation/Rust Core Tests/native artifact builds still running at last poll. Do not count as independently reviewed or complete.
+- `fix/v2-relative-path-byte-limit` — `2e5269b8d64f800c95bccea86e185a90ef09dbc4` — new draft PR #180; implementation/source self-review recorded in the 2026-12-04 continuation, but formal independent review is pending. Rust and TypeScript boundary/DTO tests consume a shared ASCII/multibyte fixture; prior exact-head TypeScript CI and Contract Validation passed, while fresh workflows for this latest documentation/fixture head are not yet returned. Do not count as independently reviewed or complete.
 - `hardening-path-boundary-tests` — `392cd82af24d9bb34fcaf8a992cfbc8e4a8dea09` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `impl/authority-approval-protocol-v21-rebased` — `8f5bdc351896962d052058353cdf33acf88e1aa5` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `impl/authority-approval-protocol-v21` — `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -4319,9 +4319,9 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Task executed
 - Implemented the next tracker task on `fix/v2-relative-path-byte-limit`, draft PR [#180](https://github.com/Veeresh-11/Loco-Agent/pull/180), based on parent `build/authority-native-artifact-matrix`.
-- Current exact PR head after adding the TypeScript boundary test: `999bfaa0760cdb800a70abe1f5768623337eecfb`.
+- Current exact PR head after adding shared cross-language boundary vectors and recording them in the security design: `2e5269b8d64f800c95bccea86e185a90ef09dbc4`.
 - Added a 4,096-byte UTF-8 relative-path ceiling to Rust `CaptureWorkspaceFileRequestV2::validate` and TypeScript `captureWorkspaceFile`; validation precedes snapshot request construction/transport.
-- Added Rust boundary tests for 4,096/4,097-byte ASCII and multibyte strings.
+- Added a shared JSON fixture with 4,096/4,097-byte ASCII and multibyte vectors; Rust DTO tests and TypeScript client tests both consume the same fixture.
 - Added `contracts/authority-protocol-v2-capture-request.schema.json`, documenting the normative UTF-8 byte limit and JSON Schema character-count caveat.
 - Updated the v2 handler to serialize workspace registered/captured/revoked and error responses through typed DTOs; hello/shutdown response serialization also uses typed local structs. Added exact-shape Rust serialization tests for workspace success/error DTOs.
 - Protocol 2.0 wire shapes are unchanged. No write, patch, or command capability was introduced.
@@ -4331,7 +4331,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - Rust unit tests and a dedicated TypeScript boundary test were added for exact-limit and over-limit ASCII/multibyte paths. Exact-head TypeScript CI #47390601194 passed on Node 20 and Node 22; Rust Core Tests #47390600940 and Authority Native Artifact Builds #47390600989 remain queued/in progress, and Contract Validation #47390601187 remains in progress at last poll.
 - Latest exact-head workflow evidence: TypeScript CI #47390601194 passed both Node 20 and Node 22; Contract Validation #47390601187 is still running; Rust Core Tests #47390600940 and Authority Native Artifact Builds #47390600989 are still running/queued. No overall CI-green claim is made.
 - PR #180 is draft/open with zero submitted reviews and zero inline review threads in the current result. Independent review remains required.
-- The dedicated TypeScript boundary test is present and TypeScript CI passed; Contract Validation also passed on the exact head, confirming the schema is accepted by that workflow. A shared cross-language fixture is still outstanding.
+- The dedicated TypeScript boundary test and Rust boundary tests now consume the same shared cross-language fixture. Contract Validation passed on the prior implementation head; verify it again on the latest head.
 
 ### Live branch census and coding-review register
 - Re-fetched all branch pages after creating the implementation branch: **183 live unique branch names** (100 + 82 + 1); the final page after cursor `MTgz` was empty.
@@ -4349,6 +4349,6 @@ Every branch below remains pending unless the dated review register explicitly r
 5. Keep privileged writes, patch application and command execution disabled until all native filesystem, authority, approval and independent review gates pass.
 
 ### Change log — 2026-12-04
-- Implemented v2 relative-path UTF-8 byte checks in Rust and TypeScript, added Rust boundary/DTO serialization tests and a focused request schema, and routed v2 handler responses through typed DTOs.
+- Implemented v2 relative-path UTF-8 byte checks in Rust and TypeScript, added shared cross-language boundary vectors consumed by both test suites, added Rust DTO serialization tests and a focused request schema, and routed v2 handler responses through typed DTOs.
 - Opened draft PR #180. Runtime tests and exact-head CI remain unverified; independent review pending.
 - Refreshed branch census to 183 names and added the new implementation branch to the existing review backlog. Preserved **All product branches reviewed: NO**.
