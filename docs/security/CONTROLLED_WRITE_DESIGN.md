@@ -565,3 +565,35 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 ### Disposition and next review scope
 - Keep PR #179 pending fresh exact-head TypeScript, Rust and contract CI plus independent review. Review the updated client and regression tests again at the new exact head after CI completes.
 - After proposal-ID grammar and correlation are independently reviewed, proceed to the protocol 2.1 shared fixture and explicit version/capability negotiation design recorded in the tracker. Preserve protocol 2.0 compatibility and disabled privileged operations.
+
+
+## Coding-review continuation — 2026-12-04 (protocol-v2 DTO/handler routing and TypeScript negotiation boundary)
+
+### Exact source scope
+- Parent PR #140 / branch `build/authority-native-artifact-matrix`, live PR head `8de81d5b316d5cc8600688039fee7a355105a2e4` (PR base `docs/protocol-v2-production-integration-gap`).
+- Rust protocol DTOs `core/loco-core/src/authority_protocol_v2.rs`, blob `cb1e7d8e6de59eac369cff29c6e13eb81b2dc498`.
+- Rust v2 handler `core/loco-core/src/bin/loco_authority/authority_v2.rs`, blob `22b01355cbe8931764883ecee037f1f0bdf03c29`.
+- Rust session state `core/loco-core/src/authority_protocol_v2_session.rs` reviewed in the current parent branch.
+- TypeScript parent client `src/core/rustSidecarClient.ts`, blob `7c5c96408fee7d94d3d891b02fcab8fe5abe7e4d`.
+- Published stdio schema `contracts/sidecar-stdio.schema.json`, blob `533375e7a633958cd5143eb4d95b27c7c5ab4116`; decision schema blob `95a9a84c5c8a89a08965a2fb112208e6b1cbe217`.
+
+### Findings
+1. **High — v2 relative-path byte limit is missing on both sides.** Rust `CaptureWorkspaceFileRequestV2::validate` applies portable lexical validation but does not bound `relative_path.len()`; TypeScript `captureWorkspaceFile` applies lexical validation but no `Buffer.byteLength(relativePath, 'utf8')` ceiling. The 12 MiB frame bound limits total input but still permits very large path strings to be allocated and processed before native acquisition rejects them. Define one shared `MAX_RELATIVE_PATH_BYTES` constant in the contract, enforce UTF-8 byte length in Rust and TypeScript before snapshot request construction/transport, add JSON Schema maxLength/byte-aware fixture handling (schema character limits alone are not equivalent to UTF-8 bytes), and test exact max/max+1 including multibyte Unicode.
+2. **High — v2 handlers bypass the declared response DTO types.** `WorkspaceRegisteredResponseV2`, `WorkspaceFileCapturedResponseV2` and `WorkspaceRevokedResponseV2` are declared/serializable, but the handler constructs success and error frames using ad-hoc `json!` objects. This duplicates field names and makes the DTO definitions non-authoritative; no Rust compile-time guarantee ties emitted response fields to those declarations. Build responses through the DTO structs (and a typed error DTO) or remove unused declarations and make a single explicit contract source. Add tests serializing each DTO and validating exact response keys/constraints against versioned fixtures/schema.
+3. **High — protocol version negotiation is absent, not merely incomplete.** Rust exports only `AUTHORITY_PROTOCOL_V2 = "2.0"`; the v2 hello response advertises a fixed capability list, and TypeScript hard-codes `PROTOCOL_VERSION = "2.0"` and requires all four capabilities. There is no supported-version list, selected-version negotiation, optional capability negotiation, or additive 2.1 feature gate. This is acceptable only as a strict v2.0-only contract today. For 2.1, design a separate explicit negotiation shape and `approval_binding_challenge` capability; do not add 2.1 message types to 2.0 or infer support from server version strings.
+4. **Medium — the client does not use negotiated capability state to gate individual methods.** It stores server capabilities and exposes `hasCapability`, but the current hello requires all four capabilities up front and operation methods do not individually check their required capability before transport. If capabilities become optional in a future version, each operation must check its capability before sending; the 2.0 all-required handshake currently prevents partial feature servers.
+5. **Medium — Rust session request budget counts the handshake.** `accept_hello` calls `accept_unique_id`, which increments `accepted_requests`; the constant is named requests-per-process and the tests fill the budget including hello. This is internally consistent but the contract/docs must explicitly say whether 4,096 includes hello and shutdown. The TypeScript client independently increments its budget for hello and all operations. Keep both sides identical and test the exact boundary across client and server.
+6. **Positive control — operation dispatch is fail-closed and handle-based.** Registration/capture/revoke route through typed DTO validation, session uniqueness and the Rust-owned registry. Captured bytes remain internal and only an acknowledgement is returned. Shutdown drops the registry. The handler does not expose patch application or command execution.
+7. **Inherited blocker — parent source does not contain the later child-PR remediations.** The parent branch blobs inspected here still parse inbound v2 frames through `serde_json::Value` before typed DTOs, and the parent TypeScript client still uses native `JSON.parse` plus the pre-parity decision validator. PRs #178/#179 are separate open child branches, not integrated into this parent head. Do not describe their fixes as already present on PR #140.
+
+### CI and independent-review state observed during this pass
+- PR #179 exact head `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8`: TypeScript CI #47387740104 and Contract Validation #47387739935 passed; Rust Core Tests #47387739901 completed successfully. Authority Native Artifact Builds #47387740534 had Linux x86_64, Windows x86_64 and macOS x86_64 jobs successful, while macOS arm64 remained queued at this poll.
+- PR #178 and #179 have no independent review submissions in the current review-list results. Keep both pending independent review.
+- PR #140 remains the parent integration branch and its full 83-path unique delta is not yet closed by the coding-review ledger. This source slice adds findings but does not change its branch status.
+
+### Disposition and next work
+- Add and enforce the shared relative-path UTF-8 byte ceiling before native operations; test Rust/TypeScript/schema parity.
+- Make response DTOs the actual serialized response source and add cross-language response fixtures.
+- Keep protocol 2.0 strict and stable. Draft the 2.1 version/capability negotiation contract before implementation, including explicit supported versions, selected version, required/optional capabilities and downgrade rejection.
+- Reconcile #178/#179 child changes into the parent only after independent review and exact-head CI; re-run parent integration CI after rebasing/merging.
+- No runtime code or tests were changed/executed in this review pass. This is a scoped source review, not independent security approval. Privileged writes, patch application and command execution remain disabled.
