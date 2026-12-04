@@ -1337,7 +1337,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `ci/ubuntu-version-matrix` — `bb4b23e9f8f74e81eb1d89fff7520f1ebc6c49ef` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `ci/vsix-package-boundary` — `dcb4993530424ee4c828cde7fd6bcf49eaa59643` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `consolidation/validated-feature-stack` — `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `contract/workspace-read-request-v1` — `76cbb675e132053fd5e35b9e3d986b717cdac4aa` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `contract/workspace-read-request-v1` — `76cbb675e132053fd5e35b9e3d986b717cdac4aa` — reviewed at exact head; blocking Rust/TS control-character mismatch, JSON Schema character-vs-byte length mismatch, and integer lexical parity test gap in PR #96 comment #7411272960.
 - `design/approval-snapshot-binding-v1` — `c990d4e086f0572a7d168ed9627875903aabda27` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `design/authenticated-approval-boundary` — `b2e15bcf701cbd9045b4c1d6b232e3a166211706` — reviewed at exact head; trust-boundary ADR and platform survey correctly keep authenticator selection/replay/time/target-freshness as gates; inherits stale PR #73 docs finding #7411042825 and PR #79 ID-bound finding #7411060431. Review comment #7411083312.
 - `design/authority-approval-binding-v1` — `0697bc834049c2ad7dd82d81dc4a753c70c12d26` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1345,7 +1345,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `design/authority-workspace-protocol-v1` — `a5e3cc4ffd3342bf71bb1ca9e8a1bfc4a2293a22` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `design/rust-authority-snapshot-integration` — `17ab28990bda36fd223cecf7e543ddd40bd1251b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `design/rust-sidecar-stdio-protocol` — `1623ad08aa05e6e6e997c54015a7d185d47c407a` — reviewed at exact head; NDJSON schema/docs scoped to proposal evaluation; raw duplicate-JSON-key detection absent from schema tests. Finding posted in PR #92 comment #7411212525.
-- `design/secure-workspace-read-acquisition` — `4acbee29e26fc93896c9f74c6adffe89f4c555cc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `design/secure-workspace-read-acquisition` — `4acbee29e26fc93896c9f74c6adffe89f4c555cc` — reviewed at exact head; handle-relative acquisition design and platform-specific gates appropriately scoped; inherits PR #96 contract parity and PR #94 transport findings. Review comment #7411281917.
 - `docs/accurate-capabilities-and-limitations` — `bd561a604a29aa52f5fca8c938419ba683c20d74` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/authority-attestation-verification-readiness` — `71523ae58a98a8faf168094b38ab98cd8fefee68` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/authority-runtime-verification-contract` — `71e64e8ce84da231c0222b20fca987d30b6543d1` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1354,13 +1354,13 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `6a3b3d466dc7109a57486112fe5427b8b92d11d5` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `a61e14a1430fc17b15114eb8f94c5e17ed0beea1` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/roadmap-snapshot-approval-status-2026-11-24` — `3374c1eeba68962f5413ef9039cfa5b494b23e7b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/tracker-mainline-reconciliation` — `151ddf721d79d54625ddfae9106dadf51855ff62` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/typescript-privileged-operation-inventory` — `c953b8ccc4cb729a70c2281b5de6324f7c8946dd` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `docs/typescript-privileged-operation-inventory` — `c953b8ccc4cb729a70c2281b5de6324f7c8946dd` — reviewed at exact head; inventory/migration gates reviewed; literal `\\n\\n` formatting defect in RAG section posted in PR #95 comment #7411257617.
 - `docs/update-authority-roadmap-stages` — `ac326d40baacbab266dc5f06ca7c8da62862c7a9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/windows-nt-ffi-sdk-audit` — `2c878152d06301f5cd84ab0d14083bf04d3f3e09` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `feat/macos-bulk-firmlink-preflight` — `a52d5b64929c10c3596b45db38ca902ac8f88ecc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1368,9 +1368,9 @@ Every branch below remains pending unless the dated review register explicitly r
 - `feat/macos-firmlink-runtime-capability` — `15e9a8ce6d7d1a974fc04e369e8fffb899119916` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `feat/real-streaming-provider-tests` — `7ce37bbc8ef3d46a57487f5c251be2ccb8f571aa` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `feat/retrieval-evaluation-baseline` — `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `feat/rust-sidecar-stdio-server` — `9b884836ee1b76aee60be0217d478edb124263db` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `feat/rust-sidecar-stdio-server` — `9b884836ee1b76aee60be0217d478edb124263db` — reviewed at exact head; bounded Rust child stdio server/DTO/tests checked; blocking duplicate JSON key handling and request-limit off-by-one findings in PR #93 comment #7411231814.
 - `feat/safe-patch-preview-rollback` — `d75ddc50268f24665106c99eb5390a5dee0a442c` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `feat/typescript-rust-sidecar-client` — `d30c70c5f485b2905aed78dd16bb593af3089d8b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `feat/typescript-rust-sidecar-client` — `d30c70c5f485b2905aed78dd16bb593af3089d8b` — reviewed at exact head; blocking proposal-ID binding, strict response/capability validation, duplicate-key parser and full-source lint scope findings in PR #94 comment #7411248227.
 - `fix/authority-action-pin-validation-checkout` — `e439dd86ae40aed01cf348bc32bc051bef7a74f6` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/linux-snapshot-exact-read-length` — `03a315d836b26aab043a26e849410664778defe9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `fix/macos-diagnostic-probe-record-bounds` — `8efafe468260b6a9edfa54132a2225b117cd3c57` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2280,6 +2280,46 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #91 and #92 at exact heads; recorded stale roadmap status and duplicate JSON key parser requirements.
 - Updated exact-head backlog rows for `docs/local-storage-ipc-security-boundary` and `design/rust-sidecar-stdio-protocol`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #93–#97 sidecar and workspace-read contracts)
+
+### PR #93 — Rust child-side stdio server
+
+- Exact head `9b884836ee1b76aee60be0217d478edb124263db` reviewed. Bounded 12 MiB frame reader, strict DTOs, handshake/evaluate/shutdown, stdout/stderr split and subprocess tests reviewed. Exact-head Rust Core Tests #45328109282 and Contract Validation #45328109250 passed.
+- Blocking: serde_json Value parsing collapses duplicate JSON keys before validation; process request limit is off by one because hello consumes one ID and loop exits at `seen_ids.len() >= 4096`, preventing graceful shutdown after 4,095 evaluations. Findings posted in PR #93 comment #7411231814.
+
+### PR #94 — TypeScript parent sidecar client
+
+- Exact head `d30c70c5f485b2905aed78dd16bb593af3089d8b` reviewed. Exact-head TypeScript CI #45331451761 passed Node 20/22 compile, Jest and lint.
+- Blocking: returned `proposalId` is not compared with the submitted proposal; extra response fields/capabilities are accepted; JSON.parse cannot detect duplicate keys; `npm run lint` was narrowed to only two sidecar files and bypasses legacy `src` lint. Findings in PR #94 comment #7411248227.
+
+### PR #95 — TypeScript privileged-operation inventory
+
+- Exact head `c953b8ccc4cb729a70c2281b5de6324f7c8946dd` reviewed. The inventory distinguishes workspace reads, RAG, Git metadata, patch writes, editor context and history; correctly states the Rust sidecar is not yet the enforcement point.
+- Markdown formatting defect: RAG section contains literal `\\n\\n` characters rather than actual newlines. Finding posted in PR #95 comment #7411257617. Docs-only; no runtime CI.
+
+### PR #96 — bounded workspace-read request contract
+
+- Exact head `76cbb675e132053fd5e35b9e3d986b717cdac4aa` reviewed. Rust Core Tests #45333696637, Contract Validation #45333696370, and TypeScript CI #45333696426 passed.
+- Blocking parity gaps: Rust `char::is_control` rejects DEL/C1 controls while TypeScript only rejects C0; JSON Schema `maxLength` counts Unicode characters while runtime validators enforce 4,096 UTF-8 bytes; confirm `1.0` integer lexical behavior across schema/TS/Rust. Findings in PR #96 comment #7411272960.
+
+### PR #97 — secure workspace read acquisition design
+
+- Exact head `4acbee29e26fc93896c9f74c6adffe89f4c555cc` reviewed. Design correctly requires retained root handles, host-owned workspace IDs, handle-relative traversal, per-component no-follow checks, bounded same-handle reads, platform-specific mount/volume policies, and no TypeScript fallback. No runtime CI expected.
+- No new blocker in the unique design. It inherits PR #96 contract parity and PR #94 transport findings. Review comment #7411281917.
+
+### Updated next review order
+
+1. PR #98 implementation branch, if present — verify actual Rust-owned workspace registration/read capability is not enabled until platform adapters and contract parity pass. Otherwise continue the next dependency branch from the exact-head register.
+2. Fix PR #93/#94 raw duplicate-key handling, proposal correlation, strict response validation, request limit and lint scope; resolve PR #96 shared validator parity.
+3. Fix approval store PR #83/#86/#88–#90 freshness/cache/locking; PR #69/71 cleanup; PR #57/#59 deterministic races; PR #64 SDK ABI; PR #67 Windows filesystem identity; PR #73–#78 firmlink/docs accuracy.
+4. Continue exact-head reviews for all remaining branches in dependency order. **All branches reviewed: NO.**
+
+### Change log — 2026-12-04
+
+- Reviewed PRs #93–#97 at their exact heads; posted findings and recorded exact-head CI evidence where applicable.
+- Updated the exact-head register for the Rust sidecar, TypeScript parent, operation inventory, workspace-read contract and acquisition design branches.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
