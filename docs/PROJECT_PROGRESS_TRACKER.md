@@ -4273,3 +4273,42 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Change log — 2026-12-04
 - Completed scoped review of PR #93 v1 stdio sidecar and PR #137 v2 adversarial handler tests. Recorded v1 protocol/duplicate-key/cap-boundary concerns and confirmed the #137 test scope does not replace raw-frame duplicate-member rejection.
 - Reconfirmed branch inventory at 182 unique names; preserved 56 reviewed / 125 pending / 1 tracker-only accounting. **All product branches reviewed: NO.** PR #179's Rust/artifact workflows still incomplete; no merge or cleanup action taken.
+
+
+## Coding-review continuation — 2026-12-04 (protocol-v2 DTO, handler routing and negotiation review)
+
+### Task executed
+- Followed the latest tracker task by continuing the parent `build/authority-native-artifact-matrix` source ledger through Rust v2 DTOs, v2 handler operation routing, Rust session budget, TypeScript sidecar client and current v1-only stdio schema.
+- Parent PR #140 was refreshed before review. Its head before the security-document update was `8de81d5b316d5cc8600688039fee7a355105a2e4`; the updated security design is committed on the same branch at `82953692479ca20939cdb38f45dbdb28c7f140cf`.
+- Exact source blobs and detailed findings are recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md`, now updated to blob `052f82ffd14ed7e84d28933c2918200d1aa69819`.
+
+### Results
+1. **High — no relative-path UTF-8 byte ceiling** in Rust `CaptureWorkspaceFileRequestV2::validate` or TypeScript `captureWorkspaceFile`. Frame limits do not replace a path-specific bound. Add a shared constant, enforce before native request construction/transport, and test max/max+1 including multibyte paths.
+2. **High — handler bypasses declared response DTOs.** Registered/captured/revoked response structs exist, but success/error frames are built with ad-hoc `json!` values. Use typed response/error DTOs and validate serialized output against explicit versioned fixtures/schema.
+3. **High — negotiation is not implemented.** Rust and TypeScript hard-code protocol 2.0; the server sends a fixed capability list and the client requires all four. No supported-version list, selected-version negotiation or optional 2.1 capability gate exists. Keep 2.0 stable; define additive 2.1 negotiation separately with explicit downgrade rejection.
+4. **Medium — capability state is not operation-gated.** The client stores capabilities and exposes `hasCapability`, but operation methods do not check their individual capability. This is not currently exploitable under the all-required 2.0 handshake, but must be corrected before optional capability negotiation.
+5. **Medium — request budget includes hello.** Rust session and TypeScript client both count hello toward the 4,096 per-process budget. This is consistent in code, but the protocol contract must explicitly state the accounting semantics and test the cross-language exact boundary.
+6. Positive controls: typed request DTOs reject unknown fields; handler routes workspace operations through Rust-owned registry handles; captured bytes remain internal and only an acknowledgement is returned; shutdown drops the registry. No patch or command endpoint is present.
+7. **Inherited integration blocker:** the parent branch still contains the generic-Value inbound parser and pre-PR #179 client decision validation. PRs #178/#179 remain separate child branches and their changes are not present in this parent head. Do not mark child fixes integrated.
+8. No runtime code or tests were changed/executed in this review pass. This is a scoped implementation-source review, not independent security approval.
+
+### Exact-head CI refresh
+- PR #179 head `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8`: TypeScript CI #47387740104 passed; Contract Validation #47387739935 passed; Rust Core Tests #47387739901 completed successfully.
+- Authority Native Artifact Builds #47387740534: Linux x86_64, Windows x86_64 and macOS x86_64 builds passed; macOS arm64 remained queued at this poll. Do not report the artifact matrix fully green.
+- PR #178 and #179 review submission lists currently contain no independent reviews. Both remain pending independent review; no merge decision is made.
+
+### Branch inventory and review register
+- Re-fetched all branch pages: **182 live unique branch names** (100 + 82). All 182 names are present in the tracker text; **0 live branch names are missing**. The existing Coding Review backlog remains the authoritative list; no duplicate branch rows were added.
+- Current recorded register status remains **56 reviewed / 125 pending / 1 tracker-only documentation row / 182 total** (181 product branches). **All product branches reviewed: NO.**
+- The branch API returns names only. This census verifies name coverage, not that every stored reviewed SHA still matches the current live head. Exact-head refresh of every branch remains outstanding.
+- Parent branch remains pending its full 83-path unique-delta review and inherited findings. PR #140 remains open; PRs #178/#179 remain open. No PRs were merged/closed and no branches were deleted.
+
+### Next task
+- Implement the shared relative-path UTF-8 byte ceiling and typed response DTO serialization with cross-language/schema fixtures on a dedicated child branch; preserve protocol 2.0 wire compatibility.
+- Then draft and review the additive protocol 2.1 supported-version/capability negotiation contract before implementation. Keep the approval-binding challenge capability disabled until independent design review and shared fixtures pass.
+- Continue the parent 83-path ledger and then take the next pending exact-head product branch from the existing register. Do not mark the parent branch reviewed until every unique changed path, inherited finding, exact-head CI and independent review is reconciled.
+- Keep privileged writes, patch application and command execution disabled. Run the scheduled repository-wide secondary audit only after implementation and primary review tasks are complete.
+
+### Change log — 2026-12-04
+- Added the protocol-v2 DTO/handler/client review findings to `docs/security/CONTROLLED_WRITE_DESIGN.md` and recorded the current PR #179 Rust/TypeScript/contract/artifact workflow status.
+- Reconciled 182 live branch names to the existing tracker; no branch-name gaps. Preserved 56 reviewed / 125 pending / 1 tracker-only and **All product branches reviewed: NO**.
