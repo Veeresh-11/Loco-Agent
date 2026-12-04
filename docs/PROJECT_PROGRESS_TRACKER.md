@@ -3364,3 +3364,36 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Change log — 2026-12-04
 - Rechecked the exact first-parent workflow delta and exact-head artifact-build run #45569754321; recorded all five successful jobs, four native artifacts, VSIX archive checks, and remaining mutable-input, lockfile, path-filter and provenance limitations.
 - Preserved repository-wide review accounting at 50 reviewed / 130 pending across 180 live branches. **All branches reviewed: NO.**
+
+
+## Coding-review continuation — 2026-12-04 (authority protocol integration tests and decision-schema parity)
+
+### Exact-head and scope
+- Reconfirmed `build/authority-native-artifact-matrix` at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`; comparison with `main` is 494 commits ahead, 49 behind, 83 changed files. The review below covers the protocol integration-test and published decision-contract subset only; it does not complete the cumulative branch review.
+- Inspected `core/loco-core/tests/sidecar_stdio.rs`, `core/loco-core/src/authority_protocol_v2.rs`, `authority_protocol_v2_session.rs`, `security_decision_contract.rs`, `contracts/sidecar-stdio.schema.json`, `contracts/security-decision.schema.json`, and the corresponding Python schema tests.
+- Exact-head workflow lookup again returned only Authority Native Artifact Builds run [#45569754321](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45569754321). No exact-head Rust Core Tests, Contract Validation, or TypeScript CI run was returned. The packaging workflow's green result must not be treated as execution of these tests.
+
+### Test and contract review
+- The Rust v1 integration tests exercise handshake/evaluate/shutdown correlation, pre-handshake rejection, unknown proposal fields, duplicate request IDs and oversized frames.
+- The v2 integration test exercises a successful hello/register/capture/revoke/shutdown lifecycle, verifies that capture response omits file bytes and snapshot digest, and checks that capture after revocation is denied. A separate v2 test checks pre-handshake operation rejection and the read-only capability list.
+- The v2 DTO/session unit tests cover request-ID grammar and uniqueness, lifecycle ordering, request budget, absolute root bounds, handle/path/byte-limit validation, unknown fields on DTO deserialization, and caller-supplied snapshot metadata rejection.
+- The published `sidecar-stdio.schema.json` and its Python validator remain protocol v1-only: `protocolVersion` is fixed to `1.0`, and its `oneOf` contains only hello/evaluate/shutdown v1 message shapes. It does not describe the v2 register/capture/revoke requests and responses exercised by the Rust binary. This confirms the previously recorded high-priority v1/v2 contract drift; a separately versioned v2 schema and raw-wire validation suite are still required.
+- The v2 process integration tests do not exercise raw duplicate JSON object keys or nested duplicate keys. DTO tests built from `serde_json::Value` cannot preserve duplicate-key evidence. Keep the previously recorded raw-frame duplicate-key finding open and require raw byte fixtures at the actual stdio handler boundary.
+
+### New finding
+1. **Medium — security-decision JSON Schema is more permissive than the Rust wire DTO.** `SecurityDecisionContract` in `security_decision_contract.rs` has a mandatory `message: String` field, so Rust serialization always emits it and typed deserialization would require it. In `contracts/security-decision.schema.json`, `message` is declared as a string property but is omitted from the top-level `required` array. Consequently, a consumer validating only against the published schema can accept a decision object with no message even though it does not conform to the Rust DTO. The Python test checks the example, unknown fields and digest formatting, but does not test missing required fields such as `message`. Add `message` to `required` and a regression that removes it and expects validation failure; add a cross-language fixture generated from the Rust DTO to prevent future drift.
+- This is a contract-conformance defect, not evidence of an authorization bypass. The schema description itself says consumers must bind the decision to the request; schema validation alone does not establish authorization.
+
+### Status and next task
+- This pass reviewed the named protocol-test and decision-schema subset. No repository source or schema was changed in this pass; this is a review finding and required remediation, not a claimed fix.
+- Keep `build/authority-native-artifact-matrix` **pending**. The full 83-file cumulative diff and inherited findings remain unclosed; no independent security approval or complete exact-head test matrix is established.
+- Refreshed live branch pagination: **180 unique live branch names** (100 + 80), no duplicates. Every live branch name is represented in the existing tracker coding-review backlog; this verifies inventory coverage only, not exact-head review. Current register accounting remains **50 reviewed entries / 130 pending entries / 180 total**. **All branches reviewed: NO.** Keep all pending branches in the existing coding-review section.
+- No PRs were merged or closed, no branches were deleted, and no privileged write/execute/approval capability is accepted by this review.
+
+### Next review task
+- Continue with the remaining branch-local core and cross-language conformance files not yet explicitly reconciled, prioritizing the approval-store challenge/expiry invariants and their Rust/Python/TypeScript contract tests. For the parent branch, maintain an explicit 83-path reviewed/not-reviewed ledger and do not promote its status until every path and inherited finding is dispositioned.
+
+### Change log — 2026-12-04
+- Reviewed the Rust v1/v2 stdio integration-test coverage, v2 DTO/session tests, and Rust/Python security-decision contract definitions.
+- Confirmed the v1-only sidecar schema drift and added a medium contract mismatch finding: the JSON Schema omits mandatory Rust `message` from its required list.
+- Reconciled 180 live branch names against the existing backlog (all names present); maintained 50 reviewed / 130 pending and **All branches reviewed: NO**.
