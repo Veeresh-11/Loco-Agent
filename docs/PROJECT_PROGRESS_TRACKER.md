@@ -1691,3 +1691,37 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 - The branch's native probe enumerates OS-provided mappings below `/System/Library` and asserts expected no-firmlink paths. Treat this as diagnostic evidence for those enumerated mappings only. Its flag output is not authorization evidence; retain descriptor-relative opens, post-open checks and opened-handle volume identity.
 - **Disposition:** scoped source/documentation review only; no changes made to this unsubmitted branch. Do not merge or transfer it as-is. Full inherited-history review and exact-head CI were not established in this pass. Next: obtain exact PR #104 CI for `a52d5b6...`; then selectively port nested mapping assertions only after resolving the fixture-contract discrepancy and hardening both Rust/C parsers.
 - Branch inventory remains 175; **All branches reviewed: NO.**
+
+
+## Execution update — 2026-12-04: PR #93 Rust sidecar code review
+
+- PR #93 exact head `9b884836ee1b76aee60be0217d478edb124263db`, branch `feat/rust-sidecar-stdio-server`, base PR #92; draft/open.
+- Independently reviewed the child-side Rust diff, strict serde DTO changes, subprocess tests and protocol/schema updates. Contract Validation #45328109250 and Rust Core Tests #45328109282 both completed successfully for this exact SHA.
+- Recorded findings: duplicate JSON object keys are currently parsed through `serde_json::Value` and are not rejected before value construction; request-limit accounting has ambiguous/off-by-one semantics because handshake IDs and evaluate requests are counted through separate checks; important frame cases (CRLF, exact max and max+1, malformed JSON, invalid UTF-8, blank frames, unterminated frames, duplicate keys and multi-message streams) lack focused regression tests; runtime fatal/error-frame behavior must be made consistent with the documented schema.
+- Parent-enforced handshake/request timeouts and child process kill/reap remain required in PR #94. Sidecar remains proposal-evaluation-only and is not a production authorization boundary.
+- No formal review submissions or inline threads were found for #93. A prior author-authored discussion comment is not independent approval.
+- No merge, close or branch-delete action was taken.
+
+## Live reconciliation — 2026-12-04
+
+- Confirmed repository default branch is `main`; canonical tracker remains on `docs/project-progress-tracker` and is not present on `main` (404 on exact path).
+- Refreshed two pages of branch search: **179 branches**. The latest PR search returns 100 records per page; the tracker records a two-page census of **155 open PRs** on this date. Closed PR results returned 19 records in the current connector snapshot. Treat these as inventory counts, not proof every branch/PR diff has been reviewed.
+- PR #172 (`docs/tracker-mainline-reconciliation`) remains open, non-draft, base `main`, head `151ddf721d79d54625ddfae9106dadf51855ff62`, 10 commits ahead and 0 behind at its recorded comparison. It contains README accuracy corrections and an independent tracker snapshot copied onto a clean main-based branch. It has no submitted independent review or workflow runs in the inspected data. It is not a safe merge decision until its tracker copy is reconciled with this latest canonical tracker update.
+- PR #148 remains a separate open tracker PR targeting main; do not merge #148 and #172 as competing tracker histories. Reconcile #172 with the current canonical tracker content (including this entry), validate the resulting exact head, obtain independent review, then prefer one accepted mainline tracker PR and close/supersede the other only after its content is demonstrably preserved.
+- Main README still advertises auto-apply patches and a production-ready status; PR #172 proposes correcting these statements, but has not been merged.
+- Main branch protection remains a governance prerequisite; historical branch API evidence in this tracker showed it disabled and the current admin endpoint is not available from this session. Do not claim protection is enabled.
+- **All branches reviewed: NO.** The recorded register remains 179 branches with 43 product branches carrying exact-head review evidence and 135 product branches still pending. The live inventory itself was refreshed by page, but this execution did not perform a full 179-branch diff/review census.
+
+### Next execution priority
+
+1. Fix PR #93 duplicate-key parsing and request-limit accounting with boundary and adversarial frame tests.
+2. Re-review PR #94 exact current head for proposal ID binding, exact v1 capability/response validation, duplicate JSON keys, child lifecycle cleanup and full-source lint coverage.
+3. Reconcile the tracker snapshot on PR #172 with the canonical tracker update above before considering mainline merge; require independent review and exact-head CI.
+4. Continue existing native filesystem and approval-store blockers in dependency order; no privileged runtime use.
+5. Retain secondary audit and all branch/PR cleanup until after all implementation and acceptance gates.
+
+### Change log — 2026-12-04
+
+- Added the PR #93 exact-head review summary, exact CI run references and unresolved findings.
+- Reconfirmed the canonical tracker is not on main and PR #172 needs a content reconciliation with the latest tracker.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
