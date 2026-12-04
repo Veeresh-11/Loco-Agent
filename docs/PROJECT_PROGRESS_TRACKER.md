@@ -4318,7 +4318,7 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Task executed
 - Implemented the next tracker task on `fix/v2-relative-path-byte-limit`, draft PR [#180](https://github.com/Veeresh-11/Loco-Agent/pull/180), based on parent `build/authority-native-artifact-matrix`.
-- Current exact PR head after the security-design update: `c5a79399fc717706b45c02ea378921c533d15054`.
+- Current exact PR head after adding the TypeScript boundary test: `999bfaa0760cdb800a70abe1f5768623337eecfb`.
 - Added a 4,096-byte UTF-8 relative-path ceiling to Rust `CaptureWorkspaceFileRequestV2::validate` and TypeScript `captureWorkspaceFile`; validation precedes snapshot request construction/transport.
 - Added Rust boundary tests for 4,096/4,097-byte ASCII and multibyte strings.
 - Added `contracts/authority-protocol-v2-capture-request.schema.json`, documenting the normative UTF-8 byte limit and JSON Schema character-count caveat.
@@ -4327,8 +4327,8 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Validation status
 - GitHub patch re-fetch confirms four changed implementation/contract files at the exact PR head.
-- Rust unit tests were added but not executed in this environment. TypeScript runtime/boundary tests have not yet been added or executed.
-- Exact-head workflows are now registered at head `c5a79399fc717706b45c02ea378921c533d15054`: Authority Native Artifact Builds #47390405137 and Rust Core Tests #47390405187 are pending; TypeScript CI #47390405314 and Contract Validation #47390405230 are in progress at this poll. **CI status: in progress; no workflow has completed successfully yet.**
+- Rust unit tests and a dedicated TypeScript boundary test were added for exact-limit and over-limit ASCII/multibyte paths. Neither test suite has yet been independently executed outside CI.
+- The code head advanced to `999bfaa0760cdb800a70abe1f5768623337eecfb` when the TypeScript boundary test was added. Workflow runs for this latest exact head had not appeared at the time of this tracker update; prior-head TypeScript CI #47390405314 and Contract Validation #47390405230 succeeded, while prior-head Rust Core Tests #47390405187 and Authority Native Artifact Builds #47390405137 were still queued/in progress. Recheck all workflows on the latest head before treating validation as complete.
 - PR #180 is draft/open with zero submitted reviews and zero inline review threads in the current result. Independent review remains required.
 - The focused schema is not yet proven to be included in the repository's contract-validation workflow. Add schema/fixture wiring and a TypeScript boundary test before marking this task complete.
 
