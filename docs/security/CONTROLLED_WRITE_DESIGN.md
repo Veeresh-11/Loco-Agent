@@ -344,3 +344,31 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - **Medium:** make path validation reject dangling symlinks using symlink_metadata and component-wise handle-relative resolution; never use pathname validation followed by a separate privileged open/write.
 - **High:** ensure provider-controlled commands cannot reach PowerShellRunner; its modal prompt is not a substitute for the approval protocol.
 - No runtime source was changed and no tests were executed in this review pass. The findings are source-review results only; no exploit was executed. Parent branch remains pending full 83-path review and independent secondary audit.
+
+
+## Coding-review continuation — 2026-12-04 (provider/webview to privileged sink reachability)
+
+### Exact-head scope
+- Reviewed current code at branch `build/authority-native-artifact-matrix`, exact PR #140 head `0f4ececa4a8ce70c5080ae20a3313d222ebbf64e`.
+- Reviewed `src/core/locoAgent.ts` (blob `974f6f264af65d9c40fbbf53452bcf7342fac647`), `src/runners/powershellRunner.ts` (blob `6dbe44d552bfe913e833d74b955f48ab2b717e51`), `src/ui/webview/index.ts` (blob `6c97fdb93323594ccba4cf31fb1d6872676152ed`), `src/extension.ts` (blob `4036c08451cf1cf20edae9f842df4ab2c44ddc1b`), and `src/providers/providerManager.ts` (blob `dfbb4f7d843e43fde9d669e04d5552343636526e`).
+- Repeated repository code searches for `applyPatch`, `PowerShellRunner.run`, `new PowerShellRunner`, `PowerShellRunner`, `applyThreeWayMerge` and `runTask(`; results showed the implementation/declaration sites and the two active `runTask` call sites, but no call site for either privileged sink.
+
+### Data-flow findings and accurate reachability statement
+1. **Active UI -> provider path:** `src/ui/webview/index.ts` accepts a webview message when `message.prompt` is a string, trims it, gathers the active editor context and calls `agent.runTask(...)`. Its generated webview posts only `{ type: 'prompt', prompt: value }`. The webview listener does not dispatch a returned provider string into a patch or command method.
+2. **Command -> provider path:** `src/extension.ts` registers `loco.runAgent`, obtains a prompt through an input box (or command argument), and calls `agent.runTask(...)`. It also registers settings/history commands. No call to `applyPatch` or `PowerShellRunner.run` was found in this active entry point.
+3. **Provider boundary:** `LOCOAgent.runTask` builds context and calls `ProviderManager.generate`; provider output is stored in history and returned to the caller as text. `ProviderManager.generate` selects a provider and returns its string. In the inspected wiring, the result is displayed/logged as text; there is no provider-output-to-write/command dispatch.
+4. **Direct write sink remains exposed:** `LOCOAgent.applyPatch(filePath, patch, baseSnapshot)` still performs path-based `vscode.workspace.fs.readFile`, a TypeScript three-way merge, then `vscode.workspace.fs.writeFile`. It is a public class method, accepts a caller-selected path and patch, and has no Rust-sidecar, native retained-handle, digest, approval-store or target-revalidation call. Repository-wide search found no caller in the indexed source at this head. Therefore this is an exposed callable direct-write method / future integration hazard, **not evidence that the active provider/webview flow currently reaches it**.
+5. **Command sink remains exposed:** `PowerShellRunner.run(script)` accepts arbitrary script text and executes `powershell.exe -Command` after a modal confirmation. Repository-wide search found no call site in the inspected source. The modal is not a Rust approval challenge, command allowlist, execution-token check or target binding. There is no observed active provider-to-PowerShell call path at this head.
+6. **Recommended disposition:** remove/disable `LOCOAgent.applyPatch` and the unused `PowerShellRunner` until the single approved Rust-owned execution boundary exists; at minimum, enforce that neither is callable from provider output, add static regression gates that fail if new call sites appear, and test the source-to-sink graph. Do not connect the provider response handler to either sink as a convenience feature.
+
+### Residual risks and limits
+- This was a source-level inspection of the listed files plus repository-indexed code-search results, not an exhaustive language-aware whole-program call-graph analysis. Dynamically constructed references, generated code, unindexed files or reflection could evade text search; no claim of formal non-reachability is made.
+- `runTask` separately reads `job.filePath` through `vscode.workspace.fs.readFile` and supplies the resulting text to the provider. This is a read path with no retained-handle confinement in this TypeScript method; it must not be confused with the Rust native snapshot/capture boundary.
+- Previously recorded incomplete Rust unified-diff grammar, schema/expected-digest mismatch, missing policy-to-validator wiring, capture-to-approval integration, selected-root provenance and Linux root-filesystem admission findings remain open.
+- No runtime source was changed and no tests were run in this review pass. No exploit was executed. This is implementation-author source review, not independent security approval.
+
+### Branch/PR status
+- Live branch inventory: **180 unique branch names** (100 on page 1 and 80 on page 2). The existing tracker register contains 180 unique rows with 0 missing and 0 stale branch names.
+- Exact-head register accounting remains **56 reviewed / 124 pending / 180 total**; this scoped review does not complete the parent branch's 83-path ledger. **All branches reviewed: NO.**
+- PR #140 remains open/draft at the reviewed head. No PR was merged/closed and no branch was deleted.
+- Next: continue with the remaining parent-branch Rust schema/approval call sites and then take the next pending exact-head branch from the register. Keep write/patch/command execution disabled pending remediation and independent review.
