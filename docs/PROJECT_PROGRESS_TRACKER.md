@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `e45a3cf006d1fd19167b231d6c9996bd8fdef2f5` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `d20aa53fdde02e9303b291c3faf481eb63dd0b2d` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1490,7 +1490,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `test/macos-firmlink-extended-bulk-evidence` — `bee16c6261bbe614010d407626f3b8b8292bd586` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-firmlink-volume-boundary` — `eb0928ff1519b6c3606823ff41433fbc8ecf2004` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-intermediate-directory-swap-race` — `147164f5e28359dc4a3cbb59bc43d8c38c57eb8a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `test/macos-nested-apfs-mount-boundary` — `b9159e4f41f4338c0386022f293743e41b45c94a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `test/macos-nested-apfs-mount-boundary` — `b9159e4f41f4338c0386022f293743e41b45c94a` — reviewed at exact head; APFS sparse-image fixture and distinct-device boundary assertion reviewed; blocking cleanup finding posted in PR #69 comment #7410946984. Exact-head tests pass, but detach-failure cleanup must fail visibly and preserve the backing image.
 - `test/macos-nested-firmlink-preflight` — `db225ce9e29b73d92afd095b7b028d2fa45f29d8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-nested-system-data-mappings` — `9e36e45b46f4becf4e84fb18d3a465ce84a26257` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-openat-resolve-beneath-firmlink` — `9786b155d7716fdf9699fd86fc593f4b90307d2e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1844,6 +1844,31 @@ Every branch below remains pending unless the dated review register explicitly r
 - Completed scoped reviews for PR #58 and #59; recorded deterministic overlap findings and exact-head CI evidence.
 - Updated exact-head backlog rows for PR #57–#59, #64, #66, and #70.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #69 APFS mount fixture cleanup review)
+
+### PR #69 — nested APFS mount-boundary fixture
+
+- PR: [#69 test(macos): verify nested APFS mount boundary](https://github.com/Veeresh-11/Loco-Agent/pull/69); branch `test/macos-nested-apfs-mount-boundary`; exact reviewed head `b9159e4f41f4338c0386022f293743e41b45c94a`; base PR #68; draft/open.
+- Reviewed the full workflow, native macOS test, development roadmap and native filesystem API review note.
+- Positive: the workflow explicitly creates/mounts a separate APFS sparse image; the dedicated test verifies both volumes report APFS, their `st_dev` values differ, and workspace-relative capture into the nested mount fails closed. The ignored test is explicitly invoked by the macOS job.
+- Exact-head Rust Core Tests [#45185300748](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45185300748) and Contract Validation [#45185300723](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45185300723) passed.
+- **Blocking cleanup finding:** the `always()` cleanup script uses `set +e`, ignores detach failure, skips mountpoint-directory removal if the volume remains mounted, but still removes the backing sparse-image path and exits 0. This can mask a failed detach and report cleanup success while the volume remains mounted. Required: fail nonzero if detach/recheck fails; preserve the backing image until mount absence is confirmed; only then remove mountpoint and image.
+- Finding posted as [PR comment #7410946984](https://github.com/Veeresh-11/Loco-Agent/pull/69#issuecomment-7410946984). No prior reviews or inline threads were present. Keep PR #69 draft/open until cleanup is corrected and exact-head macOS CI reruns. No merge/close/delete action taken.
+
+### Updated next review order
+
+1. PR #69 cleanup correction and exact-head macOS rerun; do not accept PR #70's dependency stack until PR #69 cleanup is safe.
+2. PR #71 Linux real bind-mount boundary — inspect privileged fixture setup, mount namespace/permissions, exact boundary assertion and cleanup; distinguish actual bind-mount execution from privilege-based skip.
+3. PR #72 Linux distinct-filesystem mount boundary and subsequent Linux/macOS native branches.
+4. PR #57/#59 deterministic adversarial overlap fixes; PR #64 SDK ABI probe; PR #66 approval freshness semantics; PR #67 handle-bound filesystem identity.
+5. Continue remaining Windows/macOS, authority/approval, CI/dependency and documentation branches in dependency order.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #69 exact head and posted blocking cleanup finding #7410946984.
+- Updated the exact-head backlog row for `test/macos-nested-apfs-mount-boundary`; PR #70 remains reviewed at its exact head but dependent on PR #69 acceptance.
+- **All branches reviewed: NO.** 179 branches are inventoried; all rows without dated exact-head review remain pending. No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
 
