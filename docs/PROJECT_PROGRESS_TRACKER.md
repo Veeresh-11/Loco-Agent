@@ -1326,7 +1326,7 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - `architecture/action-contracts` — `a9fc23f1906fd002ad99fe0e51579052d76fe57c` — reviewed at exact head on 2026-12-04; schema/docs review found path absolute-form gaps, non-expiring `allow` decisions permitted by schema, and unbounded audit `details`; findings recorded in Coding review continuation below. No CI run found for this commit.
 - `architecture/polyglot-foundation` — `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8` — reviewed at exact head on 2026-12-04; all three architecture/threat-model files are byte-identical to the already reviewed files on `architecture/action-contracts`; found JSON-RPC vs custom NDJSON terminology mismatch. No CI run found.
-- `build/authority-native-artifact-matrix` — `c8ae00d4dde5b8851f20559c9a02997010de1d7b` — **pending full review**; scoped source reviews at code head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8` cover patch validation, workspace read/snapshot contract, approval clock/store/binding, v2 protocol handler, factory/registry/payload, canonical snapshot digest, portable path, Linux retained-root snapshot adapter/adversarial tests, and TypeScript sidecar client. Findings include malformed unified-diff hunk offsets, schema/Rust DTO mismatches, missing relative-path byte ceiling, path-based TOCTOU and Linux root-filesystem admission gaps, pre-lock approval expiry sampling, missing capture-to-approval integration, and raw Rust duplicate-key parsing. Exact-head artifact build passed, but does not replace Rust protocol/approval tests; 83-path ledger, inherited findings, full exact-head matrix and independent review remain incomplete. Details are recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- `build/authority-native-artifact-matrix` — `f7901866d99e53abd3db1f2b9acdf46f0d974788` — **pending full review**; scoped source reviews at code head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8` cover patch validation, workspace read/snapshot contract, approval clock/store/binding, v2 protocol handler, factory/registry/payload, canonical snapshot digest, portable path, Linux retained-root snapshot adapter/adversarial tests, and TypeScript sidecar client. Findings include malformed unified-diff hunk offsets, schema/Rust DTO mismatches, missing relative-path byte ceiling, path-based TOCTOU and Linux root-filesystem admission gaps, pre-lock approval expiry sampling, missing capture-to-approval integration, and raw Rust duplicate-key parsing. Exact-head artifact build passed, but does not replace Rust protocol/approval tests; 83-path ledger, inherited findings, full exact-head matrix and independent review remain incomplete. Details are recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md`.
 - `ci/automated-quality-gates` — `a86ab0488cda6d67fae63e6a3c881bbef4e97936` — **reviewed at exact head on 2026-12-04**; reviewed `.github/workflows/quality.yml` and `.eslintrc.json`; Node 20/22 Quality Gates run #44119059326 passed compile, Jest and ESLint. Findings and scope limits are recorded in the 2026-12-04 coding-review continuation. The branch remains 48 commits behind main and is not a merge candidate without rebase/reconciliation.
 - `ci/enforce-immutable-authority-action-pins` — `bfcac60fac94875c3c369c585ecc6980ae3a4855` — **reviewed at exact head on 2026-12-04**; unique one-commit delta adds a pre-build pin validator. Exact-head run #45589370471 failed because the validator reads the workflow file before checkout; descendant PR #145 adds bootstrap checkout and `persist-credentials: false`. Blocking follow-up: regex scanning is not YAML parsing and can miss quoted `uses` keys/flow-style steps; review comment #7414929493. PR #144 remains draft/open; independent review pending.
 - `ci/lock-authority-cargo-dependencies` — `33ca68877f087fded146f814c33dc56ded80a550` — **reviewed at exact head on 2026-12-04** (PR #153 comment #7414973378); committed Cargo.lock v4 and registry checksums reviewed; release build uses `cargo build --locked`; five-commit clean descendant of #152. Exact-head Contract Validation #45595708190, Rust Core Tests #45595708243 (9 targets), and Authority Native Artifact Builds #45595708957 (4 targets + VSIX checks) passed. Trusted-main attestation skipped on PR event as expected. No new defect confirmed; `--locked` scope is only the native release build step. Inherits #145 YAML-aware action-validator finding. Independent review pending.
@@ -4017,3 +4017,43 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Change log — 2026-12-04
 - Completed cross-language approval DTO/client and schema-workflow review. Recorded absent 2.1 implementation, missing shared fixtures, v1/v2 schema divergence, proposal-ID correlation defect, proposal-ID character parity gap and incomplete Rust inbound duplicate-key protection.
 - Reconciled branch register by row-level states: 53 product branches reviewed, 126 pending, 1 tracker-only; 180 live branch names match 180 register names. **All product branches reviewed: NO.**
+
+
+## Coding-review continuation — 2026-12-04 (raw Rust stdio parser and PR #177)
+
+### Task executed
+- Re-opened the current tracker and followed its next task: inspect raw Rust stdio frame parsing, review PR #177's duplicate-key parser/tests at its exact head, check Rust handler adversarial-test coverage, and reconcile proposal-ID validation.
+- Reviewed parent PR #140 head `f7901866d99e53abd3db1f2b9acdf46f0d974788` and source blobs documented in `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- Reviewed PR #177 head `b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357`; exact-head TypeScript CI run #47352006953 completed successfully.
+- Reviewed PR #137's actual-handler test patch at head `d8d3c0fe7bd941eb64d89676b4f7fe0ca03f076f`.
+
+### Results
+1. **Critical — Rust still collapses duplicate JSON object keys.** The first hello and each subsequent stdio frame are parsed into `serde_json::Value` before strict DTO conversion. Duplicate members can be overwritten/collapsed before `deny_unknown_fields` validation. The issue affects envelope fields and nested proposal/action fields. Fix requires duplicate-aware parsing of raw bytes before constructing Value/DTOs.
+2. **High — PR #137 handler tests do not cover duplicate keys within one JSON frame.** They cover duplicate request IDs across frames, unknown fields, cross-version requests, duplicate hello, EOF and oversized frames; they do not prove raw duplicate-member rejection.
+3. **Positive — PR #177 TypeScript scanner checks decoded keys recursively.** It parses key tokens into decoded strings before per-object Set comparison, so escaped-equivalent keys are compared semantically; it descends through nested objects and arrays before native JSON.parse constructs the response value.
+4. **Medium — PR #177 scanner tests need expansion.** Existing tests cover a duplicate protocolVersion in the envelope and duplicate proposalId in the nested decision. Add escaped-equivalent key spellings, duplicates in deeper nested structures/arrays, and near-limit nesting. Deep recursion is caught as a parse failure, but an explicit depth limit would make resource behavior deterministic.
+5. **High — proposal ID grammar remains inconsistent.** PR #177's JS regex `^[A-Za-z0-9._:-]+$` can accept a final line terminator because JavaScript `$` matches before a trailing newline. Rust only rejects IDs that trim to empty; the v1 schema allows any non-empty string up to 128 characters. Define and enforce one rule in schema, Rust and TypeScript, including LF/CR/U+2028/U+2029, controls, Unicode, whitespace and length boundary vectors.
+6. **Positive — PR #177 binds the response proposal ID to the submitted ID** and includes a mismatch regression. This is present on its open PR head, not the parent integration branch.
+7. Rust's per-session duplicate request-ID protection and per-frame duplicate JSON member rejection are separate required controls.
+
+### Status
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `470594de78c4271734e57d9e2ff886ea05ae4bdf`.
+- No runtime code changed and no Rust tests were executed in this review pass. PR #177's recorded exact-head TypeScript CI succeeded; no new CI run is claimed.
+- PR #177 remains open. PR #140 remains open/draft. No PR was merged or closed and no branch was deleted.
+- Parent branch register row refreshed to PR #140's current head `f7901866d99e53abd3db1f2b9acdf46f0d974788`; parent branch remains pending full review.
+
+### Branch census and review status
+- Re-fetched both live branch pages: **180 live unique branch names**. Existing register: **180 unique rows**, **0 missing names**, **0 stale names**.
+- Reconciled the current row text: **56 reviewed**, **123 pending**, **1 tracker-only documentation branch**. This is 179 product branches plus one tracker-only branch; 56 + 123 + 1 = 180.
+- **All product branches reviewed: NO.** Keep all 123 pending product branches in the existing Coding Review section. The parent branch remains pending full review; its 83-path ledger is not complete.
+- Important limitation: branch search returns names only, not live head SHAs. The census proves name coverage, not that every stored review SHA equals the live branch head. Per-branch live SHA refresh remains required before claiming a full exact-head audit.
+
+### Next task
+- Implement duplicate-aware Rust raw-frame parsing for both initial hello and subsequent frames, with actual-handler tests for duplicate envelope, proposal and nested action keys, including escaped-equivalent spellings; preserve protocol 2.0 and fail closed.
+- Align proposal-ID grammar across JSON Schema, Rust and TypeScript with shared parity vectors.
+- Run Rust Core Tests and TypeScript CI against exact resulting heads, then obtain independent review. After these parser/identifier gates, continue protocol 2.1 shared fixtures and explicit version/capability negotiation design.
+- Keep approval grants, privileged writes, patch application and command execution disabled.
+
+### Change log — 2026-12-04
+- Completed raw Rust stdio parser and PR #177 duplicate-key scanner review. Confirmed the Rust duplicate-key parsing gap remains; recorded PR #177's positive response-side fix and missing escaped/deep-nesting test vectors; identified trailing-line-terminator and schema/Rust proposal-ID grammar mismatch.
+- Branch census remains 180 names / 180 rows; status reconciled to 56 reviewed / 123 pending / 1 tracker-only. **All product branches reviewed: NO.**
