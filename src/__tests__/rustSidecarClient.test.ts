@@ -33,7 +33,7 @@ class FakeChild extends EventEmitter {
         response = {
           protocolVersion: '2.0', messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
-          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
+          decision: { contractVersion: '1.0', proposalId: request.proposal?.proposalId, decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
         };
       } else if (request.messageType === 'registerWorkspace') {
         response = { protocolVersion: '2.0', messageType: 'workspaceRegistered', requestId: request.requestId, workspaceHandle: this.workspaceHandle };
@@ -86,15 +86,8 @@ describe('RustSidecarClient protocol v2', () => {
     };
     for (const vector of fixture.vectors) {
       if (vector.valid) {
-        if (vector.value === 'p-1') {
-          await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
-            .resolves.toMatchObject({ proposalId: vector.value });
-        } else {
-          // The fake authority always returns p-1; reaching decision validation proves
-          // this identifier passed the local canonical-grammar check.
-          await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
-            .rejects.toThrow(/invalid sidecar decision payload/i);
-        }
+        await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
+          .resolves.toMatchObject({ proposalId: vector.value });
       } else {
         await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
           .rejects.toThrow(/proposal identifier is invalid/i);
