@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `655e6f24b48fd84a65beb1317ecca25888a8d65c` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `cd6aa1f9c0c7d872e8e442bbab36baa1dd3497da` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1402,7 +1402,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/azure-identity-4141-msal71-candidate` — `3e002b0d49383fd2515cc2389d4981753f8a1b4f` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/azure-msal-uuid-remediation` — `3350ef8c336efa11a37e81a21c65d3c141bb6f0d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/azure-node20-compatible-candidate` — `6025b8ffed313db2828161687c5359a38bf2b814` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/bound-approval-challenge-cache` — `f5ea3aab794ecf752a4c107cfeb325d262fc1e92` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/bound-approval-challenge-cache` — `f5ea3aab794ecf752a4c107cfeb325d262fc1e92` — reviewed at exact head; 1,024 deadline cap/pruning verified; blocking map-mutex→SQLite lock-order inversion posted in PR #88 comment #7411168032. PR #89 changes lock order.
 - `security/bounded-filesystem-ops` — `cd4b1093d673851ea9cccafea06ed93399477f79` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/brace-expansion-node20-candidate` — `513f4a640c277a146f59c43da017512af233d52d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/canonical-action-digest-v1` — `ac55ef066da67ac41bc67237b2533c5b99f3f15b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1430,7 +1430,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/npm-semver-remediation` — `30964e93f1e6523ef0c6466a9208df9e1e5c4aed` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/patch-proposal-validation` — `37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/persistent-approval-replay-store` — `4b8b7fe42c7ce2ab7398951dd77006d6772d0995` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/persistent-approval-retention` — `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/persistent-approval-retention` — `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9` — reviewed at exact head; 4,096-row cap, 256-row pruning, transaction serialization and consistent SQLite→cache lock order reviewed. Inherits pre-lock clock sampling finding #7411104564/#7411141711. Review comment #7411177392.
 - `security/platform-authenticator-review` — `a53dc3190b7ef6c00243d997e432355f164e04aa` — reviewed at exact head; Windows WebAuthn, macOS LA/Secure Enclave and Linux libfido2 capability claims appropriately scoped; no authenticator selected. Inherits PR #86 blocking runtime findings #7411141711. Review comment #7411154354.
 - `security/portable-invalid-character-tests` — `92870126190dbafab247cb05957e6f7e6e748f0d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/portable-snapshot-path-hardening` — `7bbfb77e4068038eade910115db67621704d65ef` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1457,7 +1457,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/snapshot-payload-validation` — `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-rename-race-assert-success` — `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-rename-race-tests` — `12354f7e0cbc2a941f93fe3987f9276625b6712d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/sqlite-storage-bounds` — `3a86a7337d48167970d340e082e2d8d065655d13` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/sqlite-storage-bounds` — `3a86a7337d48167970d340e082e2d8d065655d13` — reviewed at exact head; 16 MiB page ceiling and WAL controls verified; correctly documents WAL non-hard-bound limitation. Inherits pre-lock clock sampling finding #7411104564/#7411141711. Review comment #7411185547.
 - `security/strict-unified-diff-validation` — `0f150641e8eba9b1e5b5bf7605c3533cf952dcf3` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/typescript-eslint-v7-remediation` — `8ad8004ca57bf1ac0bef86abd4f3d1f69a7561c0` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/typescript-eslint-v8-remediation` — `198645acb8639362c28032387044ff9ace5b930b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2220,6 +2220,39 @@ Every branch below remains pending unless the dated review register explicitly r
 
 - Reviewed PR #87 exact head; confirmed platform capability claims are carefully scoped and authenticator selection remains open.
 - Updated exact-head backlog row for `security/platform-authenticator-review`.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #88–#90 approval-store resource bounds)
+
+### PR #88 — bounded in-memory challenge cache
+
+- PR #88 exact head `f5ea3aab794ecf752a4c107cfeb325d262fc1e92` reviewed. It adds a 1,024-entry cap and prunes expired deadlines; exact-head Rust Core Tests #45326385333 and Contract Validation #45326385313 passed.
+- **Finding — lock-order inversion:** issue held the cache mutex before SQLite while consume held SQLite before cache. Posted as PR comment #7411168032. PR #89 changes both paths to SQLite transaction then cache mutex; retain the review record and verify the fix in the descendant.
+
+### PR #89 — persistent challenge retention
+
+- PR #89 exact head `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9` reviewed. Adds bounded 256-row cleanup and a 4,096-row persistent cap, uses an IMMEDIATE transaction, aligns SQLite→cache lock order, and removes cache entry if commit fails.
+- Exact-head Rust Core Tests #45326697672 and Contract Validation #45326697669 passed. No new blocking issue in the unique retention diff. It still samples wall/monotonic time before acquiring the transaction; stale-time finding #7411104564/#7411141711 remains.
+- Review posted as PR comment #7411177392.
+
+### PR #90 — SQLite main DB/WAL bounds
+
+- PR #90 exact head `3a86a7337d48167970d340e082e2d8d065655d13` reviewed. `max_page_count` derives a 16 MiB main DB page ceiling and initialization verifies the effective page count/configuration. WAL limit 1 MiB and 128-page auto-checkpoint are configured per connection; documentation correctly states they do not create a hard instantaneous WAL quota when readers pin checkpoints.
+- Tests cover PRAGMA configuration, oversized existing database rejection and writes beyond the page ceiling. Exact-head Rust Core Tests #45327152665 and Contract Validation #45327152699 passed. No blocking issue in the unique diff.
+- PR #90 inherits the pre-lock wall/monotonic time sampling issue (#7411104564/#7411141711). Review posted as PR comment #7411185547.
+
+### Updated next review order
+
+1. PR #91 next approval-store hardening step — review exact changed code and tests; keep stale-time-after-lock as the top inherited acceptance gate until fixed.
+2. Resolve PR #83/#86/#89/#90 post-lock freshness; PR #86/#88/#89 cache lifecycle/locking; PR #90 persistent/WAL storage limitations.
+3. Continue platform authenticator, IPC peer identity, enrollment/recovery and verification branches; no production approval until the full ADR exit criteria pass.
+4. Resolve native platform cleanup/race/ABI gates: PR #69/71 cleanup, PR #57/#59 deterministic races, PR #64 SDK ABI, PR #67 Windows filesystem identity and PR #77 macOS volume identity.
+5. **All branches reviewed: NO** until every current exact branch head has a dated review record.
+
+### Change log — 2026-12-04
+
+- Reviewed PR #88–#90 at exact heads; recorded lock inversion, persistent retention, and SQLite page/WAL limits.
+- Updated exact-head backlog rows for `security/bound-approval-challenge-cache`, `security/persistent-approval-retention`, and `security/sqlite-storage-bounds`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
 
 ## Coding review continuation — 2026-12-04 (PR #67 Windows NTFS filesystem admission)
