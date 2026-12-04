@@ -3121,3 +3121,38 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed core crate README/library entrypoint, v1/v2 Rust binary dispatch, package and Cargo metadata, contract documentation/examples/schema tests, and Rust sidecar integration tests at active head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
 - Recorded stale core README claims, contract README implementation-status overstatement, and v1-only contract schema/test coverage for the v2 runtime. Confirmed v2 capture integration test checks that payload bytes and snapshot digest are not returned.
 - Reconfirmed 494-ahead/48-behind/83-file scope and 179 unique branches. Branch remains pending; 45 product branches reviewed, 133 pending; all branches reviewed NO. No tests executed, PRs merged/closed, or branches deleted.
+
+
+## Coding review continuation — 2026-12-04 (TypeScript sidecar client and regression tests)
+
+### Exact-head scope and branch inventory
+
+- Revalidated active branch `build/authority-native-artifact-matrix` against `main`: 494 commits ahead, 48 behind, 83 changed files. The active head remains `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8` per the last exact-head verification.
+- Reviewed `src/core/rustSidecarClient.ts` and `src/__tests__/rustSidecarClient.test.ts`, including request/response correlation, handshake, decision parsing, workspace registration/capture/revocation, cancellation, timeout, process termination, frame limits, and fake-child regression coverage.
+- Repeated live branch census: 100 branches on page one and 79 on page two, cursor exhausted, 179 unique names. Census includes the tracker branch and is not branch-by-branch code review.
+
+### Findings
+
+1. **High — TypeScript client does not bind a decision to the submitted proposal ID.** `RustSidecarClient.evaluate(proposal)` validates that the returned `decision.proposalId` is a non-empty bounded string, but never compares it with the submitted `proposal.proposalId`. A syntactically valid response for a different proposal can therefore be returned to the caller as if it were the result for this request. Require the submitted ID to be a valid bounded string before sending and require exact equality in the response; terminate/fail closed on mismatch. Add a fake-sidecar test returning a different but valid proposal ID.
+2. **High — TypeScript response framing accepts duplicate JSON keys.** `onStdout` decodes UTF-8 and calls `JSON.parse`; duplicate keys are silently collapsed before exact-key and value checks. This leaves ambiguity at the raw protocol boundary for envelope fields and nested decision/error/capture fields. Use a duplicate-key-rejecting JSON parser or equivalent raw-frame validation before object materialization, and add duplicate-key tests at the envelope and nested payload levels. This is the parent-side counterpart to the already tracked Rust raw-frame duplicate-key issue.
+3. **Medium — regression tests do not cover the two identity/parser cases above.** The current fake-child modes cover wrong request IDs, legacy protocol, malformed capture length, oversized frames, cancellation and timeout, but the suite has no valid-but-mismatched proposal ID case and no duplicate-key JSON frames. Add both tests with the corresponding fixes; do not treat request-ID correlation as a substitute for proposal-ID correlation.
+
+### Controls confirmed
+
+- The client requires protocol v2 and all four expected baseline capabilities; it rejects downgrade/malformed handshake, maintains one in-flight request, correlates response request IDs, bounds frames/stderr/restarts/request counts, validates workspace handles/portable paths/capture lengths, and terminates on cancellation/timeouts and malformed response envelopes.
+- The client explicitly documents that an `allow` is a policy result, not an execution capability, and that workspace capture is acknowledgement-only; this matches the current Rust v2 capture response and the documented production integration gap.
+- Capability values are cleared on process failure/shutdown. Workspace registration accepts a bounded absolute path; capture requires a valid opaque handle, portable relative path, and bounded byte limit.
+- No source edits or tests were executed in this segment; this is a source/test-definition review only. No CI/test success is claimed.
+
+### Status and next task
+
+- This completes source-level inspection of the final two TypeScript files in the active branch's changed-file list. The 83-path source review has now covered the core, contract, documentation, native probe, workflow and TypeScript client areas recorded in the preceding sections; the accumulated findings are not yet fixed or formally accepted, and exact-head CI evidence remains incomplete. Keep `build/authority-native-artifact-matrix` **pending**.
+- The existing coding-review backlog remains intact: **45 product branches reviewed / 133 product branches pending / 1 tracker branch**. **All branches reviewed: NO.** All 133 pending product branch names remain in the existing coding-review section. The 179-branch census is inventory only; the remaining branches still require individual source review.
+- Next task: fix or formally disposition the proposal-ID binding and duplicate-key parser issues, then continue branch-by-branch code review of the 133 pending product branches. Separately obtain exact-head Rust, contract, TypeScript and native artifact CI evidence before considering integration or merge.
+- No product source changes, PR merges/closures, or branch deletions were made in this segment.
+
+### Change log — 2026-12-04
+
+- Reviewed TypeScript Rust sidecar client and its regression tests at active head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`.
+- Recorded missing response proposal-ID equality check, duplicate JSON-key acceptance in the TypeScript raw-frame parser, and absent regression tests for both cases.
+- Reconfirmed 494-ahead/48-behind/83-file scope and 179 unique live branch names. Coding-review status remains 45 reviewed, 133 pending, 1 tracker branch; all branches reviewed NO. No tests executed, source edits, PR merges/closures, or branch deletions.
