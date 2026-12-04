@@ -302,3 +302,45 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 ### CI status correction — 2026-12-04
 - Final poll of PR #140 run #47380193984: Linux x86_64, Windows x86_64 and macOS Intel artifact builds succeeded; macOS arm64 was **cancelled**, and the dependent VSIX packaging job was also **cancelled**. Therefore the run is not green and the four-target artifact/package gate is incomplete. The documentation-only update moved PR #140 to head de04f246d44564964314a306edfd6592cd7b97fc; the workflow path filter covers core/loco-core and its own YAML, so this docs-only head did not itself trigger another artifact run.
 - Final poll of PR #90 run #47366482273: overall failure due to the macOS Rust Core Tests job being cancelled; Ubuntu and Windows passed as recorded above. Obtain a fresh, non-cancelled macOS run before treating the platform matrix as complete.
+
+
+## Workspace path, unified-diff grammar and execution-boundary review — 2026-12-04
+
+### Exact source scope
+- core/loco-core/src/path_validation.rs — blob e17faa6418160679c419328c7b7eb86afdeb1659
+- core/loco-core/src/portable_path.rs — blob 251415ac450c7f43bd1c0c1c525e9867aea26f1a
+- core/loco-core/src/patch_validation.rs — blob 2612e797112b8b7a60ae6ab520fe18ce1491c26d
+- core/loco-core/src/lib.rs — blob 8ac42d57be1d4bb0a56b5ee61ed35dd40331c327
+- core/loco-core/src/workspace_fs.rs — blob f6ea20dfeef3186246231ddcaeb9ea0a53bdc12c
+- src/core/locoAgent.ts — blob 974f6f264af65d9c40fbbf53452bcf7342fac647
+- src/core/threeWayMerge.apply.ts — blob 152827812825531db60202806d3469624ea6b8cf
+- src/threeWayMerge.ts — blob 144af2afbe10b9f73cda926fb6b5f67b8bd3623c
+- src/runners/powershellRunner.ts — blob 6dbe44d552bfe913e833d74b955f48ab2b717e51
+- src/extension.ts — blob 4036c08451cf1cf20edae9f842df4ab2c44ddc1b
+- core/loco-core/src/bin/loco_authority/authority_v2.rs — blob 22b01355cbe8931764883ecee037f1f0bdf03c29
+- src/core/rustSidecarClient.ts — blob 7c5c96408fee7d94d3d891b02fcab8fe5abe7e4d
+
+### Path validation findings
+1. **Path validator is lexical/canonical-path preflight, not a retained-handle capability.** validate_workspace_path canonicalizes the root and existing prefixes, then appends a missing suffix. It explicitly documents that later operations must revalidate and use race-resistant primitives. workspace_fs then separately performs metadata(path) and File::open(path), leaving the documented TOCTOU. Keep this helper out of privileged execution.
+2. **Medium — dangling-symlink/missing-tail ambiguity.** canonicalize_with_missing_tail uses Path::exists(), which follows symlinks and reports false for a dangling symlink. A candidate beneath a dangling symlink can therefore be treated as a missing lexical suffix and returned as if it were beneath the root. A later create/open through that path may follow the link if its target becomes available. Current workspace_fs is read-only and explicitly not wired to execution, so this is not demonstrated as an active production escape; nevertheless the helper is unsafe as a future write-target validator. Use symlink_metadata/component-wise handle-relative traversal and reject symlink components, including dangling links.
+3. **Positive:** portable_path.rs is the stricter shared cross-platform lexical validator used by policy and TypeScript sidecar client. It rejects traversal, absolute/ambiguous separators, Windows ADS/reserved names, controls and invalid portable components. This remains lexical validation only; it does not establish workspace containment or race resistance.
+
+### Unified-diff validation findings
+1. **High — hunk range grammar and offsets are not validated.** range_count strips only the leading '-' or '+' and parses the count after a comma, defaulting to one when there is no comma. It never parses or validates the range start, permits malformed starts such as non-numeric values and zero/otherwise invalid starts, and does not verify that hunk offsets are consistent with target line count. The single-hunk test suite covers count mismatch and invalid body lines but not malformed range tokens, start offsets, overflow/boundary cases or range/header grammar. Treat validate_patch_proposal as incomplete envelope validation, not a strict unified-diff parser.
+2. **Medium — hunk body structure is only partially checked.** It counts context/deletion/addition lines and ignores any line beginning with backslash; it does not fully validate the exact no-newline marker grammar or ensure the closing @@ delimiter and trailing syntax are well formed. It rejects additional hunk headers and multiple files, which is a useful fail-closed restriction.
+3. **Digest and target binding:** expected digest is required by this Rust function and compared to target bytes case-insensitively; the schema previously recorded has optional expectedTargetSha256, so schema and runtime contract remain mismatched. Digest validation accepts uppercase hex. The path header is checked against the caller-provided relative_target, but this is not filesystem containment or authorization.
+4. **Not wired into policy or application:** lib.rs evaluates ProposePatch by portable path syntax, patch nonempty/1 MiB size, then returns ApprovalRequired; it does not call validate_patch_proposal or bind the expected target digest. This is a policy decision only, not a verified patch.
+5. **No Rust patch application exists in this crate.** threeWayMerge.apply.ts is a separate TypeScript text merge implementation, not a unified-diff parser and not connected to validate_patch_proposal. Its output is written by LOCOAgent.applyPatch directly through vscode.workspace.fs.writeFile.
+
+### Execution-boundary review
+1. **Critical integration finding — a direct extension write path bypasses the Rust approval/native acquisition boundary.** LOCOAgent.applyPatch(filePath, patch, baseSnapshot) reads the supplied absolute file path using vscode.workspace.fs.readFile, runs applyThreeWayMerge, then writes merged content to the same URI using vscode.workspace.fs.writeFile. This method does not call RustSidecarClient, native workspace registration/capture, ApprovalStore, validate_patch_proposal, expected-target digest verification, or an explicit approval gate. The active extension command currently shown calls runTask and not applyPatch, so the review establishes an exposed callable method and direct write capability in the agent class, not proof that an untrusted provider response currently invokes it. Remove/disable this method or route it through a single authenticated approval + retained-handle executor before any provider-controlled patch can reach it.
+2. **High — arbitrary shell command surface is wider than the Rust policy boundary.** LOCOAgent.executeShell maps two exact command strings to read-only Git argument arrays, which is appropriately constrained for its current call sites. PowerShellRunner.run accepts arbitrary script text and displays a modal confirmation before executing powershell.exe -Command. No call site from extension.ts was found in the inspected extension wiring. The modal is a user confirmation prompt, not a Rust approval challenge, target binding, or command allowlist. Keep it disconnected from provider-controlled content and do not treat the modal as the controlled-write approval system.
+3. **Current active extension command:** extension.ts constructs LOCOAgent and calls runTask; runTask reads through VS Code workspace.fs, invokes only the exact read-only Git status command, and asks the provider for text. The current path inspected does not invoke applyPatch or PowerShellRunner. This narrows exposure but does not make the direct write method safe for future wiring.
+4. **v2 authority remains separate:** protocol v2 evaluate returns a policy decision; register/capture/revoke expose native read-only workspace capture. No patch apply or command execution endpoint is present. The Rust crate-level documentation explicitly states it does not execute commands or read/write workspace files. Do not conflate prototype policy decisions with execution authorization.
+
+### Review disposition and required remediation
+- **Critical:** eliminate or hard-gate LOCOAgent.applyPatch direct vscode.workspace.fs.writeFile path before connecting provider output to it.
+- **High:** replace incomplete unified-diff range parsing with a strict parser that validates signed start/count grammar, bounds/overflow, old/new line accounting, target line ranges, hunk terminators and no-newline markers; add adversarial regression tests.
+- **Medium:** make path validation reject dangling symlinks using symlink_metadata and component-wise handle-relative resolution; never use pathname validation followed by a separate privileged open/write.
+- **High:** ensure provider-controlled commands cannot reach PowerShellRunner; its modal prompt is not a substitute for the approval protocol.
+- No runtime source was changed and no tests were executed in this review pass. The findings are source-review results only; no exploit was executed. Parent branch remains pending full 83-path review and independent secondary audit.
