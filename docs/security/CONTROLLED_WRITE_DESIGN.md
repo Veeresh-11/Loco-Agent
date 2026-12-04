@@ -72,3 +72,34 @@ This is a parser-correctness finding, **not a demonstrated authorization bypass*
 ### Status
 
 This is a scoped source review of four Rust files and the proposal schema, not completion of the parent branch's 83-path ledger. No source behavior was changed and no CI result is claimed by this review. Keep all write/patch/command execution capabilities disabled. Independent security review, race-resistant handle-relative acquisition, immediate target identity/freshness revalidation, and a fully specified patch parser/application contract remain required.
+
+
+## Code-review continuation — workspace factory, registry and snapshot payload boundary (2026-12-04)
+
+Reviewed at code head `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`:
+
+- `core/loco-core/src/workspace_factory.rs` (blob `ebf3bd24f0f2a7f61409e9955a52293d874ee507`)
+- `core/loco-core/src/workspace_registry.rs` (blob `7f6a621710c9a182d45e01d65dcd07313a0ccab2`)
+- `core/loco-core/src/snapshot_payload.rs` (blob `2820ecf6998ac70fff2cfde90e1d619eba68bd00`)
+- `core/loco-core/src/canonical_snapshot_digest.rs` (blob `d6504938a04ccf7cdb6f363dd4ae4e78156d953f`)
+- `core/loco-core/src/portable_path.rs` (blob `251415ac450c7f43bd1c0c1c525e9867aea26f1a`)
+- `core/loco-core/src/authority_protocol_v2.rs` (blob `cb1e7d8e6de59eac369cff29c6e13eb81b2dc498`)
+
+### Finding — medium: capture relative-path field has no explicit byte-length bound
+
+`CaptureWorkspaceFileRequestV2::validate()` validates the workspace handle, portable path grammar and byte limit, but does not cap `relative_path.len()`. `SnapshotCaptureRequest::new()` repeats the lexical path validation and clones the entire string into owned storage without a path-length ceiling. The stdio frame has an overall bound, so this is not unbounded input; however, a single near-frame-limit path can still incur large parsing, validation and allocation work before the native adapter rejects it at an OS path boundary. The tests cover malformed path forms but not a maximum-length path.
+
+Required follow-up: define a documented `MAX_RELATIVE_PATH_BYTES` at the protocol/capture-request boundary (aligned with supported OS path/component limits), reject over-limit paths before cloning or native calls, and add boundary tests at max and max+1. Ensure the v2 schema and TypeScript client enforce the same byte/character semantics. This is a resource/input-bound finding, not an established path escape or authorization bypass.
+
+### Reviewed controls and limitations
+
+- The workspace factory dispatches to platform-specific retained-handle adapters and does not fall back to pathname-based capture. On Windows it converts the selected drive path to a volume-GUID root plus validated relative components, rejects UNC/traversal forms, and uses fixed-size output buffers. Windows path normalization has unit coverage; Unix factory tests exercise retained capture and symlink-root rejection. No factory-local authorization or approval is implied.
+- The registry caps concurrent workspaces at 16, mints 256-bit random process-local handles, bounds collision attempts, supports explicit revocation, and does not expose root paths. Its lack of internal locking is explicitly tied to the current serial stdio request model; concurrency must not be added without synchronization/per-workspace serialization.
+- The registry's wire handle is only an opaque lookup identifier, not a user-authentication factor or OS capability. Registration's direct adapter API relies on trusted in-process callers; the factory-selected path is the intended UI selection route.
+- Snapshot payload construction and validation enforce a 10 MiB byte ceiling, length/digest agreement, portable relative paths and required metadata fields. The helpers explicitly disclaim secure acquisition and race prevention; those guarantees belong to the native adapters.
+- Canonical snapshot binding bytes use a domain-separated v1 prefix and length-prefixed strings, include file kind, byte length, digest and opaque identity, and have a fixed-vector test. Callers must validate the snapshot before computing/using the digest.
+- Portable path validation rejects absolute/traversal/ambiguous separators, Windows ADS syntax, control/forbidden characters, trailing dot/space and reserved device names. It is lexical validation only and is not filesystem containment.
+
+### Status
+
+No additional confirmed authorization bypass was found in these scoped modules. The relative-path field bound is a medium hardening requirement. The parent branch remains pending: this pass is another subset of its 83 changed paths, not a complete branch or independent security review. No source behavior was changed and no test run is newly claimed here.
