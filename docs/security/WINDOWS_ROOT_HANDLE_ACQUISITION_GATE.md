@@ -99,3 +99,21 @@ Until all exit criteria pass, Windows snapshot capture remains unavailable. Linu
 - Microsoft Learn: [FILE_ID_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_info)
 
 This document is a security gate and implementation specification, not a claim that the native sequence has already been implemented or independently verified.
+
+## Coding review follow-up — 2026-12-04 (PR #51)
+
+Reviewed exact PR code/design head `555ad8763fac5b6ac580898240940acf87a9829b`.
+
+### Finding 1 — filesystem admission must be handle-bound and explicit
+
+The specification states that non-NTFS filesystems are unsupported, but does not define an executable check that proves the opened root is on an admitted filesystem. A drive-type check is not a filesystem-type check. Require a query against the opened volume/root handle (for example, `GetVolumeInformationByHandleW`), compare the returned filesystem name against an explicit allowlist (initially NTFS only if that is the declared scope), and fail closed if the query fails or the name is not allowlisted. Confirm volume identity and filesystem consistency for every descendant handle. Add tests for allowed NTFS, a non-NTFS volume where available, and query failure. Microsoft documents that the handle-based API retrieves filesystem and volume information for the supplied file handle: https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationbyhandlew
+
+### Finding 2 — selected mounted-folder root policy is ambiguous
+
+The host may resolve a selected workspace path to a volume-GUID root plus components. If the selected directory is itself a mounted-folder root, this mapping can start at the target volume root and omit traversal of the mount-point component. The existing nested mount-point rejection requirement does not define whether this selected-root case is rejected or intentionally accepted as an independent root. Specify the policy and add an adversarial test for selecting a mounted-folder root, separately from a nested mount-point crossing test. Ensure host path-to-volume mapping cannot silently broaden the allowed root.
+
+### Review evidence and disposition
+
+- PR #51 is design-only and changes `docs/security/WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md`; no workflow runs or commit statuses were returned for exact head `555ad8763fac5b6ac580898240940acf87a9829b`.
+- No review submissions, inline review threads, or prior discussion comments existed at review time. Detailed findings were posted as top-level PR comment https://github.com/Veeresh-11/Loco-Agent/pull/51#issuecomment-7410244791.
+- Keep PR #51 draft/open. Windows snapshot capture remains unavailable until the spec is made explicit and the later native implementation proves the requirements on the declared Windows/filesystem matrix. This is not independent security approval. No merge, close, or branch deletion was performed.
