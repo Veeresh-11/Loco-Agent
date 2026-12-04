@@ -504,3 +504,12 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - No local cargo test was run in this environment. PR #178 has no independent review submissions or inline review threads at this check; it remains draft/open.
 - The proposal-ID grammar mismatch is not fixed by this PR: TypeScript's trailing-line-terminator edge case, Rust's permissive validation and the schema's broader string rule remain a separate next task. Shared Rust/TypeScript identifier vectors are still required.
 - This is an implementation submission and source-level review, not independent security approval. Keep the parent branch and PR #178 unmerged until exact-head CI, independent parser review, proposal-ID parity and parent integration gates pass.
+
+
+### Exact-head validation result — 2026-12-04 (PR #178)
+- Rust Core Tests run [#47385982026](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982026) completed **successfully** on all nine configured targets: Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 arm64/Intel and macOS 26 arm64/Intel.
+- Inspected the Ubuntu 22.04 job log: the core library suite passed 147 tests (5 ignored), and the loco-authority binary test target passed all five new duplicate-key handler tests. The handler suite also passed on the other eight matrix targets as part of the successful Cargo test jobs.
+- Contract Validation run [#47385982025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982025) completed **successfully**.
+- Authority Native Artifact Builds run [#47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932): all four target-specific binary build jobs succeeded; the dependent VSIX packaging job remained **in progress** at this check. This packaging workflow is supplementary to the parser test gate.
+- PR #178 exact-head Rust and contract CI gates are green. PR #178 remains draft/open with no independent review submissions or inline threads. It is therefore **CI green; independent review pending**, not complete or merge-approved.
+- The parser implementation has now passed exact-head compilation and adversarial tests across all nine Rust CI targets. Proposal-ID grammar parity and shared identifier vectors remain open follow-up work.
