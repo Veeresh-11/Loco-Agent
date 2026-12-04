@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `e71e8842cf1189cb18d0a689ee046b62c3e1402e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `docs/project-progress-tracker` — `51cb60a914efa97fc19883cfe38e6909ba2935c6` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1469,7 +1469,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/windows-ntfs-allowlist` — `468a248f26b3a4c8c989739caa570db1ba7bf285` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-path-validation-cases` — `f4d090d43c39c4718ccc95f98a46bf2cbd7275dc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-root-handle-acquisition-gate` — `b2f93a0f6c1bbd851053049b57ff3c6c91693789` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/windows-root-handle-proof` — `555ad8763fac5b6ac580898240940acf87a9829b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/windows-root-handle-proof` — `8ea94d4323b0b468877dfcab5a1581e2ae59f402` — review state: reviewed at code head 555ad8763fac5b6ac580898240940acf87a9829b; documentation-only review follow-up at current head 8ea94d4323b0b468877dfcab5a1581e2ae59f402; independent approval pending.
 - `security/windows-snapshot-acquisition-design` — `5df9f48048005a15234e18dc2dd6ded35c2e8ac5` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/windows-superscript-device-names` — `63c3c56d7a62eb885994c2fdeaff89c19e97c7f5` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/workspace-snapshot-adapter-contract` — `700bdbd6422c07baa6d2849c38493d5f002f16e6` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -1506,11 +1506,12 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Next review order
 
-1. PR #55 `security/linux-intermediate-directory-race-tests` — inspect test coverage and ensure the Linux rename/race claims are actually exercised at the open/read boundary.
-2. PR #56 `test/macos-intermediate-directory-swap-race` — inspect whether its race model catches rename-out from a retained directory descriptor and whether assertions detect outside-byte capture.
-3. PR #53 `security/windows-bounded-file-snapshot` — revalidate the current head and its unique delta against the Windows adapter review record, including root binding and identity checks.
-4. Continue remaining native adapter and platform test branches in dependency order, then authority/approval code branches, then CI/dependency and documentation branches.
-5. Reconcile each of the 179 branch heads to PR ancestry and unique commits; only after every exact head is reviewed can the all-branches flag change to YES.
+1. PR #60 `test/windows-volume-mountpoint-coverage` — review whether the mounted-folder-root test truly rejects a selected workspace that is itself a volume mount point, including path-to-volume mapping and no-root-broadening assertions.
+2. PR #67 `security/windows-ntfs-allowlist` — review the concrete handle-bound filesystem allowlist and fail-closed behavior required by PR #51/#52/#53.
+3. PR #64 `security/windows-ffi-x64-abi` and PR #66 `security/windows-file-id-info` — inspect ABI/layout and stable 128-bit handle-derived identity claims.
+4. PR #57–#59 and PR #70 — review intermediate reparse races, symlink coverage, final-file mutation, and true secondary-volume mount-boundary behavior.
+5. Continue remaining native adapter/platform branches in dependency order, then authority/approval, CI/dependency, and documentation branches. Reconcile each exact head before marking reviewed.
+6. **All branches reviewed: NO** until all current branch heads have dated review records.
 
 ### Change log — 2026-12-02
 
@@ -1648,3 +1649,37 @@ Every branch below remains pending unless the dated review register explicitly r
 - The code review was performed against the PR #52 code head `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. The review follow-up was then committed to `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` as documentation-only commit `ac7ceaee73a3d49b87d88dd5e531dc9c3fd71563`; PR #52 now points to that documentation head.
 - The Rust Core Tests run #45169188911 and Contract Validation run #45169189020 are evidence for code head `52cc705...`, not fresh CI on the documentation-only head. No code changed in the follow-up.
 - Updated the exact branch-head inventory row for `security/windows-native-root-prototype` to the current PR head. The tracker branch's own SHA is necessarily the pre-update census snapshot; this tracker update advances it again.
+
+
+## Coding review continuation — 2026-12-04 (PR #51 Windows trusted-root acquisition gate)
+
+### Repository-wide inventory and branch-review status
+
+- Refreshed paginated GitHub branch inventory: **179 branches** (100 + 79); refreshed open-PR inventory: **155 open PRs** (100 + 55). No branch names were added or removed from the prior census.
+- Replaced the existing exact-head coding-review backlog rows with the live 179-branch SHA snapshot. The tracker branch itself is recorded at the pre-update census SHA and advances when this tracker commit is written.
+- PR #51 branch head was reviewed at code/design SHA `555ad8763fac5b6ac580898240940acf87a9829b`. The security document follow-up was committed as docs-only SHA `8ea94d4323b0b468877dfcab5a1581e2ae59f402`; no code changed in that commit.
+- **All branches reviewed: NO.** The inventory is complete, but most exact branch heads remain pending. Enumeration, PR existence, and CI do not count as code review.
+
+### PR #51 review result
+
+- PR: [#51 security(windows): define trusted workspace root acquisition gate](https://github.com/Veeresh-11/Loco-Agent/pull/51); branch `security/windows-root-handle-proof`; code/design head `555ad8763fac5b6ac580898240940acf87a9829b`; base PR #50; draft/open.
+- Reviewed the complete 101-line `docs/security/WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md` addition. Positive design controls include volume-GUID root acquisition, retained parent handles, single-component `NtCreateFile` traversal, post-open reparse inspection, no path fallback, bounded read contract, and fail-closed unsupported behavior.
+- **Finding 1 — filesystem allowlist not executable:** the document states non-NTFS is unsupported but does not specify a handle-bound filesystem-name query or explicit allowlist enforcement. Require `GetVolumeInformationByHandleW` (or a validated equivalent against the opened handle), an explicit allowlist (NTFS-only if that is the declared scope), fail closed on query failure/non-allowlisted result, and confirm volume/filesystem consistency for descendants. Microsoft documents the handle-bound filesystem/volume query: https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationbyhandlew
+- **Finding 2 — selected mounted-folder root ambiguous:** host path-to-volume resolution can map a selected mounted-folder root directly to its target volume GUID, avoiding traversal of the mount-point component. Specify whether such a selected root is rejected or deliberately accepted as an independent root, and add a separate adversarial test from nested mount-point crossing.
+- Exact-head CI: no workflow runs and no commit statuses were returned for code/design head `555ad876...`. This is a design-only PR; no CI success is claimed.
+- No prior review submissions, inline threads, or discussion comments existed. Findings posted as top-level comment [#7410244791](https://github.com/Veeresh-11/Loco-Agent/pull/51#issuecomment-7410244791).
+- Updated the PR's security design document with both findings and disposition. PR #51 remains draft/open; Windows snapshot capture remains unavailable pending spec correction and native proof. No PRs merged/closed and no branches deleted.
+
+### Next review order
+
+1. PR #60 Windows mounted-folder-root coverage, directly addressing the selected-root ambiguity.
+2. PR #67 Windows NTFS allowlist, directly addressing filesystem admission.
+3. PR #64 FFI x64 ABI and PR #66 128-bit file identity.
+4. PR #57–#59 reparse/mutation tests and PR #70 real secondary-volume mount boundary.
+5. Continue remaining branch heads by dependency order. **All branches reviewed: NO.**
+
+### Change log — 2026-12-04
+
+- Reconciled 179 branch heads and 155 open PRs; refreshed all exact-head backlog rows.
+- Reviewed PR #51 exact design head, posted findings, and updated its security design note.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
