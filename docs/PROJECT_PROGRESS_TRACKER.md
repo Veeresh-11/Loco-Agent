@@ -1354,7 +1354,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `docs/macos-firmlink-xnu-security-audit` — `903f736a9f60b7cfef411b3c3d1a36b136e249e7` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/macos-volume-boundary-validation` — `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8` — reviewed at exact head; new f_fsid scope text is accurate, but stale PR #73 enforcement claims remain in the prior roadmap/security-note paragraphs and PR count includes issue #74 as a PR. Corrections requested in PR #78 comment #7411042825; keep pending acceptance until corrected.
 - `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `docs/project-progress-tracker` — `4cb4448c3c4ef57bd8040bfb92415a3e8fd776d5` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
+- `docs/project-progress-tracker` — `733510a40d4341ea060b176b61a6f73afef51d07` — tracker branch at pre-update census head; this commit advances the branch again. Documentation-only self-update; not a product-code review.
 - `docs/protocol-v2-production-integration-gap` — `4a2be06d7fcb408b2141c3af7b77882c78d4c720` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -2980,7 +2980,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `test/macos-intermediate-directory-swap-race` — `147164f5e28359dc4a3cbb59bc43d8c38c57eb8a` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/macos-nested-apfs-mount-boundary` — `b9159e4f41f4338c0386022f293743e41b45c94a` — reviewed at exact head; APFS sparse-image fixture and distinct-device boundary assertion reviewed; blocking cleanup finding posted in PR #69 comment #7410946984. Exact-head tests pass, but detach-failure cleanup must fail visibly and preserve the backing image.
 - `test/macos-nested-firmlink-preflight` — `db225ce9e29b73d92afd095b7b028d2fa45f29d8` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `test/macos-nested-system-data-mappings` — `9e36e45b46f4becf4e84fb18d3a465ce84a26257` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `test/macos-nested-system-data-mappings` — `9e36e45b46f4becf4e84fb18d3a465ce84a26257` — independently reviewed exact head; OS firmlink-map nested System/Library entries and direct preflight rejection checked; claim correctly excludes capture no-open proof. Review comment #7411488334; issue #74 remains open.
 - `test/macos-openat-resolve-beneath-firmlink` — `9786b155d7716fdf9699fd86fc593f4b90307d2e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `test/windows-final-file-mutation-race` — `f2e5c0a27ec6cad8a1039a7e4477615d61720718` — reviewed at exact head; deterministic writer/capture overlap finding posted in PR #59 comment #7410904464; exact-head CI passed; keep pending acceptance until overlap synchronization is fixed.
 - `test/windows-intermediate-reparse-race` — `c6d74d0319acc237b28ae3bf1e4bec3a499b5d4d` — reviewed at exact head; deterministic junction-window finding posted in PR #57 comments #7410855984/#7410874229; exact-head CI passed; fix pending.
@@ -3977,4 +3977,28 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reconciled all 179 live branch names/SHAs and 155 open PRs against the tracker.
 - Reviewed PR #103, #104 and current top descendant #176 at exact heads; posted review comments and recorded CI evidence.
 - Updated exact-head backlog rows for the three branches.
+- **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Coding review continuation — 2026-12-04 (PR #173 nested System/Data firmlink regression)
+
+### PR #173 — OS-map-driven preflight test
+
+- PR: [#173 test(macos): reject nested System/Data firmlink mappings](https://github.com/Veeresh-11/Loco-Agent/pull/173); branch `test/macos-nested-system-data-mappings`; exact reviewed head `9e36e45b46f4becf4e84fb18d3a465ce84a26257`; base PR #104; draft/open.
+- Independently reviewed the test-only diff and production bulk parser/preflight helpers. It reads `/usr/share/firmlinks`, selects nested `/System/Library/` mappings, compares `bulk_entry_path_no_firmlink` with the mapped Data-volume target, and asserts `preflight_entry_path()` returns `FirmlinkBoundary` for each selected entry. `tested > 0` prevents a vacuous pass.
+- The PR correctly limits the claim to direct preflight rejection; it does not claim to exercise `capture()`'s later open/read boundary or prove target bytes are never read.
+- Exact-head Rust Core Tests [#46566005736](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46566005736) and Contract Validation [#46566005741](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46566005741) passed. No new actionable defect found in this scoped test.
+- Review posted as [PR comment #7411488334](https://github.com/Veeresh-11/Loco-Agent/pull/173#issuecomment-7411488334). This test covers hosted System/Data mappings only; same-volume firmlink semantics and issue #74 remain open. PR #173 inherits APFS cleanup, parent protocol and independent native-review gates.
+
+### Next execution order
+
+1. Fix PR #176 trailing-line-terminator ID validation and independent descriptor diagnostic continuation; rerun exact-head CI.
+2. Fix APFS detach and Linux umount cleanup in PR #69/#100/#102 and #71; ensure no mounted backing image or bind mount is removed/hidden after failed detach.
+3. Resolve PR #83/#86/#89/#90 clock freshness and deadline registry lifecycle; PR #93/#94/#99 protocol/static gate; PR #96 cross-language parity; PR #98 RAG hard-read cap.
+4. Resolve PR #57/#59 deterministic race windows, PR #64 SDK ABI review, PR #66 approval freshness, PR #67 Windows filesystem identity, and issue #74 firmlink semantics.
+5. Continue all remaining branches in the exact-head register. **All branches reviewed: NO.**
+
+### Change log — 2026-12-04
+
+- Independently reviewed PR #173 at exact head and verified the exact-head Rust/contract workflows.
+- Updated exact-head backlog row for `test/macos-nested-system-data-mappings`.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
