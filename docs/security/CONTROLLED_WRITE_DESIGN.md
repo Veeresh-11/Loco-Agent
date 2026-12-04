@@ -225,3 +225,41 @@ Keep build/authority-native-artifact-matrix pending. Duplicate-key rejection is 
 
 ### Status
 Keep the parent branch pending. The v2 schema/response contract gap, duplicate raw JSON key handling, relative-path byte ceiling, error-message bound mismatch and exact frame-boundary coverage remain open. Details are scoped findings, not authorization bypasses or evidence that the read-only capture prototype provides approval.
+
+
+## macOS and Windows native snapshot adapter parity review — 2026-12-04
+
+### Exact source scope
+- core/loco-core/src/macos_snapshot_adapter.rs — blob a9bc99a60e6776419c1757d5c9d53a3ef0ae8c54
+- core/loco-core/src/windows_root_handle.rs — blob d0c2a52fc4ffab7375f8dfb57a530d8e1ae3211f
+- core/loco-core/src/snapshot_payload.rs — blob 2820ecf6998ac70fff2cfde90e1d619eba68bd00
+- core/loco-core/src/portable_path.rs — blob 251415ac450c7f43bd1c0c1c525e9867aea26f1a
+- Exact PR #140 head before this documentation update: d2bd88247eaca90593a52a5062b6883588f6995c.
+
+### macOS adapter review
+- Root admission is descriptor-relative from `/`, rejects symlink components, and admits only APFS using fstatfs on the retained root handle. It retains both st_dev and opaque f_fsid identity; descendant directory and file handles are checked against both. The root's no-firmlink descriptor path is diagnostic/containment evidence, not treated as a capability.
+- Capture uses openat relative to retained directory descriptors with O_NOFOLLOW; final files use O_NONBLOCK; rejects non-regular files, hard links, over-limit/short reads and detectable metadata changes. Snapshot construction remains bounded and validates shared payload shape.
+- Firmlink handling uses F_GETPATH_NOFIRMLINK and getattrlistbulk ATTR_CMNEXT_NOFIRMLINKPATH observations, followed by retained-handle filesystem identity checks. Parser helpers use checked offsets, record and payload bounds, NUL termination and required-attribute checks. Tests include malformed attrreference records, missing attrs, path containment, symlink aliases, independent directory scan offsets under concurrency, root/descendant capture, hard links, metadata mutation, intermediate-directory symlink swap, System/Data firmlink identity and an ignored real nested-APFS mount fixture.
+- **Medium assurance limitation — metadata checks are not an atomic snapshot.** Before/after identity, size, link-count, mtime and ctime checks detect many concurrent changes but cannot prove a point-in-time immutable view against all filesystem/cache semantics. Keep the documented best-effort boundary and require a filesystem snapshot or stronger consistency contract if atomic content is a requirement.
+- **Test-fixture limitation:** `rejects_nested_apfs_volume_mount` is ignored and requires `LOCO_MACOS_MOUNT_WORKSPACE`; its assertion is only covered when the workflow provisions and explicitly runs the fixture. Do not count the test source alone as executed evidence.
+
+### Windows adapter review
+- Explicit support gate is Windows x86_64 only (compile_error on other Windows architectures); volume admission requires a canonical Volume GUID root, fixed drive type and NTFS filesystem. It uses FILE_ID_INFO 128-bit file IDs plus volume serial and compile-time x64 ABI layout assertions for manual NT declarations.
+- Workspace descendants are opened one component at a time relative to retained directory handles via NtCreateFile, OBJ_DONT_REPARSE and FILE_DIRECTORY_FILE. Reparse attributes are independently checked; descendant directory handles omit FILE_SHARE_DELETE to pin directory names. Final file handles share read only, denying write/delete sharing during capture. Reads are bounded, require exact initial size and compare identity, size, link count, attributes, creation time and last-write time before/after.
+- Adversarial tests inspected include NTFS allowlist, canonical volume-root grammar, DOS/UNC/mounted-folder rejection, unsafe components, retained directory rename blocking, directory symlink/reparse rejection, real NTFS junctions, final symlink rejection, hardlinks, directories, oversize, file mutation, junction replacement race, stable full file IDs, incompatible sharing and real NTFS mountpoint fixture.
+- **Medium portability limitation — native ABI and filesystem support are intentionally narrow.** The manual NT structures/calling convention are gated to x64 and NTFS only. This is a defensible fail-closed support boundary, but arm64 Windows and non-NTFS volumes are unsupported and must remain explicitly unavailable until separately validated. The four-platform artifact workflow's Windows x86_64 build does not establish Windows arm64 support.
+- **Test-fixture limitation:** real mountpoint behavior is tested only by the Windows NTFS mountpoint CI fixture; local or generic unit tests do not replace that fixture. Symlink creation tests can return early if the runner lacks permission, so the dedicated successful CI evidence must be checked rather than inferred from the test declaration.
+
+### Cross-platform findings and disposition
+1. **No newly demonstrated path escape or authorization bypass in the reviewed macOS/Windows code.** Both adapters are read-only, handle-relative and fail closed on unsupported roots/reparse or symlink boundaries. This is a scoped source review, not an independent native-code audit.
+2. **Medium — content snapshot atomicity remains unproven on both platforms.** Metadata-before/after checks and Windows share-mode pinning are strong race controls, but they do not create a universal filesystem snapshot primitive. The macOS adapter explicitly documents this limitation; Windows denies concurrent write/delete sharing for the opened file, but the exact guarantees still depend on supported NTFS/Windows semantics. Keep the assurance claim bounded to tested environments.
+3. **Medium — support matrix must stay explicit.** macOS APFS only; Windows x86_64 + fixed NTFS only; Linux root filesystem admission remains unresolved from the earlier review. Do not generalize these adapters to arbitrary filesystems, network/FUSE/overlay volumes, Windows arm64 or untested platforms.
+4. **Medium — test evidence is fixture-dependent.** macOS nested APFS mount test is ignored absent workflow fixture; Windows real NTFS mountpoint fixture must be run. Record actual job steps/results, not just test presence. Also distinguish platform release-artifact builds from Rust adversarial test execution.
+
+### CI reconciliation
+- PR #140 exact-head run discovered for the reviewed code/doc head d2bd88247eaca90593a52a5062b6883588f6995c: Authority Native Artifact Builds run #47379748068 was **in progress** at review time. Prior completed run #47373835017 passed Linux x86_64, Windows x86_64, macOS arm64 and macOS Intel builds and VSIX package checks, but did not run Rust tests or Contract Validation. No new Rust test run is claimed here.
+- PR #90 remains separate: Contract Validation #47366482266 succeeded; Rust Core Tests #47366482273 remains queued with macOS job 145197437364 queued, Ubuntu and Windows successful. Do not attribute PR #90 results to PR #140.
+
+### Status
+- Scoped macOS and Windows source/test review completed; no runtime source changed and no tests were executed in this review pass.
+- Keep build/authority-native-artifact-matrix pending full 83-path review and open findings. The macOS/Windows platform scope is recorded with support and test caveats; Linux filesystem admission, duplicate JSON keys, v2 schema, path byte ceiling, approval freshness and capture-to-approval integration remain open.
