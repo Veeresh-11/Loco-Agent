@@ -161,3 +161,12 @@ Re-fetched PR #174 at exact head 8efafe468260b6a9edfa54132a2225b117cd3c57 and re
 The corrected descendant PR #175 sets attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH and passes FSOPT_ATTR_CMN_EXTENDED. Existing blocking review comments #6201885925 and #6201886908 remain applicable. No exact-head Rust/native workflow runs are associated with PR #174; only GitGuardian is present.
 
 The declared base test/macos-nested-system-data-mappings advanced to cc18d013ef4f535844cbb2411749c48c3e8ebc09. PR #174 is 1 ahead / 2 behind with merge base 262194542fba081285a1b2ffbdde209c14d2fd65, diverged; GitHub reports mergeable=true, which does not resolve the functional mismatch. Disposition remains unaccepted/superseded by #175. Keep the PR/branch open until the final unique-diff/ancestry audit; do not merge or delete it.
+
+## PR #174 latest branch-head recheck — 2026-12-05
+
+- Current PR/branch head is `47034d7abd9761219f98d0ccc2fd31e6a369ca61`; its latest commit changes this security document only. The C source blob remains `0b83c6f882b5884ecd8daf95390d0cce27c34c34`, preserving the previously identified request/parser mismatch.
+- In `dump_record()`, the parser requires returned `forkattr & ATTR_CMNEXT_NOFIRMLINKPATH`. In `main()`, the request sets `attrs.commonattr` but leaves `attrs.forkattr` zero and calls `getattrlistbulk(..., 0)`, not `FSOPT_ATTR_CMN_EXTENDED`. Therefore this branch does not request the attribute that its parser requires.
+- PR #175's descendant C source is the corrected implementation: it sets the no-firmlink fork attribute and passes `FSOPT_ATTR_CMN_EXTENDED`. The fix is not present in #174 and must not be attributed to this branch.
+- No PR-event workflow runs were returned for #174's latest head. No exact-head native CI pass is claimed.
+- Declared parent branch `test/macos-nested-system-data-mappings` is now `b432bb3b801863fa1801e034e5f5395eb5744347`. Compare: 2 ahead / 3 behind, diverged at merge base `262194542fba081285a1b2ffbdde209c14d2fd65`; GitHub reports `mergeable=false`.
+- Disposition: unaccepted/superseded by PR #175. Keep the PR and branch until the secondary unique-diff/ancestry audit confirms all changes are preserved; do not merge or delete now. This remains a diagnostic-only branch, not filesystem authorization evidence.
