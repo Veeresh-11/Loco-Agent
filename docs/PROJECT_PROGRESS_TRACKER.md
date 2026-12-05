@@ -4601,7 +4601,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `main` | `a9a77ea4d7c2323598684142037650d8b184e655` | Pending: refresh exact-head review |
 | `security/approval-store-concurrent-consumption` | `d2aa4476c85337b64376b4b9eafae101c3173e0c` | Scoped exact-head concurrency review complete; Rust Core Tests and Contract Validation green on original code head; independent approval, trusted time, durable-store integrity and write-commit coupling pending |
 | `security/approval-store-input-bounds` | `9cedb9ddbbdd80ce8e8132985b788ea20cf6f7ea` | Scoped exact-head review refreshed; challenge-ID byte-length/control-character finding remains open; exact-head CI green but missing regression cases; independent approval and trusted-time/durable-store/write-coupling gates pending |
-| `security/bound-approval-challenge-cache` | `5d079655e852fc4144845cc5cf1f63260d347904` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `security/bound-approval-challenge-cache` | `12fe399c5c59cda18a5bb41ee26c28c130970e4b` | Exact-head review refreshed; 1,024-entry cap verified; lock-order inversion and pre-lock clock sampling remain blocking in this branch; descendant PRs #89/#90 contain proposed fixes; exact-head CI green but independent review/stack acceptance pending |
 | `security/invalidate-approval-challenges-on-restart` | `4763e74c1e5c761e5e064d46340587188d0b3523` | Pending: refresh exact-head review |
 | `security/linux-intermediate-directory-race-tests` | `c4371895e3d7e447aa05c5a694f2c6d76575c186` | Pending: refresh exact-head review |
 | `security/macos-apfs-filesystem-admission` | `d8efb1841a141319317987746e2e9fbdbc2914ec` | Pending: refresh exact-head review |
@@ -5485,3 +5485,24 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 
 ### Next task
 - Continue in dependency order with the next pending security-sensitive branch after PR #91. Re-open the tracker and inspect its live head, unique delta, ancestry, reviews, and exact-head validation before deciding disposition. Preserve **All branches reviewed: NO** until all live branch deltas and applicable acceptance gates are complete.
+
+
+## Continuation execution — PR #88 bounded approval challenge cache exact-head refresh (2026-12-05)
+
+### Task and exact-head review
+- After PR #91 design review, continued to the next pending security-sensitive row in the coding-review register: `security/bound-approval-challenge-cache`, PR #88. Live source head before review record was `5d079655e852fc4144845cc5cf1f63260d347904`; declared base `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`; comparison 4 ahead / 0 behind. Its unique delta from the prior reviewed head `f5ea3a...` is documentation-only. After adding the review record to `docs/security/APPROVAL_TRUST_BOUNDARY.md`, the branch head advanced to `12fe399c5c59cda18a5bb41ee26c28c130970e4b` (blob `f3153cf64caa654bfb82ebd23617450020870546`).
+- Re-read the exact current `core/loco-core/src/approval_store.rs`. The 1,024-entry monotonic deadline cache and prune-before-admission capacity check remain present. The branch still has a blocking lock-order inversion: `issue()` holds deadline-cache mutex while opening/committing SQLite; `consume()` holds SQLite IMMEDIATE transaction before locking the same map. The capacity helper test does not cover overlapping issue/consume on separate connections.
+- The branch also retains the inherited stale-clock defect: both issue and consume sample wall/monotonic time before SQLite lock acquisition. Descendant PR #89 changes lock ordering; PR #90 moves clock samples after lock acquisition and adds deterministic wait tests. Those descendant changes do not erase the findings from PR #88's own code head; validate and reconcile the full stack before acceptance.
+
+### Exact-head CI and disposition
+- Rust Core Tests #47508077732 passed Ubuntu, macOS and Windows jobs, including their configured Linux bind/distinct-filesystem, macOS nested APFS, and Windows NTFS mountpoint fixtures. Contract Validation #47508077733 passed schema, TypeScript digest and Rust core checks. These runs validate PR #88's current source head; green CI does not close the lock-order or stale-clock findings.
+- PR #88 has one author-associated COMMENTED review at prior head `f5ea3a...`, zero inline review threads, and no independent approval. GitHub reports mergeable=true against its declared base, but that does not override the source findings. PR #88 remains draft/open. **Disposition: exact-head review refreshed; do not accept/merge #88 independently.**
+- No runtime code changed. Approval remains prototype-only; no production writes or commands are authorized.
+
+### Live branch census and review status
+- Re-fetched both paginated branch pages: **190 live unique branches**. The coding-review table contains **190 rows matching live branch names**, **0 missing live names**, and **0 duplicate rows**. Updated the PR #88 row to review-record head `12fe399...`; tracker self-reference will advance with this commit.
+- The status keyword scan finds **183 rows** with pending/refresh/unresolved/blocked wording; this is a queue indicator, not a count of wholly unreviewed branches.
+- **All branches reviewed: NO.** Exact-head unique-delta reviews and acceptance gates remain incomplete across the register. No PRs merged/closed; no branches deleted.
+
+### Next task
+- Continue with the next pending security-sensitive branch in dependency order. The approval chain's stale-clock and transaction/cache-order defects must be resolved and independently validated through the PR #89/#90/#91 stack before any controlled-write work can proceed. Re-open the tracker and inspect the next live head, unique delta, ancestry, reviews and exact-head CI. Preserve **All branches reviewed: NO**.
