@@ -72,3 +72,21 @@ The relative-open API documents how a preexisting directory handle anchors subse
 - `NtCreateFile`: https://learn.microsoft.com/windows/win32/api/winternl/nf-winternl-ntcreatefile
 - `OBJECT_ATTRIBUTES`: https://learn.microsoft.com/windows/win32/api/ntdef/ns-ntdef-_object_attributes
 - `OBJ_DONT_REPARSE` is documented as a reparse parsing guard in `OBJECT_ATTRIBUTES`; validate actual behavior on the supported user-mode target matrix before relying on it.
+
+
+## Root-acquisition dependency and review disposition — 2026-12-05
+
+This document defines the overall Windows snapshot acquisition approach, but it does not itself specify the trusted initial-root procedure. That requirement is a separate blocking gate and is detailed in [Windows Trusted Workspace Root Acquisition Gate](https://github.com/Veeresh-11/Loco-Agent/blob/security/windows-root-handle-proof/docs/security/WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md).
+
+The detailed gate currently requires:
+- Open a canonical local volume-GUID root and retain the handle.
+- Query filesystem type from that same handle using GetVolumeInformationByHandleW; initially admit NTFS only and fail closed otherwise.
+- Traverse one component at a time from pinned parent handles and inspect every opened handle.
+- Reject a selected workspace directory that is itself a mounted-folder root; the resolver must preserve the containing-volume path and mount-point component or fail closed.
+- No path-based fallback.
+
+These are prerequisites, not proof that this design branch or a production adapter implements them. The native prototype PR #52 remains blocked by its outstanding filesystem admission, real mounted-folder test, rename assertion, symlink-skip, and FFI review findings.
+
+### Scoped review result
+
+Reviewed PR #47's 26-line design refinement. It correctly separates root acquisition from subsequent relative traversal, requires single-component opens, combines reparse controls with post-open inspection, and keeps implementation/security parity explicitly unclaimed. No source-code changes are present in this PR. The root-acquisition dependency above is the required follow-on, not an implementation approval.
