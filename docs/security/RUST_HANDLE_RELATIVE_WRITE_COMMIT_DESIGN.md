@@ -236,3 +236,53 @@ For each test assert the durable state, challenge usability, operation-ID unique
 ### 13.6 Acceptance status
 
 This is a design-level resolution of the state-machine ambiguity, not implementation or proof of storage integrity. It does not close platform conditional-replacement proof, independent review, authenticated human presence, or same-user database tamper resistance. No writer may be implemented or enabled until those gates are separately accepted.
+
+
+### 13.7 Durable-store requirements before implementation
+
+The state machine depends on a durable reservation record, so the implementation must not treat a successful SQLite API return as sufficient without a pinned durability contract. Before any commit API is implemented, the storage design must:
+
+- Pin and document the SQLite version, VFS, journal mode, synchronous setting, filesystem, and platform-specific flush behavior used by the authority.
+- Require a durability mode that synchronizes the transaction log and commit record before returning success from the `Reserved` and `CommitAttempted` transitions. The implementation must explicitly configure and verify the selected settings at startup; it must not inherit ambient SQLite defaults.
+- On macOS, evaluate and explicitly configure the stronger full-flush behavior where supported; on Windows and Linux, document the exact VFS flush primitive and its guarantees. A setting name alone is not evidence that the underlying device/filesystem honors the guarantee.
+- Treat database creation, journal/WAL creation, checkpointing, replacement, backup, restore and directory-entry durability as part of the storage threat model. A copied or rolled-back database must not silently restore an earlier `Issued` state.
+- Fail closed if the selected VFS/filesystem cannot provide the required durability contract. Do not enter the filesystem commit boundary if persistence of `CommitAttempted` is uncertain.
+- Add process-crash and host/power-loss recovery tests for each supported platform/filesystem. Process termination tests alone do not prove persistence across power loss.
+
+The required durable-commit configuration and same-user tamper/rollback defense are still **unaccepted design inputs**. The current state machine is therefore not implementation-ready.
+
+## 14. Platform conditional-replacement proof-of-concept execution record — 2026-12-05
+
+### 14.1 Evidence inspected in this pass
+
+- Re-fetched PR #188 at exact head `e7a1ebf35a8bc603ef095e470e7891f3f7d4b023`. Its compare against declared parent `77d0c78b0e6a07685481ff47cba9a58c65ca427a` is 4 commits ahead / 0 behind and changes only this design document.
+- Re-fetched the protocol-v2 `core/loco-core/src/patch_validation.rs`. Its module contract explicitly says it performs strict bounded diff-envelope validation only and provides no apply/write API, authorization, approval or race-resistant filesystem behavior.
+- Inspected the available Rust Core Tests workflow from `ci/rust-core-tests`: it has Ubuntu, Windows and macOS runners, but currently runs only `cargo test --manifest-path core/loco-core/Cargo.toml`. It contains no conditional-replacement probe, commit-boundary barrier or expected-destination-identity assertion.
+- Exact-head PR and push workflow-run lookups for `e7a1ebf35a8bc603ef095e470e7891f3f7d4b023` returned no runs. PR #188 is documentation-only, so this absence is expected and no CI result is claimed.
+
+### 14.2 Platform result matrix
+
+| Platform | Candidate API family reviewed | Documented expected-target identity condition | Native POC executed in this pass | Disposition |
+|---|---|---|---|---|
+| Linux | `renameat2(RENAME_EXCHANGE/RENAME_NOREPLACE)` | Not documented by the inspected API contract | No | Existing-file replacement remains unsupported/read-only |
+| macOS | `renameatx_np(RENAME_SWAP/RENAME_EXCL)` | Not documented by the inspected API contract | No | Existing-file replacement remains unsupported/read-only |
+| Windows | `SetFileInformationByHandle(FILE_RENAME_INFORMATION_EX)` | Not documented by the inspected structure/API contract | No | Existing-file replacement remains unsupported/read-only |
+
+This pass did **not** execute native experiments on Linux, macOS or Windows. The GitHub connector can inspect source and Actions metadata but does not provide an interactive native host or workflow-dispatch capability. The available three-OS workflow does not yet contain the required experiment. It would be incorrect to report native POC success or failure based only on API documentation or an unrelated cargo-test matrix.
+
+### 14.3 Required native experiment before any positive result
+
+For each candidate API and each admitted filesystem, the experiment must use two independently opened target identities and a deterministic synchronization barrier immediately before the kernel replacement call:
+
+1. Create target A and retain its identity/handle; create a staging object with proposed bytes.
+2. Pause the committing process after it has captured/validated A and before the actual replacement syscall.
+3. In a competing process, atomically replace the target directory entry with object B, retaining B's identity and distinct sentinel bytes.
+4. Resume the committing process and invoke the candidate primitive exactly once with the previously captured expected identity for A.
+5. Accept the primitive only if the kernel rejects the operation without modifying B, and the test verifies B's identity and bytes remain unchanged. A result that replaces B, succeeds based only on the destination name, or depends on a userspace re-check is a failure.
+6. Repeat with the non-raced expected target, concurrent competing commits, source/destination directory swaps, crash/failure injection, and every supported filesystem/version. Record OS build, kernel, filesystem, mount options, API flags, error/result, before/after file IDs and hashes, and runner identity.
+
+The test must exercise the exact native primitive, not Rust `std::fs::rename` as a proxy for API-specific guarantees. A passing test is necessary but not sufficient: the documented OS/filesystem contract and independent platform security review must agree with the observed behavior.
+
+### 14.4 Task disposition
+
+**Platform POC task: BLOCKED / NOT EXECUTED.** The documentation-level API assessment remains negative for the required identity condition, but no native experiment was run. No platform is accepted for existing-file replacement. The next executable step is to add a separately reviewed, isolated native probe and barrier-controlled tests to the three-OS workflow only after candidate APIs and safety constraints are reviewed. Protocol v2 remains read-only; TypeScript patch apply/restore remain disabled; no write capability is introduced.
