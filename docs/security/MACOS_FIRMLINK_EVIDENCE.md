@@ -138,3 +138,13 @@ Two findings remain open:
 Exact-head Rust Core Tests #47361973514 and TypeScript CI #47361973475 passed on current #176 head. These tests do not cover the two findings; no Contract Validation run is confirmed for this head. No formal review submissions or inline review threads are present. Review comment [#7431743265](https://github.com/Veeresh-11/Loco-Agent/pull/176#issuecomment-7431743265) records the scoped review.
 
 **Disposition:** #176 is scoped-reviewed-with-findings, not accepted. Keep it draft/open until both issues are corrected and exact-head validation is rerun. The probe remains diagnostic-only. Issue #74, same-volume firmlink evidence and independent native security review remain open.
+
+
+## PR #176 remediation follow-up — 2026-12-05
+
+At code head `4b360a3b24d866bea06230679e1a011d809206ea`, both findings from the 2026-12-05 scoped review have been addressed in the branch:
+
+1. Parent-side proposal ID validation now iterates every UTF-16 code unit and accepts only the permitted ASCII letters, digits, period, underscore, colon and hyphen, with the existing 1–128 length bound. It no longer relies on JavaScript's `$` end-anchor semantics. Table-driven tests cover trailing LF, CR, U+2028 and U+2029 and valid short/maximum-length IDs.
+2. The diagnostic path-API continuation policy now treats a `getattrlistat()` syscall error as recorded evidence and continues to the independent `openat()` + `fgetattrlist()` observation. A malformed successful result remains an early return; omitted attributes and syscall errors continue. The synthetic policy test covers syscall error, omitted attribute, present attribute and malformed result.
+
+The updated C source and tests were re-fetched and checked for the new helper signature, continuation branch and test cases. Exact-head TypeScript CI, Rust Core Tests and Contract Validation have not yet appeared for this commit. These fixes are therefore **implemented but not yet CI-validated**. Re-run all relevant workflows and inspect the macOS strict C compile, synthetic fixtures, native probe and cleanup before marking complete. PR #176 remains draft/open. This does not resolve issue #74, prove general firmlink confinement, or replace independent native security review.
