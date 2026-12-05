@@ -5483,3 +5483,19 @@ The second `Repository-wide branch review register` table earlier in this tracke
 - macOS firmlink issue #74, Windows native API support bounds, authority integration, authenticated human approval, runtime verification and governance are still acceptance gates.
 - Workspace writes, patch application, restore and command execution remain disabled. The design-only PR #188 does not authorize implementing a writer.
 
+
+
+## Execution update — 2026-12-05: PR #185 mount-state query review completed
+
+- Re-fetched PR #185 after the review-document write. Current head is `ad5d077fc0b8827c55ea69a29dcb6a0da888e108`; this is a documentation-only successor containing the review evidence in `docs/security/NATIVE_FILESYSTEM_CI_MATRIX.md`. The reviewed workflow/helper code head remains `7d2d4e3c117afae0f537757b5c200efa9585fa4e`.
+- Reviewed `scripts/mount-state-query.sh`, `scripts/test-mount-state-query.sh`, and the workflow cleanup changes. No further defect was confirmed in this scoped helper/workflow review:
+  - Linux treats util-linux `mountpoint -q` status 0 as mounted, 32 as confirmed unmounted, and propagates all other statuses.
+  - macOS captures `mount` output through a checked command substitution, propagating command failures.
+  - Regression fixtures cover Linux statuses 0/32/1/127 and macOS success/failure (1/127).
+  - Cleanup removes Linux fixture paths or APFS workspace/image only after a confirmed unmounted state.
+- Exact workflow-code validation: Rust Core Tests [run #47499247890](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47499247890), tied to workflow-code head `7d2d4e3c117afae0f537757b5c200efa9585fa4e`, completed successfully on all nine jobs: Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, and macOS 15/26 arm64/Intel. Step inspection confirmed the new query regression passed on all three Ubuntu jobs, the Linux bind-mount cleanup passed on all three Ubuntu jobs, APFS detach passed on all four macOS jobs, and NTFS fixture cleanup passed on both Windows jobs.
+- Correction to the prior note: run #47499247890 was **successful**, not cancelled. A separate PR-event run #47499287078 for the then-current documentation-only PR head `02235361fac2f3860ab4ad63f400902c1c72ae1d` was cancelled. The successful workflow-code run remains applicable because the later PR commits are documentation-only and do not change the helper/workflow code.
+- Updated `docs/security/NATIVE_FILESYSTEM_CI_MATRIX.md` on PR #185; documentation commit `ad5d077fc0b8827c55ea69a29dcb6a0da888e108`. Posted scoped review comment #7439003203 on PR #185. Current branch remains 9 commits ahead / 0 behind its declared base; PR open/draft/mergeable.
+- Review submissions remain author-associated COMMENTs only; the two inline threads relate to superseded conditional query code and are outdated. No independent approval is present. This is a scoped first-pass review, not independent native security acceptance.
+- Repository branch census remains 190; **All branches reviewed: NO**. Open-PR query remains capped at 100 results and is not a complete census. No PRs merged/closed, no branches deleted, and no privileged operation enabled.
+- **Next review:** PR #184 — Windows `OBJ_DONT_REPARSE` positive-control probe. Verify the exact current diff/head and both positive/negative controls, check exact-head test applicability and base ancestry, and record the Windows Server/NTFS support limitation. Then continue PRs #178–#183 and the full branch-by-branch review backlog.
