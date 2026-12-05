@@ -107,3 +107,12 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 ## Review disposition
 
 **Do not approve the snapshot stack for merge yet.** The review found actionable hardening work and policy decisions, but no claim is made here that the adapters are exploitable or that the native APIs fail. Resolve the findings, add the native tests, and obtain an independent review of the Windows FFI and cross-platform mount policy before changing PR readiness.
+
+
+## PR #66 scoped review result — Windows handle-derived FILE_ID_INFO (2026-12-05)
+
+- Reviewed PR #66 exact source diff at head `f79c1c381ce0ac2657373b0ad7927c103bd885be`, stacked directly on PR #65 code head `6b101dee9dcad77d048812c2311b4970c15f5030`. Compare is 7 ahead / 0 behind with clean ancestry relative to that declared base; PR remains open/draft and GitHub reports mergeable false.
+- The adapter queries `GetFileInformationByHandleEx(FileIdInfo)` on each already-opened handle. The declared 24-byte `FILE_ID_INFO` representation has x64 size/alignment/offset assertions; identity retains the 64-bit volume serial and full 128-bit file identifier. The old 32-bit serial/64-bit index is not used as a fallback; query failure returns `MetadataUnavailable` (fail closed).
+- The Windows-only test checks repeat-open stability for one file and distinct IDs for two files on the same volume. Source-level review found no defect in this scoped change. The result is a per-volume/host filesystem identifier, not a permanent/global authorization token; ID reuse, volume restore/clone/reformat and filesystem differences remain relevant. Approval must reacquire the handle and compare fresh identity plus content digest immediately before enforcement.
+- Exact-head Rust Core Tests run `45182566472` passed Windows, macOS and Ubuntu jobs; Windows job executed the core unit-test step. Contract Validation run `45182566468` passed. No combined commit statuses, formal review approvals or inline review threads were returned.
+- The change does not prove compatibility on every filesystem or Windows release, nor independent SDK/FFI review. PR #66 remains draft/open pending independent native review and the broader stack gates.
