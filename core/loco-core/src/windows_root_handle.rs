@@ -1247,13 +1247,33 @@ mod tests {
         let refs: Vec<&str> = root_components.iter().map(String::as_str).collect();
         let parent = root.open_directory_components(&refs).unwrap();
         let pinned = open_relative_file(&parent.handle, "stable.txt").unwrap();
-        assert!(std::fs::rename(
+        let rename_error = std::fs::rename(
             workspace.path().join("stable.txt"),
             workspace.path().join("moved.txt")
-        ).is_err(), "open file handle must deny delete sharing");
-        assert!(std::fs::write(workspace.path().join("stable.txt"), b"changed").is_err(),
-            "open file handle must deny concurrent write sharing");
+        ).expect_err("open file handle must deny delete sharing");
+        assert!(
+            matches!(rename_error.raw_os_error(), Some(5) | Some(32)),
+            "expected ERROR_ACCESS_DENIED or ERROR_SHARING_VIOLATION for rename, got {rename_error:?}"
+        );
+        assert!(workspace.path().join("stable.txt").is_file(), "original path must remain");
+        assert!(!workspace.path().join("moved.txt").exists(), "rename target must not appear");
+
+        let write_error = std::fs::write(workspace.path().join("stable.txt"), b"changed")
+            .expect_err("open file handle must deny concurrent write sharing");
+        assert!(
+            matches!(write_error.raw_os_error(), Some(5) | Some(32)),
+            "expected ERROR_ACCESS_DENIED or ERROR_SHARING_VIOLATION for write, got {write_error:?}"
+        );
+
+        let reopened = open_relative_file(&parent.handle, "stable.txt")
+            .expect("original file must remain openable relative to the retained parent");
+        assert_eq!(reopened.identity(), pinned.identity(), "reopened file identity must match the pinned handle");
         assert_eq!(pinned.byte_length(), 6);
+        assert_eq!(
+            std::fs::read(workspace.path().join("stable.txt")).unwrap(),
+            b"stable",
+            "denied rename/write attempts must leave the original bytes unchanged"
+        );
     }
 
     
