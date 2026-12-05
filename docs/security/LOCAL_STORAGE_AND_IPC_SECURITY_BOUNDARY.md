@@ -134,3 +134,9 @@ IPC peer authentication is separate from platform user-presence authentication. 
 - Microsoft ImpersonateNamedPipeClient: https://learn.microsoft.com/en-us/windows/win32/api/namedpipeapi/nf-namedpipeapi-impersonatenamedpipeclient
 
 This records a design review, not an implementation or production security certification.
+
+
+
+## Review follow-up — platform quota evidence and scope (2026-12-05)
+
+The current design intentionally does not select a supported OS/filesystem matrix or a hard aggregate quota implementation. Before choosing one, add authoritative platform references and exact version/filesystem test targets for Linux user/group/project quotas, macOS filesystem quota support and Windows NTFS quota behavior. Until that research and implementation exist, retain the stated policy: SQLite page/WAL controls are not an aggregate quota, application-level file-length checks are raceable, and the hard aggregate quota remains unsupported/unimplemented.
