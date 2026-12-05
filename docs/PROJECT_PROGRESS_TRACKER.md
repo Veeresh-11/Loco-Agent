@@ -1734,7 +1734,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 
 | Newly observed branch | Current head SHA | Status |
 |---|---|---|
-| `fix/audit-event-contract-parity` | `6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7` | Scoped PR #181 source review; Rust Core Tests 9/9, Contract Validation and four native builds + VSIX packaging passed; no formal review; full ancestry and independent security review pending |
+| `fix/audit-event-contract-parity` | `6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7` | PR #181 scoped unique-diff review completed with no actionable defect; Rust #47474102716, Contract Validation #47474102757 and Native Artifact Builds #47474102785 passed; 14 ahead / 0 behind; review comment #7431813142 and design-doc commit `bd1872e5`; no formal review; full ancestry and independent security review pending |
 | `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | PR #179 scoped unique-diff review completed; Rust Core Tests #47387739901, TypeScript CI #47387740104 and Contract Validation #47387739935 passed; native artifact run #47387740534 incomplete (aarch64 macOS cancelled, VSIX skipped); 9 ahead / 5 behind; open/draft, no formal review; full ancestry and independent approval pending |
 | `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | PR #174 scoped review: blocking request/parser mismatch — parser requires `ATTR_CMNEXT_NOFIRMLINKPATH` but bulk request omits `attrs.forkattr`; no exact-head CI found; descendant #175 corrects request, but this branch remains unaccepted/superseded |
 | `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | PR #175 scoped parser/request review: `attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH` and `FSOPT_ATTR_CMN_EXTENDED` now match parser requirements; checked bounds/alignment/overlap/error/NUL/cursor guards; Rust Core Tests #46455375665 passed 3 OS jobs; descriptor-query-on-syscall-error finding remains in descendant #176; independent review pending |
@@ -1743,7 +1743,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357` | Pending — full branch review |
 | `fix/v2-relative-path-byte-limit` | `2e5269b8d64f800c95bccea86e185a90ef09dbc4` | PR #180 scoped unique-diff review completed with no blocking finding; Rust #47391046934, TypeScript #47391046930, Contract Validation #47391046925 and Native Artifact Builds #47391047005 passed; 11 ahead / 1 behind; GitHub mergeable=false, open/draft; formal review, mergeability reconciliation, full ancestry and independent approval pending |
 | `test/canonical-action-digest-edge-vectors` | `34f51ac1e165ff141e67f44d592aebbb2b72c383` | Pending — full branch review |
-| `test/macos-diagnostic-c-record-fixtures` | `2ec92763d25a719fe09001456e9591d6820a715d` | PR #176 current head includes remediation code `4b360a3b24d866bea06230679e1a011d809206ea` plus evidence-doc commit `2ec92763`; exact ASCII proposal-ID validator and LF/CR/U+2028/U+2029 tests added; diagnostic continues descriptor query after path API syscall errors with synthetic policy coverage; exact-head CI pending; prior code-head CI #47361973514/#47361973475 passed but does not validate fixes; scoped review comments #7431743265/#7431770046; issue #74 and independent native review pending |
+| `test/macos-diagnostic-c-record-fixtures` | `45f94636aa586fbfed38f4664b9b860bcb06d626` | PR #176 latest head includes code head `ec5eebaf6bb6ebed830c18555f0a9db519d8ffe4` plus evidence-doc commit `45f94636`; explicit ASCII proposal-ID validator, LF/CR/U+2028/U+2029 tests, descriptor continuation on path API syscall errors and synthetic policy coverage; TypeScript #47478343873 Node20/22 passed; Rust #47478343939 Ubuntu/macOS/Windows passed; macOS strict C compile, all synthetic bulk parser fixtures, native probe, nested APFS boundary and cleanup passed; Contract Validation not confirmed; review comments #7431743265/#7431770046/#7431819394; issue #74 and independent native review pending |
 | `test/macos-nested-system-data-mappings` | `9e36e45b46f4becf4e84fb18d3a465ce84a26257` | Pending — full branch review |
 
 ### Windows native review: PRs #51–#53
@@ -2740,3 +2740,31 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 2. Continue the coding-review register in dependency order with PR #181 (`fix/audit-event-contract-parity`): inspect exact unique diff, DTO/schema parity, Rust/TypeScript behavior, exact-head workflows, ancestry, formal reviews and threads.
 3. Reconcile PR #180's `mergeable=false` state against its latest base and only then decide whether it can be integrated. Do not merge draft PRs or close branches during review.
 4. Keep **All branches reviewed: NO** until all 186 live branches have individual current-head source and ancestry evidence; only then schedule the secondary audit.
+
+## Execution update — 2026-12-05: PR #176 validation complete; PR #181 reviewed
+
+### PR #176 — remediation validation closed at code head
+- The latest code head is `ec5eebaf6bb6ebed830c18555f0a9db519d8ffe4`; a follow-up evidence-documentation commit `45f94636aa586fbfed38f4664b9b860bcb06d626` records the results. PR #176 remains open/draft.
+- The previous TypeScript failure at `2ec92763...` was caused by the fake child fixture returning a hard-coded `p-1` instead of echoing the submitted proposal ID. Updated the fake child to echo the request proposal ID by default; the mismatch negative test retains an explicit override.
+- Exact code-head TypeScript CI #47478343873 passed Node 20 and Node 22. Exact code-head Rust Core Tests #47478343939 passed Ubuntu, macOS and Windows.
+- Inspected macOS job #145543041787 logs and steps: strict `clang -Wall -Wextra -Werror` compilation succeeded for the diagnostic probe and synthetic fixture harness; continuation-policy cases and all synthetic bulk-record parser fixtures passed; native metadata probe succeeded; nested APFS fixture setup, boundary test and cleanup passed; Rust macOS tests reported 121 passed, 0 failed, 1 ignored.
+- No Contract Validation run is associated with the latest code head; that gate remains unconfirmed. Do not claim all PR #176 validation gates are green. The ignored Rust test is not counted as passed; real nested APFS boundary workflow step passed separately. Issue #74 and independent native security review remain unresolved.
+- Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` in commit `45f94636...`; review comments #7431743265, #7431770046 and #7431819394 record findings, fixes and validation.
+
+### PR #181 — audit-event contract parity review
+- Reviewed exact code head `6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7`, base `build/authority-native-artifact-matrix` at `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; compare 14 ahead / 0 behind, merge base equals base, five unique changed files; open/draft, mergeable true.
+- Scoped review found no actionable defect: bounded RFC3339 syntax/calendar validation, Unicode character-count parity for identifier/detail bounds, optional-null Rust Option/schema parity, bounded detail keys/strings, and pinned RFC3339 format checker with regression coverage.
+- Exact-head Contract Validation #47474102757, Rust Core Tests #47474102716 and Authority Native Artifact Builds #47474102785 passed. Timestamp checks are not trusted-time or chronology checks; schema validation does not redact detail values. No formal review/inline threads. Review comment #7431813142 records the review; `docs/security/CONTROLLED_WRITE_DESIGN.md` updated in commit `bd1872e5...`.
+- PR #181 remains draft/open pending independent review and complete branch ancestry/integration checks.
+
+### Branch inventory and completion
+- Current branch census: 100 + 86 = **186 unique live branches**; open PR census: 100 + 63 = **163 open PRs**. The same complete two-page branch listing was refreshed during this pass.
+- Coding-review register rows were updated for PR #176, #179, #180 and #181. PR #179 and #180 scoped review outcomes are recorded in the prior update; #181 now has a current-head scoped review; #176 exact code-head CI has passed except Contract Validation remains unconfirmed.
+- **All branches reviewed: NO.** A complete individual current-head source and ancestry review for all 186 branches has not been established. The register remains the authoritative backlog; any branch advanced after review must be re-reviewed.
+- No PRs merged or closed and no branches deleted. PR #180 still reports `mergeable=false`; PR #179's native artifact matrix was incomplete (aarch64 macOS cancelled and VSIX skipped). Keep those gates explicit. Issue #74 and independent native security review remain open.
+
+### Next task
+1. Continue the coding-review register with PR #182 (`test/canonical-action-digest-edge-vectors`): inspect exact unique diff, cross-language canonical digest semantics, shared vectors, schema/workflow use, current-head CI, ancestry, reviews and threads.
+2. Confirm/trigger Contract Validation for PR #176 latest code head; if workflow is unavailable, record the limitation rather than infer a pass. Keep PR #176 open/draft pending issue #74 and independent review.
+3. Reconcile PR #180 mergeability and rerun PR #179's cancelled aarch64/VSIX artifact gate before any promotion.
+4. Keep **All branches reviewed: NO** until every live branch has current-head source and ancestry evidence; only then run the secondary audit.
