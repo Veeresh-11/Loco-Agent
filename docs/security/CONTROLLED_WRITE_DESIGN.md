@@ -654,3 +654,28 @@ Reviewed PR #180 at current head `ce5d6d48a43d386863e40ec5910586f2fbc395a5`; rev
 The Rust and TypeScript guards enforce the 4096-byte UTF-8 limit before native/request processing. The schema is consumed by a test under `contracts/tests`; that test validates the Draft 2020-12 schema, strict fields, handle/maxBytes constraints and custom `x-maxUtf8Bytes` behavior against the shared boundary vectors. The TypeScript over-limit regression proves the sidecar process is not spawned.
 
 No Contract Validation, TypeScript CI, Rust Core Tests or Native Artifact Builds are associated with the code/test head or current docs-only head; only GitGuardian is present. Earlier green workflow runs at `2e5269b8d64f800c95bccea86e185a90ef09dbc4` predate these test additions and do not validate them. The live parent is `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #180 is 14 ahead / 5 behind with merge base `82953692479ca20939cdb38f45dbdb28c7f140cf`, and GitHub reports `mergeable=false`. Keep draft/open pending exact-head CI, ancestry reconciliation and independent review. No runtime write/patch/command capability is enabled.
+
+
+## Scoped current-head review — PR #180 protocol v2 relative-path byte bound and typed responses (2026-12-05)
+
+Reviewed live PR #180 at code/test head `71377d9568355e7cec1c9f6747bd5a6f275c2166` and all eight changed files. No additional blocking defect was confirmed in this scoped review.
+
+### Findings
+- Rust `CaptureWorkspaceFileRequestV2::validate` rejects when `relative_path.len() > 4096`. Rust `String::len()` is UTF-8 byte length, so this enforces the normative byte limit before portable-path validation and before `SnapshotCaptureRequest::new`.
+- TypeScript `captureWorkspaceFile` first rejects non-string runtime inputs, then uses `Buffer.byteLength(relativePath, 'utf8') > 4096` and the existing portable-path guard before making a request. The over-limit test verifies rejection without spawning the sidecar.
+- The shared fixture includes ASCII and multibyte exact-limit/over-limit values. Rust and TypeScript tests consume the same fixture and assert byte lengths.
+- The new Draft 2020-12 capture-request schema documents `x-maxUtf8Bytes: 4096` and states that schema `maxLength` is character-based, not byte-based. The new `contracts/tests/test_authority_protocol_v2_capture_request_schema.py` consumes the schema and fixture, checks the schema itself, required/unknown fields, handle and maxBytes limits, and implements a custom validator for `x-maxUtf8Bytes`.
+- Workspace registered/captured/revoked/error outputs now serialize through typed DTOs. The handler uses a generic `Serialize` writer; hello and shutdown use local typed response structs. Rust tests assert the exact camelCase v2 wire shapes for registration/capture/revocation/error responses.
+- The protocol v2 message fields remain unchanged. Captured bytes remain Rust-internal and are discarded by the current handler; no write, patch, restore or command capability is added.
+- No further blocking defect found in the scoped path-limit/schema/DTO changes.
+
+### Exact-head validation
+- Live PR head: `71377d9568355e7cec1c9f6747bd5a6f275c2166`.
+- Exact-head Rust Core Tests, TypeScript CI, Contract Validation and Native Artifact Builds: **no workflow runs returned** by the PR-event commit lookup at this head. Only GitGuardian was previously visible on the preceding head; do not mark this PR CI-green.
+- Earlier successful workflows at `2e5269b8d64f800c95bccea86e185a90ef09dbc4` predate the shared fixture, schema-consumer test and strengthened pre-spawn assertion, so they do not validate the complete current implementation.
+- No review approvals or inline threads exist. Two submitted reviews are author-associated COMMENTs only; no independent approval is present.
+
+### Integration
+- Declared base `build/authority-native-artifact-matrix` at `82953692479ca20939cdb38f45dbdb28c7f140cf`.
+- Live parent branch head is `d5133c1e58e54982173035c223a993d6eab8b09f`; compare is 15 ahead / 5 behind and diverged at the declared base. GitHub reports `mergeable=false`. Reconcile parent workflow/path-filter changes and overlapping security-document ancestry before any integration.
+- PR #180 remains open/draft. This author-associated scoped review is not independent protocol/security acceptance. Exact-head CI, ancestry reconciliation and independent review remain mandatory.
