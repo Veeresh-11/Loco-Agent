@@ -2241,7 +2241,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/typescript-eslint-v7-remediation` — reconcile current head/review record
 - `security/typescript-eslint-v8-remediation` — reconcile current head/review record
 - `security/typescript-operation-regression-gate` — reconcile current head/review record
-- `security/windows-bounded-file-snapshot` — scoped current code review `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2`; doc refresh commit `9355fd4830bdd50058f575aecc11079c8ee2cedc`; NTFS handle-bound admission absent, mount fixture not wired, exact-head CI pending, diverged base; full ancestry/native review pending
+- `security/windows-bounded-file-snapshot` — PR #53 source/workflow tree reviewed through code commit `b859d3f0f2a1866135cfae9e4f905a03c410526a`; latest security-note/PR head `8f2eb1d925d4d55d3e909b0d0b9b2888713a117f`; handle-bound NTFS allowlist, x64 ABI gates, 128-bit FILE_ID_INFO, selected-root + cross-volume VHDX tests, raw rename-status/path-identity assertions and visible symlink skip are present; no exact-head CI; diverged 19 ahead / 16 behind #52 base; safe ancestry, independent native review pending
 - `security/windows-ffi-x64-abi` — reconcile current head/review record
 - `security/windows-file-id-info` — scoped code review `f79c1c381ce0ac2657373b0ad7927c103bd885be`; FILE_ID_INFO selectively present in #53; independent FFI and full ancestry review pending
 - `security/windows-native-root-prototype` — scoped source review + exact-head Rust/Contract CI green at `a011062146f225b095d70f371c58d6fb30e47db4`; Windows VHDX selected-root test and cleanup passed; independent FFI/full ancestry review pending
@@ -2277,7 +2277,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/windows-final-file-mutation-race` — reconcile current head/review record
 - `test/windows-intermediate-reparse-race` — reconcile current head/review record
 - `test/windows-junction-race-retry` — reconcile current head/review record
-- `test/windows-obj-dont-reparse-runtime-probe` — reconcile current head/review record
+- `test/windows-obj-dont-reparse-runtime-probe` — scoped PR #184 source review; code head `23809e8bcf66ebcd8a3e6a15fc6187f05d308b8e`; exact-head Rust 9/9 + Contract Validation green (`47471470006`, `47471470022`), Windows Server 2022/2025 raw-status positive/negative controls and VHDX cleanup passed; no formal review; platform-scope caveat and full ancestry/independent review pending
 - `test/windows-preexisting-share-conflict` — reconcile current head/review record
 - `test/windows-real-volume-mountpoint` — reconcile current head/review record
 - `test/windows-sdk-abi-probe` — reconcile current head/review record
@@ -2477,3 +2477,34 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 2. Obtain exact-head Rust Core Tests on Windows, Ubuntu and macOS and Contract Validation; inspect the Windows x64 ABI job, NTFS VHDX fixture, both mount-boundary test invocations and detach cleanup.
 3. Obtain independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review. Keep #53 draft/open until ancestry, exact-head CI and independent review gates pass.
 4. Continue the remaining 186-branch source/ancestry review register; keep **All branches reviewed: NO** until each branch is individually reviewed and recorded.
+
+
+## Execution update — 2026-12-05: PR #53 parity review and PR #184 OBJ_DONT_REPARSE probe review
+
+### PR #53 — bounded snapshot reconciliation progress
+- Re-read the tracker, refreshed #52/#53/#67 heads, and compared the current #52 and #53 source, workflow and security-document trees.
+- Confirmed the #53 tree preserves the bounded snapshot adapter, 128-bit `FILE_ID_INFO`, hard-link/reparse/type rejection, request/global read bounds, exact-length check, metadata-before/after comparison and shared snapshot digest. The NTFS query is now handle-bound to the retained root; unsupported/malformed/query-failure cases fail closed; x64 ABI layout gates and both real secondary-volume mount tests are present and invoked by the Windows VHDX workflow.
+- The source-tree comparison found two #52 test fixes not yet carried into #53. Ported them in `b859d3f0f2a1866135cfae9e4f905a03c410526a`: workspace/child rename tests now require raw Win32 error 5 or 32, assert original paths remain and replacement paths are absent, and re-open/compare workspace identity; symlink creation failure now logs an explicit `SKIP:` reason.
+- Updated the #53 security note at `8f2eb1d925d4d55d3e909b0d0b9b2888713a117f`.
+- #52's exact head remains validated: Rust Core Tests `47474130173` passed Ubuntu/Windows/macOS, including the selected-root VHDX test and cleanup; Contract Validation `47474130265` passed. This validates #52 only, not #53.
+- Latest PR #53 head is `8f2eb1d925d4d55d3e909b0d0b9b2888713a117f`; no exact-head pull_request/push runs or combined status checks were returned for its latest code head `b859d3f0f2a1866135cfae9e4f905a03c410526a`. CI remains pending.
+- Compare against current #52 base reports **19 ahead / 16 behind**, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`, diverged, mergeability false. No merge, rebase, force update or merge commit was attempted: the conflict-resolved merged tree and complete ancestry have not been established. Resolve this in a git-enabled checkout, preserving both parent histories and all snapshot safeguards.
+- PR #53 remains draft/open with no formal review approval or inline thread. Independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review remains outstanding.
+
+### PR #184 — OBJ_DONT_REPARSE runtime probe
+- Reviewed the exact diff on `test/windows-obj-dont-reparse-runtime-probe`, code head `23809e8bcf66ebcd8a3e6a15fc6187f05d308b8e`. The unflagged final and intermediate junction opens must succeed; the intermediate open must read the outside sentinel. Flagged final/intermediate opens must return exactly `STATUS_REPARSE_POINT_ENCOUNTERED` and no handle. Ordinary directory/file opens remain positive controls. The fixture first verifies that the junction resolves through the ordinary Win32 API.
+- No defect was found in this scoped test-only change. It proves the behavior on the tested hosted Windows Server builds, not a universal user-mode `NtCreateFile` contract.
+- Exact-head Rust Core Tests `47471470006` passed all nine jobs; both Windows Server 2022/2025 jobs passed SDK ABI checks, core tests, raw status probe, real NTFS mount-boundary fixture and detach/cleanup. Ubuntu and macOS matrix jobs passed their applicable native checks.
+- Exact-head Contract Validation `47471470022` passed. No formal reviews or inline threads were recorded. Updated `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` with this review; documentation commit `43192fe406e354084d6b6e4bb821beace8423012`.
+
+### Branch-review census
+- Re-enumerated both branch-search pages and checked the returned continuation cursor; the follow-up page returned zero entries. Current census: **186 live branches / 186 unique names**.
+- Compared against the dedicated live-inventory section: **186 unique register rows, zero missing and zero stale**. Updated the #53 and #184 rows with current exact heads and scoped evidence.
+- **All branches reviewed: NO.** This pass performed scoped current-head reviews of #53 and #184 and refreshed the inventory. It did not inspect all 186 branches' unique commits and ancestry. Independent security review is a separate gate.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Complete PR #53's 19-ahead / 16-behind ancestry reconciliation in a git-enabled checkout. Do not synthesize a merge commit or force-update until the merged tree is verified to retain both #52 root protections and #53 snapshot/identity changes.
+2. After the ancestry fix, obtain exact-head Windows/Ubuntu/macOS Rust Core Tests and Contract Validation; inspect both real-volume test invocations and VHDX cleanup.
+3. Obtain independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review. Keep #52/#53/#67/#184 draft/open until their individual gates pass.
+4. Continue branch-by-branch source and ancestry review using the 186-row register; keep **All branches reviewed: NO** until every branch is individually reviewed and recorded.
