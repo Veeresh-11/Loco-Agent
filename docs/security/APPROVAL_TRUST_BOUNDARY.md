@@ -217,3 +217,14 @@ The implementation has now been committed on PR #90 branch `security/sqlite-stor
 ## PR #90 CI status correction — 2026-12-05
 
 The earlier status note said the macOS job was still queued. The exact-head Rust Core Tests run #47366482273 is now completed with overall conclusion failure because its macOS job was cancelled; Ubuntu and Windows jobs passed. Contract Validation #47366482266 passed. The full platform matrix is therefore incomplete, not green. A new macOS run is required before the post-lock approval-store implementation can be considered fully validated. This does not change the source-level post-lock remediation description or enable approval authority.
+
+
+## PR #90 Windows junction-race correction — exact validation status (2026-12-05)
+
+The test-only Windows race correction was committed on PR #90 as code commit `16518c56084cd09304c75ae4862d2bebb3ea29c2`. The current PR #90 branch head subsequently advanced to documentation commit `cac6871256f8f108f02c10e5ff369f7c805822f3`. The code correction distinguishes Windows raw OS error 32 (sharing violation) as an expected blocked rename while preserving failure for other OS errors; it requires both a successful junction replacement and a blocked rename, and still asserts that capture never returns the outside sentinel.
+
+**Exact validation evidence:** the corrected code commit has one reported check run, GitGuardian Security Checks #145639915625, which passed secret scanning. The commit's combined status is pending with zero CI statuses. No Rust Core Tests or Contract Validation run was returned for the corrected code commit or the subsequent documentation-only head. Therefore the Windows correction is **not CI-validated**. The earlier Rust Core Tests run #47507794504 on the pre-correction code head failed on Windows in this test; Ubuntu and macOS passed. The earlier Contract Validation #47507794534 passed on that pre-correction head. Do not carry those results forward as validation of `16518c5`.
+
+The corrected race test itself also needs a deterministic scheduling check: the start barrier does not by itself guarantee that the writer observes at least one sharing violation while the reader holds a descendant handle. If a hosted Windows run exposes flakiness, add an explicit synchronization point that proves a capture has acquired/retained the directory handle before asserting the blocked rename. Keep PR #90 draft/open until the exact corrected code is validated on all configured Rust platforms and Contract Validation passes.
+
+The approval store remains a prototype. No human authenticator, private storage ACL, aggregate DB/WAL/SHM quota, protected recovery/backup path, IPC peer-identity enforcement, or production privileged-write authorization is implemented by these changes.
