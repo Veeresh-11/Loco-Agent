@@ -4560,15 +4560,15 @@ Every branch below remains pending unless the dated review register explicitly r
 | `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Scoped compiler-pin review complete; old PR #152 base diverged; reconciled replacement PR #187 on current validator stack |
 | `ci/pin-rust-toolchain-version-reconciled` | `4da1152b7d23b022f2e2755db31ec614e1830e57` | Reconciled on current PR #145 head; Rust 1.100.0 exact-head CI #47491620928 green; independent review and Cargo-lock stack follow-up pending |
 | `ci/vsix-package-boundary` | `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` | Scoped package-boundary review complete; exact code-head CI green; stack reconciliation and independent dependency review pending |
-| `consolidation/validated-feature-stack` | `d73d36c932f0a1956ab6b81b45b12bc6e3ec82f0` | Partial high-risk review: patch writer/streaming blockers confirmed; full 20-file review and exact-head CI pending |
+| `consolidation/validated-feature-stack` | `f52649e2a0338193b69bb493fa4bd2fc0c5853c3` | Scoped security remediation reviewed; streaming/file-input bounds added and TypeScript writes fail closed; full 20-file review, exact-head CI and Rust write authority pending |
 | `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | Scoped schema/Rust/TypeScript review complete; exact code-head Contract/Rust/TypeScript CI green; independent review and stack acceptance pending |
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Scoped design review complete; implementation-safety addendum present; live base diverged 2 ahead/3 behind; independent review pending |
 | `design/authenticated-approval-boundary` | `10102fa6bca5eedd92839f098e921dadd57ab210` | Scoped three-document design review complete; current base ancestry 5 ahead/0 behind; independent platform/authenticator review pending |
 | `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Scoped protocol-design/source alignment review complete; current base diverged 2 ahead/13 behind; freshness/registration binding blockers documented |
 | `design/rust-sidecar-stdio-protocol` | `2fa3e0c08b025c6b2b91be39c0676d7ea126c8d4` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4 |
-| `docs/complete-typescript-operation-inventory` | `3416964f94bf021ff8295b82d05f21c12a045ed2` | Pending: refresh exact-head review |
+| `docs/complete-typescript-operation-inventory` | `fc35da3f3942f052795918b6f7ca9309374ec9f6` | Pending: exact-head review of refreshed documentation branch |
 | `docs/macos-volume-boundary-validation` | `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` | Pending: refresh exact-head review |
-| `docs/project-progress-tracker` | `0f801ec45f5efdc7604756aa7dff3ebead958bfb` | Tracker self-update; documentation-only maintenance branch; SHA will advance with this tracker commit |
+| `docs/project-progress-tracker` | `c7fafb2f5f97648b772086ddc51c5bbeaf224f42` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
 | `docs/protocol-v2-production-integration-gap` | `4a2be06d7fcb408b2141c3af7b77882c78d4c720` | Pending: refresh exact-head review |
 | `docs/tracker-mainline-reconciliation` | `68653695645854b1a04de12a4fdac4bbc15af8b5` | Pending: refresh exact-head review |
 | `feat/macos-bulk-firmlink-preflight` | `ac29b004445a552099d3cdd0887f176af64ae003` | Pending: refresh exact-head review |
@@ -4599,7 +4599,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `security/macos-firmlink-volume-identity` | `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` | Pending: refresh exact-head review |
 | `security/platform-authenticator-review` | `a53dc3190b7ef6c00243d997e432355f164e04aa` | Pending: refresh exact-head review |
 | `security/random-approval-challenge-nonce` | `a89300917000fbc08d0fdfa50d48eef9320f6b62` | Pending: refresh exact-head review |
-| `security/typescript-operation-regression-gate` | `488fe97d9276570239c29e7964aefa43cdfee5b9` | Pending: refresh exact-head review |
+| `security/typescript-operation-regression-gate` | `c259f411f233d8ccdc915eb3feb94c8841daab3b` | Pending: exact-head review after scanner fixture additions; CI acceptance pending |
 | `security/windows-bounded-file-snapshot` | `27bc783019f4da570ff436426e2765e2fded8c3c` | Pending: refresh exact-head review |
 | `security/windows-ffi-x64-abi` | `87d97215e4a054f803ceeaef55d9bb32669566ee` | Pending: refresh exact-head review |
 | `security/windows-file-id-info` | `e94279875c9899741dcb20b5f665bb3337e8143d` | Pending: refresh exact-head review |
@@ -5194,3 +5194,30 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 3. Expand tests for alias, CommonJS and dynamic import forms; implement detection or keep the unsupported-syntax limitations explicit and blocking for any stronger security claim.
 4. Refresh the three stale branch SHAs, then continue the next pending branch in dependency order. Do not mark all branches reviewed until every live branch has an exact-head unique-delta review and required CI/security evidence.
 - No PRs merged or closed, no branches deleted, and no privileged write/patch/command/approval capability enabled.
+
+
+## Follow-up review — consolidated feature stack PR #6 (2026-12-05)
+
+### Exact-head review and remediation
+- Re-opened the tracker and selected PR #6 (`consolidation/validated-feature-stack`) as the next high-priority review because the current code still had unbounded provider streaming and a path-based patch-write TOCTOU.
+- Current reviewed head: `f52649e2a0338193b69bb493fa4bd2fc0c5853c3`. The branch contains the following remediation commits in this continuation: streaming caps/cancellation (`57dd2d6c223348b5d52b4478fe767a9741e6d96b`), streaming regression tests (`570e17a6605d7695959348dbddf10a6fd2a70a5d`, then event-bound coverage `a7f6e259ecb0d17439ce9277a0a7c2c5715fb70d` and import cleanup `59aca2206597531f2eb372871e517d2d3e3d23ef`), streamed-history cap (`35ede63b1926066c42899c18584a7baa2be4d42f`), bounded proposed-file read (`641c58c79e16b60ad10fc1084a79c4ea72fc3038`, followed by metadata identity check `0cc0610cedeedf77f4841bdeaeaabf1ac852b3ff`), fail-closed patch manager (`7b98fa3441f1774b0bdf3deaff697afcab81fabb`), and patch workflow documentation (`892fc93256d7ea2eb95d4759e53f441f410b1ae6`, clarified by `f52649e2a0338193b69bb493fa4bd2fc0c5853c3`).
+- Provider error details now read at most 500 bytes; SSE/NDJSON line/event/total response limits are 64 KiB / 256 KiB / 8 MiB; parser/limit/consumer failures cancel the underlying reader. `LOCOAgent.askStream` caps accumulated history at 2 MiB. Proposed-file input is read from one retained file handle, bounded to 2 MiB + 1 and checked for device/inode/size/mtime/ctime changes.
+- Crucially, `PatchManager.previewAndApply` and `restoreBackup` now fail closed. TypeScript patch apply and backup restore remain disabled until a Rust-authoritative handle-relative, identity-checked commit operation exists. Do not re-enable the TypeScript writer based on modal confirmation or another path-based comparison.
+- Added stream regression cases for bounded error detail, malformed JSON cancellation, callback-failure cancellation, oversized line, oversized SSE event and total response cap. The source/test edits were re-fetched and verified by blob SHA.
+- Posted follow-up PR #6 review comment `#7434670418`. Five earlier inline threads remain unresolved because the native write authority and independent validation are not complete. PR #6 is open and not draft; do not merge.
+- Exact-head workflow lookup for `f52649e2a0338193b69bb493fa4bd2fc0c5853c3` returned no runs for `push` or `pull_request`. No compile/test/lint/CI pass is claimed.
+- Current compare of `consolidation/validated-feature-stack` against `main`: **62 ahead / 49 behind**, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. The previous tracker note claiming 49 ahead / 0 behind is superseded. GitHub's mergeable flag is not proof of clean stack ancestry; reconcile base/stack and rerun exact-head CI.
+- Review result: **scoped high-risk remediation review complete; full 20-file PR review, bounded target/backup read migration, Rust write authority, exact-head CI and independent security review pending**.
+
+### Branch register reconciliation
+- Re-fetched branch API pages 1–3: **189 unique live branches**. The explicit tracker table also has **189 rows**; **0 live branch names are missing**.
+- Refreshed the exact-head SHAs for `consolidation/validated-feature-stack`, `docs/complete-typescript-operation-inventory`, and `security/typescript-operation-regression-gate`. The tracker self-reference is documented as a moving target because this update advances the tracker branch itself.
+- **All branches reviewed: NO.** The register includes 113 newly added pending rows and 55 rows marked pending exact-head refresh; additional scoped reviews have outstanding CI, independent-review, ancestry or acceptance gates. Branch coverage is complete, code-review completion is not.
+- No PRs merged or closed and no branches deleted in this continuation. Patch apply/restore remain disabled; no privileged runtime capability was enabled.
+
+### Next task
+1. Implement the Rust handle-relative, identity-checked write/commit primitive and route patch apply/restore through it; keep TypeScript write gates disabled until the native implementation is tested and independently reviewed.
+2. Migrate target and backup reads to retained-handle bounded reads, with identity/metadata verification and adversarial race tests.
+3. Run exact-head Node 20/22 compile, full Jest, full-source lint and native contract CI after the current PR branch is reconciled with its base.
+4. Complete the remaining 20-file PR #6 review and resolve inline threads only when their underlying findings are actually remediated.
+5. Continue the branch queue in dependency order; do not mark all branches reviewed until all live branch heads have a reviewed unique delta and required CI/security evidence.
