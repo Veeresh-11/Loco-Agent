@@ -88,3 +88,12 @@ Implementation commits:
 - `0b83bfb3a5eb4a6ddc18efc22e63cfca5bad0051` — Windows VHDX fixture, test invocation and cleanup workflow.
 
 Exact-head Rust Core Tests and Contract Validation must pass before these changes are accepted. The previous #45169188911/#45169189020 and #47471702603/#47471702636 runs predate this implementation and do not validate it. The prototype remains test/design-only: it still does not read files or build WorkspaceSnapshot payloads. Independent native FFI/security review remains required.
+
+
+## Coding review refresh — 2026-12-05 (PR #52 current exact head)
+
+- Current PR #52 head observed during review: `018c877f2ec74ab87ba29d3adaf9fd5c20a933fa`; PR remains draft/open. The previous review note's `d9ddff...` SHA is no longer current and must not be used as the validation target.
+- Re-reviewed the current implementation and workflow diff. Handle-bound `GetVolumeInformationByHandleW` is applied to opened root/descendant directory handles; NTFS is the only admitted filesystem; malformed/query-failure/unsupported names fail closed. The selected-mounted-folder-root test is explicitly invoked by the Windows workflow against a secondary NTFS VHDX fixture. Rename checks assert expected Windows error classes and unchanged entries/identity; symlink inability is logged as an explicit skip.
+- Exact-head Rust Core Tests run `47473956225` and Contract Validation run `47473956178` were in progress at the review poll. Ubuntu completed successfully; macOS and Windows jobs were still running, with Windows preparing the VHDX fixture. Contract validation had completed schema/TypeScript stages and was executing Rust tests. Do not mark CI passed until both workflows conclude successfully and the Windows mount fixture cleanup step succeeds.
+- No formal GitHub review submissions or inline review threads were present. This source review is not independent Windows SDK/FFI approval.
+- Remaining acceptance gates: final exact-head CI, successful real secondary-volume selected-root test and detach/cleanup, independent native FFI/NTSTATUS review, and full branch ancestry review. Keep PR #52 draft/open; no merge, close, or branch deletion is authorized by this review.
