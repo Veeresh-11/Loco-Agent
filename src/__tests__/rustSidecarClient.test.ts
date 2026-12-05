@@ -88,7 +88,7 @@ describe('RustSidecarClient protocol v2', () => {
 
   afterEach(async () => client.shutdown());
 
-  it.each(['p-1\\n', 'p-1\\r', 'p-1\\u2028', 'p-1\\u2029'])(
+  it.each(['p-1\n', 'p-1\r', 'p-1\u2028', 'p-1\u2029'])(
     'rejects proposal IDs with trailing line terminators before transport (%s)',
     async proposalId => {
       await expect(client.evaluate({ contractVersion: '1.0', proposalId }))
