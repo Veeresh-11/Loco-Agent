@@ -67,12 +67,28 @@ export class RustSidecarClient implements vscodeDisposable {
   }
 
   async evaluate(proposal: JsonObject, signal?: AbortSignal): Promise<SidecarDecision> {
-    if (typeof proposal.proposalId !== 'string' || !isValidProposalId(proposal.proposalId)) {
+    // Snapshot the JSON payload before the first await. Callers may retain and
+    // mutate their input object while sidecar startup/request handling is pending.
+    let proposalSnapshot: JsonObject;
+    try {
+      const serialized = JSON.stringify(proposal);
+      if (typeof serialized !== 'string' || Buffer.byteLength(serialized, 'utf8') > MAX_FRAME_BYTES) {
+        throw new Error('invalid or oversized proposal');
+      }
+      const parsed: unknown = JSON.parse(serialized);
+      if (!isObject(parsed)) throw new Error('proposal must be a JSON object');
+      proposalSnapshot = parsed;
+    } catch {
+      throw new Error('Proposal payload must be a bounded JSON object.');
+    }
+
+    const requestedProposalId = proposalSnapshot.proposalId;
+    if (typeof requestedProposalId !== 'string' || !isValidProposalId(requestedProposalId)) {
       throw new Error('Proposal identifier is invalid.');
     }
     const response = await this.request({
       messageType: 'evaluate',
-      proposal
+      proposal: proposalSnapshot
     }, signal);
     if (response.messageType === 'error') throw protocolError(response);
     if (response.messageType !== 'decision' || !isObject(response.decision) ||
