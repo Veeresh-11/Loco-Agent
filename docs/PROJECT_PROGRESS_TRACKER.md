@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `368aa6311e4275780e282a52f2c6f4783f4735e6` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `9e12b09e933a31204be4342b93ab7c34dc3bcd88` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-05  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4633,7 +4633,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `test/windows-intermediate-reparse-race` | `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d` | Pending: refresh exact-head review |
 | `test/windows-obj-dont-reparse-runtime-probe` | `1f4d89989503754860a02e4f40de4d78aa86c58a` | Current-head delta reviewed: one docs-only commit after `5316e2a...`; code head `43192fe...` exact Rust matrix #47475335390 and Contract #47475335404 passed; Windows Server 2022/2025 raw probe, SDK ABI, real NTFS mount-boundary and cleanup passed; current head has no new CI; 8 ahead / 0 behind declared base, GitHub mergeable=false; independent native review pending |
 | `test/windows-preexisting-share-conflict` | `94cf0ee88fb34b211b6ba373a0dd78dae854e880` | Pending: refresh exact-head review |
-| `test/windows-real-volume-mountpoint` | `2da10facdd8bb2ccc786972e1a1a7b743cc47394` | Pending: refresh exact-head review |
+| `test/windows-real-volume-mountpoint` | `1511815d956ba8f0cd0cffec9ab175b49231c41b` | Scoped review found cleanup could mask workspace/VHDX deletion failure; workflow remediation at code/workflow commit `9f0fbc8...` now asserts paths absent; exact-head Rust Core Tests #47553923039 and Contract Validation #47553923034 are in progress; prior code tests #45186946850/#45186946764 passed before cleanup change; ancestry 12 ahead / 0 behind; independent native review pending |
 | `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Pending: refresh exact-head review |
 | `test/windows-volume-mountpoint-coverage` | `9f28bfae42f70db1d2e93b23db718db5689ccbf8` | Pending: refresh exact-head review |
 
@@ -5837,3 +5837,22 @@ Continue with the Windows runtime proof/test branches already registered: `test/
 
 ### Next task
 Continue with the next registered Windows native test branch `test/windows-real-volume-mountpoint`; review its exact source delta, workflow fixture behavior, current-head CI, ancestry and security-document evidence. Keep PRs draft/open until independent native review and dependency reconciliation are complete.
+
+
+## Continuation execution — PR #70 real Windows volume mountpoint cleanup review — 2026-12-05
+
+- Re-fetched PR #70 current source/workflow/security note and confirmed the test uses a real secondary NTFS VHDX mounted beneath a workspace, verifies distinct volume-GUID roots, confirms the secondary volume is NTFS, and requires workspace-relative capture through the mountpoint to fail closed.
+- Scoped finding: the teardown detached the VHDX and checked that the mountpoint was gone, but PowerShell `$ErrorActionPreference = 'Continue'` plus final `exit 0` could mask failure of the later workspace/VHDX `Remove-Item` calls.
+- Remediation: workflow commit `9f0fbc82eda0680850aecbb13e27a91383cd0af7` now checks that the workspace directory and VHDX file are absent after deletion and throws explicit errors if either remains. Existing detach and residual-mount checks are unchanged.
+- Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` at `1511815d956ba8f0cd0cffec9ab175b49231c41b`; posted [PR #70 review/remediation comment #7443158274](https://github.com/Veeresh-11/Loco-Agent/pull/70#issuecomment-7443158274).
+- Prior exact implementation-head Rust Core Tests #45186946850 and Contract Validation #45186946764 passed, including the secondary-volume mount-boundary test and previous teardown. Those runs predate the cleanup assertions and do not validate them.
+- New exact workflow commit Actions runs are now visible and **in progress**: Rust Core Tests [#47553923039](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553923039) and Contract Validation [#47553923034](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553923034). Do not mark green until both complete; inspect the Windows job's fixture setup, dedicated boundary test, detach, residual mount check, workspace deletion and VHDX deletion.
+- PR #70 remains draft/open, mergeable=true against its declared base, 12 ahead / 0 behind. Independent Windows SDK/FFI/security review remains pending. No merge/close/branch deletion.
+
+### Branch census and review status
+- Live branch census: **192**. Canonical Coding Review register: **192 rows**, 0 missing and 0 stale branch names.
+- Updated the PR #70 row to its current security-document head and recorded the new exact-head Actions run IDs.
+- **All branches reviewed: NO.** Remaining Windows review queue includes the runtime probe, mountpoint coverage, intermediate reparse race, final-file mutation race, root-handle proof and path-validation branches. A complete inventory is not a complete source review or acceptance.
+
+### Next action
+Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspect Windows fixture/cleanup steps and update this row. Then continue with `test/windows-volume-mountpoint-coverage` and `test/windows-intermediate-reparse-race`.
