@@ -158,14 +158,15 @@ static void expect_case(const char *label, const unsigned char *record,
     printf("PASS %s\n", label);
 }
 
-static void test_descriptor_probe_continues_when_path_flags_omitted(void) {
-    if (should_probe_descriptor_after_path_result(0) != 1 ||
-        should_probe_descriptor_after_path_result(1) != 1 ||
-        should_probe_descriptor_after_path_result(-1) != 0) {
+static void test_descriptor_probe_continues_after_path_api_error(void) {
+    if (should_probe_descriptor_after_path_result(0, 0) != 1 ||
+        should_probe_descriptor_after_path_result(0, 1) != 1 ||
+        should_probe_descriptor_after_path_result(0, -1) != 0 ||
+        should_probe_descriptor_after_path_result(-1, -1) != 1) {
         fprintf(stderr, "FAIL descriptor probe continuation policy\n");
         exit(1);
     }
-    puts("PASS descriptor probe continues when path flags are omitted");
+    puts("PASS descriptor probe continues after path API error or omitted flags");
 }
 
 static void test_read_returned_flags(void) {
@@ -200,7 +201,7 @@ static void test_read_returned_flags(void) {
 
 int main(void) {
     test_read_returned_flags();
-    test_descriptor_probe_continues_when_path_flags_omitted();
+    test_descriptor_probe_continues_after_path_api_error();
     static const unsigned char valid_name[] = "System";
     static const unsigned char valid_path[] = "/System";
     static const unsigned char no_nul_name[] = {'S','y','s','t','e','m'};
