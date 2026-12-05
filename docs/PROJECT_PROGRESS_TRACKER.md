@@ -1387,7 +1387,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `docs/authority-attestation-verification-readiness` | Pending — branch-level source review not yet completed |
 | `docs/authority-runtime-verification-contract` | Pending — branch-level source review not yet completed |
 | `docs/complete-typescript-operation-inventory` | Pending — branch-level source review not yet completed |
-| `docs/local-storage-ipc-security-boundary` | Pending — branch-level source review not yet completed |
+| `docs/local-storage-ipc-security-boundary` | PR #91 exact head `867cad59ed6c0f2c85b315cf22b7bc72d8b10413`; review #6202241313. Design correctly distinguishes 16MiB main DB max_page_count, 1MiB WAL retention target, 128-page autocheckpoint from aggregate DB/WAL/SHM/temp/backup quota; requires private ACL/mode/handle validation, VFS boundary, safe backup/recovery, fail-closed storage, parent-spawned pipes or native peer credentials and same-user malware limitations. Verified current store code settings. Docs-only, no CI triggered. 7 ahead / 0 behind base `3a86a7337d48167970d340e082e2d8d065655d13`, mergeable=true. Follow-ups: authoritative platform quota refs/OS matrix; correct PR90 macOS CI status (run #47366482273 macOS cancelled, not queued; Ubuntu/Windows pass, matrix incomplete). No implementation selected; no production ACL/quota/IPC/authenticator |
 | `docs/macos-firmlink-xnu-security-audit` | Pending — branch-level source review not yet completed |
 | `docs/macos-volume-boundary-validation` | Pending — branch-level source review not yet completed |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | Pending — branch-level source review not yet completed |
