@@ -5535,3 +5535,40 @@ The second `Repository-wide branch review register` table earlier in this tracke
 - Branch inventory remains 190; **All branches reviewed: NO**. Open-PR search is capped at 100 newest records and remains an incomplete PR census. No PRs merged/closed, no branches deleted, and no privileged capability enabled.
 - **Next review:** PR #179 — canonical proposal-ID grammar parity, current exact head and live base reconciliation. Recheck Rust/TypeScript/schema behavior, shared vectors and response/request ID binding. The previous review notes for #179 already identify a docs-only head/tested-code-head distinction and a stale/diverged base; verify current live state before reusing old CI evidence.
 
+
+
+## Execution update — 2026-12-05: PR #179 request snapshot binding and PR #180 v2 path contract review
+
+### PR #179 — canonical proposal ID parity: async mutation-window defect fixed; CI pending
+- Live head at this update: `93804740750a37d364361691ff040afb49ab46cb`; PR remains open/draft and GitHub reports `mergeable=false`.
+- Scoped review found a real request/response integrity defect in `RustSidecarClient.evaluate()`: the method validated the caller-owned mutable proposal, then awaited sidecar startup before serialization, and compared the response ID against the same mutable object after the await. A caller could mutate the proposal while startup was pending, changing the sent proposal or making a mismatched sidecar response appear to match.
+- Fix committed on PR #179:
+  - `29f179f66823aea9c94b013e8a6524a0893ae864`: synchronously JSON-snapshot proposal before first await; require bounded JSON object and validate captured ID.
+  - `7dadea24ffb8a1ef6b6f9452769fab190437e203`: compare response proposal ID to captured `requestedProposalId`, not caller-owned object.
+  - `17ac1e3c30403655c2fa04ce4ec682b83469dae7`: regression mutates original object immediately after invocation while fake child responds with different ID; assert child received original ID and mismatch causes fail-closed termination.
+  - `2daad13db6764441b3c0a6f4238b3810f3dd6151`: remove duplicate consecutive Rust `#[test]` attribute.
+  - `93804740750a37d364361691ff040afb49ab46cb`: record finding/remediation in `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- PR comment #7439099226 posted and PR description refreshed.
+- Exact-head Rust/TypeScript/Contract/Native Artifact Actions remain **pending/unverified**. At the last code-head poll (`2daad13db6764441b3c0a6f4238b3810f3dd6151`) there were zero Actions workflow runs and no legacy commit statuses; only GitGuardian succeeded with no secrets. The later documentation head `938047...` is not claimed to have test CI. Earlier green CI at `f6d6b901...` predates the fix and is not applicable.
+- Live parent `build/authority-native-artifact-matrix` is `d5133c1e58e54982173035c223a993d6eab8b09f`; compare PR #179 at pre-doc head: 11 ahead / 9 behind, diverged at old declared base `e5783e853dc47c5d0c51517485c11e4c81643b41`; GitHub reports `mergeable=false`. Reconcile base ancestry before integration. Existing reviews are author-associated COMMENTs; no independent approval.
+
+### PR #180 — protocol v2 4096-byte UTF-8 path limit and typed response DTO review
+- Reviewed all eight changed files at code/test head `71377d9568355e7cec1c9f6747bd5a6f275c2166`. No additional blocking defect found in scoped review.
+- Rust enforces `String::len() <= 4096` (UTF-8 bytes) before portable-path/native request processing. TypeScript validates runtime string type and `Buffer.byteLength(path, 'utf8') <= 4096` before transport. Rust and TS consume the shared ASCII/multibyte exact-limit/over-limit fixture; TS regression asserts over-limit input is rejected before spawning the child.
+- Draft 2020-12 capture schema documents `x-maxUtf8Bytes: 4096` and correctly warns `maxLength` counts characters. The Python Contract Validation test consumes the schema and fixture and implements the custom byte-limit validator, plus strict-field/handle/maxBytes checks.
+- Typed Rust response DTOs cover workspace registration, capture, revocation and error wire shapes; exact serialization tests confirm camelCase v2 fields. Handler uses generic `Serialize` writer; hello/shutdown have local typed structs. No v2 wire fields changed; captured bytes remain Rust-internal. No writes/patch/commands added.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` on PR #180 at commit `a877fa7e796a0ece1cf6d29406045afdf232f995`; posted scoped PR comment #7439126624.
+- Exact-head Rust Core Tests, TypeScript CI, Contract Validation and Native Artifact Builds for head `71377d9...` are **not present** in PR-event workflow lookup. Earlier passing runs at `2e5269b8...` predate the new shared fixture/schema test and stronger spawn assertion and cannot validate current code. PR remains open/draft, two existing reviews are author-associated COMMENTs only, no independent approval.
+- Declared base is `82953692479ca20939cdb38f45dbdb28c7f140cf`; live parent is `d5133c1e58e54982173035c223a993d6eab8b09f`. Compare: 15 ahead / 5 behind, diverged; GitHub reports `mergeable=false`. Reconcile parent workflow/path filters and security-document ancestry before merge.
+
+### Repository-wide status
+- Branch inventory: 190 (100 + 90; third page empty). **All branches reviewed: NO.** Branch enumeration is not code review; every branch still needs review at its live SHA, unique diff/ancestry, PR association, tests and security impact.
+- Open-PR search remains capped at the 100 newest results; no complete current open-PR census is claimed.
+- No PRs merged/closed, no branches deleted. No runtime writes, patch/restore or command capability enabled.
+
+### Next execution queue
+1. Obtain exact-head CI for PR #179 after the async mutation-window fix (Rust Core Tests, TypeScript Node 20/22, Contract Validation and Native Artifact Builds); resolve any failures.
+2. Obtain exact-head CI for PR #180 after the shared schema consumer and spawn assertion; resolve any failures.
+3. Reconcile PR #179/#180 stale/diverged parent ancestry against the live `build/authority-native-artifact-matrix` branch; do not merge by guessing or force-pushing.
+4. Continue with PR #181, then #182/#183 and the remaining code-bearing branch inventory in dependency order. Keep independent security review distinct from author-associated self-review.
+
