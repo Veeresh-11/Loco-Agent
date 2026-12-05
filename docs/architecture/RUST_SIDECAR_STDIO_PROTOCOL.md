@@ -84,3 +84,14 @@ The machine-readable contract is `contracts/sidecar-stdio.schema.json`.
 6. Keep privileged operations disabled until authenticated approval, IPC threat review, controlled-write implementation, and end-to-end security review are complete.
 
 This contract deliberately exposes proposal evaluation only. It is not a stable public API or a production authorization boundary.
+
+
+## Error correlation and fatal-frame behavior — 2026-12-05
+
+An error response always contains the `requestId` field, but the value may be either a valid request ID or `null`:
+- Echo the valid, unique request ID when the frame was parsed and correlation is safe.
+- Use `requestId: null` only for fatal protocol-level errors that cannot be safely correlated: invalid UTF-8, malformed JSON, oversized frame, missing/invalid request ID, or duplicate request ID.
+- A null-ID error is terminal and uncorrelated. The parent must not match it to an outstanding request; it closes/reaps the child and fails the current operation. The child must not continue processing later frames on that stream.
+- If a bounded error cannot be emitted safely (for example, stdout is broken), terminate the child and let the parent observe EOF/exit. Never invent a request ID or treat an uncorrelated error as a decision.
+
+This closes the schema ambiguity where `MALFORMED_MESSAGE` was defined but the error response required a valid request ID even when the frame could not be parsed. The JSON Schema and Python tests now allow only a valid ID or explicit null, and cover both correlated and uncorrelated errors.
