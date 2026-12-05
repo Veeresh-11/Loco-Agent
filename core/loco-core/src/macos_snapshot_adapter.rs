@@ -659,7 +659,10 @@ mod tests {
       Ok(())
      );
     },
+    // Either the retained-handle open or the no-firmlink preflight may reject
+    // the concurrently replaced pathname. Both are safe fail-closed outcomes.
     Err(SnapshotPayloadError::AcquisitionFailed)=>{},
+    Err(SnapshotPayloadError::FirmlinkBoundary)=>{},
     Err(other)=>panic!("unexpected capture error during path swap: {other:?}"),
    }
   }
