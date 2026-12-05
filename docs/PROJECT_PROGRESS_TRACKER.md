@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `c4ea7dc0cb969e8629f945cd4c79f9d67c3135cd` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `368aa6311e4275780e282a52f2c6f4783f4735e6` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-05  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4631,7 +4631,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `test/macos-nested-firmlink-preflight` | `db225ce9e29b73d92afd095b7b028d2fa45f29d8` | Pending: refresh exact-head review |
 | `test/macos-nested-system-data-mappings` | `b432bb3b801863fa1801e034e5f5395eb5744347` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `test/windows-intermediate-reparse-race` | `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d` | Pending: refresh exact-head review |
-| `test/windows-obj-dont-reparse-runtime-probe` | `c3d7ea215e21d064c6d7427ce687d5b13076703c` | Live head advanced from 5316e2a70b to c3d7ea215e21d064c6d7427ce687d5b13076703c; pending exact-head unique-delta review, CI and ancestry refresh |
+| `test/windows-obj-dont-reparse-runtime-probe` | `1f4d89989503754860a02e4f40de4d78aa86c58a` | Current-head delta reviewed: one docs-only commit after `5316e2a...`; code head `43192fe...` exact Rust matrix #47475335390 and Contract #47475335404 passed; Windows Server 2022/2025 raw probe, SDK ABI, real NTFS mount-boundary and cleanup passed; current head has no new CI; 8 ahead / 0 behind declared base, GitHub mergeable=false; independent native review pending |
 | `test/windows-preexisting-share-conflict` | `94cf0ee88fb34b211b6ba373a0dd78dae854e880` | Pending: refresh exact-head review |
 | `test/windows-real-volume-mountpoint` | `2da10facdd8bb2ccc786972e1a1a7b743cc47394` | Pending: refresh exact-head review |
 | `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Pending: refresh exact-head review |
@@ -5821,3 +5821,19 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 
 ### Next review queue
 Continue with the Windows runtime proof/test branches already registered: `test/windows-obj-dont-reparse-runtime-probe` (live head `c3d7ea2...` advanced and needs exact-head delta review), followed by `test/windows-real-volume-mountpoint`, `test/windows-volume-mountpoint-coverage`, `test/windows-intermediate-reparse-race`, and `test/windows-final-file-mutation-race`. Then proceed through the remaining pending Windows path-validation and root-handle proof rows.
+
+
+## Continuation execution — PR #184 OBJ_DONT_REPARSE positive-control review refresh — 2026-12-05
+
+- Reviewed current PR #184 head `c3d7ea215e21d064c6d7427ce687d5b13076703c` against prior reviewed head `5316e2a70be13cc4b41846bda45b99954fa0c02b`. The only intervening commit changed `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` (23 insertions, 0 deletions); no source/workflow delta. Current PR/documentation head after this review record: `1f4d89989503754860a02e4f40de4d78aa86c58a`.
+- Re-checked the probe source: mandatory unflagged positive controls for final and intermediate junctions; intermediate traversal reads the outside sentinel; flagged final/intermediate opens require exactly `STATUS_REPARSE_POINT_ENCOUNTERED` and no handle; ordinary directory/file positive controls remain. Fixture verifies ordinary Win32 junction resolution before interpreting the native status.
+- Exact source head `43192fe406e354084d6b6e4bb821beace8423012`: Rust Core Tests [#47475335390](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47475335390) passed all nine matrix jobs; Contract Validation [#47475335404](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47475335404) passed. Both Windows Server 2022 and 2025 jobs completed SDK ABI, core tests, raw OBJ_DONT_REPARSE probe, real NTFS volume-boundary fixture and detach/cleanup. The later `5316e2a...`, `c3d7ea2...` and `1f4d899...` heads are documentation-only; no new source-code CI is claimed on those doc heads.
+- Current PR compare against declared base `test/macos-15-firmlink-matrix` is 8 ahead / 0 behind, merge base equals declared base; GitHub reports mergeable=false. Resolve the mergeability discrepancy before integration. Formal review history contains only author-side COMMENTED review; independent native security review remains pending.
+- Updated `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` at `1f4d899...`; posted [PR #184 current-head comment #7443142579](https://github.com/Veeresh-11/Loco-Agent/pull/184#issuecomment-7443142579). PR #184 remains draft/open. No merge/close/branch deletion.
+
+### Branch census and overall review status
+- Latest live census: **192 unique branches**; Coding Review register: **192 rows**, 0 missing names, 0 stale names.
+- Updated the PR #184 row to its current review-document head. **All branches reviewed: NO.** Remaining Windows queue includes real volume-mountpoint, mountpoint coverage, intermediate reparse race, final-file mutation race, and additional path-validation/root-handle proof branches. Inventory completion does not imply code review or acceptance.
+
+### Next task
+Continue with the next registered Windows native test branch `test/windows-real-volume-mountpoint`; review its exact source delta, workflow fixture behavior, current-head CI, ancestry and security-document evidence. Keep PRs draft/open until independent native review and dependency reconciliation are complete.
