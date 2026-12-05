@@ -2634,3 +2634,29 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - PR #104 remains open/draft, mergeable true; no merge or ref movement was performed.
 - Next immediate action: poll/trigger exact-head Rust Core Tests and Contract Validation for `ac29b004...`, inspect macOS core-test and nested APFS fixture/cleanup steps; then proceed to PR #76 / `investigate/macos-apfs-volume-identity` review.
 
+
+
+## Execution update — 2026-12-05: PR #77 macOS volume-identity review and PR #78 documentation correction
+
+### PR #77 — handle-derived APFS volume boundary review
+- Re-read the canonical tracker and inspected PR #77's complete implementation diff at exact head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`, branch `security/macos-firmlink-volume-identity`, based on PR #76 head `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5`. PR is open/draft; GitHub reports mergeable true.
+- Reviewed `core/loco-core/src/macos_snapshot_adapter.rs`: `filesystem_id` calls `fstatfs` on already-opened descriptors and copies the Darwin `fsid_t` bytes opaquely; the root identity is retained, all intermediate directory handles and the final file handle are checked against it, and failures fail closed. The all-zero root identity is rejected. The existing `st_dev`, no-follow, regular-file, single-link, size and post-read metadata checks remain.
+- Reviewed the native regression: it verifies the hosted runner's System and Data APFS descriptors share `st_dev` but have distinct `f_fsid`; it creates a sentinel under the user's Data-volume home and requires the test-only root adapter to reject capture before content acquisition. The public constructor remains unchanged and rejects `/` as a production workspace root.
+- Exact-head CI evidence: Rust Core Tests #45322641807 passed Ubuntu, Windows and macOS; Contract Validation #45322641628 passed; GitGuardian Security Checks passed. The reviewed macOS job #138205173894 executed and passed `rejects_system_to_data_firmlink_by_handle_volume_identity`.
+- Scoped review conclusion: no blocking defect confirmed in this diff. The control is a handle-derived cross-volume boundary for the observed System/Data case, **not** a universal firmlink detector; a hypothetical same-`f_fsid` firmlink remains outside its guarantee. Keep issue #74 open and preserve this limitation. Existing PR comment #7411028049 records the review; there are no formal review submissions or inline review threads. This scoped review is not independent security approval.
+
+### PR #78 — correct stale security claims in documentation
+- Reviewed PR #78 at its previous head `adff4bb5b62ee27daf8a064ac73b5dda0e1da8e8`. Confirmed the two stale statements that PR #73 enforced `SF_FIRMLINK` rejection were inaccurate against PR #73's live head `eb0928ff1519b6c3606823ff41433fbc8ecf2004`: the live code has no parent-entry `SF_FIRMLINK` check and no firmlink-specific test. Its passing macOS CI runs the nested APFS volume-mount test only. Earlier intended detection returned `SF_NOUNLINK` (0x00100000), not `SF_FIRMLINK` (0x00800000).
+- Corrected `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` and `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on branch `docs/macos-volume-boundary-validation`. Both now describe PR #73 as diagnostic/research-only and explicitly direct readers to issue #74. Also replaced the inaccurate “PRs #6–#77 are 72 PRs” count, because #74 is an issue rather than a PR and the range arithmetic was not a live open-PR count.
+- Roadmap correction commit: `24fd0004ce9252749bbe633ceb50491f14a731f6`. Native review-document correction commit: `3f62f2570cb70ec2eb333016fba62d84f06b8cf8`. Re-fetched both documents and verified the stale wording is absent. PR #78 now points to head `3f62f2570cb70ec2eb333016fba62d84f06b8cf8`, remains open/draft, and no CI result is claimed because this is documentation-only.
+- The PR #78 discussion already contains prior finding #7411042825; the corrections implement its three requested documentation changes. Do not merge until the updated branch is independently reviewed and the dependency stack gates are met.
+
+### Branch census and review completion
+- Refreshed the complete REST branch listing: page 1 = 100, page 2 = 86, total **186 live branches / 186 unique names**. Refreshed open PR pagination: page 1 = 100, page 2 = 63, total **163 open PRs / 163 unique PR numbers** at this snapshot. Counts may change as branches/PRs are created or closed.
+- **All branches reviewed: NO.** This pass records scoped evidence for PR #77 and a documentation correction on PR #78; it does not constitute review of every branch's unique commits, full ancestry, review threads and CI. The 186-row branch register remains an active backlog. Continue marking only exact current heads as reviewed; branches that advance must be re-reviewed.
+- No PRs merged or closed and no branches deleted. Independent native security review remains outstanding. No workspace write, patch, command-execution or production-authority capability was enabled.
+
+### Next task
+1. Continue the native dependency chain with the next unreviewed Windows/macOS implementation branch and refresh its current head, unique diff, declared base/merge-base, formal reviews, threads and exact-head CI before recording review status.
+2. Keep PRs #73, #77 and #78 draft/open and issue #74 open until the firmlink signal/platform policy and independent native review gates are resolved. Do not describe #77's `f_fsid` comparison as universal firmlink detection.
+3. Continue the 186-branch current-head review backlog. Retain **All branches reviewed: NO** until every live branch has exact-head source and ancestry evidence.
