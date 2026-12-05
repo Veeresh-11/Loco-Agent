@@ -32,7 +32,7 @@ def test_workspace_read_request_schema_rejects_unknown_fields_bad_limits_and_uns
     for relative_path in [
         "", "/etc/passwd", "C:/secret", "src\\secret", "src//secret",
         "src/../secret", "src/./secret", "src/CON.txt", "src/com².log",
-        "src/name.", "src/name ", "src/bad?name", "src/\\x7fname", "src/\\u0085name",
+        "src/name.", "src/name ", "src/bad?name", "src/\x7fname", "src/\u0085name",
     ]:
         assert list(validator.iter_errors({**valid, "relativePath": relative_path})), relative_path
 
