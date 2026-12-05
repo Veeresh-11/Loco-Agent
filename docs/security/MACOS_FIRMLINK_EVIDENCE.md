@@ -160,3 +160,12 @@ Exact-head validation now passes:
 - macOS job #145543041787 compiled the native C probe and synthetic fixture harness with `clang -Wall -Wextra -Werror`. The path/descriptor continuation policy tests passed, all synthetic bulk-record fixtures passed, the native metadata probe succeeded, the nested APFS fixture and boundary test succeeded, and fixture cleanup succeeded. Rust macOS core tests reported 121 passed, 0 failed, 1 ignored.
 
 No Contract Validation run is associated with this latest code head; that gate remains unconfirmed. The ignored Rust test is not counted as a pass; the workflow's real nested APFS mount-boundary step independently passed. PR #176 remains draft/open. The diagnostic is still not an authorization signal; issue #74 and independent native security review remain acceptance gates.
+
+
+## Current-head scoped review — PR #176 macOS diagnostic parser fixtures (2026-12-05)
+
+Reviewed PR #176 at exact head `45f94636aa586fbfed38f4664b9b860bcb06d626`; review comment #6201868146. No blocking defect was found in the scoped C parser/diagnostic remediation. Checked arithmetic, reference bounds/alignment, exact string termination, overlap, required returned attributes, per-entry errors, bulk cursor progression and returned-flags semantics are covered by the implementation and synthetic fixtures.
+
+Exact-head Rust Core Tests [run #47478550038](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47478550038) passed Ubuntu, Windows and macOS; TypeScript CI [run #47478550073](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47478550073) passed Node 20/22. The macOS job compiled the C probe and synthetic harness with strict clang flags, ran all synthetic fixtures, executed the native metadata probe, and passed nested APFS fixture preparation, boundary verification and cleanup.
+
+Residual test limitation: the path-API error continuation case tests the extracted decision helper, while the real native run observed successful path API calls; no injected syscall failure proves the descriptor query executes after a real path-API error. This is diagnostic-only evidence and does not establish firmlink confinement or authorization. Issue #74 and independent native security review remain unresolved.
