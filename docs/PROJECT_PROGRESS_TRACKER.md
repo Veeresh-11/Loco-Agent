@@ -5038,7 +5038,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `design/authority-workspace-protocol-v1` | `a5e3cc4ffd3342bf71bb1ca9e8a1bfc4a2293a22` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `design/rust-authority-snapshot-integration` | `17ab28990bda36fd223cecf7e543ddd40bd1251b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `design/secure-workspace-read-acquisition` | `4acbee29e26fc93896c9f74c6adffe89f4c555cc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `design/rust-handle-relative-write-commit-v1` | `1689c0603568abefe1a06566ada88b9faff5a36b` | Scoped design/source review complete; independent security review and platform primitive proof pending |
+| `design/rust-handle-relative-write-commit-v1` | `abb9e0a3634d0dcbae0281283764f4b7e7c1c02b` | Scoped design/source and public API review complete; independent security review and platform primitive proof pending |
 | `docs/accurate-capabilities-and-limitations` | `bd561a604a29aa52f5fca8c938419ba683c20d74` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/authority-attestation-verification-readiness` | `71523ae58a98a8faf168094b38ab98cd8fefee68` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/authority-runtime-verification-contract` | `71e64e8ce84da231c0222b20fca987d30b6543d1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5234,7 +5234,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 
 ### Executed task: security design gate
 - Created branch `design/rust-handle-relative-write-commit-v1` from exact PR #135 head `77d0c78b0e6a07685481ff47cba9a58c65ca427a`.
-- Added `docs/security/RUST_HANDLE_RELATIVE_WRITE_COMMIT_DESIGN.md` (blob `5426c8351dc06302d40cde765157c628c399b727`, commit/head `1689c0603568abefe1a06566ada88b9faff5a36b`). It defines the exact snapshot/action/approval binding, fresh recapture, bounded staging, atomic conditional-replacement requirement, per-platform proof obligations, fail-closed behavior, concurrency/replay/crash semantics and an adversarial race-test matrix.
+- Added `docs/security/RUST_HANDLE_RELATIVE_WRITE_COMMIT_DESIGN.md` (blob `5426c8351dc06302d40cde765157c628c399b727`, commit/head `abb9e0a3634d0dcbae0281283764f4b7e7c1c02b`, latest design blob `d8fbfb011d439191f5149d1cfbd368baf33cb9a6`). It defines the exact snapshot/action/approval binding, fresh recapture, bounded staging, atomic conditional-replacement requirement, per-platform proof obligations, fail-closed behavior, concurrency/replay/crash semantics and an adversarial race-test matrix.
 - Explicitly prohibits path-based rename fallback, second path checks, advisory locks as a security boundary, best-effort rollback, ambiguous success, and TypeScript write fallback. If a platform cannot prove the required atomic condition, it remains read-only; create-only behavior would be a separate reviewed capability.
 - Opened draft PR #188 targeting `impl/authority-protocol-v2-session-state`: https://github.com/Veeresh-11/Loco-Agent/pull/188. It is documentation-only; no Rust write API, protocol message or runtime capability was added. The existing TypeScript patch/restore gate remains disabled.
 - Review result: **scoped design/source review complete; independent security review and platform primitive proof pending**. This is not implementation completion or authorization to ship writes.
@@ -5252,3 +5252,11 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 3. If any platform cannot prove atomic conditional replacement, keep it read-only; do not weaken the requirement to make the feature ship.
 4. Only after platform proofs are accepted, implement a narrowly versioned Rust-internal commit API with bounded staging and adversarial tests at the actual kernel commit boundary.
 5. Continue the repository-wide exact-head coding-review queue; preserve `All branches reviewed: NO` until every live branch has a reviewed unique delta and all required evidence.
+
+
+### Platform primitive research update — PR #188
+- Inspected public API documentation for Linux renameat2, macOS renameatx_np and Windows FILE_RENAME_INFORMATION_EX / SetFileInformationByHandle.
+- Linux documents RENAME_EXCHANGE (atomic namespace exchange) and RENAME_NOREPLACE (create only if absent); neither documents a condition comparing the destination identity to the previously captured inode. macOS documents RENAME_SWAP and RENAME_EXCL with filesystem-dependent support; neither documents expected-target identity comparison. Windows documents RootDirectory-relative rename and REPLACE_IF_EXISTS, but the reviewed structure does not include an expected destination file ID condition.
+- These findings are recorded in section 12 of `docs/security/RUST_HANDLE_RELATIVE_WRITE_COMMIT_DESIGN.md` with source links. This is a bounded documentation review, not proof that no lower-level filesystem-specific mechanism exists. No commit primitive is accepted yet.
+- Therefore the current delivery gate remains closed on all platforms for replacement of existing files. Do not substitute rename+post-check, pre-check+rename, locks, or rollback for atomic conditional replacement. A create-only operation is a separate possible capability and is not implemented.
+- Next work is platform-specific proof-of-concept testing on supported filesystems and independent review. Until then protocol v2 remains read-only and TypeScript patch apply/restore stay disabled.
