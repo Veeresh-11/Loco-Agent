@@ -57,3 +57,12 @@ Exact-head Authority Native Artifact Builds [run #47485799079](https://github.co
 This resolves the observed missing-checkout failure and the regex parser blind spot in the reviewed workflow. The validator is still a PR-controlled self-check, not an independent trust boundary; protected-main review/branch policy is required. Immutable action refs do not prove action source/bundled-dependency safety. The Rust toolchain action remains pinned to a commit but defaults to moving `stable`; explicit compiler-version pinning remains tracked separately in #152. Trusted-main attestation was not exercised by this PR-event run.
 
 PR #145 remains open/draft. Its branch is 3 commits ahead / 0 behind PR #144's head, with merge base equal to that base. Keep the parent/child stack unmerged until the full source/dependency review and compiler-version pin gates are completed.
+
+
+## Reconciled Rust compiler pin — PR #187 (2026-12-05)
+
+The earlier PR #152 compiler pin was reviewed as a one-step change to `toolchain: 1.100.0`, but its base was the older action-validator branch head and had diverged from the current YAML-aware validator/checkout fix. Rather than rebase or cherry-pick across that divergent graph, this follow-up is based directly on current PR #145 head `bc774e6ccbc6bb9861e922486feb72972d80af18`.
+
+The native artifact workflow now explicitly sets `toolchain: 1.100.0` on the already SHA-pinned `dtolnay/rust-toolchain` action in commit `33069ec8d127a0ecf71c1e634fc6198ace8bdf13`. This reconciles the compiler pin with the current validator branch without dropping `persist-credentials: false` or the YAML-aware action-pin validation. The existing lockfile/ `cargo build --locked` work remains a separate follow-up and must be reconciled independently.
+
+Exact-head native build/package CI is required for this new stack head. This pins the Rust compiler version only; hosted runner images, linkers/SDKs, registry availability, action source/dependencies and trusted-main attestation policy remain separate controls. Keep draft until CI and independent review pass.
