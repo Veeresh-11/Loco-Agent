@@ -37,3 +37,15 @@ The PR CI must compile and run the Windows-only tests on `windows-latest`, as we
 - A documented supported Windows version and filesystem matrix.
 
 No path-based fallback is permitted. If a required operation or guarantee is unavailable, the Windows adapter must remain unavailable.
+
+
+## Real secondary NTFS volume mount-point validation — 2026-12-05
+
+The Windows test branch adds a real secondary-volume boundary fixture rather than treating a directory junction as equivalent to a volume mount point.
+
+- The Windows workflow creates an expandable VHDX, attaches it, creates and formats an NTFS partition, and assigns it to `$RUNNER_TEMP/loco-windows-workspace/mounted`.
+- It verifies the mount path resolves to a volume GUID and the volume label resolves to NTFS before exporting `LOCO_WINDOWS_MOUNT_WORKSPACE`.
+- The ignored native test `rejects_real_secondary_ntfs_volume_mountpoint` is explicitly invoked by a dedicated workflow step. It confirms the workspace and mounted child resolve to distinct volume GUID roots, opens the workspace root, and requires capture of `mounted/probe.txt` to fail closed.
+- Exact head: `f07175b81f7e6c0526f08c829adb18b6db22dc43`. Rust Core Tests run [#45186946850](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946850) passed Ubuntu, Windows and macOS. Windows job step “Prepare real NTFS volume mountpoint fixture”, “Verify real Windows volume mount boundary”, and “Detach real NTFS volume mountpoint fixture” all completed successfully. Contract Validation run [#45186946764](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946764) passed.
+- The workflow's cleanup verifies that the mount point is gone before deleting the workspace directory. Minor maintenance note: the final `exit 0` follows best-effort `Remove-Item` calls and can mask a workspace/VHDX file cleanup failure after successful detach; the mountpoint-detach and residual-mount checks themselves are explicit and fail the job.
+- This test establishes the exercised Windows runner's behavior for an NTFS secondary-volume mount point. It does not establish behavior for all Windows versions, storage drivers, filesystems, or arbitrary mount configurations. The branch is a scoped test/workflow review, not independent native API certification.
