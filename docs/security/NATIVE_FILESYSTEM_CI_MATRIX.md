@@ -55,3 +55,13 @@ The follow-up workflow commit `6dc89c9e8709141026eb93ac036fb802dedd1a9a` changes
 - macOS APFS teardown uses `set -euo pipefail`, checks mount state after `hdiutil detach`, exits nonzero if still mounted, and only then removes the workspace and sparse-image file.
 
 The distinct ext4, tmpfs, Windows NTFS, and other macOS fixture cleanup steps already perform post-detach checks and were not changed. Historical runs #45354964372 and #45355382115 demonstrate fixture setup/test success, but the prior Linux-bind/APFS cleanup commands could not prove teardown because their exit status was forced to zero. Exact-head CI for this follow-up must pass before claiming cleanup verification is hardened.
+
+
+## Exact-head teardown validation — PR #185 (2026-12-05)
+
+The fail-closed teardown change at code head `784734cfd080ea11343ad67ba8af2bc580bc3a59` passed Rust Core Tests [run #47491258840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491258840) on all nine configured runners:
+- Ubuntu 22.04, 24.04, and 26.04: real bind-mount boundary tests passed and the hardened Linux bind-mount teardown steps completed successfully on all three.
+- Windows Server 2022 and 2025: core tests and the real secondary NTFS VHDX mountpoint fixture/cleanup passed.
+- macOS 15 arm64/Intel and macOS 26 arm64/Intel: nested APFS boundary tests and hardened APFS detach steps completed successfully on all four.
+
+All nine jobs and the workflow run concluded successfully. This validates the cleanup workflow on the exact hosted runner builds in this matrix. It does not expand the filesystem/OS support declaration and does not replace independent native security review.
