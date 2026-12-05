@@ -151,3 +151,25 @@ Required remediation remains:
 - Keep the direct TypeScript path out of the trusted authority boundary until parity and adversarial tests are complete.
 
 This correction updates the security interpretation only. It does not change runtime behavior or claim that the Rust read path is already production-ready.
+
+
+## Exact-head coding review — PR #98 documentation correction (2026-12-05)
+
+Reviewed the complete PR #98 delta at head `fc35da3f3942f052795918b6f7ca9309374ec9f6`, against its declared base `4acbee29e26fc93896c9f74c6adffe89f4c555cc` (2 commits ahead, 0 behind; one changed file, 42 insertions).
+
+### Source verification
+- Re-fetched `src/core/ragEngine.ts` at the PR base. It performs `workspace.fs.stat(file)`, skips when the observed size exceeds `maxFileBytes = 1_000_000`, and then separately calls `workspace.fs.readFile(file)`. The read call has no byte limit and does not consume a retained handle bound to the stat result. The correction above accurately describes this as a pre-read filter, not a hard read cap.
+- Re-fetched `src/core/locoAgent.ts` at the same base. `readFile` reads the complete URI content and maps failures to an empty string; `applyPatch` reads then writes through `workspace.fs`; `executeShell` maps only two exact Git command strings to fixed argument arrays and invokes `execFile` without a shell. The inventory's corresponding descriptions are consistent with this source.
+- The 300-result enumeration cap, 30-second cache, absolute `fsPath` chunk IDs/metadata, and lack of aggregate byte/chunk/retained-text budgets are present in the inspected RAG implementation.
+- The PR delta is documentation-only. No runtime source or test file is changed.
+
+### Review disposition
+- No additional actionable documentation defect was established in the 42-line correction. The key correction is valid and materially important: the existing 1 MB stat check is not a read bound and does not prevent a stat/read replacement or growth race.
+- This is a scoped implementation-author-associated review, not independent security approval. It does not complete the transitive dependency audit or prove the Rust read path is production-ready.
+- Exact-head PR workflow lookup returned no runs and the commit has no status checks. No compile, test, lint or CI pass is claimed. PR #98 remains draft/open pending the broader inventory, static regression gate and secure Rust read acquisition gates.
+
+### Required follow-up
+1. Implement retained-handle bounded reads with a cap-plus-one byte check and same-object metadata/identity validation.
+2. Enforce aggregate file, byte, chunk and retained-text budgets with cancellation for RAG indexing.
+3. Add a static regression gate covering direct and transitive filesystem/process APIs, then run exact-head CI.
+4. Keep direct TypeScript reads and patch writes outside the trusted Rust-authority boundary until parity and adversarial tests are accepted.
