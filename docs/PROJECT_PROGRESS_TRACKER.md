@@ -5047,7 +5047,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `design/authority-workspace-protocol-v1` | `a5e3cc4ffd3342bf71bb1ca9e8a1bfc4a2293a22` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `design/rust-authority-snapshot-integration` | `17ab28990bda36fd223cecf7e543ddd40bd1251b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `design/secure-workspace-read-acquisition` | `4acbee29e26fc93896c9f74c6adffe89f4c555cc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `design/rust-handle-relative-write-commit-v1` | `abb9e0a3634d0dcbae0281283764f4b7e7c1c02b` | Scoped design/source and public API review complete; independent security review and platform primitive proof pending |
+| `design/rust-handle-relative-write-commit-v1` | `e7a1ebf35a8bc603ef095e470e7891f3f7d4b023` | Design state-machine clarification reviewed; platform conditional-replacement experiments, independent review and storage-integrity proof pending |
 | `docs/accurate-capabilities-and-limitations` | `bd561a604a29aa52f5fca8c938419ba683c20d74` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/authority-attestation-verification-readiness` | `71523ae58a98a8faf168094b38ab98cd8fefee68` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/authority-runtime-verification-contract` | `71e64e8ce84da231c0222b20fca987d30b6543d1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5275,3 +5275,27 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 - PR #188 remains draft/open with head `abb9e0a3634d0dcbae0281283764f4b7e7c1c02b`, base `77d0c78b0e6a07685481ff47cba9a58c65ca427a`; branch compare is **2 ahead / 0 behind** with the intended PR #135 base. No runtime code was changed.
 - Re-fetched branch pages 1–3 after adding the design branch: **190 live branches, 190 register rows, 0 missing names**. The only SHA mismatch before this tracker write was this tracker branch itself (`d09a837962fda2d890d30a7bb4995356d963e56f`); this update advances the tracker again, so its self-row is expected to require refresh on the next census.
 - All branches reviewed remains **NO**. The new design branch has a scoped source/design review, but independent security review and platform primitive proof remain outstanding.
+
+
+## Continuation execution — PR #188 durable commit state machine (2026-12-05)
+
+### Task executed
+- Re-opened the canonical tracker and selected the next item in the latest ordered queue: continue the Rust handle-relative write/commit design gate; do not implement a writer before the approval/commit crash semantics and platform primitives are proven.
+- Re-fetched PR #188 current metadata, complete changed-file list/patch, review submissions, review threads and discussion. Before this change it was a one-file documentation-only PR on `design/rust-handle-relative-write-commit-v1`; the first-pass review correctly identified the missing crash-safe approval/commit state machine. No independent review submission exists.
+- Updated `docs/security/RUST_HANDLE_RELATIVE_WRITE_COMMIT_DESIGN.md` with section 13, defining durable operation records, unique challenge reservation, serialized conditional state transitions, `Issued → Reserved → CommitAttempted → Committed | Aborted | Indeterminate`, exactly-once kernel invocation, conservative restart recovery, and deterministic concurrency/crash/failure tests.
+- Explicitly documented that SQLite and filesystem replacement are not one transaction; unresolved post-arm outcomes become `Indeterminate`, are never retried, and require fresh capture/approval. Same-user database tamper/rollback protection remains a separate unresolved threat-model requirement.
+- PR #188 current head is `e7a1ebf35a8bc603ef095e470e7891f3f7d4b023`; GitHub reports the branch mergeable against its declared parent, but it remains draft/open. Documentation re-fetch confirmed the new section. PR comment records the change: https://github.com/Veeresh-11/Loco-Agent/pull/188#issuecomment-743xxxxxxx (comment creation returned ID 7438320328).
+- Review disposition: **state-machine design clarification complete at document level; implementation, deterministic executable tests, platform conditional-replacement proof, independent security review, authenticator integration and database integrity remain pending**. No runtime capability was added and no workflow pass is claimed.
+
+### Live branch census and coding-review status
+- Re-fetched all branch pages: **190 live unique branches**.
+- Parsed the canonical coding-review table: **190 rows**, **0 live branch names missing**, **0 stale/extra branch-name rows**. The new/updated design branch SHA is recorded above.
+- **All branches reviewed: NO.** The register has complete name coverage, but **182 rows still carry pending/refresh or unresolved review wording**. A branch name in the table is not a completed exact-head code review; completed scoped reviews also retain independent review, CI, ancestry or acceptance gates. Continue exact-head unique-delta review for every pending branch and preserve the NO status until all required evidence is complete.
+- No PRs were merged or closed; no branches were deleted.
+
+### Next task — do not skip
+1. Execute platform-specific proof-of-concept experiments on Linux, macOS and Windows for the exact conditional-replacement requirement. Record OS/kernel/filesystem/API versions and use deterministic barriers at the kernel commit boundary. Reject rename/swap/pre-check designs that do not atomically compare the expected target identity.
+2. If no supported primitive meets the requirement, document existing-file replacement as unsupported/read-only on that platform. A create-only capability must be a separately specified and reviewed feature.
+3. Independently review the revised state machine and storage-integrity assumptions; add executable reservation/crash tests only after the API/primitive acceptance contract is established.
+4. Continue the exact-head coding-review queue; do not claim all branches reviewed, merge, or enable TypeScript patch/restore.
+
