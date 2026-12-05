@@ -174,3 +174,10 @@ The regression gate now reads `scripts/privileged-operations-baseline.json`. Eac
 The baseline explicitly retains the legacy `LOCOAgent` workspace reads and direct patch write, RAG stat/read pair, Git child-process import, Rust sidecar spawn, and user-selected history export. Their rationales preserve the outstanding security boundary and migration requirements. New call sites that increase a recorded count fail until the source change and baseline are reviewed together.
 
 The scanner now walks `.ts`, `.tsx`, `.mts` and `.cts` files. Remaining limitations include CommonJS `require`, dynamic import/createRequire, reflective/dynamically constructed access, multi-hop aliasing and arbitrary indirection, dependency code, VS Code internals and non-TypeScript sources. The baseline currently has no dedicated scanner fixture suite and exact-head CI has not been observed; do not mark the gate accepted until positive/negative fixtures and Node 20/22 CI pass. This remains a regression detector, not a sandbox or complete taint analysis.
+
+
+## Scanner fixture coverage — 2026-12-05
+
+Added Jest fixtures in `scripts/__tests__/check-privileged-operations.test.js`. The scanner accepts an exact reviewed import/call baseline and rejects a new API group, an increased occurrence count, a stale baseline entry and malformed baseline entries. A negative fixture confirms API-like text in comments and string literals is not counted. The scanner accepts isolated scan-root and baseline paths through test-only environment overrides; normal CI continues to default to the repository root and checked-in baseline.
+
+These fixtures cover the baseline comparison contract and a small set of supported AST forms. They do not close the documented CommonJS/dynamic import, reflective, multi-hop alias, arbitrary indirection, dependency, VS Code internals or non-TypeScript gaps. The fixture suite and scanner still require exact-head execution on Node 20 and 22 before acceptance.
