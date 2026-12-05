@@ -652,3 +652,13 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Commit: `5e26d664c834c20ba7438da71988df5a1c013574`. This is a test-only change; no production digest encoding, prefix, tags, field ordering, optional markers or wire format changed.
 - Re-fetched the branch source and confirmed TypeScript Jest, Node 24 and Python tests consume the fixture; Rust now also consumes it. Exact-head CI for the new Rust test commit has not yet appeared. Do not mark this review fully validated until Contract Validation and Rust Core Tests pass on the new exact head.
 - The digest identifies canonical action bytes only; it is not an approval signature, identity proof, authorization decision or filesystem acquisition proof. PR #182 remains draft/open pending exact-head CI, independent review and branch ancestry review.
+
+
+### Exact-head validation completed — PR #182 (2026-12-05)
+
+- Exact code head `fb93608d8282e620b51f78aa9fde7b9e3e3b19f9` passed Contract Validation #47479092819, Rust Core Tests #47479092891 and Authority Native Artifact Builds #47479092923.
+- Contract Validation logs: Python contract tests 20 passed; Node 24 shared TypeScript digest vector test 1 passed; Cargo tests succeeded.
+- Rust Core Tests passed all nine matrix jobs. Ubuntu 22.04 log #145545486498 explicitly reports `canonical_digest_matches_shared_cross_language_edge_case_fixture ... ok`; the Rust crate test result was 148 passed, 0 failed, 5 ignored.
+- Native Artifact Builds passed all four platform binary targets (x86_64/aarch64 macOS, x86_64 Linux, x86_64 Windows), VSIX compilation/packaging, verification that native executables were included, and artifact upload. Artifact `loco-agent-vsix-with-authority.zip` finalized as artifact ID `15914852916`.
+- Rust fixture integrity checks include version 1, unique vector names and required distinct-pair references. The shared fixture is consumed by TypeScript, Node 24, Python and Rust. No production digest encoding changed.
+- Review comment #7431945941 records exact-head validation. PR #182 remains draft/open; no formal review/inline threads were present. Full branch ancestry and independent review remain pending. Digest remains a canonical action-byte identifier, not an approval signature or authorization decision.
