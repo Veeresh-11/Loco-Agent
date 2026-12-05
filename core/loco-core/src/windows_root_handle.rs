@@ -133,6 +133,7 @@ pub struct WindowsWorkspaceRoot {
     identity: WindowsFileIdentity,
 }
 
+#[derive(Debug)]
 pub struct WindowsDirectoryHandle {
     handle: File,
     identity: WindowsFileIdentity,
