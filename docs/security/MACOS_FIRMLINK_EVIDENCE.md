@@ -106,3 +106,11 @@ The declared parent branch advanced by one documentation-only commit; PR #175 is
 At PR #174 exact head `8efafe468260b6a9edfa54132a2225b117cd3c57`, the parser requires the returned `ATTR_CMNEXT_NOFIRMLINKPATH` attribute, but the live `getattrlistbulk` request does not set `attrs.forkattr` and calls the API with options `0`, not `FSOPT_ATTR_CMN_EXTENDED`. This request cannot satisfy the parser's no-firmlink path requirement. Review comments #6201885925 and #6201886908 record the blocking finding. No exact-head native CI is present.
 
 Descendant PR #175 corrects both request settings. PR #174 remains unaccepted/superseded; do not merge. The live parent advanced by one commit in the macOS snapshot adapter, leaving this branch 1 ahead / 1 behind and diverged, although GitHub reports mergeable=true. Keep it open pending final unique-diff/ancestry audit; no branch or PR closure is authorized in this pass.
+
+
+
+## Current-head review refresh — PR #175 bulk-record parser (2026-12-05)
+
+Reviewed PR #175 at current head d7f20b071b55ef70ee2dd1984aecf27e35246554; review comment #6202146121. Current head is documentation-only after tested code head 53d9285c7b1410431c095b786f9e1434473ef6c9. The bulk request sets the required returned/common attributes, NOFIRMLINKPATH fork attribute and FSOPT_ATTR_CMN_EXTENDED. The parser handles optional per-entry errors and validates checked/signed offset arithmetic, 4-byte reference/payload alignment, bounds, NUL termination, payload overlap and cursor progression. The name bound is NAME_MAX * 3 + 1 (766 bytes on Darwin).
+
+Exact code-head Rust Core Tests #46455375665 passed Ubuntu/macOS/Windows; macOS strict clang, native probe, nested APFS setup, boundary verification and cleanup passed. The live base advanced by one docs-only commit to bee16c6261bbe614010d407626f3b8b8292bd586; PR #175 is 3 ahead / 1 behind and diverged at c3f35dae2c628ff795869f7c62f26fb38913de2f. GitHub reports mergeable=false. Reconcile the evidence-doc overlap before integration. This remains diagnostic-only; issue #74 and independent native security approval remain open.
