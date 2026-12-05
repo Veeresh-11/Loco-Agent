@@ -40,4 +40,4 @@ These schemas define the first proposed cross-component message shapes for the T
 
 ## Examples
 
-See `examples/action-proposal.read-file.json` and `examples/action-proposal.patch.json`.
+See `examples/action-proposal.read-file.json`, `examples/action-proposal.patch.json`, and `examples/security-decision.approval-required.json`.
