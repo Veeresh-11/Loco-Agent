@@ -102,7 +102,7 @@ extern "system" {
         information: *mut ByHandleFileInformation,
     ) -> i32;
     fn GetFileInformationByHandleEx(file_handle: HANDLE, information_class: u32, information: *mut std::ffi::c_void, buffer_size: u32) -> i32;
-    fn GetVolumeInformationW(root_path: *const u16, volume_name: *mut u16, volume_name_size: u32, volume_serial: *mut u32, max_component_length: *mut u32, filesystem_flags: *mut u32, filesystem_name: *mut u16, filesystem_name_size: u32) -> i32;
+    fn GetVolumeInformationByHandleW(file_handle: HANDLE, volume_name: *mut u16, volume_name_size: u32, volume_serial: *mut u32, max_component_length: *mut u32, filesystem_flags: *mut u32, filesystem_name: *mut u16, filesystem_name_size: u32) -> i32;
 }
 
 #[link(name = "ntdll")]
@@ -223,11 +223,8 @@ impl WindowsWorkspaceRoot {
         if drive_type != DRIVE_FIXED_VALUE {
             return Err(WindowsRootError::UnsupportedVolumeType);
         }
-        let filesystem = query_filesystem_name(volume_guid_root)?;
-        if !filesystem.eq_ignore_ascii_case("NTFS") {
-            return Err(WindowsRootError::UnsupportedFileSystem);
-        }
-
+        // Acquire the root first. Filesystem admission is queried from this
+        // retained handle, never from the caller-provided volume path.
         // A volume root itself cannot be renamed or deleted; allow normal sharing
         // here. Descendant directory handles deliberately omit FILE_SHARE_DELETE
         // so each traversed workspace component is pinned against replacement.
@@ -254,6 +251,10 @@ impl WindowsWorkspaceRoot {
         // SAFETY: raw is a valid, uniquely owned handle returned by CreateFileW.
         let root = unsafe { File::from(OwnedHandle::from_raw_handle(raw as RawHandle)) };
         let identity = checked_directory_identity(&root, None)?;
+        let filesystem = query_filesystem_name(&root)?;
+        if !filesystem.eq_ignore_ascii_case("NTFS") {
+            return Err(WindowsRootError::UnsupportedFileSystem);
+        }
         Ok(Self { root, identity })
     }
 
@@ -401,19 +402,31 @@ fn checked_directory_identity(
 
 
 
-fn query_filesystem_name(volume_guid_root: &str) -> Result<String, WindowsRootError> {
-    let root = to_wide_nul(volume_guid_root);
+fn query_filesystem_name(root: &File) -> Result<String, WindowsRootError> {
     let mut filesystem_name = [0u16; 64];
-    // SAFETY: root is NUL-terminated and both output buffers are valid; all
-    // optional volume metadata outputs are intentionally omitted.
+    // SAFETY: root is a live owned handle and the output buffer is writable
+    // for its declared length. The API obtains volume information from this
+    // exact handle rather than resolving a caller-supplied path a second time.
     let ok = unsafe {
-        GetVolumeInformationW(root.as_ptr(), null_mut(), 0, null_mut(), null_mut(), null_mut(),
-            filesystem_name.as_mut_ptr(), filesystem_name.len() as u32)
+        GetVolumeInformationByHandleW(
+            root.as_raw_handle() as HANDLE,
+            null_mut(), 0, null_mut(), null_mut(), null_mut(),
+            filesystem_name.as_mut_ptr(), filesystem_name.len() as u32,
+        )
     };
-    if ok == 0 { return Err(WindowsRootError::MetadataUnavailable); }
-    let length = filesystem_name.iter().position(|unit| *unit == 0)
+    if ok == 0 {
+        return Err(WindowsRootError::MetadataUnavailable);
+    }
+    decode_filesystem_name(&filesystem_name)
+}
+
+fn decode_filesystem_name(buffer: &[u16]) -> Result<String, WindowsRootError> {
+    let length = buffer.iter().position(|unit| *unit == 0)
         .ok_or(WindowsRootError::MetadataUnavailable)?;
-    String::from_utf16(&filesystem_name[..length]).map_err(|_| WindowsRootError::MetadataUnavailable)
+    if length == 0 {
+        return Err(WindowsRootError::MetadataUnavailable);
+    }
+    String::from_utf16(&buffer[..length]).map_err(|_| WindowsRootError::MetadataUnavailable)
 }
 
 fn query_file_identity(file: &File) -> Result<WindowsFileIdentity, WindowsRootError> {
@@ -679,9 +692,16 @@ mod tests {
     fn trusted_root_admission_requires_ntfs_filesystem() {
         let workspace = tempfile::tempdir().unwrap();
         let volume_root = test_volume_root_for(workspace.path());
-        let filesystem = query_filesystem_name(&volume_root).unwrap();
+        let root = WindowsWorkspaceRoot::open(&volume_root).unwrap();
+        let filesystem = query_filesystem_name(&root.root).unwrap();
         assert_eq!(filesystem.to_ascii_uppercase(), "NTFS", "Windows CI filesystem must be in the explicit NTFS allowlist");
-        assert!(WindowsWorkspaceRoot::open(&volume_root).is_ok());
+    }
+
+    #[test]
+    fn filesystem_name_decoder_rejects_empty_unterminated_and_invalid_utf16() {
+        assert_eq!(decode_filesystem_name(&[0]), Err(WindowsRootError::MetadataUnavailable));
+        assert_eq!(decode_filesystem_name(&[b'N' as u16, b'T' as u16]), Err(WindowsRootError::MetadataUnavailable));
+        assert_eq!(decode_filesystem_name(&[0xD800, 0]), Err(WindowsRootError::MetadataUnavailable));
     }
 
     #[test]
