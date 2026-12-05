@@ -4551,7 +4551,7 @@ Every branch below remains pending unless the dated review register explicitly r
 |---|---|---|
 | `architecture/action-contracts` | `9ed6d8d4d5114d955c776cacf36edbd49334ebf0` | Scoped schema/source review complete; full schema/runtime validation and independent review pending |
 | `architecture/polyglot-foundation` | `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8` | Scoped documentation review complete; independent review/architecture decision pending |
-| `build/authority-native-artifact-matrix` | `088f3b5df0efed65fdee2b45c38f78f4c0b790a3` | Pending: refresh exact-head review |
+| `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Workflow-slice reviewed; remediation CI pending; full branch ledger remains open |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Pending: refresh exact-head review |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Pending: refresh exact-head review |
 | `ci/lock-authority-cargo-dependencies` | `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` | Pending: refresh exact-head review |
@@ -4692,3 +4692,20 @@ Every branch below remains pending unless the dated review register explicitly r
 - **All branches reviewed: NO.** Each remaining branch requires current-head/unique-delta review and applicable validation; exact SHA presence alone does not mean reviewed.
 - Next backlog branch: `build/authority-native-artifact-matrix`. Continue reviewing its current exact head and associated PR/workflow evidence. PR #53 remains a separate active Windows snapshot validation blocker.
 - PR #9 remains open/draft; no merges, PR closures or branch deletions were performed. No privileged production capability was enabled.
+
+
+## Follow-up workflow review — native authority artifact matrix (2026-12-05)
+
+### Branch `build/authority-native-artifact-matrix` / PR #140
+- Reviewed the current workflow slice at pre-fix head `088f3b5df0efed65fdee2b45c38f78f4c0b790a3`. The exact-head Authority Native Artifact Builds run [#47485606463](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47485606463) passed all four native build jobs (Linux x86_64, Windows x86_64 MSVC, macOS arm64, macOS Intel) and the dependent VSIX packaging/contents-validation job.
+- Found a medium workflow trigger gap: both `pull_request` and `push` path filters omitted Rust toolchain files, Cargo manifest/lock files outside `core/loco-core/**`, and `.cargo/**`. Such changes could alter target/compiler/linker configuration or build inputs without triggering native binary build and package verification.
+- Remediated in workflow commit `f89b843aae16f877174f009ac50f75dd502f6732`: both filters now include `**/Cargo.toml`, `**/Cargo.lock`, `**/rust-toolchain*`, and `**/.cargo/**`. Recorded the finding and evidence in `docs/security/CONTROLLED_WRITE_DESIGN.md` and posted PR #140 comment [#7433597203](https://github.com/Veeresh-11/Loco-Agent/pull/140#issuecomment-7433597203).
+- Current branch/PR head after the documentation update is `d5133c1e58e54982173035c223a993d6eab8b09f`. Exact-head Authority Native Artifact Builds run [#47490484126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47490484126) has been created for this head but was **pending** at the last poll; no jobs/results were yet returned. The prior green run is pre-fix and cannot validate the new trigger filter.
+- Remaining controls: action references are still mutable major tags and Rust still uses floating `stable`; coordinate immutable SHA pinning and a pinned compiler before trusted-main release use. The workflow builds/packages binaries only; it does not sign, attest provenance, verify runtime integrity or authorize launch. PR artifacts remain untrusted.
+- PR #140 is open/draft and GitHub reports mergeable=true. This is a workflow-slice review only; the branch's broader cumulative unique-path/security review ledger remains open. No independent approval or merge readiness is claimed.
+
+### Branch review tally and next queue
+- Two branches (`architecture/action-contracts` and `architecture/polyglot-foundation`) have scoped exact-head branch reviews completed in this continuation. The native artifact matrix received a scoped workflow-slice review, but its remediation CI and wider branch ledger remain pending.
+- **All branches reviewed: NO.** The 71 remaining exact-head backlog items remain pending; partial reviews do not reduce that count until the full branch-specific unique delta and required evidence are complete.
+- Next backlog row: `ci/automated-quality-gates`. Continue its exact-head workflow/security review while monitoring PR #140 run #47490484126 and the separate PR #53 Windows snapshot CI blocker.
+- No PRs merged/closed, no branches deleted, and no privileged production capability enabled.
