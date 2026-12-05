@@ -504,3 +504,12 @@ The parser scans raw frames before JSON Value/DTO construction, compares decoded
 Exact code-head Rust Core Tests [run #47385982026](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982026) passed all nine jobs; Contract Validation [run #47385982025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982025) passed; Authority Native Artifact Builds [run #47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932) passed four native targets and VSIX packaging.
 
 The live parent branch is at `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #178 is 2 ahead / 11 behind and diverged at declared base `470594de78c4271734e57d9e2ff886ea05ae4bdf`. GitHub reports `mergeable=false`. Keep the PR draft/open pending ancestry reconciliation, independent security review and final audit.
+
+
+## Current-head review refresh — PR #178 duplicate JSON-key parser (2026-12-05)
+
+Reviewed PR #178 at current head `643a9c020df76aaa648150896ffb640946246f11`; review comment #6202110049. Current head is documentation-only after parser code head `b1b6f5a973b90238ae04536e543389eb19b99fe2`. The raw-frame DeserializeSeed/Visitor scan runs before Value/DTO construction, compares decoded keys, recursively visits arrays/objects, enforces the 128-level depth cap, checks full input consumption, and is used for hello and subsequent frames. The duplicate/escaped/nested/depth regressions remain.
+
+Exact code-head Rust Core Tests [#47385982026](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982026) passed 9/9; Contract Validation [#47385982025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982025) passed; Native Artifact Builds [#47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932) passed all four targets and VSIX packaging.
+
+Non-blocking resource-hardening recommendation: add a per-object or total object-member/key budget. The 12 MiB frame ceiling bounds raw input, but a key-dense object can cause the duplicate scanner's `HashSet<String>` to allocate substantially more transient memory than the input size. Test the chosen boundary. The live parent is `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #178 is 3 ahead / 11 behind, diverged at old base `470594de78c4271734e57d9e2ff886ea05ae4bdf`, and GitHub reports `mergeable=false`. Keep draft/open pending ancestry reconciliation and independent security review.
