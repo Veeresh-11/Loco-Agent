@@ -44,3 +44,14 @@ The Linux `findmnt` filesystem type (`ext4`) is the specific mount type. The `st
 - Windows validation covers Windows Server 2022 build 20348 and Windows Server 2025 build 26100, both x64 with NTFS VHDX mountpoint fixtures. ReFS, FAT variants, network filesystems, other Windows builds, and other architectures remain untested here.
 - macOS evidence is limited to the exact OS builds and architectures listed above. The System/Data firmlink conclusions remain scoped as stated in [the macOS support matrix](MACOS_SNAPSHOT_SUPPORT_MATRIX.md); this document does not broaden those security claims.
 - Passing CI is not independent security review and does not authorize production enablement or merging the security stack.
+
+
+## Fixture teardown verification follow-up — 2026-12-05
+
+A review of the merged PR #113 workflow found that the Linux bind-mount and macOS nested-APFS teardown steps used `set +e` and unconditionally exited zero. If `umount` or `hdiutil detach` failed, the mount could remain active while the workflow still reported cleanup success; the APFS step also removed the sparse-image file without first requiring proof of detach.
+
+The follow-up workflow commit `6dc89c9e8709141026eb93ac036fb802dedd1a9a` changes both teardown steps to fail closed:
+- Linux bind-mount teardown uses `set -euo pipefail`, checks mount state after `umount`, exits nonzero if still mounted, and only then removes workspace/external fixture directories.
+- macOS APFS teardown uses `set -euo pipefail`, checks mount state after `hdiutil detach`, exits nonzero if still mounted, and only then removes the workspace and sparse-image file.
+
+The distinct ext4, tmpfs, Windows NTFS, and other macOS fixture cleanup steps already perform post-detach checks and were not changed. Historical runs #45354964372 and #45355382115 demonstrate fixture setup/test success, but the prior Linux-bind/APFS cleanup commands could not prove teardown because their exit status was forced to zero. Exact-head CI for this follow-up must pass before claiming cleanup verification is hardened.
