@@ -4971,3 +4971,26 @@ Every branch below remains pending unless the dated review register explicitly r
 - Contract Validation [#47492746655](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492746655) passed at code head `4a016e8821f71f6dd1ca24283fcac754a65d1fb9`, including null/valid/invalid/missing error-correlation ID tests. Current branch head `2fa3e0c08b025c6b2b91be39c0676d7ea126c8d4` adds only the validation record and PR description update.
 - Updated `docs/architecture/RUST_SIDECAR_STDIO_PROTOCOL.md` and PR #92 body. The result validates the schema and Python tests only; it does not validate a Rust sidecar or TypeScript child-process bridge, which do not yet exist.
 - PR #92 remains open/draft and base-diverged 10 ahead / 4 behind. Reconcile history before integration; no privileged capability is enabled.
+
+
+## Follow-up coding review — TypeScript privileged-operation inventory (2026-12-05)
+
+### Branch docs/complete-typescript-operation-inventory / PR #98
+- Rechecked PR #98 at exact head 3416964f94bf021ff8295b82d05f21c12a045ed2, its documentation delta, existing discussion, and the inventory against the previously inspected source paths.
+- The prior review finding is valid: the RAG 1,000,000-byte test checks metadata before a separate readFile; it is not a hard read bound, and a growth/replacement race can cause a larger unbounded read. Corrected docs/security/TYPESCRIPT_PRIVILEGED_OPERATION_INVENTORY.md on the PR branch in commit fc35da3f3942f052795918b6f7ca9309374ec9f6 (verified blob 8b4863d2c3680afe590b52c9da5014fc6dde4242). The appended correction records same-handle bounded reads, identity validation, aggregate budgets and cancellation as required remediation.
+- The inventory correctly distinguishes direct reads, RAG indexing, fixed Git subprocess calls, agent patch writes, editor-context disclosure, explicit user-selected history export, extension state, secret storage and provider routing. It explicitly does not claim complete transitive provider/dependency coverage or Rust-authority cutover.
+- PR #98 remains documentation-only, draft/open. No runtime CI is expected or claimed. Its existing review comment remains the review record; this pass corrects the document but does not create independent security approval.
+- Stack comparison and subsequent integration still require ancestry reconciliation: PR #98 is stacked on PR #97/#96, while the current PR #96 branch and upstream inventory branch are separately evolving. Do not merge based only on GitHub's mergeable flag.
+
+### Remaining inventory/implementation gaps
+1. Finish the complete direct/transitive TypeScript and future Python filesystem/process API inventory.
+2. Implement the static regression gate already planned in PR #99; the inventory itself confirms no such gate exists yet.
+3. Bound editor-context disclosure and history serialization; document provider destination/fallback disclosure.
+4. Replace RAG stat-then-read with Rust-owned, same-handle bounded capture, with aggregate byte/file/chunk/text budgets and cancellation.
+5. Remove or disable direct TypeScript patch writes and other privileged bypasses only after reviewed Rust parity and rollback coverage exist; policy allow must never be treated as execution authorization.
+
+### Repository review census and next item
+- Current branch API snapshot: 189 unique branch names (two pages, 100 + 89); all names are represented in the tracker register as last reconciled. Exact SHA self-reference must be refreshed after this tracker commit.
+- All branches reviewed: NO. The historical exact-head backlog and partial consolidation review remain incomplete; enumeration or a matching SHA is not a code review. Do not reuse the older 64/59 pending figures without recomputing the full register against this live snapshot.
+- Next dependency-ordered review item: security/secure-workspace-read-acquisition / PR #97 current head, then PR #99 static direct-operation regression gate. Keep filesystem acceptance and independent native/security review blockers active.
+- No PRs merged/closed and no branches deleted. No writes, patch application, command execution, authenticated approval, or execution tokens enabled.
