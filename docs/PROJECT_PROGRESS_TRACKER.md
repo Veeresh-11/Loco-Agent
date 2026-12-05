@@ -4601,7 +4601,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `main` | `a9a77ea4d7c2323598684142037650d8b184e655` | Pending: refresh exact-head review |
 | `security/approval-store-concurrent-consumption` | `d2aa4476c85337b64376b4b9eafae101c3173e0c` | Scoped exact-head concurrency review complete; Rust Core Tests and Contract Validation green on original code head; independent approval, trusted time, durable-store integrity and write-commit coupling pending |
 | `security/approval-store-input-bounds` | `9cedb9ddbbdd80ce8e8132985b788ea20cf6f7ea` | Scoped exact-head review refreshed; challenge-ID byte-length/control-character finding remains open; exact-head CI green but missing regression cases; independent approval and trusted-time/durable-store/write-coupling gates pending |
-| `security/bound-approval-challenge-cache` | `12fe399c5c59cda18a5bb41ee26c28c130970e4b` | Exact-head review refreshed; 1,024-entry cap verified; lock-order inversion and pre-lock clock sampling remain blocking in this branch; descendant PRs #89/#90 contain proposed fixes; exact-head CI green but independent review/stack acceptance pending |
+| `security/bound-approval-challenge-cache` | `12fe399c5c59cda18a5bb41ee26c28c130970e4b` | Exact-head source unchanged since prior review; 1,024-entry cap verified; lock-order inversion and pre-lock clock sampling remain in this branch; current-head Rust Core Tests #47525250843 and Contract Validation #47525250834 passed; independent review and stack acceptance pending |
 | `security/invalidate-approval-challenges-on-restart` | `055a36b0a6eb8a3696c549f821c3b02e819e82dd` | Scoped source review complete at code head `4763e74...`; inherited pre-lock clock defect and missing subprocess restart test block acceptance; independent review pending |
 | `security/linux-intermediate-directory-race-tests` | `c4371895e3d7e447aa05c5a694f2c6d76575c186` | Pending: refresh exact-head review |
 | `security/macos-apfs-filesystem-admission` | `d8efb1841a141319317987746e2e9fbdbc2914ec` | Pending: refresh exact-head review |
@@ -5109,7 +5109,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/npm-semver-remediation` | `30964e93f1e6523ef0c6466a9208df9e1e5c4aed` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/patch-proposal-validation` | `37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/persistent-approval-replay-store` | `4b8b7fe42c7ce2ab7398951dd77006d6772d0995` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `security/persistent-approval-retention` | `a92c56678eaa9dfb11826cb04b04c96c8b2c3252` | Scoped exact-head review refreshed; 4,096-row/256-batch controls verified; inherited pre-lock clock sampling remains blocking; PR #90 remediation, current-base ancestry, independent review and storage quota gates pending |
+| `security/persistent-approval-retention` | `a92c56678eaa9dfb11826cb04b04c96c8b2c3252` | Current source rechecked: 4,096-row/256-batch controls and DB→cache lock order present, but issue()/consume() still sample clocks before IMMEDIATE transaction; 6 ahead / 1 behind current PR #88 head; no exact-head workflows returned; independent review and storage/authentication gates pending |
 | `security/portable-invalid-character-tests` | `92870126190dbafab247cb05957e6f7e6e748f0d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/portable-snapshot-path-hardening` | `7bbfb77e4068038eade910115db67621704d65ef` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/reject-hardlinked-snapshot-targets` | `4ff60bd3c0b4691aa8d3df27a5ff928819875045` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5134,7 +5134,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/snapshot-payload-validation` | `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/snapshot-rename-race-assert-success` | `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/snapshot-rename-race-tests` | `12354f7e0cbc2a941f93fe3987f9276625b6712d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `security/sqlite-storage-bounds` | `334053ad55ef676c2aab15fb3337cdd1c34a3b5e` | Scoped exact-head source review complete: post-lock clock fix and DB/WAL limits verified; current corrected Windows race test and exact-head CI, PR #89 ancestry, independent review and storage/authentication gates pending |
+| `security/sqlite-storage-bounds` | `334053ad55ef676c2aab15fb3337cdd1c34a3b5e` | Current exact-head source review confirms post-lock clock sampling, deterministic two-connection wait tests and Windows fixture correction; 11 ahead / 2 behind current PR #89 head; no exact-head workflow runs for current/corrected code head; independent review and aggregate storage/authentication gates pending |
 | `security/strict-unified-diff-validation` | `0f150641e8eba9b1e5b5bf7605c3533cf952dcf3` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/typescript-eslint-v7-remediation` | `8ad8004ca57bf1ac0bef86abd4f3d1f69a7561c0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/typescript-eslint-v8-remediation` | `198645acb8639362c28032387044ff9ace5b930b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5513,3 +5513,31 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 ### Next task
 - Continue with the next pending security-sensitive branch in the approval dependency order. Re-fetch live refs and reconcile the moving PR #84 → #85 → #88/#89/#90 stack before any acceptance decision; then proceed to the next pending code-bearing branch in the register. Preserve **All branches reviewed: NO** until all live deltas and applicable gates are complete.
 
+
+
+
+## Continuation execution — approval-store stack reconciliation and PR #90 exact-head review (2026-12-05)
+
+### Task executed and current refs
+- Re-opened the canonical tracker and refreshed PRs #84, #85, #88, #89 and #90, their live branch refs, declared bases, exact-head workflows, review submissions and inline threads.
+- PR #84 current head `f4cc7426cf7e7f2be06f87cb9249a00ccbd95a0f` and PR #85 current head `055a36b0a6eb8a3696c549f821c3b02e819e82dd` each have successful exact-head Contract Validation and Rust Core Tests runs. Their previously documented source findings remain open; CI does not remove those findings.
+- PR #88 current head `12fe399c5c59cda18a5bb41ee26c28c130970e4b`; only documentation changed since previously reviewed source head `5d079655...`. Current-head Rust Core Tests #47525250843 and Contract Validation #47525250834 passed. Its source still contains the previously identified lock-order inversion and pre-lock clock sampling.
+- PR #89 current head `a92c56678eaa9dfb11826cb04b04c96c8b2c3252`, declared base `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`; compared with current PR #88 head it is 6 ahead / 1 behind (merge base remains `f5ea3a...`). Both `issue()` and `consume()` still sample wall and monotonic clocks before acquiring the SQLite IMMEDIATE transaction. No workflow runs were returned for this exact head.
+- PR #90 current head `334053ad55ef676c2aab15fb3337cdd1c34a3b5e`, declared base `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`; compared with current PR #89 head it is 11 ahead / 2 behind (merge base remains `5e2e28b...`). No workflow runs were returned for current head or corrected code commit `16518c56084cd09304c75ae4862d2bebb3ea29c2`.
+- PRs #88, #89 and #90 remain draft/open and have only author-associated COMMENTED review submissions; no independent approvals or inline review threads were returned. GitHub reports #89 and #90 not mergeable.
+
+### PR #90 current-source review result
+- Re-read `core/loco-core/src/approval_store.rs` at the current PR #90 head. Both `issue()` and `consume()` acquire the SQLite IMMEDIATE transaction and verify the active process epoch before sampling wall and monotonic clocks. The cleanup cutoff and deadlines are post-lock. The synchronized two-connection busy-handler tests signal lock wait before advancing test clocks and cover consume expiry after lock wait, issuance TTL beginning after lock wait, and clock-failure rollback.
+- Verified consistent SQLite-transaction → deadline-cache-mutex lock order and cache removal when transaction commit fails.
+- Rechecked the Windows junction-race fixture correction: only raw OS error 32 is treated as an expected blocked rename; all other rename errors fail, and successful replacement requires junction cleanup and directory restoration.
+- Storage caveat remains: page-size-aware `max_page_count` bounds the main DB to at most 16 MiB; `journal_size_limit=1 MiB` and `wal_autocheckpoint=128` are checkpoint/retention controls, not a hard aggregate DB/WAL/SHM quota. Private ACL/DACL, filesystem quota, custom VFS, backup/restore and same-user tamper/rollback protection remain absent.
+- Updated `docs/security/APPROVAL_TRUST_BOUNDARY.md` on the PR #90 branch. Documentation commit: `28b6dedb25fc01037208891d717f6aead8bd07b0`. No runtime code changed and no CI was triggered by this documentation-only update.
+
+### Status, branch accounting and disposition
+- **PR #90 scoped source review: COMPLETE. PR #90 acceptance: BLOCKED.** The post-lock freshness fix is present in source, but the corrected Windows test has no exact-head validation, #89/#90 ancestry is diverged, and independent review plus storage/authentication gates remain open.
+- Re-fetched both live branch-search pages: **190 live unique branch names**. The Coding Review register contains **190 unique branch rows**; **0 missing names and 0 extra/stale names**. This is name coverage, not exact-head review completion.
+- **All branches reviewed: NO.** Exact-head unique-delta reviews, current CI, ancestry, independent review and acceptance remain incomplete across the repository. Do not infer that all branches have been reviewed from complete name coverage.
+- No PRs were merged or closed; no branches were deleted. Approval remains prototype-only; privileged workspace writes, patch apply/restore and command execution remain disabled.
+
+### Next task
+- Reconcile PR #88 → #89 → #90 in dependency order using a git-enabled checkout: bring #89 onto current #88, then #90 onto the resulting #89, preserve the post-lock clock fix and Windows race correction, and inspect the complete resulting diff. Re-run exact-head Ubuntu, Windows, macOS and Contract Validation after reconciliation. Then add a real subprocess restart test / single-authority lifecycle enforcement and obtain independent security review before any acceptance decision. Keep **All branches reviewed: NO**.
