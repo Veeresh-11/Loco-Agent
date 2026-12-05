@@ -90,3 +90,41 @@ No missing snapshot, identity-less snapshot, stale capture, mismatched path, abs
 - No generic software key, UI click, or unsigned DTO may authorize privileged operations.
 - The platform-authenticator research issue #82 remains open. Same-user malware, enrollment/recovery/revocation, app/RP identity, IPC peer identity, and OS-owned user-presence semantics require independent decisions.
 - No production write or command execution is enabled. Independent security review remains mandatory.
+
+
+## Scoped implementation-safety review addendum — 2026-12-05
+
+The following constraints are normative clarifications for any implementation of this proposal. They were added after reviewing the existing Rust snapshot, payload, approval-clock, and SQLite-store contracts.
+
+### Trusted capture provenance and size
+
+- The snapshot-binding encoder accepts only a Rust-owned \`CapturedWorkspaceSnapshot\` returned by the trusted \`WorkspaceSnapshotAdapter::capture\` boundary. It must not accept a bare \`WorkspaceSnapshot\`, JSON DTO, or caller-supplied metadata as an authorization input.
+- \`WorkspaceSnapshot::validate_contract\` checks metadata shape only; it does not prove that the digest matches captured bytes. Before computing a binding digest, Rust must run the equivalent of \`validate_snapshot_payload(snapshot, bytes)\`: enforce the existing 10 MiB \`MAX_SNAPSHOT_BYTES\` ceiling, require \`byte_length == bytes.len()\`, recompute and compare SHA-256, and require a non-empty adapter-derived identity.
+- No TypeScript/Python/provider-supplied \`file_identity\`, content digest, byte length, or capture timestamp may be promoted into a trusted capture. The encoder must operate on the validated captured object retained by Rust.
+
+### Adapter identity domain separation
+
+- Encode the exact UTF-8 bytes of \`file_identity\` with the specified length prefix; do not parse or reinterpret an adapter's opaque identity in the binding layer.
+- The identity value must carry a stable adapter/platform namespace and identity-format version. This is required because the current Linux and macOS adapters both emit the same textual shape (\`dev:<device>:ino:<inode>:captured_len:<length>\`), while Windows emits a \`windows:volume:...\` form. Without an explicit namespace/version, equal numeric device/inode values from different adapter domains could produce the same identity field.
+- Changing an adapter identity representation requires an identity-format version change and new fixed binding test vectors. A binding produced for one adapter domain must not be treated as evidence from another.
+
+### Capture-age measurement
+
+- Rust records the monotonic capture-start instant immediately **before** invoking the adapter, not after it returns. Rust rejects a capture whose acquisition operation itself takes longer than the 30-second prototype limit.
+- The capture-start instant and challenge deadline remain in bounded Rust-owned process memory, keyed to the challenge and removed on consume, expiry, or invalidation. They are never accepted from or serialized by an untrusted caller.
+- At issue and consume, compare the authority's current monotonic reading to the recorded capture-start instant. A consume-time recapture is timestamped before that recapture begins and must independently complete within the limit; its full binding digest must equal the challenge's stored digest.
+- This makes the age bound apply to the acquisition interval as well as time spent waiting for approval. A completion-time timestamp alone would incorrectly make a slow acquisition appear fresh.
+
+### Exact path bytes and migration behavior
+
+- The binding uses the exact UTF-8 bytes of the already validated portable relative path. Do not case-fold, Unicode-normalize, rewrite separators, or otherwise canonicalize it inside the digest encoder. The action path comparison is byte-for-byte equality against that validated snapshot path.
+- The \`snapshot_digest NOT NULL\` migration must be atomic and fail closed. Rebuild/version the table or use an equivalent migration that makes all pre-binding rows unconsumable before the new reader is enabled. Do not assign a shared synthetic digest to legacy action-only rows and then allow them through normal consumption logic.
+
+### Additional required tests
+
+1. A bare \`WorkspaceSnapshot\` or caller-constructed DTO cannot be passed to the binding encoder.
+2. Metadata with a forged digest, mismatched byte length, absent identity, or payload over 10 MiB is rejected before digest calculation.
+3. Linux, macOS, and Windows identity namespaces produce distinct binding digests even when the underlying numeric identity components happen to match.
+4. A capture that begins within the limit but takes more than 30 seconds is rejected; the age is measured from before adapter acquisition.
+5. A slow consume-time recapture is rejected, while a timely identical recapture is accepted.
+6. Existing action-only SQLite rows are rejected after migration, including database reopen/restart and rollback/failure cases.
