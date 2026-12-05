@@ -4576,7 +4576,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Scoped protocol-design/source alignment review complete; current base diverged 2 ahead/13 behind; freshness/registration binding blockers documented |
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
-| `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
 | `docs/project-progress-tracker` | `35e94bd3e3834db9cfed33b58c931d48ee852cc9` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/tracker-mainline-reconciliation` | `318c8ae5e501eb13ea7d35278468078c6134a50d` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
@@ -5352,3 +5352,25 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 1. Continue with the next pending exact-head branch in the register after PR #98; inspect its unique delta, declared base/ancestry, review threads, exact-head CI and inherited findings.
 2. Keep the Rust read path and static TypeScript privileged-operation regression gate as separate acceptance tasks; do not infer completion from this documentation review.
 3. Preserve **All branches reviewed: NO** until every live branch's unique delta and all applicable validation/security evidence are complete.
+
+
+## Continuation execution — PR #78 macOS volume-boundary documentation refresh (2026-12-05)
+
+### Exact-head review
+- Continued to the next pending branch after PR #98: `docs/macos-volume-boundary-validation`, PR #78.
+- Re-fetched all three changed files and compared exact head `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` against declared base `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`: 17 commits ahead / 0 behind; merge base equals PR #77's implementation head.
+- Re-fetched `core/loco-core/src/macos_snapshot_adapter.rs` at PR #78's base and PR #77's implementation patch. Verified the documented code uses opaque fixed-width Darwin `fsid_t` bytes from `fstatfs`, retains root volume identity, and checks opened intermediate directories/final files against it alongside `st_dev`. The nested APFS and System/Data tests assert distinct `f_fsid` values and require cross-volume capture rejection.
+- Confirmed the docs maintain the correct scope: a cross-volume identity boundary, not a universal same-volume firmlink detector; `SF_NOUNLINK`, `sunlnk` and path maps are not promoted to authorization evidence. PR #77's successful CI is attributed to its own code head, not PR #78.
+- No new blocking inconsistency found in this three-document documentation delta. Posted refreshed exact-head review comment https://github.com/Veeresh-11/Loco-Agent/pull/78#issuecomment-7438438613.
+
+### Validation and disposition
+- PR #78 remains open/draft, exact head `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73`, 17 ahead / 0 behind its declared base. Exact-head PR workflow lookup returned no runs and the head has no status checks. PR #77's earlier Rust Core Tests/Contract Validation are not CI for PR #78.
+- **Scoped exact-head documentation review: COMPLETE.** This is author-associated review, not independent security approval. The actual macOS adapter's native semantics, broader OS/filesystem coverage and independent review remain separate gates. Same-volume firmlink detection remains unresolved; issue #74 stays open.
+- No runtime code changed; no PR merged/closed and no branch deleted.
+
+### Branch review accounting
+- Live branch census remains **190 unique branches**. The tracker table contains 190 unique branch rows, with complete name coverage. PR #98 and PR #78 now have refreshed exact-head rows and scoped dispositions. The tracker self-reference advances with this commit.
+- **All branches reviewed: NO.** The table continues to contain pending exact-head reviews and unresolved CI, ancestry, independent-review or acceptance gates. A scoped documentation review does not complete a branch's wider security acceptance.
+
+### Next task
+- Continue to the next pending exact-head branch in the existing coding-review register, prioritizing security-sensitive code over historical documentation where dependency order permits. Inspect its unique delta, declared base/ancestry, review threads, exact-head checks and inherited findings. Preserve the explicit NO status until every branch has been reviewed and its applicable gates satisfied.
