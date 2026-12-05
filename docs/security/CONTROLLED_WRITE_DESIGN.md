@@ -494,3 +494,13 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - The scoped parser review found no blocking defect. A custom DeserializeSeed/Visitor scans raw frames before `serde_json::Value` construction, decodes object keys before HashSet comparison (so escaped-equivalent spellings collide), traverses nested objects/arrays, caps nesting at 128, checks full input consumption, and is applied to initial hello and subsequent frames. Tests cover duplicate hello keys, escaped-equivalent keys, duplicate follow-up envelope keys, nested proposal keys and excessive nesting.
 - Exact-head Authority Native Artifact Builds #47385981932, Rust Core Tests #47385982026 and Contract Validation #47385982025 passed. Frame size remains capped at 12 MiB. No wire DTO or success response shape changed.
 - No formal review submissions or inline threads were present. Review comment #7431866394 records scoped review. The branch is 7 commits behind the current base branch and must be reconciled before integration. This is not independent security approval; PR #178 remains draft/open.
+
+## Current-head scoped review — PR #178 Rust duplicate JSON-key parser (2026-12-05)
+
+Reviewed PR #178 at current head `baab265a19e8a916a5fd2a1dad019f77e5feee07`; review comment #6201853740. The current head is documentation-only after tested code head `b1b6f5a973b90238ae04536e543389eb19b99fe2`. No blocking defect was found in the scoped parser implementation.
+
+The parser scans raw frames before JSON Value/DTO construction, compares decoded keys to reject escaped-equivalent duplicates, recursively checks nested arrays/objects, enforces the 128-level nesting guard and requires full input consumption. Both initial hello and subsequent frames use it. Tests cover duplicate hello/envelope/nested proposal keys, escaped-equivalent keys and excessive nesting.
+
+Exact code-head Rust Core Tests [run #47385982026](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982026) passed all nine jobs; Contract Validation [run #47385982025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982025) passed; Authority Native Artifact Builds [run #47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932) passed four native targets and VSIX packaging.
+
+The live parent branch is at `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #178 is 2 ahead / 11 behind and diverged at declared base `470594de78c4271734e57d9e2ff886ea05ae4bdf`. GitHub reports `mergeable=false`. Keep the PR draft/open pending ancestry reconciliation, independent security review and final audit.
