@@ -1947,7 +1947,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - Strengthened the probe: unflagged final and intermediate junction opens must succeed; the intermediate baseline must read the outside sentinel; flagged final/intermediate opens must return exactly `STATUS_REPARSE_POINT_ENCOUNTERED` and no handle. Ordinary directory/file positive controls remain.
 - Source commit `71dca10d119bff672f7c6b2a8a4c9d29be00bb9b`; documentation commit `6b8332d623698fcf0aeb602fec06ac6cc77b709f`.
 - Reconciled the follow-up branch with current base `test/macos-15-firmlink-matrix` using merge commit `c77f1f5fa64e0982dce4bb1f59155a9fd0a4b0ea` (3 ahead / 0 behind), then opened **PR #184**: [test(windows): require positive controls for OBJ_DONT_REPARSE probe](https://github.com/Veeresh-11/Loco-Agent/pull/184), open/draft.
-- Exact-head Rust Core Tests run [#47470908527](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908527) and Contract Validation [#47470908516](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908516) were queued at last check. Do not treat prior PR #120 runs as validation of the new assertions.
+- Exact-head Rust Core Tests run [#47470908527](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908527): Ubuntu 22.04/24.04/26.04 and macOS 15 passed; Windows Server 2022/2025 and macOS 15 Intel/26/26 Intel were still in progress at latest check. Contract Validation [#47470908516](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908516) passed. Do not treat prior PR #120 runs as validation of the new assertions.
 - The change is test/documentation-only. The existing Windows Server 2022/2025 observations do not establish a universal `OBJ_DONT_REPARSE` API contract; the documentation caveat and independent native review remain open.
 
 ### PR #117 / `test/windows-sdk-abi-probe`
@@ -1969,3 +1969,10 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - Poll PR #184 exact-head Rust Core Tests and Contract Validation. If Windows Server 2022/2025 jobs pass, verify the stronger assertions ran and update the audit/tracker with exact outputs.
 - Continue remaining Windows review queue with `test/windows-real-volume-mountpoint` (already scoped-reviewed), `test/windows-volume-mountpoint-coverage` (already scoped-reviewed), then unreviewed Windows root-proof/path-validation branches; retain the separate real mounted-folder selected-root resolver gate.
 - Keep all active security/snapshot PRs draft until exact-head CI, independent native review, and the full secondary audit are complete.
+
+
+### PR #184 CI progress refresh — 2026-12-05
+- Exact head remains `c77f1f5fa64e0982dce4bb1f59155a9fd0a4b0ea`.
+- Contract Validation #47470908516 passed.
+- Rust Core Tests #47470908527: Ubuntu 22.04/24.04/26.04 and macOS 15 passed; Windows Server 2022/2025 and macOS 15 Intel/26/26 Intel were still running at latest poll.
+- PR #184 remains open/draft. Do not mark the probe strengthening complete until both Windows Server jobs pass and the exact NTSTATUS assertions execute.
