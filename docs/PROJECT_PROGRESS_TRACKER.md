@@ -5171,3 +5171,26 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 3. Obtain exact-head Node 20/22 CI through a normal PR push or authorized workflow trigger; do not merge PR #99 without that evidence.
 4. Continue branch-by-branch exact-head review from the newly populated pending queue. Keep the `build/authority-native-artifact-matrix` 83-path parent ledger, independent native security review, PR stack reconciliation and final secondary audit as separate blockers.
 - No PRs merged/closed, no branches deleted, and no privileged write/patch/command/approval capability enabled.
+
+
+## Follow-up coding review — PR #99 baseline fixtures and exact-head status (2026-12-05)
+
+### Branch `security/typescript-operation-regression-gate`
+- Continued the next queued review item. Added scanner test-root/baseline overrides in commit `32777446f559150f575a5ef4820b4c07d513ef36`; added six Jest fixture cases in `d4bb070e4c094499f23eb48f69f9cb53ed1c5117`; updated `package.json` in `3feb8fbb5a17fc53c15341f0249a95efde8bd764` so the existing Jest command discovers the scanner fixtures. The current branch head then advanced with inventory documentation commit `c259f411f233d8ccdc915eb3feb94c8841daab3b`.
+- Fixture cases cover exact reviewed baseline pass, new API group rejection, count increase rejection, stale baseline rejection, malformed baseline rejection, and comments/string literals as non-findings. These are authored but not yet executed.
+- Updated the inventory in commit `c259f411f233d8ccdc915eb3feb94c8841daab3b` with the fixture coverage. Updated PR #99 description and posted coding review comment `#7434617124` with implemented changes and remaining blockers.
+- Exact-head workflow lookup returned no runs for the code head `3feb8fbb5a17fc53c15341f0249a95efde8bd764`; no runs were found for the later documentation head either. Do not claim compile, tests, lint or the static check passed. The available GitHub integration does not expose workflow dispatch. PR #99 remains draft/open, merge status unresolved/false, and independent review/stack reconciliation remain pending.
+- Current review result: **scoped code/documentation review complete for the visible PR #99 delta; CI and independent security acceptance pending**. Known gaps remain CommonJS require, dynamic import/createRequire, reflective/dynamic access, multi-hop aliases, arbitrary indirection, dependency code, VS Code internals and non-TypeScript sources.
+
+### Full branch register status refresh
+- Re-fetched the full branch API snapshot (pages 1–3): **189 unique live branches**.
+- Reconciled against the explicit branch table after adding the 113 missing rows: **189 table rows, 0 live branch names missing**.
+- Three branch SHAs are now stale due to work performed during this continuation: `docs/complete-typescript-operation-inventory` is `fc35da3f3942f052795918b6f7ca9309374ec9f6`; `docs/project-progress-tracker` was `0bb96a6531ede571ca37439ba8ef664846a8e1c0` before this tracker update and will advance again; `security/typescript-operation-regression-gate` is `c259f411f233d8ccdc915eb3feb94c8841daab3b`. All three exact-head rows require refresh/review.
+- **All branches reviewed: NO.** Branch-name coverage is now complete (189/189 represented), but code-review completion is not. All 113 newly inserted rows remain pending. The 3 stale heads require refresh; previously reviewed branches whose head changes must also be re-reviewed. Independent approval, CI, ancestry and inherited findings remain separate review criteria.
+
+### Next task
+1. Obtain exact-head PR-triggered Node 20 and Node 22 TypeScript CI for PR #99; verify compile, Jest fixture suite, lint and the privileged-operation baseline step.
+2. Fix any failing tests or scanner false positives/negatives and rerun on the new exact head.
+3. Expand tests for alias, CommonJS and dynamic import forms; implement detection or keep the unsupported-syntax limitations explicit and blocking for any stronger security claim.
+4. Refresh the three stale branch SHAs, then continue the next pending branch in dependency order. Do not mark all branches reviewed until every live branch has an exact-head unique-delta review and required CI/security evidence.
+- No PRs merged or closed, no branches deleted, and no privileged write/patch/command/approval capability enabled.
