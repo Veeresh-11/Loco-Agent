@@ -4549,7 +4549,7 @@ Every branch below remains pending unless the dated review register explicitly r
 
 | Branch | Current live head SHA | Review status |
 |---|---|---|
-| `architecture/action-contracts` | `5fc0cfe614a3f51388046019ebd718f5d68d7e8f` | Pending: refresh exact-head review |
+| `architecture/action-contracts` | `9ed6d8d4d5114d955c776cacf36edbd49334ebf0` | Scoped schema/source review complete; full schema/runtime validation and independent review pending |
 | `architecture/polyglot-foundation` | `c68f4ee63da774220e373772a613cf2bfe46d3f0` | Pending: refresh exact-head review |
 | `build/authority-native-artifact-matrix` | `088f3b5df0efed65fdee2b45c38f78f4c0b790a3` | Pending: refresh exact-head review |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Pending: refresh exact-head review |
@@ -4656,3 +4656,21 @@ Every branch below remains pending unless the dated review register explicitly r
 - PR #53: source test remediation committed; GitGuardian passed; Rust/Contract exact-head CI not present. Open/draft/non-mergeable.
 - PR #64: scoped source review complete; exact-head Rust matrix + Contract Validation + GitGuardian passed; independent review still pending. Open/draft.
 - No PRs merged/closed, no branches deleted, and no privileged capability enabled.
+
+
+## Follow-up coding review — action contract v1 (2026-12-05)
+
+### Branch `architecture/action-contracts` / PR #10
+- Refreshed and reviewed the complete PR #10 diff at exact branch head `9ed6d8d4d5114d955c776cacf36edbd49334ebf0`, stacked on `architecture/polyglot-foundation` at `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`. The 7-file contract scope defines untrusted action proposals, security decisions, bounded audit events, and representative JSON examples. It explicitly says schema validation is not authorization and leaves actual path resolution, policy, action-digest binding, replay protection and execution to Rust.
+- Found a path-filter defect: the original `workspaceRelativePath` regex rejected `..` segments but accepted `.` segments (`./file`, `foo/./bar`, `foo/.`), contrary to the README's stated behavior. Fixed the schema pattern to reject both one- and two-dot path segments, repeated separators and trailing separators; retained valid slash/backslash relative paths. Updated README wording.
+- Targeted regex checks on the corrected pattern: accepted `src/file.ts` and `foo\\bar`; rejected `../secret`, `foo/../bar`, `./file`, `foo/./bar`, `foo/.`, repeated/trailing separators, UNC, drive-qualified and rooted paths. All seven JSON contract/example files were available in the reviewed PR diff; the schema source parsed as JSON. This is targeted pattern validation, **not** full Draft 2020-12 JSON Schema validation.
+- Exact-head workflow lookup returned no Actions runs. Full schema validation with `format` assertion and TypeScript/Python/Rust consumer contract tests remain outstanding. GitHub reports PR #10 open/draft and `mergeable=false` (compare: 15 ahead / 0 behind); do not merge based on compare ancestry alone.
+- Posted follow-up finding/remediation/validation note as PR #10 comment [#7433579038](https://github.com/Veeresh-11/Loco-Agent/pull/10#issuecomment-7433579038). This is author-side scoped review, not independent approval.
+- Branch register: `architecture/action-contracts` updated to exact head `9ed6d8d4d5114d955c776cacf36edbd49334ebf0`; scoped source review complete, independent review and runtime/schema validation pending.
+
+### Branch review tally and next queue
+- The live inventory remains **187 unique branches** (100 + 87, no duplicates); all live branch names are represented in this tracker.
+- Of the 73 exact-head backlog rows recorded in the preceding census, one (`architecture/action-contracts`) now has a scoped exact-head source review; **72 remain pending**. This is a task-review count, not a SHA-match count.
+- **All branches reviewed: NO.** Independent review, exact-head refresh and unique-delta inspection remain pending for the remaining branches; a matching recorded SHA alone is not a completed review.
+- Next branch in the ordered backlog: `architecture/polyglot-foundation` (PR #9). Continue with its current exact head and full unique documentation delta. PR #53's Windows matrix/Contract Validation gap also remains an active blocker and must be revisited; no green CI is inferred.
+- PR #10 remains open/draft; no PRs merged/closed and no branches deleted. No production authority, privileged write, approval-consumption, process-execution or sidecar capability was enabled.
