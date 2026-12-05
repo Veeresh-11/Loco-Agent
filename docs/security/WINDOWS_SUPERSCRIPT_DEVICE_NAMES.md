@@ -1,0 +1,35 @@
+# Windows superscript DOS device-name validation
+
+## Policy
+
+Windows reserves the following device-name components, including when followed by an extension:
+
+- COM¹, COM², COM³
+- LPT¹, LPT², LPT³
+
+Microsoft explicitly notes that Windows recognizes the ISO/IEC 8859-1 superscript digits ¹, ² and ³ as digits in COM# and LPT# names. See Microsoft Learn: https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file
+
+## Implementation and tests
+
+The portable snapshot path component validator compares the component stem before the first dot against the reserved-name set. The ASCII letters are normalized with to_ascii_uppercase; the superscript digit itself remains unchanged and is matched explicitly.
+
+The tests cover all six bare forms and extension forms using lower-case ASCII prefixes as well as superscript digits:
+- COM¹, COM², COM³, LPT¹, LPT², LPT³
+- com¹.txt and lpt².log
+
+This prevents the path contract from accepting names that Windows resolves as device names while preserving the same rejection policy on non-Windows platforms.
+
+## Scoped review — 2026-12-05
+
+Reviewed PR #48's one-file implementation diff and the associated tests:
+
+- All six superscript forms named by Microsoft are present in the reserved-name matcher.
+- The test includes all six bare names and representative extension/case variants.
+- Matching the stem before the first period applies the same reserved-device rule to extensions.
+- The implementation is additive to the existing ASCII COM1–COM9/LPT1–LPT9 checks and does not change adapter acquisition or containment.
+
+No defect was found in this scoped diff. PR #48 remains draft/open; full branch ancestry, exact-head revalidation after any follow-up commits, and independent security review remain pending.
+
+## Scope limitation
+
+This is lexical name validation only. It is not a filesystem containment boundary and does not replace retained-root/handle-relative adapter checks, reparse-point rejection, or mount-boundary validation.
