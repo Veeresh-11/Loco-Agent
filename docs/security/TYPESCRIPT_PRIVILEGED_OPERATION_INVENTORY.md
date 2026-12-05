@@ -109,3 +109,12 @@ Version 1.0 contains only an opaque host-issued `workspaceId`, portable workspac
 **This is a shape/lexical contract only.** A workspace ID must later be resolved through a host-owned registry; a syntactically valid relative path is not proof of containment. The contract does not open or read files, and the Rust sidecar does not advertise this capability. The existing `workspace_fs.rs` helper remains explicitly a TOCTOU-vulnerable prototype and is not used as a production implementation.
 
 The next gate is cross-language conformance testing against shared JSON fixtures, then a platform-specific handle-relative acquisition design. No live task path or default behavior changes in this checkpoint.
+
+
+### Workspace read request schema parity review — 2026-12-05
+
+Review found that the JSON Schema described `relativePath` as portable but did not apply the portable lexical grammar. It therefore accepted absolute, drive-qualified, backslash, traversal, empty-component, trailing-dot/space, reserved Windows device-name, and control-character paths that Rust/TypeScript reject. The schema now carries the same lexical rejection pattern and Python tests exercise those cases.
+
+The Rust helper uses Unicode `char::is_control()`, while the TypeScript validator previously rejected only C0 control bytes. TypeScript now also rejects DEL/C1 controls (`U+007F–U+009F`), with regression cases for DEL and U+0085.
+
+The path byte limit also has a representation caveat: JSON Schema `maxLength` counts Unicode code points, while Rust and TypeScript enforce 4,096 UTF-8 bytes. The schema now documents this explicitly and exposes `x-maxUtf8Bytes: 4096`; runtime validators remain authoritative for the byte limit. The Python schema test documents the distinction rather than claiming standard JSON Schema can enforce UTF-8 byte length.
