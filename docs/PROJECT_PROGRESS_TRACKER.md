@@ -1725,3 +1725,44 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 - Added the PR #93 exact-head review summary, exact CI run references and unresolved findings.
 - Reconfirmed the canonical tracker is not on main and PR #172 needs a content reconciliation with the latest tracker.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+## Execution update — 2026-12-05: Windows native root/snapshot review and live branch census
+
+### Current inventory
+- GitHub pagination: **186 branches** (100 + 86) and **162 open PRs** (100 + 62). Prior tracker census (179 branches / 155 open PRs) is stale.
+- Existing branch table has 175 entries. Added 11 newly observed branches as pending below. **All branches reviewed: NO.** Branch-specific PR review is not a full ancestry audit.
+
+| Newly observed branch | Current head SHA | Status |
+|---|---|---|
+| `fix/audit-event-contract-parity` | `8b8273eb6672f33fefd83d7a795449a7e295ec55` | Pending — full branch review |
+| `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | Pending — full branch review |
+| `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | Pending — full branch review |
+| `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | Pending — full branch review |
+| `fix/rust-authority-duplicate-json-key-rejection` | `b1b6f5a973b90238ae04536e543389eb19b99fe2` | Pending — full branch review |
+| `fix/security-decision-required-message` | `9ea7747b10ccc4ce45ea555b21ca99e778fab9e0` | Pending — full branch review |
+| `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357` | Pending — full branch review |
+| `fix/v2-relative-path-byte-limit` | `2e5269b8d64f800c95bccea86e185a90ef09dbc4` | Pending — full branch review |
+| `test/canonical-action-digest-edge-vectors` | `34f51ac1e165ff141e67f44d592aebbb2b72c383` | Pending — full branch review |
+| `test/macos-diagnostic-c-record-fixtures` | `43402287a16e6aaa5b7f0d16db91962266c2cea7` | Pending — full branch review |
+| `test/macos-nested-system-data-mappings` | `9e36e45b46f4becf4e84fb18d3a465ce84a26257` | Pending — full branch review |
+
+### Windows native review: PRs #51–#53
+- **PR #51** head `8ea94d4323b0b468877dfcab5a1581e2ae59f402`, design-only, draft/open, 2 ahead / 0 behind #50. No CI run found for this exact head. Existing author-authored comment #7410244791 records two open requirements: handle-bound filesystem admission and explicit policy/testing for a selected workspace that is itself a mounted-folder root. No independent review or inline thread.
+- **PR #52** head `ac7ceaee73a3d49b87d88dd5e531dc9c3fd71563`, draft/open. Exact-head Rust Core Tests [#47325433433](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47325433433) passed Ubuntu/Windows/macOS; Contract Validation [#47325433465](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47325433465) passed. Findings: `GetDriveTypeW == DRIVE_FIXED` is not filesystem admission; no actual secondary-volume mounted-folder test; rename assertions accept any error; symlink test silently returns when unsupported; FFI/NTSTATUS/IO_STATUS_BLOCK review and size/alignment assertions remain required. Existing author-authored comment #7410127808 records these. No independent review or inline threads.
+- **PR #53** head `a4bae545566a8e5961ea2aa0b7c3f824d02646ba`, draft/open; 10 ahead / 1 behind its declared #52 base (merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`). Adds bounded regular-file capture, reparse and hard-link rejection, request/global byte bounds, exact read length, before/after metadata comparison and snapshot digest. Exact-head Rust Core Tests [#46793712957](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46793712957) passed Ubuntu/Windows/macOS; Contract Validation [#46793713204](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46793713204) passed. Inherits filesystem admission and test gaps from #52; uses legacy 32-bit volume serial + 64-bit file index. Metadata comparison is best-effort, not an atomic snapshot. No independent review or inline threads.
+
+### Downstream remediation review: PRs #66 and #67
+- **PR #66** head `f79c1c381ce0ac2657373b0ad7927c103bd885be`, base #65, 7 ahead / 0 behind. Adds `GetFileInformationByHandleEx(FileIdInfo)` (64-bit volume serial + 128-bit file ID), x64 layout assertions and no legacy fallback. Exact-head Rust Core Tests [#45182566472](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182566472) passed Ubuntu/Windows/macOS; Contract Validation [#45182566468](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182566468) passed. This addresses legacy identity only in the descendant branch; #53 does not inherit it yet. No submitted reviews or inline threads.
+- **PR #67** head `2ddfcaba9cea4a4210c141553c8b30b709c431f9`, base #66, 4 ahead / 0 behind. Adds an NTFS-only check using `GetVolumeInformationW`. Exact-head Rust Core Tests [#47327250513](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47327250513) passed Ubuntu/Windows/macOS; Contract Validation [#47327250869](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47327250869) passed.
+- **PR #67 remains blocked:** `GetVolumeInformationW` is called on the supplied volume-GUID path before `CreateFileW` acquires the retained root handle. The allowlist decision is not proven to describe that actual handle. The new test only checks that hosted CI is NTFS and admitted; it does not test non-NTFS rejection, query failure, malformed output or query/open identity mismatch. Author-authored findings #7410390717 and #7414845668 remain open. Require a handle-bound query or rigorous identity cross-check plus deterministic mismatch/failure tests. No independent reviews/inline threads exist for #66/#67.
+
+### Disposition and next task
+- PRs #51–#53 and #66/#67 remain open/draft and unaccepted. CI is not independent Windows security approval.
+- Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` on `security/windows-bounded-file-snapshot`; review-note commit `12e7c140f7f4fe41a76f3040bb6fe790b37f7dc9`.
+- Next: fix #67 filesystem admission so it is bound to the acquired root handle/volume instance; add query failure/malformed/mismatch tests and a real secondary-volume mount-point test where supported. Then reconcile #66 `FILE_ID_INFO` into bounded snapshot capture, review the combined diff, and rerun exact-head platform plus contract CI.
+- No PRs merged/closed, no branches deleted, no privileged runtime capability enabled. Final secondary audit/cleanup remains after existing TODOs and independent security gates.
+
+### Change log — 2026-12-05
+- Refreshed inventory to 186 branches / 162 open PRs; recorded 11 new branches as pending.
+- Reviewed current PR #52/#53 heads and downstream fixes #66/#67. Updated the #53 security review note.
+- **All branches reviewed: NO.**
