@@ -75,3 +75,26 @@ The macOS APFS cleanup now captures the full `mount` output via a checked comman
 A mock-based regression script, `scripts/test-mount-state-query.sh`, exercises mounted/unmounted results, Linux query failures (including command-not-found), and macOS mount-query failures. The Rust Core Tests workflow runs this regression on Linux and includes both helper scripts in its path filters.
 
 These are CI-fixture reliability changes only. They do not change production filesystem authorization behavior or establish platform security acceptance. Exact-head CI for the updated workflow must pass before this follow-up is considered validated.
+
+
+## Current review — PR #185 mount-state query failure handling (2026-12-05)
+
+Reviewed the current helper/workflow implementation on PR #185. The reviewed code change is workflow/test-only; it does not change production filesystem authorization.
+
+### Review result
+- `scripts/mount-state-query.sh` distinguishes util-linux `mountpoint -q` exit 0 (mounted) from exit 32 (not a mountpoint). Other statuses are propagated as errors, so an operational/query failure is not treated as proof that cleanup is safe.
+- The macOS helper captures `mount` output in a checked command substitution. A failed `mount` invocation propagates before the workflow can remove the APFS workspace/image.
+- `scripts/test-mount-state-query.sh` exercises Linux status 0/32 and error statuses 1/127, plus macOS output and error statuses 1/127. The Rust Core Tests workflow runs this regression on Ubuntu jobs.
+- The Linux cleanup steps remove fixture paths only after a confirmed unmounted state. The macOS APFS cleanup similarly verifies detach before removing its workspace and sparse image.
+- No further defect was confirmed in this scoped helper/workflow review. The prior inline review threads point at the replaced conditional query code and are outdated; they should not be treated as a substitute for validating the replacement.
+
+### Exact validation
+- Workflow-code head: `7d2d4e3c117afae0f537757b5c200efa9585fa4e`.
+- Rust Core Tests [run #47499247890](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47499247890) completed successfully across all nine jobs: Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, and macOS 15/26 arm64/Intel.
+- The new `Test fail-closed mount-state query handling` step passed on all three Ubuntu jobs. The real Linux bind-mount cleanup passed on all three Ubuntu jobs; nested APFS detach passed on all four macOS jobs; NTFS cleanup passed on both Windows jobs.
+- The run is attached to the workflow-code commit above. The current PR head `02235361fac2f3860ab4ad63f400902c1c72ae1d` is a documentation-only successor; a separate pull-request event run #47499287078 for that docs head was cancelled. The successful workflow-code run is applicable because the workflow/helper implementation is unchanged by the documentation-only successor.
+- PR #185 compare is 8 commits ahead / 0 behind its declared base `fac19f4c2aaef0bfd5e570dd3b93ff741760db61`, with merge base equal to base. GitHub reports the PR mergeable.
+- PR review submissions are author-associated COMMENTs only; two old inline threads remain unresolved/outdated. No independent approval is present.
+
+### Disposition
+Scoped first-pass review: no blocking defect found in the current helper/workflow code. Record the mount-state query regression and nine-runner evidence as validated on the exact workflow-code head, not as production filesystem security acceptance. PR #185 remains draft/open pending independent native security review and the wider Order 2 gates. This change does not resolve macOS firmlink issue #74 or the Windows native API support-contract question.
