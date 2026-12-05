@@ -2055,3 +2055,28 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 ### Next task
 - Poll #47472080134/#47472080139. Fix any compile, Windows native test, mount fixture or cleanup failure and rerun on the resulting exact head.
 - After PR #52 is green, continue the remaining Windows root acquisition/path validation queue and then the global branch ancestry audit. Keep all security PRs draft until the native gates and independent review pass.
+
+
+## Execution update — 2026-12-05: Windows snapshot adapter branch review (PR #53)
+
+### Review scope and live evidence
+- Re-read the canonical tracker on `docs/tracker-mainline-reconciliation` before choosing the next review item. The Windows queue identifies PR #53 / branch `security/windows-bounded-file-snapshot` as the next dependent implementation review after trusted-root #51/#52 and before later identity/filesystem follow-ups.
+- Live PR #53 is open/draft, head `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2`, base `security/windows-native-root-prototype` at `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; GitHub compare reports **13 ahead / 10 behind**, status diverged, and PR mergeability false. Changed files: `core/loco-core/src/windows_root_handle.rs` and `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`.
+- GitHub reports no submitted review approvals and no inline review threads for #53. Formal independent review remains outstanding.
+
+### Scoped source review — PR #53
+- Reviewed the bounded final-file acquisition path: handle-relative component walk, non-directory final open, post-open reparse/type checks, hard-link-count rejection, request/global read bound, exact length check, before/after metadata comparison and shared snapshot digest construction.
+- Positive: the change keeps the operation read-only, limits capture size, reads through the opened handle, rejects multi-link files, and documents that metadata comparison is best-effort rather than an atomic filesystem snapshot.
+- **Inherited blocker — trusted-root admission:** this PR's declared base is the Windows native-root prototype (#52), not the later NTFS/handle-bound admission remediation. Therefore #53 cannot be accepted until the trusted root used by this code is proven to enforce the explicit NTFS policy from the acquired root handle and reject unsupported/query-failure cases. Do not infer that a later sibling branch fixes this branch unless the change is reconciled into #53's ancestry/tree.
+- **Identity integration blocker:** #53's head in this review must be checked against the later `FILE_ID_INFO` reconciliation branch. The tracker records a selective FILE_ID_INFO port on a different #53 source head (`1c79373...`) with no exact-head platform/contract CI found then. The currently fetched head is `5a6e326...`; the identity change and its validation must be re-verified against this exact current head before acceptance.
+- **Mounted-folder boundary gap:** tests cover ordinary NTFS file capture, hard links, oversized files, directory targets and sharing behavior, but no verified real secondary-volume mounted-folder traversal is recorded. The selected-root-mounted-folder rejection specified in #51 also needs an implementation-level resolver test; component traversal tests alone do not prove that the resolver preserves the containing-volume mount-point component.
+- **Native ABI and race gate:** the manually declared `NtCreateFile`/`OBJECT_ATTRIBUTES`/`IO_STATUS_BLOCK` interfaces, `NTSTATUS` mapping, and `OBJ_DONT_REPARSE` behavior remain a separate Windows-native contract/FFI review. Metadata-before/after detects some changes but is not an atomic snapshot guarantee; retain that limitation in all product claims.
+
+### Disposition and next task
+- PR #53 remains draft/open and not accepted; do not merge while its dependency chain diverges and the inherited gates remain unresolved.
+- No code change was made in this review pass. No PRs were merged/closed and no branches were deleted.
+- Next task: reconcile #53 with the current #52 root-admission and #67 handle-bound NTFS remediation, then ensure the 128-bit `FILE_ID_INFO` implementation is present at the same exact head. Add native tests for selected-root mounted-folder rejection and a real second-volume mounted-folder crossing (or explicitly keep unsupported when the runner cannot provision it), then run exact-head Rust CI on Windows plus Ubuntu/macOS and Contract Validation. Require independent Windows SDK/FFI review before considering acceptance.
+
+### Repository-wide branch-review status
+- The last complete inventory recorded by the tracker is **186 branches / 162 open PRs**. The live branch search in this continuation returned 100 names on page 1 and 86 on page 2 (cursor indicates the second page is terminal); the previous 169/179 counts are stale.
+- **All branches reviewed: NO.** Branch enumeration is not code review; each branch still needs review against its current head SHA and unique commits/ancestry. This pass adds a scoped review of PR #53 only and does not complete the full branch audit.
