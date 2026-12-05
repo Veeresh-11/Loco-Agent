@@ -685,3 +685,25 @@ The current contract aligns required fields/enums, optional-null semantics, non-
 Exact-head Contract Validation [run #47478500969](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47478500969) passed (1/1 job); Rust Core Tests [run #47478500914](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47478500914) passed (9/9 jobs); Authority Native Artifact Builds [run #47478500916](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47478500916) passed all four native targets and VSIX packaging/verification.
 
 The branch is 15 ahead / 0 behind its declared base, with merge base equal to base, but GitHub PR metadata reports `mergeable=false`; reconcile before merging. No independent review approval is present. Keep PR #181 draft/open pending mergeability reconciliation, independent security review and parent-stack integration review.
+
+
+## Follow-up security review — PR #181 strict DTO and timestamp-profile parity (2026-12-05)
+
+A current-source review found two concrete Rust/schema parity gaps:
+
+1. **Unknown top-level fields were silently ignored by Rust deserialization.** The JSON Schema sets `additionalProperties: false`, but `AuditEvent` did not use Serde `deny_unknown_fields`. A consumer deserializing directly into the Rust DTO could therefore accept metadata that the normative schema rejects.
+2. **Timestamp casing differed between Rust and the pinned Python format checker.** The Rust parser accepted lowercase `t` and `z`; the pinned `rfc3339-validator==0.1.4` uses literal uppercase `T` and `Z` in its RFC3339 regex. Its source is available at [rfc3339-validator 0.1.4](https://sources.debian.org/src/rfc3339-validator/0.1.4-2/rfc3339_validator.py). Thus Rust could accept a timestamp that the Contract Validation schema checker rejects.
+
+### Remediation committed on PR #181
+- `92165af5412f3d7e935256a3652eaf24e7da6a96`: added `deny_unknown_fields` to `AuditEvent`; added a Rust deserialization regression rejecting an unrecognized top-level field; restricted Rust timestamp delimiters to uppercase `T` and `Z`; replaced the lowercase-`t` positive test and added lowercase `t`/`z` negative cases.
+- `2016cd9bba3fe7ebad45ca77634d9d4799a7a0e6` then `4006f88fe12b181d9277df0286509e0d8580d15f`: added a normative JSON Schema pattern requiring the canonical uppercase `T`/`Z` timestamp profile alongside the calendar-aware `date-time` format checker; corrected the fractional-second escape in the JSON pattern.
+- `68d32499cd14fea21fd93a4efd143625576ce19d`: added Python contract regressions requiring lowercase `t`, lowercase `z`, and both lowercase delimiters to fail schema validation.
+- Current PR head at this record: `68d32499cd14fea21fd93a4efd143625576ce19d`.
+
+### Current validation status
+- The current head has no PR-event Rust Core Tests or Contract Validation runs visible. The only check run is GitGuardian Security Checks, completed successfully with no secrets detected. Do not claim the new fixes as CI-validated until the exact-head workflows pass.
+- Earlier green runs #47478500969 (Contract Validation), #47478500914 (Rust Core Tests) and #47478500916 (Native Artifact Builds) predate these four remediation commits and do not validate them.
+- The new Rust test covers Serde strictness; Python tests cover the schema's strict top-level shape and canonical timestamp pattern. Both need fresh CI execution.
+
+### Disposition
+The findings are fixed in the PR branch, but acceptance remains pending exact-head Contract Validation and Rust Core Tests, mergeability/parent reconciliation, and independent security review. Timestamp validation remains syntax/calendar validation only; it does not establish trusted time or chronology. The audit DTO/schema do not redact sensitive `details` values. PR #181 remains draft/open.
