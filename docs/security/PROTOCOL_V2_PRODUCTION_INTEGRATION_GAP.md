@@ -107,3 +107,37 @@ Before replacing `RAGEngine` or `LOCOAgent.readFile` access, design a Rust-owned
 - Snapshot acquisition and the bytes consumed by a task must be the same trusted acquisition, not two independent path reads.
 - No workspace writes, patch application, or command execution until their Rust enforcement and approval gates are complete.
 - Same-user tampering of local SQLite state remains a documented limitation; independent security review is required.
+
+
+## Current-head refresh and integration-gate review — 2026-12-05
+
+### Exact branch and PR state
+
+- PR #139 remains open/draft, documentation-only, at head `4a2be06d7fcb408b2141c3af7b77882c78d4c720`; declared base branch is `impl/typescript-authority-protocol-v2-client` at `328ad3d338f7da9cf31ec3aa72be531ad4a2e615`. The diff is one file (this assessment; 109 additions, no deletions). No formal review submissions or inline threads were present before this review.
+- Exact-head workflow lookup returned no Actions runs; combined status returned no status contexts. No CI pass is claimed for PR #139's documentation commit.
+- This is a scoped review of the assessment document and linked dependency/packaging state. It is not a fresh exhaustive source review of every path listed in the November assessment.
+
+### Cross-check against the current dependency stack
+
+- PR #135 (`impl/authority-protocol-v2-session-state`) and PR #136 (`impl/typescript-authority-protocol-v2-client`) remain separate open/draft branches. PR #136 declares PR #135's branch as its base. Their client/handler work has not been integrated into the default branch or activated by the normal extension task path.
+- PR #135's existing first-pass review identified a protocol-contract issue: some malformed/session failures terminate without a typed error envelope; registration error classes are collapsed; and adversarial wire tests were missing for duplicate IDs, repeated hello, post-shutdown requests, budget exhaustion, malformed/unknown messages and EOF invalidation. PR #137's reviewed test currently asserts termination/no response for duplicate IDs, so the documented typed-error contract remains an acceptance gap unless the intended protocol is deliberately amended.
+- PR #136's previous review identified a portable-path parity gap (C1 controls U+0080–U+009F) and a stale base relative to #135. PR #138 subsequently added C1-path and strict error-envelope regression coverage and reported Node 20/22 CI on its own reviewed head; that does not automatically validate the current #139 head or resolve all #135 wire-contract findings.
+- PR #137's previous review identified a mismatch between its duplicate-request-ID test and the documented typed error envelope, plus stale base ancestry. These earlier review notes remain outstanding until current exact-head remediations and comparisons prove otherwise.
+- Current main's `package.json` still contains only the extension's normal TypeScript compile/test/lint/package scripts and no native Rust executable platform artifact declaration. The normal `src/extension.ts` activation and agent task path therefore still need an explicit integration change; the protocol client branch's injected `resolveExecutable` requirement is not itself a packaged executable resolver.
+
+### Current security conclusion
+
+The November 25 assessment's core conclusion remains correct: the Rust protocol and TS client are component prototypes, not yet the enforcement boundary for the normal task path. In particular, no evidence in this review demonstrates (a) package-selected binary verification/launch, (b) activation-scoped process lifecycle and workspace registration, or (c) task context derived from the exact Rust-acquired bytes. The documented acknowledgement-only capture response cannot replace RAG/file-context reads.
+
+The assessment's file/process inventory is explicitly scoped and dated. It must not be presented as a complete current static analysis: before enabling authority, refresh direct filesystem/process operation searches on the final integrated tree and test that no TypeScript bypass remains. Preserve editor-buffer/unsaved-content provenance as a separate acquisition case.
+
+### Acceptance order and disposition
+
+1. Reconcile and review #135/#136/#137/#138 against their current heads and bases, including exact-head Rust, TypeScript and contract CI. Resolve the typed-error/duplicate-ID contract consistently across schema, Rust, TS and fixtures.
+2. Establish packaged native artifact provenance and integrity verification, an extension-owned resolver with no PATH/workspace fallback, and activation-scoped start/stop/revoke lifecycle tests.
+3. Design and implement a bounded, authenticated Rust-owned content-consumption contract. Do not read the same workspace path again in TypeScript after an acknowledgement.
+4. Integrate and exercise the actual VS Code activation → packaged sidecar → workspace registration/capture → provider task path on every claimed OS/architecture. Cover process crash/restart, cancellation, timeout, multi-root folder change/revoke, protocol corruption and stale snapshots.
+5. Refresh the privileged-operation inventory on the final integrated tree; keep all TypeScript patch, workspace-write and arbitrary command routes disabled until separately implemented and independently reviewed.
+6. Obtain an independent security review and exact-head CI before treating production integration as accepted.
+
+**Disposition:** PR #139's assessment is directionally correct and remains useful. It is scoped self-review only, not independent security approval. Keep PR #139 open/draft; no runtime code, packaging, launch path, read-consumption API, write capability or command authority is introduced by this document. Do not enable privileged operations.
