@@ -242,17 +242,17 @@ static void print_path_api_flags(int rootfd, const char *path) {
     int flags_status = -1;
     if (result != 0) {
         int path_error = errno;
-        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\\n",
+        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\n",
                path, path_error);
     } else {
         flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
         if (flags_status < 0) {
             memcpy(&length, buffer, sizeof(length));
-            printf("getattrlistat path=%s malformed_length=%u\\n", path, length);
+            printf("getattrlistat path=%s malformed_length=%u\n", path, length);
         } else if (flags_status == 0) {
-            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\\n", path, returned.commonattr);
+            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n", path, returned.commonattr);
         } else {
-            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\\n",
+            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
                    path, flags, returned.commonattr);
         }
     }
