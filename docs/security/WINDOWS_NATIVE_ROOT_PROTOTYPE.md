@@ -100,3 +100,32 @@ Reviewed PR #53 exact head `dd286e0f7efc71ae2f4478ba6a1fd34ce115967c`, including
 - **Review status:** PR #53 has no submitted review approvals or inline review threads. The implementation is a scoped source review, not independent Windows SDK/FFI approval or full ancestry review.
 - **Remaining blockers:** filesystem admission on the #53 branch still inherits its pre-allowlist root path until the handle-bound NTFS admission is reconciled; a real secondary-volume mounted-folder crossing has not been exercised; exact Windows native API/ABI review remains open; metadata comparison is best-effort, not an atomic snapshot. No writes, patching, approvals, or command execution are enabled.
 - **Disposition:** keep #53 draft/open. Do not treat the identity port as accepted until exact-head Windows, Ubuntu, macOS and Contract Validation workflows pass and independent review is recorded.
+
+
+## Coding review follow-up — 2026-12-05 (PR #52/#53/#67 live-head refresh)
+
+### Trusted-root prerequisite — PR #52
+- PR #52 exact head `a011062146f225b095d70f371c58d6fb30e47db4` now has successful exact-head Rust Core Tests run [#47474130173](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474130173) and Contract Validation run [#47474130265](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474130265).
+- All three Rust matrix jobs passed. On Windows, the secondary NTFS VHDX fixture was prepared, the selected-mounted-folder-root rejection test executed successfully, and the fixture detach/cleanup step passed. Ubuntu and macOS core test jobs also passed. Contract Validation passed.
+- This resolves the previously pending exact-head CI/fixture-execution checkpoint for #52. It does **not** constitute independent Windows SDK/FFI review or production acceptance; #52 remains draft/open.
+
+### NTFS admission remediation — PR #67
+- Re-fetched PR #67 exact head `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`, based on PR #66 head `f79c1c381ce0ac2657373b0ad7927c103bd885be`.
+- Current code acquires the volume root handle first, then calls `GetVolumeInformationByHandleW` on that retained handle. Filesystem-name decoding rejects empty, unterminated and invalid UTF-16 data; the pure allowlist accepts case-insensitive NTFS only and rejects ReFS, FAT32 and exFAT. Query errors fail closed.
+- The earlier path-query TOCTOU finding is addressed at the API/call-site level. Exact-head Rust Core Tests [#47469226643](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469226643) passed Windows, Ubuntu and macOS; Contract Validation [#47469226646](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469226646) passed.
+- Residuals: hosted CI validates NTFS admission only; no real non-NTFS volume or secondary-volume mounted-folder crossing was exercised. The pre-open `GetDriveTypeW` fixed-volume check and native SDK/FFI/NTSTATUS contract still require independent review. PR #67 has no submitted review approval or inline review thread and remains draft/open.
+
+### Current PR #53 source review
+- Re-fetched PR #53 exact code head `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2`, base `security/windows-native-root-prototype` at `a011062146f225b095d70f371c58d6fb30e47db4`. Compare reports **13 commits ahead / 16 behind**, status diverged, and mergeability false. The merge base remains `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`.
+- Confirmed the current PR #53 source already contains the selective `FILE_ID_INFO` implementation: 64-bit volume serial, full 128-bit file ID, 24-byte size / 8-byte alignment / field-offset assertions, and no legacy file-index fallback. The earlier identity-port blocker is therefore resolved in this exact source tree, but still requires exact-head CI and independent native review.
+- The bounded snapshot path retains the positive properties recorded above: handle-relative final-file open, non-directory/reparse checks, hard-link rejection, request/global byte bounds, exact captured-length check, before/after metadata comparison and shared snapshot digest. The metadata comparison is best-effort, not an atomic snapshot.
+- **Blocking root-admission gap:** PR #53's `WindowsWorkspaceRoot::open` still only checks `GetDriveTypeW == DRIVE_FIXED` before opening the root. It does not call `GetVolumeInformationByHandleW` or enforce the NTFS allowlist on the acquired root handle. PR #67's fix is on a sibling dependency chain and is not present in this PR #53 source tree; it must be selectively reconciled without dropping the bounded adapter or FILE_ID_INFO changes.
+- **Mounted-folder test is not wired:** the source contains an ignored selected-mounted-folder-root test, but PR #53's current `.github/workflows/rust-core-tests.yml` only runs `cargo test` on Ubuntu/Windows/macOS. It does not provision the secondary NTFS VHDX fixture or explicitly invoke the ignored test. Therefore this test is not part of PR #53's current CI evidence. A real secondary-volume mount-point traversal/crossing case is also not covered on this branch.
+- **Validation gap:** no Rust Core Tests or Contract Validation runs were returned for exact code head `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2`. The PR is 13 ahead / 16 behind its current declared base and mergeability is false; reconcile ancestry/tree before acceptance.
+- **Native review gap:** only FILE_ID_INFO has explicit layout assertions in this tree; the manually declared `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, and `IO_STATUS_BLOCK` ABI/NTSTATUS behavior and `OBJ_DONT_REPARSE` contract still need x64 target gating, full layout/contract validation and independent Windows SDK/FFI review.
+- No formal review submissions or inline review threads are recorded for PR #53.
+
+### Disposition
+- PR #52: exact-head CI and secondary NTFS VHDX selected-root test/cleanup passed; keep draft/open pending independent Windows-native review and other security gates.
+- PR #67: handle-bound NTFS admission and exact-head CI pass; keep draft/open pending independent review and real unsupported-filesystem / mounted-volume validation.
+- PR #53: keep draft/open and unaccepted. Next implementation task is to reconcile #67's handle-bound NTFS admission into #53, preserve the existing FILE_ID_INFO + bounded snapshot implementation, wire the ignored selected-root test to a real secondary-volume fixture, add/retain a real cross-volume mount boundary test, reconcile the branch against its current base, then run exact-head Rust matrix and Contract Validation. Do not merge or close any PR in this pass.
