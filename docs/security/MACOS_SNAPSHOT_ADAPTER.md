@@ -39,4 +39,4 @@ The implementation compares the opaque eight-byte Darwin `fsid_t` representation
 
 **Scope remains narrow:** this is a handle-derived cross-volume boundary, not a general firmlink detector. It cannot distinguish a same-volume firmlink from an ordinary directory using volume identity alone. The observed `SF_NOUNLINK` value is not treated as `SF_FIRMLINK`; same-volume firmlink behavior, other APFS layouts, other macOS releases, and non-APFS filesystems remain unverified.
 
-PR #78's earlier head `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` had GitGuardian success only. Current docs head `09729362b7c1980b71ebde00bd91e37a97186089` has no workflow runs or check-runs. PR #77's CI must not be represented as CI for PR #78. No runtime behavior is changed by this documentation follow-up.
+PR #78's earlier head `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` had GitGuardian success only. Current docs head `03b2c21bb729049eadf05d14f3883dac0010b05f` has GitGuardian Security Checks success only; no Rust Core Tests or Contract Validation run exists. PR #77's CI must not be represented as CI for PR #78. No runtime behavior is changed by this documentation follow-up.
