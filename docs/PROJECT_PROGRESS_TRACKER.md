@@ -5212,7 +5212,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 ### Branch register reconciliation
 - Re-fetched branch API pages 1–3: **189 unique live branches**. The explicit tracker table also has **189 rows**; **0 live branch names are missing**.
 - Refreshed the exact-head SHAs for `consolidation/validated-feature-stack`, `docs/complete-typescript-operation-inventory`, and `security/typescript-operation-regression-gate`. The tracker self-reference is documented as a moving target because this update advances the tracker branch itself.
-- **All branches reviewed: NO.** The register includes 113 newly added pending rows and 55 rows marked pending exact-head refresh; additional scoped reviews have outstanding CI, independent-review, ancestry or acceptance gates. Branch coverage is complete, code-review completion is not.
+- **All branches reviewed: NO.** The register includes 113 newly added pending rows and 53 rows marked pending exact-head refresh; additional scoped reviews have outstanding CI, independent-review, ancestry or acceptance gates. Branch coverage is complete, code-review completion is not.
 - No PRs merged or closed and no branches deleted in this continuation. Patch apply/restore remain disabled; no privileged runtime capability was enabled.
 
 ### Next task
