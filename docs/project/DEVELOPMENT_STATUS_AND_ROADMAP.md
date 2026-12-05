@@ -282,3 +282,12 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## Deterministic final-file mutation window — PR #59 (2026-12-05)
+
+- Scoped review found the original 300-write/600-capture stress loop synchronized only at a shared start barrier. Requiring at least one successful write did not prove a capture overlapped a partially published write; the writer could finish before the reader meaningfully exercised contention.
+- Added a deterministic two-phase write window to `core/loco-core/src/windows_root_handle.rs` at code commit `ff5eae1e825fb3967543745065adc1324a7a0e0d`: a writer opens/truncates the target, writes only the first half of the replacement payload and holds its write handle open; it signals readiness and waits. The reader attempts capture while the incomplete file and writer handle are definitely present. The test then releases and joins the writer, requires capture to have failed closed with `AcquisitionFailed`, verifies the writer completed the full known payload, restores the original payload, and continues the existing bounded stress loop.
+- This deterministic phase specifically exercises the final-file sharing boundary: the adapter's read handle must not be opened while an existing writer handle is active, and no prefix snapshot may be returned. The stress loop still verifies successful captures contain only one of the two complete known payloads and validate against the shared digest.
+- Previous exact-head Rust Core Tests run #45177881612 and Contract Validation #45177881677 passed for the prior source but do not validate this new deterministic test. Exact-head CI for `ff5eae1...` is pending; require Windows test execution and the full platform/contract matrix before accepting the test.
+- PR #59 remains draft/open. Current ancestry is diverged against live base `test/windows-symlink-reparse-coverage` (3 ahead / 4 behind at the last compare; GitHub mergeable=false). Reconcile the dependency graph before integration. This is test-only and does not change production adapter behavior.
