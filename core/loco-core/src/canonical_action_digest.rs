@@ -91,9 +91,12 @@ mod tests {
         let fixture: serde_json::Value = serde_json::from_str(include_str!(
             "../../../contracts/fixtures/canonical-action-digest-v1-edge-cases.json"
         )).expect("shared canonical digest fixture");
+        assert_eq!(fixture["version"].as_u64(), Some(1), "fixture digest version");
         let mut digests = std::collections::BTreeMap::new();
+        let mut names = std::collections::BTreeSet::new();
         for vector in fixture["vectors"].as_array().expect("fixture vectors") {
             let name = vector["name"].as_str().expect("vector name");
+            assert!(names.insert(name.to_owned()), "duplicate digest vector name: {name}");
             let action = action_from_shared_fixture(&vector["action"]);
             let actual = canonical_action_digest(&action);
             let expected = vector["sha256"].as_str().expect("expected digest");
@@ -103,11 +106,9 @@ mod tests {
         for pair in fixture["distinctPairs"].as_array().expect("distinct pairs") {
             let left = pair["left"].as_str().expect("left vector name");
             let right = pair["right"].as_str().expect("right vector name");
-            assert_ne!(
-                digests.get(left),
-                digests.get(right),
-                "distinct digest pair: {left} vs {right}"
-            );
+            let left_digest = digests.get(left).expect("left distinct-pair vector must exist");
+            let right_digest = digests.get(right).expect("right distinct-pair vector must exist");
+            assert_ne!(left_digest, right_digest, "distinct digest pair: {left} vs {right}");
         }
     }
 
