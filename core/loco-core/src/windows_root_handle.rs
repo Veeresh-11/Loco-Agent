@@ -184,6 +184,7 @@ pub enum WindowsRootError {
     ReparsePointRejected,
     NotDirectory,
     VolumeIdentityChanged,
+    InvalidFileIdentity,
     MetadataUnavailable,
     NotRegularFile,
     InvalidWorkspaceId,
@@ -407,7 +408,20 @@ fn query_file_identity(file: &File) -> Result<WindowsFileIdentity, WindowsRootEr
             size_of::<FileIdInfo>() as u32)
     };
     if ok == 0 { return Err(WindowsRootError::MetadataUnavailable); }
-    Ok(WindowsFileIdentity { volume_serial: information.volume_serial_number, file_id: information.file_id })
+    let file_id = validate_file_id(information.file_id)?;
+    Ok(WindowsFileIdentity { volume_serial: information.volume_serial_number, file_id })
+}
+
+/// MS-FSCC reserves all-zero and all-one 128-bit file IDs to mean that a
+/// supported, unique identifier is unavailable. They must never be used as
+/// file identity values by the snapshot adapter.
+fn validate_file_id(file_id: [u8; 16]) -> Result<[u8; 16], WindowsRootError> {
+    if file_id.iter().all(|byte| *byte == 0)
+        || file_id.iter().all(|byte| *byte == u8::MAX)
+    {
+        return Err(WindowsRootError::InvalidFileIdentity);
+    }
+    Ok(file_id)
 }
 
 fn validate_component(component: &str) -> Result<(), WindowsRootError> {
@@ -1308,6 +1322,23 @@ mod tests {
         assert_eq!(final_capture.bytes(), b"inside-workspace");
     }
 
+
+    #[test]
+    fn file_id_validation_rejects_reserved_sentinel_values() {
+        assert_eq!(
+            validate_file_id([0u8; 16]),
+            Err(WindowsRootError::InvalidFileIdentity),
+            "an unsupported 128-bit file ID must not be used as identity",
+        );
+        assert_eq!(
+            validate_file_id([u8::MAX; 16]),
+            Err(WindowsRootError::InvalidFileIdentity),
+            "a non-unique 128-bit file ID must not be used as identity",
+        );
+
+        let valid = [0x5au8; 16];
+        assert_eq!(validate_file_id(valid), Ok(valid));
+    }
 
     #[test]
     fn file_identity_uses_full_file_id_info_and_is_stable_for_same_opened_file() {
