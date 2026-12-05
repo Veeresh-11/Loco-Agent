@@ -634,3 +634,14 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Rust DTO unit tests now consume the shared fixture with `include_str!`; the TypeScript sidecar boundary test reads the same fixture. This removes separate hard-coded test vectors and makes the UTF-8 byte semantics cross-language comparable.
 - TypeScript CI and Contract Validation passed on the immediately preceding implementation head `999bfaa0760cdb800a70abe1f5768623337eecfb` (runs #47390601194 and #47390601187). Rust Core Tests #47390600940 and Authority Native Artifact Builds #47390600989 were still running/queued at the last poll.
 - Adding the shared fixture and wiring both test suites advances the PR head; all workflow conclusions must be rechecked on the new exact head before acceptance. Independent review remains pending.
+
+
+## Current-head review and test-coverage correction — PR #180 (2026-12-05)
+
+Reviewed PR #180 at current head `b8f339610a18c259672c8b8319101e333646be2d`; scoped review comment #6201834992. Rust and TypeScript enforce the 4096-byte UTF-8 ceiling before native/request processing, and the typed response DTOs preserve the existing v2 camelCase wire shapes.
+
+A concrete test-coverage gap was found and corrected on the branch: the new capture-request schema had no test consumer under `contracts/tests`, so the Contract Validation workflow did not validate it. Added `contracts/tests/test_authority_protocol_v2_capture_request_schema.py` to check the Draft 2020-12 schema, strict fields, handle/maxBytes constraints and shared vectors. A custom validator implements the schema's `x-maxUtf8Bytes` extension, ensuring multibyte-over-limit paths are rejected even though JSON Schema `maxLength` is character-based. Also strengthened the TypeScript boundary test to count process-spawn calls and prove over-limit input is rejected before starting the sidecar.
+
+The prior code head `2e5269b8d64f800c95bccea86e185a90ef09dbc4` passed TypeScript #47391046930, Contract Validation #47391046925, Rust Core Tests #47391046934 and Native Artifact Builds #47391047005. These runs do not cover the new test commits. At current head, only GitGuardian is present; exact-head Contract Validation, TypeScript, Rust Core Tests and Native Artifact Builds remain pending. Do not claim the current head is CI-green.
+
+The live parent branch is at `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #180 is 13 ahead / 5 behind with merge base `82953692479ca20939cdb38f45dbdb28c7f140cf`. GitHub reports `mergeable=false`. The parent added artifact workflow path filters and documentation; reconcile ancestry and security-doc overlap before merge. Keep PR #180 draft/open pending exact-head CI, ancestry reconciliation and independent protocol/security review. No write, patch or command capability is enabled.
