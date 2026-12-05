@@ -123,6 +123,99 @@ mod tests {
     }
 
     #[test]
+    fn captures_consistent_payload_during_atomic_path_replacement_stress() {
+        use std::sync::{Arc, Barrier};
+        use std::thread;
+
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("target.txt");
+        let first = vec![b'A'; 4096];
+        let second = vec![b'B'; 8192];
+        std::fs::write(&target, &first).unwrap();
+
+        let adapter = Arc::new(LinuxWorkspaceSnapshotAdapter::new(dir.path(), "workspace").unwrap());
+        let start = Arc::new(Barrier::new(2));
+        let replacement_ready = Arc::new(Barrier::new(2));
+        let capture_done = Arc::new(Barrier::new(2));
+        let writer_target = target.clone();
+        let writer_start = start.clone();
+        let writer_ready = replacement_ready.clone();
+        let writer_done = capture_done.clone();
+        let first_writer = first.clone();
+        let second_writer = second.clone();
+        let writer = thread::spawn(move || {
+            writer_start.wait();
+
+            // Deterministic phase: each capture starts only after a complete
+            // atomic replacement, while the writer is held until capture ends.
+            for i in 0..100 {
+                let replacement = writer_target.with_file_name(format!("replacement-{i}.tmp"));
+                let bytes = if i % 2 == 0 { &second_writer } else { &first_writer };
+                std::fs::write(&replacement, bytes).unwrap();
+                std::fs::rename(&replacement, &writer_target).unwrap();
+                writer_ready.wait();
+                writer_done.wait();
+            }
+
+            // Concurrent stress phase remains scheduler-driven; the handshake
+            // above guarantees that the test also exercises actual replacements.
+            for i in 100..200 {
+                let replacement = writer_target.with_file_name(format!("replacement-{i}.tmp"));
+                let bytes = if i % 2 == 0 { &first_writer } else { &second_writer };
+                std::fs::write(&replacement, bytes).unwrap();
+                std::fs::rename(&replacement, &writer_target).unwrap();
+            }
+        });
+
+        let request = SnapshotCaptureRequest::new("target.txt", 8192).unwrap();
+        let mut deterministic_failures = Vec::new();
+        let mut stress_successes = 0usize;
+        start.wait();
+
+        for _ in 0..100 {
+            replacement_ready.wait();
+            match adapter.capture(&request) {
+                Ok(captured) => {
+                    let bytes = captured.bytes();
+                    if bytes != first.as_slice() && bytes != second.as_slice() {
+                        deterministic_failures.push("capture returned a partial or mixed payload");
+                    }
+                    if captured.snapshot().byte_length != bytes.len() as u64
+                        || crate::snapshot_payload::validate_snapshot_payload(captured.snapshot(), bytes).is_err()
+                    {
+                        deterministic_failures.push("captured metadata did not match payload");
+                    }
+                }
+                Err(_) => deterministic_failures.push("capture failed after a stable replacement"),
+            }
+            capture_done.wait();
+        }
+
+        // The writer and reader now enter the original concurrent stress phase.
+        for _ in 0..100 {
+            if let Ok(captured) = adapter.capture(&request) {
+                stress_successes += 1;
+                let bytes = captured.bytes();
+                assert!(
+                    bytes == first.as_slice() || bytes == second.as_slice(),
+                    "stress capture returned unexpected partial or mixed payload"
+                );
+                assert_eq!(captured.snapshot().byte_length, bytes.len() as u64);
+                assert_eq!(crate::snapshot_payload::validate_snapshot_payload(captured.snapshot(), bytes), Ok(()));
+            }
+        }
+        writer.join().unwrap();
+
+        assert!(
+            deterministic_failures.is_empty(),
+            "deterministic replacement/capture phase failed: {deterministic_failures:?}"
+        );
+        // Successful captures in the deterministic phase are mandatory. The
+        // concurrent stress phase may legitimately reject a racing open.
+        let _ = stress_successes;
+    }
+
+    #[test]
     fn captures_regular_file_and_empty_file() {
         let dir = tempfile::tempdir().unwrap();
         std::fs::write(dir.path().join("sample.txt"), b"hello").unwrap();
