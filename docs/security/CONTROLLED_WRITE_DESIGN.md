@@ -665,3 +665,12 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - No confirmed schema/Rust mismatch or actionable defect found in this scoped diff. The timestamp field is syntax/calendar validated only; it is not a trusted clock or chronology assertion. The DTO does not redact sensitive detail values; callers must not treat validation as a redaction boundary.
 - Exact-head Contract Validation `47392855340` and Authority Native Artifact Builds `47392855360` passed. Rust Core Tests `47392855298` had eight successful matrix jobs and one cancelled macOS 26 arm64 job (`145250730116`); the job-only rerun request succeeded. Re-check the resulting run before calling the matrix green.
 - PR #181 remains draft/open; no formal review submissions or inline threads were present. This is scoped PR-diff review, not full branch ancestry review or independent security approval.
+
+
+## Follow-up scoped review — PR #181 exact head 6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7 (2026-12-05)
+
+- Re-reviewed the current five-file unique diff against declared base `build/authority-native-artifact-matrix` at `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; compare is 14 ahead / 0 behind with merge base equal to the declared base. No actionable defect found in this scoped review.
+- Confirmed Rust RFC3339 syntax/calendar validation and schema format constraints, character-count parity for identifiers/detail keys/detail strings, optional-null parity for Rust Option fields, bounded details, and pinned format-checker dependency with a regression that fails when date-time format validation is unavailable.
+- Exact-head Contract Validation #47474102757, Rust Core Tests #47474102716 and Authority Native Artifact Builds #47474102785 all passed.
+- Timestamp checks are not trusted-time or chronology checks. Schema validation does not redact sensitive audit details. No formal review submissions or inline threads were present. Review comment #7431813142 records this scoped review.
+- PR #181 remains draft/open pending independent review and full branch ancestry/parent integration review; no merge or branch deletion.
