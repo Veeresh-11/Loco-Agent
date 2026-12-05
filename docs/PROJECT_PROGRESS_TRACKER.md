@@ -1350,9 +1350,14 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 - The native `SF_FIRMLINK` discrepancy remains a separate acceptance blocker. Parser correctness is not proof of firmlink authorization; issue #74 and independent native security review remain open.
 
 ### Repository-wide branch review register
-- Refreshed the branch listing again: page 1 = 100; page 2 = 75; total = **175 branches**. No third page was returned.
-- **Are all branches reviewed? NO.** This is a complete branch-name inventory, not a completed code review. The connector's branch search exposes names only; each branch still needs commit SHA/head inspection, comparison with its base and main, changed-file/source review, PR association and review-thread inspection, exact-head CI, and reachability/staleness classification. Do not delete branches from this inventory based on age or name alone.
-- To make the outstanding work explicit in the existing code-review section, all 175 branches are enumerated below as pending branch-level review. A branch may have had a PR-scoped first-pass review already; that does not mean its full unique commit delta and current head have been reviewed.
+
+**Current snapshot — 2026-12-05**
+
+- Live GitHub branch pagination: page 1 = 100; page 2 = 90; total = **190 live branches**, 190 unique names.
+- Existing coding-review table: **190 rows**, 190 unique names; 0 live branches missing, 0 extra/stale names, 0 duplicate rows.
+- **All branches reviewed: NO.** This is a complete name inventory, not a completed source/ancestry audit. Each branch still needs current-head SHA inspection, unique-diff/source review, base/main ancestry comparison, PR/review-thread inspection, exact-head CI and reachability/staleness classification.
+- Row-text status audit: 179 rows contain explicit pending/uncompleted wording; 61 contain scoped-review markers; 43 contain ancestry-only/stale markers. These categories overlap and are not mutually exclusive. No row is being treated as a full branch-level review solely because it has a scoped PR review, green CI or a name in this table.
+- All 190 live branch names are enumerated below. Keep each branch's current-head and inherited-history status separate; branches that advance after review must be re-reviewed. Do not delete branches based on age or name alone.
 
 | Branch | Branch-level code-review status |
 |---|---|
@@ -1391,7 +1396,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `docs/reconcile-project-roadmap-2026-11-24` | Pending — branch-level source review not yet completed |
 | `docs/release-status-readme-accuracy` | Pending — branch-level source review not yet completed |
 | `docs/roadmap-snapshot-approval-status-2026-11-24` | Pending — branch-level source review not yet completed |
-| `docs/tracker-mainline-reconciliation` | Pending — branch-level source review not yet completed |
+| `docs/tracker-mainline-reconciliation` | PR #172 current head `a1dd1c9fb2e9cc73713a4841197f365dd7d73d60` tracker-only review #6201918247; verified live branch census 190/190 unique names against 190/190 unique register rows, 0 missing/extra/duplicates. Text audit: 179 rows explicitly pending/uncompleted, 61 scoped-review markers, 43 ancestry-only/stale markers (overlap). **All branches reviewed: NO**; this row does not imply full branch source/ancestry review. Live main `a9a77ea4d7c2323598684142037650d8b184e655`; PR is 178 ahead / 43 behind from old merge base `b402ac9f9c846418112f25f26225f355c236354b`; GitHub mergeable=true but ancestry not reconciled. Keep open pending branch reviews and secondary audit |
 | `docs/typescript-privileged-operation-inventory` | Pending — branch-level source review not yet completed |
 | `docs/update-authority-roadmap-stages` | Pending — branch-level source review not yet completed |
 | `docs/windows-nt-ffi-sdk-audit` | PR #114 merged scoped review completed at head `2c878152d06301f5cd84ab0d14083bf04d3f3e09`; four changed workflow/security-doc paths reviewed; explicit Windows Server 2022/2025 matrix and x64 FFI audit reviewed; Rust #45354176701 passed all 7 jobs including both Windows NTFS mount fixtures + cleanup; compare current target `ci/native-filesystem-platform-matrix` 0 ahead / 4 behind, PR head is merge base, no unique commits remain; no formal reviews/threads; independent Windows native review and OBJ_DONT_REPARSE contract clarification remain stack-wide gates; audit updated on target branch commit `480ac803` |
@@ -3644,3 +3649,15 @@ Reconcile PR #153's Cargo.lock and `cargo build --locked` change onto a clean de
 - Declared base `a52d5b64929c10c3596b45db38ca902ac8f88ecc` advanced to live parent `ac29b004445a552099d3cdd0887f176af64ae003` by one documentation-only commit. PR #173 is 4 ahead / 1 behind and diverged at the old base; GitHub reports mergeable=true. The parent change is in `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`; reconcile before integration. No independent review submissions were present.
 - **Next task:** continue with PR #172 / `docs/tracker-mainline-reconciliation` and audit the canonical tracker branch itself: validate all 190 branch names/rows, detect duplicate or missing entries, confirm every latest PR/branch head reference, and reconcile the review-status wording without marking the census as completed code review. Then move to the next active feature branch in the register.
 - Live branch census remains 190 branches / 190 register rows. **All branches reviewed: NO.** Exact-head source review, unique-commit ancestry, independent native/security approval and final secondary audit remain outstanding. No PR merged/closed and no branch deleted.
+
+
+## Execution update — 2026-12-05: canonical tracker branch census and status reconciliation
+
+- Re-fetched live GitHub branches using both pages: 100 + 90 = 190 branches, 190 unique names.
+- Parsed the existing coding-review register: 190 rows, 190 unique branch names; 0 missing live branches, 0 extra/stale names and 0 duplicate rows. Every live branch name is represented in the existing section.
+- Reconciled the stale 175-branch summary at the top of the register to the current 190-branch snapshot. The status line now explicitly reads **All branches reviewed: NO** and distinguishes inventory from current-head source review and unique-commit ancestry review.
+- Row-text status audit: 179 rows explicitly contain pending/uncompleted wording; 61 contain scoped-review markers; 43 contain ancestry-only/stale markers. These categories overlap; they are not a partition or a completion metric. No row is promoted to full branch review based solely on scoped PR review, CI or inventory presence.
+- PR #172 current-head tracker/README review comment [#6201918247](https://github.com/Veeresh-11/Loco-Agent/pull/172#pullrequestreview-6201918247). PR #172 is 178 commits ahead / 43 behind live main `a9a77ea4d7c2323598684142037650d8b184e655`, with merge base at old declared base `b402ac9f9c846418112f25f26225f355c236354b`. GitHub reports mergeable=true, but the branch ancestry is not reconciled; do not merge until the complete stack and secondary audit are done.
+- No PR was merged/closed and no branch was deleted. No branch was marked fully reviewed in this inventory audit.
+- **Next task:** continue dependency-order review with `feat/macos-firmlink-runtime-capability` / PR #103 (if still the active parent at its live head). Inspect the full unique source diff, handle-derived filesystem identity, no-firmlink path semantics, preflight/descriptor checks and exact-head native CI; then reconcile its descendants (#104/#173) against the current parent.
+- Live branch census: **190/190 names matched**. **All branches reviewed: NO.** Exact-head source/ancestry review, independent security approval and final secondary audit remain incomplete. No cleanup or consolidation is authorized yet.
