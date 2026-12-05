@@ -101,3 +101,16 @@ The previous PR #153 branch was based on the older regex-based action validator 
 - PR #153 remains draft/open and mergeability=false; it is not the integration target. PR #187 is the clean integration target. No branch was deleted or PR merged.
 
 This remains build reproducibility hardening, not a hermetic build or trusted-release provenance claim. Hosted runner images, SDK/linkers, registries, action source/dependencies and trusted-main attestation remain separate controls.
+
+
+## PR #187 integrated Cargo lock/compiler stack — exact-head review and CI evidence (2026-12-05)
+
+Reviewed the complete three-file follow-up diff at PR head `6b1ca0681ce780b344c4239f801d0284e86e70f1`; scoped review comment #6201800210. No blocking defect was found in the lockfile/compiler/locked-build integration.
+
+- `core/loco-core/Cargo.lock` is Cargo format v4 with 59 package entries and registry checksums; the lockfile is colocated with the crate manifest.
+- The four-target native artifact workflow pins Rust `1.100.0` and executes `cargo build --locked --release`.
+- The YAML-aware Ruby action-reference validator and quoted-key/flow-mapping regression fixtures remain; external actions retain full 40-character commit pins and checkout keeps `persist-credentials: false`.
+- Exact-head Contract Validation [run #47499955859](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47499955859) passed (1/1 job); Rust Core Tests [run #47499955824](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47499955824) passed (9/9 jobs); Authority Native Artifact Builds [run #47499955914](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47499955914) passed (7/7 jobs), including Linux, Windows, macOS arm64, macOS Intel builds and VSIX packaging/archive verification.
+- PR #187 is 7 commits ahead / 0 behind its current #145 base, merge base equals base, and GitHub reports mergeable=true.
+
+This is a scoped author-associated review, not independent approval. The PR-event workflow skipped trusted-main attestation; therefore these results do not establish trusted release provenance. Compiler pinning and Cargo.lock do not make hosted runners, SDKs/linkers, registries or action source/dependencies hermetic. Keep PR #187 draft/open until independent review and the wider artifact trust/release gates are satisfied.
