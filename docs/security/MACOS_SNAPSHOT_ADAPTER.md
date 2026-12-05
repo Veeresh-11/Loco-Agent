@@ -91,3 +91,13 @@ The branch is 29 ahead / 0 behind its declared live base d30c70c5f485b2905aed78d
 - Current code head is `b0fb847bcce6653474db2f5275dd651b4a57104c`; the one commit after reviewed head `1826835dc057c9331f7c9271459e54ce5e3923a0` is test-only. Exact-head Rust Core Tests rerun is pending; do not mark the matrix green until macOS passes.
 - The failed run's macOS job still completed APFS fixture detach/cleanup successfully. Linux and Windows jobs passed; TypeScript CI and Contract Validation passed at `f812249...`.
 - Same-volume nested-firmlink evidence, issue #74 and independent native security review remain outstanding. This test correction is not evidence of broader firmlink confinement or authorization.
+## Corrected PR #103 exact-head CI completion — 2026-12-05
+
+- The first Rust matrix attempt on `b0fb847bcce6653474db2f5275dd651b4a57104c` was cancelled on Windows before completion; it did not establish a full matrix result. Its macOS and Ubuntu jobs passed, and the macOS APFS fixture cleanup completed.
+- The subsequent documentation-inclusive PR head `f0856ddc02f7841da13d372aa1f3341bf2b08112` triggered a complete fresh validation set:
+  - Rust Core Tests #47529147584 — Ubuntu, Windows and macOS all passed.
+  - TypeScript CI #47529147626 — Node 20/22 passed.
+  - Contract Validation #47529147699 — passed.
+- Inspected macOS job `145702...`: `intermediate_directory_swap_never_escapes_retained_workspace_root` passed after accepting both safe fail-closed outcomes; Rust unit tests reported 118 passed, 0 failed, 1 ignored. The sandbox capability check passed. The real nested APFS mount-boundary step passed, and APFS fixture detach/cleanup passed.
+- This validates the corrected race-test expectation and unchanged adapter code at the tested source head. The later security-document update is documentation-only; do not claim a new workflow run on any subsequent docs-only SHA unless it appears.
+- Remaining acceptance gates are unchanged: same-volume nested-firmlink evidence, issue #74, broader supported macOS/filesystem/version scope and independent native security review. This is not authorization to enable workspace writes, patches or commands.
