@@ -447,6 +447,8 @@ mod tests {
         assert_eq!(validate_component("src"), Ok(()));
     }
 
+    // Assert native Win32 sharing statuses below: Rust ErrorKind normalization
+    // is not stable enough to distinguish these Windows failures portably.
     #[test]
     fn retained_directory_handle_blocks_workspace_rename() {
         use std::os::windows::ffi::OsStringExt;
