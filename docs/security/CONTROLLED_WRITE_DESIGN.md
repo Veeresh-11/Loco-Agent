@@ -55,3 +55,12 @@ Remaining gates:
 - Action manifest/ref inspection is not a complete source or transitive-dependency audit, and provenance attestation on main still needs trusted policy/verification review.
 
 No defect found in the scoped immutable-reference replacement itself. PR #143 is one commit ahead / zero behind its declared base #141, with the PR head as merge base. This is a scoped workflow review, not independent supply-chain approval or merge authorization. Review comment #6200911461 records the re-review.
+
+
+## PR #143 checkout credential follow-up — 2026-12-05
+
+Re-review of the pinned native-artifact workflow found that its two `actions/checkout` steps still relied on the action's default `persist-credentials: true`. The workflow token is read-only, but leaving it in local Git configuration unnecessarily exposes that credential to subsequent PR-controlled build/package scripts.
+
+Both pinned checkout steps now explicitly set `persist-credentials: false` in workflow commit `89b8fb9ae78b7b8832532b546e698e3be4d366e0`. This retains immutable action references while preventing checkout from persisting the token in Git configuration. Exact-head Authority Native Artifact Builds CI must pass after this change; the prior successful run is pre-fix and does not validate this correction.
+
+Separate gates remain: the Rust toolchain action is pinned but defaults to moving `stable`; immutable action SHAs do not replace source/bundled-dependency review; and trusted-main provenance attestation has not yet been exercised under a protected-main trust policy.
