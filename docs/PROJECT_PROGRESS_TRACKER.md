@@ -5499,3 +5499,25 @@ The second `Repository-wide branch review register` table earlier in this tracke
 - Review submissions remain author-associated COMMENTs only; the two inline threads relate to superseded conditional query code and are outdated. No independent approval is present. This is a scoped first-pass review, not independent native security acceptance.
 - Repository branch census remains 190; **All branches reviewed: NO**. Open-PR query remains capped at 100 results and is not a complete census. No PRs merged/closed, no branches deleted, and no privileged operation enabled.
 - **Next review:** PR #184 — Windows `OBJ_DONT_REPARSE` positive-control probe. Verify the exact current diff/head and both positive/negative controls, check exact-head test applicability and base ancestry, and record the Windows Server/NTFS support limitation. Then continue PRs #178–#183 and the full branch-by-branch review backlog.
+
+
+## Execution update — 2026-12-05: PR #184 Windows OBJ_DONT_REPARSE probe review completed
+
+- Re-fetched PR #184 at live head `5316e2a70be13cc4b41846bda45b99954fa0c02b`; open/draft; declared base `test/macos-15-firmlink-matrix` at `5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0`; compare 7 ahead / 0 behind, merge base equal to base. GitHub's PR metadata still reports `mergeable=false`, so no merge is authorized.
+- Reviewed the complete two-file PR diff. The native source test requires:
+  - unflagged final-junction handle-relative open returns success and a handle;
+  - unflagged intermediate-junction open returns success and a handle and reads the outside sentinel bytes;
+  - flagged final and intermediate opens return exactly `STATUS_REPARSE_POINT_ENCOUNTERED` (`0xC000050B`) and no handle;
+  - ordinary directory/file positive controls remain.
+- The live head is a documentation-only successor after tested code head `43192fe406e354084d6b6e4bb821beace8423012`; commit `5316e2a70be13cc4b41846bda45b99954fa0c02b` changes only `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md`. Therefore the following code-head validation is applicable to the unchanged source test, but is not described as a fresh workflow run on the docs-only head:
+  - Rust Core Tests [run #47475335390](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47475335390): all nine jobs passed.
+  - Contract Validation [run #47475335404](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47475335404): passed.
+  - Both Windows Server 2022/2025 jobs passed the ABI probe, Rust tests, raw runtime status probe and real NTFS volume fixture/cleanup.
+- No blocking defect found in this scoped test-only review. Review evidence was appended to `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` on PR #184 at commit `c3d7ea215e21d064c6d7427ce687d5b13076703c`; scoped PR comment #7439017480 posted.
+- Existing Windows support caveat remains: evidence covers Windows Server 2022 build 20348 and Windows Server 2025 build 26100, both x64/NTFS only. It does not establish a universal user-mode `NtCreateFile` contract or resolve the function-specific documentation/support-scope gap. Keep `OBJ_DONT_REPARSE`, post-open reparse checks and identity checks fail-closed.
+- No independent Windows/native security approval is present. This is author-associated scoped review only. PR #184 remains open/draft; reconcile `mergeable=false` before merge and complete full branch ancestry review.
+- PR #185's current docs-only head after its review-note update is `ad5d077fc0b8827c55ea69a29dcb6a0da888e108`; review evidence is in `docs/security/NATIVE_FILESYSTEM_CI_MATRIX.md` at commit `ad5d077fc0b8827c55ea69a29dcb6a0da888e108`. Its tested workflow code head `7d2d4e3c117afae0f537757b5c200efa9585fa4e` passed Rust Core Tests #47499247890 on all nine jobs (including the new Ubuntu mount-state regression and Linux/macOS/Windows cleanup steps); scoped PR comment #7439003203 posted. PR #185 remains open/draft/mergeable, but independent native security review is pending.
+- PR #184's new docs-only successor head after this audit update is `c3d7ea215e21d064c6d7427ce687d5b13076703c`; review evidence is in `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` at commit `c3d7ea215e21d064c6d7427ce687d5b13076703c`.
+- Repository branch census remains 190; **All branches reviewed: NO**. The open-PR query is capped at the 100 newest results and is not a complete census. Full branch-by-branch review remains an open backlog. No PRs merged/closed, no branches deleted, and no privileged runtime operations enabled.
+- **Next review:** proceed to PR #178 (Rust authority frame duplicate-JSON-key rejection) at its current exact head, then #179/#180/#181/#182/#183. Review protocol parsing and Rust/TypeScript/schema parity, compare each current head to its declared/live base, and only reuse CI runs when their tested source head matches the current source tree.
+
