@@ -33,15 +33,11 @@ The Linux adapter bounds the read and compares handle metadata before and after,
 
 Add the exact-length check before constructing the snapshot. This is a low-risk consistency hardening change and should have tests for short reads and concurrent truncation. Metadata comparison remains best-effort and must not be described as an atomic content snapshot.
 
-### F-03 — Windows native FFI declarations need an ABI/layout gate [High]
+### F-03 — Windows native FFI declarations have an x64 ABI/layout gate [Partially implemented]
 
-The Windows adapter manually declares `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, `BY_HANDLE_FILE_INFORMATION`, and `NtCreateFile`. The declarations use `repr(C)` and `extern "system"`, which are directionally appropriate, but current CI evidence is the hosted Windows runner's target architecture only.
+The manual `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, `IO_STATUS_BLOCK`, and `NtCreateFile` declarations now have compile-time x64 size, alignment, and field-offset assertions. The module explicitly emits a compile error for non-x86_64 Windows targets. The declared support scope is therefore **Windows x64 only**; x86 and ARM64 are unsupported until their ABI/calling-convention declarations and native tests are separately added.
 
-Before relying on these declarations:
-- Prefer SDK-backed definitions where practical; otherwise add compile-time size/alignment/offset assertions for every supported target architecture.
-- Add a Windows x64 and any intended x86/ARM64 compile/test matrix. If an architecture is not supported, explicitly exclude it from the support matrix.
-- Keep the exact native return status and raw NTSTATUS in diagnostic/test context; continue to fail closed for unknown failures.
-- Verify desired-access, share-access, create-options, and synchronous-I/O flags against the SDK headers used by the supported Windows SDK.
+These assertions reduce silent layout drift but do not replace an independent comparison against the exact Windows SDK headers or runtime validation of desired-access/share/create flags and NTSTATUS handling. Prefer SDK-backed definitions for public structures where practical. The FFI gate remains open for independent review before approval integration.
 
 ### F-04 — `OBJ_DONT_REPARSE` is documented, but the adapter must retain post-open verification [High]
 
@@ -111,3 +107,42 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 ## Review disposition
 
 **Do not approve the snapshot stack for merge yet.** The review found actionable hardening work and policy decisions, but no claim is made here that the adapters are exploitable or that the native APIs fail. Resolve the findings, add the native tests, and obtain an independent review of the Windows FFI and cross-platform mount policy before changing PR readiness.
+
+
+## PR #64 scoped review result — Windows x64 FFI gate (2026-12-05)
+
+Reviewed the PR #64 source delta in `windows_root_handle.rs` and the related roadmap/security-note edits.
+
+- The module is explicitly gated to `target_os = "windows"` + `target_arch = "x86_64"`; other Windows architectures fail compilation instead of silently using unverified native layouts.
+- Compile-time assertions cover size, alignment and field offsets for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, `IO_STATUS_BLOCK` and its union.
+- The assertion set is consistent with the x64 pointer-sized ABI and the declarations in this branch. No defect was found in this scoped diff.
+- Rust Core Tests [run #45181579566](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45181579566) passed Ubuntu, Windows and macOS; Contract Validation [run #45181579594](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45181579594) passed. The Windows job is the relevant compile/test evidence for this Windows-only module.
+- A separate SDK-header C11 probe in PR #117 later checked the installed x64 Windows SDK declarations and passed on Windows Server 2022/2025. That is complementary evidence, not a replacement for the source assertions or an independent review of this branch.
+
+The gate remains limited to x86_64 Windows. It does not establish x86/ARM64 support, a universal Windows API contract, or independent native security approval. The branch is a scoped review only; full ancestry and independent review remain pending.
+
+
+## PR #64 exact-head re-review — 2026-12-05
+
+- Re-fetched PR #64 at documentation-inclusive head `91e9dd335f020caa30df5d9206c465202c574027`, targeting `security/linux-no-mount-crossing`. The PR is open/draft and is four commits ahead / zero behind its declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`.
+- Reviewed the exact source delta: Windows-only module guard limits the manually declared native adapter to x86_64; compile-time assertions cover size, alignment and offsets for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, `IO_STATUS_BLOCK` and its union. The assertions are placed adjacent to the declarations.
+- Exact-head Rust Core Tests run `47471799463` completed successfully on Windows, macOS and Ubuntu. Contract Validation run `47471799466` passed. The Windows job compiled the x64-gated module and ran core tests successfully.
+- No submitted formal reviews or inline review threads were returned. The change is a compile-time layout guard, not independent confirmation against every SDK/header version, nor runtime validation of every native parameter/NTSTATUS behavior. x86 and ARM64 remain explicitly unsupported.
+- Scoped source disposition: no defect found in this 53-line ABI-gate diff. Keep PR #64 draft/open pending independent Windows SDK/FFI/security review and the broader branch ancestry audit. Its stack ancestry is clean relative to the declared base (4 ahead / 0 behind); the branch's comparison to `main` is not an appropriate merge-readiness test for this stacked PR.
+
+
+## PR #64 current-head re-review — Windows x64 ABI gate (2026-12-05)
+
+- Re-fetched current code head e5a7b1cf5cbc1ea7dee8cbfe02ec41553da3ca70; declared base 31f7bc93702ba393d87ce9650f339c92d327ba68. Compare: 5 ahead / 0 behind; merge base equals declared base; GitHub reports mergeable=true. Three changed files: native Rust module, development roadmap, and this security review.
+- Re-read the exact 53-line Rust ABI gate diff. It rejects non-x86_64 Windows targets at compile time and asserts size/alignment/field offsets for UNICODE_STRING, OBJECT_ATTRIBUTES, FILETIME, BY_HANDLE_FILE_INFORMATION, IO_STATUS_BLOCK and its union. No source defect was found in this scoped diff.
+- Exact-head Rust Core Tests run 47475634365 passed all three jobs: Ubuntu, Windows and macOS. Contract Validation run 47475634397 passed. Windows job 145534287162 completed successfully.
+- No formal review submissions or inline review threads are recorded. This is still not independent Windows SDK/FFI/security approval. The assertions do not independently verify NtCreateFile parameter semantics, IO_STATUS_BLOCK interpretation, OBJ_DONT_REPARSE runtime behavior, or every Windows SDK version.
+- Support claim remains Windows x86_64 only; x86 and ARM64 are explicitly unsupported. Keep PR #64 draft/open pending independent native review and full branch ancestry review.
+
+## PR #64 current-head scoped review — Windows x64 ABI gate (2026-12-05)
+
+- Re-reviewed current PR head `87d97215e4a054f803ceeaef55d9bb32669566ee` against declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`; compare is 6 ahead / 0 behind. The three-file diff contains the Windows x64-only compile gate, adjacent ABI size/alignment/offset assertions, and roadmap/review text.
+- The source assertions cover `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, and `IO_STATUS_BLOCK`/its union. The current source delta matches the already-reviewed ABI guard; no new defect was found in this scoped pass.
+- Exact-head Rust Core Tests [#47484483920](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483920) and Contract Validation [#47484483916](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483916) passed. No formal review submissions or inline review threads were present.
+- Keep Windows support explicitly x86_64 only. This is not independent SDK/FFI approval and does not prove all `NtCreateFile` parameter, NTSTATUS, or `OBJ_DONT_REPARSE` runtime semantics. PR #64 remains draft/open pending independent Windows-native review and the broader filesystem gates.
+- Review discussion: [PR #64 comment #7442929503](https://github.com/Veeresh-11/Loco-Agent/pull/64#issuecomment-7442929503).
