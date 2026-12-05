@@ -59,3 +59,11 @@ No path-based fallback is permitted. If a required operation or guarantee is una
 - **Disposition:** the previously recorded path-to-handle TOCTOU finding is addressed at the API selection/call-site level. Exact-head CI has not yet appeared for this commit at the time of this update. Do not mark PR #67 accepted until Windows CI executes the new handle-bound test and the full platform/contract checks pass.
 - **Residual validation:** hosted Windows CI currently proves only NTFS admission on its runner. No non-NTFS native volume test or actual secondary-volume mounted-folder traversal test has been run. The legacy `GetDriveTypeW` fixed-volume precheck still uses the canonical volume path before root open; assess whether that classification is sufficiently constrained by the canonical volume-GUID path and handle-bound NTFS check, or add a handle-bound local-volume proof if required by the supported threat model. Independent Windows SDK/FFI review remains open.
 - The code does not enable writes, patch application, approval, or command execution. PR #67 remains draft/open pending exact-head validation and independent review.
+
+ 
+### PR #67 remediation follow-up — exact head `5e2678d11e8401f129ab8d68400e081a3d6fd373`
+
+- Added a pure NTFS allowlist policy helper and tests proving case-insensitive NTFS acceptance and fail-closed rejection of ReFS, FAT32, and exFAT.
+- The handle-bound API query remains `GetVolumeInformationByHandleW` against the retained root handle. Empty, unterminated, and invalid UTF-16 output is rejected by deterministic decoder tests; API failure maps to `MetadataUnavailable` and root acquisition fails closed.
+- Exact-head workflows: Rust Core Tests [#47469202932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469202932) and Contract Validation [#47469202915](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469202915) were pending at the time this entry was written. Verify job conclusions before treating validation as complete.
+- Still not covered by hosted tests: a real non-NTFS volume and a real secondary-volume mounted-folder traversal. Independent Windows SDK/FFI review and assessment of the pre-open fixed-drive-type check remain open. Keep PR #67 draft.
