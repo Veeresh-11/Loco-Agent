@@ -43,3 +43,6 @@ Current branch head at this validation: `1daa799d3366f79b50a057863baf12c1ab3b53f
 - Contract Validation [run #47471414965](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471414965): passed.
 
 This validates the portable path tests on the hosted matrix, including Windows. It does not replace the native Windows filesystem containment tests or independent security review. PR #48 remains draft/open.
+
+
+Documentation-inclusive head follow-up: `91f0d7eb872e73daca539adc8f119c5e27b1c325` passed Rust Core Tests [#47471877174](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471877174) (Ubuntu, Windows, macOS) and Contract Validation [#47471877177](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471877177).
