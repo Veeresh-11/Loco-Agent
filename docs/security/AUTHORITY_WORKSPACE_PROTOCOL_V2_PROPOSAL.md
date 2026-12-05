@@ -215,3 +215,26 @@ No registration, capture, revocation, or evaluation is accepted before handshake
 7. Obtain independent security review. The separate platform-authenticator decision remains open.
 
 **Acceptance criterion:** the sidecar can register a candidate workspace, capture a bounded file through its retained native adapter, and revoke the registration while keeping trusted snapshot metadata in Rust. No writes, patches, commands, authenticated-human-approval claims, or execution capabilities are introduced.
+
+## Implementation review note — PR #135 (2026-12-05)
+
+Reviewed the 10-file implementation diff at code head 77d0c78b0e6a07685481ff47cba9a58c65ca427a. Follow-up review comment: #6202640183; earlier review: #6075790928.
+
+### Validation evidence
+- Rust Core Tests run #45819200121: all nine configured runners passed (Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 and 26 on arm64/Intel).
+- Contract Validation run #45819200091: passed.
+- These results validate compilation and the submitted tests at the code head. They do not prove that all documented typed error responses are emitted over stdio.
+
+### Open implementation/contract discrepancy
+The specification says responses are either the matching success response or a typed error envelope, lists stable codes including DUPLICATE_REQUEST_ID, HANDSHAKE_REQUIRED, WORKSPACE_CAPACITY_EXCEEDED and INTERNAL_ERROR, and requires malformed/duplicate/unknown/unsupported cases to fail closed. The current handler emits typed errors for some expected business denials (for example CAPTURE_DENIED and WORKSPACE_NOT_FOUND), but several other well-framed request failures become a returned Err and terminate the handler without a correlated protocol response.
+
+Observed locations in core/loco-core/src/bin/loco_authority/authority_v2.rs at the reviewed code head:
+- Session errors are converted to strings at the session.accept_operation call sites; the error code returned by session_error is not passed to send_error.
+- All register_selected_workspace errors are mapped to INVALID_WORKSPACE_SELECTION, masking capacity/internal classes. random_workspace_identity entropy failure propagates without an INTERNAL_ERROR response.
+- Invalid DTO deserialization/validation, invalid capture request construction, unsupported evaluate/shutdown version and unknown message types terminate with Err. The extracted request ID is discarded for the unknown-message branch.
+- Session unit tests validate the state machine's Rust return values. The current stdio integration tests do not assert typed error frames for duplicate IDs, request-budget exhaustion, malformed known DTOs, unsupported versions and unknown message types.
+
+### Acceptance action
+Before treating protocol v2 as contract-complete, either (a) emit correlated, stable typed error envelopes for all request failures for which a valid request ID can be recovered and add stdio-level tests, or (b) explicitly revise this contract to identify which malformed/fatal cases intentionally close the process without a response, then align Rust handlers, TypeScript behavior and shared fixtures. Preserve fail-closed handling and do not disclose paths or raw OS errors. Add tests for capacity and entropy failure mapping.
+
+Disposition: PR #135 remains draft/open. This is an author-associated review, not independent security approval. No write, patch, restore or command capability is enabled.
