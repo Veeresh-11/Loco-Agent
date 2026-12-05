@@ -120,3 +120,12 @@ Reviewed the PR #64 source delta in `windows_root_handle.rs` and the related roa
 - A separate SDK-header C11 probe in PR #117 later checked the installed x64 Windows SDK declarations and passed on Windows Server 2022/2025. That is complementary evidence, not a replacement for the source assertions or an independent review of this branch.
 
 The gate remains limited to x86_64 Windows. It does not establish x86/ARM64 support, a universal Windows API contract, or independent native security approval. The branch is a scoped review only; full ancestry and independent review remain pending.
+
+
+## PR #64 exact-head re-review — 2026-12-05
+
+- Re-fetched PR #64 at documentation-inclusive head `91e9dd335f020caa30df5d9206c465202c574027`, targeting `security/linux-no-mount-crossing`. The PR is open/draft and is four commits ahead / zero behind its declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`.
+- Reviewed the exact source delta: Windows-only module guard limits the manually declared native adapter to x86_64; compile-time assertions cover size, alignment and offsets for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, `IO_STATUS_BLOCK` and its union. The assertions are placed adjacent to the declarations.
+- Exact-head Rust Core Tests run `47471799463` completed successfully on Windows, macOS and Ubuntu. Contract Validation run `47471799466` passed. The Windows job compiled the x64-gated module and ran core tests successfully.
+- No submitted formal reviews or inline review threads were returned. The change is a compile-time layout guard, not independent confirmation against every SDK/header version, nor runtime validation of every native parameter/NTSTATUS behavior. x86 and ARM64 remain explicitly unsupported.
+- Scoped source disposition: no defect found in this 53-line ABI-gate diff. Keep PR #64 draft/open pending independent Windows SDK/FFI/security review and the broader branch ancestry audit. Its stack ancestry is clean relative to the declared base (4 ahead / 0 behind); the branch's comparison to `main` is not an appropriate merge-readiness test for this stacked PR.
