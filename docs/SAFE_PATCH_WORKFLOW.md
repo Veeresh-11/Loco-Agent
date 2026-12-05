@@ -74,3 +74,16 @@ The TypeScript patch-apply and backup-restore entry points are disabled until a 
 The proposed-file read now uses a retained file handle, rejects non-regular files and files larger than 2 MiB, reads at most 2 MiB + 1, and compares handle metadata before and after the read. Provider streams now have 64 KiB line, 256 KiB event, 8 MiB total-response and 500-byte error-detail caps; parse/consumer/limit failures cancel the underlying response reader. Streamed history accumulation is capped at 2 MiB.
 
 These are bounded-resource mitigations, not a substitute for the native write-authority implementation. Exact-head CI and independent security review remain required.
+
+
+## Consolidated-stack remediation update — 2026-12-05
+
+The current consolidation/validated-feature-stack branch has bounded streaming and a fail-closed patch-write gate:
+- Provider error details are read to at most 500 bytes and the response reader is cancelled at the cap.
+- SSE/NDJSON framing enforces 64 KiB line, 256 KiB event and 8 MiB total-response limits.
+- Parsing, consumer callback and size-limit failures cancel the provider response reader.
+- LOCOAgent.askStream stops accumulating/storing output after 2 MiB.
+- The user-selected proposed file is read through one retained file handle, with a 2 MiB + 1 read cap and before/after handle metadata checks (including device/inode, size, mtime and ctime).
+- TypeScript patch apply and backup restore now fail closed. They remain disabled until a Rust handle-relative, identity-checked commit primitive exists.
+
+Added regression cases for oversized lines/events/total response, bounded error detail and reader cancellation. These source/test changes are committed, but exact-head CI has not yet been observed. The outstanding path-based write TOCTOU is mitigated by disabling the TypeScript write entry points; this does not implement the missing native write authority. Keep PR #6 unmerged pending exact-head CI, remaining bounded target/backup-read review, native write-authority implementation, independent security approval and stack reconciliation.
