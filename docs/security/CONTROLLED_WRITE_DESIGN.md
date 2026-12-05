@@ -66,3 +66,14 @@ The earlier PR #152 compiler pin was reviewed as a one-step change to `toolchain
 The native artifact workflow now explicitly sets `toolchain: 1.100.0` on the already SHA-pinned `dtolnay/rust-toolchain` action in commit `33069ec8d127a0ecf71c1e634fc6198ace8bdf13`. This reconciles the compiler pin with the current validator branch without dropping `persist-credentials: false` or the YAML-aware action-pin validation. The existing lockfile/ `cargo build --locked` work remains a separate follow-up and must be reconciled independently.
 
 Exact-head native build/package CI is required for this new stack head. This pins the Rust compiler version only; hosted runner images, linkers/SDKs, registry availability, action source/dependencies and trusted-main attestation policy remain separate controls. Keep draft until CI and independent review pass.
+
+
+## Reconciled compiler pin exact-head validation — PR #187 (2026-12-05)
+
+Exact-head Authority Native Artifact Builds [run #47491620928](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491620928) completed successfully at branch code head `33069ec8d127a0ecf71c1e634fc6198ace8bdf13` / PR head `0e389586180da6e16ba97dd0eb5c6f381e9840b8`:
+- Immutable action reference validator passed.
+- Linux x86_64, Windows x86_64 MSVC, macOS arm64 and macOS Intel native build/stage/upload jobs passed using Rust 1.100.0.
+- VSIX packaging and archive-membership checks passed.
+- Trusted-main attestation was skipped as expected on a pull-request event; this is not trusted-release provenance evidence.
+
+The reconciled branch is a clean two-commit descendant of current PR #145 head `bc774e6ccbc6bb9861e922486feb72972d80af18` (one workflow change plus this validation note). PR #187 remains draft/open pending independent review and the separate Cargo.lock/locked-build stack reconciliation. The successful run validates this exact PR branch and its current action-validator/compiler pin composition; it does not make the build hermetic or establish action-source safety.
