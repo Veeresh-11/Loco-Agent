@@ -491,7 +491,8 @@ mod tests {
         let workspace_moved = parent.path().join("workspace-moved");
         let workspace_rename_error = std::fs::rename(&workspace, &workspace_moved)
             .expect_err("retained workspace handle must deny delete-sharing needed for rename");
-        assert_eq!(workspace_rename_error.kind(), std::io::ErrorKind::PermissionDenied);
+        // Windows error-kind normalization varies by runtime; assert the
+        // authoritative Win32 status instead of requiring a Rust ErrorKind.
         assert!(
             matches!(workspace_rename_error.raw_os_error(), Some(5) | Some(32)),
             "expected ERROR_ACCESS_DENIED or ERROR_SHARING_VIOLATION, got {workspace_rename_error:?}"
@@ -508,7 +509,8 @@ mod tests {
         let pinned_child = pinned.open_child_directory("child").unwrap();
         let child_rename_error = std::fs::rename(&child_path, &moved_child_path)
             .expect_err("retained child handle must deny delete-sharing needed for replacement");
-        assert_eq!(child_rename_error.kind(), std::io::ErrorKind::PermissionDenied);
+        // Windows error-kind normalization varies by runtime; assert the
+        // authoritative Win32 status instead of requiring a Rust ErrorKind.
         assert!(
             matches!(child_rename_error.raw_os_error(), Some(5) | Some(32)),
             "expected ERROR_ACCESS_DENIED or ERROR_SHARING_VIOLATION, got {child_rename_error:?}"
