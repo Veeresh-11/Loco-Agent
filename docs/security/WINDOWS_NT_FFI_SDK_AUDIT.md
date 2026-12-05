@@ -182,3 +182,15 @@ The probe test now enforces both sides of the control:
 Source commit: `71dca10d119bff672f7c6b2a8a4c9d29be00bb9b`. The exact-head Rust Core Tests and Contract Validation workflows triggered by this source change must pass before this strengthening is accepted. Earlier runs #45362986206 and #45362986234 established successful baseline/flagged statuses on Windows Server 2022 and 2025, but do not validate the new stronger assertions until rerun.
 
 This remains a test-only probe. The runtime evidence is specific to the tested Windows Server builds and does not resolve the narrower public documentation wording or provide a universal API contract. Independent native security review remains required.
+
+
+### Exact-head validation of strengthened positive controls — 2026-12-05
+
+The follow-up probe assertions at head `c77f1f5fa64e0982dce4bb1f59155a9fd0a4b0ea` have now passed the full exact-head matrix:
+
+- Rust Core Tests [run #47470908527](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908527): all nine jobs passed — Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 arm64/Intel, and macOS 26 arm64/Intel.
+- Contract Validation [run #47470908516](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908516): passed.
+- Both Windows jobs completed the `Record raw Windows OBJ_DONT_REPARSE runtime statuses` step successfully, as well as the Windows SDK ABI compile, core unit tests, real secondary NTFS mount-point fixture, verification and detach steps.
+- Both Windows jobs reported 124 passed, 0 failed, 1 ignored. The workflow's raw-status probe step completed successfully on both Windows Server generations.
+
+This validates the stronger test assertions on the two hosted Windows Server builds and the listed OS matrix. It is not a universal Windows API contract, and the documented user-mode `NtCreateFile` support-scope caveat remains unresolved. Independent native security review remains required.
