@@ -134,3 +134,28 @@ This design milestone is complete when the threat model, platform proof obligati
 - TypeScript patch apply and backup restore remain disabled;
 - no workspace write/patch/command capability is advertised or enabled;
 - unsupported or unproven platform behavior fails closed.
+
+
+## 12. Initial public API documentation review — 2026-12-05
+
+This is a documentation-level capability assessment, not a substitute for platform experiments or independent review.
+
+### Linux rename family
+
+The Linux renameat2 documentation describes:
+- RENAME_EXCHANGE: atomically exchange the two directory entries.
+- RENAME_NOREPLACE: fail if the destination name already exists.
+
+Neither documented flag expresses “replace this destination only if its current file identity equals the identity previously captured by the caller.” RENAME_EXCHANGE is an atomic namespace swap, not an identity compare-and-swap. RENAME_NOREPLACE is suitable only for a distinct create-if-absent operation. See the [Linux rename(2) manual](https://man7.org/linux/man-pages/man2/renameat.2.html).
+
+### macOS rename family
+
+The macOS renameatx_np documentation describes RENAME_SWAP and RENAME_EXCL, with support dependent on the mounted filesystem. RENAME_SWAP atomically exchanges names; RENAME_EXCL refuses an existing destination. The documented flags do not express an expected destination file identity. A volume reporting swap support is not evidence of conditional replacement. See the [macOS rename(2) manual](https://manp.gs/mac/2/rename) and [Apple volume swap-renaming capability key](https://developer.apple.com/documentation/foundation/urlresourcekey/volumesupportsswaprenamingkey?language=objc).
+
+### Windows rename-by-handle family
+
+Microsoft documents FILE_RENAME_INFORMATION_EX with a RootDirectory handle for relative destination resolution and FILE_RENAME_REPLACE_IF_EXISTS to replace an existing destination. The documented structure does not carry an expected destination file ID or compare condition. SetFileInformationByHandle acts on the source file handle, but that fact alone does not make destination replacement conditional on the previously observed target identity. See [Microsoft FILE_RENAME_INFORMATION_EX](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/4217551b-d2c0-42cb-9dc1-69a716cf6d0c), [FILE_RENAME_INFO](https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_rename_info), and [SetFileInformationByHandle](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-setfileinformationbyhandle).
+
+### Result of this first-pass research
+
+No reviewed API description above establishes the required atomic expected-target-identity replacement. This is a bounded conclusion about the documented APIs inspected, not proof that no lower-level or filesystem-specific mechanism exists. The implementation gate therefore remains closed. The next research task is to prototype and adversarially test candidate primitives on supported filesystems, then obtain independent review of their exact guarantees. Until then, Linux/macOS/Windows remain read-only for replacement of existing workspace files; create-only semantics, if pursued, must be separately specified and reviewed.
