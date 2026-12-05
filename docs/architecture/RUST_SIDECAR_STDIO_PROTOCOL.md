@@ -118,3 +118,13 @@ This checkpoint is transport code only. It is not yet wired into the production 
 
 
 The TypeScript client now accepts an optional `AbortSignal` for evaluation. Cancellation during handshake or evaluation rejects the operation and terminates the child; the request is never replayed. Tests also cover unexpected child exit. This does not yet provide transparent automatic restart: a later caller may retry within the client's bounded three-start lifetime budget.
+
+
+
+## Current-head source review — PR #94 TypeScript parent sidecar client (2026-12-05)
+
+Reviewed PR #94 at exact head d30c70c5f485b2905aed78dd16bb593af3089d8b; review comment #6202209891. Exact-head TypeScript CI #45331451761 passed Node 20/22 (install, compile, tests and scoped lint).
+
+Blocking contract finding: the client correlates outer requestId but does not bind decision.proposalId to the outbound proposal. Require exact equality before returning. Descendant PR #179 adds the binding. Additional findings: JSON.parse accepts duplicate keys (addressed by descendant #177); isValidId uses a JavaScript $ end-anchor that accepts a final line terminator; public start() can leave a child alive on malformed hello/stream failure because fail() rejects without terminating; lint scope was narrowed to only sidecar source/test and legacy lint is not run; the workflow uses mutable action refs and checkout credentials are not disabled.
+
+The client remains isolated and not wired into the production task path; platform binaries and the complete lifecycle/packaging matrix are outstanding. Branch is 17 ahead / 0 behind its declared base 9b884836ee1b76aee60be0217d478edb124263db, mergeable=true. Keep PR #94 draft/open and require the descendant fixes and independent review before acceptance.
