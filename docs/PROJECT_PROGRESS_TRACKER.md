@@ -4564,7 +4564,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | Scoped schema/Rust/TypeScript review complete; exact code-head Contract/Rust/TypeScript CI green; independent review and stack acceptance pending |
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Scoped design review complete; implementation-safety addendum present; live base diverged 2 ahead/3 behind; independent review pending |
 | `design/authenticated-approval-boundary` | `10102fa6bca5eedd92839f098e921dadd57ab210` | Scoped three-document design review complete; current base ancestry 5 ahead/0 behind; independent platform/authenticator review pending |
-| `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Pending: refresh exact-head review |
+| `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Scoped protocol-design/source alignment review complete; current base diverged 2 ahead/13 behind; freshness/registration binding blockers documented |
 | `design/rust-sidecar-stdio-protocol` | `1623ad08aa05e6e6e997c54015a7d185d47c407a` | Pending: refresh exact-head review |
 | `docs/complete-typescript-operation-inventory` | `3416964f94bf021ff8295b82d05f21c12a045ed2` | Pending: refresh exact-head review |
 | `docs/macos-volume-boundary-validation` | `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` | Pending: refresh exact-head review |
@@ -4915,7 +4915,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - PR #124 remains open/draft. No code was changed and no workflow run is expected for this docs-only branch.
 
 ### Updated review tally
-- **All branches reviewed: NO.** Twelve of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **61 remain pending**. This does not count the consolidation branch's partial high-risk review.
+- **All branches reviewed: NO.** Thirteen of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **60 remain pending**. This does not count the consolidation branch's partial high-risk review.
 - Live branch census remains 189 unique names; all are represented in the tracker. Exact SHA matching remains separate from review completion.
 - Next explicit backlog row: `design/authenticated-approval-boundary`. Continue with the current-head threat model and authenticator trust boundary; preserve the no-production-authorization status.
 
@@ -4938,3 +4938,17 @@ Every branch below remains pending unless the dated review register explicitly r
 - **All branches reviewed: NO.** Twelve of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **61 remain pending**. The consolidated feature stack remains a separate partial high-risk review.
 - Live census remains 189 unique branch names, all represented in the tracker. Exact SHA matches remain distinct from completed code review.
 - Next explicit backlog row: `design/authority-approval-binding-v1`. Continue its current-head review; preserve the no-production-authorization gate.
+
+## Follow-up protocol design review — approval issue/consume v2.1 (2026-12-05)
+
+### Branch `design/authority-approval-binding-v1` / PR #149
+- Reviewed the complete 142-line proposed issue/consume protocol at head `bd72f94cf00fea272e1df9987cf60849969e30e5`. It correctly separates binding challenge issue, future independent authenticator ceremony, and binding consume; `bindingVerified` is explicitly not approval or execution authority. Protocol 2.0 remains unchanged; 2.1 must negotiate capability explicitly and fail closed on unknown/unsupported versions.
+- Source-alignment review against `ApprovalStore`, `CapturedWorkspaceSnapshot`, native adapters, canonical digests and protocol v2 DTO/session code identified two implementation blockers: capture freshness is currently stamped after adapter reads complete (slow acquisition can appear fresh), and challenge storage lacks a Rust-owned workspace-registration identifier needed to revoke/invalidate challenges on handle revoke, EOF, session end or re-registration. Required pre-acquisition monotonic timestamp, registration binding, invalidation and delayed/revoke-race tests are documented in the design addendum.
+- Additional wire constraints: normalize unknown/expired/consumed challenge errors; preserve mismatch-before-consume semantics; do not accept caller snapshot metadata/time; keep bounded frames and no file bytes; no writes, commands, patches, grants or execution tokens. No implementation changed and no runtime CI is expected for this docs-only PR.
+- Current base `fix/typescript-portable-path-c1-controls` is `7477b4146be22b75d39c5096d22256018710b4a0`; compare is 2 ahead / 13 behind, diverged at merge base `25c15b442f1afa2994caed2039b7735a5cff9bfa`. GitHub PR metadata reports mergeable=true against its old base SHA; do not merge based on that flag. Reconcile ancestry in a git-enabled checkout and close the two implementation blockers before wiring handlers.
+- PR #149 remains open/draft; prior scoped review comment records the detailed findings. No production approval capability is enabled.
+
+### Updated review tally
+- **All branches reviewed: NO.** Thirteen of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **60 remain pending**. The consolidated feature stack remains a partial high-risk review.
+- Live branch census remains 189 unique names, all represented in the tracker.
+- Next explicit backlog row: `design/rust-sidecar-stdio-protocol`. Continue protocol contract review without enabling writes/commands or treating `bindingVerified` as authorization.
