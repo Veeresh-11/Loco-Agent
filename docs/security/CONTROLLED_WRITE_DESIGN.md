@@ -77,3 +77,15 @@ Exact-head Authority Native Artifact Builds [run #47491620928](https://github.co
 - Trusted-main attestation was skipped as expected on a pull-request event; this is not trusted-release provenance evidence.
 
 The reconciled branch is a clean two-commit descendant of current PR #145 head `bc774e6ccbc6bb9861e922486feb72972d80af18` (one workflow change plus this validation note). PR #187 remains draft/open pending independent review and the separate Cargo.lock/locked-build stack reconciliation. The successful run validates this exact PR branch and its current action-validator/compiler pin composition; it does not make the build hermetic or establish action-source safety.
+
+## PR #187 compiler-pin first-pass review — 2026-12-05
+
+Reviewed PR #187 at exact head `4da1152b7d23b022f2e2755db31ec614e1830e57`; review comment #6201724960. The branch is three commits ahead of current PR #145 head `bc774e6ccbc6bb9861e922486feb72972d80af18`, with the merge base equal to #145's head and no divergence.
+
+The scoped review found no blocking defect in the workflow diff:
+- External workflow actions remain pinned to full lowercase 40-character commit SHAs; the YAML-aware recursive validator covers nested mappings/arrays and quoted-key/flow-style regression fixtures.
+- Checkout steps preserve `persist-credentials: false`; the validator uses a pinned checkout and no third-party validation action.
+- Native builds explicitly use Rust `1.100.0`; four target artifacts and VSIX archive membership are consistent.
+- Exact-head Authority Native Artifact Builds [run #47492012350](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492012350) passed the validator, Linux/Windows/macOS native builds and VSIX packaging. Trusted-main attestation was skipped as expected for a PR event.
+
+Limitations remain separate gates: `core/loco-core/Cargo.lock` and `cargo build --locked` are not included; the validator is PR-controlled self-checking rather than an independent trust boundary; runner images, SDK/linkers, registry availability and action source/dependencies are not made hermetic by pinning the compiler. Keep PR #187 draft pending independent review and lockfile/locked-build reconciliation. This is an author-associated first-pass review, not independent security approval.
