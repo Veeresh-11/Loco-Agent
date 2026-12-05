@@ -2242,7 +2242,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/typescript-eslint-v8-remediation` — reconcile current head/review record
 - `security/typescript-operation-regression-gate` — reconcile current head/review record
 - `security/windows-bounded-file-snapshot` — PR #53 source/workflow tree reviewed through code commit `b859d3f0f2a1866135cfae9e4f905a03c410526a`; latest security-note/PR head `8f2eb1d925d4d55d3e909b0d0b9b2888713a117f`; handle-bound NTFS allowlist, x64 ABI gates, 128-bit FILE_ID_INFO, selected-root + cross-volume VHDX tests, raw rename-status/path-identity assertions and visible symlink skip are present; no exact-head CI; diverged 19 ahead / 16 behind #52 base; safe ancestry, independent native review pending
-- `security/windows-ffi-x64-abi` — reconcile current head/review record
+- `security/windows-ffi-x64-abi` — PR #64 scoped exact-head review at `91e9dd335f020caa30df5d9206c465202c574027`; x86_64-only guard and x64 repr(C) size/alignment/offset assertions reviewed; Rust Core Tests 3/3 and Contract Validation passed (`47471799463`, `47471799466`); PR stack 4 ahead / 0 behind declared base; no formal review; independent SDK/FFI approval and full branch ancestry audit pending
 - `security/windows-file-id-info` — scoped code review `f79c1c381ce0ac2657373b0ad7927c103bd885be`; FILE_ID_INFO selectively present in #53; independent FFI and full ancestry review pending
 - `security/windows-native-root-prototype` — scoped source review + exact-head Rust/Contract CI green at `a011062146f225b095d70f371c58d6fb30e47db4`; Windows VHDX selected-root test and cleanup passed; independent FFI/full ancestry review pending
 - `security/windows-ntfs-allowlist` — scoped source review `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`; handle-bound NTFS admission; Rust/Contract CI green (`47469226643` / `47469226646`); non-NTFS native test and independent FFI/full ancestry review pending
@@ -2508,3 +2508,24 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 2. After the ancestry fix, obtain exact-head Windows/Ubuntu/macOS Rust Core Tests and Contract Validation; inspect both real-volume test invocations and VHDX cleanup.
 3. Obtain independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review. Keep #52/#53/#67/#184 draft/open until their individual gates pass.
 4. Continue branch-by-branch source and ancestry review using the 186-row register; keep **All branches reviewed: NO** until every branch is individually reviewed and recorded.
+
+
+## Execution update — 2026-12-05: PR #64 Windows x64 ABI gate exact-head review
+
+### Work and review results
+- Re-read the canonical tracker and selected the next pending Windows native branch review: `security/windows-ffi-x64-abi` / PR #64.
+- Re-fetched PR #64 exact head `91e9dd335f020caa30df5d9206c465202c574027`, base `security/linux-no-mount-crossing` at `31f7bc93702ba393d87ce9650f339c92d327ba68`. Compare reports **4 ahead / 0 behind**, clean stack ancestry, PR open/draft and GitHub mergeable true.
+- Reviewed the exact source/documentation diff. The Windows native module is gated to x86_64; compile-time size, alignment and field-offset assertions cover `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, `IO_STATUS_BLOCK` and its union. No defect was found in this scoped ABI-gate change.
+- Exact-head Rust Core Tests run `47471799463` passed all three jobs (Windows, macOS, Ubuntu); the Windows job compiled the guarded module and passed core tests. Contract Validation run `47471799466` passed.
+- No formal review approvals or inline review threads were returned. This is not independent SDK/header review and does not validate all native API flags/status handling. x86/ARM64 remain explicitly unsupported.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on the PR branch with the exact-head result; documentation commit `e5a7b1cf5cbc1ea7dee8cbfe02ec41553da3ca70`.
+
+### Branch inventory and completion status
+- The existing live branch register contains 186 unique rows. The latest census in the previous execution update remains 186 live / 186 unique, with zero missing and zero stale rows; this pass updated the #64 row with current exact-head evidence.
+- **All branches reviewed: NO.** PR #64 received a scoped exact-head review, but the 186 branches have not all had their unique source changes and ancestry reviewed. The inventory is not a review-completion claim.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Continue the native filesystem dependency chain by reviewing the next pending branch/PR stacked directly around PR #64 (PR #65) at its current head, focusing on its Windows share-conflict behavior and adversarial tests.
+2. Keep PR #64 open/draft pending independent SDK/FFI/security review and full ancestry review.
+3. Continue the remaining 186-branch source/ancestry register; keep **All branches reviewed: NO** until every live branch has an individually recorded review result.
