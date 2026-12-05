@@ -54,8 +54,17 @@ impl LinuxWorkspaceSnapshotAdapter {
     pub fn root_path(&self) -> &Path { &self.canonical_root }
 }
 
-impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
-    fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
+impl LinuxWorkspaceSnapshotAdapter {
+    // The callback is a private synchronization seam for deterministic tests:
+    // production capture supplies a no-op and does not alter adapter behavior.
+    fn capture_with_after_open<F>(
+        &self,
+        request: &SnapshotCaptureRequest,
+        after_open: F,
+    ) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError>
+    where
+        F: FnOnce(),
+    {
         let fd: OwnedFd = openat2(
             &self.root,
             request.relative_path(),
@@ -65,6 +74,10 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
         ).map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
 
         let mut file = File::from(fd);
+        // Tests can atomically replace the path here while this descriptor pins
+        // the original inode. Production passes a no-op callback.
+        after_open();
+
         let metadata = file.metadata().map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
         if !metadata.is_file() { return Err(SnapshotPayloadError::InvalidFileType); }
         // Strict provenance policy: reject files with multiple hard links because
@@ -90,6 +103,12 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
         let identity = format!("dev:{}:ino:{}:captured_len:{}", metadata.dev(), metadata.ino(), bytes.len());
         let contract = build_snapshot_contract(&self.workspace_id, request.relative_path(), &identity, &bytes)?;
         CapturedWorkspaceSnapshot::new(contract, bytes)
+    }
+}
+
+impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
+    fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
+        self.capture_with_after_open(request, || {})
     }
 }
 
@@ -123,47 +142,47 @@ mod tests {
     }
 
     #[test]
-    fn captures_consistent_payload_during_atomic_path_replacement_stress() {
-        use std::sync::{Arc, Barrier};
+    fn captures_from_open_handle_when_path_is_atomically_replaced() {
+        use std::sync::mpsc;
         use std::thread;
 
         let dir = tempfile::tempdir().unwrap();
         let target = dir.path().join("target.txt");
-        let first = vec![b'A'; 4096];
-        let second = vec![b'B'; 8192];
-        std::fs::write(&target, &first).unwrap();
+        let replacement = dir.path().join("replacement.tmp");
+        let original = b"original file contents".to_vec();
+        let replacement_bytes = b"replacement file contents".to_vec();
+        std::fs::write(&target, &original).unwrap();
+        std::fs::write(&replacement, &replacement_bytes).unwrap();
 
-        let adapter = Arc::new(LinuxWorkspaceSnapshotAdapter::new(dir.path(), "workspace").unwrap());
-        let barrier = Arc::new(Barrier::new(2));
+        let adapter = LinuxWorkspaceSnapshotAdapter::new(dir.path(), "workspace").unwrap();
+        let request = SnapshotCaptureRequest::new("target.txt", 128).unwrap();
+        let (opened_tx, opened_rx) = mpsc::channel();
+        let (resume_tx, resume_rx) = mpsc::channel();
+
         let writer_target = target.clone();
-        let writer_barrier = barrier.clone();
-        let first_writer = first.clone();
-        let second_writer = second.clone();
         let writer = thread::spawn(move || {
-            writer_barrier.wait();
-            for i in 0..100 {
-                let replacement = writer_target.with_file_name(format!("replacement-{i}.tmp"));
-                let bytes = if i % 2 == 0 { &first_writer } else { &second_writer };
-                std::fs::write(&replacement, bytes).unwrap();
-                std::fs::rename(&replacement, &writer_target).unwrap();
-            }
+            // Do not replace the path until capture has opened and retained its
+            // descriptor. The reader is held at the callback until rename ends.
+            opened_rx.recv().unwrap();
+            std::fs::rename(&replacement, &writer_target).unwrap();
+            resume_tx.send(()).unwrap();
         });
 
-        barrier.wait();
-        let request = SnapshotCaptureRequest::new("target.txt", 8192).unwrap();
-        let mut successful_captures = 0usize;
-        for _ in 0..100 {
-            if let Ok(captured) = adapter.capture(&request) {
-                successful_captures += 1;
-                let bytes = captured.bytes();
-                assert!(bytes == first.as_slice() || bytes == second.as_slice(),
-                    "capture returned unexpected partial or mixed payload");
-                assert_eq!(captured.snapshot().byte_length, bytes.len() as u64);
-                assert_eq!(crate::snapshot_payload::validate_snapshot_payload(captured.snapshot(), bytes), Ok(()));
-            }
-        }
+        let captured = adapter.capture_with_after_open(&request, || {
+            opened_tx.send(()).unwrap();
+            resume_rx.recv().unwrap();
+        }).unwrap();
         writer.join().unwrap();
-        assert!(successful_captures > 0, "stress loop never produced a successful capture");
+
+        // The path now names the replacement inode, while the already-open
+        // descriptor still yields the complete original payload.
+        assert_eq!(std::fs::read(&target).unwrap(), replacement_bytes);
+        assert_eq!(captured.bytes(), original.as_slice());
+        assert_eq!(captured.snapshot().byte_length, original.len() as u64);
+        assert_eq!(
+            crate::snapshot_payload::validate_snapshot_payload(captured.snapshot(), captured.bytes()),
+            Ok(())
+        );
     }
 
 
