@@ -1366,7 +1366,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `ci/pin-authority-workflow-actions` | PR #143 scoped current-code review completed at code head `ec744f4ca9a7ea4dad6c72b15b702c9eb7d08206`; all six external action refs are full lowercase 40-char SHAs and each exact ref resolves to upstream `action.yml`; Rust Core Tests/build workflow #45589239943 passed four native build/stage/upload jobs + VSIX packaging/contents verification; trusted-main attestation skipped as expected on PR event. Latest docs head `26dafe4d750432190347aa3c03198ec7cf40963c`; compare 2 ahead / 0 behind declared base #141; GitHub currently mergeable=false; review #6200911461 and audit note in CONTROLLED_WRITE_DESIGN.md; persist-credentials fix is child #145, Rust stable still floats pending #152, independent action source/transitive audit pending; keep draft |
 | `ci/pin-rust-toolchain-version` | PR #152 scoped source review completed at code head `d2a574aaf3446a092c2106a082cbf166ea6c963a`; explicit `toolchain: 1.100.0` on pinned rust-toolchain action; exact-head run #45592636656 passed validator, all four native builds and VSIX packaging/archive checks. Latest docs head `650092221dce59a3012e6eb766573b6ad5d52e26`; compare with latest PR #145 is 2 ahead / 2 behind, diverged at merge base `e439dd86ae40aed01cf348bc32bc051bef7a74f6`; current PR mergeable=false. PR #152 is based on old #145 head and does not inherit YAML-aware validator; doc note and review #6200925113; keep draft pending git-enabled stack reconciliation and updated validator integration |
 | `ci/rust-core-tests` | PR #14 scoped workflow review completed at head `3df285889d0cb4215c614fd13bf60d69314bac76`; reviewed minimal Rust Core Tests workflow (Ubuntu/Windows/macOS, contents:read, PR/push path filters); exact-head run #44241636431 passed all three jobs; no formal reviews/threads; review #6200953728. Branch is fully superseded by `ci/native-filesystem-platform-matrix`: compare 0 ahead / 394 behind, merge base equals PR #14 head, no unique diff remains; keep PR open/draft pending final secondary-audit retirement decision, do not merge/delete |
-| `ci/ubuntu-version-matrix` | Pending — branch-level source review not yet completed |
+| `ci/ubuntu-version-matrix` | Merged PR #115 scoped workflow/docs review completed at head `bb4b23e9f8f74e81eb1d89fff7520f1ebc6c49ef`; explicit Ubuntu 22.04/24.04/26.04 runner matrix and kernel/filesystem evidence reviewed; exact run #45354964372 passed all 9 jobs, all 3 Ubuntu jobs passed core tests, real bind + ext4 loop-mount boundary tests and cleanup; review #6200956433; merged into `ci/native-filesystem-platform-matrix`; compare 0 ahead / 2 behind, no unique commits remain; exact hosted-image evidence only, no general kernel/filesystem support claim |
 | `ci/vsix-package-boundary` | Pending — branch-level source review not yet completed |
 | `consolidation/validated-feature-stack` | Pending — branch-level source review not yet completed |
 | `contract/workspace-read-request-v1` | Pending — branch-level source review not yet completed |
@@ -3278,3 +3278,16 @@ Continue the register in dependency order with the next pending architecture/bui
 ### Census
 - Live branch inventory: 187; coding-review register: 187. Explicit pending source-review rows decrease to **130**.
 - **All branches reviewed: NO.** The remaining 130 rows and unresolved branch ancestry/security gates remain. No PRs merged/closed and no branches deleted.
+
+
+## Execution update — 2026-12-05: PR #115 Ubuntu version matrix branch review
+
+- Reviewed merged PR #115 at exact head `bb4b23e9f8f74e81eb1d89fff7520f1ebc6c49ef`; changed paths are the Rust Core Tests workflow and `docs/security/NATIVE_FILESYSTEM_CI_MATRIX.md`.
+- Replaced moving `ubuntu-latest` with explicit Ubuntu 22.04, 24.04 and 26.04 runners while retaining Windows 2022/2025 and macOS 15/26 arm64/Intel.
+- Exact-head Rust Core Tests run [#45354964372](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45354964372) passed all nine jobs. Each Ubuntu job passed core tests, the real bind-mount boundary, the separate 128 MiB ext4 loop-mounted filesystem boundary, and its cleanup step. The documentation correctly distinguishes the exact hosted runner kernels; Ubuntu 22.04 used a 6.8 HWE/Azure kernel, not the 5.15 GA kernel.
+- No defect found in the scoped runner-matrix/documentation change. This is evidence for those exact hosted images and fixtures, not a general support claim for all Ubuntu kernels or Linux filesystems.
+- PR #115 is merged into `ci/native-filesystem-platform-matrix`; current compare is 0 ahead / 2 behind, no unique commits remain. Submitted review comment #6200956433.
+
+### Census
+- Live branches: 187; register rows: 187. Explicit pending source-review rows decrease to **129**.
+- **All branches reviewed: NO.** The remaining branch backlog and unresolved ancestry/security gates remain. No PRs merged/closed and no branches deleted.
