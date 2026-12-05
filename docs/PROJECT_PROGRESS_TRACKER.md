@@ -4556,8 +4556,9 @@ Every branch below remains pending unless the dated review register explicitly r
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Scoped finding confirmed; parent exact-head CI fails until child checkout fix is incorporated |
 | `ci/lock-authority-cargo-dependencies` | `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` | Scoped source review complete; stack diverged; reconcile and rerun exact-head CI pending |
 | `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | Scoped full unique-delta review complete; cleanup finding remediated in PR #185; independent native review pending |
-| `ci/pin-authority-workflow-actions` | `5385c688eb3abd14a39a61425b56d51de48bbc4d` | Scoped workflow review complete; checkout credentials disabled; exact code-head CI #47491495866 in progress; toolchain/source audit pending |
-| `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Pending: refresh exact-head review |
+| `ci/pin-authority-workflow-actions` | `5385c688eb3abd14a39a61425b56d51de48bbc4d` | Scoped workflow review complete; checkout credentials disabled; exact code-head run #47491495866 cancelled by successor push; reconciled superset validation tracked in PR #187 |
+| `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Scoped compiler-pin review complete; old PR #152 base diverged; reconciled replacement PR #187 on current validator stack |
+| `ci/pin-rust-toolchain-version-reconciled` | `0e389586180da6e16ba97dd0eb5c6f381e9840b8` | Rebased-by-reconstruction on current PR #145 head; Rust 1.100.0 pin added; PR #187 exact-head CI in progress |
 | `ci/vsix-package-boundary` | `f3fc75342967c9acaf24562aa105d9a9658e3374` | Pending: refresh exact-head review |
 | `consolidation/validated-feature-stack` | `8f882fba2b9fcbc673a5f358cfb2fb4c2e56fc4a` | Pending: refresh exact-head review |
 | `contract/workspace-read-request-v1` | `5293604af5272644da67cd8f3a4438dbeba5cd88` | Pending: refresh exact-head review |
@@ -4575,7 +4576,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `fix/authority-action-pin-validation-checkout` | `bc774e6ccbc6bb9861e922486feb72972d80af18` | Scoped source review complete; exact-head CI green; independent review/stack integration pending |
 | `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | Pending: refresh exact-head review |
 | `fix/linux-snapshot-exact-read-length` | `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` | Pending: refresh exact-head review |
-| `fix/native-filesystem-fixture-cleanup` | `784734cfd080ea11343ad67ba8af2bc580bc3a59` | Scoped workflow review complete; exact-head Rust CI #47491258840 in progress (6/9 jobs passed) |
+| `fix/native-filesystem-fixture-cleanup` | `6cff3677c0eaabf8d8c23890843feedd80734c5c` | Scoped workflow review complete; exact code-head Rust CI #47491258840 green on all nine jobs; independent native review pending |
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | Duplicate of PR #185 remediation; scoped diff reviewed; duplicate PR #186 closed, branch retained for final audit |
 | `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | Pending: refresh exact-head review |
 | `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | Pending: refresh exact-head review |
@@ -4794,7 +4795,7 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Branch inventory and review tally
 - Live census: **188 unique branch names** across the two GitHub branch-list pages. All 188 names are represented in the tracker after adding the duplicate follow-up branch.
-- Seven entries from the original 73-branch stale/missing exact-head backlog now have scoped exact-head reviews: `architecture/action-contracts`, `architecture/polyglot-foundation`, `ci/automated-quality-gates`, `fix/authority-action-pin-validation-checkout`, `ci/lock-authority-cargo-dependencies`, `ci/native-filesystem-platform-matrix`, and `ci/pin-authority-workflow-actions`. **66 remain pending** in that original queue. The two fixture-teardown branch records are tracked separately.
+- Eight entries from the original 73-branch stale/missing exact-head backlog now have scoped exact-head reviews: `architecture/action-contracts`, `architecture/polyglot-foundation`, `ci/automated-quality-gates`, `fix/authority-action-pin-validation-checkout`, `ci/lock-authority-cargo-dependencies`, `ci/native-filesystem-platform-matrix`, `ci/pin-authority-workflow-actions`, and `ci/pin-rust-toolchain-version`. **65 remain pending** in that original queue. The two fixture-teardown branch records are tracked separately.
 - **All branches reviewed: NO.** Branch-name census is complete for this snapshot; the repository-wide exact-head review, independent security approvals, stack reconciliation and final secondary audit are not complete.
 - PR #140 exact-head workflow run [#47490484126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47490484126) is now fully successful, including all four native build jobs and VSIX packaging/contents validation.
 - No PRs were merged in this pass. PR #186 was closed unmerged because it duplicated PR #185. No branches were deleted. No privileged production capability was enabled.
@@ -4822,3 +4823,27 @@ Every branch below remains pending unless the dated review register explicitly r
 - Live census remains **188 unique branch names**, all represented in the tracker. Branch-name inventory is not code-review completion.
 - PR #185 run #47491258840 remains in progress at its recorded six-of-nine successful jobs; wait for the three remaining Windows/macOS jobs before declaring cleanup validation complete.
 - Next explicit backlog row: `ci/pin-rust-toolchain-version`. Continue with exact current head, compiler version selection and build reproducibility evidence. Keep PR #53's missing exact-head Rust/Contract validation and Windows/Cargo stack divergence as active blockers.
+
+
+## Follow-up validation and stack reconciliation — PRs #185, #143 and #187 (2026-12-05)
+
+### PR #185 — native fixture teardown
+- Rust Core Tests [#47491258840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491258840) completed successfully at workflow code head `784734cfd080ea11343ad67ba8af2bc580bc3a59`: all nine jobs passed. Step-level checks confirm all three Ubuntu bind-mount boundary/teardown steps passed; all four macOS nested APFS boundary/detach steps passed; both Windows Server NTFS VHDX fixture/cleanup jobs passed.
+- Current PR branch head is documentation-only successor `6cff3677c0eaabf8d8c23890843feedd80734c5c`, recording the exact run in `docs/security/NATIVE_FILESYSTEM_CI_MATRIX.md`. PR #185 remains open/draft pending independent native security review and wider stack acceptance.
+
+### PR #143 — immutable action pins / checkout credentials
+- Re-reviewed the current branch head `5385c688eb3abd14a39a61425b56d51de48bbc4d`. Both pinned checkout steps now set `persist-credentials: false`; the review note was corrected to supersede the earlier default-true statement.
+- Code-head run [#47491495866](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491495866) was cancelled when a documentation successor was pushed while the four build jobs were running. It is not a green CI result. The equivalent workflow changes are carried forward into the reconciled PR #187 stack below; keep PR #143 draft pending stack reconciliation and independent source/dependency review.
+
+### PR #152 — Rust compiler version pin review and reconciled replacement PR #187
+- Reviewed PR #152 branch `ci/pin-rust-toolchain-version` at current head `650092221dce59a3012e6eb766573b6ad5d52e26`. Its substantive change sets the pinned `dtolnay/rust-toolchain` action input to `toolchain: 1.100.0`; exact code-head run [#45592636656](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45592636656) passed the four native targets and VSIX package checks. No PR-local defect was confirmed in the compiler pin.
+- **Stack blocker:** PR #152 was based on old PR #145 head `e439dd86ae40aed01cf348bc32bc051bef7a74f6`; current PR #145 head is `bc774e6ccbc6bb9861e922486feb72972d80af18`. The branches are diverged and #152/#153 do not inherit the current YAML-aware validator/checkout fix. No blind rebase/cherry-pick was performed.
+- Created reconciled draft PR [#187](https://github.com/Veeresh-11/Loco-Agent/pull/187), branch `ci/pin-rust-toolchain-version-reconciled`, directly from current PR #145 head `bc774e6...`. It applies the Rust 1.100.0 pin while preserving the current validator and checkout credential hardening. This avoids replaying the old divergent history. The Cargo.lock/`--locked` follow-up remains separate.
+- Exact-head Authority Native Artifact Builds run [#47491620928](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491620928) is in progress. Immutable-action validation passed; four native build jobs are running and VSIX packaging has not yet completed. No current-head success is claimed. PR #187 remains open/draft.
+- PR #152 remains open/draft pending PR #187's exact-head result and later duplicate/supersession disposition; no branch is deleted.
+
+### Branch inventory and next queue
+- Live census: **189 unique branch names** across the two branch-list pages. All 189 names are represented in the tracker after adding `ci/pin-rust-toolchain-version-reconciled`.
+- Eight entries from the original 73-branch exact-head backlog now have scoped reviews; **65 remain pending**. The two fixture-teardown branch records and the reconciled compiler-pin branch are tracked separately from that original stale/missing queue.
+- **All branches reviewed: NO.** The census is complete for this snapshot; repository-wide exact-head review, independent approvals, stack reconciliation and final secondary audit remain incomplete.
+- Next explicit backlog row: `ci/vsix-package-boundary`. Continue its current-head package-boundary review while monitoring PR #187's native build/package run. Do not merge/close the remaining feature stacks until their inherited validator, lockfile, compiler, artifact and independent-review gates are resolved.
