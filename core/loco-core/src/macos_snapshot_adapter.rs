@@ -404,7 +404,8 @@ mod tests {
   let path_offset = reference_offset + std::mem::size_of::<libc::attrreference_t>();
   let mut unaligned = valid.clone();
   unaligned.insert(path_offset, 0);
-  unaligned[..4].copy_from_slice(&(unaligned.len() as u32).to_ne_bytes());
+  let unaligned_len = unaligned.len() as u32;
+  unaligned[..4].copy_from_slice(&unaligned_len.to_ne_bytes());
   let mut reference = unsafe {
    std::ptr::read_unaligned(
     unaligned.as_ptr().add(reference_offset).cast::<libc::attrreference_t>()
