@@ -41,3 +41,14 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## PR #152 scoped Rust compiler pin review — 2026-12-05
+
+Re-reviewed PR #152 at code head \`d2a574aaf3446a092c2106a082cbf166ea6c963a\`. Its only unique source change sets the pinned \`dtolnay/rust-toolchain\` action's \`toolchain\` input to \`1.100.0\`; this pins the compiler version rather than merely pinning the action implementation. The pinned action manifest passes this input to rustup toolchain installation and version selection.
+
+Exact-head Authority Native Artifact Builds [run #45592636656](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45592636656) passed immutable-action validation, all four native target builds using Rust 1.100.0, artifact staging/upload, VSIX packaging and four executable archive-membership checks. The trusted-main attestation job was skipped as expected on the PR event. No PR-local defect was confirmed in the one-step compiler pin.
+
+**Stack reconciliation blocker:** PR #152 is based on the older PR #145 head \`e439dd86ae40aed01cf348bc32bc051bef7a74f6\`. The current PR #145 branch has advanced two commits (YAML-aware validator and its review note) to \`bc774e6ccbc6bb9861e922486feb72972d80af18\`. Comparing current #145 against #152 reports 1 commit ahead / 2 behind, status diverged, with merge base at the old \`e439dd86...\`. Therefore #152 and child #153 do **not** inherit the latest YAML-aware action-pin validator; their successful CI used the older regex validator. Reconcile this stack in a git-enabled checkout and rerun exact-head CI before integration.
+
+Pinning rustc 1.100.0 still does not pin hosted runner images, linkers/SDKs or all build inputs. Cargo dependency locking is addressed by child #153. PR #152 remains draft/open pending ancestry reconciliation, updated validator integration, lockfile/reproducibility gates and independent review.
