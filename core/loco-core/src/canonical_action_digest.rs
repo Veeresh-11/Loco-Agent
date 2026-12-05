@@ -62,6 +62,55 @@ pub fn canonical_action_digest(action: &ProposedAction) -> String {
 mod tests {
     use super::*;
 
+    fn action_from_shared_fixture(value: &serde_json::Value) -> ProposedAction {
+        match value["type"].as_str().expect("fixture action type") {
+            "read_file" => ProposedAction::ReadFile {
+                path: value["path"].as_str().expect("read_file path").to_owned(),
+                max_bytes: value.get("max_bytes").and_then(serde_json::Value::as_u64),
+            },
+            "propose_patch" => ProposedAction::ProposePatch {
+                path: value["path"].as_str().expect("patch path").to_owned(),
+                patch: value["patch"].as_str().expect("patch body").to_owned(),
+                expected_target_sha256: value.get("expected_target_sha256")
+                    .and_then(serde_json::Value::as_str).map(str::to_owned),
+            },
+            "run_command" => ProposedAction::RunCommand {
+                executable: value["executable"].as_str().expect("command executable").to_owned(),
+                args: value["args"].as_array().expect("command args").iter()
+                    .map(|arg| arg.as_str().expect("command arg").to_owned()).collect(),
+                working_directory: value.get("working_directory")
+                    .and_then(serde_json::Value::as_str).map(str::to_owned),
+                timeout_ms: value.get("timeout_ms").and_then(serde_json::Value::as_u64),
+            },
+            other => panic!("unsupported fixture action type: {other}"),
+        }
+    }
+
+    #[test]
+    fn canonical_digest_matches_shared_cross_language_edge_case_fixture() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../contracts/fixtures/canonical-action-digest-v1-edge-cases.json"
+        )).expect("shared canonical digest fixture");
+        let mut digests = std::collections::BTreeMap::new();
+        for vector in fixture["vectors"].as_array().expect("fixture vectors") {
+            let name = vector["name"].as_str().expect("vector name");
+            let action = action_from_shared_fixture(&vector["action"]);
+            let actual = canonical_action_digest(&action);
+            let expected = vector["sha256"].as_str().expect("expected digest");
+            assert_eq!(actual, expected, "shared digest vector: {name}");
+            digests.insert(name.to_owned(), actual);
+        }
+        for pair in fixture["distinctPairs"].as_array().expect("distinct pairs") {
+            let left = pair["left"].as_str().expect("left vector name");
+            let right = pair["right"].as_str().expect("right vector name");
+            assert_ne!(
+                digests.get(left),
+                digests.get(right),
+                "distinct digest pair: {left} vs {right}"
+            );
+        }
+    }
+
     #[test]
     fn canonical_digest_vectors_match_v1_spec() {
         let read = ProposedAction::ReadFile { path: "src/main.rs".into(), max_bytes: Some(1024) };
