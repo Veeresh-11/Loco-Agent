@@ -2243,7 +2243,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/typescript-operation-regression-gate` — reconcile current head/review record
 - `security/windows-bounded-file-snapshot` — PR #53 source/workflow tree reviewed through code commit `b859d3f0f2a1866135cfae9e4f905a03c410526a`; latest security-note/PR head `8f2eb1d925d4d55d3e909b0d0b9b2888713a117f`; handle-bound NTFS allowlist, x64 ABI gates, 128-bit FILE_ID_INFO, selected-root + cross-volume VHDX tests, raw rename-status/path-identity assertions and visible symlink skip are present; no exact-head CI; diverged 19 ahead / 16 behind #52 base; safe ancestry, independent native review pending
 - `security/windows-ffi-x64-abi` — PR #64 scoped exact-head review at `91e9dd335f020caa30df5d9206c465202c574027`; x86_64-only guard and x64 repr(C) size/alignment/offset assertions reviewed; Rust Core Tests 3/3 and Contract Validation passed (`47471799463`, `47471799466`); PR stack 4 ahead / 0 behind declared base; no formal review; independent SDK/FFI approval and full branch ancestry audit pending
-- `security/windows-file-id-info` — scoped code review `f79c1c381ce0ac2657373b0ad7927c103bd885be`; FILE_ID_INFO selectively present in #53; independent FFI and full ancestry review pending
+- `security/windows-file-id-info` — PR #66 scoped exact-head review `f79c1c381ce0ac2657373b0ad7927c103bd885be`; 7 ahead / 0 behind #65 code head `6b101dee9dcad77d048812c2311b4970c15f5030`; FILE_ID_INFO 64-bit volume serial + 128-bit file ID, no legacy fallback, fail-closed query; Rust Core Tests `45182566472` passed Windows/macOS/Ubuntu and Contract Validation `45182566468` passed; independent SDK/FFI review and full stack audit pending
 - `security/windows-native-root-prototype` — scoped source review + exact-head Rust/Contract CI green at `a011062146f225b095d70f371c58d6fb30e47db4`; Windows VHDX selected-root test and cleanup passed; independent FFI/full ancestry review pending
 - `security/windows-ntfs-allowlist` — scoped source review `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`; handle-bound NTFS admission; Rust/Contract CI green (`47469226643` / `47469226646`); non-NTFS native test and independent FFI/full ancestry review pending
 - `security/windows-path-validation-cases` — reconcile current head/review record
@@ -2540,3 +2540,28 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on PR #65 branch; documentation commit `94cf0ee88fb34b211b6ba373a0dd78dae854e880`.
 - **All branches reviewed: NO.** The 186-row live inventory remains the tracking baseline; this pass added scoped reviews for #64 and #65 but does not certify every branch's source and ancestry. No PRs merged/closed and no branches deleted.
 - Next: reconcile PR #65's base to current #64 head without losing its test, rerun exact-head CI, then proceed with the next pending branch in the register. Continue independent native review and the remaining full branch audit.
+
+
+## Execution update — 2026-12-05: PR #66 Windows FILE_ID_INFO scoped code review
+
+### Work and review results
+- Re-read the canonical tracker, refreshed PR #66 metadata, source patch, changed-file list, review submissions, inline threads, branch ancestry and exact-head workflow evidence.
+- Reviewed PR #66 `security/windows-file-id-info` at exact head `f79c1c381ce0ac2657373b0ad7927c103bd885be`, based on PR #65 code head `6b101dee9dcad77d048812c2311b4970c15f5030`. Compare reports **7 ahead / 0 behind**, clean ancestry relative to its declared base. PR #66 remains open/draft; GitHub reports mergeable false.
+- Source diff uses `GetFileInformationByHandleEx(FileIdInfo)` for opened handles and stores the 64-bit volume serial plus full 128-bit file ID. Compile-time x64 layout assertions cover the 24-byte structure. Query failure returns `MetadataUnavailable`; there is no legacy identity fallback. The Windows test checks repeated-open stability and distinction between two files on one volume. No defect found in this scoped diff.
+- Identity is not a permanent/global authorization token: volume restore/clone/reformat, filesystem semantics and ID reuse remain relevant. Approval enforcement must reacquire the target and compare fresh handle-derived identity plus content digest immediately before the operation.
+- Exact-head Rust Core Tests run `45182566472` passed Windows, macOS and Ubuntu; all three Cargo test jobs completed successfully. Contract Validation run `45182566468` passed. No combined status checks, formal review approvals or inline review threads were returned.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on PR #66 branch; documentation commit `e94279875c9899741dcb20b5f665bb3337e8143d`. PR #66's exact head is now documentation-inclusive and requires a fresh exact-head CI run before treating the latest head as validated.
+
+### PR #65 ancestry blocker correction
+- Rechecked PR #65 against current PR #64 head. Compare is **4 ahead / 2 behind**, not the earlier recorded 3 ahead / 2 behind; merge base remains `624a106af15542a7863f10a04a38d5e550c1c28c`. The branches are diverged and PR #65 remains non-mergeable. No synthetic merge, force update or ref movement was attempted because a verified merged tree preserving both branches' source and documentation has not been constructed.
+
+### Branch census and completion status
+- Re-enumerated the live branch pages: **186 live branches / 186 unique names**; second page returned the remaining 86 and no further cursor. The tracker inventory remains 186 unique rows; no missing or stale names were found in the prior full register comparison. The #66 row now records its scoped exact-head review evidence.
+- **All branches reviewed: NO.** This pass reviewed the unique PR #66 source delta and its declared ancestry only. The 186-branch register remains a backlog; many branches still need current-head unique-diff and ancestry review. Independent native security review is also outstanding.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Obtain exact-head Rust Core Tests and Contract Validation for the documentation-inclusive PR #66 head after the security-note update; inspect the Windows job and confirm the FILE_ID_INFO test executed.
+2. Continue with the next unreviewed branch in the native filesystem dependency chain; do not treat #66's scoped review as review of inherited #65/#64 code.
+3. Reconcile PR #65 against current #64 in a git-enabled checkout with a verified combined tree; preserve both source changes and docs, then rerun CI on the resulting exact head. Keep all related PRs draft/open until independent native review and stack gates pass.
+4. Continue branch-by-branch review across the 186-row register; retain **All branches reviewed: NO** until every live branch has current unique-diff and ancestry evidence.
