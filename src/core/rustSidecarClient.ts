@@ -285,7 +285,16 @@ function isObject(value: unknown): value is JsonObject {
 }
 
 function isValidId(value: string): boolean {
-  return value.length >= 1 && value.length <= 128 && /^[A-Za-z0-9._:-]+$/.test(value);
+  if (value.length < 1 || value.length > 128) return false;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    const allowed = (code >= 0x41 && code <= 0x5a) ||
+      (code >= 0x61 && code <= 0x7a) ||
+      (code >= 0x30 && code <= 0x39) ||
+      code === 0x2e || code === 0x5f || code === 0x3a || code === 0x2d;
+    if (!allowed) return false;
+  }
+  return true;
 }
 
 function delay(milliseconds: number): Promise<void> {
