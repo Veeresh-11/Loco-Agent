@@ -160,3 +160,13 @@ Reviewed PR #173 at exact head `9e36e45b46f4becf4e84fb18d3a465ce84a26257`; scope
 Exact-head Rust Core Tests [run #46566005736](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46566005736) passed Ubuntu, Windows and macOS; Contract Validation [run #46566005741](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46566005741) passed. The macOS test ran and the suite reported 130 passed, 0 failed and 1 ignored; nested APFS fixture preparation, boundary verification and cleanup passed.
 
 The declared parent advanced by one documentation-only commit, leaving PR #173 4 ahead / 1 behind and diverged, though GitHub reports mergeable=true. Keep the PR open pending parent ancestry reconciliation and independent native security review.
+
+
+
+## Current-head review refresh — PR #173 nested System/Library firmlink test (2026-12-05)
+
+Reviewed PR #173 at current head cc18d013ef4f535844cbb2411749c48c3e8ebc09; review comment #6202167277. Current head is documentation-only after tested code head 9e36e45b46f4becf4e84fb18d3a465ce84a26257. The test reads the OS firmlink map, filters /System/Library/ entries, checks the no-firmlink path against the Data-volume target and requires preflight FirmlinkBoundary rejection; an empty matching set fails.
+
+Exact code-head Rust Core Tests #46566005736 passed Ubuntu/Windows/macOS and Contract Validation #46566005741 passed. The macOS test ran; suite reported 130 passed, 0 failed, 1 ignored. APFS fixture preparation, boundary verification and cleanup passed.
+
+The live parent feat/macos-bulk-firmlink-preflight is 8eb89c3e26f4f4f727d1dfad0c18b1ed8064b37a; PR #173 is 5 ahead / 3 behind, diverged at a52d5b64929c10c3596b45db38ca902ac8f88ecc. Parent changes include the unaligned-reference regression and evidence docs. GitHub mergeability is unresolved. This test is limited to /System/Library mappings; independent native security review remains required.
