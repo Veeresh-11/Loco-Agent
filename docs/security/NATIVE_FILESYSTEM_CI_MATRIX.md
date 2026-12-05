@@ -44,3 +44,15 @@ The Linux `findmnt` filesystem type (`ext4`) is the specific mount type. The `st
 - Windows validation covers Windows Server 2022 build 20348 and Windows Server 2025 build 26100, both x64 with NTFS VHDX mountpoint fixtures. ReFS, FAT variants, network filesystems, other Windows builds, and other architectures remain untested here.
 - macOS evidence is limited to the exact OS builds and architectures listed above. The System/Data firmlink conclusions remain scoped as stated in [the macOS support matrix](MACOS_SNAPSHOT_SUPPORT_MATRIX.md); this document does not broaden those security claims.
 - Passing CI is not independent security review and does not authorize production enablement or merging the security stack.
+
+
+## Fixture teardown review and remediation — 2026-12-05
+
+The current parent workflow was rechecked against the native filesystem cleanup acceptance criteria. The Linux bind-mount and macOS nested-APFS teardown steps previously used `set +e` and unconditional `exit 0`. This could report successful cleanup even when `umount` or `hdiutil detach` failed; the APFS step also removed the sparse-image file without proving the volume had detached.
+
+Remediated on branch `fix/native-filesystem-fixture-teardown-verification`:
+- Linux bind-mount teardown now uses `set -euo pipefail`, checks mount state after unmount, fails if the mount remains, and only then removes workspace/source directories.
+- macOS APFS teardown now uses `set -euo pipefail`, checks mount state after detach, fails if the volume remains mounted, and only then removes the workspace and sparse image.
+- Other fixture teardown steps already perform explicit post-unmount checks and were left unchanged.
+
+The earlier successful matrix runs prove fixture setup and boundary tests, but their old teardown commands did not establish reliable cleanup failure reporting. Exact-head Rust Core Tests must pass after this workflow change before cleanup hardening is considered validated. This is CI-fixture reliability work only; it does not change production filesystem authorization behavior or establish independent security approval.
