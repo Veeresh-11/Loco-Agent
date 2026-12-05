@@ -99,7 +99,7 @@ export class RustSidecarClient implements vscodeDisposable {
     const decision = response.decision;
     if (decision.contractVersion !== POLICY_CONTRACT_VERSION ||
         typeof decision.proposalId !== 'string' || !isValidProposalId(decision.proposalId) ||
-        decision.proposalId !== proposal.proposalId ||
+        decision.proposalId !== requestedProposalId ||
         !['deny', 'approval_required', 'allow'].includes(String(decision.decision)) ||
         typeof decision.reasonCode !== 'string' || !/^[A-Z0-9_]{1,64}$/.test(decision.reasonCode) ||
         typeof decision.message !== 'string' || decision.message.length > 2000) {
