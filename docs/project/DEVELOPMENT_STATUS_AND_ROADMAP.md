@@ -182,7 +182,7 @@ This follow-up adds two Windows-only snapshot-adapter tests:
 1. Reject an intermediate directory symbolic link before it can redirect traversal to an outside target.
 2. Reject a final-file symbolic link rather than opening and reading its outside target.
 
-These exercise the symlink reparse-point path separately from the NTFS mount-point junction path covered by PR #57. Tests use the standard Windows symlink creation APIs and return early when the runner does not grant symlink creation rights; CI logs and runner policy must therefore be checked before claiming the symlink test bodies actually exercised the attack. No production adapter behavior changes.
+These exercise the symlink reparse-point path separately from the NTFS mount-point junction path covered by PR #57. The two snapshot-adapter tests added here use the standard Windows symlink creation APIs and deliberately `expect` creation to succeed: if the runner lacks symlink privileges, the test fails rather than silently skipping the security assertion. The older lower-level `rejects_directory_symlink_when_creation_is_permitted` helper still contains a permission-based early return; do not treat that helper alone as proof that symlink coverage executed. Check the Windows job logs for the two new test names. No production adapter behavior changes.
 
 ## 6. Roadmap and remaining work
 
@@ -271,3 +271,12 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+### Scoped source review — PR #58 symlink reparse coverage (2026-12-05)
+
+- Reviewed the two unique test additions in `core/loco-core/src/windows_root_handle.rs`: intermediate directory symlink and final-file symlink, each pointing to an outside sentinel.
+- Both tests require Windows symlink creation to succeed with `expect`, then assert snapshot acquisition returns `AcquisitionFailed`. This is stronger than silently skipping when Developer Mode/privilege is unavailable; the Windows runner must provide the required privilege or the job fails.
+- The tests exercise separate reparse positions (intermediate directory and final file), complementing PR #57's NTFS mount-point junction coverage. No production adapter behavior is changed.
+- Review finding: PR #58 branch is currently behind its updated PR #57 base by two commits. Reconcile the new deterministic-junction test and roadmap update from #57 before treating the stack as current or accepting #58 CI as validation of the latest parent.
+- PR #58 remains open/draft. Scoped diff review only; inherited history and full branch review remain pending.
