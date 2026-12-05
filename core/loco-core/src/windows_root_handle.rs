@@ -1292,23 +1292,40 @@ mod tests {
         let writer = thread::spawn(move || {
             writer_barrier.wait();
             let mut replacements = 0usize;
+            let mut blocked_by_open_handle = 0usize;
             for index in 0..200 {
                 let active = writer_workspace.join("nested");
                 let held = writer_workspace.join(format!("nested-held-{index}"));
-                // A retained child handle denies delete sharing. If the rename
-                // wins before acquisition, the junction is installed and the
-                // reader must reject it rather than follow it.
-                if std::fs::rename(&active, &held).is_ok() {
-                    create_junction(&active, &writer_outside);
-                    thread::yield_now();
-                    std::fs::remove_dir(&active).unwrap();
-                    std::fs::rename(&held, &active).unwrap();
-                    replacements += 1;
-                } else {
-                    thread::yield_now();
+
+                // Descendant directory handles intentionally omit
+                // FILE_SHARE_DELETE. A concurrent rename may therefore fail
+                // with ERROR_SHARING_VIOLATION while capture holds that handle.
+                // Count that specific outcome as a blocked adversarial mutation;
+                // every other OS error remains a test failure.
+                match std::fs::rename(&active, &held) {
+                    Ok(()) => {
+                        create_junction(&active, &writer_outside);
+                        thread::yield_now();
+
+                        // A successful rename proves the adapter did not hold
+                        // this directory with delete sharing at this instant.
+                        // Remove the temporary junction and restore the real
+                        // directory. Any cleanup/restore error is unexpected:
+                        // do not silently count a partial replacement attempt.
+                        std::fs::remove_dir(&active)
+                            .expect("temporary outside junction must be removable");
+                        std::fs::rename(&held, &active)
+                            .expect("held workspace directory must be restorable");
+                        replacements += 1;
+                    }
+                    Err(error) if error.raw_os_error() == Some(32) => {
+                        blocked_by_open_handle += 1;
+                    }
+                    Err(error) => panic!("unexpected directory rename error: {error}"),
                 }
+                thread::yield_now();
             }
-            replacements
+            (replacements, blocked_by_open_handle)
         });
 
         barrier.wait();
@@ -1334,8 +1351,15 @@ mod tests {
             }
         }
 
-        let replacements = writer.join().unwrap();
-        assert!(replacements > 0, "race writer did not complete any directory replacements");
+        let (replacements, blocked_by_open_handle) = writer.join().unwrap();
+        assert!(
+            replacements > 0,
+            "race writer did not complete any directory replacements"
+        );
+        assert!(
+            blocked_by_open_handle > 0,
+            "race did not observe a rename blocked by an open non-delete-shared directory handle"
+        );
         let final_capture = adapter.capture(&request).unwrap();
         assert_eq!(final_capture.bytes(), b"inside-workspace");
     }
