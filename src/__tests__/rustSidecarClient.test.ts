@@ -15,6 +15,7 @@ class FakeChild extends EventEmitter {
   mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' | 'wrong-proposal-id' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation'];
   workspaceHandle = 'a'.repeat(64);
+  lastEvaluatedProposalId?: unknown;
 
   constructor() {
     super();
@@ -30,6 +31,7 @@ class FakeChild extends EventEmitter {
           server: { name: 'loco-rust-authority', version: '0.1.0', capabilities: this.capabilities }
         };
       } else if (request.messageType === 'evaluate') {
+        this.lastEvaluatedProposalId = request.proposal?.proposalId;
         response = {
           protocolVersion: '2.0', messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
@@ -99,6 +101,20 @@ describe('RustSidecarClient protocol v2', () => {
     child.mode = 'wrong-proposal-id';
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
       .rejects.toThrow(/invalid sidecar decision payload/i);
+    expect(child.killed).toBe(true);
+  });
+
+  it('binds the decision to an immutable proposal snapshot when the caller mutates its input', async () => {
+    child.mode = 'wrong-proposal-id';
+    const proposal: Record<string, unknown> = {
+      contractVersion: '1.0',
+      proposalId: 'p-1'
+    };
+    const pending = client.evaluate(proposal);
+    proposal.proposalId = 'other-proposal';
+
+    await expect(pending).rejects.toThrow(/invalid sidecar decision payload/i);
+    expect(child.lastEvaluatedProposalId).toBe('p-1');
     expect(child.killed).toBe(true);
   });
 
