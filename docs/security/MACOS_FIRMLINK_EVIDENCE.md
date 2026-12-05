@@ -148,3 +148,15 @@ At code head `4b360a3b24d866bea06230679e1a011d809206ea`, both findings from the 
 2. The diagnostic path-API continuation policy now treats a `getattrlistat()` syscall error as recorded evidence and continues to the independent `openat()` + `fgetattrlist()` observation. A malformed successful result remains an early return; omitted attributes and syscall errors continue. The synthetic policy test covers syscall error, omitted attribute, present attribute and malformed result.
 
 The updated C source and tests were re-fetched and checked for the new helper signature, continuation branch and test cases. Exact-head TypeScript CI, Rust Core Tests and Contract Validation have not yet appeared for this commit. These fixes are therefore **implemented but not yet CI-validated**. Re-run all relevant workflows and inspect the macOS strict C compile, synthetic fixtures, native probe and cleanup before marking complete. PR #176 remains draft/open. This does not resolve issue #74, prove general firmlink confinement, or replace independent native security review.
+
+
+## PR #176 exact-head CI completion — 2026-12-05
+
+The fake-child proposal-ID test fixture was corrected at code head `ec5eebaf6bb6ebed830c18555f0a9db519d8ffe4`: by default it now echoes the submitted proposal ID, while the mismatch test retains an explicit override. This resolves the test-only cause of the prior Node 20/22 failure; no production validator change was required for that failure.
+
+Exact-head validation now passes:
+- TypeScript CI #47478343873 — Node 20 and Node 22 passed.
+- Rust Core Tests #47478343939 — Ubuntu, macOS and Windows passed.
+- macOS job #145543041787 compiled the native C probe and synthetic fixture harness with `clang -Wall -Wextra -Werror`. The path/descriptor continuation policy tests passed, all synthetic bulk-record fixtures passed, the native metadata probe succeeded, the nested APFS fixture and boundary test succeeded, and fixture cleanup succeeded. Rust macOS core tests reported 121 passed, 0 failed, 1 ignored.
+
+No Contract Validation run is associated with this latest code head; that gate remains unconfirmed. The ignored Rust test is not counted as a pass; the workflow's real nested APFS mount-boundary step independently passed. PR #176 remains draft/open. The diagnostic is still not an authorization signal; issue #74 and independent native security review remain acceptance gates.
