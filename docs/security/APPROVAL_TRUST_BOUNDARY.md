@@ -152,3 +152,11 @@ The approval-store follow-up adds bounded persistent cleanup during challenge is
 The in-memory monotonic deadline registry remains separately capped at 1,024 outstanding entries and prunes expired deadlines. The issuance lock order is SQLite write transaction followed by the shared deadline mutex, matching consumption's database-before-cache ordering to avoid lock inversion. A cache entry is inserted before transaction commit and removed if commit fails, so another connection cannot observe a committed row before its in-process deadline is available.
 
 These are row-count and per-operation cleanup bounds, not a byte-level SQLite/WAL quota or a full audit-retention policy. SQLite page reuse/checkpoint behavior, filesystem quota, database ACLs, same-user tampering, and audit-log retention remain separate work. The challenge store is still a prototype and cannot authorize production writes or commands.
+
+
+
+## Current-head source review — PR #89 persistent approval retention (2026-12-05)
+
+Reviewed PR #89 at exact head 5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9; review comment #6202254240. The 4,096-row persistent cap, 256-row bounded cleanup, IMMEDIATE transaction serialization, 1,024-entry monotonic cache cap and transaction→cache lock order are present. Rust Core Tests #45326697672 and Contract Validation #45326697669 passed.
+
+Blocking inherited issue: issue() and consume() sample wall/monotonic clocks before acquiring the SQLite IMMEDIATE transaction. A five-second busy wait can make expiry/cleanup checks stale. Descendant PR #90 moves both samples after lock acquisition and adds deterministic busy-handler synchronization tests; its macOS CI job is cancelled, so full validation remains incomplete. Keep PR #89 draft/open and do not accept independently of #90 and independent security review.
