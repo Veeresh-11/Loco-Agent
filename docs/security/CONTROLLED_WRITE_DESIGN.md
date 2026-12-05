@@ -657,3 +657,11 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Aligned optional Rust Option<T> deserialization with the schema by allowing explicit null for proposalId, actionType, reasonCode, actionDigest and details; added matching Rust/Python acceptance tests.
 - Tightened Rust timestamp validation to reject leap-second seconds=60, matching the configured RFC3339 validator's behavior. Accepted UTC, fractional-second and numeric-offset forms remain covered.
 - Latest source/schema/test/workflow head before this documentation update: 98e7ad9b27a24022f09c8ec6aa86a4143ff6c457. The initial failure is not treated as resolved until fresh exact-head Contract Validation and Rust Core Tests complete successfully.
+
+
+## Scoped source review — PR #181 audit-event contract parity (2026-12-05)
+
+- Reviewed current Rust DTO/validator, JSON Schema, Python schema tests and contract-validation workflow on PR #181. The scoped diff aligns timestamp length/calendar syntax, non-whitespace identifiers, Unicode character-count bounds, detail limits, optional-null semantics, reason-code/digest formats, and registered RFC3339 format checking.
+- No confirmed schema/Rust mismatch or actionable defect found in this scoped diff. The timestamp field is syntax/calendar validated only; it is not a trusted clock or chronology assertion. The DTO does not redact sensitive detail values; callers must not treat validation as a redaction boundary.
+- Exact-head Contract Validation `47392855340` and Authority Native Artifact Builds `47392855360` passed. Rust Core Tests `47392855298` had eight successful matrix jobs and one cancelled macOS 26 arm64 job (`145250730116`); the job-only rerun request succeeded. Re-check the resulting run before calling the matrix green.
+- PR #181 remains draft/open; no formal review submissions or inline threads were present. This is scoped PR-diff review, not full branch ancestry review or independent security approval.
