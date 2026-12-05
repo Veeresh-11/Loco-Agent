@@ -4568,7 +4568,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `2fa3e0c08b025c6b2b91be39c0676d7ea126c8d4` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4 |
 | `docs/complete-typescript-operation-inventory` | `3416964f94bf021ff8295b82d05f21c12a045ed2` | Pending: refresh exact-head review |
 | `docs/macos-volume-boundary-validation` | `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` | Pending: refresh exact-head review |
-| `docs/project-progress-tracker` | `c65a9903cfa186e7b181e1750d4f4b311de386ae` | Tracker self-update; documentation-only maintenance branch; SHA will advance with this tracker commit |
+| `docs/project-progress-tracker` | `0f801ec45f5efdc7604756aa7dff3ebead958bfb` | Tracker self-update; documentation-only maintenance branch; SHA will advance with this tracker commit |
 | `docs/protocol-v2-production-integration-gap` | `4a2be06d7fcb408b2141c3af7b77882c78d4c720` | Pending: refresh exact-head review |
 | `docs/tracker-mainline-reconciliation` | `68653695645854b1a04de12a4fdac4bbc15af8b5` | Pending: refresh exact-head review |
 | `feat/macos-bulk-firmlink-preflight` | `ac29b004445a552099d3cdd0887f176af64ae003` | Pending: refresh exact-head review |
@@ -4887,7 +4887,7 @@ Every branch below remains pending unless the dated review register explicitly r
 ## Full branch SHA reconciliation — 2026-12-05
 - Re-fetched both pages of the live branch API: **189 unique branch names**.
 - Every live branch name is represented in this tracker.
-- Exact SHA comparison against the tracker’s recorded branch references: **188 of 189 match**. The sole mismatch is `docs/project-progress-tracker` itself: this update records its current head `c65a9903cfa186e7b181e1750d4f4b311de386ae`, and the tracker commit that records it necessarily advances the branch once more. Refresh that self-reference on the next census.
+- Exact SHA comparison against the tracker’s recorded branch references: **188 of 189 match**. The sole mismatch is `docs/project-progress-tracker` itself: this update records its current head `0f801ec45f5efdc7604756aa7dff3ebead958bfb`, and the tracker commit that records it necessarily advances the branch once more. Refresh that self-reference on the next census.
 - This SHA match tally is not a code-review tally. **All branches reviewed: NO**; the original stale/missing exact-head code-review queue has 64 pending entries, and the consolidated feature branch remains a partial high-risk review.
 
 ## Follow-up branch review — workspace read request v1 contract (2026-12-05)
