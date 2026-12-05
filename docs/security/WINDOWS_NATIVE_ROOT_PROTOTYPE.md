@@ -97,3 +97,11 @@ Exact-head Rust Core Tests and Contract Validation must pass before these change
 - Exact-head Rust Core Tests run `47473956225` and Contract Validation run `47473956178` were in progress at the review poll. Ubuntu completed successfully; macOS and Windows jobs were still running, with Windows preparing the VHDX fixture. Contract validation had completed schema/TypeScript stages and was executing Rust tests. Do not mark CI passed until both workflows conclude successfully and the Windows mount fixture cleanup step succeeds.
 - No formal GitHub review submissions or inline review threads were present. This source review is not independent Windows SDK/FFI approval.
 - Remaining acceptance gates: final exact-head CI, successful real secondary-volume selected-root test and detach/cleanup, independent native FFI/NTSTATUS review, and full branch ancestry review. Keep PR #52 draft/open; no merge, close, or branch deletion is authorized by this review.
+
+
+## CI failure triage — selected mounted-folder root test compile fix (2026-12-05)
+
+- The exact-head Rust Core Tests run `47472080134` passed Ubuntu and macOS but failed the Windows compile step. Windows job `145522829898` reported E0277 at the selected-mounted-folder assertion: formatting `Result<WindowsDirectoryHandle, WindowsRootError>` with `{:?}` required `WindowsDirectoryHandle: Debug`. The VHDX fixture preparation and detach cleanup succeeded; the selected-root test did not execute because the test target failed to compile.
+- Added `#[derive(Debug)]` to `WindowsDirectoryHandle`; its owned `File` member implements `Debug`. This is a test diagnostic/trait-bound correction and does not alter root acquisition, NTFS admission, handle-relative opens, share modes, or authorization behavior.
+- Source fix commit `018c877f2ec74ab87ba29d3adaf9fd5c20a933fa`. PR #52 subsequently advanced to exact head `d78454a8e479ab7f495e4499fa519035d45ea652`; Rust Core Tests `47474043379` and Contract Validation `47474043443` were running at the latest poll. Treat the earlier failed run as superseded only after these exact-head workflows pass and Windows selected-root test plus VHDX detach complete successfully.
+- PR #52 remains draft/open; independent Windows SDK/FFI review and full branch ancestry review remain open gates.
