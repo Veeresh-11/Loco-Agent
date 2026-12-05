@@ -167,3 +167,15 @@ Reviewed PR #112 at exact head da6b484b908fc56364e43bbfa01aad0b3de85739. The sco
 Exact-head Rust Core Tests [#45949106596](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45949106596) passed all nine matrix jobs; Contract Validation [#45949106692](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45949106692) passed. Both Windows Server 2022/2025 jobs reported 124 passed / 0 failed / 1 ignored; the real secondary NTFS volume fixture and the all-zero/nonzero file-ID tests passed. macOS 15 arm64 and Intel each reported 130 passed / 0 failed / 1 ignored. These are exact-runner observations, not universal platform guarantees.
 
 Disposition unchanged: retain OBJ_DONT_REPARSE, post-open checks, and fail-closed behavior. The user-mode NtCreateFile documentation caveat remains unresolved; the tested matrix does not cover other Windows releases, architectures, filesystems, redirectors, or filter drivers. Keep PR #112 draft/open pending authoritative contract clarification and independent native security review.
+
+
+## PR #117 scoped source review — Windows SDK C11 ABI probe (2026-12-05)
+
+Reviewed the exact merged PR #117 head `34392a1594160fa616944d6e8aca5e64dd640471` and all three changed paths: the Rust Core Tests workflow, this audit document, and `scripts/windows-ffi-abi-probe.c`.
+
+- The C11 probe includes the installed SDK's `windows.h` and `winternl.h`, then uses `_Static_assert` to check x64 sizes, alignments and field offsets for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, and `FILE_ID_INFO`.
+- It asserts `OBJ_DONT_REPARSE == 0x1000`, that the flag is included in `OBJ_VALID_ATTRIBUTES`, and that `FileIdInfo == 18`. A typed `NTAPI` function pointer initialized from the SDK's `NtCreateFile` declaration checks the complete function signature at compile time.
+- The workflow invokes MSVC `cl.exe /std:c11 /W4 /WX /c` on Windows runners. The compile step passed on Windows Server 2022 and Windows Server 2025 in Rust Core Tests run [#45358492846](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45358492846); both Windows jobs also passed core tests and the real secondary-NTFS-volume mount-boundary test, followed by successful fixture detach/cleanup.
+- No formal review submissions or inline review threads were present. PR #117 was merged into `test/macos-15-firmlink-matrix`; comparison now shows that target branch is 26 commits ahead of the PR head, with the PR head as merge base and no unique commits remaining on the PR branch.
+
+Scoped disposition: no defect found in the C11 probe or its workflow integration. This is compile-time ABI corroboration for the two installed x64 SDK/MSVC combinations, not runtime validation of every Windows release, architecture, filesystem or filter-driver environment. It does not resolve the separate published-contract ambiguity around user-mode `NtCreateFile` with `OBJ_DONT_REPARSE`, and it is not independent security approval. Keep the broader Windows FFI/snapshot stack gated on that unresolved contract and independent native review.
