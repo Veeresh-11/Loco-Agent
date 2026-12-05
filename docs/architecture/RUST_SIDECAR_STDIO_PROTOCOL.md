@@ -101,3 +101,30 @@ The Rust binary target `loco-authority` now implements the child side of this v1
 Rust integration tests cover handshake/evaluate/shutdown, correlation, evaluate-before-handshake, unknown proposal fields, duplicate IDs, and oversized frames.
 
 The child process cannot enforce a handshake timeout while blocked on stdin; the parent must enforce handshake and request deadlines and terminate/reap the child. EOF exits cleanly. Malformed frames and fatal protocol violations exit nonzero with stderr-only diagnostics. The TypeScript process launcher, packaging of per-platform binaries, parent-side framing, restart budget, and end-to-end cancellation/crash tests are not implemented yet. Therefore this is not yet an integrated sidecar service and cannot be used to authorize privileged operations.
+
+
+## TypeScript parent-side client checkpoint
+
+The TypeScript extension now has an isolated `RustSidecarClient` prototype in `src/core/rustSidecarClient.ts`:
+
+- Spawns the resolved executable directly with `shell: false` and stdin/stdout/stderr pipes; the caller must resolve the executable from the extension's packaged resources, not workspace or provider input.
+- Requires the v1 hello handshake and checks server identity, version, and `proposal_evaluation` capability before evaluating proposals.
+- Serializes requests, permits one outstanding request, correlates responses by requestId, and rejects invalid UTF-8/JSON, invalid envelopes, unexpected IDs, blank frames, and frames over 12 MiB.
+- Enforces handshake, evaluation, and shutdown deadlines; terminates an unresponsive or failed child and uses a bounded three-start lifetime budget with exponential delay for later caller-initiated starts.
+- Retains only a 16 KiB stderr tail and never forwards child stderr to the UI or logs.
+- Does not replay a request after a timeout/crash. A returned `allow` remains a policy result only, not an execution or write capability.
+
+This checkpoint is transport code only. It is not yet wired into the production agent task path, and packaged per-platform binaries are not yet delivered. The legacy TypeScript extension remains the active path. The current prototype tests exercise handshake/correlation, wrong IDs, oversized frames, and single-request behavior; the full crash/cancellation/restart/packaging test matrix remains an exit criterion. The client must not be treated as an authorization boundary.
+
+
+The TypeScript client now accepts an optional `AbortSignal` for evaluation. Cancellation during handshake or evaluation rejects the operation and terminates the child; the request is never replayed. Tests also cover unexpected child exit. This does not yet provide transparent automatic restart: a later caller may retry within the client's bounded three-start lifetime budget.
+
+
+
+## Current-head source review — PR #94 TypeScript parent sidecar client (2026-12-05)
+
+Reviewed PR #94 at exact head d30c70c5f485b2905aed78dd16bb593af3089d8b; review comment #6202209891. Exact-head TypeScript CI #45331451761 passed Node 20/22 (install, compile, tests and scoped lint).
+
+Blocking contract finding: the client correlates outer requestId but does not bind decision.proposalId to the outbound proposal. Require exact equality before returning. Descendant PR #179 adds the binding. Additional findings: JSON.parse accepts duplicate keys (addressed by descendant #177); isValidId uses a JavaScript $ end-anchor that accepts a final line terminator; public start() can leave a child alive on malformed hello/stream failure because fail() rejects without terminating; lint scope was narrowed to only sidecar source/test and legacy lint is not run; the workflow uses mutable action refs and checkout credentials are not disabled.
+
+The client remains isolated and not wired into the production task path; platform binaries and the complete lifecycle/packaging matrix are outstanding. Branch is 17 ahead / 0 behind its declared base 9b884836ee1b76aee60be0217d478edb124263db, mergeable=true. Keep PR #94 draft/open and require the descendant fixes and independent review before acceptance.
