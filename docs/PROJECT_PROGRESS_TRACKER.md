@@ -1734,7 +1734,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 
 | Newly observed branch | Current head SHA | Status |
 |---|---|---|
-| `fix/audit-event-contract-parity` | `8b8273eb6672f33fefd83d7a795449a7e295ec55` | Pending — full branch review |
+| `fix/audit-event-contract-parity` | `8b8273eb6672f33fefd83d7a795449a7e295ec55` | Scoped source review completed for PR #181; Rust/schema parity, bounds, timestamp validation, null semantics, tests and workflow reviewed; full branch ancestry and independent security review pending |
 | `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | Pending — full branch review |
 | `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | Pending — full branch review |
 | `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | Pending — full branch review |
@@ -2288,3 +2288,30 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 1. Poll #47473956225 and #47473956178 until both conclude; inspect Windows job steps and fixture cleanup specifically. If any failure occurs, fix on the PR branch and rerun against the resulting exact head.
 2. Once #52 is validated, resume the dependent Windows snapshot adapter work at PR #53. Its current head `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2` has no CI runs returned and still needs #52's handle-bound NTFS admission reconciled into its own tree, plus exact-head FILE_ID_INFO validation and mounted-folder coverage.
 3. Continue branch-by-branch exact-head/ancestry review using the live inventory above; retain **All branches reviewed: NO** until every branch is individually accounted for.
+
+
+## Execution update — 2026-12-05: PR #52 Windows compile fix and PR #181 audit-event contract review
+
+### PR #52 — exact-head CI failure triage and correction
+- Re-fetched PR #52 current head `d9ddffba19af13149ab3211abfb0729aa2737710`. Rust Core Tests run [#47472080134](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47472080134) completed with Ubuntu and macOS success but Windows failure; Contract Validation [#47472080139](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47472080139) passed.
+- Inspected failed Windows job `145522829898`. The failure is a compile-time E0277 in the new selected-mounted-folder test: its assertion formats `Result<WindowsDirectoryHandle, WindowsRootError>` with `{:?}`, but `WindowsDirectoryHandle` lacked `Debug`. The VHDX fixture was prepared successfully and detached successfully; the selected-root test itself was skipped because compilation failed.
+- Corrected the test-only diagnostic requirement by deriving `Debug` for `WindowsDirectoryHandle`; its contained `File` supports Debug. No acquisition, filesystem-admission, share-mode, or authorization behavior changed.
+- Fix commit: `018c877f2ec74ab87ba29d3adaf9fd5c20a933fa` on `security/windows-native-root-prototype`. Fresh exact-head workflows had not yet appeared at the time of this tracker update. **PR #52 remains draft/open and validation-pending**; do not count the prior Windows failure as resolved until new Windows tests and fixture detach pass.
+
+### Next branch source review — PR #181 / `fix/audit-event-contract-parity`
+- Refreshed PR #181: open/draft, exact head `8b8273eb6672f33fefd83d7a795449a7e295ec55`, base `build/authority-native-artifact-matrix` at `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; compare is 13 ahead / 0 behind. Unique changed files: contract-validation workflow, audit-event JSON Schema, Python schema tests, Rust audit-event DTO/validator, and controlled-write design note.
+- Reviewed the exact current Rust validator and schema: bounded RFC3339 syntax/calendar validation; 64-byte timestamp maximum; non-whitespace identifiers; character-count bounds (128 IDs/keys and 2,000 detail strings); 32-detail cap; ASCII reason-code and 64-hex digest constraints; explicit-null parity for optional Rust `Option` fields; and `FormatChecker` registration via pinned `rfc3339-validator` dependency.
+- Reviewed tests for impossible dates, missing timezone, invalid offset/seconds, leap-year behavior, Unicode character-count boundaries, null option fields, detail-key/value bounds and format-checker activation. No confirmed source/schema mismatch or actionable defect was found in this scoped diff. Timestamp validation is syntax/calendar validation only; it does not authenticate the clock or event chronology. The DTO does not redact sensitive values, as its explicit test documents.
+- No submitted reviews, inline review threads, or discussion comments were present. Exact-head Contract Validation run `#47392855340` passed; Authority Native Artifact Builds `#47392855360` passed. Rust Core Tests `#47392855298` was marked failed because macOS 26 arm64 job `145250730116` was cancelled while the other eight matrix jobs passed (Windows 2022/2025, Ubuntu 22/24/26, macOS 15 arm64/Intel and macOS 26 Intel). Requested a rerun of only the cancelled macOS 26 arm64 job; rerun request succeeded, but its new run/result was not yet visible at the time of this update.
+- Disposition: PR #181 remains draft/open pending the macOS 26 arm64 rerun, exact-head CI confirmation, independent review, and full branch ancestry review. This is a scoped PR diff review, not full review of all inherited history.
+
+### Repository-wide branch inventory and review status
+- Re-fetched both GitHub branch pages: **186 current branch names** (100 + 86), 186 unique. The existing tracker register contains **186 unique rows**; no missing current branch names and no stale register names.
+- Updated the existing coding-review register row for `fix/audit-event-contract-parity` to record the scoped PR #181 review and preserve the remaining ancestry/independent-review status.
+- **All branches reviewed: NO.** The 186-row register contains branches still pending full source/ancestry review; scoped PR reviews, green CI, or a branch's presence in the register do not count as full review. This pass adds one scoped PR #181 review and one PR #52 CI-fix record; it does not complete the full 186-branch audit.
+- No PRs merged/closed and no branches deleted. PR #52 and #181 remain open/draft. Privileged workspace writes, patch application, approval grants and command execution remain disabled.
+
+### Next task
+1. Poll the new exact-head PR #52 workflows for `018c877f2ec74ab87ba29d3adaf9fd5c20a933fa`; if Windows fails, inspect the new log and correct the root cause before proceeding.
+2. Poll the rerun of PR #181's cancelled macOS 26 arm64 job and update exact-head CI status.
+3. Continue the branch register in dependency order with the next pending code-bearing authority/security branch, while retaining the full ancestry audit and secondary audit as final gates.
