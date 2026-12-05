@@ -4559,7 +4559,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `ci/pin-authority-workflow-actions` | `5385c688eb3abd14a39a61425b56d51de48bbc4d` | Scoped workflow review complete; checkout credentials disabled; exact code-head run #47491495866 cancelled by successor push; reconciled superset validation tracked in PR #187 |
 | `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Scoped compiler-pin review complete; old PR #152 base diverged; reconciled replacement PR #187 on current validator stack |
 | `ci/pin-rust-toolchain-version-reconciled` | `0e389586180da6e16ba97dd0eb5c6f381e9840b8` | Rebased-by-reconstruction on current PR #145 head; Rust 1.100.0 pin added; PR #187 exact-head CI in progress |
-| `ci/vsix-package-boundary` | `f3fc75342967c9acaf24562aa105d9a9658e3374` | Pending: refresh exact-head review |
+| `ci/vsix-package-boundary` | `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` | Scoped package-boundary review complete; exact code-head CI green; stack reconciliation and independent dependency review pending |
 | `consolidation/validated-feature-stack` | `8f882fba2b9fcbc673a5f358cfb2fb4c2e56fc4a` | Pending: refresh exact-head review |
 | `contract/workspace-read-request-v1` | `5293604af5272644da67cd8f3a4438dbeba5cd88` | Pending: refresh exact-head review |
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Pending: refresh exact-head review |
@@ -4795,7 +4795,7 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Branch inventory and review tally
 - Live census: **188 unique branch names** across the two GitHub branch-list pages. All 188 names are represented in the tracker after adding the duplicate follow-up branch.
-- Eight entries from the original 73-branch stale/missing exact-head backlog now have scoped exact-head reviews: `architecture/action-contracts`, `architecture/polyglot-foundation`, `ci/automated-quality-gates`, `fix/authority-action-pin-validation-checkout`, `ci/lock-authority-cargo-dependencies`, `ci/native-filesystem-platform-matrix`, `ci/pin-authority-workflow-actions`, and `ci/pin-rust-toolchain-version`. **65 remain pending** in that original queue. The two fixture-teardown branch records are tracked separately.
+- Nine entries from the original 73-branch stale/missing exact-head backlog now have scoped exact-head reviews: `architecture/action-contracts`, `architecture/polyglot-foundation`, `ci/automated-quality-gates`, `fix/authority-action-pin-validation-checkout`, `ci/lock-authority-cargo-dependencies`, `ci/native-filesystem-platform-matrix`, `ci/pin-authority-workflow-actions`, `ci/pin-rust-toolchain-version`, and `ci/vsix-package-boundary`. **64 remain pending** in that original queue. The two fixture-teardown branch records are tracked separately.
 - **All branches reviewed: NO.** Branch-name census is complete for this snapshot; the repository-wide exact-head review, independent security approvals, stack reconciliation and final secondary audit are not complete.
 - PR #140 exact-head workflow run [#47490484126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47490484126) is now fully successful, including all four native build jobs and VSIX packaging/contents validation.
 - No PRs were merged in this pass. PR #186 was closed unmerged because it duplicated PR #185. No branches were deleted. No privileged production capability was enabled.
@@ -4847,3 +4847,19 @@ Every branch below remains pending unless the dated review register explicitly r
 - Eight entries from the original 73-branch exact-head backlog now have scoped reviews; **65 remain pending**. The two fixture-teardown branch records and the reconciled compiler-pin branch are tracked separately from that original stale/missing queue.
 - **All branches reviewed: NO.** The census is complete for this snapshot; repository-wide exact-head review, independent approvals, stack reconciliation and final secondary audit remain incomplete.
 - Next explicit backlog row: `ci/vsix-package-boundary`. Continue its current-head package-boundary review while monitoring PR #187's native build/package run. Do not merge/close the remaining feature stacks until their inherited validator, lockfile, compiler, artifact and independent-review gates are resolved.
+
+
+## Follow-up branch review — VSIX package boundary (2026-12-05)
+
+### Branch `ci/vsix-package-boundary` / PR #154
+- Reviewed current branch head `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c`. Compared with its declared base code head `33ca68877f087fded146f814c33dc56ded80a550`, the branch is 12 commits ahead / 0 behind and changes three paths: `.github/workflows/authority-native-artifact-builds.yml`, `.vscodeignore`, and `docs/security/CONTROLLED_WRITE_DESIGN.md`. The current head is a documentation-only successor to the code head tested below.
+- The ignore rules exclude repository-owned source/build/test/map/config paths while preserving compiled `out/extension.js`, `package.json`, runtime `node_modules`, and four staged native executables. Current `package.json` declares `uuid` as the only production dependency. The workflow asserts its package metadata exists in the VSIX, resolves it from the unpacked extension root, and executes v4/validate/version APIs. Negative archive assertions are scoped to repository-owned paths rather than dependency-internal `src/` or `core/` directories.
+- Exact code-head Authority Native Artifact Builds [#45848679359](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45848679359) passed immutable-action validation, all four native build/stage/upload jobs, VSIX creation, native executable membership, runtime entrypoint/manifest, UUID resolution/execution, negative archive assertions and VSIX upload. Trusted-main attestation was skipped on the PR event as expected. No new defect was confirmed in this scoped unique delta.
+- **Stack blocker:** current PR #153 head `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` versus PR #154 head is 12 ahead / 1 behind, diverged at merge base `33ca68877f087fded146f814c33dc56ded80a550`. This branch does not inherit the current YAML-aware action-pin validator from PR #145. Reconcile #145 → #152 → #153 → #154 in a git-enabled checkout and rerun exact-head CI before integration.
+- Independent package/dependency review, npm audit remediation (#155), trusted-main provenance verification, signing and release acceptance remain separate gates. Posted scoped review comment [#7433795607](https://github.com/Veeresh-11/Loco-Agent/pull/154#issuecomment-7433795607). PR #154 remains open/draft/non-mergeable.
+
+### Updated branch-review tally
+- **All branches reviewed: NO.** Nine of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **64 remain pending**. The separate fixture-teardown and reconciled compiler-pin branches remain tracked outside the original queue.
+- Live census remains **189 unique branch names**, all represented in the tracker.
+- PR #187 exact-head Authority Native Artifact Builds run [#47491620928](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491620928) has passed immutable-action validation and all four native builds; VSIX packaging remains in progress. No terminal run success is claimed.
+- Next explicit backlog row: `consolidation/validated-feature-stack`. Continue its current-head/unique-delta review after monitoring PR #187's package result. Do not merge the diverged #152/#153/#154 chain.
