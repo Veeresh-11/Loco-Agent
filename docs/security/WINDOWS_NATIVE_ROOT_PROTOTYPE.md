@@ -221,3 +221,13 @@ PR #53 remains draft/open and non-mergeable. Branch ancestry reconciliation and 
 - Compare against live base `security/windows-native-root-prototype` is diverged **23 ahead / 17 behind**, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; GitHub reports mergeable=false. A git-enabled conflict-resolved tree audit is required before ancestry reconciliation; do not force-update or merge on this evidence.
 - Independent Windows SDK/FFI review remains required for `NtCreateFile`, `IO_STATUS_BLOCK`, `OBJ_DONT_REPARSE`, NTSTATUS handling and manually declared ABI layouts. Metadata-before/after checks remain best-effort mutation detection, not atomic snapshots.
 - Posted scoped finding: [PR #53 review comment](https://github.com/Veeresh-11/Loco-Agent/pull/53#issuecomment-7443044077). No independent review approval is claimed. PR #53 remains draft/open and unaccepted.
+
+
+## PR #53 remediation — reject reserved FILE_ID_INFO sentinels (2026-12-05)
+
+- Ported the PR #66 sentinel guard into the bounded snapshot branch so the snapshot adapter does not accept invalid reserved 128-bit file IDs.
+- Code commit: `1442e44634b86fe18b3bf020e14acfb6a093b877`, file `core/loco-core/src/windows_root_handle.rs`.
+- Added `WindowsRootError::InvalidFileIdentity`; `query_file_identity()` now validates the returned `FILE_ID_INFO.file_id` before constructing `WindowsFileIdentity`. New helper `validate_file_id()` rejects `[0x00; 16]` and `[0xFF; 16]`, and accepts an ordinary non-sentinel 128-bit value.
+- Added deterministic regression `file_id_validation_rejects_reserved_sentinel_values` covering all-zero rejection, all-ones rejection and ordinary-ID acceptance. The legacy file-index fallback remains disabled.
+- This ports the source-level remediation only. No exact-head Rust Core Tests (Ubuntu/Windows/macOS) or Contract Validation pass is claimed until Actions reports success for code head `1442e446...`; the Windows job must execute this regression.
+- PR #53 remains draft/open and non-mergeable. The 23-ahead/17-behind ancestry against the live #52 base, resolved-tree review and independent Windows SDK/FFI/NTSTATUS/`OBJ_DONT_REPARSE` review remain outstanding.
