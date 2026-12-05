@@ -4553,7 +4553,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `architecture/polyglot-foundation` | `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8` | Scoped documentation review complete; independent review/architecture decision pending |
 | `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Workflow-slice reviewed; remediation CI pending; full branch ledger remains open |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Scoped exact-head review complete; PR #2 closed unmerged; integration/supersession pending |
-| `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Pending: refresh exact-head review |
+| `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Scoped finding confirmed; parent exact-head CI fails until child checkout fix is incorporated |
 | `ci/lock-authority-cargo-dependencies` | `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` | Pending: refresh exact-head review |
 | `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | Pending: refresh exact-head review |
 | `ci/pin-authority-workflow-actions` | `26dafe4d750432190347aa3c03198ec7cf40963c` | Pending: refresh exact-head review |
@@ -4572,7 +4572,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `docs/tracker-mainline-reconciliation` | `68653695645854b1a04de12a4fdac4bbc15af8b5` | Pending: refresh exact-head review |
 | `feat/macos-bulk-firmlink-preflight` | `ac29b004445a552099d3cdd0887f176af64ae003` | Pending: refresh exact-head review |
 | `fix/audit-event-contract-parity` | `bd1872e59337cba2d62ffad54ace4b3d148945da` | Pending: refresh exact-head review |
-| `fix/authority-action-pin-validation-checkout` | `bc774e6ccbc6bb9861e922486feb72972d80af18` | Pending: refresh exact-head review |
+| `fix/authority-action-pin-validation-checkout` | `bc774e6ccbc6bb9861e922486feb72972d80af18` | Scoped source review complete; exact-head CI green; independent review/stack integration pending |
 | `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | Pending: refresh exact-head review |
 | `fix/linux-snapshot-exact-read-length` | `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` | Pending: refresh exact-head review |
 | `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | Pending: refresh exact-head review |
@@ -4726,3 +4726,24 @@ Every branch below remains pending unless the dated review register explicitly r
 - **All branches reviewed: NO.** 70 items remain in the exact-head backlog, in addition to independent-review, integration/supersession and PR #53 validation blockers.
 - Next backlog row: `ci/enforce-immutable-authority-action-pins`. Continue with its current head and compare its validator/permissions against the native artifact workflow's outstanding mutable action references.
 - No PRs merged/closed, no branches deleted, and no privileged production capability enabled in this continuation.
+
+
+## Follow-up coding review — immutable action pin validator stack (2026-12-05)
+
+### Parent branch `ci/enforce-immutable-authority-action-pins` / PR #144
+- Reviewed the complete one-file unique PR delta at exact head `bfcac60fac94875c3c369c585ecc6980ae3a4855`. It adds a `validate-action-pins` job and makes the native build wait for it.
+- **Blocking defect confirmed:** the validator job reads `.github/workflows/authority-native-artifact-builds.yml` but has no checkout step. Exact-head run [#45589370471](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45589370471) fails with the workflow file absent; build/package/attestation jobs are skipped. Its line-oriented regex also misses valid YAML forms such as quoted mapping keys and flow-style mappings.
+- Parent PR #144 remains open/draft and non-mergeable. It must not be merged alone. The child PR #145 is the intended correction; parent status remains pending until the fix is incorporated and parent exact-head CI passes. Posted reconciliation comment [#7433620046](https://github.com/Veeresh-11/Loco-Agent/pull/144#issuecomment-7433620046).
+
+### Child branch `fix/authority-action-pin-validation-checkout` / PR #145
+- Reviewed the current child head `bc774e6ccbc6bb9861e922486feb72972d80af18`, including the full workflow correction and the accompanying security-review documentation. The validator now bootstraps from pinned `actions/checkout` with `persist-credentials: false`, disables credential persistence on all three checkout steps, and replaces the regex with Ruby's standard-library YAML parser that recursively inspects `uses` mapping values.
+- Added validator regression fixtures for quoted mapping keys and flow-style YAML mappings. Local actions beginning `./` are allowed; external action references must have a lowercase 40-character SHA. This is syntax validation only; it does not prove action source/dependency safety or establish runtime trust.
+- Exact-head Authority Native Artifact Builds run [#47486102461](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486102461) passed: validator; Linux x86_64, Windows x86_64 MSVC, macOS arm64 and macOS Intel build/stage/upload jobs; VSIX packaging and four embedded executable path checks. Trusted-main attestation was skipped on the PR event as expected.
+- Remaining gates: independent review; incorporate the child fix into the parent stack and rerun parent exact-head CI; pin the Rust compiler version rather than the floating `stable` channel; inspect pinned action source/dependencies; exercise trusted-main attestation under protected-main policy. Posted child review comment [#7433620437](https://github.com/Veeresh-11/Loco-Agent/pull/145#issuecomment-7433620437).
+- PR #145 remains open/draft, based on PR #144; no merge or closure performed.
+
+### Branch review tally and next queue
+- Four branches now have scoped exact-head reviews complete: `architecture/action-contracts`, `architecture/polyglot-foundation`, `ci/automated-quality-gates`, and `fix/authority-action-pin-validation-checkout`. The artifact-matrix branch remains a partial workflow-slice review pending run #47490484126; parent `ci/enforce-immutable-authority-action-pins` remains blocked by the missing checkout.
+- **All branches reviewed: NO.** 69 exact-head backlog items remain pending; this excludes independent review, stack integration and CI remediation gates.
+- Next queue branch: `ci/lock-authority-cargo-dependencies`. Continue its exact-head source/lockfile/workflow review. Also poll PR #140 run #47490484126; do not mark its path-filter remediation validated until that run completes successfully.
+- No PRs merged/closed, no branches deleted, and no privileged production capability enabled.
