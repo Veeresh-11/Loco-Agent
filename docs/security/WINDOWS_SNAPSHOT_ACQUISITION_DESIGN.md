@@ -57,3 +57,14 @@ Reviewed the exact PR head `5df9f48048005a15234e18dc2dd6ded35c2e8ac5`. The desig
 PR #44 exact-head compare is 3 commits ahead / 0 behind its declared base, with merge base equal to the base. Contract Validation [run #44249931834](https://github.com/Veeresh-11/Loco-Agent/actions/runs/44249931834) and Rust Core Tests [run #44249931953](https://github.com/Veeresh-11/Loco-Agent/actions/runs/44249931953) passed; Rust jobs passed Ubuntu, Windows and macOS. CI success does not remove the test-quality finding. No formal reviews or inline threads existed before this scoped review; review submission 6200848125 adds the finding.
 
 The later Windows implementation chain (#51–#53) supersedes this proposal's open implementation questions in part: it uses an x86_64-only native FFI gate, handle-bound NTFS admission, handle-relative opens, 128-bit `FILE_ID_INFO`, and bounded snapshot capture. Those later branches still have their own independent review and ancestry/CI gates; this document remains historical design context, not a substitute for their implementation review.
+
+
+## PR #44 race-test finding resolution — 2026-12-05
+
+The prior probabilistic 100-iteration stress test was replaced in code commit `c05dba3b3d3c0da2490cfbbc0b20316a3f072b8f` with `captures_from_open_handle_when_path_is_atomically_replaced`.
+
+The adapter now has a private `capture_with_after_open` helper. Production `WorkspaceSnapshotAdapter::capture` calls it with a no-op callback; the test supplies a synchronization callback. The test opens the target through `openat2`, signals that the descriptor is retained, blocks capture, atomically renames a prepared replacement over the target path, then releases capture. It asserts that the path now reads the replacement bytes while the capture returns the complete original bytes from the already-open descriptor, and validates the snapshot length/digest.
+
+This deterministic sequence directly establishes that the path replacement occurred after descriptor acquisition and before the read continued. It resolves the earlier finding that the barrier-only test did not guarantee overlap. The change does not claim an atomic snapshot of arbitrary in-place writes; it specifically tests pathname replacement while an opened descriptor is retained.
+
+Validation status at this update: source and diff re-fetched at exact code head `c05dba3b3d3c0da2490cfbbc0b20316a3f072b8f`; GitHub reports PR mergeable=true and compare 5 ahead / 0 behind with merge base equal to declared base. No workflow runs or combined status checks were returned for this head yet. Exact-head Rust Core Tests and Contract Validation remain **pending/not evidenced**; do not mark the test green until those workflows run.
