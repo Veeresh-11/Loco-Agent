@@ -4568,7 +4568,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `2fa3e0c08b025c6b2b91be39c0676d7ea126c8d4` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4 |
 | `docs/complete-typescript-operation-inventory` | `fc35da3f3942f052795918b6f7ca9309374ec9f6` | Pending: exact-head review of refreshed documentation branch |
 | `docs/macos-volume-boundary-validation` | `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` | Pending: refresh exact-head review |
-| `docs/project-progress-tracker` | `936a84e85bd3c3fe5eaf8a951601b1852046f632` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
+| `docs/project-progress-tracker` | `d09a837962fda2d890d30a7bb4995356d963e56f` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
 | `docs/protocol-v2-production-integration-gap` | `4a2be06d7fcb408b2141c3af7b77882c78d4c720` | Pending: refresh exact-head review |
 | `docs/tracker-mainline-reconciliation` | `68653695645854b1a04de12a4fdac4bbc15af8b5` | Pending: refresh exact-head review |
 | `feat/macos-bulk-firmlink-preflight` | `ac29b004445a552099d3cdd0887f176af64ae003` | Pending: refresh exact-head review |
@@ -5260,3 +5260,9 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 - These findings are recorded in section 12 of `docs/security/RUST_HANDLE_RELATIVE_WRITE_COMMIT_DESIGN.md` with source links. This is a bounded documentation review, not proof that no lower-level filesystem-specific mechanism exists. No commit primitive is accepted yet.
 - Therefore the current delivery gate remains closed on all platforms for replacement of existing files. Do not substitute rename+post-check, pre-check+rename, locks, or rollback for atomic conditional replacement. A create-only operation is a separate possible capability and is not implemented.
 - Next work is platform-specific proof-of-concept testing on supported filesystems and independent review. Until then protocol v2 remains read-only and TypeScript patch apply/restore stay disabled.
+
+
+### PR #188 ancestry and register verification
+- PR #188 remains draft/open with head `abb9e0a3634d0dcbae0281283764f4b7e7c1c02b`, base `77d0c78b0e6a07685481ff47cba9a58c65ca427a`; branch compare is **2 ahead / 0 behind** with the intended PR #135 base. No runtime code was changed.
+- Re-fetched branch pages 1–3 after adding the design branch: **190 live branches, 190 register rows, 0 missing names**. The only SHA mismatch before this tracker write was this tracker branch itself (`d09a837962fda2d890d30a7bb4995356d963e56f`); this update advances the tracker again, so its self-row is expected to require refresh on the next census.
+- All branches reviewed remains **NO**. The new design branch has a scoped source/design review, but independent security review and platform primitive proof remain outstanding.
