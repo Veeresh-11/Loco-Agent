@@ -20,6 +20,8 @@ export interface AgentTask {
   estimatedTokens?: number;
 }
 
+const MAX_STREAMED_HISTORY_BYTES = 2 * 1024 * 1024;
+
 export class LOCOAgent {
   private readonly providerManager: ProviderManager;
   private readonly ragEngine: RAGEngine;
@@ -100,7 +102,7 @@ export class LOCOAgent {
 
     await this.jobQueue.enqueue(normalizedTask, async (queuedJob) => {
       const prompt = queuedJob.prompt ?? '';
-      let response = '';
+      let response = '';\n      let responseBytes = 0;
       try {
         await addHistoryEntry(this.context, {
           id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
