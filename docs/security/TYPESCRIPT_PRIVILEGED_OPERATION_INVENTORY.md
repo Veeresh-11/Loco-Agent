@@ -118,3 +118,8 @@ Review found that the JSON Schema described `relativePath` as portable but did n
 The Rust helper uses Unicode `char::is_control()`, while the TypeScript validator previously rejected only C0 control bytes. TypeScript now also rejects DEL/C1 controls (`U+007F–U+009F`), with regression cases for DEL and U+0085.
 
 The path byte limit also has a representation caveat: JSON Schema `maxLength` counts Unicode code points, while Rust and TypeScript enforce 4,096 UTF-8 bytes. The schema now documents this explicitly and exposes `x-maxUtf8Bytes: 4096`; runtime validators remain authoritative for the byte limit. The Python schema test documents the distinction rather than claiming standard JSON Schema can enforce UTF-8 byte length.
+
+
+### Rust portable-path control regression parity — 2026-12-05
+
+The DEL/C1 negative cases are now also explicit in the Rust `portable_path.rs` regression list (`U+007F` and `U+0085`), matching the TypeScript and JSON Schema/Python cases. Rust already rejects these through `char::is_control()`; this adds direct test evidence rather than relying only on the implementation predicate. Exact-head Rust Core Tests and Contract Validation are required for the new regression commit.
