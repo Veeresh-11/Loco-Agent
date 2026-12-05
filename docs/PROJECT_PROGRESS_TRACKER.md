@@ -5145,3 +5145,29 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `test/windows-final-file-mutation-race` | `f2e5c0a27ec6cad8a1039a7e4477615d61720718` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/windows-sdk-abi-probe` | `34392a1594160fa616944d6e8aca5e64dd640471` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+
+
+## Follow-up execution — exact-count privileged-operation baseline and full branch queue reconciliation (2026-12-05)
+
+### PR #99 — exact-count baseline implementation
+- Continued the recorded next task on `security/typescript-operation-regression-gate`.
+- Added `scripts/privileged-operations-baseline.json` in commit `eec4d033003a95ae05ddd38c8af6f88ba9eaf415`. It records eight exact source/API groups, expected counts and rationales for the existing TypeScript child-process imports, workspace/RAG reads, patch write, sidecar spawn and user-selected history export.
+- Replaced the initial scanner in commit `10e332b39035d7ba1383518bce07dccf9a5ab249` with an exact-count AST comparison against that baseline. New groups, changed counts and stale baseline rows fail. Scanner traversal now includes `.ts`, `.tsx`, `.mts` and `.cts`.
+- Updated `docs/security/TYPESCRIPT_PRIVILEGED_OPERATION_INVENTORY.md` in commit `aed71bbe2723bc586498e3fd847186d409bbdd2e` to explain the baseline, retained legacy operations and remaining scanner gaps. Updated PR #99 description to reflect the implemented baseline and outstanding acceptance gates.
+- Re-fetched both baseline and scanner files and verified their blob SHAs (`0c60268a7cf0c0efa988c8787caabda8654d0a3d` and `0247090d0892cdd6ba56d8daa4c2af3cbda727d3`). Inventory blob verified as `095d9dcef7e09d22783f2cfe7a9fba1e7ef7ff8e`.
+- Exact-head CI lookup for scanner commit `10e332b39035d7ba1383518bce07dccf9a5ab249` returned no PR workflow runs. The GitHub integration available in this session exposes no workflow-dispatch action, and repository Contents API commits have not yielded an observed run. Therefore the script has not been executed in the repository CI; no green status is claimed.
+- Remaining PR #99 acceptance: add positive/negative scanner fixtures (including baseline mismatch, stale entry, unsupported syntax and false-positive cases), run compile/tests/lint/static gate on exact head with Node 20 and 22, inspect results, and complete independent review. Known gaps remain CommonJS require, dynamic import/createRequire, reflective/dynamic access, multi-hop aliases, arbitrary indirection, dependencies, VS Code internals and non-TypeScript code. Keep PR draft/open.
+
+### Full live branch census and Coding Review register reconciliation
+- Re-fetched GitHub branch API pages 1–3. Current live snapshot: **189 unique branch names**.
+- Parsed the explicit branch table in the tracker: **76 branch rows**. Of these, **73 SHAs matched**, **3 recorded heads were stale**, and **113 live branch names had no explicit row**. The 113 missing branches have now been added as pending exact-head review rows in the existing Coding Review section's live-branch addendum, each with its current SHA.
+- The three stale rows are `docs/complete-typescript-operation-inventory` (current `fc35da3f3942f052795918b6f7ca9309374ec9f6`), `docs/project-progress-tracker` (current tracker self-update commit `611e3158f8a453fa6476d52b83432cd798acc41b`, expected to advance again), and `security/typescript-operation-regression-gate` (now advanced beyond the recorded `488fe97d9276570239c29e7964aefa43cdfee5b9`). These are explicitly not counted as exact-head reviewed.
+- **All branches reviewed: NO.** 189 live names are represented after this addendum; 113 rows were newly added as pending. The explicit table still has 3 stale SHAs. Branch-name coverage and SHA presence are not code review. Reconcile exact current heads and review unique deltas, inherited findings, CI and ancestry before changing any status to reviewed.
+- Tracker reconciliation commit: `3e39a801c964b31991bf8c7cef6c79935322f63b`; verified blob `e1c7f2fa77f881b035c0dcc5b33c027b10dc5b9d`.
+
+### Next task
+1. Add scanner fixture tests for exact-count baseline behavior: approved existing operations pass; new API group fails; count increase fails; stale baseline fails; malformed baseline fails; benign comments/string literals do not count.
+2. Add fixtures exposing the remaining alias/CommonJS/dynamic import gaps and either implement detection or explicitly classify these as known unsupported forms in test output/docs.
+3. Obtain exact-head Node 20/22 CI through a normal PR push or authorized workflow trigger; do not merge PR #99 without that evidence.
+4. Continue branch-by-branch exact-head review from the newly populated pending queue. Keep the `build/authority-native-artifact-matrix` 83-path parent ledger, independent native security review, PR stack reconciliation and final secondary audit as separate blockers.
+- No PRs merged/closed, no branches deleted, and no privileged write/patch/command/approval capability enabled.
