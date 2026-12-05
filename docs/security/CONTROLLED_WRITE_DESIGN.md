@@ -645,3 +645,12 @@ A concrete test-coverage gap was found and corrected on the branch: the new capt
 The prior code head `2e5269b8d64f800c95bccea86e185a90ef09dbc4` passed TypeScript #47391046930, Contract Validation #47391046925, Rust Core Tests #47391046934 and Native Artifact Builds #47391047005. These runs do not cover the new test commits. At current head, only GitGuardian is present; exact-head Contract Validation, TypeScript, Rust Core Tests and Native Artifact Builds remain pending. Do not claim the current head is CI-green.
 
 The live parent branch is at `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #180 is 13 ahead / 5 behind with merge base `82953692479ca20939cdb38f45dbdb28c7f140cf`. GitHub reports `mergeable=false`. The parent added artifact workflow path filters and documentation; reconcile ancestry and security-doc overlap before merge. Keep PR #180 draft/open pending exact-head CI, ancestry reconciliation and independent protocol/security review. No write, patch or command capability is enabled.
+
+
+## Current-head review refresh — PR #180 schema coverage and path byte ceiling (2026-12-05)
+
+Reviewed PR #180 at current head `ce5d6d48a43d386863e40ec5910586f2fbc395a5`; review comment #6202099099. The current head adds documentation only after code/test head `b8f339610a18c259672c8b8319101e333646be2d`.
+
+The Rust and TypeScript guards enforce the 4096-byte UTF-8 limit before native/request processing. The schema is consumed by a test under `contracts/tests`; that test validates the Draft 2020-12 schema, strict fields, handle/maxBytes constraints and custom `x-maxUtf8Bytes` behavior against the shared boundary vectors. The TypeScript over-limit regression proves the sidecar process is not spawned.
+
+No Contract Validation, TypeScript CI, Rust Core Tests or Native Artifact Builds are associated with the code/test head or current docs-only head; only GitGuardian is present. Earlier green workflow runs at `2e5269b8d64f800c95bccea86e185a90ef09dbc4` predate these test additions and do not validate them. The live parent is `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #180 is 14 ahead / 5 behind with merge base `82953692479ca20939cdb38f45dbdb28c7f140cf`, and GitHub reports `mergeable=false`. Keep draft/open pending exact-head CI, ancestry reconciliation and independent review. No runtime write/patch/command capability is enabled.
