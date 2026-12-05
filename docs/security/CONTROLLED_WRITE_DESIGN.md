@@ -41,3 +41,19 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## PR #145 immutable-action validator and checkout hardening — 2026-12-05
+
+Reviewed the child fix branch at code head `fa4141816e1397aa609cc3b275ce489e66001cf2`. It corrects the PR #144 validator's missing-checkout failure by adding the pinned `actions/checkout` step before reading the workflow file, with `persist-credentials: false`. The same credential-persistence setting is applied to build and package checkouts.
+
+The prior line-oriented action-reference scan was replaced with Ruby's standard-library YAML parser. The validator recursively inspects every mapping key named `uses`, accepts local `./` action paths, and requires external action revisions to be full lowercase 40-character commit SHAs. Quoted-key and flow-style YAML regression fixtures are executed in the validator job.
+
+Exact-head Authority Native Artifact Builds [run #47485799079](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47485799079) passed:
+- Validator: 15 action references checked; quoted-key and flow-style fixtures passed
+- Linux x86_64, Windows x86_64 MSVC, macOS arm64, and macOS Intel release builds, staging and artifact uploads passed
+- VSIX dependency install, extension compile, package creation, four executable-path membership checks, and VSIX artifact upload passed
+
+This resolves the observed missing-checkout failure and the regex parser blind spot in the reviewed workflow. The validator is still a PR-controlled self-check, not an independent trust boundary; protected-main review/branch policy is required. Immutable action refs do not prove action source/bundled-dependency safety. The Rust toolchain action remains pinned to a commit but defaults to moving `stable`; explicit compiler-version pinning remains tracked separately in #152. Trusted-main attestation was not exercised by this PR-event run.
+
+PR #145 remains open/draft. Its branch is 3 commits ahead / 0 behind PR #144's head, with merge base equal to that base. Keep the parent/child stack unmerged until the full source/dependency review and compiler-version pin gates are completed.
