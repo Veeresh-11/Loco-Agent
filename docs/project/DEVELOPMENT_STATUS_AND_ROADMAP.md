@@ -349,11 +349,11 @@ PR #72 implementation head `b6d17385bedc767dd940f5a4347b62151a29f7b9` passed Rus
 These results establish hosted-runner coverage for the specific NTFS, APFS, Linux bind-mount, and Linux ext4 loop-mount fixtures. They do not generalize to every filesystem, OS release, mount namespace, storage driver, firmlink, or network/removable volume.
 
 
-## Follow-up update — 2026-11-23: macOS firmlink boundary test
+## Follow-up update — 2026-11-23: macOS firmlink boundary investigation
 
-PR #73 adds a macOS-native test for the hosted runner's `/Users` firmlink into the APFS Data volume. The first run showed `/` and the runner's home directory share the same `st_dev`, and `fstat` on the opened `/Users` handle did not expose the firmlink flag. The adapter now inspects the parent directory's entries with `getattrlistbulk`, requesting `ATTR_CMN_NAME` and `ATTR_CMN_FLAGS`, and rejects a child entry carrying Apple's `SF_FIRMLINK` bit before opening it. The test uses a test-only adapter rooted at `/` to require capture through a discovered firmlink entry to fail closed.
+PR #73 explored detecting the hosted runner's `/Users` System-to-Data mapping through parent-entry metadata. The intended `SF_FIRMLINK` check did **not** pass its native acceptance test. On the hosted macOS runner, `getattrlistbulk` returned `ATTR_CMN_FLAGS = 0x00100000` (`SF_NOUNLINK`) for the mapped entries, rather than the documented `SF_FIRMLINK = 0x00800000`. Do not reinterpret `SF_NOUNLINK`, the `sunlnk` display marker, or a pathname map as equivalent authorization evidence.
 
-The test-only root construction does not change production root admission: the adapter's public constructor still rejects `/` as a workspace root. This exercises the host's actual firmlink directory-entry metadata; exact-head macOS CI must confirm that `getattrlistbulk` returns the expected `SF_FIRMLINK` flag and that capture rejects the entry. It does not establish behavior for every firmlink, OS release, or APFS volume arrangement.
+The current PR #73 head `eb0928ff1519b6c3606823ff41433fbc8ecf2004` does **not** implement a parent-entry `SF_FIRMLINK` check and does not contain a firmlink-specific rejection test. It adds native diagnostics and explicitly disclaims firmlink containment. Its successful exact-head CI (Rust Core Tests #45320296367; Contract Validation #45320296469) exercises the nested APFS volume-mount test, not firmlink rejection. Consequently, PR #73 must be described as diagnostic/research work, not an enforced firmlink security control. Issue #74 remains open; a documented supported signal or an explicitly unsupported/fail-closed platform boundary is still required.
 
 ## Follow-up status — 2026-11-24: macOS volume identity and exact-head CI
 
@@ -372,7 +372,7 @@ The macOS adapter compares the handle-derived `f_fsid` of each opened descendant
 
 ### Current PR stack and next milestones
 
-At this snapshot, PRs #6–#77 are open (72 PRs), with #73 and #75–#77 remaining draft investigation/implementation work. PR #77's CI success does not complete the overall security milestone or authorize merging the stack. Keep the PRs open/draft while the following work remains:
+At this historical snapshot, development had reached PR #77; note that #74 is an issue, not a pull request, and this range is not an open-PR count. Consult the live GitHub inventory for current PR states. PR #77's CI success does not complete the overall security milestone or authorize merging the stack. Keep the PRs open/draft while the following work remains:
 
 1. Obtain independent review of cross-platform filesystem acquisition and native FFI assumptions.
 2. Complete authenticated approval evidence, trusted-time handling, atomic single-use consumption, and immediate target freshness revalidation.
