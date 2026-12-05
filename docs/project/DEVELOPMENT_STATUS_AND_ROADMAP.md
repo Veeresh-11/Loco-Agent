@@ -4,7 +4,7 @@
 **Repository:** https://github.com/Veeresh-11/Loco-Agent  
 **Pull requests:** https://github.com/Veeresh-11/Loco-Agent/pulls  
 **Actions:** https://github.com/Veeresh-11/Loco-Agent/actions  
-**Latest validated implementation in this follow-up:** PR #77 exact-head Rust Core Tests (Ubuntu, macOS, Windows) and Contract Validation passed on 2026-11-24 at `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`. PR #78 is a documentation-only follow-up. Its earlier head `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` had GitGuardian success only; current head `09729362b7c1980b71ebde00bd91e37a97186089` has no workflow runs or check-runs. Do not attribute PR #77's CI to PR #78.  
+**Latest validated implementation in this follow-up:** PR #77 exact-head Rust Core Tests (Ubuntu, macOS, Windows) and Contract Validation passed on 2026-11-24 at `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`. PR #78 is a documentation-only follow-up. Its earlier head `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` had GitGuardian success only; current head `03b2c21bb729049eadf05d14f3883dac0010b05f` has GitGuardian Security Checks success only; no Rust Core Tests or Contract Validation run exists. Do not attribute PR #77's CI to PR #78.  
 **Current follow-up branch:** `docs/macos-volume-boundary-validation` (PR #78, stacked on PR #77)
 
 This document consolidates the project history, current implementation state, security boundaries, validation evidence, and remaining work. It is a status record, not a production-readiness or security-certification claim. Re-check GitHub before relying on any status after the date above.
@@ -374,7 +374,7 @@ At this historical snapshot, development had reached PR #77; note that #74 is an
 6. Complete adversarial integration, packaging, clean-machine installation, rollback, and release review.
 7. Resolve or explicitly retain the limitation for same-volume firmlink identification; do not close issue #74 merely because cross-volume identity checks pass.
 
-PR #78 (`docs/macos-volume-boundary-validation`) is open and draft, based on the validated PR #77 head. Its earlier head `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` had GitGuardian Security Checks success only; current head `09729362b7c1980b71ebde00bd91e37a97186089` has no workflow runs or check-runs. PR #77's successful exact-head validation is inherited context for the documented implementation, not CI evidence for PR #78. The working TypeScript extension on `main` remains the product baseline; no stacked security PR has been merged into `main`.
+PR #78 (`docs/macos-volume-boundary-validation`) is open and draft, based on the validated PR #77 head. Its earlier head `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` had GitGuardian Security Checks success only; current head `03b2c21bb729049eadf05d14f3883dac0010b05f` has GitGuardian Security Checks success only; no Rust Core Tests or Contract Validation run exists. PR #77's successful exact-head validation is inherited context for the documented implementation, not CI evidence for PR #78. The working TypeScript extension on `main` remains the product baseline; no stacked security PR has been merged into `main`.
 
 
 
