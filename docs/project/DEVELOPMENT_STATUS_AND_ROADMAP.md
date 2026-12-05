@@ -1,11 +1,11 @@
 # LOCO Agent — Development Status, Architecture, and Roadmap
 
-**Status snapshot:** 2026-11-23  
+**Status snapshot:** 2026-12-05  
 **Repository:** https://github.com/Veeresh-11/Loco-Agent  
 **Pull requests:** https://github.com/Veeresh-11/Loco-Agent/pulls  
 **Actions:** https://github.com/Veeresh-11/Loco-Agent/actions  
-**Latest validated implementation in this follow-up:** PR #64 exact-head Rust matrix and Contract Validation passed. PR #65 exact-head Contract Validation passed; its Rust matrix was still running at the last check. PR #63 exact-head Rust matrix and Contract Validation passed. Recheck GitHub Actions before relying on this snapshot.  
-**Current follow-up branch:** `security/windows-ntfs-allowlist` (stacked on #66)
+**Latest validated implementation in this follow-up:** PR #77 exact-head Rust Core Tests (Ubuntu, macOS, Windows) and Contract Validation passed on 2026-11-24 at `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`. PR #78 is a documentation-only follow-up. At the reviewed PR #78 head `03b2c21bb729049eadf05d14f3883dac0010b05f`, GitGuardian Security Checks succeeded; no Rust Core Tests or Contract Validation run was associated with this documentation-only PR. Recheck GitHub for the latest docs head. Do not attribute PR #77's CI to PR #78.  
+**Current follow-up branch:** `docs/macos-volume-boundary-validation` (PR #78, stacked on PR #77)
 
 This document consolidates the project history, current implementation state, security boundaries, validation evidence, and remaining work. It is a status record, not a production-readiness or security-certification claim. Re-check GitHub before relying on any status after the date above.
 
@@ -34,17 +34,9 @@ Migration policy:
 
 ## 2. Current repository and PR state
 
-At the current follow-up snapshot, the repository has 67 pull requests:
+**Live pull-request census (2026-12-05):** GitHub returned 186 pull requests across two pages: 166 open (161 drafts), 20 closed, of which 12 are merged. These are live PR-state counts, not branch-review completion metrics. The PR stack is dependent: later PRs use earlier branches as their base, so PR counts do not represent independent changes.
 
-| PR range | State | Summary |
-|---|---|---|
-| #1–#5 | Closed, not merged | Early baseline, CI, patch review, streaming, retrieval evaluation work |
-| #6–#8 | Open, not draft | Consolidation, retrieval metric correction, workspace path-boundary tests |
-| #9–#67 | Open drafts | Architecture/contracts and the incremental Rust security/snapshot work |
-
-There are **62 open PRs (#6–#67)**. The stack is dependent: later PRs use earlier branches as their base. These are not 50 independent changes. No PR in this stack has been merged to `main`.
-
-The current `main` branch remains the original TypeScript VS Code extension baseline. It does not yet contain the polyglot security stack described below. The top of the current development stack is #67, based on #66.
+The current `main` branch remains the original TypeScript VS Code extension baseline. The branch under this document's review is PR #78, based on `security/macos-firmlink-volume-identity` (PR #77's head). No merge of this documentation branch is authorized by its clean base comparison or by PR #77's CI.
 
 ### PR history and delivered scope
 
@@ -349,8 +341,51 @@ PR #72 implementation head `b6d17385bedc767dd940f5a4347b62151a29f7b9` passed Rus
 These results establish hosted-runner coverage for the specific NTFS, APFS, Linux bind-mount, and Linux ext4 loop-mount fixtures. They do not generalize to every filesystem, OS release, mount namespace, storage driver, firmlink, or network/removable volume.
 
 
-## Follow-up update — 2026-11-23: macOS firmlink boundary test
+## Follow-up update — 2026-11-23: macOS firmlink boundary investigation
 
-PR #73 adds a macOS-native test for the hosted runner's `/Users` firmlink into the APFS Data volume. The first run showed `/` and the runner's home directory share the same `st_dev`, and `fstat` on the opened `/Users` handle did not expose the firmlink flag. The adapter now inspects the parent directory's entries with `getattrlistbulk`, requesting `ATTR_CMN_NAME` and `ATTR_CMN_FLAGS`, and rejects a child entry carrying Apple's `SF_FIRMLINK` bit before opening it. The test uses a test-only adapter rooted at `/` to require capture through a discovered firmlink entry to fail closed.
+PR #73 explored detecting the hosted runner's `/Users` System-to-Data mapping through parent-entry metadata. The intended `SF_FIRMLINK` check did **not** pass its native acceptance test. On the hosted macOS runner, `getattrlistbulk` returned `ATTR_CMN_FLAGS = 0x00100000` (`SF_NOUNLINK`) for the mapped entries, rather than the documented `SF_FIRMLINK = 0x00800000`. Do not reinterpret `SF_NOUNLINK`, the `sunlnk` display marker, or a pathname map as equivalent authorization evidence.
 
-The test-only root construction does not change production root admission: the adapter's public constructor still rejects `/` as a workspace root. This exercises the host's actual firmlink directory-entry metadata; exact-head macOS CI must confirm that `getattrlistbulk` returns the expected `SF_FIRMLINK` flag and that capture rejects the entry. It does not establish behavior for every firmlink, OS release, or APFS volume arrangement.
+The current PR #73 head `eb0928ff1519b6c3606823ff41433fbc8ecf2004` does **not** implement a parent-entry `SF_FIRMLINK` check and does not contain a firmlink-specific rejection test. It adds native diagnostics and explicitly disclaims firmlink containment. Its successful exact-head CI (Rust Core Tests #45320296367; Contract Validation #45320296469) exercises the nested APFS volume-mount test, not firmlink rejection. Consequently, PR #73 must be described as diagnostic/research work, not an enforced firmlink security control. Issue #74 remains open; a documented supported signal or an explicitly unsupported/fail-closed platform boundary is still required.
+
+## Follow-up status — 2026-11-24: macOS volume identity and exact-head CI
+
+### PR #77 validation
+
+PR #77 (`security/macos-firmlink-volume-identity`, based on PR #76) exact head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` completed successfully:
+
+- Rust Core Tests run [45322641807](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45322641807): Ubuntu, Windows, macOS all passed.
+- Contract Validation run [45322641628](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45322641628): passed.
+- GitGuardian Security Checks: passed on the exact head.
+- macOS executed native firmlink metadata diagnostics, core tests, and the nested APFS mount-boundary test.
+- Windows executed the real secondary NTFS volume mountpoint test.
+- Ubuntu executed real same-device bind-mount and distinct ext4 mount-boundary tests.
+
+The macOS adapter compares the handle-derived `f_fsid` of each opened descendant with the retained workspace-root identity, in addition to the existing `st_dev` checks. This is scoped to cross-volume traversal. The hosted runner's metadata APIs still return `SF_NOUNLINK`, not `SF_FIRMLINK`, for the mapped paths; same-volume firmlink detection remains unresolved. Do not describe this as universal firmlink protection.
+
+### Current PR stack and next milestones
+
+At this historical snapshot, development had reached PR #77; note that #74 is an issue, not a pull request, and this range is not an open-PR count. Consult the live GitHub inventory for current PR states. PR #77's CI success does not complete the overall security milestone or authorize merging the stack. Keep the PRs open/draft while the following work remains:
+
+1. Obtain independent review of cross-platform filesystem acquisition and native FFI assumptions.
+2. Complete authenticated approval evidence, trusted-time handling, atomic single-use consumption, and immediate target freshness revalidation.
+3. Implement controlled Rust writes and recovery semantics; do not let TypeScript/Python bypass Rust.
+4. Extract the Python AI service as proposal-only and add mock-provider, timeout, cancellation, and bounded-payload tests.
+5. Implement the TypeScript bridge, lifecycle/error handling, structured proposal/approval UX, and end-to-end integration tests.
+6. Complete adversarial integration, packaging, clean-machine installation, rollback, and release review.
+7. Resolve or explicitly retain the limitation for same-volume firmlink identification; do not close issue #74 merely because cross-volume identity checks pass.
+
+PR #78 (`docs/macos-volume-boundary-validation`) is open and draft, based on the validated PR #77 head. At the reviewed PR #78 head `03b2c21bb729049eadf05d14f3883dac0010b05f`, GitGuardian Security Checks succeeded; no Rust Core Tests or Contract Validation run was associated with this documentation-only PR. Recheck GitHub for the latest docs head. PR #77's successful exact-head validation is inherited context for the documented implementation, not CI evidence for PR #78. The working TypeScript extension on `main` remains the product baseline; no stacked security PR has been merged into `main`.
+
+
+
+## Documentation review — PR #78 (2026-12-05)
+
+PR #78 is a documentation-only follow-up with three changed files: this roadmap, `docs/security/MACOS_SNAPSHOT_ADAPTER.md`, and `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`. The review checked the claims against PR #77's implementation diff and exact-head workflow/check metadata.
+
+- PR #77 implementation head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` is the actual code-validation head. Rust Core Tests run [45322641807](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45322641807) completed successfully with Ubuntu, macOS, and Windows Cargo test jobs; Contract Validation run [45322641628](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45322641628) passed; GitGuardian passed on that same SHA.
+- The PR #77 code uses an opaque fixed-width copy of Darwin's `f_fsid` from `fstatfs`, captures the retained root's identity, and checks each opened descendant directory and final file against it in addition to `st_dev`. Its macOS tests assert distinct identities for a nested APFS volume and for the hosted System/Data `/` versus `/Users` case, while preserving production root admission rules.
+- This is a **cross-volume identity boundary**, not a universal firmlink detector. The hosted runner's `ATTR_CMN_FLAGS` observation remains `SF_NOUNLINK`, not documented `SF_FIRMLINK`; same-volume firmlink detection and other OS/filesystem layouts remain unresolved. Do not elevate path maps, `sunlnk`, or `SF_NOUNLINK` into authorization signals.
+- At the reviewed PR #78 head `03b2c21bb729049eadf05d14f3883dac0010b05f`, GitGuardian Security Checks succeeded; no Rust Core Tests or Contract Validation run was associated with this documentation-only PR. PR #77's earlier CI is evidence for its code head only, not a validation run for this docs branch. Recheck GitHub for the latest docs head.
+- PR #78 is open/draft, eight commits ahead and zero behind its declared base `security/macos-firmlink-volume-identity`; the merge base equals PR #77 head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`. GitHub's mergeability field is currently unknown after the latest documentation commits. Keep draft/open pending review of the complete dependent stack; no runtime code changed here.
+
+The review confirms the narrow volume-identity claim and exact-head evidence, while preserving the explicit same-volume firmlink limitation and broader production-readiness gates.
