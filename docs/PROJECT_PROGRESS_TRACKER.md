@@ -4612,8 +4612,8 @@ Every branch below remains pending unless the dated review register explicitly r
 | `security/random-approval-challenge-nonce` | `f4cc7426cf7e7f2be06f87cb9249a00ccbd95a0f` | Scoped nonce-generation review complete at code head `a893009...`; inherited pre-lock expiry race remains blocking; independent review and stack acceptance pending |
 | `security/typescript-operation-regression-gate` | `c259f411f233d8ccdc915eb3feb94c8841daab3b` | Pending: exact-head review after scanner fixture additions; CI acceptance pending |
 | `security/windows-bounded-file-snapshot` | `27bc783019f4da570ff436426e2765e2fded8c3c` | Pending: refresh exact-head review |
-| `security/windows-ffi-x64-abi` | `87d97215e4a054f803ceeaef55d9bb32669566ee` | Pending: refresh exact-head review |
-| `security/windows-file-id-info` | `e94279875c9899741dcb20b5f665bb3337e8143d` | Pending: refresh exact-head review |
+| `security/windows-ffi-x64-abi` | `ec043f92a77f97f13397ae68798a2f0a2d8a1878` | Scoped source review complete at code head `87d97215e4a054f803ceeaef55d9bb32669566ee`; exact-head Rust Core Tests #47484483920 and Contract Validation #47484483916 passed; documentation review record is current branch head `ec043f92...`; independent Windows SDK/FFI review remains pending |
+| `security/windows-file-id-info` | `f66ff5545eb8db89ea6591d54089764eecb7d6a4` | Blocking sentinel finding at code head `e94279875c9899741dcb20b5f665bb3337e8143d`: all-zero/all-ones 128-bit file IDs are accepted; remediation and exact-head Rust/Contract CI pending; review record is current branch head `f66ff554...`; independent Windows review pending |
 | `security/windows-native-root-prototype` | `e00dcde4605837d44be0ef7ea7a904792aac9b30` | Pending: refresh exact-head review |
 | `security/windows-ntfs-allowlist` | `bbbbe848903cbd26a457e13420df5b6a4a577607` | Pending: refresh exact-head review |
 | `security/windows-path-validation-cases` | `4ca1bd706f37fcb03bb994c32af94acd487b2f5e` | Pending: refresh exact-head review |
@@ -5629,3 +5629,30 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 - Refreshed the PR #190 integration row to current docs head `6b5b39cb...`. The tracker self-row records the immediately preceding tracker head by design and advances again with this update.
 - **All branches reviewed: NO.** Branch-name/head coverage is not equivalent to a full unique-delta review; the remaining branch queue still requires exact-head code inspection, ancestry, CI and applicable independent acceptance.
 - PRs #88–#90 remain open and unchanged; PRs #189/#190 remain draft/open. No PRs were merged/closed and no branches were deleted.
+
+
+## Continuation execution — Windows native filesystem code review (#64 and #66) — 2026-12-05
+
+### PR #64 — Windows x64 ABI guard
+- Re-reviewed the current source delta at code head `87d97215e4a054f803ceeaef55d9bb32669566ee`, against base `31f7bc93702ba393d87ce9650f339c92d327ba68` (6 ahead / 0 behind). The change keeps manually declared native Windows structures gated to x86_64 and asserts size, alignment and field offsets for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION` and `IO_STATUS_BLOCK`. No new defect was found in this scoped diff.
+- Exact-code-head Rust Core Tests [#47484483920](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483920) and Contract Validation [#47484483916](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483916) passed. No formal review submissions or inline threads were present.
+- Posted review comment [#7442929503](https://github.com/Veeresh-11/Loco-Agent/pull/64#issuecomment-7442929503). Appended the review to `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on the PR branch; documentation commit/current branch head: `ec043f92a77f97f13397ae68798a2f0a2d8a1878`. CI evidence applies to code head `87d972...`, not the new documentation-only head.
+- Disposition: scoped source review complete; independent Windows SDK/FFI review and broader native acceptance remain pending. Keep x86 and ARM64 unsupported.
+
+### PR #66 — 128-bit handle-derived file identity
+- Re-reviewed exact code head `e94279875c9899741dcb20b5f665bb3337e8143d`, against declared base `6b101dee9dcad77d048812c2311b4970c15f5030` (8 ahead / 0 behind). The adapter obtains `FILE_ID_INFO` using `GetFileInformationByHandleEx(FileIdInfo)`, but `query_file_identity()` returns the 16-byte ID without checking reserved sentinel values.
+- **Blocking finding:** Microsoft's [MS-FSCC 128-bit file ID specification](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/98860416-1caf-4c80-a9ab-8d61e1ccf5a5) says zero must be ignored when a filesystem does not support 128-bit IDs, and all-ones must be ignored when a unique 128-bit ID cannot be established. The current code would treat either as a stable file identity. Required remediation: reject `[0x00; 16]` and `[0xFF; 16]` with a fail-closed error, add deterministic tests for both plus valid values, and keep the legacy 64-bit index fallback disabled.
+- Exact-head workflow lookup for code head `e94279875c9899741dcb20b5f665bb3337e8143d` returned no Rust Core Tests or Contract Validation runs. Earlier runs #45182566472 and #45182566468 are for an older code head and do not validate this current source.
+- Posted finding [#7442930008](https://github.com/Veeresh-11/Loco-Agent/pull/66#issuecomment-7442930008). Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on the PR branch; documentation commit/current branch head: `f66ff5545eb8db89ea6591d54089764eecb7d6a4`.
+- Disposition: PR #66 remains draft/open; sentinel remediation, exact-head Rust/Contract validation and independent Windows SDK/FFI review are required. The NTFS-only allowlist and real secondary-volume mount-point evidence remain separate native gates.
+
+### Branch census and review status
+- Re-fetched the paginated branch search: page 1 = 100, page 2 = 92, page 3 = 0; **192 unique live branch names**.
+- Refreshed the existing Coding Review rows for `security/windows-ffi-x64-abi` and `security/windows-file-id-info` to their current documentation-record heads. The tracker register's previous reconciliation contained 192 branch rows; this execution reviews only these two branches, not the entire register.
+- **All branches reviewed: NO.** Branch-name inventory is not proof of exact-head unique-delta review, CI applicability, ancestry reconciliation, independent approval or security acceptance. All remaining pending/stale branch rows stay in the existing review queue.
+- No PRs were merged or closed and no branches were deleted. Workspace writes, patch application, command execution, approval grants and sidecar activation remain disabled.
+
+### Next task
+1. Remediate the PR #66 sentinel handling and add deterministic tests for all-zero, all-ones and ordinary 128-bit IDs.
+2. Run exact-head Rust Core Tests on Ubuntu, Windows and macOS, plus Contract Validation; inspect the Windows job to confirm the new sentinel tests execute.
+3. Refresh the tracker and native review document with the exact code head and run IDs. Keep PR #66 draft until independent native review and the broader Windows filesystem gates pass.
