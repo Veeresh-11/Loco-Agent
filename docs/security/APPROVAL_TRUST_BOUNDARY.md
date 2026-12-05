@@ -200,3 +200,27 @@ Reviewed the live PR #90 branch `security/sqlite-storage-bounds` at head `cac687
 - Approval remains a prototype, not production authorization: platform authenticator/user presence, executable and IPC peer identity, target freshness, protected per-user storage, aggregate DB/WAL/SHM quota, same-user tamper/rollback resistance, recovery/backup validation and independent approval remain outstanding. Keep writes, patch apply/restore and command execution disabled.
 
 **Disposition:** scoped source review of the post-lock clock fix and storage-bound design is complete with no new blocking defect found; CI, Windows regression confirmation, PR #89 ancestry reconciliation, independent review and broader storage/authentication acceptance remain blocking. Keep PR #90 draft/open; do not merge.
+
+
+
+## Exact-head approval-stack reconciliation — PRs #88–#90 (2026-12-05)
+
+Re-opened the live approval-store stack and reviewed the current source and ancestry after the previous #84/#85 reviews.
+
+### Live refs and ancestry
+- PR #88, `security/bound-approval-challenge-cache`: head `12fe399c5c59cda18a5bb41ee26c28c130970e4b`, declared base `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`. Compared with its previously reviewed head `5d079655e852fc4144845cc5cf1f63260d347904`, the only new commit changes this document; the Rust source delta is unchanged. Exact-head Rust Core Tests run #47525250843 and Contract Validation run #47525250834 both passed.
+- PR #89, `security/persistent-approval-retention`: head `a92c56678eaa9dfb11826cb04b04c96c8b2c3252`, declared base `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`. Compared with current PR #88 head `12fe399...`, PR #89 is 6 ahead / 1 behind, with merge base still `f5ea3a...`. GitHub reports draft/open and not mergeable. No workflow runs were returned for the current exact head.
+- PR #90, `security/sqlite-storage-bounds`: head `334053ad55ef676c2aab15fb3337cdd1c34a3b5e`, declared base `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`. It is 11 commits ahead of its declared base. Compared with current PR #89 head `a92c566...`, it is 11 ahead / 2 behind, with merge base still `5e2e28b...`. GitHub reports draft/open and not mergeable. No workflow runs were returned for the current exact head or corrected code commit `16518c56084cd09304c75ae4862d2bebb3ea29c2`.
+
+### Current-source review
+- PR #89 still acquires its wall-clock and monotonic samples before the SQLite IMMEDIATE transaction in both `issue()` and `consume()`. Lock contention can therefore cross expiry while the code later evaluates stale timestamps. Its 4,096-row persistent cap, 256-row cleanup batch and database-before-cache lock order are present, but do not close this inherited freshness defect.
+- PR #90's current `approval_store.rs` source acquires the IMMEDIATE transaction and validates the active process epoch before sampling wall and monotonic clocks in both `issue()` and `consume()`. The issuance cleanup cutoff and both deadlines use post-lock readings. The synchronized two-connection busy-handler tests signal lock wait before advancing the test clock; they cover expiry rejection after consume wait, TTL beginning after issue wait, and clock-failure rollback.
+- PR #90 preserves the consistent SQLite-transaction → deadline-cache-mutex order and removes a newly inserted cache entry if transaction commit fails. Its Windows junction-race fixture counts only raw OS error 32 as an expected blocked rename; other rename errors fail, and successful replacement still requires cleanup and directory restoration.
+- Storage remains only partially bounded: `max_page_count` caps the main database at a page-size-adjusted 16 MiB; `journal_size_limit=1 MiB` and `wal_autocheckpoint=128` are WAL retention/checkpoint controls, not a hard aggregate DB/WAL/SHM quota. No private directory ACL/DACL, filesystem quota, custom VFS, backup/restore or same-user tamper/rollback defense is implemented.
+
+### Validation and disposition
+- PR #88 current-head Rust Core Tests and Contract Validation passed, but this does not validate descendant source changes.
+- PR #89 and #90 current exact heads have no returned workflow runs. The earlier #90 intermediate Rust run #47507794504 passed Ubuntu/macOS but failed Windows in the junction-replacement race; the test-only correction is present in the current source, but has not been revalidated on its corrected code head.
+- PRs #88, #89 and #90 each have only an author-associated COMMENTED review submission and no inline review threads; none has independent security approval.
+- PRs #84 and #85 current documentation-review heads `f4cc742...` and `055a36b...` have exact-head Contract Validation and Rust Core Tests runs #47530903737/#47530903729 and #47530844697/#47530844671 respectively, all successful. This does not close their inherited source findings or independent-review gates.
+- **Disposition:** the post-lock freshness remediation is present in PR #90 source, but the dependency stack is not reconciled and the corrected head is not CI-verified. Keep #84/#85/#88/#89/#90 draft/open. Do not merge, close or delete any branch. Approval remains prototype-only; privileged writes, patch apply/restore and command execution stay disabled. Require a deliberate rebase/reconciliation in dependency order, exact-head Ubuntu/Windows/macOS and contract CI, subprocess/single-authority lifecycle coverage, independent security review and the outstanding authentication/storage gates before acceptance.
