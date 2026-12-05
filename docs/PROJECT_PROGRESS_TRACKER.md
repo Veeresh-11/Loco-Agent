@@ -1492,7 +1492,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/typescript-eslint-v7-remediation` | Pending — branch-level source review not yet completed |
 | `security/typescript-eslint-v8-remediation` | Pending — branch-level source review not yet completed |
 | `security/typescript-operation-regression-gate` | Pending — branch-level source review not yet completed |
-| `security/windows-bounded-file-snapshot` | Current code head `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2`; FILE_ID_INFO confirmed present; NTFS handle-bound admission absent; ignored mounted-root test not wired to VHDX workflow; 13 ahead / 16 behind current base; exact-head CI pending; docs refresh head `9355fd4830bdd50058f575aecc11079c8ee2cedc`; independent native/full ancestry review pending |
+| `security/windows-bounded-file-snapshot` | PR #53 code/workflow head `48cd2866dd831ea6ecdc409e3f6f1ab3c39df652`; handle-bound NTFS admission + fail-closed allowlist/decoder tests; x64 ABI layout gates; real secondary NTFS VHDX selected-root and cross-volume tests wired; exact-head CI not returned; 16 ahead / 16 behind current base, merge-base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; latest security-note head `e5be8cbab15fe4ced8f28ebd8d2de212f5965a85`; independent native/full ancestry review pending |
 | `security/windows-ffi-x64-abi` | PR #64 scoped review completed: x86_64-only compile gate and repr(C) size/alignment/offset assertions; code-head Rust matrix + Contract Validation passed; latest docs-inclusive head has Contract pass and Windows Rust job pending; independent native review pending |
 | `security/windows-file-id-info` | PR #66 scoped source diff reviewed; FILE_ID_INFO implementation selectively ported to #53; exact-head CI passed on #66 head; full branch ancestry and independent review pending |
 | `security/windows-native-root-prototype` | PR #52 exact head `a011062146f225b095d70f371c58d6fb30e47db4`; Rust Core Tests #47474130173 and Contract Validation #47474130265 green; Windows VHDX selected-root test and cleanup passed; independent native FFI/full ancestry review pending |
@@ -2443,3 +2443,37 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 2. Port the proven Windows VHDX fixture workflow and explicitly invoke the selected-mounted-folder-root test; add/verify a real second-volume crossing test.
 3. Reconcile #53's 13-ahead/16-behind history with its current #52 base without force-merging unrelated commits; rerun exact-head Windows/Ubuntu/macOS Rust tests and Contract Validation.
 4. Obtain independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review. Keep #52, #53, #67, #181 and #183 draft/open until their own acceptance gates pass.
+
+
+## Execution update — 2026-12-05: PR #53 handle-bound NTFS admission and mount-boundary test wiring
+
+### Work executed
+- Re-read the canonical tracker and refreshed PR #53 / #67 source, workflow and dependency heads before making changes.
+- On existing draft branch `security/windows-bounded-file-snapshot`, updated `core/loco-core/src/windows_root_handle.rs` (commit `fdf53306ac9cf67e54d5b0fd079fad68e227c21e`):
+  - Open the canonical volume root and validate its retained directory identity before querying filesystem admission.
+  - Call `GetVolumeInformationByHandleW` using that exact retained root handle; do not use the caller-provided path for filesystem-name admission.
+  - Accept case-insensitive NTFS only. Query failure, empty/unterminated filesystem output and invalid UTF-16 fail closed; add deterministic rejection tests for ReFS, FAT32 and exFAT.
+  - Add Windows x64 compile gating and compile-time ABI layout assertions for the manually declared Windows SDK/NT structures; preserve the existing 128-bit `FILE_ID_INFO` assertions and the bounded snapshot implementation.
+  - Add ignored tests for both selected mounted-folder root rejection and traversal across a real secondary-volume mountpoint.
+- Updated `.github/workflows/rust-core-tests.yml` (commit `48cd2866dd831ea6ecdc409e3f6f1ab3c39df652`) with the proven secondary NTFS VHDX fixture: create/attach/format, mount under `LOCO_WINDOWS_MOUNT_WORKSPACE/mounted`, run both ignored tests explicitly, and detach/verify cleanup in an `always()` step.
+- Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` with implementation and remaining-gate evidence; documentation commit `e5be8cbab15fe4ced8f28ebd8d2de212f5965a85`.
+- Post-write source checks confirm the handle-bound query and root admission are present; fail-closed tests are present; the x64 ABI assertions are present; the snapshot adapter and full `FILE_ID_INFO` identity remain present; and both real-volume tests are invoked by the workflow.
+
+### Validation and ancestry status
+- Latest PR #53 head after documentation update: `e5be8cbab15fe4ced8f28ebd8d2de212f5965a85`; code/workflow head whose tree contains the implementation is `48cd2866dd831ea6ecdc409e3f6f1ab3c39df652`.
+- Queried both `pull_request` and `push` workflow events plus combined commit status for `48cd2866dd831ea6ecdc409e3f6f1ab3c39df652`: **no workflow runs and no status checks were returned**. Do not claim the new tests compile or pass until exact-head CI is observed.
+- Recompared against current base branch `security/windows-native-root-prototype`: **16 ahead / 16 behind**, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`, status diverged, mergeability false. No safe merge/rebase action is exposed by the connected GitHub operations; no force update or merge was attempted. The branch-history reconciliation remains a blocker.
+- PR #53 remains draft/open. No formal review approval or inline review thread is recorded. Compile-time ABI assertions are not a substitute for independent Windows SDK/FFI review.
+
+### Branch review census
+- Re-enumerated both GitHub branch pages: **186 live branches / 186 unique names**.
+- Compared the dedicated live-inventory register in this tracker: **186 unique branch rows; zero missing and zero stale names**.
+- Updated the `security/windows-bounded-file-snapshot` row to distinguish completed scoped implementation work from outstanding CI, ancestry and independent-review gates.
+- **All branches reviewed: NO.** This task reviewed PR #53's current source/workflow and refreshed the full branch-name inventory. It did not inspect every branch's unique commits and ancestry; the 186-row inventory remains a review backlog, not a full-review certification.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Reconcile PR #53's 16-ahead / 16-behind history with the latest #52 base using a safe rebase/merge workflow; preserve both the snapshot adapter and the #52 trusted-root fixes.
+2. Obtain exact-head Rust Core Tests on Windows, Ubuntu and macOS and Contract Validation; inspect the Windows x64 ABI job, NTFS VHDX fixture, both mount-boundary test invocations and detach cleanup.
+3. Obtain independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review. Keep #53 draft/open until ancestry, exact-head CI and independent review gates pass.
+4. Continue the remaining 186-branch source/ancestry review register; keep **All branches reviewed: NO** until each branch is individually reviewed and recorded.
