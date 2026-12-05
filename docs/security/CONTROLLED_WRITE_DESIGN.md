@@ -41,3 +41,17 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Approval-store input-bounds review refresh — PR #79 (2026-12-05)
+
+Revalidated the live pull request at exact head `659b6c07e2331454a46a74576b48ac3993d95975`, against base `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` (1 commit ahead, 0 behind; one changed Rust file). The unique delta adds ASCII hexadecimal digest validation and signed-64-bit bounds for expiry/consume timestamps, with regression tests. The earlier challenge-ID finding remains **open and reproducible in source**:
+
+- `issue()` and `consume()` reject only IDs whose trimmed value is empty; neither enforces a byte-length ceiling nor rejects embedded NUL/control characters.
+- `ApprovalChallenge.challenge_id` remains an unrestricted `String`; `verify_approval_binding()` also checks only `trim().is_empty()`. The same identifier can therefore cross the binding and persistence boundaries without a consistent protocol-level bound.
+- The exact-head tests cover digest format and timestamp overflow, but do not cover maximum ID length, one-byte-over, multibyte UTF-8, embedded NUL, or control characters.
+- Required remediation remains a shared validation rule applied before transaction/SQL work in `issue()` and `consume()`, and in the binding verifier (or a clearly enforced upstream invariant), with boundary/control-character tests. Prefer a fixed protocol format/length if IDs are generated internally; otherwise define and document a conservative byte limit.
+
+Exact-head CI evidence remains Rust Core Tests run [#45323227325](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323227325) and Contract Validation run [#45323227338](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323227338), both successful. The Rust matrix ran Linux, Windows and macOS jobs; Linux bind/distinct-filesystem, Windows NTFS mountpoint, and macOS nested APFS checks ran on their respective hosts. This validates the existing exact head only; it does not cover the missing identifier-bound cases. No subsequent exact-head run exists.
+
+PR #79 remains draft/open, mergeable=true, with no independent review submissions or inline review threads. **Disposition: scoped review refreshed; blocking challenge-ID input-bound finding still open.** Keep the PR unmerged and do not treat the approval store as production authorization. Trusted time, authenticated approval, protected durable storage/restart semantics, and coupling to filesystem commit remain separate gates.
