@@ -5452,3 +5452,34 @@ The second `Repository-wide branch review register` table earlier in this tracke
 - No PR merged/closed and no branch deleted. No runtime write, patch, restore or command capability enabled.
 - Repository inventory remains 190 branch names / 190 register entries; **All branches reviewed: NO**. This scoped PR review does not complete the remaining branch source/ancestry review. Global PR counts remain 186 total / 166 open / 20 closed (12 merged, 8 closed unmerged).
 - Next dependency after #135 remediation is #136 TypeScript client parity and base reconciliation; then #137 stdio adversarial tests and #138 shared fixture/error-envelope parity. Do not treat #139's doc assessment as production integration acceptance.
+
+
+## Execution update — 2026-12-05: live inventory reconciliation and next-review handoff
+
+### Current live inventory (GitHub branch API, refreshed 2026-12-05)
+- Repository: `Veeresh-11/Loco-Agent`; default branch: `main`.
+- Canonical tracker remains on `docs/tracker-mainline-reconciliation`; current tracker blob before this entry: `08548a69565f9796a743a775d4ae05330597de92`.
+- Branch search pagination returned 100 entries on page 1 and 90 on page 2; page 3 returned 0. **190 branches inventoried**. This is a branch-name census, not a complete source review.
+- Open PR search returned 100 newest results (latest #188 through #72 in the returned page). The search action's 100-result cap means this is **not a complete open-PR census**. Do not reuse historical 166-open or 186-total PR counts as current.
+- **All branches reviewed: NO.** Every branch still requires review against its current SHA, including unique commits/diff from merge base, PR association, CI applicability, unresolved threads, security effects and final disposition. Existing PR-scoped reviews do not satisfy full branch review when the branch head has changed or its ancestry differs.
+- No PRs were merged or closed, no branches deleted, and no security capability enabled in this pass.
+
+### Reconciliation finding — PR #182 canonical action digest vectors
+- Live PR #182 metadata reports head `cd575ab18208d1d6e18923344c2126dd1955c8d3`, base `build/authority-native-artifact-matrix` at `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`, 11 commits ahead / 0 behind and GitHub `mergeable=false`.
+- The tracker’s detailed PR #182 review evidence references code head `fb93608d8282e620b51f78aa9fde7b9e3e3b19f9` and documentation head `5704ad9fe1847bebb1ee50a72dc06e2b94fe76c1`; that evidence states Contract Validation #47479092819, Rust Core Tests #47479092891 (9/9) and Authority Native Artifact Builds #47479092923 passed on the tested code head.
+- The live PR metadata head does not match either recorded tested head, and the exact-head workflow lookup for `cd575ab18208d1d6e18923344c2126dd1955c8d3` returned no PR-event runs. Therefore those earlier CI results are **not claimed as validation of the live PR head**. Reconcile the PR branch/head and tracker history before merge.
+- The scoped diff review recorded in the tracker describes the shared fixture as consumed by TypeScript, Node 24, Python and Rust, covering UTF-8 byte lengths, optional absent vs empty values, argument boundaries/order, changed fields and action variants. The digest remains a canonical action-byte identifier only, not an approval signature, identity proof, authorization decision or filesystem-acquisition proof.
+- PR #182 has no independent approval recorded; it remains draft/open.
+
+### Next review queue
+1. **PR #185 — native filesystem CI fixture teardown**: review current helper/workflow code at the exact head, then require a fresh uncancelled nine-runner matrix because the documented latest run #47499247890 was cancelled. Ensure query errors cannot be mistaken for “not mounted”, cleanup is fail-closed, and cleanup verification runs before fixture deletion.
+2. **PR #184 — Windows OBJ_DONT_REPARSE positive controls**: independently review exact NTSTATUS assertions and both flagged/unflagged controls; preserve the platform-version caveat and validate branch ancestry.
+3. **PRs #178–#183**: continue protocol/contract hardening reviews by exact head. PR #183/#181/#182 tracker evidence references tested heads that must be compared to live heads before reusing CI claims. Resolve each PR's `mergeable=false` state and independent-review gate.
+4. Continue the existing native filesystem backlog and then the remaining code-bearing branches in dependency order. Inventory all branch heads again at the start of each review cycle; new branches may be added while work proceeds.
+
+### Review status and safety
+- This entry updates inventory and review scheduling only; it does not mark any new branch fully reviewed.
+- Independent security review remains external to author-associated self-review.
+- macOS firmlink issue #74, Windows native API support bounds, authority integration, authenticated human approval, runtime verification and governance are still acceptance gates.
+- Workspace writes, patch application, restore and command execution remain disabled. The design-only PR #188 does not authorize implementing a writer.
+
