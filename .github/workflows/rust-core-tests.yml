@@ -300,16 +300,17 @@ jobs:
         if: always() && runner.os == 'Linux'
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           workspace="$RUNNER_TEMP/loco-linux-workspace"
           mountpoint="$workspace/mounted"
           if mountpoint -q "$mountpoint"; then
             sudo umount "$mountpoint"
           fi
-          if ! mountpoint -q "$mountpoint"; then
-            rm -rf "$workspace" "$RUNNER_TEMP/loco-linux-external"
+          if mountpoint -q "$mountpoint"; then
+            echo "bind-mounted fixture is still active; refusing to remove its workspace" >&2
+            exit 1
           fi
-          exit 0
+          rm -rf "$workspace" "$RUNNER_TEMP/loco-linux-external"
       - name: Verify distinct Linux filesystem mount boundary
         if: runner.os == 'Linux'
         run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_distinct_filesystem_mount_crossing
@@ -389,16 +390,16 @@ jobs:
         if: always() && runner.os == 'macOS'
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           workspace="$RUNNER_TEMP/loco-apfs-workspace"
           mountpoint="$workspace/mounted"
           image="$RUNNER_TEMP/loco-apfs-mount-test.sparseimage"
-          if mount | grep -F " on $mountpoint (" >/dev/null; then
+          if mount | grep -Fq " on $mountpoint ("; then
             sudo hdiutil detach -force "$mountpoint"
           fi
-          if ! mount | grep -F " on $mountpoint (" >/dev/null; then
-            rmdir "$mountpoint" 2>/dev/null
-            rmdir "$workspace" 2>/dev/null
+          if mount | grep -Fq " on $mountpoint ("; then
+            echo "nested APFS volume is still mounted; refusing to remove its image" >&2
+            exit 1
           fi
+          rm -rf "$workspace"
           rm -f "$image"
-          exit 0
