@@ -1448,7 +1448,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/linux-openat2-snapshot-adapter` | Pending — branch-level source review not yet completed |
 | `security/linux-root-handle-acquisition` | Pending — branch-level source review not yet completed |
 | `security/linux-snapshot-adversarial-tests` | Pending — branch-level source review not yet completed |
-| `security/macos-apfs-filesystem-admission` | Pending — branch-level source review not yet completed |
+| `security/macos-apfs-filesystem-admission` | PR #68 scoped exact-head source review `b15e48ec836b7713e90d461f00d2010544265d44`; fstatfs on retained descriptor, APFS-only fail-closed admission; Rust #45184396095 and Contract #45184396003 passed; security-note update created new head requiring exact-head CI; firmlink/mount-boundary and independent review pending |
 | `security/macos-firmlink-volume-identity` | Pending — branch-level source review not yet completed |
 | `security/macos-handle-snapshot-adapter` | Pending — branch-level source review not yet completed |
 | `security/msal-uuid-11-node20-candidate` | Pending — branch-level source review not yet completed |
@@ -1494,7 +1494,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/typescript-operation-regression-gate` | Pending — branch-level source review not yet completed |
 | `security/windows-bounded-file-snapshot` | PR #53 code/workflow head `48cd2866dd831ea6ecdc409e3f6f1ab3c39df652`; handle-bound NTFS admission + fail-closed allowlist/decoder tests; x64 ABI layout gates; real secondary NTFS VHDX selected-root and cross-volume tests wired; exact-head CI not returned; 16 ahead / 16 behind current base, merge-base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; latest security-note head `e5be8cbab15fe4ced8f28ebd8d2de212f5965a85`; independent native/full ancestry review pending |
 | `security/windows-ffi-x64-abi` | PR #64 scoped review completed: x86_64-only compile gate and repr(C) size/alignment/offset assertions; code-head Rust matrix + Contract Validation passed; latest docs-inclusive head has Contract pass and Windows Rust job pending; independent native review pending |
-| `security/windows-file-id-info` | PR #66 scoped source diff reviewed; FILE_ID_INFO implementation selectively ported to #53; exact-head CI passed on #66 head; full branch ancestry and independent review pending |
+| `security/windows-file-id-info` | PR #66 scoped source diff reviewed at code head `f79c1c381ce0ac2657373b0ad7927c103bd885be`; Rust #45182566472 and Contract #45182566468 passed that code head; security-note update moved branch head to `e94279875c9899741dcb20b5f665bb3337e8143d` with no exact-head CI yet; full branch ancestry and independent review pending |
 | `security/windows-native-root-prototype` | PR #52 exact head `a011062146f225b095d70f371c58d6fb30e47db4`; Rust Core Tests #47474130173 and Contract Validation #47474130265 green; Windows VHDX selected-root test and cleanup passed; independent native FFI/full ancestry review pending |
 | `security/windows-ntfs-allowlist` | PR #67 exact head `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`; handle-bound NTFS query and fail-closed policy/decoder tests; Rust #47469226643 and Contract #47469226646 green; real non-NTFS/mount test and independent FFI/full ancestry review pending |
 | `security/windows-path-validation-cases` | PR #45 scoped review completed: fixed nondeterministic atomic-replacement capture test and actual tab/newline control-character inputs; code and docs-inclusive exact-head Rust matrix + Contract Validation passed; full ancestry and independent review pending |
@@ -2565,3 +2565,29 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 2. Continue with the next unreviewed branch in the native filesystem dependency chain; do not treat #66's scoped review as review of inherited #65/#64 code.
 3. Reconcile PR #65 against current #64 in a git-enabled checkout with a verified combined tree; preserve both source changes and docs, then rerun CI on the resulting exact head. Keep all related PRs draft/open until independent native review and stack gates pass.
 4. Continue branch-by-branch review across the 186-row register; retain **All branches reviewed: NO** until every live branch has current unique-diff and ancestry evidence.
+
+
+## Execution update — 2026-12-05: PR #67 validation refresh and PR #68 APFS admission review
+
+### PR #67 — Windows NTFS allowlist validation refresh
+- Re-read PR #67 current head `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`, source, review note, changed files and exact workflow jobs. Compare against PR #66 code head `f79c1c381ce0ac2657373b0ad7927c103bd885be` is **8 ahead / 0 behind** with clean declared-base ancestry. PR #67 remains open/draft; GitHub currently reports mergeable true.
+- Rust Core Tests `47469226643`: Windows, macOS and Ubuntu Cargo test jobs all completed successfully. Contract Validation `47469226646`: validation job passed. The Windows job ran the core unit-test step. No formal review submissions or inline threads were returned.
+- Source uses `GetVolumeInformationByHandleW` against the acquired retained root handle, rejects non-NTFS, and fails closed on query/decode errors. The pre-open fixed-drive classification remains a residual question for independent native review. No native non-NTFS volume or real secondary-volume mounted-folder traversal test is recorded. Keep the allowlist NTFS-only.
+
+### PR #68 — macOS APFS-only root admission scoped review
+- Reviewed PR #68 exact head `b15e48ec836b7713e90d461f00d2010544265d44`, branch `security/macos-apfs-filesystem-admission`, based on PR #67 head `468a248f26b3a4c8c989739caa570db1ba7bf285`. Compare is **4 ahead / 0 behind**, clean ancestry relative to its declared base. PR #68 remains open/draft; GitHub reports mergeable false.
+- The macOS adapter queries filesystem type using `fstatfs` on the retained workspace-root descriptor after component-wise no-follow acquisition. It admits only `apfs`; query, encoding and non-APFS results fail closed. Existing descendant `st_dev` checks remain. The target-specific `libc` dependency is correctly scoped for the production macOS call; the existing dev-dependency remains separate.
+- Scoped source review found no defect in this implementation/test delta. The APFS test is in the macOS-gated module and ran on the macOS runner. It does not prove firmlink behavior, all APFS mount arrangements, or HFS+/network/removable filesystem support. Metadata comparisons remain best-effort, not atomic.
+- Exact-head Rust Core Tests `45184396095` passed macOS, Windows and Ubuntu; the macOS job executed the Cargo core test step. Contract Validation `45184396003` passed. No formal reviews or inline review threads were returned.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on the PR #68 branch; documentation commit `d8efb1841a141319317987746e2e9fbdbc2914ec`. PR #68's current head is now documentation-inclusive and requires fresh exact-head CI; the earlier green runs validate code head `b15e48e...` only.
+
+### Branch census and review completion
+- Re-enumerated branch search pages: **186 live branches / 186 unique names**. The continuation cursor returned no third page. The tracker register remains 186 rows; this pass updated the macOS APFS branch row and corrected PR #66's validation status to distinguish its pre-documentation code head from its current doc-inclusive head.
+- **All branches reviewed: NO.** PR #68 received a scoped unique-diff review, and PR #67's exact CI was refreshed. This does not review all inherited commits or all 186 branches. Full branch ancestry/source review and independent native security approvals remain outstanding.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Run Rust Core Tests and Contract Validation on the documentation-inclusive PR #68 head after commit `d8efb1841a141319317987746e2e9fbdbc2914ec`; verify the macOS job and APFS-root test.
+2. Continue with the next unreviewed macOS filesystem/firmlink branch in the live review register; preserve APFS-only admission until firmlink and mount-boundary behavior is independently validated.
+3. Revisit PR #65 ancestry and the Windows native stack in a git-enabled checkout only when the full merged tree can be verified; do not force-update diverged branches.
+4. Continue the 186-branch current-head unique-diff and ancestry review; keep **All branches reviewed: NO** until every branch has recorded evidence.
