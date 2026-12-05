@@ -1370,7 +1370,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `ci/vsix-package-boundary` | PR #154 scoped source/package review completed at code head `dcb4993530424ee4c828cde7fd6bcf49eaa59643`; root-owned VSIX exclusions, narrowed archive negative assertions, extension entrypoint/manifest and `uuid` runtime package/resolution/execution checks verified; exact-head native run #45848679359 passed validator, all four builds, VSIX package, executable membership, UUID smoke, negative assertions and upload; trusted-main attestation skipped on PR event; review #6200960698; latest docs head `f3fc75342967c9acaf24562aa105d9a9658e3374`; compare 12 ahead / 1 behind base, diverged at old #153 head `33ca688...`, GitHub mergeable=false; does not inherit current YAML-aware action validator from #145; dependency audit #155, provenance/signing and independent package review remain gates; keep draft |
 | `consolidation/validated-feature-stack` | PR #6 scoped security review completed at code head `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614`; blocking findings: path-based patch writer retains TOCTOU between final read/compare and rename; 2 MiB file/backup reads are not bounded after stat; stream error path buffers full `response.text()` before slicing; SSE/NDJSON line/event buffers have no caps. Inline review #6200968053; SAFE_PATCH_WORKFLOW.md updated commit `8f882fba`; no exact-head CI. Current PR head `8f882fba2b9fcbc673a5f358cfb2fb4c2e56fc4a`, 49 ahead / 49 behind main, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`, GitHub mergeable=false; keep open/unmerged pending Rust-authoritative write path, bounded reads/stream framing and full history reconciliation |
 | `contract/workspace-read-request-v1` | PR #96 scoped cross-language contract review completed at head `5293604af5272644da67cd8f3a4438dbeba5cd88`; fixed JSON Schema portable-path grammar gap and TS C1-control mismatch; Python/TS regression cases include root/drive/backslash/traversal/reserved/control paths; schema documents codepoint-vs-UTF8-byte limit (`x-maxUtf8Bytes`), Rust/TS enforce bytes; review #6200980020; TypeScript CI #47487222217 in progress, Rust #47487222388 and Contract Validation #47487222186 pending; compare 26 ahead / 0 behind base, PR mergeable=true/draft; shape/lexical only, no filesystem resolution or authorization |
-| `design/approval-snapshot-binding-v1` | Pending — branch-level source review not yet completed |
+| `design/approval-snapshot-binding-v1` | PR #124 documentation/design review completed at original code head `c990d4e086f0572a7d168ed9627875903aabda27`; reviewed proposal against Rust snapshot/payload, Linux/macOS/Windows adapter identity, approval clock/store and action digest; added required captured-object provenance + 10 MiB payload validation, adapter identity namespace/version, pre-acquisition monotonic timestamp, exact UTF-8 path bytes, atomic fail-closed SQLite migration and boundary tests in doc commit `b685ce55cbb59d6da3e215ab00f30af63ac5e703`; review #6200997203; no CI for docs-only change; current base compare 2 ahead / 3 behind, diverged at `3a86a7337d48167970d340e082e2d8d065655d13`, GitHub mergeable=false; keep draft/open pending ancestry reconciliation and later implementation/vector tests |
 | `design/authenticated-approval-boundary` | Pending — branch-level source review not yet completed |
 | `design/authority-approval-binding-v1` | Pending — branch-level source review not yet completed |
 | `design/authority-approval-issue-consume-contract` | Pending — branch-level source review not yet completed |
@@ -3336,3 +3336,28 @@ Continue the register in dependency order with the next pending architecture/bui
 ### Census
 - Live branches: 187; coding-review register: 187; explicit pending source-review rows now **126**.
 - **All branches reviewed: NO.** Remaining pending branches and ancestry/security gates remain. No PRs merged/closed and no branches deleted.
+
+
+## Execution update — 2026-12-05: PR #124 snapshot-bound approval design review
+
+- Selected the next pending coding-review register row `design/approval-snapshot-binding-v1` / PR #124.
+- Re-fetched PR #124 at original design head `c990d4e086f0572a7d168ed9627875903aabda27`; the PR is documentation-only and changes `docs/security/APPROVAL_SNAPSHOT_BINDING_V1.md`. No formal review submissions or inline threads existed.
+- Reviewed the proposal against the actual Rust snapshot contract, payload validator, Linux/macOS/Windows adapter identity formats, approval clock/store, and canonical action digest. The design's core separation is sound: separate domain-separated snapshot digest, Rust-owned monotonic freshness, exact action/path binding, fail-closed unsupported `RunCommand`, and no claim that a digest proves human approval.
+- Identified implementation-safety requirements not explicit enough in the original design and added them to the design document:
+  1. Accept only Rust-owned `CapturedWorkspaceSnapshot`, not a bare metadata DTO; recompute digest/length and enforce existing 10 MiB cap before binding.
+  2. Namespace/version adapter identities. Current Linux and macOS adapters emit the same `dev:...:ino:...:captured_len:...` textual shape, while Windows uses a distinct `windows:volume:...` form.
+  3. Record monotonic capture-start before adapter acquisition and enforce the age limit across the acquisition operation itself, not just after it returns.
+  4. Encode exact validated UTF-8 path bytes without case folding, Unicode normalization or separator rewriting.
+  5. Make the `snapshot_digest NOT NULL` migration atomic and ensure all legacy action-only rows remain unconsumable.
+  6. Add tests for forged metadata, oversize/mismatched payload, cross-adapter identity namespaces, slow capture/recapture and legacy-row migration.
+- Updated `docs/security/APPROVAL_SNAPSHOT_BINDING_V1.md` on the PR branch (commit `b685ce55cbb59d6da3e215ab00f30af63ac5e703`, blob `6158489afc9f061353afd6049015cd81a39b0839`) and submitted review comment #6200997203.
+- No workflow runs were returned for the docs-only change; no implementation or CI pass is claimed. PR #124 remains draft/open. Its base `security/sqlite-storage-bounds` has advanced: compare is 2 ahead / 3 behind, diverged at merge base `3a86a7337d48167970d340e082e2d8d065655d13`, and GitHub reports mergeable=false. No rebase/merge attempted.
+
+### Branch inventory and coding-review status
+- Reconciled the live branch inventory again: **187 live branches**, **187 register rows**, 187 unique on each side, zero missing names and zero stale names.
+- Explicit pending branch-level source-review rows decreased from 126 to **125** after this review.
+- **All branches reviewed: NO.** A branch-register row being reconciled is not equivalent to source review; 125 rows remain pending, and reviewed branches may still have separate ancestry, CI, implementation or security gates.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+Continue with the next pending row in the coding-review register: `design/authenticated-approval-boundary`. Review its exact live branch/PR head and its trust-boundary dependencies before proceeding. Keep PR #124 draft until ancestry is reconciled and the required implementation/test gates are planned.
