@@ -4554,7 +4554,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Workflow-slice reviewed; remediation CI pending; full branch ledger remains open |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Scoped exact-head review complete; PR #2 closed unmerged; integration/supersession pending |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Scoped finding confirmed; parent exact-head CI fails until child checkout fix is incorporated |
-| `ci/lock-authority-cargo-dependencies` | `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` | Pending: refresh exact-head review |
+| `ci/lock-authority-cargo-dependencies` | `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` | Scoped source review complete; stack diverged; reconcile and rerun exact-head CI pending |
 | `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | Pending: refresh exact-head review |
 | `ci/pin-authority-workflow-actions` | `26dafe4d750432190347aa3c03198ec7cf40963c` | Pending: refresh exact-head review |
 | `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Pending: refresh exact-head review |
@@ -4746,4 +4746,21 @@ Every branch below remains pending unless the dated review register explicitly r
 - Four branches now have scoped exact-head reviews complete: `architecture/action-contracts`, `architecture/polyglot-foundation`, `ci/automated-quality-gates`, and `fix/authority-action-pin-validation-checkout`. The artifact-matrix branch remains a partial workflow-slice review pending run #47490484126; parent `ci/enforce-immutable-authority-action-pins` remains blocked by the missing checkout.
 - **All branches reviewed: NO.** 69 exact-head backlog items remain pending; this excludes independent review, stack integration and CI remediation gates.
 - Next queue branch: `ci/lock-authority-cargo-dependencies`. Continue its exact-head source/lockfile/workflow review. Also poll PR #140 run #47490484126; do not mark its path-filter remediation validated until that run completes successfully.
+- No PRs merged/closed, no branches deleted, and no privileged production capability enabled.
+
+
+## Follow-up coding review — authority Cargo dependency lock (2026-12-05)
+
+### Branch `ci/lock-authority-cargo-dependencies` / PR #153
+- Reviewed the current PR/branch head `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` and its complete three-file unique delta. The substantive code change is `core/loco-core/Cargo.lock` (format v4, 59 package entries with registry checksums) and the native release workflow's `cargo build --locked --release --manifest-path core/loco-core/Cargo.toml` invocation; the latest branch successor only adds the review note in `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- Cross-checked the lockfile placement against `core/loco-core/Cargo.toml`: the lockfile is colocated with the manifest used by the build command. The manifest's declared runtime/dev/target-specific dependencies are represented in the lockfile graph. No concrete lockfile/build defect was confirmed in this scoped review.
+- Exact code-head CI at `33ca68877f087fded146f814c33dc56ded80a550`: Contract Validation [#45595708190](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45595708190) passed; Rust Core Tests [#45595708243](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45595708243) passed all nine configured jobs; Authority Native Artifact Builds [#45595708957](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45595708957) passed the validator, all four locked native builds, VSIX packaging, four executable archive-membership checks and upload. Trusted-main attestation was skipped on the PR event as expected. No workflow runs are present for the newer docs-only head `6a21c60...`.
+- Scope limitation: `--locked` is applied to the release executable build step only; it does not prove every Cargo invocation elsewhere is locked. The lockfile pins the crate graph/checksums, not hosted runner images, linkers/SDKs or external build inputs. PR artifacts remain untrusted release evidence.
+- **Stack blocker re-confirmed:** current PR #152 head `650092221dce59a3012e6eb766573b6ad5d52e26` versus #153 head is diverged 6 ahead / 1 behind, merge base `d2a574aaf3446a092c2106a082cbf166ea6c963a`. Current PR #145 head `bc774e6ccbc6bb9861e922486feb72972d80af18` versus #152 is diverged 2 ahead / 2 behind, merge base `e439dd86ae40aed01cf348bc32bc051bef7a74f6`. Thus #152/#153 do not carry the current YAML-aware action-pin validator/checkout fix. Reconcile the full stack in a git-enabled checkout and rerun exact-head CI; do not blind-rebase or merge.
+- Posted current stack review comment [#7433630071](https://github.com/Veeresh-11/Loco-Agent/pull/153#issuecomment-7433630071). PR #153 remains open/draft/non-mergeable; independent review and stack reconciliation remain pending.
+
+### Branch review tally and next queue
+- Five branches now have scoped exact-head source/documentation reviews complete: `architecture/action-contracts`, `architecture/polyglot-foundation`, `ci/automated-quality-gates`, `fix/authority-action-pin-validation-checkout`, and `ci/lock-authority-cargo-dependencies`. `build/authority-native-artifact-matrix` remains a partial workflow-slice review; `ci/enforce-immutable-authority-action-pins` remains blocked at its parent head until the child fix is incorporated.
+- **All branches reviewed: NO.** 68 exact-head backlog items remain pending; independent approvals, ancestry reconciliation and current-head CI are separate gates.
+- Next queue branch: `ci/native-filesystem-platform-matrix`. Continue its current-head workflow review. Keep polling PR #140 run #47490484126 until it reaches a terminal state; the Cargo lock stack must be reconciled before integration.
 - No PRs merged/closed, no branches deleted, and no privileged production capability enabled.
