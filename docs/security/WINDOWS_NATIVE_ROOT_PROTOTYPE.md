@@ -181,3 +181,16 @@ Reviewed PR #53 current code head `8f2eb1d925d4d55d3e909b0d0b9b2888713a117f`, in
 
 ### Disposition and next gates
 Keep PR #53 draft/open and unaccepted. Require: (1) git-enabled ancestry/conflict reconciliation and explicit resolved-tree audit; (2) exact-current-head Rust Core Tests on Ubuntu/Windows/macOS and Contract Validation, including both VHDX boundary tests and cleanup; (3) independent Windows-native SDK/FFI/NTSTATUS/`OBJ_DONT_REPARSE` review; (4) re-review if the code head changes. No merge/close/branch deletion is authorized by this scoped review.
+
+
+## PR #53 live-base ancestry refresh — 2026-12-05
+
+Re-fetched the open PR after the #52 base branch advanced. PR #53 currently points to documentation-inclusive head `92a573c7bfeb998a5cd923fd6aca4641cca04e10`; its declared base branch `security/windows-native-root-prototype` now points to `a011062146f225b095d70f371c58d6fb30e47db4`.
+
+The live branch comparison is **20 commits ahead / 16 commits behind**, status `diverged`, with merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. The PR's recorded base SHA is still that merge-base commit. This explains the current non-mergeable state more directly than the earlier comparison against the fixed recorded base SHA, which showed only the branch's ahead commits and did not include the live base's later 16 commits.
+
+The current PR diff still contains the workflow fixture changes, the Windows native snapshot implementation, and this security note. GitHub reports `mergeable=false`. No exact-head workflow runs were returned for documentation-inclusive head `92a573c7...`; do not infer success from #52, #64, #67, or the earlier PR #117 SDK probe.
+
+A git-enabled checkout is still required to inspect the complete divergent graph, identify the 16 base-side commits and 20 head-side commits, resolve any same-file conflicts, and inspect the resulting merged tree. The connected repository operations available in this execution do not provide a conflict-resolved local worktree. **Do not merge, rebase, cherry-pick, force-update, or retarget this PR until that inspection is possible.**
+
+Disposition remains: keep PR #53 draft/open; exact-head Rust Core Tests and Contract Validation, full resolved-tree review, and independent Windows SDK/FFI/NTSTATUS/`OBJ_DONT_REPARSE` review remain required.
