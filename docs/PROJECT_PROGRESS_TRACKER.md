@@ -1500,7 +1500,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/windows-path-validation-cases` | PR #45 scoped review completed: fixed nondeterministic atomic-replacement capture test and actual tab/newline control-character inputs; code and docs-inclusive exact-head Rust matrix + Contract Validation passed; full ancestry and independent review pending |
 | `security/windows-root-handle-acquisition-gate` | PR #47 scoped design review completed; clarified dependency on trusted-root gate, handle-bound NTFS-only admission and selected-mounted-root rejection; docs-only; full ancestry and independent review pending |
 | `security/windows-root-handle-proof` | PR #51 scoped design review completed; two findings resolved at specification level: handle-bound NTFS-only filesystem query and explicit rejection of selected mounted-folder roots; implementation proof/tests remain outstanding; full ancestry pending |
-| `security/windows-snapshot-acquisition-design` | PR #44 scoped source/design review completed; current docs-inclusive head `a5c972f9e1b0ed9e92fb72c07b5563cbe8eb29e5` (code head `5df9f48048005a15234e18dc2dd6ded35c2e8ac5`); compare 4 ahead / 0 behind, merge base equals base; exact code-head Contract Validation #44249931834 and Rust Core Tests #44249931953 passed Ubuntu/Windows/macOS; finding: atomic-replacement stress test's start barrier does not prove writer/capture overlap; inline review #6200848125; design doc updated commit `a5c972f9`; no workflow runs on docs-only head; keep draft/open pending deterministic race test and separate Windows implementation gates |
+| `security/windows-snapshot-acquisition-design` | PR #44 scoped review finding addressed in code head `32bd557a422103e84cd3ae38e79fa1973a831282`: deterministic channel handshake replaces path after open + pre-read metadata; test asserts fail-closed `AcquisitionFailed` when link metadata changes. First attempt `c05dba3b` failed (89 passed/1 failed) because it incorrectly expected success despite existing link-count policy; corrected code head has Rust Core Tests #47485120283 and Contract Validation #47485120054 in progress at last poll. Latest docs head `e721995a20c33aa115feef18558c5b6a6465b98d`; compare 8 ahead / 0 behind, merge base equals base; PR mergeable=true/draft. Review thread #6200848125 resolved; design doc records correction; exact-head validation pending; keep draft/open pending green CI and separate Windows implementation gates |
 | `security/windows-superscript-device-names` | PR #48 scoped review completed against Microsoft reserved-name list; all six COM¹–COM³/LPT¹–LPT³ forms and extension cases covered; code-head Rust matrix + Contract Validation passed; latest docs-only head has no fresh workflow run observed; full ancestry and independent review pending |
 | `security/workspace-snapshot-adapter-contract` | Pending — branch-level source review not yet completed |
 | `security/workspace-snapshot-adapter-research` | Pending — branch-level source review not yet completed |
@@ -3068,3 +3068,27 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 
 ### PR #53 documentation-head follow-up
 - The ancestry refresh note itself advanced the PR's documentation-only head from `92a573c7...` to `f1e90e5a8f6fd2b0e7487248c1fb8d6ceabe60b8`. Re-fetched the live compare after that commit: **21 ahead / 16 behind**, same merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`, current base `a011062146f225b095d70f371c58d6fb30e47db4`, still diverged and non-mergeable. No Rust code changed in this documentation-only commit; exact-head workflow runs remain absent. The register row now points at the latest docs-inclusive head.
+
+
+## Execution update — 2026-12-05: PR #44 deterministic path-replacement test correction
+
+### Code review finding and implementation
+- Re-read the tracker and selected its next task: resolve PR #44's barrier-only atomic replacement test finding.
+- Replaced the non-deterministic stress test with a deterministic channel handshake and a private `capture_with_before_read` test seam. Production capture uses a no-op callback. The test opens the target, validates initial metadata/link count, pauses before reading, atomically replaces the pathname, resumes capture, and asserts fail-closed `AcquisitionFailed` because the retained inode's link count changed.
+- Initial implementation at `c05dba3b3d3c0da2490cfbbc0b20316a3f072b8f` failed Ubuntu: 89 passed / 1 failed. The failure was informative: rename removes the old inode's final directory link and existing policy rejects that changed link count. The test incorrectly expected success. No policy was weakened; corrected test now asserts the intended fail-closed behavior in code commit `32bd557a422103e84cd3ae38e79fa1973a831282`.
+- Updated `docs/security/WINDOWS_SNAPSHOT_ACQUISITION_DESIGN.md` with the initial failure and corrected semantics (docs commit `e721995a20c33aa115feef18558c5b6a6465b98d`).
+- Resolved inline review thread #6200848125 after the deterministic test was added; posted follow-up comment #7432806472.
+- Current PR #44 is open/draft, GitHub reports mergeable=true. Compare against `security/snapshot-mutation-detection-tests`: 8 ahead / 0 behind, merge base equals declared base.
+- Corrected code-head validation: Rust Core Tests run #47485120283 and Contract Validation run #47485120054 were in progress at last poll. Their latest job list showed Ubuntu, Windows, macOS and contract validation in progress. Do not claim pass until final conclusions are fetched. The earlier failed run #47485049702 is not the corrected code head.
+- Separate Windows implementation/security gates for #51–#53 remain independent and are not resolved by this Linux adapter test.
+
+### Branch review census
+- Re-enumerated live branch pages: 100 + 86 + 0 = **186 unique branches**.
+- Coding-review register has **186 rows** and **143 explicitly pending** branch-level source-review rows at this check. The remaining rows are scoped/historical and may still have outstanding ancestry or independent-review gates.
+- **All branches reviewed: NO.** PR #44's scoped review update does not complete the other branch reviews. PR #53 remains open/draft and blocked on divergent ancestry, exact-head CI and independent Windows native review.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Fetch final results for corrected PR #44 runs #47485120283 and #47485120054; if a test fails, inspect logs and fix without weakening the security policy.
+2. Continue the pending branch register in dependency order. PR #53 remains blocked until a git-enabled checkout can inspect its 21/16 divergent history and resolved tree.
+3. Keep **All branches reviewed: NO** until every live branch has current-head source and ancestry evidence; do not begin secondary audit or cleanup early.
