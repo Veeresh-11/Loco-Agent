@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "description": "Exact-count reviewed baseline. Every entry requires a rationale; update only with a reviewed source change.",
+  "entries": [
+    {
+      "file": "src/core/locoAgent.ts",
+      "kind": "import",
+      "operation": "child_process",
+      "count": 1,
+      "reason": "Legacy Git subprocess wrapper; fixed executable/argument array, but direct process boundary remains pending Rust policy."
+    },
+    {
+      "file": "src/core/locoAgent.ts",
+      "kind": "call",
+      "operation": "vscode.workspace.fs.readFile",
+      "count": 2,
+      "reason": "Legacy workspace context and patch merge reads; not yet Rust-owned."
+    },
+    {
+      "file": "src/core/locoAgent.ts",
+      "kind": "call",
+      "operation": "vscode.workspace.fs.writeFile",
+      "count": 1,
+      "reason": "Legacy agent-controlled patch write bypass; must remain disabled until controlled Rust write/approval parity."
+    },
+    {
+      "file": "src/core/ragEngine.ts",
+      "kind": "call",
+      "operation": "vscode.workspace.fs.stat",
+      "count": 1,
+      "reason": "Legacy RAG pre-read metadata filter; not a hard read bound."
+    },
+    {
+      "file": "src/core/ragEngine.ts",
+      "kind": "call",
+      "operation": "vscode.workspace.fs.readFile",
+      "count": 1,
+      "reason": "Legacy unbounded RAG read; pending same-handle bounded Rust acquisition."
+    },
+    {
+      "file": "src/core/rustSidecarClient.ts",
+      "kind": "import",
+      "operation": "child_process",
+      "count": 1,
+      "reason": "Sidecar process transport; executable resolution and protocol remain separately reviewed."
+    },
+    {
+      "file": "src/core/rustSidecarClient.ts",
+      "kind": "call",
+      "operation": "cp.spawn",
+      "count": 1,
+      "reason": "Launches packaged Rust sidecar with shell disabled and piped stdio."
+    },
+    {
+      "file": "src/extension.ts",
+      "kind": "call",
+      "operation": "vscode.workspace.fs.writeFile",
+      "count": 1,
+      "reason": "User-selected history export destination; distinct from agent-selected patch writes."
+    }
+  ]
+}
