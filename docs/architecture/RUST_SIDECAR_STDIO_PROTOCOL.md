@@ -101,3 +101,13 @@ The Rust binary target `loco-authority` now implements the child side of this v1
 Rust integration tests cover handshake/evaluate/shutdown, correlation, evaluate-before-handshake, unknown proposal fields, duplicate IDs, and oversized frames.
 
 The child process cannot enforce a handshake timeout while blocked on stdin; the parent must enforce handshake and request deadlines and terminate/reap the child. EOF exits cleanly. Malformed frames and fatal protocol violations exit nonzero with stderr-only diagnostics. The TypeScript process launcher, packaging of per-platform binaries, parent-side framing, restart budget, and end-to-end cancellation/crash tests are not implemented yet. Therefore this is not yet an integrated sidecar service and cannot be used to authorize privileged operations.
+
+
+
+## Current-head source review — PR #93 Rust stdio authority server (2026-12-05)
+
+Reviewed PR #93 at exact head 9b884836ee1b76aee60be0217d478edb124263db; review comment #6202222347. The server has bounded Take-based 12 MiB NDJSON framing, UTF-8/blank/unterminated checks, CRLF support, sequential handshake/evaluate/shutdown, ASCII request IDs, duplicate-ID tracking, strict DTO unknown-field rejection, bounded state and stdout/stderr separation. Exact-head Rust Core Tests #45328109282 passed Ubuntu/Windows/macOS; Contract Validation #45328109250 passed.
+
+Blocking findings: serde_json::Value collapses duplicate JSON object keys before DTO deserialization; the server does not implement the live protocol's nullable requestId fatal-error responses for malformed frames/invalid or duplicate IDs, and does not emit HANDSHAKE_REQUIRED/DUPLICATE_REQUEST_ID envelopes; unsupported protocol handling can echo an invalid requestId before validation; the request cap counts the hello ID and exits after 4095 evaluations while a separate request_count >4096 check is inconsistent.
+
+The live protocol base now includes nullable uncorrelated fatal error semantics. PR #93 is 5 ahead / 4 behind with merge base 1623ad08aa05e6e6e997c54015a7d185d47c407a; GitHub reports mergeable=false. Reconcile implementation against the live schema before promotion. Keep draft/open; parent PR #94 must treat null-ID fatal errors as terminal and uncorrelated.
