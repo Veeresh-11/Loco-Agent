@@ -210,7 +210,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn proposal_id_matches_shared_cross_language_parity_vectors() {
         let fixture: serde_json::Value = serde_json::from_str(include_str!("../../../contracts/proposal-id-vectors.json")).unwrap();
         for vector in fixture["vectors"].as_array().unwrap() {
