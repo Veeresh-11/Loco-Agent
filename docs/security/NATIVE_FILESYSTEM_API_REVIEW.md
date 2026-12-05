@@ -151,3 +151,33 @@ These are exact hosted CI environment results, not universal platform guarantees
 PR #73 adds a native macOS test that uses the hosted runner's `/Users` firmlink into the APFS Data volume. The first run showed `/` and `$HOME` share the same `st_dev`, and `fstat` on the opened `/Users` handle did not expose the firmlink flag. The adapter now uses `getattrlistbulk` on the retained parent directory to inspect the `ATTR_CMN_FLAGS` field for `SF_FIRMLINK` before opening each descendant component. The test requires descriptor-relative capture through a discovered firmlink entry to fail closed.
 
 The test constructs an adapter directly from the root handle only inside the test module; this is not a production constructor change, and normal workspace admission continues to reject `/`. The exact-head macOS job must confirm that `getattrlistbulk` returns `SF_FIRMLINK` in the parent directory's entry metadata and that the adapter rejects the entry. Apple's XNU header defines `SF_FIRMLINK` as `0x00800000`; Apple's FileFlags documentation describes firmlinks as transparent links between the read-only System and writable Data volumes. Apple's `getattrlistbulk` documentation specifically identifies firmlink entries by this flag in `ATTR_CMN_FLAGS`. This does not cover all firmlink paths, OS releases, or APFS layouts.
+
+
+## PR #104 — bounded macOS bulk firmlink preflight scoped review (2026-12-05)
+
+- Reviewed branch `feat/macos-bulk-firmlink-preflight`, PR #104, current head `a52d5b64929c10c3596b45db38ca902ac8f88ecc`, declared base PR #103 head `15e9a8ce6d7d1a974fc04e369e8fffb899119916`. GitHub compare reports **14 ahead / 0 behind** with the declared base; PR remains open/draft and GitHub reports mergeable true.
+- Reviewed the unique source delta in `core/loco-core/src/macos_snapshot_adapter.rs` and protocol documentation. It replaces the per-entry `getattrlistat` preflight with a bounded `getattrlistbulk` scan, opens a fresh directory file description per scan to avoid shared directory offsets, caps the scan at 16,384 entries, validates record lengths/attribute references/NUL termination/absolute paths/entry errors, and retains handle-relative `openat`, `O_NOFOLLOW`, post-open descriptor checks, APFS admission, `f_fsid`, hard-link rejection, metadata revalidation and bounded reads. Raw flags are diagnostic only; the code does not treat `SF_NOUNLINK` as `SF_FIRMLINK`. No confirmed exploitable defect was established in this scoped diff.
+- Exact-head Rust Core Tests run `46001917390` passed on Ubuntu, Windows and macOS. The macOS job executed core unit tests, native firmlink metadata inspection, nested APFS fixture preparation, nested APFS mount-boundary test, and cleanup; the sandbox capability check passed. Contract Validation run `46001917511` passed. These runs are associated with the current head reported by the PR workflow lookup.
+- Review submissions and inline review threads: none returned. This is a scoped source review, not independent security approval.
+- **Acceptance remains blocked:** the PR body records the same-volume nested-firmlink fixture as unavailable/ignored. The successful nested APFS mount test is not evidence of a same-volume firmlink. The hosted runner's observed `SF_NOUNLINK` versus documented `SF_FIRMLINK` discrepancy also remains unresolved across the related firmlink work; do not infer a production firmlink guarantee from path metadata alone. Require authoritative Apple/XNU semantics reconciliation, a deterministic same-volume adversarial fixture (or explicitly unsupported/fail-closed scope), and independent native security review.
+- Keep PR #104 and dependent PR #103 open/draft. Do not merge this stack or describe macOS firmlink confinement as accepted. No branch refs changed.
+
+
+
+## Current-head scoped review — PR #104 bulk no-firmlink preflight (2026-12-05)
+
+Reviewed PR #104 at exact head `a1f325d8240180b3892625a26689120d7c09a8fb`; review comment #6201965900. No blocking defect was found in the scoped bulk-preflight implementation. The request asks for returned attributes, per-entry errors, name, flags and `ATTR_CMNEXT_NOFIRMLINKPATH` with extended-common mode. The parser validates returned bits, per-entry error, record/reference bounds, alignment, payload lengths, NUL termination and name/path non-overlap. The directory scan is bounded and uses a fresh open file description, checked cursor arithmetic and exact name matching.
+
+Added regression assertions for unaligned reference and payload offsets. Exact-head Contract Validation [run #47502976267](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502976267) passed; Rust Core Tests [run #47502976271](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502976271) passed Ubuntu, Windows and macOS (129 passed, 0 failed, 1 ignored on macOS).
+
+The live parent advanced three commits beyond the declared base; PR #104 is 16 ahead / 3 behind and diverged, though GitHub reports mergeable=true. Independent native review, same-volume nested-firmlink coverage and issue #74 remain open. Keep PR #104 draft/open pending parent reconciliation and final security audit.
+
+
+
+## Current-head review refresh — PR #104 bounded bulk preflight (2026-12-05)
+
+Reviewed PR #104 at exact head 8eb89c3e26f4f4f727d1dfad0c18b1ed8064b37a; review comment #6202179312. No blocking defect found in the scoped bulk-preflight implementation. The request includes returned attrs/name/flags/error, no-firmlink path forkattr and extended-common mode. The parser checks returned bits, optional per-entry errors, signed/checked offsets, alignment, bounds, 766-byte Darwin name payload, NUL termination, absolute/no-dot path and payload non-overlap. The scan uses a fresh directory description, 16,384-entry/64KiB limits, checked cursor progression and exact name matching. Raw flags remain diagnostic only; post-open descriptor checks remain.
+
+Exact-current-head Contract Validation #47503143662 passed; Rust Core Tests #47503143583 passed Ubuntu/Windows/macOS. macOS job #145621443585 reported 129 passed, 0 failed, 1 ignored; the ignored nested APFS test was explicitly invoked and passed, and fixture cleanup succeeded.
+
+Acceptance remains blocked by the unresolved same-volume nested-firmlink criterion, the SF_NOUNLINK vs SF_FIRMLINK semantics discrepancy, issue #74 and independent native security review. The nested APFS mount test is not a substitute for a same-volume firmlink fixture. Add explicit Rust embedded-NUL name/path regression cases. Live parent is 1826835dc057c9331f7c9271459e54ce5e3923a0; PR #104 is 17 ahead / 3 behind and diverged at 15e9a8ce6d7d1a974fc04e369e8fffb899119916, though GitHub reports mergeable=true. Keep draft/open and do not enable runtime capability.
