@@ -33,3 +33,13 @@ No defect was found in this scoped diff. PR #48 remains draft/open; full branch 
 ## Scope limitation
 
 This is lexical name validation only. It is not a filesystem containment boundary and does not replace retained-root/handle-relative adapter checks, reparse-point rejection, or mount-boundary validation.
+
+
+## Exact-head validation — 2026-12-05
+
+Current branch head at this validation: `1daa799d3366f79b50a057863baf12c1ab3b53fa`.
+
+- Rust Core Tests [run #47471414918](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471414918): Ubuntu, Windows and macOS passed.
+- Contract Validation [run #47471414965](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471414965): passed.
+
+This validates the portable path tests on the hosted matrix, including Windows. It does not replace the native Windows filesystem containment tests or independent security review. PR #48 remains draft/open.
