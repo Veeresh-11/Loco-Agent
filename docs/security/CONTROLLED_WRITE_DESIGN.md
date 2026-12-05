@@ -89,3 +89,15 @@ The scoped review found no blocking defect in the workflow diff:
 - Exact-head Authority Native Artifact Builds [run #47492012350](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492012350) passed the validator, Linux/Windows/macOS native builds and VSIX packaging. Trusted-main attestation was skipped as expected for a PR event.
 
 Limitations remain separate gates: `core/loco-core/Cargo.lock` and `cargo build --locked` are not included; the validator is PR-controlled self-checking rather than an independent trust boundary; runner images, SDK/linkers, registry availability and action source/dependencies are not made hermetic by pinning the compiler. Keep PR #187 draft pending independent review and lockfile/locked-build reconciliation. This is an author-associated first-pass review, not independent security approval.
+
+## Cargo lockfile reconciled onto current validator/compiler stack — 2026-12-05
+
+The previous PR #153 branch was based on the older regex-based action validator and diverged from the current PR #187 branch. Rather than merge that stale branch, the lockfile/build change has been ported directly onto `ci/pin-rust-toolchain-version-reconciled` (PR #187), whose `core/loco-core/Cargo.toml` is byte-identical to the reviewed #153 manifest (blob `1e0667cf002bd274836894b1cbb754f0181030fa`).
+
+- Added the Cargo-generated v4 lockfile (59 packages, registry checksums) from reviewed #153 lock blob `28f1601918961730d5d65931a3dd28fc68a4170c`; commit `1422ee925849acf21a0b205cd10a90f34fda388c`.
+- Changed the four-target native release build command to `cargo build --locked --release --manifest-path core/loco-core/Cargo.toml --bin loco-authority --target ...`; commit `78202675c1b13c0666189fab95c29160b1bd5446`.
+- Preserved the current YAML-aware Ruby action validator, quoted-key/flow-map regression fixtures, full-SHA action pins, Rust 1.100.0 compiler pin, and `persist-credentials: false` checkout settings.
+- The previous #153 exact-code run demonstrated that this same manifest/lockfile and `--locked` command built on Linux, Windows and macOS, but the new combined stack requires fresh exact-head CI. Do not claim the combined current validator + compiler + lockfile stack is validated until its own Contract Validation, four native builds, VSIX packaging/archive checks and nine-target Rust Core Tests pass.
+- PR #153 remains draft/open and mergeability=false; it is not the integration target. PR #187 is the clean integration target. No branch was deleted or PR merged.
+
+This remains build reproducibility hardening, not a hermetic build or trusted-release provenance claim. Hosted runner images, SDK/linkers, registries, action source/dependencies and trusted-main attestation remain separate controls.
