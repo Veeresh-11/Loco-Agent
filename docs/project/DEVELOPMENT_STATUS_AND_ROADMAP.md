@@ -292,5 +292,12 @@ Reviewed PR #60 exact code head `92d9d75f3cb886da4849f3213f8465292fbab6cf`.
 - **Acceptance gap remains:** the fixture is an ordinary temporary directory, not an actual mounted-folder root. It does not exercise the upstream resolver that converts a selected workspace path into a volume-GUID root plus relative components. Therefore it does not settle whether a selected mounted-folder root is rejected or accepted as an independent root, and does not prove the resolver cannot broaden the trusted root.
 - Required follow-up: on a privileged native Windows VM with two test volumes, create a real mounted-folder volume mount point; select that mounted-folder path as the workspace; exercise the actual resolver and adapter entry point; assert the declared root policy and that no traversal/capture escapes the selected boundary. Keep this separate from junction and lexical parser tests.
 - PR review comment: https://github.com/Veeresh-11/Loco-Agent/pull/60#issuecomment-7410293358
-- Exact-head Rust Core Tests run #45178926550 concluded failure at workflow level: Ubuntu and Windows jobs passed; macOS was cancelled. Contract Validation run #45178926525 passed. The Windows job did execute and pass, but this does not prove real secondary-volume mount-point behavior.
+- Earlier Rust Core Tests run #45178926550 concluded failure at workflow level (macOS cancelled), with Contract Validation #45178926525 passed. A later exact-head rerun for code head `43b4397877885a8c5277bb83d642051468ab9a32` completed successfully: Rust Core Tests run [#47326588781](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47326588781) passed Ubuntu, Windows and macOS; Contract Validation run [#47326588783](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47326588783) passed. This closes the CI gap but does not prove real secondary-volume mount-point behavior.
 - PR #60 remains draft/open. Do not claim full real-volume-mount coverage or close the PR #51 design gate on this evidence. No merge/close/delete action taken.
+
+
+### Validation refresh — 2026-12-05
+- Exact PR #60 head at validation: `43b4397877885a8c5277bb83d642051468ab9a32`.
+- Rust Core Tests run #47326588781: Ubuntu, Windows and macOS passed.
+- Contract Validation run #47326588783: passed.
+- The Windows job passing validates the lexical root-admission test on the hosted runner. It does not close the distinct real mounted-folder-root resolver/traversal evidence gap described above.
