@@ -8,6 +8,8 @@ A retained directory handle only protects later operations if the handle was acq
 
 The selected workspace path is user-controlled input. It is never itself an authority token.
 
+A selected workspace directory that is itself a volume mount-point root is **rejected** in the initial prototype; it is not silently reinterpreted as an independent root on the mounted volume. The resolver must preserve the containing volume and the mount-point component so that the adapter's handle-relative walk encounters and rejects the mount-point reparse point. If the resolver cannot provide that representation or prove the selected path is not a mount-point root, initialization fails closed. It must not replace the selected path with the mounted target's volume-GUID root and thereby omit the mount-point boundary.
+
 ## Initial supported scope
 
 The first native prototype should deliberately support only:
@@ -26,8 +28,9 @@ The host may resolve a user-selected path to a volume GUID plus component list, 
 2. Require a syntactically valid volume GUID root. Do not use the selected workspace path as the initial `CreateFileW` target.
 3. Open only the volume GUID root with `CreateFileW`, requesting directory/list/traverse/read-attributes rights needed by the prototype, using `FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT`, and explicit share flags. Keep the returned handle open.
 4. Query the opened volume-root handle for `FileAttributeTagInfo`, `FileIdInfo`, and `FileStandardInfo`. Require a directory and reject any reparse-point attribute/tag. Record volume identity from the handle.
-5. Walk the workspace components one at a time using native `NtCreateFile` with `OBJECT_ATTRIBUTES.RootDirectory` set to the currently pinned parent handle. Pass exactly one validated component per call; never pass a multi-component user string. Use directory-only options for intermediate components and open-reparse-point semantics. Apply `OBJ_DONT_REPARSE` where supported, then inspect every returned handle and reject reparse points regardless of the flag.
-6. After each successful component open, verify from that handle that it is a directory, not a reparse point, and on the expected volume. Retain the new handle before releasing the previous parent handle. Do not reopen a component by path.
+5. Query filesystem identity using `GetVolumeInformationByHandleW` with this same retained root handle. The initial allowlist is exactly `NTFS`; compare the returned filesystem name case-insensitively and fail closed on any other name, empty/invalid result, or API failure. A path-based `GetVolumeInformationW` query is not acceptable evidence because it is not bound to the retained handle. Keep the handle-derived volume identity as the expected identity for every descendant.
+6. Walk the workspace components one at a time using native `NtCreateFile` with `OBJECT_ATTRIBUTES.RootDirectory` set to the currently pinned parent handle. Pass exactly one validated component per call; never pass a multi-component user string. Use directory-only options for intermediate components and open-reparse-point semantics. Apply `OBJ_DONT_REPARSE` where supported, then inspect every returned handle and reject reparse points regardless of the flag.
+7. After each successful component open, verify from that handle that it is a directory, not a reparse point, and on the expected volume. Query filesystem information from the opened handle and require the same NTFS-only allowlist. Retain the new handle before releasing the previous parent handle. Do not reopen a component by path.
 7. The final retained handle is the workspace root capability. Its volume/file identity is recorded from the handle. Diagnostic path strings may be retained for display only and must never be used to authorize later access.
 
 If any required native operation, information class, flag, filesystem behavior, or identity check is unsupported or ambiguous, initialization fails closed. There is no fallback to `std::fs`, `canonicalize`, ordinary full-path `CreateFileW`, or a weaker path-based open.
@@ -63,7 +66,7 @@ Native FFI must be isolated in one Windows-only module, with documented safety i
 | Case | Required outcome |
 |---|---|
 | Valid local volume GUID root and ordinary workspace | Open and retain the selected directory handle |
-| Workspace path includes a symlink, junction, mount point, or other reparse point | Reject during component traversal |
+| Workspace path includes a symlink, junction, mount point, or other reparse point | Reject during component traversal |\n| Selected workspace directory is itself a mounted-folder root | Reject; do not canonicalize directly to the mounted target volume root |
 | Intermediate directory is renamed/replaced during traversal | Continue only through the already-opened parent handle; never escape to replacement path |
 | Final target is replaced after open | Read from the opened file handle; identity describes that handle |
 | UNC, mapped network drive, device namespace, drive-relative path | Reject before filesystem access |
@@ -117,3 +120,13 @@ The host may resolve a selected workspace path to a volume-GUID root plus compon
 - PR #51 is design-only and changes `docs/security/WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md`; no workflow runs or commit statuses were returned for exact head `555ad8763fac5b6ac580898240940acf87a9829b`.
 - No review submissions, inline review threads, or prior discussion comments existed at review time. Detailed findings were posted as top-level PR comment https://github.com/Veeresh-11/Loco-Agent/pull/51#issuecomment-7410244791.
 - Keep PR #51 draft/open. Windows snapshot capture remains unavailable until the spec is made explicit and the later native implementation proves the requirements on the declared Windows/filesystem matrix. This is not independent security approval. No merge, close, or branch deletion was performed.
+
+
+## Coding review resolution — 2026-12-05
+
+The two PR #51 design-review findings are now resolved at specification level:
+
+1. Filesystem admission is explicitly handle-bound. The retained root handle is queried with `GetVolumeInformationByHandleW`; the initial filesystem allowlist is exactly NTFS, and query failure, malformed/empty result, or any other filesystem fails closed. Path-based `GetVolumeInformationW` is not accepted. Descendant handles must retain the expected volume identity and pass the same filesystem policy.
+2. The initial policy for a selected workspace that is itself a mounted-folder root is explicit: reject it. The resolver must preserve the containing volume and mount-point component so the adapter can reject the reparse point during handle-relative traversal; it may not silently substitute the mounted target volume root. If this cannot be proven, initialization fails closed.
+
+This closes the design ambiguity only. It does not implement the resolver or native adapter, and it does not replace the required mounted-folder-root adversarial test in the implementation branch. PR #51 remains draft/open until the later implementation proves both gates on Windows.
