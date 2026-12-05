@@ -2144,7 +2144,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `feat/rust-sidecar-stdio-server` — reconcile current head/review record
 - `feat/safe-patch-preview-rollback` — reconcile current head/review record
 - `feat/typescript-rust-sidecar-client` — reconcile current head/review record
-- `fix/audit-event-contract-parity` — reconcile current head/review record
+- `fix/audit-event-contract-parity` — scoped source review; exact head `6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7`; Rust 9/9, Contract Validation and native artifact/VSIX jobs green (`47474102716`, `47474102757`, `47474102785`); independent review and full ancestry audit pending
 - `fix/authority-action-pin-validation-checkout` — reconcile current head/review record
 - `fix/canonical-proposal-id-validation` — reconcile current head/review record
 - `fix/linux-snapshot-exact-read-length` — reconcile current head/review record
@@ -2152,7 +2152,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `fix/macos-diagnostic-probe-record-bounds-v2` — reconcile current head/review record
 - `fix/retrieval-evaluation-dedup` — reconcile current head/review record
 - `fix/rust-authority-duplicate-json-key-rejection` — reconcile current head/review record
-- `fix/security-decision-required-message` — reconcile current head/review record
+- `fix/security-decision-required-message` — scoped source review; exact head `311fd2d879d7afe32ce09261ab428b6be1bf223f`; Rust 9/9, Contract Validation and native artifact/VSIX jobs green (`47474190863`, `47474190868`, `47474190938`); independent review and full ancestry audit pending
 - `fix/typescript-portable-path-c1-controls` — reconcile current head/review record
 - `fix/typescript-sidecar-ci-scope` — reconcile current head/review record
 - `fix/typescript-sidecar-proposal-binding-and-json-duplicates` — reconcile current head/review record
@@ -2416,3 +2416,30 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 2. Port the VHDX fixture workflow from the validated #52 chain and explicitly execute the ignored selected-mounted-folder-root test; add/verify a real secondary-volume crossing test.
 3. Reconcile #53's ancestry with the current #52 base (do not force-merge divergent histories), then run exact-head Windows/Ubuntu/macOS Rust tests and Contract Validation.
 4. Obtain independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review. Keep #53 draft/open until all gates pass.
+
+
+## Execution update — 2026-12-05: authority contract CI refresh and next-task ordering
+
+### PR #181 — audit-event contract parity
+- Current exact head `6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7`; compare against declared base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`: 14 ahead / 0 behind. Five changed paths cover the audit-event schema, Python schema tests, Rust audit-event validation, Contract Validation workflow and controlled-write design note.
+- Rust Core Tests [#47474102716](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474102716): **9/9 jobs passed** across Windows Server 2022/2025, Ubuntu 22.04/24.04/26.04 and macOS 15/26 on Intel/arm64. Windows jobs passed SDK ABI checks, prepared the real NTFS mountpoint fixture, ran the real Windows volume-boundary test and detached the fixture. Linux jobs passed real bind-mount, distinct-filesystem and tmpfs boundary tests; macOS jobs passed nested APFS boundary tests.
+- Contract Validation [#47474102757](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474102757) passed. Authority Native Artifact Builds [#47474102785](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474102785): all four target builds and VSIX packaging passed.
+- PR #181 remains draft/open. No submitted review approvals, inline review threads or discussion comments were returned. CI is green; independent review and full ancestry audit remain pending.
+
+### PR #183 — required security-decision message
+- Current exact head `311fd2d879d7afe32ce09261ab428b6be1bf223f`; compare against declared base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`: 5 ahead / 0 behind. Four changed paths cover the JSON Schema required field, Python schema test, Rust DTO deserialization test and controlled-write design note.
+- Rust Core Tests [#47474190863](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474190863): **9/9 jobs passed** across Windows Server 2022/2025, Ubuntu 22.04/24.04/26.04 and macOS 15/26 on Intel/arm64. Windows jobs passed SDK ABI checks and the real NTFS mountpoint/volume-boundary fixture with cleanup; Linux mount-boundary and macOS nested-APFS steps passed on their native runners.
+- Contract Validation [#47474190868](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474190868) passed. Authority Native Artifact Builds [#47474190938](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474190938): all four target builds and VSIX packaging passed.
+- PR #183 remains draft/open. No submitted review approvals, inline review threads or discussion comments were returned. CI is green; independent review and full ancestry audit remain pending.
+
+### Updated execution state
+- The previously listed pending #52, #181 and #183 workflow runs have now completed successfully on their exact recorded heads. PR #52's Windows VHDX selected-root test and cleanup passed; #181/#183 each passed their full 9-job Rust matrix, Contract Validation and five-job native artifact/VSIX workflow.
+- The PR #53 review and its current blockers are recorded in the preceding execution update and in the PR branch security note. PR #53 still needs handle-bound NTFS admission, a wired real secondary-volume fixture/selected-root test, ancestry reconciliation and exact-head CI.
+- The live branch census remains 186/186 unique names and the coding-review register remains 186/186 unique rows. **All branches reviewed: NO.** Only scoped branch/PR reviews are recorded; unique ancestry and source review for all branches and independent security approvals remain outstanding.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Continue with PR #53: reconcile #67's handle-bound NTFS admission into the bounded snapshot tree while preserving FILE_ID_INFO and snapshot safeguards.
+2. Port the proven Windows VHDX fixture workflow and explicitly invoke the selected-mounted-folder-root test; add/verify a real second-volume crossing test.
+3. Reconcile #53's 13-ahead/16-behind history with its current #52 base without force-merging unrelated commits; rerun exact-head Windows/Ubuntu/macOS Rust tests and Contract Validation.
+4. Obtain independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review. Keep #52, #53, #67, #181 and #183 draft/open until their own acceptance gates pass.
