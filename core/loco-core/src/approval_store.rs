@@ -792,4 +792,55 @@ mod tests {
         assert_ne!(first_succeeded, second_succeeded, "exactly one consumer must succeed");
         assert!(issuer.is_consumed(&challenge.challenge_id).unwrap());
     }
+
+    #[test]
+    fn subprocess_restart_invalidates_previous_process_challenge() {
+        const DATABASE_ENV: &str = "LOCO_APPROVAL_RESTART_TEST_DATABASE";
+        const CHALLENGE_ENV: &str = "LOCO_APPROVAL_RESTART_TEST_CHALLENGE";
+
+        // Child-process mode: public open() creates a fresh process epoch and
+        // must reject the challenge issued by the parent process.
+        if let Ok(database) = std::env::var(DATABASE_ENV) {
+            let challenge_id = std::env::var(CHALLENGE_ENV)
+                .expect("parent must supply the challenge ID");
+            let mut store = ApprovalStore::open(database).unwrap();
+            assert!(matches!(
+                store.consume(&challenge_id, &sample_action()),
+                Err(StoreError::AlreadyConsumedOrExpired)
+            ));
+            return;
+        }
+
+        let directory = tempfile::tempdir().unwrap();
+        let database = directory.path().join("approval-process-restart.sqlite");
+        let mut parent_store = ApprovalStore::open(&database).unwrap();
+        let challenge = parent_store.issue(&sample_action(), 60).unwrap();
+
+        // Re-execute this exact test in a separate test-harness process. This
+        // exercises the public process_epoch() OnceLock path rather than
+        // simulating a restart by injecting two epoch strings in one process.
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("--exact")
+            .arg("approval_store::tests::subprocess_restart_invalidates_previous_process_challenge")
+            .arg("--nocapture")
+            .env(DATABASE_ENV, &database)
+            .env(CHALLENGE_ENV, &challenge.challenge_id)
+            .output()
+            .unwrap();
+
+        assert!(
+            output.status.success(),
+            "child process failed; stdout: {}; stderr: {}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+
+        // The child rotated the persisted epoch. The parent's old store handle
+        // must now fail closed rather than continuing as the active authority.
+        assert!(matches!(
+            parent_store.consume(&challenge.challenge_id, &sample_action()),
+            Err(StoreError::StaleRuntime)
+        ));
+    }
+
 }
