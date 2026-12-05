@@ -486,3 +486,11 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 ### Next task
 - Implement the duplicate-aware Rust inbound parser and actual-handler adversarial tests on a dedicated child branch/PR, preserving the v2 wire contract; run Rust Core Tests on the exact new head and review the parser independently.
 - In parallel after that remediation, finalize the canonical proposal-ID grammar and shared Rust/TypeScript vectors. Then return to the protocol 2.1 shared fixture and version/capability negotiation design.
+
+
+## Scoped review — PR #178 Rust duplicate JSON key rejection (2026-12-05)
+
+- Reviewed exact code head `b1b6f5a973b90238ae04536e543389eb19b99fe2`, declared base `build/authority-native-artifact-matrix` at `470594de78c4271734e57d9e2ff886ea05ae4bdf`; compare 1 ahead / 7 behind, merge base equal to declared base, one changed file.
+- The scoped parser review found no blocking defect. A custom DeserializeSeed/Visitor scans raw frames before `serde_json::Value` construction, decodes object keys before HashSet comparison (so escaped-equivalent spellings collide), traverses nested objects/arrays, caps nesting at 128, checks full input consumption, and is applied to initial hello and subsequent frames. Tests cover duplicate hello keys, escaped-equivalent keys, duplicate follow-up envelope keys, nested proposal keys and excessive nesting.
+- Exact-head Authority Native Artifact Builds #47385981932, Rust Core Tests #47385982026 and Contract Validation #47385982025 passed. Frame size remains capped at 12 MiB. No wire DTO or success response shape changed.
+- No formal review submissions or inline threads were present. Review comment #7431866394 records scoped review. The branch is 7 commits behind the current base branch and must be reconciled before integration. This is not independent security approval; PR #178 remains draft/open.
