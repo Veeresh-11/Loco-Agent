@@ -11,7 +11,7 @@ class FakeChild extends EventEmitter {
   signalCode: NodeJS.Signals | null = null;
   killed = false;
   mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' = 'normal';
-  decisionProposalId = 'p-1';
+  decisionProposalId: string | null = null;
   capabilities = ['proposal_evaluation'];
 
   constructor() {
@@ -30,7 +30,7 @@ class FakeChild extends EventEmitter {
         response = {
           protocolVersion: '1.0', messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
-          decision: { contractVersion: '1.0', proposalId: this.decisionProposalId, decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Proposal accepted for evaluation only.' }
+          decision: { contractVersion: '1.0', proposalId: this.decisionProposalId ?? request.proposal.proposalId, decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Proposal accepted for evaluation only.' }
         };
       } else {
         response = { protocolVersion: '1.0', messageType: 'shutdown', requestId: request.requestId, accepted: true };
