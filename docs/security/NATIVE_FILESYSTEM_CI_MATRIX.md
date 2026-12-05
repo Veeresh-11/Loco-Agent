@@ -44,3 +44,57 @@ The Linux `findmnt` filesystem type (`ext4`) is the specific mount type. The `st
 - Windows validation covers Windows Server 2022 build 20348 and Windows Server 2025 build 26100, both x64 with NTFS VHDX mountpoint fixtures. ReFS, FAT variants, network filesystems, other Windows builds, and other architectures remain untested here.
 - macOS evidence is limited to the exact OS builds and architectures listed above. The System/Data firmlink conclusions remain scoped as stated in [the macOS support matrix](MACOS_SNAPSHOT_SUPPORT_MATRIX.md); this document does not broaden those security claims.
 - Passing CI is not independent security review and does not authorize production enablement or merging the security stack.
+
+
+## Fixture teardown verification follow-up — 2026-12-05
+
+A review of the merged PR #113 workflow found that the Linux bind-mount and macOS nested-APFS teardown steps used `set +e` and unconditionally exited zero. If `umount` or `hdiutil detach` failed, the mount could remain active while the workflow still reported cleanup success; the APFS step also removed the sparse-image file without first requiring proof of detach.
+
+The follow-up workflow commit `6dc89c9e8709141026eb93ac036fb802dedd1a9a` changes both teardown steps to fail closed:
+- Linux bind-mount teardown uses `set -euo pipefail`, checks mount state after `umount`, exits nonzero if still mounted, and only then removes workspace/external fixture directories.
+- macOS APFS teardown uses `set -euo pipefail`, checks mount state after `hdiutil detach`, exits nonzero if still mounted, and only then removes the workspace and sparse-image file.
+
+The distinct ext4, tmpfs, Windows NTFS, and other macOS fixture cleanup steps already perform post-detach checks and were not changed. Historical runs #45354964372 and #45355382115 demonstrate fixture setup/test success, but the prior Linux-bind/APFS cleanup commands could not prove teardown because their exit status was forced to zero. Exact-head CI for this follow-up must pass before claiming cleanup verification is hardened.
+
+
+## Exact-head teardown validation — PR #185 (2026-12-05)
+
+The fail-closed teardown change at code head `784734cfd080ea11343ad67ba8af2bc580bc3a59` passed Rust Core Tests [run #47491258840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491258840) on all nine configured runners:
+- Ubuntu 22.04, 24.04, and 26.04: real bind-mount boundary tests passed and the hardened Linux bind-mount teardown steps completed successfully on all three.
+- Windows Server 2022 and 2025: core tests and the real secondary NTFS VHDX mountpoint fixture/cleanup passed.
+- macOS 15 arm64/Intel and macOS 26 arm64/Intel: nested APFS boundary tests and hardened APFS detach steps completed successfully on all four.
+
+All nine jobs and the workflow run concluded successfully. This validates the cleanup workflow on the exact hosted runner builds in this matrix. It does not expand the filesystem/OS support declaration and does not replace independent native security review.
+
+## Mount-state query error handling — PR #185 follow-up (2026-12-05)
+
+The teardown review found that the shell's conditional form treated a failed mount-state query the same as a successful query reporting "not mounted". The Linux cleanup steps now use `scripts/mount-state-query.sh`: util-linux `mountpoint(1)` exit code 0 means mounted, exit code 32 means not mounted, and all other statuses (including query/permission errors) are propagated as failures. See the [util-linux mountpoint(1) exit-status contract](https://man7.org/linux/man-pages/man1/mountpoint.1.html).
+
+The macOS APFS cleanup now captures the full `mount` output via a checked command substitution before matching the fixture path; a failed `mount` query aborts cleanup instead of being interpreted as an empty match.
+
+A mock-based regression script, `scripts/test-mount-state-query.sh`, exercises mounted/unmounted results, Linux query failures (including command-not-found), and macOS mount-query failures. The Rust Core Tests workflow runs this regression on Linux and includes both helper scripts in its path filters.
+
+These are CI-fixture reliability changes only. They do not change production filesystem authorization behavior or establish platform security acceptance. Exact-head CI for the updated workflow must pass before this follow-up is considered validated.
+
+
+## Current review — PR #185 mount-state query failure handling (2026-12-05)
+
+Reviewed the current helper/workflow implementation on PR #185. The reviewed code change is workflow/test-only; it does not change production filesystem authorization.
+
+### Review result
+- `scripts/mount-state-query.sh` distinguishes util-linux `mountpoint -q` exit 0 (mounted) from exit 32 (not a mountpoint). Other statuses are propagated as errors, so an operational/query failure is not treated as proof that cleanup is safe.
+- The macOS helper captures `mount` output in a checked command substitution. A failed `mount` invocation propagates before the workflow can remove the APFS workspace/image.
+- `scripts/test-mount-state-query.sh` exercises Linux status 0/32 and error statuses 1/127, plus macOS output and error statuses 1/127. The Rust Core Tests workflow runs this regression on Ubuntu jobs.
+- The Linux cleanup steps remove fixture paths only after a confirmed unmounted state. The macOS APFS cleanup similarly verifies detach before removing its workspace and sparse image.
+- No further defect was confirmed in this scoped helper/workflow review. The prior inline review threads point at the replaced conditional query code and are outdated; they should not be treated as a substitute for validating the replacement.
+
+### Exact validation
+- Workflow-code head: `7d2d4e3c117afae0f537757b5c200efa9585fa4e`.
+- Rust Core Tests [run #47499247890](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47499247890) completed successfully across all nine jobs: Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, and macOS 15/26 arm64/Intel.
+- The new `Test fail-closed mount-state query handling` step passed on all three Ubuntu jobs. The real Linux bind-mount cleanup passed on all three Ubuntu jobs; nested APFS detach passed on all four macOS jobs; NTFS cleanup passed on both Windows jobs.
+- The run is attached to the workflow-code commit above. The current PR head `02235361fac2f3860ab4ad63f400902c1c72ae1d` is a documentation-only successor; a separate pull-request event run #47499287078 for that docs head was cancelled. The successful workflow-code run is applicable because the workflow/helper implementation is unchanged by the documentation-only successor.
+- PR #185 compare is 8 commits ahead / 0 behind its declared base `fac19f4c2aaef0bfd5e570dd3b93ff741760db61`, with merge base equal to base. GitHub reports the PR mergeable.
+- PR review submissions are author-associated COMMENTs only; two old inline threads remain unresolved/outdated. No independent approval is present.
+
+### Disposition
+Scoped first-pass review: no blocking defect found in the current helper/workflow code. Record the mount-state query regression and nine-runner evidence as validated on the exact workflow-code head, not as production filesystem security acceptance. PR #185 remains draft/open pending independent native security review and the wider Order 2 gates. This change does not resolve macOS firmlink issue #74 or the Windows native API support-contract question.
