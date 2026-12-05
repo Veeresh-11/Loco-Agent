@@ -5109,7 +5109,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/npm-semver-remediation` | `30964e93f1e6523ef0c6466a9208df9e1e5c4aed` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/patch-proposal-validation` | `37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/persistent-approval-replay-store` | `4b8b7fe42c7ce2ab7398951dd77006d6772d0995` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `security/persistent-approval-retention` | `b44fd8e83133d5b90fcd4fbcf87068a43554b3f7` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
+| `security/persistent-approval-retention` | `a92c56678eaa9dfb11826cb04b04c96c8b2c3252` | Scoped exact-head review refreshed; 4,096-row/256-batch controls verified; inherited pre-lock clock sampling remains blocking; PR #90 remediation, current-base ancestry, independent review and storage quota gates pending |
 | `security/portable-invalid-character-tests` | `92870126190dbafab247cb05957e6f7e6e748f0d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/portable-snapshot-path-hardening` | `7bbfb77e4068038eade910115db67621704d65ef` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/reject-hardlinked-snapshot-targets` | `4ff60bd3c0b4691aa8d3df27a5ff928819875045` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5419,3 +5419,24 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 
 ### Next task
 - Continue with the next pending security-sensitive row after the approval-store pair: `security/bound-approval-challenge-cache`. Re-fetch its live PR/branch metadata, exact head/base, full unique delta, review threads and CI before deciding whether its cached challenge binding is bounded and invalidated correctly. Preserve **All branches reviewed: NO**.
+
+
+## Continuation execution — PR #89 persistent approval retention exact-head review refresh (2026-12-05)
+
+### Task executed
+- Re-opened the canonical tracker. The prior exact-head review of PR #89 was at `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`; the live PR head had advanced to `b44fd8e83133d5b90fcd4fbcf87068a43554b3f7`. Re-fetched PR metadata, changed files, patch, exact current Rust source, security document, review submissions, inline threads, comments, ancestry and workflow runs.
+- Current PR #89 declared base remains `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`; comparison against that declared base is 5 commits ahead. The live PR #88 branch has since advanced to `5d079655e852fc4144845cc5cf1f63260d347904`; PR #89's merge base is the earlier `f5ea3a...`, so the stack is one commit behind the current #88 head and requires ancestry reconciliation. GitHub currently reports PR #89 mergeable=false, draft/open.
+- Re-read `core/loco-core/src/approval_store.rs` at the current PR #89 branch. Confirmed 4,096 persistent row ceiling, 256-row bounded cleanup, IMMEDIATE transaction serialization, 1,024-entry in-memory deadline ceiling, SQLite-transaction→deadline-mutex order, and cache rollback if commit fails. Tests verify one cleanup batch and the persistent count helper; they do not exercise the public `issue()` full-cap rejection path.
+
+### Findings and validation
+- **Blocking inherited stale-clock finding remains in current source:** both `issue()` and `consume()` sample wall and monotonic clocks before obtaining the SQLite IMMEDIATE write reservation. With a five-second busy timeout, a lock wait can cross challenge expiry while the operation retains stale timestamps for expiry and cleanup decisions. The current tests do not synchronize expiry during lock wait. The earlier review submission at 5e2e28... identified this and the refreshed current source still has it.
+- Exact current-source-head Rust Core Tests run [#47507940914](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47507940914) and Contract Validation run [#47507940918](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47507940918) both succeeded. Green CI does not resolve the stale-clock defect.
+- PR #89 has one author-associated COMMENTED review submission and no inline review threads; no independent approval exists. PR #90 proposes post-lock clock sampling and deterministic two-connection busy-handler tests; it must be reviewed and validated separately. The 4,096-row/256-row controls are not a hard byte-level SQLite/WAL quota. Database ACLs, same-user tamper/rollback protection, WAL/SHM growth and audit retention remain unresolved.
+- Updated `docs/security/APPROVAL_TRUST_BOUNDARY.md`; documentation commit `a92c56678eaa9dfb11826cb04b04c96c8b2c3252`, blob `bb5427db6afa1645963e5329bea6481739a79fe8`. No runtime code changed.
+
+### Live branch census and review status
+- Re-fetch both branch pages after the source/document review and refresh the register's branch-head SHAs. Keep the explicit review status: **All branches reviewed: NO.** Complete name coverage is not review completion; exact unique-delta review, CI, ancestry, independent review and security acceptance are separate criteria.
+- No PR was merged or closed and no branch was deleted. Workspace writes, patch apply/restore and command execution remain disabled.
+
+### Next task
+- Continue with PR #90, `security/sqlite-storage-bounds`: inspect its current exact head and base, the post-lock clock sampling fix, deterministic busy-handler tests, database/WAL bounds, workflow evidence on all supported platforms, ancestry against the updated PR #89/#88 stack, review threads and inherited findings. Do not merge #89/#90 until the stale-clock race is closed, the stack is reconciled, and independent review/acceptance gates are met.
