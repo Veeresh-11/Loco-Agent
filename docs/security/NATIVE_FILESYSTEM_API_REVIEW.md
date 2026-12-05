@@ -107,3 +107,13 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 ## Review disposition
 
 **Do not approve the snapshot stack for merge yet.** The review found actionable hardening work and policy decisions, but no claim is made here that the adapters are exploitable or that the native APIs fail. Resolve the findings, add the native tests, and obtain an independent review of the Windows FFI and cross-platform mount policy before changing PR readiness.
+
+
+## PR #65 exact-head review — pre-existing Windows share conflict (2026-12-05)
+
+- Reviewed PR #65 exact source diff at head `6b101dee9dcad77d048812c2311b4970c15f5030`. The test creates a workspace file, initializes the retained-handle snapshot adapter, then acquires a pre-existing writer handle with `GENERIC_WRITE` and share mode zero. Capture must return `SnapshotPayloadError::AcquisitionFailed`; the test adds no retry, weaker share mode, or pathname reopen fallback.
+- The fixture handle is RAII-owned and remains alive through the capture assertion. The source change is limited to a Windows-only unit test; the accompanying docs update correctly describes the expected compatibility tradeoff. No defect was found in this scoped diff.
+- Exact-head Rust Core Tests run `45181874421` passed Windows, Ubuntu and macOS; the Windows core test job passed. Contract Validation run `45181874534` passed.
+- No formal reviews or inline review threads were returned.
+- **Ancestry blocker:** PR #65's declared base is stale at `624a106af15542a7863f10a04a38d5e550c1c28c`, while the current PR #64 branch head is `e5a7b1cf5cbc1ea7dee8cbfe02ec41553da3ca70`. Compare reports 3 ahead / 2 behind, diverged, mergeability false. The difference includes the new PR #64 documentation commit; no merge/rebase or force update was attempted. Reconcile the stacked branch against the current #64 head and rerun CI on the resulting exact head.
+- PR #65 remains draft/open pending current-base ancestry reconciliation and independent Windows native review. The test establishes the expected behavior on the tested hosted Windows runner, not a universal guarantee for every filesystem/filter-driver combination.
