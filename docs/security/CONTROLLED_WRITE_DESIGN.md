@@ -682,3 +682,24 @@ The branch is 10 ahead / 0 behind its declared base, with merge base equal to ba
 - Reconfirmed PR #182 has one author-associated COMMENT review, no inline review threads, and no independent approval.
 - Current live parent `build/authority-native-artifact-matrix` is `d5133c1e58e54982173035c223a993d6eab8b09f`; compare against current PR head is 11 ahead / 4 behind and diverged at old declared base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`. GitHub reports `mergeable=false`. The PR body should not describe CI as pending; the tested source head is green, while the docs-only successor has no new source validation requirement.
 - This remains a scoped author-associated review, not independent acceptance. Keep PR #182 draft/open until base ancestry and mergeability are reconciled and independent review is obtained. The digest is an identifier of canonical action bytes, not approval, identity, authorization or filesystem proof.
+
+
+## CI coverage review and correction — PR #182 Python/Jest consumers (2026-12-05)
+
+A workflow review found that two claimed consumers of the shared vector fixture were not actually exercised by CI:
+- `contracts/examples/test_canonical_action_digest.py` was outside the Contract Validation command's `contracts/tests` collection root.
+- `contracts/examples/canonicalActionDigest.test.ts` was outside Jest's configured `roots: ['<rootDir>/src']`; the TypeScript CI workflow path filter also did not include `contracts/examples` or `contracts/fixtures`.
+
+### Workflow/test wiring correction
+- `fad81670dc884998f9f48f8cf982ae7f275fbc0e`: Contract Validation now invokes pytest for both `contracts/tests` and `contracts/examples/test_canonical_action_digest.py`, with `PYTHONPATH=contracts/examples` so its sibling implementation imports deterministically.
+- `5f916e5636133d64199c7020b34e640523fb028a`: Jest roots now include `contracts/examples`, so the TypeScript Jest fixture test is collected in addition to source tests.
+- `9d31db13430df34207bbb298932af3dd8f496b32`: TypeScript CI pull-request and main-push path filters now include `contracts/examples/**` and `contracts/fixtures/**`, ensuring fixture/test edits trigger Node 20/22 Jest CI.
+- No digest encoding or production runtime behavior changed.
+
+### Validation status
+- PR head containing the workflow/test-wiring commits: `9d31db13430df34207bbb298932af3dd8f496b32`.
+- No Contract Validation, TypeScript CI or Rust Core Tests workflow is visible yet for this head. GitGuardian passed with no secrets detected, but it does not exercise tests.
+- Previous exact code-head CI (#47479092819 Contract Validation, #47479092891 Rust Core Tests 9/9, #47479092923 Native Artifact Builds) predated these wiring changes. Contract Validation did run the Node 24 test and Rust crate tests, but did not run the Python example test; TypeScript CI did not trigger for the contract Jest file. Do not claim Python/Jest CI green until the new exact-head workflows complete.
+
+### Disposition
+Scoped test-wiring finding fixed; validation pending. PR #182 remains draft/open pending fresh exact-head Contract Validation and TypeScript Node 20/22 runs, current-parent ancestry reconciliation, and independent review. Existing Rust/native source tests remain applicable to unchanged source, but must still be rechecked as part of the integrated release gate.
