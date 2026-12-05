@@ -129,3 +129,31 @@ The clock abstraction has deterministic tests for backward movement, expiry, ran
 PR #84 changes the store to generate a fresh 256-bit challenge identifier from the operating system random source using `getrandom`. Callers no longer choose the challenge ID. The returned identifier is 64 lowercase hexadecimal characters and remains bound in SQLite to the canonical action digest and store-owned expiry.
 
 This improves unpredictability and prevents caller-selected ID collisions, but is not itself authenticated approval. The nonce is not a signature, the UI must treat it as opaque, and a future platform authenticator must bind its signed assertion to this nonce, the relying-party/application identity, and the action digest. Entropy-source failure fails closed. The database is still not protected from same-user tampering by this change.
+
+
+## Process-restart invalidation checkpoint — 2026-11-24
+
+PR #85 adds a random process epoch to the approval database. On authority startup, Rust rotates the active epoch. Challenges are stored with the epoch that issued them; consumption requires both the issuing store handle and persisted singleton runtime epoch to match. Starting a new authority process therefore invalidates all outstanding challenges from the previous process, even if the wall clock moved backward while the application was stopped. A stale still-running store handle also fails closed after another authority process takes over.
+
+This is a single-active-authority design: opening a second authority against the same database intentionally revokes the first authority's outstanding challenges. It does not protect against an attacker who can rewrite the SQLite database, forge its epoch rows, or compromise the authority process. OS ACLs, IPC peer identity, and a reviewed authenticator remain required.
+
+
+## Exact-head code review — PR #85 process-restart invalidation (2026-12-05)
+
+Reviewed branch `security/invalidate-approval-challenges-on-restart` at exact head `4763e74c1e5c761e5e064d46340587188d0b3523`, against declared base `a89300917000fbc08d0fdfa50d48eef9320f6b62` (5 commits ahead / 0 behind; merge base equals declared base). The unique delta modifies `core/loco-core/src/approval_store.rs` and this trust-boundary document.
+
+### Verified behavior
+- A process epoch is generated once per process through `OnceLock`, persisted in singleton `approval_runtime`, and rotated during store initialization.
+- Challenges carry the issuing epoch; issue checks the store handle against the active persisted epoch, while consume checks the active epoch and the challenge row epoch.
+- Existing challenge tables are migrated with an empty-default epoch, making legacy rows unusable rather than implicitly trusted.
+- The store documents a single-active-authority assumption. Opening another authority intentionally invalidates the prior authority's outstanding challenges and stale handles.
+- Exact-head Rust Core Tests run [#45325513104](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45325513104) and Contract Validation run [#45325513079](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45325513079) both completed successfully. The PR head has no formal review submissions and no inline review threads; the prior author comment is not independent approval.
+
+### Findings and limitations
+1. **Inherited blocking freshness defect:** both `issue()` and `consume()` sample the wall clock before obtaining the SQLite transaction/write reservation. In `consume()`, the subsequent IMMEDIATE transaction can wait under contention (the connection busy timeout is five seconds), allowing the challenge to expire while the operation retains a stale timestamp. This is inherited from the earlier approval-store implementation and is corrected only in descendant work that samples after lock acquisition (PR #90); that descendant's acceptance must not be projected backward onto this branch.
+2. **Process-restart test coverage is narrower than the claim:** `reopening_store_invalidates_prior_process_challenges_and_stale_handles` calls the private `initialize_with_epoch` twice in one test process with injected strings. It verifies persisted epoch rotation/takeover semantics, but does not spawn a child process or exercise `process_epoch()`/the `OnceLock` entropy path across a real process boundary. Either add a subprocess integration test for the public `open()` path or describe this strictly as an injected epoch-transition/takeover test.
+3. **Single-active-authority is not process exclusion:** the epoch makes a prior handle fail after a later initializer rotates the DB row, but does not itself provide a supervisor/OS lock that prevents two authority processes from starting. The product architecture must enforce one authority owner and handle stale clients explicitly.
+4. Epoch rows are stored in the same SQLite database. This does not defend against same-user tampering/rollback, a compromised authority process, or a malicious administrator. Protected storage/ACLs, IPC peer identity, authenticated user presence, and target freshness remain separate gates.
+
+### Disposition
+Scoped source review complete; **do not accept or merge PR #85** until the inherited post-lock clock freshness issue is remediated in the integrated stack, process-boundary test coverage or claims are corrected, single-authority lifecycle is enforced by the runtime architecture, and independent security review is obtained. Keep approval prototype-only; privileged writes, patch apply/restore and command execution remain disabled.
