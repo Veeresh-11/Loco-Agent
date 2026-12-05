@@ -823,6 +823,17 @@ mod tests {
    32..36
   );
 
+  assert!(attr_reference_range(
+   64, 24,
+   libc::attrreference_t { attr_dataoffset: 9, attr_length: 4 },
+   2, 32
+  ).is_err());
+  assert!(attr_reference_range(
+   64, 25,
+   libc::attrreference_t { attr_dataoffset: 8, attr_length: 4 },
+   2, 32
+  ).is_err());
+
   for malformed in [
    libc::attrreference_t { attr_dataoffset: -8, attr_length: 4 },
    libc::attrreference_t { attr_dataoffset: 0, attr_length: 4 },
