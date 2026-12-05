@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "src/**/*.ts"
+      - "contracts/examples/**"
+      - "contracts/fixtures/**"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
@@ -13,6 +15,8 @@ on:
     branches: [main]
     paths:
       - "src/**/*.ts"
+      - "contracts/examples/**"
+      - "contracts/fixtures/**"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"
