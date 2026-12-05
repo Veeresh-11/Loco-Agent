@@ -154,12 +154,98 @@ The in-memory monotonic deadline registry remains separately capped at 1,024 out
 These are row-count and per-operation cleanup bounds, not a byte-level SQLite/WAL quota or a full audit-retention policy. SQLite page reuse/checkpoint behavior, filesystem quota, database ACLs, same-user tampering, and audit-log retention remain separate work. The challenge store is still a prototype and cannot authorize production writes or commands.
 
 
+## SQLite database and WAL resource bounds — 2026-11-24
+
+The next storage-hardening checkpoint configures a 16 MiB maximum SQLite main-database size using `PRAGMA max_page_count`, calculated from the database's actual page size. Initialization fails closed if an existing database is already larger than the configured page ceiling or SQLite cannot apply the ceiling. This bounds the main database file's page allocation; writes that need more pages fail with SQLite's full-database error.
+
+The connection also sets `PRAGMA journal_size_limit=1048576` (1 MiB) and `PRAGMA wal_autocheckpoint=128` pages. These are WAL-retention/checkpoint controls, not a hard bound on instantaneous WAL growth: SQLite documents that checkpoint completion/reset can be delayed by long-lived readers, and journal_size_limit truncates the WAL only when SQLite resets it after checkpointing. The 128-page auto-checkpoint threshold is per connection and is configured on each approval-store connection. A pinned reader, unavailable checkpoint, filesystem exhaustion, or WAL growth beyond the target remains possible; callers must handle SQLite I/O/full/busy errors as failures, never bypass the store or disable journaling to recover.
+
+The configured main-database cap is a page-based ceiling, so the effective byte limit is rounded down to a whole page. This does not bound filesystem allocation metadata, WAL shared-memory sidecar size, temporary files, backup copies, or total application storage. A true hard quota for the complete database/WAL/SHM set requires an OS/filesystem quota or a dedicated storage boundary, and remains future work. No `journal_mode=OFF` or unsafe durability downgrade is used. The approval store remains a prototype and cannot authorize production writes or commands.
+
+SQLite references: [PRAGMA max_page_count and journal_size_limit](https://www.sqlite.org/pragma.html), [WAL checkpointing and checkpoint starvation](https://www.sqlite.org/wal.html), and [SQLite database page-count limits](https://www.sqlite.org/limits.html).
+
+
+
+## Current-head source review — PR #90 approval-store post-lock expiry remediation (2026-12-05)
+
+Reviewed PR #90 at exact head 61330e6564e6067a56bfd0ff582dffefc72d6c9d; review comment #6202247020. No blocking source defect found in the post-lock remediation. issue() and consume() acquire an IMMEDIATE transaction and verify the active process epoch before sampling wall and monotonic clocks. The tests use a synchronized two-connection busy-handler to prove lock wait before advancing clocks; they cover expired consume after lock wait, issuance TTL starting after lock wait and clock-failure rollback.
+
+Exact-head Contract Validation #47366482266 passed. Rust Core Tests #47366482273 overall failed because the macOS job was cancelled; Ubuntu and Windows passed. This is incomplete platform validation, not a reported test assertion failure. Re-run macOS at this exact head. The 16 MiB max_page_count is a main-database page ceiling; the 1 MiB journal_size_limit is a WAL retention target and not a hard instantaneous cap; wal_autocheckpoint is 128 pages. No private directory/ACL, aggregate quota, custom VFS, backup/restore or authenticator is implemented. Keep draft/open and prototype-only pending macOS rerun and independent review.
+
+
+## Windows junction-race test correction — 2026-12-05
+
+PR #90's refreshed exact-head Rust Core Tests run #47507794504 passed Ubuntu and macOS but failed the Windows job in `windows_root_handle::tests::intermediate_junction_replacement_race_never_captures_outside_bytes`. The failing operation was a directory rename that returned Windows error 32 (sharing violation) while the adapter's retained descendant handle intentionally denies `FILE_SHARE_DELETE`. The test writer then panicked on an unguarded junction-removal/restore `unwrap()`. The Windows fixture's NTFS virtual-volume teardown completed successfully.
+
+A test-only correction was committed to PR #90 branch `security/sqlite-storage-bounds` as `16518c56084cd09304c75ae4862d2bebb3ea29c2`. The race writer now counts only raw OS error 32 as an expected blocked rename, continues to fail on all other rename errors, and requires at least one completed directory replacement and at least one blocked rename. When a rename succeeds, junction removal and directory restoration remain mandatory assertions. The reader continues to reject any captured bytes other than the in-workspace sentinel and validates the snapshot payload.
+
+**Validation status:** no workflow run had yet been returned for commit `16518c56084cd09304c75ae4862d2bebb3ea29c2` at the time of this update. Do not mark the Rust matrix green until the exact-head Windows, Ubuntu and macOS jobs and Contract Validation pass.
+
+The PR remains draft/open and not mergeable at the last metadata refresh. This is author-associated remediation, not independent review. The approval store remains prototype-only; human authentication, protected per-user storage/ACLs, a hard aggregate DB/WAL/SHM quota, IPC peer identity, recovery/backup validation and independent security approval remain outstanding. No production write or command capability is enabled.
+
+
+## PR #90 exact-head review refresh — 2026-12-05
+
+Reviewed the live PR #90 branch `security/sqlite-storage-bounds` at head `cac6871256f8f108f02c10e5ff369f7c805822f3`. Its declared base remains `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`; the branch is 10 commits ahead of that declared base. The live PR #89 base branch has advanced to `a92c56678eaa9dfb11826cb04b04c96c8b2c3252`; comparing against that current base shows PR #90 is 10 ahead / 2 behind with merge base still `5e2e28b1...`. GitHub reports PR #90 draft/open and not mergeable. Reconcile the stack with PR #89 before integration.
+
+### Source review
+- Re-read the complete current `core/loco-core/src/approval_store.rs`. Both `issue()` and `consume()` acquire the SQLite IMMEDIATE transaction and verify the active process epoch before sampling wall and monotonic clocks. The issue cleanup cutoff and both deadlines use post-lock samples. The two-connection busy-handler handshake tests explicitly signal lock wait before advancing injected clocks; tests cover expiry rejection after consume wait, issuance TTL starting after issue wait, and clock-failure rollback. The database-transaction → deadline-cache-mutex order remains consistent, and failed commit removes the inserted cache entry.
+- Verified `configure_storage_limits`: page-size-aware `max_page_count` sets a 16 MiB main-database page ceiling and initialization rejects an existing store whose page count or configured maximum exceeds that ceiling. `journal_size_limit=1 MiB` and `wal_autocheckpoint=128` are configured and read back. These are not a hard aggregate DB/WAL/SHM quota: a pinned reader may prevent WAL reset/truncation; no filesystem quota, private directory/ACL enforcement, custom VFS or backup/restore implementation is included.
+- Reviewed the Windows junction-race test adjustment in `core/loco-core/src/windows_root_handle.rs`. Only raw Windows error 32 (sharing violation) is counted as an expected blocked rename; all other rename errors still panic. A successful rename still requires junction removal and directory restoration; the test requires both at least one successful replacement and one blocked mutation. This is a test correction, not a production adapter change.
+- No new blocking source defect was found in the scoped PR #90 delta. This is an author-associated review, not independent security approval.
+
+### Validation and residual gates
+- The earlier code head `61330e6564e6067a56bfd0ff582dffefc72d6c9d` had Contract Validation #47366482266 pass; Rust Core Tests #47366482273 failed overall because macOS was cancelled (Ubuntu and Windows passed). A later Rust Core Tests run #47507794504 on the intermediate head passed Ubuntu and macOS but failed Windows in the junction-replacement race test. The current branch includes the test-only correction commit `16518c56084cd09304c75ae4862d2bebb3ea29c2` and a subsequent documentation-only commit `cac6871256f8f108f02c10e5ff369f7c805822f3`. No workflow run or status check was returned for either the corrected code head `16518c5...` or the current exact head `cac6871...`; therefore the current branch is **not CI-green** and the corrected Windows test remains unvalidated.
+- PR #90 has one author-associated COMMENTED review submission (at `61330e6...`) and zero inline review threads. It is not an independent approval and predates the current head. Re-run Rust Core Tests and Contract Validation at the corrected code head (or current head if docs are the only later delta), inspect all three platform jobs, and obtain independent security review.
+- Approval remains a prototype, not production authorization: platform authenticator/user presence, executable and IPC peer identity, target freshness, protected per-user storage, aggregate DB/WAL/SHM quota, same-user tamper/rollback resistance, recovery/backup validation and independent approval remain outstanding. Keep writes, patch apply/restore and command execution disabled.
+
+**Disposition:** scoped source review of the post-lock clock fix and storage-bound design is complete with no new blocking defect found; CI, Windows regression confirmation, PR #89 ancestry reconciliation, independent review and broader storage/authentication acceptance remain blocking. Keep PR #90 draft/open; do not merge.
+
+
+
+## Exact-head approval-stack reconciliation — PRs #88–#90 (2026-12-05)
+
+Re-opened the live approval-store stack and reviewed the current source and ancestry after the previous #84/#85 reviews.
+
+### Live refs and ancestry
+- PR #88, `security/bound-approval-challenge-cache`: head `12fe399c5c59cda18a5bb41ee26c28c130970e4b`, declared base `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`. Compared with its previously reviewed head `5d079655e852fc4144845cc5cf1f63260d347904`, the only new commit changes this document; the Rust source delta is unchanged. Exact-head Rust Core Tests run #47525250843 and Contract Validation run #47525250834 both passed.
+- PR #89, `security/persistent-approval-retention`: head `a92c56678eaa9dfb11826cb04b04c96c8b2c3252`, declared base `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`. Compared with current PR #88 head `12fe399...`, PR #89 is 6 ahead / 1 behind, with merge base still `f5ea3a...`. GitHub reports draft/open and not mergeable. No workflow runs were returned for the current exact head.
+- PR #90, `security/sqlite-storage-bounds`: head `334053ad55ef676c2aab15fb3337cdd1c34a3b5e`, declared base `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`. It is 11 commits ahead of its declared base. Compared with current PR #89 head `a92c566...`, it is 11 ahead / 2 behind, with merge base still `5e2e28b...`. GitHub reports draft/open and not mergeable. No workflow runs were returned for the current exact head or corrected code commit `16518c56084cd09304c75ae4862d2bebb3ea29c2`.
+
+### Current-source review
+- PR #89 still acquires its wall-clock and monotonic samples before the SQLite IMMEDIATE transaction in both `issue()` and `consume()`. Lock contention can therefore cross expiry while the code later evaluates stale timestamps. Its 4,096-row persistent cap, 256-row cleanup batch and database-before-cache lock order are present, but do not close this inherited freshness defect.
+- PR #90's current `approval_store.rs` source acquires the IMMEDIATE transaction and validates the active process epoch before sampling wall and monotonic clocks in both `issue()` and `consume()`. The issuance cleanup cutoff and both deadlines use post-lock readings. The synchronized two-connection busy-handler tests signal lock wait before advancing the test clock; they cover expiry rejection after consume wait, TTL beginning after issue wait, and clock-failure rollback.
+- PR #90 preserves the consistent SQLite-transaction → deadline-cache-mutex order and removes a newly inserted cache entry if transaction commit fails. Its Windows junction-race fixture counts only raw OS error 32 as an expected blocked rename; other rename errors fail, and successful replacement still requires cleanup and directory restoration.
+- Storage remains only partially bounded: `max_page_count` caps the main database at a page-size-adjusted 16 MiB; `journal_size_limit=1 MiB` and `wal_autocheckpoint=128` are WAL retention/checkpoint controls, not a hard aggregate DB/WAL/SHM quota. No private directory ACL/DACL, filesystem quota, custom VFS, backup/restore or same-user tamper/rollback defense is implemented.
+
+### Validation and disposition
+- PR #88 current-head Rust Core Tests and Contract Validation passed, but this does not validate descendant source changes.
+- PR #89 and #90 current exact heads have no returned workflow runs. The earlier #90 intermediate Rust run #47507794504 passed Ubuntu/macOS but failed Windows in the junction-replacement race; the test-only correction is present in the current source, but has not been revalidated on its corrected code head.
+- PRs #88, #89 and #90 each have only an author-associated COMMENTED review submission and no inline review threads; none has independent security approval.
+- PRs #84 and #85 current documentation-review heads `f4cc742...` and `055a36b...` have exact-head Contract Validation and Rust Core Tests runs #47530903737/#47530903729 and #47530844697/#47530844671 respectively, all successful. This does not close their inherited source findings or independent-review gates.
+- **Disposition:** the post-lock freshness remediation is present in PR #90 source, but the dependency stack is not reconciled and the corrected head is not CI-verified. Keep #84/#85/#88/#89/#90 draft/open. Do not merge, close or delete any branch. Approval remains prototype-only; privileged writes, patch apply/restore and command execution stay disabled. Require a deliberate rebase/reconciliation in dependency order, exact-head Ubuntu/Windows/macOS and contract CI, subprocess/single-authority lifecycle coverage, independent security review and the outstanding authentication/storage gates before acceptance.
+
+## PR #88 exact-head review refresh — 2026-12-05
+
+Re-reviewed PR #88 at live head `5d079655e852fc4144845cc5cf1f63260d347904`. Its unique source delta from the previous reviewed head `f5ea3aab794ecf752a4c107cfeb325d262fc1e92` is documentation-only (`docs/security/APPROVAL_TRUST_BOUNDARY.md`); the Rust implementation remains unchanged. Against declared base `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`, the branch is 4 commits ahead / 0 behind. The current PR #88 head is now the base head used by the live PR #89 branch; no integration is authorized by this fact alone.
+
+### Current source findings
+- The in-memory monotonic deadline cache remains capped at 1,024 entries and prunes expired entries before admission; capacity rejection is fail-closed.
+- **Blocking lock-order inversion remains in this branch's source:** `issue()` acquires and holds the global deadline-cache mutex before opening/committing its SQLite transaction, while `consume()` obtains an IMMEDIATE SQLite transaction before acquiring that mutex. Concurrent issue/consume can wait in opposite lock order and stall until SQLite's busy timeout breaks one side with an error. The capacity helper test does not cover concurrent issue/consume lock ordering.
+- **Inherited stale-clock issue also remains in this branch's source:** both `issue()` and `consume()` sample wall and monotonic clocks before acquiring their SQLite write lock. A busy wait can cross expiry while subsequent checks use stale readings.
+- Descendant PR #89 changes issuance to SQLite transaction → cache mutex ordering and adds commit-failure cache cleanup. Descendant PR #90 moves clock sampling after IMMEDIATE transaction acquisition and adds deterministic busy-handler lock-wait tests. Those fixes must be validated on their own exact heads and integrated through a reconciled stack; they do not make this PR #88 head independently safe.
+
+### Exact-head validation and disposition
+- Exact-head Rust Core Tests #47508077732 passed all three platform jobs: Ubuntu Linux bind/distinct-filesystem fixtures, macOS nested APFS/firmlink metadata fixtures, and Windows NTFS mountpoint fixture. Contract Validation #47508077733 passed schema validation, TypeScript digest vectors and Rust core tests. These runs validate the PR #88 head, but green CI does not close the two source findings above.
+- One author-associated COMMENTED review submission exists at prior head `f5ea3a...`; no inline review threads. No independent security approval is established.
+- PR #88 remains draft/open. GitHub reports mergeable=true against its declared base, but the branch still contains the lock-order and stale-clock defects. **Disposition: exact-head refresh complete; do not accept or merge PR #88 independently.** Keep it dependent on the corrected PR #89/#90 descendants, reconciled ancestry, their exact-head cross-platform CI, and independent security review. Approval remains prototype-only; no production writes or commands.
 
 ## Current-head source review — PR #89 persistent approval retention (2026-12-05)
 
 Reviewed PR #89 at exact head 5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9; review comment #6202254240. The 4,096-row persistent cap, 256-row bounded cleanup, IMMEDIATE transaction serialization, 1,024-entry monotonic cache cap and transaction→cache lock order are present. Rust Core Tests #45326697672 and Contract Validation #45326697669 passed.
 
 Blocking inherited issue: issue() and consume() sample wall/monotonic clocks before acquiring the SQLite IMMEDIATE transaction. A five-second busy wait can make expiry/cleanup checks stale. Descendant PR #90 moves both samples after lock acquisition and adds deterministic busy-handler synchronization tests; its macOS CI job is cancelled, so full validation remains incomplete. Keep PR #89 draft/open and do not accept independently of #90 and independent security review.
+
 
 
 ## Exact-head review refresh — PR #89 persistent approval retention (2026-12-05)
@@ -180,17 +266,38 @@ PR #90 is the proposed descendant remediation: sample both clocks only after acq
 
 **Disposition:** scoped retention/capacity implementation review refreshed at `b44fd8e83133d5b90fcd4fbcf87068a43554b3f7`; inherited stale-clock issue remains blocking; independent review, current-base ancestry reconciliation and full acceptance remain pending.
 
-## PR #88 exact-head review refresh — 2026-12-05
 
-Re-reviewed PR #88 at live head `5d079655e852fc4144845cc5cf1f63260d347904`. Its unique source delta from the previous reviewed head `f5ea3aab794ecf752a4c107cfeb325d262fc1e92` is documentation-only (`docs/security/APPROVAL_TRUST_BOUNDARY.md`); the Rust implementation remains unchanged. Against declared base `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`, the branch is 4 commits ahead / 0 behind. The current PR #88 head is now the base head used by the live PR #89 branch; no integration is authorized by this fact alone.
+## Reconciled approval-stack integration and exact-head validation — PRs #189–#190 (2026-12-05)
 
-### Current source findings
-- The in-memory monotonic deadline cache remains capped at 1,024 entries and prunes expired entries before admission; capacity rejection is fail-closed.
-- **Blocking lock-order inversion remains in this branch's source:** `issue()` acquires and holds the global deadline-cache mutex before opening/committing its SQLite transaction, while `consume()` obtains an IMMEDIATE SQLite transaction before acquiring that mutex. Concurrent issue/consume can wait in opposite lock order and stall until SQLite's busy timeout breaks one side with an error. The capacity helper test does not cover concurrent issue/consume lock ordering.
-- **Inherited stale-clock issue also remains in this branch's source:** both `issue()` and `consume()` sample wall and monotonic clocks before acquiring their SQLite write lock. A busy wait can cross expiry while subsequent checks use stale readings.
-- Descendant PR #89 changes issuance to SQLite transaction → cache mutex ordering and adds commit-failure cache cleanup. Descendant PR #90 moves clock sampling after IMMEDIATE transaction acquisition and adds deterministic busy-handler lock-wait tests. Those fixes must be validated on their own exact heads and integrated through a reconciled stack; they do not make this PR #88 head independently safe.
+### Dependency reconciliation
+- PR #189 branch `integration/approval-retention-reconciled` was created from the current PR #88 head `12fe399c5c59cda18a5bb41ee26c28c130970e4b`. It reapplies the PR #89 persistent-retention `approval_store.rs` source snapshot and carries forward the latest PR #88 exact-head review evidence. Compare: 2 commits ahead / 0 behind; merge base equals base.
+- PR #190 branch `integration/approval-sqlite-bounds-reconciled` was created from PR #189 head `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5`. It reapplies PR #90's current `approval_store.rs` and `windows_root_handle.rs` source snapshots and preserves the PR #88/#89 review sections. Compare: 4 commits ahead / 0 behind; merge base equals base.
+- This is a snapshot-based reconciliation onto new draft branches, not a Git rebase or merge of the original PR branches. Original PRs #88, #89 and #90 remain open and unchanged. The integration PRs are the linear candidate stack for subsequent review.
 
-### Exact-head validation and disposition
-- Exact-head Rust Core Tests #47508077732 passed all three platform jobs: Ubuntu Linux bind/distinct-filesystem fixtures, macOS nested APFS/firmlink metadata fixtures, and Windows NTFS mountpoint fixture. Contract Validation #47508077733 passed schema validation, TypeScript digest vectors and Rust core tests. These runs validate the PR #88 head, but green CI does not close the two source findings above.
-- One author-associated COMMENTED review submission exists at prior head `f5ea3a...`; no inline review threads. No independent security approval is established.
-- PR #88 remains draft/open. GitHub reports mergeable=true against its declared base, but the branch still contains the lock-order and stale-clock defects. **Disposition: exact-head refresh complete; do not accept or merge PR #88 independently.** Keep it dependent on the corrected PR #89/#90 descendants, reconciled ancestry, their exact-head cross-platform CI, and independent security review. Approval remains prototype-only; no production writes or commands.
+### Scoped source review
+- The reconciled PR #189 delta preserves the 4,096-row persistent challenge cap, 256-row bounded cleanup, 1,024-entry monotonic cache cap, SQLite-transaction → cache-mutex lock order and cache rollback on commit failure. Its own source still samples clocks before the write lock; this is intentionally an intermediate dependency and must not be accepted alone.
+- The reconciled PR #190 source samples wall and monotonic clocks only after acquiring SQLite's IMMEDIATE transaction and validating the active process epoch in both `issue()` and `consume()`. Its file-backed two-connection tests use a busy-handler handshake to prove lock wait before advancing injected clocks; it also tests clock-failure rollback.
+- The 16 MiB page-aware main-database ceiling is enforced through `max_page_count`. The 1 MiB `journal_size_limit` and 128-page autocheckpoint are WAL retention/checkpoint controls, not an instantaneous aggregate DB/WAL/SHM quota; pinned readers can delay WAL reset.
+- The Windows junction-race test counts a rename blocked by `ERROR_SHARING_VIOLATION` (32) as an expected outcome, while unexpected OS errors and failed cleanup/restore remain test failures.
+
+### Exact code-head validation
+- PR #189 code/document integration head `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5`: Rust Core Tests [#47543574398](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47543574398) passed Ubuntu, macOS and Windows; Contract Validation [#47543574371](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47543574371) passed.
+- PR #190 source integration head `d93a92681597ce6b9c0810666b342905da2610d0`: Rust Core Tests [#47543633359](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47543633359) passed Ubuntu, macOS and Windows; Contract Validation [#47543633327](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47543633327) passed.
+- The current PR #190 branch may receive a later documentation-only update; CI claims remain specifically tied to the exact source integration heads above.
+
+### Disposition and residual gates
+- The post-lock freshness remediation and Windows test correction are now present together with the persistent retention and cache-capacity changes on a linear candidate stack, with both integration heads cross-platform green.
+- Neither integration PR has independent security approval. Keep PRs #189 and #190 draft/open; do not merge or enable production approval.
+- Remaining: independent security review; real subprocess restart test and single-authority lifecycle; authenticated platform user presence and IPC identity; private storage ACL/DACL and same-user tamper/rollback model; hard aggregate DB/WAL/SHM quota or explicitly accepted operational limit; backup/recovery and audit retention; target freshness and atomic approval-to-filesystem-commit coupling.
+- Keep privileged writes, patch apply/restore and command execution disabled until these gates are implemented and independently accepted.
+
+
+## Subprocess restart regression — PR #190 (2026-12-05)
+
+Added `subprocess_restart_invalidates_previous_process_challenge` to `approval_store.rs`. The parent test issues a challenge through public `ApprovalStore::open()`, re-executes the exact Rust test binary in a separate process with the file-backed database and challenge ID, and the child opens the same store through the public API. The child process rotates the persisted process epoch and must reject the parent's challenge as `AlreadyConsumedOrExpired`. The parent then verifies its old store handle fails with `StaleRuntime`. The test also asserts the child test harness actually ran one test (rather than allowing an unmatched `--exact` filter to return success with zero tests).
+
+Code head: `774fb6b0393e59646dfa139e21b26e14e2d4ff6e`.
+- Rust Core Tests [#47544058938](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47544058938) passed Ubuntu, macOS and Windows, including the Windows real NTFS volume fixture.
+- Contract Validation [#47544058940](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47544058940) passed.
+
+**Scope limitation:** this proves cross-process epoch rotation invalidates the previous process's challenge and stale handle. It does not implement an OS-level exclusive process lock or prevent a second process from opening the store and superseding the first. Single-authority ownership/supervision, crash recovery and stale-client lifecycle enforcement remain separate blockers. Do not interpret this test as production single-instance enforcement or authenticated approval.
