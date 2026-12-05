@@ -4544,18 +4544,18 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Full live branch census and exact-head review backlog
 - Re-fetched both pages of the GitHub branches REST endpoint: **187 unique live branches**, no duplicate names; all 187 live branch names are present in the canonical tracker.
 - Compared the live SHA of each branch against the SHA recorded nearest its branch entry in the tracker. **114 branch entries have a matching current SHA; 73 branch entries are stale or have no recorded SHA matching the live head.** This is a head-reconciliation metric only; it does not prove that the 114 matching entries have been fully reviewed.
-- **All branches reviewed: NO.** The full 73-branch stale/missing exact-head backlog is recorded below. Each requires current-head comparison, unique commit/diff review, inherited finding disposition and CI/security evidence as applicable. Do not merge, close or delete branches as part of this backlog pass.
-- Current live names are all represented in the tracker. The table below is the explicit coding-review queue for branches whose recorded head could not be matched to the current live SHA.
+- **All branches reviewed: NO.** The original 73-branch stale/missing exact-head backlog is tracked below; six entries now have scoped exact-head reviews, leaving 67 pending. Two fixture-teardown branches are also recorded here after this pass (one remediation branch and one duplicate branch). Each pending branch still requires current-head comparison, unique commit/diff review, inherited finding disposition and CI/security evidence as applicable. Do not delete branches before the final audit.
+- The latest live census contains 188 unique branch names; all 188 names are represented in this tracker after adding the duplicate follow-up branch. The table below is the explicit coding-review queue plus the two fixture-teardown branch records; branch-name presence is not evidence of completed code review.
 
 | Branch | Current live head SHA | Review status |
 |---|---|---|
 | `architecture/action-contracts` | `9ed6d8d4d5114d955c776cacf36edbd49334ebf0` | Scoped schema/source review complete; full schema/runtime validation and independent review pending |
 | `architecture/polyglot-foundation` | `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8` | Scoped documentation review complete; independent review/architecture decision pending |
-| `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Workflow-slice reviewed; remediation CI pending; full branch ledger remains open |
+| `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Workflow-slice remediation CI green; full 83-path branch ledger remains open |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Scoped exact-head review complete; PR #2 closed unmerged; integration/supersession pending |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Scoped finding confirmed; parent exact-head CI fails until child checkout fix is incorporated |
 | `ci/lock-authority-cargo-dependencies` | `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` | Scoped source review complete; stack diverged; reconcile and rerun exact-head CI pending |
-| `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | Pending: refresh exact-head review |
+| `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | Scoped full unique-delta review complete; cleanup finding remediated in PR #185; independent native review pending |
 | `ci/pin-authority-workflow-actions` | `26dafe4d750432190347aa3c03198ec7cf40963c` | Pending: refresh exact-head review |
 | `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Pending: refresh exact-head review |
 | `ci/vsix-package-boundary` | `f3fc75342967c9acaf24562aa105d9a9658e3374` | Pending: refresh exact-head review |
@@ -4575,6 +4575,8 @@ Every branch below remains pending unless the dated review register explicitly r
 | `fix/authority-action-pin-validation-checkout` | `bc774e6ccbc6bb9861e922486feb72972d80af18` | Scoped source review complete; exact-head CI green; independent review/stack integration pending |
 | `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | Pending: refresh exact-head review |
 | `fix/linux-snapshot-exact-read-length` | `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` | Pending: refresh exact-head review |
+| `fix/native-filesystem-fixture-cleanup` | `784734cfd080ea11343ad67ba8af2bc580bc3a59` | Scoped workflow review complete; current exact-head Rust CI queued in PR #185 |
+| `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | Duplicate of PR #185 remediation; scoped diff reviewed; duplicate PR #186 closed, branch retained for final audit |
 | `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | Pending: refresh exact-head review |
 | `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | Pending: refresh exact-head review |
 | `fix/rust-authority-duplicate-json-key-rejection` | `baab265a19e8a916a5fd2a1dad019f77e5feee07` | Pending: refresh exact-head review |
@@ -4700,13 +4702,13 @@ Every branch below remains pending unless the dated review register explicitly r
 - Reviewed the current workflow slice at pre-fix head `088f3b5df0efed65fdee2b45c38f78f4c0b790a3`. The exact-head Authority Native Artifact Builds run [#47485606463](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47485606463) passed all four native build jobs (Linux x86_64, Windows x86_64 MSVC, macOS arm64, macOS Intel) and the dependent VSIX packaging/contents-validation job.
 - Found a medium workflow trigger gap: both `pull_request` and `push` path filters omitted Rust toolchain files, Cargo manifest/lock files outside `core/loco-core/**`, and `.cargo/**`. Such changes could alter target/compiler/linker configuration or build inputs without triggering native binary build and package verification.
 - Remediated in workflow commit `f89b843aae16f877174f009ac50f75dd502f6732`: both filters now include `**/Cargo.toml`, `**/Cargo.lock`, `**/rust-toolchain*`, and `**/.cargo/**`. Recorded the finding and evidence in `docs/security/CONTROLLED_WRITE_DESIGN.md` and posted PR #140 comment [#7433597203](https://github.com/Veeresh-11/Loco-Agent/pull/140#issuecomment-7433597203).
-- Current branch/PR head after the documentation update is `d5133c1e58e54982173035c223a993d6eab8b09f`. Exact-head Authority Native Artifact Builds run [#47490484126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47490484126) has been created for this head and is **in progress** at the latest poll: all four native build jobs passed, while VSIX packaging/contents validation remains in progress. No terminal conclusion is available yet. The prior green run is pre-fix and cannot validate the new trigger filter.
+- Current branch/PR head is `d5133c1e58e54982173035c223a993d6eab8b09f`. Exact-head Authority Native Artifact Builds run [#47490484126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47490484126) completed successfully: all five jobs passed, including the four native build/stage/upload targets and VSIX packaging/contents validation. This validates the trigger-filter remediation.
 - Remaining controls: action references are still mutable major tags and Rust still uses floating `stable`; coordinate immutable SHA pinning and a pinned compiler before trusted-main release use. The workflow builds/packages binaries only; it does not sign, attest provenance, verify runtime integrity or authorize launch. PR artifacts remain untrusted.
 - PR #140 is open/draft and GitHub reports mergeable=true. This is a workflow-slice review only; the branch's broader cumulative unique-path/security review ledger remains open. No independent approval or merge readiness is claimed.
 
 ### Branch review tally and next queue
 - Two branches (`architecture/action-contracts` and `architecture/polyglot-foundation`) have scoped exact-head branch reviews completed in this continuation. The native artifact matrix received a scoped workflow-slice review, but its remediation CI and wider branch ledger remain pending.
-- **All branches reviewed: NO.** The 71 remaining exact-head backlog items remain pending; partial reviews do not reduce that count until the full branch-specific unique delta and required evidence are complete.
+- **All branches reviewed: NO.** The original exact-head backlog now has 67 pending entries after this branch's scoped unique-delta review; partial reviews do not count as complete until their branch-specific delta and required evidence are reviewed.
 - Next backlog row: `ci/automated-quality-gates`. Continue its exact-head workflow/security review while monitoring PR #140 run #47490484126 and the separate PR #53 Windows snapshot CI blocker.
 - No PRs merged/closed, no branches deleted, and no privileged production capability enabled.
 
@@ -4770,3 +4772,30 @@ Every branch below remains pending unless the dated review register explicitly r
 - Re-polled Authority Native Artifact Builds run [#47490484126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47490484126) at exact head `d5133c1e58e54982173035c223a993d6eab8b09f`. All four native build/stage/upload jobs completed successfully (Linux x86_64, Windows x86_64 MSVC, macOS arm64, macOS Intel). The dependent VSIX packaging job was still in progress; no final run conclusion is claimed.
 - Trigger-filter remediation remains validation-pending until VSIX packaging/contents validation and the complete workflow reach a successful terminal state.
 - Canonical tracker updated after this poll; the tracker branch's own head will be refreshed in the next full branch census.
+
+
+## Follow-up branch review — native filesystem platform matrix and fixture teardown (2026-12-05)
+
+### Branch `ci/native-filesystem-platform-matrix` / merged PR #113
+- Refreshed current branch head `480ac803f27096606724b09a6cb49918a32ca53e`. Compare against its original base `test/macos-15-firmlink-matrix` (`2513c259b43c3d01dd31d704c8561bc21c28d8f6`) is 15 ahead / 0 behind and changes five paths: `.github/workflows/rust-core-tests.yml`, `NATIVE_FILESYSTEM_API_REVIEW.md`, `NATIVE_FILESYSTEM_CI_MATRIX.md`, `NATIVE_FILESYSTEM_SUPPORT_MATRIX.md`, and `WINDOWS_NT_FFI_SDK_AUDIT.md`. The later branch successor `480ac803...` adds only review documentation relative to merged PR #113 head `6411f55...`.
+- Reviewed the workflow and all four unique evidence documents. The explicit nine-job platform matrix is supported by Rust Core Tests [#45354964372](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45354964372); subsequent runs cover tmpfs rejection, tmpfs-root capture, bind-mounted-root capture and Windows SDK ABI compilation. These are exact hosted-runner observations, not universal platform support claims.
+- **Finding:** Linux bind-mount teardown and macOS nested-APFS teardown used `set +e` and unconditional `exit 0`. A failed `umount`/`hdiutil detach` could leave a mount active while CI still reported cleanup success; the APFS step removed its sparse image without proving detach. The full finding and patch are recorded in PR #185. This branch's scoped unique-delta review is complete; independent native security review and the Windows `OBJ_DONT_REPARSE` contract resolution remain outstanding.
+- **Documentation correction:** `NATIVE_FILESYSTEM_SUPPORT_MATRIX.md` still described the older six-job run and moving `ubuntu-latest`/`windows-latest` labels as latest. Refreshed it in PR #185 to point to the explicit nine-runner matrix and later tmpfs/root fixture evidence.
+- Posted branch review summary to PR #113 comment [#7433713845](https://github.com/Veeresh-11/Loco-Agent/pull/113#issuecomment-7433713845). PR #113 is already merged into its feature-stack parent, not main.
+
+### Branch `fix/native-filesystem-fixture-cleanup` / PR #185
+- Current branch head is `784734cfd080ea11343ad67ba8af2bc580bc3a59`. It contains the two fail-closed teardown changes and the refreshed support matrix. PR #185 remains open/draft.
+- Earlier exact-head Rust Core Tests [#47486432742](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486432742) passed for the cleanup code before the support-matrix refresh. The current head has Rust Core Tests run [#47491258840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491258840) queued; no current-head pass is claimed. Keep the remediation pending until the current run passes, particularly Linux bind-mount and macOS APFS teardown.
+- Posted current-head validation update [#7433712707](https://github.com/Veeresh-11/Loco-Agent/pull/185#issuecomment-7433712707).
+
+### Duplicate branch / PR #186
+- A duplicate branch `fix/native-filesystem-fixture-teardown-verification` was created during the follow-up before discovering existing PR #185. Its exact diff was reviewed and its support-matrix change was ported to PR #185. Duplicate PR #186 was closed unmerged as superseded; no code was merged from it. Its branch remains listed for final branch audit and is not deleted now.
+- PR #186 closure is a duplicate cleanup only; it does not change the original PR #185 acceptance status.
+
+### Branch inventory and review tally
+- Live census: **188 unique branch names** across the two GitHub branch-list pages. All 188 names are represented in the tracker after adding the duplicate follow-up branch.
+- Six entries from the original 73-branch stale/missing exact-head backlog now have scoped exact-head reviews: `architecture/action-contracts`, `architecture/polyglot-foundation`, `ci/automated-quality-gates`, `fix/authority-action-pin-validation-checkout`, `ci/lock-authority-cargo-dependencies`, and `ci/native-filesystem-platform-matrix`. **67 remain pending** in that original queue. The two fixture-teardown branch records are tracked separately.
+- **All branches reviewed: NO.** Branch-name census is complete for this snapshot; the repository-wide exact-head review, independent security approvals, stack reconciliation and final secondary audit are not complete.
+- PR #140 exact-head workflow run [#47490484126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47490484126) is now fully successful, including all four native build jobs and VSIX packaging/contents validation.
+- No PRs were merged in this pass. PR #186 was closed unmerged because it duplicated PR #185. No branches were deleted. No privileged production capability was enabled.
+- Next: monitor PR #185 run #47491258840 to terminal success, then continue the explicit review queue at `ci/pin-authority-workflow-actions`. Revisit PR #53 exact-head Rust/Contract validation and the divergent Windows/Cargo stacks; do not merge based on partial CI or mergeability alone.
