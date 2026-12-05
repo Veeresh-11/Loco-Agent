@@ -184,6 +184,25 @@ This follow-up adds two Windows-only adversarial tests to `windows_root_handle.r
 4. Require the writer to complete at least one directory replacement and verify the original target is readable after the race ends.
 
 The test is deliberately test-only. It does not change Windows adapter behavior or add writes, approvals, or execution. It exercises the existing retained-handle and no-reparse boundary. It does not prove universal Windows/filesystem behavior or an atomic content snapshot. CI must execute the new tests on a Windows runner; Linux/macOS jobs provide only their platform's existing coverage.
+
+### Deterministic attack-window follow-up — 2026-12-05
+
+The race test now includes a mandatory synchronized attack phase in addition to the bounded stress loop:
+1. The writer renames the original `nested` directory to a held name and installs a real NTFS junction at the original path.
+2. Only after junction creation succeeds does the writer reach the ready barrier.
+3. The reader proceeds only after that ready barrier, attempts `nested/target.txt` capture while the junction is still installed, and records the result.
+4. The reader then releases the writer through a second barrier; only then does the writer remove the junction and restore the original directory.
+5. The test asserts the in-window capture returns `AcquisitionFailed`. The assertion occurs after the writer is released and joined, avoiding a stranded worker if the expectation fails. The existing stress loop and outside-sentinel invariant remain.
+
+Implementation commit: `679138d2b69cf1ec6dbd67577226c08af6d7bbc9`. Exact head at this update: `679138d2b69cf1ec6dbd67577226c08af6d7bbc9`.
+
+Exact-head validation started:
+- Rust Core Tests run [#47470254174](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470254174): Ubuntu, Windows and macOS jobs in progress at last check.
+- Contract Validation run [#47470254182](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470254182): validation job in progress at last check.
+- GitGuardian secret scan passed; this is not build/test evidence.
+
+The deterministic synchronization closes the previously identified test-coordination gap at source level; Windows runtime execution and exact-head CI are still required before accepting the test. PR #57 remains open/draft. No production adapter behavior changed.
+
 ## 6. Roadmap and remaining work
 
 Recommended order; keep each item in a coherent, reviewable PR.
