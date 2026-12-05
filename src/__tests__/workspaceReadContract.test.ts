@@ -46,7 +46,7 @@ describe('workspace read request v1 contract', () => {
   });
 
   test('rejects ambiguous and escaping path forms', () => {
-    for (const relativePath of ['', '../secret', 'src/../secret', '/etc/passwd', 'C:/secret', 'src\\secret', 'src//secret', 'src/CON.txt', 'src/com².log', 'src/name.', 'src/name ', 'src/bad?name', 'src/\\x7fname', 'src/\\u0085name']) {
+    for (const relativePath of ['', '../secret', 'src/../secret', '/etc/passwd', 'C:/secret', 'src\\secret', 'src//secret', 'src/CON.txt', 'src/com².log', 'src/name.', 'src/name ', 'src/bad?name', 'src/\x7fname', 'src/\u0085name']) {
       expect(validateWorkspaceReadRequest({ ...valid, relativePath })).toBe(false);
     }
     expect(isSafePortableRelativePath('src/main.rs')).toBe(true);
