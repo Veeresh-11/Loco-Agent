@@ -71,3 +71,15 @@ Added tests for the maximum accepted length, one byte over the limit, Unicode/mu
 **Code head:** `26cc29fb683e4ccad24f9e6d16c195d4efdea8be` (4 commits ahead / 0 behind declared base `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`). Exact-head Rust Core Tests run #47542985827 is pending and Contract Validation run #47542985885 is queued. Do not mark CI green until both complete successfully and the Rust matrix's Linux, Windows and macOS jobs are inspected.
 
 This closes the previously documented unbounded-ID finding at source level, subject to exact-head CI and independent review. It does not establish trusted time, authenticated approval, protected durable storage/restart semantics, immediate target freshness, or coupling between approval consumption and filesystem commit. PR #79 remains draft/open and prototype-only pending CI and independent review.
+
+
+### Validation correction and exact-head results — PR #79 (2026-12-05)
+
+The first run after the implementation found three failing regression fixtures because they used literal backslash sequences rather than actual control characters. The validator itself rejected the intended byte class; the fixtures were corrected to contain Rust NUL, line-feed and DEL escapes. The correction commits are `22f5b819188c066ed22a2ced85651bef638f705c` and `51ce7f3ae756e6b0cdfbcd6441ae296c9dcdc51a`.
+
+At exact code head `51ce7f3ae756e6b0cdfbcd6441ae296c9dcdc51a`:
+- Rust Core Tests run [#47543153466](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47543153466) passed Ubuntu, Windows and macOS.
+- Contract Validation run [#47543153510](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47543153510) passed.
+- The prior failing Rust run #47543019275 is superseded by the corrected exact-head run; it is retained as a record of the fixture correction, not treated as a current failure.
+
+**Status:** challenge-ID input-bound finding is remediated and the corrected code head is CI-green on all three platforms plus contract validation. PR #79 still requires independent security review and does not resolve trusted time, authenticated approval, protected durable storage/restart semantics, immediate target freshness or approval-to-filesystem-commit coupling. Keep draft/open and prototype-only until those separate gates are met.
