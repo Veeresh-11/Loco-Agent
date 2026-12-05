@@ -1081,6 +1081,48 @@ mod tests {
             "windows-final-mutation-workspace",
         ).unwrap());
 
+        let request = SnapshotCaptureRequest::new("mutable.txt", 128).unwrap();
+
+        // Deterministic in-progress write window: hold a writer handle open
+        // after publishing only the first half of CONTENT_B. The adapter's
+        // final-file share mode must refuse to open a read handle while this
+        // pre-existing write handle is active; it must never return the prefix.
+        let deterministic_path = workspace.path().join("mutable.txt");
+        let writer_opened = Arc::new(Barrier::new(2));
+        let reader_finished = Arc::new(Barrier::new(2));
+        let opened = writer_opened.clone();
+        let release = reader_finished.clone();
+        let deterministic_writer = thread::spawn(move || {
+            use std::io::Write;
+            let mut file = std::fs::OpenOptions::new()
+                .write(true)
+                .truncate(true)
+                .open(&deterministic_path)
+                .expect("deterministic writer must acquire the final file before capture");
+            let split = CONTENT_B.len() / 2;
+            file.write_all(&CONTENT_B[..split]).unwrap();
+            file.flush().unwrap();
+            opened.wait();
+            release.wait();
+            file.write_all(&CONTENT_B[split..]).unwrap();
+            file.flush().unwrap();
+        });
+
+        writer_opened.wait();
+        let in_progress_capture = adapter.capture(&request);
+        reader_finished.wait();
+        deterministic_writer.join().expect("deterministic writer must finish publishing the complete payload");
+        assert!(
+            matches!(in_progress_capture, Err(SnapshotPayloadError::AcquisitionFailed)),
+            "capture during a known in-progress write must fail closed instead of returning partial bytes"
+        );
+        assert_eq!(
+            std::fs::read(workspace.path().join("mutable.txt")).unwrap(),
+            CONTENT_B,
+            "writer must finish with one complete known payload"
+        );
+        std::fs::write(workspace.path().join("mutable.txt"), CONTENT_A).unwrap();
+
         let barrier = Arc::new(Barrier::new(2));
         let writer_path = workspace.path().join("mutable.txt");
         let writer_barrier = barrier.clone();
