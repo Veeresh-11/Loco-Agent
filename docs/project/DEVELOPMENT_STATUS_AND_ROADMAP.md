@@ -287,3 +287,12 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## PR #62 exact-read-length review update — 2026-12-05
+
+Reviewed PR #62 at code head `03a315d836b26aab043a26e849410664778defe9`. The Linux adapter now requires the bounded bytes read from the retained file handle to equal the initial `metadata.len()` before constructing a snapshot. The helper uses checked `usize` → `u64` conversion and equality; the tests cover exact, short and over-length values. The check is correctly placed after the request/global byte-cap check and before after-read metadata comparison and snapshot construction.
+
+Exact-head Contract Validation [run #45180875545](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45180875545) passed. Rust Core Tests [run #45180875554](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45180875554) passed Ubuntu, macOS and Windows jobs. No defect found in the scoped implementation.
+
+Limitations: this is a consistency check, not an atomic snapshot guarantee; metadata comparisons remain best-effort. It does not resolve Linux mount/bind-mount policy (F-01). The PR is stacked on #61; current base branch has advanced, and live compare is 6 ahead / 22 behind with merge base `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`. Keep draft/open until stack ancestry is reconciled and the broader platform/security gates are complete.
