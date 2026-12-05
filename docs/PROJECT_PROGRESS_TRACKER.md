@@ -1500,7 +1500,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/windows-path-validation-cases` | PR #45 scoped review completed: fixed nondeterministic atomic-replacement capture test and actual tab/newline control-character inputs; code and docs-inclusive exact-head Rust matrix + Contract Validation passed; full ancestry and independent review pending |
 | `security/windows-root-handle-acquisition-gate` | PR #47 scoped design review completed; clarified dependency on trusted-root gate, handle-bound NTFS-only admission and selected-mounted-root rejection; docs-only; full ancestry and independent review pending |
 | `security/windows-root-handle-proof` | PR #51 scoped design review completed; two findings resolved at specification level: handle-bound NTFS-only filesystem query and explicit rejection of selected mounted-folder roots; implementation proof/tests remain outstanding; full ancestry pending |
-| `security/windows-snapshot-acquisition-design` | Pending — branch-level source review not yet completed |
+| `security/windows-snapshot-acquisition-design` | PR #44 scoped source/design review completed; current docs-inclusive head `a5c972f9e1b0ed9e92fb72c07b5563cbe8eb29e5` (code head `5df9f48048005a15234e18dc2dd6ded35c2e8ac5`); compare 4 ahead / 0 behind, merge base equals base; exact code-head Contract Validation #44249931834 and Rust Core Tests #44249931953 passed Ubuntu/Windows/macOS; finding: atomic-replacement stress test's start barrier does not prove writer/capture overlap; inline review #6200848125; design doc updated commit `a5c972f9`; no workflow runs on docs-only head; keep draft/open pending deterministic race test and separate Windows implementation gates |
 | `security/windows-superscript-device-names` | PR #48 scoped review completed against Microsoft reserved-name list; all six COM¹–COM³/LPT¹–LPT³ forms and extension cases covered; code-head Rust matrix + Contract Validation passed; latest docs-only head has no fresh workflow run observed; full ancestry and independent review pending |
 | `security/workspace-snapshot-adapter-contract` | Pending — branch-level source review not yet completed |
 | `security/workspace-snapshot-adapter-research` | Pending — branch-level source review not yet completed |
@@ -3044,3 +3044,23 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 ### Next task
 1. Obtain a git-enabled checkout and reconcile PR #53's 20/16 divergent history against live #52; preserve all parent histories, inspect the resolved tree, then run exact-head Rust Core Tests and Contract Validation.
 2. Continue the remaining pending branch rows in dependency order and keep **All branches reviewed: NO** until every live branch has current-head source and ancestry evidence.
+
+
+## Execution update — 2026-12-05: PR #44 Windows snapshot design branch review
+
+### PR #44 — security/windows-snapshot-acquisition-design
+- Re-fetched exact code head `5df9f48048005a15234e18dc2dd6ded35c2e8ac5` and reviewed both changed paths: `core/loco-core/src/linux_snapshot_adapter.rs` and `docs/security/WINDOWS_SNAPSHOT_ACQUISITION_DESIGN.md`.
+- The Windows document remains explicitly a design proposal and does not claim implementation or security parity. Its threat model and proposed handle-relative, reparse-rejecting, bounded-read, best-effort metadata-check approach are consistent as historical design context; later #51–#53 branches carry the implementation work and their own unresolved gates.
+- One test-quality finding in the added Linux atomic-path-replacement stress test: the two-party barrier only synchronizes start and does not guarantee writer/capture overlap. The writer may complete all replacements before the capture loop begins, so the test can pass without exercising replacement during capture. The final successful-capture assertion does not establish overlap. Inline review submitted as #6200848125; require deterministic handshake/iteration coordination or a test hook before treating this as race coverage.
+- Exact code-head Contract Validation #44249931834 and Rust Core Tests #44249931953 passed; Rust jobs passed Ubuntu, Windows and macOS. Compare at code head was 3 ahead / 0 behind, merge base equal to declared base. After adding the review record to the design document, docs-inclusive head is `a5c972f9e1b0ed9e92fb72c07b5563cbe8eb29e5`; current compare is 4 ahead / 0 behind with the same merge base. No workflow runs were returned for the docs-only head.
+- Updated `docs/security/WINDOWS_SNAPSHOT_ACQUISITION_DESIGN.md` on the branch (commit `a5c972f9e1b0ed9e92fb72c07b5563cbe8eb29e5`). PR #44 remains open/draft and mergeable; no merge/close/delete action taken.
+
+### Branch census / review status
+- The live branch inventory remains 186 unique branches (100 + 86 + 0). The coding-review register remains aligned to the 186-name census; this execution updates one previously pending branch row.
+- **All branches reviewed: NO.** This scoped PR #44 review and the PR #117 ancestry reconciliation do not complete the remaining repository-wide source/ancestry backlog. PR #53 remains the blocked Windows snapshot implementation dependency (20 ahead / 16 behind live #52 base).
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Resolve the PR #44 race-test overlap finding with deterministic synchronization and exact-head CI, or narrow/remove the test's race-coverage claim.
+2. Resume PR #53 with a git-enabled checkout to reconcile the 20/16 divergent history and inspect the resolved tree; keep its exact-head CI and independent Windows native review gates open.
+3. Continue the remaining pending rows; preserve **All branches reviewed: NO** until all 186 branches have individual current-head source and ancestry evidence.
