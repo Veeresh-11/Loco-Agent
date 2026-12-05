@@ -54,3 +54,12 @@ Exact-head Authority Native Artifact Builds [run #45848679359](https://github.co
 **Stack blocker:** PR #154 is based on old PR #153 code head `33ca68877f087fded146f814c33dc56ded80a550`. Current #153 has advanced to `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2`; compare is 11 ahead / 1 behind and diverged at the old #153 code head. The #153/#154 chain also does not include the latest YAML-aware action-pin validator on PR #145. Reconcile #145 → #152 → #153 → #154 in a git-enabled checkout and rerun exact-head CI before integration.
 
 Package CI is not a dependency security clearance. The separate #155 dependency audit/remediation, independent package/dependency review, trusted-main provenance verification, signing and release acceptance remain required. Keep PR #154 draft/open.
+
+
+## PR #154 current-head package-boundary review — 2026-12-05
+
+Re-reviewed branch `ci/vsix-package-boundary` at current head `f3fc75342967c9acaf24562aa105d9a9658e3374`. Its three-file unique delta adds root-scoped VSIX exclusions, archive assertions and a runtime dependency smoke test, plus this review record. The current `package.json` declares `uuid` as its only production dependency. The workflow asserts `uuid/package.json` is in the VSIX, resolves the dependency from the unpacked extension root, and executes its v4/validate/version APIs. The ignore rules preserve compiled `out/**`, package metadata, runtime dependencies and the four staged native executables while excluding repository-owned source/build/test/map/config paths.
+
+Exact code-head Authority Native Artifact Builds [#45848679359](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45848679359) passed all four native build/stage/upload jobs, VSIX packaging, archive membership/negative assertions, and UUID resolution/execution. The current branch successor is documentation-only. No additional defect was confirmed in this scoped package-boundary delta.
+
+**Integration blocker remains:** current PR #153 head `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` versus this PR head is 12 ahead / 1 behind, diverged at merge base `33ca68877f087fded146f814c33dc56ded80a550`. This stack does not inherit the current YAML-aware action-pin validator from PR #145. Reconcile the dependency stack in a git-enabled checkout and rerun exact-head CI before integration. Independent package/dependency review, #155 dependency remediation, trusted-main provenance verification, signing and release acceptance remain separate gates.
