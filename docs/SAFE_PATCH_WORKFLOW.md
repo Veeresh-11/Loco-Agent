@@ -1,6 +1,6 @@
 # Safe Patch Preview and Recovery
 
-LOCO's patch writer now uses an explicit review-and-approval flow.
+<escape>**Current security status: patch application and backup restoration are disabled.**</escape> The TypeScript path-based writer is not a security boundary. The steps below describe the intended user workflow only; commands currently return a fail-closed disabled result until Rust handle-relative, identity-checked writes are implemented and reviewed.
 
 ## Preview a proposed file
 
