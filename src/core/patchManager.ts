@@ -6,7 +6,9 @@ import { TextDecoder } from 'util';
 import { applyThreeWayMerge } from './threeWayMerge.apply';
 import { isPathWithinWorkspace } from './patchPath';
 
-const MAX_PATCH_FILE_BYTES = 2 * 1024 * 1024;\n// Fail closed until the Rust authority provides handle-relative, identity-checked writes.\nconst TYPESCRIPT_PATCH_WRITES_ENABLED = false;
+const MAX_PATCH_FILE_BYTES = 2 * 1024 * 1024;
+// Fail closed until the Rust authority provides handle-relative, identity-checked writes.
+const TYPESCRIPT_PATCH_WRITES_ENABLED = false;
 const BACKUP_STATE_KEY = 'loco.patchBackups';
 const MAX_BACKUPS = 20;
 
@@ -30,6 +32,7 @@ export class PatchManager {
   constructor(private readonly context: vscode.ExtensionContext, private readonly output: vscode.OutputChannel) {}
 
   async previewAndApply(filePath: string, patch: string, baseSnapshot?: string): Promise<string> {
+    if (!TYPESCRIPT_PATCH_WRITES_ENABLED) return 'Patch application is disabled until the Rust authority provides handle-relative, identity-checked commit operations.';
     if (!filePath?.trim() || !patch?.trim()) return 'No patch to apply.';
     if (Buffer.byteLength(patch, 'utf8') > MAX_PATCH_FILE_BYTES) {
       return 'Patch rejected: proposed content exceeds the 2 MiB safety limit.';
@@ -84,6 +87,7 @@ export class PatchManager {
   }
 
   async restoreBackup(backupId: string): Promise<string> {
+    if (!TYPESCRIPT_PATCH_WRITES_ENABLED) return 'Backup restore is disabled until the Rust authority provides handle-relative, identity-checked commit operations.';
     const record = this.getBackups().find(item => item.id === backupId);
     if (!record) return 'Backup not found. It may have expired or been removed.';
 
