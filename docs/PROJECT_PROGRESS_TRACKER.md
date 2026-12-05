@@ -1356,7 +1356,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 
 | Branch | Branch-level code-review status |
 |---|---|
-| `architecture/action-contracts` | Pending — branch-level source review not yet completed |
+| `architecture/action-contracts` | PR #10 scoped schema/contract review completed at head `5fc0cfe614a3f51388046019ebd718f5d68d7e8f`; 6 original schema/docs/example paths reviewed plus new approval-required example; fixed Windows root-relative/UNC path filter, required decision expiry and conditional approval challenge, bounded audit details (32 entries, 64-char keys, 256-char string values); JSON parse + targeted path pattern tests pass; review comment #6200882469; no workflow runs for contracts-only head, full JSON Schema/runtime consumer validation pending; compare 12 ahead / 0 behind with merge base equal to base; GitHub mergeable=false, keep draft/open |
 | `architecture/polyglot-foundation` | Pending — branch-level source review not yet completed |
 | `build/authority-native-artifact-matrix` | Pending — branch-level source review not yet completed |
 | `ci/automated-quality-gates` | Pending — branch-level source review not yet completed |
@@ -3119,3 +3119,26 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - Rust Core Tests [#47485169870](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47485169870) passed Ubuntu, Windows and macOS; Ubuntu explicitly reports `rejects_path_replacement_after_open_before_read` passed and 90 passed / 0 failed. Contract Validation [#47485169854](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47485169854) passed.
 - Updated the design document with these exact CI results (commit `94ce517b222be04dd331958f2135c7d681904dad`). This latest docs-only head has no separate workflow runs yet. Current compare is 9 ahead / 0 behind, merge base equals base. GitHub reported mergeable=false at the latest poll despite the ahead-only compare; leave draft/open and recheck before any readiness decision. Do not infer a code conflict from the compare result alone.
 - Review finding #6200848125 is resolved. The test now verifies fail-closed behavior on pathname replacement, not successful capture or an atomic snapshot guarantee.
+
+
+## Execution update — 2026-12-05: PR #10 action contract schema review and hardening
+
+### PR #10 — architecture/action-contracts
+- Re-read the canonical tracker and selected the first pending branch-level source review: `architecture/action-contracts` / PR #10.
+- Re-fetched PR #10 at current head `a9fc23f1906fd002ad99fe0e51579052d76fe57c`, reviewed all six original changed files, and compared against base `architecture/polyglot-foundation`: 6 ahead / 0 behind, merge base equals base. No formal reviews or inline threads existed.
+- Found and corrected three schema-contract gaps:
+  1. `workspaceRelativePath` rejected slash-rooted and drive-qualified paths but admitted Windows leading-backslash root-relative and UNC paths. Pattern now rejects leading slash/backslash, drive prefixes, and `..` path segments. Targeted tests confirmed representative valid relative paths pass and POSIX-rooted, Windows-rooted, UNC, drive-qualified and traversal paths fail.
+  2. Security-decision schema allowed missing `expiresAt` and allowed `approval_required` without a challenge. Every decision now requires expiry; `approval_required` requires `approvalChallenge`; `deny` and `allow` forbid the challenge. README records runtime checks for issued/expiry ordering, challenge expiry, digest binding and replay protection.
+  3. Audit `details` claimed bounded metadata but had no bounds. It now caps at 32 properties, 64-character constrained keys and 256-character string values. README also requires an overall serialized-event byte cap in the audit writer.
+- Added `contracts/examples/security-decision.approval-required.json` and linked it from the contracts README. Re-fetched all modified schemas/example and confirmed JSON parsing. Full JSON Schema validator execution and consumer/runtime contract tests are not available/evidenced for this contracts-only PR; do not claim schema validation passed.
+- Submitted scoped review comment #6200882469. No PR workflow runs were returned for the latest contracts-only head `5fc0cfe614a3f51388046019ebd718f5d68d7e8f`. Current PR remains draft/open; compare is 12 ahead / 0 behind with merge base equal to base, but GitHub reports mergeable=false. No merge attempted.
+- The updated contract files and README are the respective source/document changes; tracker row updated.
+
+### Repository branch census
+- Live branches remain 186 (100 + 86 + 0); coding-review register remains 186 rows.
+- Pending literal branch-level source-review rows decrease from 142 to **141** after this PR #10 review. PR #114's merged branch is also reconciled with no unique commits remaining.
+- **All branches reviewed: NO.** Current-head source and ancestry evidence is still missing for the remaining pending rows; independent security and runtime validation gates remain on several reviewed branches.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+Review the dependency base `architecture/polyglot-foundation` / PR #9 before treating PR #10's contract stack as fully reviewed. Then continue the pending branch register in dependency order. Preserve **All branches reviewed: NO** until all 186 live branches have individual source and ancestry evidence.
