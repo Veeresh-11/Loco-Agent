@@ -4558,9 +4558,9 @@ Every branch below remains pending unless the dated review register explicitly r
 | `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | Scoped full unique-delta review complete; cleanup finding remediated in PR #185; independent native review pending |
 | `ci/pin-authority-workflow-actions` | `5385c688eb3abd14a39a61425b56d51de48bbc4d` | Scoped workflow review complete; checkout credentials disabled; exact code-head run #47491495866 cancelled by successor push; reconciled superset validation tracked in PR #187 |
 | `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Scoped compiler-pin review complete; old PR #152 base diverged; reconciled replacement PR #187 on current validator stack |
-| `ci/pin-rust-toolchain-version-reconciled` | `0e389586180da6e16ba97dd0eb5c6f381e9840b8` | Rebased-by-reconstruction on current PR #145 head; Rust 1.100.0 pin added; PR #187 exact-head CI in progress |
+| `ci/pin-rust-toolchain-version-reconciled` | `4da1152b7d23b022f2e2755db31ec614e1830e57` | Reconciled on current PR #145 head; Rust 1.100.0 exact-head CI #47491620928 green; independent review and Cargo-lock stack follow-up pending |
 | `ci/vsix-package-boundary` | `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` | Scoped package-boundary review complete; exact code-head CI green; stack reconciliation and independent dependency review pending |
-| `consolidation/validated-feature-stack` | `8f882fba2b9fcbc673a5f358cfb2fb4c2e56fc4a` | Pending: refresh exact-head review |
+| `consolidation/validated-feature-stack` | `d73d36c932f0a1956ab6b81b45b12bc6e3ec82f0` | Partial high-risk review: patch writer/streaming blockers confirmed; full 20-file review and exact-head CI pending |
 | `contract/workspace-read-request-v1` | `5293604af5272644da67cd8f3a4438dbeba5cd88` | Pending: refresh exact-head review |
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Pending: refresh exact-head review |
 | `design/authenticated-approval-boundary` | `494cd5af0b46bd39918c3b92f01bd6dab83cfc35` | Pending: refresh exact-head review |
@@ -4863,3 +4863,22 @@ Every branch below remains pending unless the dated review register explicitly r
 - Live census remains **189 unique branch names**, all represented in the tracker.
 - PR #187 exact-head Authority Native Artifact Builds run [#47491620928](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491620928) has passed immutable-action validation and all four native builds; VSIX packaging remains in progress. No terminal run success is claimed.
 - Next explicit backlog row: `consolidation/validated-feature-stack`. Continue its current-head/unique-delta review after monitoring PR #187's package result. Do not merge the diverged #152/#153/#154 chain.
+
+
+## Follow-up review — consolidated feature stack and compiler-pin CI (2026-12-05)
+
+### Branch `consolidation/validated-feature-stack` / PR #6
+- Refreshed current branch head `8f882fba2b9fcbc673a5f358cfb2fb4c2e56fc4a`; current compare against main `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0` is 49 ahead / 0 behind (main is merge base). The previous note claiming 48 ahead / 49 behind was stale and has been corrected in `docs/SAFE_PATCH_WORKFLOW.md`.
+- Scoped high-risk review of `src/core/patchManager.ts`, `src/core/patchPath.ts`, `src/providers/streaming.ts`, `src/core/locoAgent.ts` and `src/extension.ts` confirmed existing blocking findings: path-based target replacement TOCTOU; unbounded target/backup reads; unbounded HTTP error bodies; unbounded SSE/NDJSON line/event/total buffering.
+- Additional findings: the command handler reads the proposed file fully before the patch manager's size check; `LOCOAgent.askStream` concatenates the full provider response without a total-output cap; and `consumeModelStream` releases its reader lock but does not cancel the underlying body when parsing/callback errors occur. These are documented in the latest `SAFE_PATCH_WORKFLOW.md` and PR #6 comment [#7433819650](https://github.com/Veeresh-11/Loco-Agent/pull/6#issuecomment-7433819650).
+- **Disposition:** do not enable or merge TypeScript patch writes as a security boundary. Final replacement must be Rust-owned, handle-relative and identity-checked; all reads/streams need explicit byte caps and cancellation. Existing inline review threads remain unresolved. No exact-head Actions runs were returned for the current branch head; the prior Node 20/22 streaming test result at `7ce37bb...` is historical, and the five-case retrieval evaluator is only a smoke seed.
+- This is a partial high-risk review, not a full review of all 20 changed paths. PR #6 remains open, non-draft and unmerged; continue reviewing the remaining files and tests after the blockers are assigned.
+
+### PR #187 — reconciled Rust compiler pin
+- Exact-head Authority Native Artifact Builds [#47491620928](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491620928) passed immutable-action validation, all four native target builds/stage/uploads using Rust 1.100.0, and VSIX packaging/archive-membership checks. Trusted-main attestation was skipped as expected for the PR event.
+- Current PR #187 branch head is documentation-only successor `4da1152b7d23b022f2e2755db31ec614e1830e57`; code head `33069ec8d127a0ecf71c1e634fc6198ace8bdf13` is the tested workflow change. PR #187 remains draft/open pending independent review and Cargo-lock/package-stack reconciliation. PR #152 remains open/draft because PR #153 still depends on its older branch and needs separate reconciliation.
+
+### Branch review tally
+- **All branches reviewed: NO.** Nine of the original 73 stale/missing exact-head backlog entries have scoped reviews; **64 remain pending**. The consolidation branch remains a partial review and does not reduce the pending count.
+- Live branch census remains **189 unique names**, all represented in the tracker at the latest check.
+- Next explicit backlog item remains `ci/vsix-package-boundary` completed in this pass; proceed to `consolidation/validated-feature-stack` remaining file/test review only after the high-risk blockers are recorded. For the next new branch task, continue with `contract/workspace-read-request-v1` after this partial review is expanded.
