@@ -29,3 +29,14 @@ The hosted macOS runner returned `SF_NOUNLINK`, not `SF_FIRMLINK`, for mapped en
 
 This remains a read-only snapshot prototype. Metadata checks are not an atomic snapshot guarantee and do not implement approvals, controlled writes, or process execution. PR #77 remains draft pending the broader independent security review and completion of the approval/write/integration gates.
 
+
+
+## Documentation review — PR #78 (2026-12-05)
+
+PR #78 updates this document to record the handle-derived APFS volume-identity evidence. The underlying implementation is PR #77 head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`, not the documentation branch. PR #77's Rust Core Tests run [45322641807](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45322641807) passed its Ubuntu, macOS, and Windows jobs, and Contract Validation run [45322641628](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45322641628) passed on that exact code SHA.
+
+The implementation compares the opaque eight-byte Darwin `fsid_t` representation obtained from `fstatfs` on retained/opened descriptors. It enforces equality with the retained root identity for every opened intermediate directory and final file, while retaining the existing `st_dev` checks. The native macOS test verifies the nested APFS volume has distinct `f_fsid` and `st_dev`, and the System-root test verifies the hosted `/` to `/Users` System/Data crossing has equal `st_dev` but distinct `f_fsid` and is rejected before content acquisition. Production root admission is not changed by the test-only root construction.
+
+**Scope remains narrow:** this is a handle-derived cross-volume boundary, not a general firmlink detector. It cannot distinguish a same-volume firmlink from an ordinary directory using volume identity alone. The observed `SF_NOUNLINK` value is not treated as `SF_FIRMLINK`; same-volume firmlink behavior, other APFS layouts, other macOS releases, and non-APFS filesystems remain unverified.
+
+PR #78 head `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` is documentation-only and has GitGuardian success only; no Rust Core Tests or Contract Validation run exists for that docs head. PR #77's CI must not be represented as CI for PR #78. No runtime behavior is changed by this documentation follow-up.
