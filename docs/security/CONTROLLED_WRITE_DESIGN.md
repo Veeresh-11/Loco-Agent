@@ -624,3 +624,24 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Align Rust audit-event validation and JSON Schema constraints with shared fixtures; test the timestamp format/length and detail bounds in both paths.
 - Complete the normative canonical digest edge-case tests in TypeScript and Python, ideally from common vectors.
 - Continue the parent branch's remaining unique-path ledger and inherited findings; then take the next pending exact-head product branch.
+
+
+## Security-decision schema required-field parity — 2026-12-04
+
+### Review finding and correction
+- Reviewed the parent branch's security-decision JSON Schema, example, Python schema tests, Rust `SecurityDecisionContract` DTO and its serialization/deserialization contract.
+- **Low — schema accepted a response that the Rust DTO cannot deserialize.** Rust's `SecurityDecisionContract.message` is a non-optional `String`, but `contracts/security-decision.schema.json` omitted `message` from its top-level `required` list. A message-less response could therefore pass the published schema and fail at the Rust DTO boundary.
+- The follow-up change adds `message` to the schema's required list and adds negative tests in Python schema validation and Rust serde deserialization. Existing optional `expiresAt` and `approvalChallenge` fields remain optional and omitted when absent.
+- This is wire-shape parity only. It does not authenticate the decision, correlate it to a request, validate timestamps, grant authorization, or enable any privileged operation.
+
+### Validation and review status
+- Exact-head Contract Validation and Rust Core Tests are pending for the implementation PR.
+- Independent review remains required; no merge or security acceptance is implied.
+
+
+## Scoped source review — PR #183 security-decision required message (2026-12-05)
+
+- Reviewed the exact PR diff across `contracts/security-decision.schema.json`, Python schema regression, Rust `SecurityDecisionContract` deserialization regression, and this design note. The schema now requires `message`, matching the Rust non-optional `String` field. Negative tests verify omission is rejected by both schema validation and Rust serde; optional `expiresAt` and `approvalChallenge` remain optional.
+- No defect found in this narrow wire-shape correction. It does not authenticate the sender, bind the decision to a request/proposal, validate timestamp trust, or grant authorization. Those remain separate protocol and policy gates.
+- Exact-head Contract Validation `47394373901` passed. Rust Core Tests `47394374104` had Ubuntu, Windows Server 2022/2025 and macOS Intel jobs pass; macOS 15 arm64 and macOS 26 arm64 jobs were cancelled, not failed. Authority Native Artifact Builds `47394373912` passed Windows/Linux/macOS Intel; macOS arm64 was cancelled and VSIX packaging was skipped. Requested reruns of the failed/cancelled jobs for both workflows; requests succeeded, results pending.
+- No formal review submissions or inline threads were present. PR #183 remains draft/open pending rerun completion, independent review, and full branch ancestry review. This is a scoped PR-diff review, not independent security approval.

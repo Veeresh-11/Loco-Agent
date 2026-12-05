@@ -5,7 +5,7 @@
   "description": "Rust security-core decision. The consumer must validate this response and bind it to the request.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["contractVersion", "requestId", "proposalId", "decision", "reasonCode", "issuedAt"],
+  "required": ["contractVersion", "requestId", "proposalId", "decision", "reasonCode", "message", "issuedAt"],
   "properties": {
     "contractVersion": { "const": "1.0" },
     "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },

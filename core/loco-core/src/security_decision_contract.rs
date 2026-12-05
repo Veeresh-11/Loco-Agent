@@ -132,4 +132,16 @@ mod tests {
         assert!(json.get("expiresAt").is_none());
         assert!(json.get("approvalChallenge").is_none());
     }
+    #[test]
+    fn missing_required_message_is_rejected_during_deserialization() {
+        let json = serde_json::json!({
+            "contractVersion": "1.0",
+            "requestId": "request-42",
+            "proposalId": "proposal-42",
+            "decision": "deny",
+            "reasonCode": "POLICY_DENIED",
+            "issuedAt": "2026-11-18T08:01:00Z"
+        });
+        assert!(serde_json::from_value::<SecurityDecisionContract>(json).is_err());
+    }
 }
