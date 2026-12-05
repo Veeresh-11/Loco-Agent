@@ -643,3 +643,12 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Contract Validation workflow is configured to run Python contract tests and the Node 24 shared-vector test. Exact-head results are pending until the workflow completes.
 - The TypeScript Jest contract test also consumes the same fixture; its exact CI result is pending.
 - Independent review remains required before integration.
+
+
+## Review remediation — Rust consumes shared canonical digest edge vectors (2026-12-05)
+
+- Scoped review of PR #182 found that the new fixture was consumed by TypeScript, Node 24 and Python, while Rust retained separate hard-coded baseline/boundary tests. The canonical digest specification requires all three language implementations to reproduce the vectors; independent Rust tests were not sufficient to prove the shared fixture remained in parity.
+- Added `canonical_digest_matches_shared_cross_language_edge_case_fixture` to `core/loco-core/src/canonical_action_digest.rs`. The test reads the same `contracts/fixtures/canonical-action-digest-v1-edge-cases.json`, maps fixture action fields to the Rust `ProposedAction` variants, asserts every expected SHA-256 digest, and asserts every declared distinct pair remains distinct.
+- Commit: `5e26d664c834c20ba7438da71988df5a1c013574`. This is a test-only change; no production digest encoding, prefix, tags, field ordering, optional markers or wire format changed.
+- Re-fetched the branch source and confirmed TypeScript Jest, Node 24 and Python tests consume the fixture; Rust now also consumes it. Exact-head CI for the new Rust test commit has not yet appeared. Do not mark this review fully validated until Contract Validation and Rust Core Tests pass on the new exact head.
+- The digest identifies canonical action bytes only; it is not an approval signature, identity proof, authorization decision or filesystem acquisition proof. PR #182 remains draft/open pending exact-head CI, independent review and branch ancestry review.
