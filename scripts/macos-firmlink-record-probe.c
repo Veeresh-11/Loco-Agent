@@ -222,9 +222,10 @@ static int read_returned_flags(const unsigned char *buffer, size_t capacity,
     return 1;
 }
 
-static int should_probe_descriptor_after_path_result(int flags_status) {
-    /* A missing requested attribute is evidence, not a reason to skip the second API. */
-    return flags_status >= 0;
+static int should_probe_descriptor_after_path_result(int syscall_result, int flags_status) {
+    /* A syscall error or omitted attribute is evidence, not a reason to skip the descriptor API.
+       A malformed successful result remains a hard stop for this diagnostic sample. */
+    return syscall_result != 0 || flags_status >= 0;
 }
 
 static void print_path_api_flags(int rootfd, const char *path) {
@@ -236,28 +237,27 @@ static void print_path_api_flags(int rootfd, const char *path) {
     unsigned char buffer[256] __attribute__((aligned(8)));
     int result = getattrlistat(rootfd, path, &attrs, buffer, sizeof(buffer),
                                FSOPT_NOFOLLOW_ANY | FSOPT_RESOLVE_BENEATH);
-    if (result != 0) {
-        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\n",
-               path, errno);
-        return;
-    }
-
     uint32_t length = 0, flags = 0;
-    attribute_set_t returned;
-    int flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
-    if (flags_status < 0) {
-        memcpy(&length, buffer, sizeof(length));
-        printf("getattrlistat path=%s malformed_length=%u\n", path, length);
-        return;
-    }
-    if (!should_probe_descriptor_after_path_result(flags_status)) {
-        return;
-    }
-    if (flags_status == 0) {
-        printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n", path, returned.commonattr);
+    attribute_set_t returned = {0};
+    int flags_status = -1;
+    if (result != 0) {
+        int path_error = errno;
+        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\\n",
+               path, path_error);
     } else {
-        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
-               path, flags, returned.commonattr);
+        flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
+        if (flags_status < 0) {
+            memcpy(&length, buffer, sizeof(length));
+            printf("getattrlistat path=%s malformed_length=%u\\n", path, length);
+        } else if (flags_status == 0) {
+            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\\n", path, returned.commonattr);
+        } else {
+            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\\n",
+                   path, flags, returned.commonattr);
+        }
+    }
+    if (!should_probe_descriptor_after_path_result(result, flags_status)) {
+        return;
     }
 
     int childfd = openat(rootfd, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
