@@ -2599,3 +2599,29 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - Exact-head Rust Core Tests run `47476305462` and Contract Validation run `47476305546` have now been created and are **in progress**. This supersedes the earlier observation that no exact-head runs had appeared; do not record them as passed until completed jobs and conclusions are checked.
 - PR #68 remains open/draft. The prior successful runs `45184396095` / `45184396003` validate only code head `b15e48e...`, not this documentation-inclusive head.
 - Next: poll both exact-head runs, inspect the macOS job outcome, then continue the next macOS firmlink/mount branch review.
+
+
+## Execution update — 2026-12-05: PR #68 exact-head CI and PR #104 macOS bulk firmlink preflight review
+
+### PR #68 exact-head validation
+- Current documentation-inclusive head: `d8efb1841a141319317987746e2e9fbdbc2914ec`.
+- Rust Core Tests run `47476305462` completed successfully on macOS, Ubuntu and Windows; all three Cargo test steps passed, including the macOS core unit-test step.
+- Contract Validation run `47476305546` completed successfully; schema validation, TypeScript digest vectors and Rust core tests passed.
+- This supersedes the prior in-progress status. The successful runs validate the exact documentation-inclusive head.
+
+### PR #104 scoped code review
+- Reviewed PR #104 / branch `feat/macos-bulk-firmlink-preflight`, exact head `a52d5b64929c10c3596b45db38ca902ac8f88ecc`, base PR #103 head `15e9a8ce6d7d1a974fc04e369e8fffb899119916`; compare **14 ahead / 0 behind**, mergeable true, open/draft.
+- Reviewed the unique adapter and protocol-doc diff: bounded `getattrlistbulk` directory scan; fresh open file description per scan; 16,384-entry cap; record/attribute-reference/name/path/error validation; retained `openat`/`O_NOFOLLOW`, post-open descriptor checks, APFS/`f_fsid`, hard-link, metadata and read bounds. No confirmed exploitable defect found in this scoped diff. Raw entry flags remain diagnostic and are not used as firmlink authorization.
+- Exact-head Rust Core Tests run `46001917390` passed Ubuntu, Windows and macOS. macOS ran the native metadata probe, nested APFS fixture, nested APFS boundary test, cleanup, core tests and sandbox capability check. Contract Validation run `46001917511` passed.
+- No formal review submissions or inline review threads were returned. The nested APFS mount fixture is not a same-volume nested-firmlink proof. The same-volume firmlink fixture remains unavailable/ignored; the `SF_NOUNLINK` versus documented `SF_FIRMLINK` native signal discrepancy and independent security review remain blockers. Keep #104 and dependent #103 draft/open; no merge/ref update.
+
+### Live branch census and completion status
+- Rechecked paginated branch search: page 1 returned 100, page 2 returned 86 with continuation cursor `MTg2`, and page 3 returned zero. Current inventory remains **186 live branches / 186 unique names**. The existing 186-row register remains the review backlog; this pass did not individually review every branch's unique diff and ancestry.
+- **All branches reviewed: NO.** This execution adds scoped current-head evidence for PR #104 and exact-head CI evidence for PR #68 only. Many branches in the register remain pending current-head source and ancestry review. Inventory completeness is not review completion.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Continue the macOS firmlink chain by reviewing the next unreviewed diagnostic/source branch in the register (prioritize `investigate/macos-apfs-volume-identity` / PR #76 and its native evidence) and reconcile its results against the `SF_NOUNLINK`/`SF_FIRMLINK` discrepancy.
+2. Keep #103/#104 draft/open until same-volume firmlink evidence or an explicitly fail-closed unsupported boundary, authoritative Apple/XNU semantics, and independent native review are established.
+3. Continue branch-by-branch current-head unique-diff and ancestry review across all 186 live branches. Retain **All branches reviewed: NO** until every live branch has individual recorded evidence.
+
