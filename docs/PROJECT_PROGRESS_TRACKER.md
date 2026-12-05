@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `bdf1ff48f96a7b80eb8bdb189eb5ee6d670ce3e0` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `c4ea7dc0cb969e8629f945cd4c79f9d67c3135cd` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-05  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -5140,7 +5140,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/strict-unified-diff-validation` | `0f150641e8eba9b1e5b5bf7605c3533cf952dcf3` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/typescript-eslint-v7-remediation` | `8ad8004ca57bf1ac0bef86abd4f3d1f69a7561c0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/typescript-eslint-v8-remediation` | `198645acb8639362c28032387044ff9ace5b930b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `security/windows-root-handle-proof` | `07d4ab0415061f93d0be32cac8d0aeda0c364313` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/windows-root-handle-proof` | `25fad5b61eea19113c4e2f11b216765024cf07ad` | Current-head design review complete: root acquisition spec covers handle-bound NTFS and selected-mounted-root rejection; fixed malformed Markdown adversarial-matrix row; no implementation code in this branch; ancestry 11 ahead / 3 behind live Linux-root base; PR #51 remains design-only, implementation proof and independent Windows review pending |
 | `security/workspace-snapshot-adapter-contract` | `700bdbd6422c07baa6d2849c38493d5f002f16e6` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/workspace-snapshot-adapter-research` | `47b07b50526db530a96d7691fe05e934be932c94` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/workspace-snapshot-contract-v1` | `b073397fc0438d5913a71682aeb466104333c22e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5802,3 +5802,22 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 - No PR merged or closed; no branch deleted; no force push, rebase or cherry-pick.
 - PR #52 and #67 remain draft/open. No production write, approval or command-execution capability is enabled.
 - **All branches reviewed: NO.**
+
+
+## Continuation execution — PR #51 Windows root-acquisition design review — 2026-12-05
+
+- Reviewed current PR #51 design head `07d4ab0415061f93d0be32cac8d0aeda0c364313` and its complete `docs/security/WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md` specification. The document now clearly specifies a retained volume-GUID root handle, handle-bound NTFS-only admission, validated single-component handle-relative traversal, post-open reparse/volume checks, rejection of a selected workspace that is itself a mounted-folder root, bounded final-file capture requirements and no path-based fallback.
+- Fixed a malformed Markdown table in the adversarial acceptance matrix: a literal escaped newline had merged two independent cases (reparse-point traversal and selected-mounted-root rejection). Documentation-only correction commit/current PR #51 head: `25fad5b61eea19113c4e2f11b216765024cf07ad`.
+- Posted [PR #51 review comment #7443117712](https://github.com/Veeresh-11/Loco-Agent/pull/51#issuecomment-7443117712).
+- PR #51 remains design-only; no native adapter code is implemented on this branch. Exact-head CI is not applicable evidence for the design document and no workflow runs were returned. Live ancestry against `security/linux-root-handle-acquisition` was 11 ahead / 3 behind, merge base `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca`; GitHub reports mergeable=true. Full dependent-stack reconciliation remains required.
+- Implementation proof and independent Windows-native SDK/FFI review remain pending. PR #51 remains draft/open; no merge/close/branch deletion.
+
+### Consolidated Windows review state
+- PR #52: current documentation head `63f999c...`; no source delta since reviewed code `a011062...`; exact-head Rust matrix #47489414759 and Contract Validation #47489414752 passed, including Windows secondary NTFS VHDX setup, selected-mounted-root test and cleanup. Independent FFI/ABI/IOSB review remains pending. Recheck current mergeability before integration; GitHub now reports mergeable=false.
+- PR #53: current branch includes sentinel guard code commit `1442e446...`; exact-head CI absent; ancestry 23 ahead / 17 behind; independent FFI review pending.
+- PR #67: current documentation head `31f5db7...`; no source delta since reviewed code `bcaaa1d...`; Rust matrix #47479531438 and Contract Validation #47479531410 passed. Real secondary-volume/non-NTFS tests and independent FFI review remain pending; ancestry 81 ahead / 3 behind.
+- PR #64: scoped x64 ABI review and exact-head Rust/Contract checks previously passed; independent SDK/FFI review remains pending.
+- **All branches reviewed: NO.** Current live census still has 192 branches and the canonical Coding Review register has 192 rows; complete inventory is not complete code review or acceptance.
+
+### Next review queue
+Continue with the Windows runtime proof/test branches already registered: `test/windows-obj-dont-reparse-runtime-probe` (live head `c3d7ea2...` advanced and needs exact-head delta review), followed by `test/windows-real-volume-mountpoint`, `test/windows-volume-mountpoint-coverage`, `test/windows-intermediate-reparse-race`, and `test/windows-final-file-mutation-race`. Then proceed through the remaining pending Windows path-validation and root-handle proof rows.
