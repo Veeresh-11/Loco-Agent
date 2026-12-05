@@ -2902,7 +2902,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/snapshot-payload-validation` | Pending — branch-level source review not yet completed |
 | `security/snapshot-rename-race-assert-success` | Pending — branch-level source review not yet completed |
 | `security/snapshot-rename-race-tests` | Pending — branch-level source review not yet completed |
-| `security/sqlite-storage-bounds` | Pending — branch-level source review not yet completed |
+| `security/sqlite-storage-bounds` | PR #90 exact head `61330e6564e6067a56bfd0ff582dffefc72d6c9d`; review #6202247020. issue()/consume() acquire IMMEDIATE transaction + epoch check before wall/monotonic samples; post-lock expiry/cleanup, deterministic two-connection busy-handler lock-wait tests, transaction→cache lock order, rollback/cache cleanup. DB page ceiling 16MiB; WAL 1MiB retention target; autocheckpoint 128 pages. Contract #47366482266 passed; Rust #47366482273 overall failure because macOS job cancelled (Ubuntu/Windows passed); exact-head macOS rerun required. 7 ahead / 0 behind base `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`, mergeable=true. No ACL/private dir/aggregate quota/custom VFS/backup or authenticator; prototype only. Keep draft/open |
 | `security/strict-unified-diff-validation` | Pending — branch-level source review not yet completed |
 | `security/typescript-eslint-v7-remediation` | Pending — branch-level source review not yet completed |
 | `security/typescript-eslint-v8-remediation` | Pending — branch-level source review not yet completed |
@@ -5272,4 +5272,18 @@ Reconcile PR #153's Cargo.lock and `cargo build --locked` change onto a clean de
 - Live base docs/local-storage-ipc-security-boundary is 867cad59ed6c0f2c85b315cf22b7bc72d8b10413; PR #92 is 11 ahead / 4 behind, diverged at old base a9328a73b01c12b8827af62850fb89ec60e65abe; GitHub reports mergeable=true. Reconcile ancestry before integration.
 - Keep PR #92 draft/open pending schema parity corrections, duplicate-key parser contract, Rust/TypeScript implementation parity and independent review.
 - Next task: review PR #91 / docs/local-storage-ipc-security-boundary at exact current head. Inspect the full local storage/IPC threat model, trust boundaries, filesystem ACL/ownership assumptions, SQLite/VFS/quota/atomicity claims, process topology and platform-specific gaps. Verify docs-only validation status and update the relevant security design register.
+- Live branch census remains 190 unique names / 190 register rows. All branches reviewed: NO. No PR merged/closed and no branch deleted.
+
+
+
+## Execution update — 2026-12-05: PR #90 post-lock approval expiry source review
+
+- Re-fetched PR #90 at exact head 61330e6564e6067a56bfd0ff582dffefc72d6c9d; reviewed full approval_store.rs diff and lock-wait tests.
+- Confirmed issue() and consume() acquire IMMEDIATE transaction and verify process epoch before sampling wall/monotonic clocks. Expiry/deadline/cleanup use post-lock values; transaction→deadline-cache lock order is preserved; clock failures roll back; cache state is removed if commit fails.
+- Confirmed tests use two independent file-backed SQLite connections and a busy-handler signal to prove lock wait before advancing injected clocks. They test expiry during consume lock wait, TTL start after issue lock wait, and clock failure rollback.
+- Submitted scoped current-head source review #6202247020. No blocking source defect found in the post-lock remediation.
+- Exact-head Contract Validation #47366482266 passed. Rust Core Tests #47366482273 overall conclusion is failure because the macOS job was cancelled; Ubuntu and Windows passed. This is incomplete platform validation, not a test assertion failure. Re-run macOS at this exact head before marking the matrix green.
+- Main DB page ceiling 16MiB, WAL journal_size_limit 1MiB retention target and wal_autocheckpoint 128 pages are correctly distinguished. WAL growth can exceed target while checkpoint/reset is blocked. No private directory/ACL, aggregate quota, custom VFS, backup/restore or authenticator is implemented; approval remains prototype-only.
+- PR #90 is 7 ahead / 0 behind declared base security/persistent-approval-retention at 5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9; merge base equals base and GitHub reports mergeable=true. Keep draft/open pending macOS rerun and independent security review.
+- Next task: review PR #89 / security/persistent-approval-retention at its exact current head. Inspect row retention and persistent capacity, process epoch invalidation, transaction ordering, migration behavior, expiry cleanup and exact-head Rust/Contract CI; ensure its live parent contains the post-lock fixes before reconciling.
 - Live branch census remains 190 unique names / 190 register rows. All branches reviewed: NO. No PR merged/closed and no branch deleted.
