@@ -5353,7 +5353,7 @@ Reconcile PR #153's Cargo.lock and `cargo build --locked` change onto a clean de
 ### Next task
 1. Obtain a real Rust Core Tests matrix and Contract Validation run for PR #90 corrected code `16518c5`; fix any deterministic Windows race-test issue before accepting its resource bounds.
 2. Reconcile PR #91's base with the current PR #90 branch and re-check the full ancestry/unique diff; retain draft/open until the docs and dependency chain are coherent.
-3. Continue the next pending coding-review register row after `docs/local-storage-ipc-security-boundary`; do not mark the 190-branch inventory complete until each live head and unique ancestry has been reviewed.
+3. Continue with the next pending coding-review register row, `docs/macos-volume-boundary-validation`; re-fetch its live head/PR, review its full unique diff and native evidence, and update the relevant security document. Do not mark the 190-branch inventory complete until each live head and unique ancestry has been reviewed.
 
 
 ## Execution update — 2026-12-05: PR #109 macOS firmlink XNU audit review
