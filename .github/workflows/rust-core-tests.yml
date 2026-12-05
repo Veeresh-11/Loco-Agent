@@ -105,8 +105,18 @@ jobs:
           if ($LASTEXITCODE -eq 0 -and $remainingMount) {
             throw 'secondary NTFS volume mountpoint remains; refusing to delete its directory'
           }
-          if (Test-Path $workspace) { Remove-Item -Recurse -Force $workspace }
-          if (Test-Path $vhd) { Remove-Item -Force $vhd }
+          if (Test-Path $workspace) {
+            Remove-Item -Recurse -Force $workspace
+            if (Test-Path $workspace) {
+              throw 'workspace fixture directory remains after cleanup'
+            }
+          }
+          if (Test-Path $vhd) {
+            Remove-Item -Force $vhd
+            if (Test-Path $vhd) {
+              throw 'secondary NTFS VHDX file remains after cleanup'
+            }
+          }
           exit 0
       - name: Verify nested APFS mount boundary
         if: runner.os == 'macOS'
