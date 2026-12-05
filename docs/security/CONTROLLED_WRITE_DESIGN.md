@@ -41,3 +41,19 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## PR #153 scoped Cargo dependency lock review — 2026-12-05
+
+Re-reviewed PR #153 at code head `33ca68877f087fded146f814c33dc56ded80a550`. The change adds `core/loco-core/Cargo.lock` (lockfile format v4, 59 package entries, registry checksums and target-specific Windows dependencies) and changes the release binary build to `cargo build --locked` using the explicit Rust 1.100.0 toolchain inherited from #152. The lockfile is colocated with `core/loco-core/Cargo.toml`, so the manifest-path invocation resolves the intended lockfile. No concrete defect was confirmed in the lockfile/build change.
+
+Exact-head validation:
+- Contract Validation [#45595708190](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45595708190) passed.
+- Rust Core Tests [#45595708243](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45595708243) passed all nine configured Ubuntu, Windows and macOS runner/architecture jobs.
+- Authority Native Artifact Builds [#45595708957](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45595708957) passed immutable-action validation, all four locked native builds, artifact uploads, VSIX packaging, four executable archive-membership checks and VSIX upload. Trusted-main attestation was skipped as expected on a PR event.
+
+Scope limitation: `--locked` is applied to the release executable build step; this does not prove every Cargo invocation in other workflows is locked. Cargo.lock pins the resolved crate graph/checksums, not hosted runner images, native linkers/SDKs, external build inputs or supply-chain trust. PR-run artifacts remain untrusted release evidence.
+
+**Stack reconciliation blocker:** PR #153 is based on PR #152 code head `d2a574aaf3446a092c2106a082cbf166ea6c963a`. PR #152's branch has since advanced to documentation-inclusive head `650092221dce59a3012e6eb766573b6ad5d52e26`; current comparison is 5 commits ahead / 1 behind, status diverged, with merge base at the old #152 code head. In addition, #152/#153 are based on old PR #145 head `e439dd86...` and do not include the current YAML-aware action-pin validator on PR #145. Their passing CI therefore exercised the older regex validator. Reconcile the stack in a git-enabled checkout and rerun exact-head CI before integration.
+
+No PR-local defect confirmed in the lockfile change. PR #153 remains draft/open; independent review, current #145 validator integration, trusted-main attestation/consumer verification and runner/SDK reproducibility remain separate gates.
