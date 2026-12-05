@@ -95,3 +95,41 @@ This checkpoint does not:
 - No packaged per-platform Rust executable or trusted executable resolver exists.
 - Approval evidence remains a prototype and does not prove user presence.
 - The legacy implementation remains active until parity, adversarial tests, and rollback are demonstrated.
+
+
+## Workspace read request contract checkpoint — 2026-11-24
+
+The first narrow request DTO is now defined in:
+- `contracts/workspace-read-request-v1.schema.json`
+- `core/loco-core/src/workspace_read_contract.rs`
+- `src/core/workspaceReadContract.ts`
+
+Version 1.0 contains only an opaque host-issued `workspaceId`, portable workspace-relative `relativePath`, and `maxBytes` (1 byte through 10 MiB). The request rejects unknown fields, unsupported versions, malformed workspace IDs, ambiguous/escaping path forms, and paths over 4,096 UTF-8 bytes. TypeScript and Rust validators share the same limits and portable path rules.
+
+**This is a shape/lexical contract only.** A workspace ID must later be resolved through a host-owned registry; a syntactically valid relative path is not proof of containment. The contract does not open or read files, and the Rust sidecar does not advertise this capability. The existing `workspace_fs.rs` helper remains explicitly a TOCTOU-vulnerable prototype and is not used as a production implementation.
+
+The next gate is cross-language conformance testing against shared JSON fixtures, then a platform-specific handle-relative acquisition design. No live task path or default behavior changes in this checkpoint.
+
+
+### Workspace read request schema parity review — 2026-12-05
+
+Review found that the JSON Schema described `relativePath` as portable but did not apply the portable lexical grammar. It therefore accepted absolute, drive-qualified, backslash, traversal, empty-component, trailing-dot/space, reserved Windows device-name, and control-character paths that Rust/TypeScript reject. The schema now carries the same lexical rejection pattern and Python tests exercise those cases.
+
+The Rust helper uses Unicode `char::is_control()`, while the TypeScript validator previously rejected only C0 control bytes. TypeScript now also rejects DEL/C1 controls (`U+007F–U+009F`), with regression cases for DEL and U+0085.
+
+The path byte limit also has a representation caveat: JSON Schema `maxLength` counts Unicode code points, while Rust and TypeScript enforce 4,096 UTF-8 bytes. The schema now documents this explicitly and exposes `x-maxUtf8Bytes: 4096`; runtime validators remain authoritative for the byte limit. The Python schema test documents the distinction rather than claiming standard JSON Schema can enforce UTF-8 byte length.
+
+
+### Rust portable-path control regression parity — 2026-12-05
+
+The DEL/C1 negative cases are now also explicit in the Rust `portable_path.rs` regression list (`U+007F` and `U+0085`), matching the TypeScript and JSON Schema/Python cases. Rust already rejects these through `char::is_control()`; this adds direct test evidence rather than relying only on the implementation predicate. Exact-head Rust Core Tests and Contract Validation are required for the new regression commit.
+
+
+### Exact-head conformance validation — 2026-12-05
+
+The DEL/C1 Rust regression addition at code head `8b34cefd6d17a8f50ea85823d45bd76d12ecdd7d` (PR head `6e0212328c9ff4635fff51766f1a5213ecd2981c), followed by a documentation-only successor, passed all exact-head checks:
+- Contract Validation [#47492234431](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492234431): passed.
+- Rust Core Tests [#47492234436](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492234436): passed Ubuntu, Windows and macOS.
+- TypeScript CI [#47492234473](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492234473): passed Node 20 and Node 22.
+
+The schema/runtime path parity and DEL/C1 test cases are green at this code head. This remains shape/lexical validation only; no workspace acquisition, containment proof, read capability, or authorization is implemented.
