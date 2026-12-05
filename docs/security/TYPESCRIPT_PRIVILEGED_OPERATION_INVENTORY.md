@@ -147,3 +147,21 @@ The Node-based AST guard at \`scripts/check-privileged-operations.js\` scans eve
 The current explicitly reviewed exception is \`src/extension.ts\` calling \`vscode.workspace.fs.writeFile\` after the user selects a destination in the history-export save dialog. This is a user-directed export, not an agent-selected patch target. Keep this exception narrow; any other direct filesystem or process operation fails CI until reviewed and documented.
 
 This first guard is intentionally a direct-source regression check, not a complete taint analysis or dependency audit. Aliased/dynamically loaded APIs, reflective calls, APIs in dependencies, VS Code internals, and non-TypeScript code remain outside its proof. A passing check must not be interpreted as proof that the live task path is enforced by Rust.
+
+
+## Coding review correction — AST regression gate scope (2026-12-05)
+
+The first static gate is an initial source-level regression detector, not a complete privilege-boundary proof. Its current implementation walks .ts files below src/ only; recognizes a limited set of import declarations, namespace/named imports and direct property/call patterns; uses a hard-coded one-call exception for user-selected history export; and checks only that the inventory file exists. It does not parse inventory entries or prove that each allowed call has a corresponding structured record.
+
+It does not currently prove coverage for .tsx, .mts, .cts, CommonJS require, dynamic import, createRequire, reflective access, arbitrary alias/indirection, dynamically constructed API names, dependency code, VS Code internals, or non-TypeScript sources. It may report imports even when the imported binding is unused. Do not describe this first iteration as exhaustive or as a sandbox.
+
+The duplicate invocation of the security check in TypeScript CI was removed in commit 131c130bb3214e52cec478b6b99e305cd0941f6c. The workflow now invokes the check once after compile, tests and lint. The earlier run #45334666975 failed at lint before reaching this guard, so this change does not imply a successful gate run.
+
+Required follow-up before relying on this gate:
+1. Add fixtures proving detection of supported direct-call forms and negative fixtures for benign text/comments.
+2. Add explicit reviewed baseline records for current legacy operations, with path, operation, symbol/context and rationale; fail on newly added call sites not represented in the baseline.
+3. Extend AST coverage for additional source extensions and loading/alias forms, or clearly constrain the CI claim to the syntax actually recognized.
+4. Make the gate's Node filesystem imports explicit as scanner implementation code, not scanned extension runtime privilege.
+5. Keep full-source lint and independent security review as separate requirements.
+
+This change removes duplicated CI work and corrects scope documentation only. It does not remove existing TypeScript reads, writes or process operations, and it does not make those operations safe or Rust-authorized.
