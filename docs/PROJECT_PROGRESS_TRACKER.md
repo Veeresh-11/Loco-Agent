@@ -2847,7 +2847,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/azure-identity-4141-msal71-candidate` | Pending — branch-level source review not yet completed |
 | `security/azure-msal-uuid-remediation` | Pending — branch-level source review not yet completed |
 | `security/azure-node20-compatible-candidate` | Pending — branch-level source review not yet completed |
-| `security/bound-approval-challenge-cache` | Pending — branch-level source review not yet completed |
+| `security/bound-approval-challenge-cache` | PR #88 exact head `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`; review #6202261430. In-memory monotonic deadline cache cap 1024, prunes expired before admission, fail-closed capacity; Rust #45326385333 and Contract #45326385313 passed. Blocking lock inversion: issue locks deadline mutex then SQLite transaction; consume locks SQLite IMMEDIATE then deadline mutex. 5s busy timeout breaks cycle with spurious failure. Also both paths sample clocks before SQLite lock, so stale expiry after busy wait. Descendant #89 fixes lock order; #90 fixes post-lock clocks and tests. 3 ahead / 0 behind base `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`, mergeable=true. Keep draft/open pending descendant fixes and independent review |
 | `security/bounded-filesystem-ops` | Pending — branch-level source review not yet completed |
 | `security/brace-expansion-node20-candidate` | Pending — branch-level source review not yet completed |
 | `security/canonical-action-digest-v1` | Pending — branch-level source review not yet completed |
@@ -5299,4 +5299,16 @@ Reconcile PR #153's Cargo.lock and `cargo build --locked` change onto a clean de
 - The row-count cap is not a byte-level DB/WAL quota; descendant #90 adds the main DB page ceiling and WAL retention target. PR #90's macOS matrix remains cancelled/incomplete and needs rerun.
 - PR #89 is 4 ahead / 0 behind declared base security/bound-approval-challenge-cache at f5ea3aab794ecf752a4c107cfeb325d262fc1e92; merge base equals base and GitHub reports mergeable=true. Keep draft/open; do not accept without #90 remediation and independent review.
 - Next task: review PR #88 / security/bound-approval-challenge-cache at its exact current head. Inspect in-memory deadline cache bounds, monotonic expiry, process epoch, cross-connection single-use transaction ordering and exact-head Rust/Contract CI. Update approval trust-boundary evidence and tracker.
+- Live branch census remains 190 unique names / 190 register rows. All branches reviewed: NO. No PR merged/closed and no branch deleted.
+
+
+
+## Execution update — 2026-12-05: PR #88 bounded challenge cache source review
+
+- Re-fetched PR #88 at exact head f5ea3aab794ecf752a4c107cfeb325d262fc1e92; reviewed cache capacity/pruning, issue/consume ordering and tests.
+- Confirmed monotonic deadline map cap 1024, pruning expired entries before admission and fail-closed capacity rejection. Exact-head Rust Core Tests #45326385333 and Contract Validation #45326385313 passed.
+- Submitted scoped current-head review #6202261430. Blocking lock-order inversion: issue acquires deadline-cache mutex then SQLite transaction; consume acquires SQLite IMMEDIATE transaction then deadline-cache mutex. Busy timeout may break the cycle after 5 seconds but can cause avoidable operation failure. Descendant #89 changes to consistent transaction→cache ordering.
+- Both issue and consume also sample wall/monotonic clocks before acquiring the SQLite lock; busy wait can make expiry checks stale. Descendant #90 moves sampling after lock and adds deterministic wait tests.
+- PR #88 is 3 ahead / 0 behind declared base security/approval-monotonic-deadlines at b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602; merge base equals base and GitHub reports mergeable=true. Keep draft/open; do not accept independently of #89/#90 and independent review.
+- Next task: review PR #87 / security/approval-monotonic-deadlines at its exact current head. Inspect monotonic-vs-wall expiry semantics, process epoch initialization, cache invalidation, transaction boundaries, test clock behavior and exact-head Rust/Contract CI.
 - Live branch census remains 190 unique names / 190 register rows. All branches reviewed: NO. No PR merged/closed and no branch deleted.
