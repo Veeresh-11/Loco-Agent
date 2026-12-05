@@ -1736,14 +1736,14 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 |---|---|---|
 | `fix/audit-event-contract-parity` | `6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7` | Scoped PR #181 source review; Rust Core Tests 9/9, Contract Validation and four native builds + VSIX packaging passed; no formal review; full ancestry and independent security review pending |
 | `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | Pending — full branch review |
-| `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | Pending — full branch review |
-| `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | Pending — full branch review |
+| `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | PR #174 scoped review: blocking request/parser mismatch — parser requires `ATTR_CMNEXT_NOFIRMLINKPATH` but bulk request omits `attrs.forkattr`; no exact-head CI found; descendant #175 corrects request, but this branch remains unaccepted/superseded |
+| `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | PR #175 scoped parser/request review: `attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH` and `FSOPT_ATTR_CMN_EXTENDED` now match parser requirements; checked bounds/alignment/overlap/error/NUL/cursor guards; Rust Core Tests #46455375665 passed 3 OS jobs; descriptor-query-on-syscall-error finding remains in descendant #176; independent review pending |
 | `fix/rust-authority-duplicate-json-key-rejection` | `b1b6f5a973b90238ae04536e543389eb19b99fe2` | Pending — full branch review |
 | `fix/security-decision-required-message` | `311fd2d879d7afe32ce09261ab428b6be1bf223f` | Scoped PR #183 source review; required `message` parity verified; Rust Core Tests 9/9, Contract Validation and four native builds + VSIX packaging passed; no formal review; full ancestry and independent security review pending |
 | `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357` | Pending — full branch review |
 | `fix/v2-relative-path-byte-limit` | `2e5269b8d64f800c95bccea86e185a90ef09dbc4` | Pending — full branch review |
 | `test/canonical-action-digest-edge-vectors` | `34f51ac1e165ff141e67f44d592aebbb2b72c383` | Pending — full branch review |
-| `test/macos-diagnostic-c-record-fixtures` | `43402287a16e6aaa5b7f0d16db91962266c2cea7` | Pending — full branch review |
+| `test/macos-diagnostic-c-record-fixtures` | `274b928d4ec805da395bb8d05a1e41a7494189b6` | PR #176 scoped-reviewed-with-findings; code head `43402287a16e6aaa5b7f0d16db91962266c2cea7`; Rust Core Tests #47361973514 and TypeScript CI #47361973475 passed, but `isValidId()` still accepts trailing LF/CR/U+2028/U+2029 and `print_path_api_flags()` suppresses descriptor probe after `getattrlistat` syscall error; review comment #7431743265; docs-only follow-up commit `274b928d`; exact-head code findings remain open; independent review pending |
 | `test/macos-nested-system-data-mappings` | `9e36e45b46f4becf4e84fb18d3a465ce84a26257` | Pending — full branch review |
 
 ### Windows native review: PRs #51–#53
@@ -2660,3 +2660,37 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 1. Continue the native dependency chain with the next unreviewed Windows/macOS implementation branch and refresh its current head, unique diff, declared base/merge-base, formal reviews, threads and exact-head CI before recording review status.
 2. Keep PRs #73, #77 and #78 draft/open and issue #74 open until the firmlink signal/platform policy and independent native review gates are resolved. Do not describe #77's `f_fsid` comparison as universal firmlink detection.
 3. Continue the 186-branch current-head review backlog. Retain **All branches reviewed: NO** until every live branch has exact-head source and ancestry evidence.
+
+
+## Execution update — 2026-12-05: macOS diagnostic parser chain review (#174–#176)
+
+### Current exact-head review results
+
+**PR #174 — fix/macos-diagnostic-probe-record-bounds**
+- Exact head 8efafe468260b6a9edfa54132a2225b117cd3c57, based on PR #173 code head 262194542fba081285a1b2ffbdde209c14d2fd65; open/draft, mergeable true.
+- Blocking request/parser mismatch: dump_record() requires returned.forkattr to include ATTR_CMNEXT_NOFIRMLINKPATH, but the live getattrlistbulk request sets common attributes only and omits attrs.forkattr. The probe therefore does not request the path attribute that its parser requires. No exact-head workflow run was found.
+- Descendant PR #175 corrects this by setting attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH and using FSOPT_ATTR_CMN_EXTENDED. Do not project that fix onto #174's own branch head. Treat #174 as superseded/unaccepted; no branch mutation or closure performed.
+
+**PR #175 — fix/macos-diagnostic-probe-record-bounds-v2**
+- Exact head 53d9285c7b1410431c095b786f9e1434473ef6c9, based on test/macos-firmlink-extended-bulk-evidence head c3f35dae2c628ff795869f7c62f26fb38913de2f; open/draft, mergeable true.
+- Reviewed the unique C parser/request diff: checked size arithmetic, attrreference bounds and alignment, signed relative offsets, fixed-field/payload separation, returned-attribute bitmap, nonzero per-entry errors, exact NUL termination, absolute paths, overlap rejection, and bulk cursor bounds. Confirmed the live request now asks for the required fork attribute in extended mode, correcting the #174 mismatch in this descendant.
+- Rust Core Tests #46455375665 passed Ubuntu, macOS and Windows. This does not prove standalone native diagnostic execution or independent security approval. Existing review comments #7285696804, #7298664028 and #7415549870 record scoped review; no formal review submission/inline thread. The path API syscall-error continuation remains outstanding in #176.
+
+**PR #176 — test/macos-diagnostic-c-record-fixtures**
+- Reviewed code head 43402287a16e6aaa5b7f0d16db91962266c2cea7, base #175 head 53d9285c7b1410431c095b786f9e1434473ef6c9; open/draft, mergeable true. Documentation follow-up commit 274b928d4ec805da395bb8d05a1e41a7494189b6 updated docs/security/MACOS_FIRMLINK_EVIDENCE.md; PR current head now includes this documentation-only commit. The code review findings below are pinned to code head 43402287...
+- Confirmed finding 1: parent-side isValidId() still uses /^[A-Za-z0-9._:-]+$/; JavaScript $ can match before final LF/CR/U+2028/U+2029. This differs from Rust's byte/ASCII validator and can cause malformed IDs to reach transport, be rejected by the child, and consume the bounded restart budget. Add exact ASCII validation and shared parity tests. PR #177 adds proposal correlation and duplicate-key rejection but its current diff still calls the same validator; it does not close this edge case.
+- Confirmed finding 2: print_path_api_flags() logs getattrlistat() syscall failure and returns before the independent openat() + fgetattrlist() measurement. Preserve errno and continue the descriptor probe for syscall failure/omitted attributes when possible; keep malformed returned-buffer handling as a separate early return and test the three states.
+- Exact code-head Rust Core Tests #47361973514 and TypeScript CI #47361973475 passed. They do not exercise the two findings; no Contract Validation run is confirmed for this exact code head. No formal review submissions or inline threads are present. Review comment #7431743265 records the scoped findings. PR #176 remains draft/open.
+- Updated docs/security/MACOS_FIRMLINK_EVIDENCE.md with the #174/#175/#176 review and evidence limitations; documentation commit 274b928d.... No CI success is claimed for the documentation-inclusive head.
+
+### Live branch/PR census and review completion
+- Re-enumerated all branch pages: 100 + 86 = **186 live branches / 186 unique names**; no third page. Refreshed open PR pages: 100 + 63 = **163 open PRs / 163 unique PR numbers** at this snapshot.
+- The tracker coding-review register remains **186 rows**; this pass updated the three existing rows for fix/macos-diagnostic-probe-record-bounds, fix/macos-diagnostic-probe-record-bounds-v2 and test/macos-diagnostic-c-record-fixtures. The inventory is not equivalent to review completion.
+- **All branches reviewed: NO.** The three branches received scoped, exact-head findings/coverage, not a complete review of all inherited commits, every branch's ancestry, all open PRs, or independent security acceptance. Many of the 186 register rows remain pending or stale relative to current heads. Continue review in dependency order and re-review any branch that advances.
+- No PRs merged/closed and no branches deleted. Issue #74 and independent native security review remain open gates.
+
+### Next task
+1. Fix PR #176's exact ASCII proposal-ID validation and add LF, CR, U+2028, U+2029 plus valid boundary/parity vectors against Rust. Do not treat PR #177's proposal correlation/duplicate-key work as closing this separate validator edge case.
+2. Fix the diagnostic continuation policy so getattrlistat() syscall failure is recorded but does not suppress openat() + fgetattrlist(); add tests proving descriptor probing on syscall failure and omitted attributes, but not malformed buffers.
+3. Re-run TypeScript CI, Rust Core Tests and Contract Validation on the new exact code head; inspect macOS native probe and synthetic fixtures. Keep #174/#175/#176 draft/open until their own exact-head review/CI and inherited issue #74/independent review gates are resolved.
+4. Continue the 186-branch coding-review register; keep **All branches reviewed: NO** until every live branch has current unique-diff and ancestry evidence. Schedule the secondary audit only after implementation work is complete.
