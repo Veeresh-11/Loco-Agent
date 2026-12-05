@@ -624,3 +624,53 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Align Rust audit-event validation and JSON Schema constraints with shared fixtures; test the timestamp format/length and detail bounds in both paths.
 - Complete the normative canonical digest edge-case tests in TypeScript and Python, ideally from common vectors.
 - Continue the parent branch's remaining unique-path ledger and inherited findings; then take the next pending exact-head product branch.
+
+
+## Implementation continuation — audit-event contract parity (2026-12-04)
+
+### Change scope
+- Dedicated branch `fix/audit-event-contract-parity`; draft PR #181 targets `build/authority-native-artifact-matrix`.
+- Rust DTO/validator: `core/loco-core/src/audit_event.rs`.
+- Contract schema: `contracts/audit-event.schema.json`.
+- Schema regressions: `contracts/tests/test_audit_event_schema.py`.
+- Latest implementation head before this documentation update: `61e72512b365562bafba813c83459a44727cd81f`.
+
+### Implemented
+1. Added bounded RFC3339 timestamp syntax/calendar validation in Rust, with a 64-byte maximum. This is syntax validation only; it does not authenticate wall-clock time.
+2. Aligned Rust identifier/detail bounds with JSON Schema character-count semantics: event/task/proposal identifiers must contain non-whitespace and be at most 128 characters; detail keys are nonblank and at most 128 characters; detail strings are at most 2,000 characters.
+3. Tightened the JSON Schema with matching non-whitespace identifier patterns, timestamp length, detail property-name limits and detail string limits.
+4. Added Rust tests for valid RFC3339 UTC/fractional/offset forms, malformed dates, absent timezone, leap-second behavior consistent with the schema's FormatChecker, oversized timestamps, whitespace-only IDs, and detail key/string bounds. Added Python schema tests for matching invalid cases.
+
+### Validation and limitations
+- The first exact-head workflows appeared for the pre-documentation source head; Contract Validation #47392332147 and Authority Native Artifact Builds #47392332225 were queued at the first poll. Fresh workflows must be checked against the latest head after this document update.
+- Rust/TypeScript/contract results from PR #180 do not validate PR #181. PR #181 remains draft pending its own exact-head CI and independent review.
+- No redaction, storage, trusted-time, identity or authorization capability is added. The audit DTO remains metadata-only.
+
+### Next work
+- Confirm exact-head Rust Core Tests and Contract Validation for PR #181, inspect any failures, and request independent review.
+- Complete the cross-language canonical action digest edge-case tests in TypeScript and Python.
+- Continue the parent 83-path ledger and branch-by-branch exact-head review. Keep privileged writes, patch application and command execution disabled.
+
+
+### Follow-up — schema format assertion and optional-null parity
+- Initial Contract Validation run #47392412346 failed because the runner's installed jsonschema environment did not register the optional date-time FormatChecker (the checker silently treated the format as unknown). Added pinned rfc3339-validator==0.1.4 to the contract workflow and a regression that asserts the checker is registered and rejects an impossible calendar date.
+- Aligned optional Rust Option<T> deserialization with the schema by allowing explicit null for proposalId, actionType, reasonCode, actionDigest and details; added matching Rust/Python acceptance tests.
+- Tightened Rust timestamp validation to reject leap-second seconds=60, matching the configured RFC3339 validator's behavior. Accepted UTC, fractional-second and numeric-offset forms remain covered.
+- Latest source/schema/test/workflow head before this documentation update: 98e7ad9b27a24022f09c8ec6aa86a4143ff6c457. The initial failure is not treated as resolved until fresh exact-head Contract Validation and Rust Core Tests complete successfully.
+
+
+## Scoped source review — PR #181 audit-event contract parity (2026-12-05)
+
+- Reviewed current Rust DTO/validator, JSON Schema, Python schema tests and contract-validation workflow on PR #181. The scoped diff aligns timestamp length/calendar syntax, non-whitespace identifiers, Unicode character-count bounds, detail limits, optional-null semantics, reason-code/digest formats, and registered RFC3339 format checking.
+- No confirmed schema/Rust mismatch or actionable defect found in this scoped diff. The timestamp field is syntax/calendar validated only; it is not a trusted clock or chronology assertion. The DTO does not redact sensitive detail values; callers must not treat validation as a redaction boundary.
+- Exact-head Contract Validation `47392855340` and Authority Native Artifact Builds `47392855360` passed. Rust Core Tests `47392855298` had eight successful matrix jobs and one cancelled macOS 26 arm64 job (`145250730116`); the job-only rerun request succeeded. Re-check the resulting run before calling the matrix green.
+- PR #181 remains draft/open; no formal review submissions or inline threads were present. This is scoped PR-diff review, not full branch ancestry review or independent security approval.
+
+
+## Follow-up scoped review — PR #181 exact head 6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7 (2026-12-05)
+
+- Re-reviewed the current five-file unique diff against declared base `build/authority-native-artifact-matrix` at `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; compare is 14 ahead / 0 behind with merge base equal to the declared base. No actionable defect found in this scoped review.
+- Confirmed Rust RFC3339 syntax/calendar validation and schema format constraints, character-count parity for identifiers/detail keys/detail strings, optional-null parity for Rust Option fields, bounded details, and pinned format-checker dependency with a regression that fails when date-time format validation is unavailable.
+- Exact-head Contract Validation #47474102757, Rust Core Tests #47474102716 and Authority Native Artifact Builds #47474102785 all passed.
+- Timestamp checks are not trusted-time or chronology checks. Schema validation does not redact sensitive audit details. No formal review submissions or inline threads were present. Review comment #7431813142 records this scoped review.
+- PR #181 remains draft/open pending independent review and full branch ancestry/parent integration review; no merge or branch deletion.
