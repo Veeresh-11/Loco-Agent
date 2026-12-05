@@ -1394,7 +1394,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `docs/tracker-mainline-reconciliation` | Pending — branch-level source review not yet completed |
 | `docs/typescript-privileged-operation-inventory` | Pending — branch-level source review not yet completed |
 | `docs/update-authority-roadmap-stages` | Pending — branch-level source review not yet completed |
-| `docs/windows-nt-ffi-sdk-audit` | Pending — branch-level source review not yet completed |
+| `docs/windows-nt-ffi-sdk-audit` | PR #114 merged scoped review completed at head `2c878152d06301f5cd84ab0d14083bf04d3f3e09`; four changed workflow/security-doc paths reviewed; explicit Windows Server 2022/2025 matrix and x64 FFI audit reviewed; Rust #45354176701 passed all 7 jobs including both Windows NTFS mount fixtures + cleanup; compare current target `ci/native-filesystem-platform-matrix` 0 ahead / 4 behind, PR head is merge base, no unique commits remain; no formal reviews/threads; independent Windows native review and OBJ_DONT_REPARSE contract clarification remain stack-wide gates; audit updated on target branch commit `480ac803` |
 | `feat/macos-bulk-firmlink-preflight` | PR #104 parser integration committed at `a52d5b64929c10c3596b45db38ca902ac8f88ecc`; live bulk path now calls hardened parser with 766-byte bound, alignment/overlap checks and synthetic malformed-record tests; Contract Validation #46001917511 and exact-head Rust Core Tests #46001917390 passed (Ubuntu, Windows, macOS); macOS reported 129 passed, 0 failed, 1 ignored; issue #74 and independent review remain blockers |
 | `feat/macos-bulk-firmlink-preflight-rebase` | Stale ancestor of `feat/macos-bulk-firmlink-preflight`; 0 ahead / 10 behind, no unique diff; historical libc-attribute change inspected and superseded; full review follows active branch |
 | `feat/macos-firmlink-runtime-capability` | Pending — branch-level source review not yet completed |
@@ -3092,3 +3092,23 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 1. Fetch final results for corrected PR #44 runs #47485120283 and #47485120054; if a test fails, inspect logs and fix without weakening the security policy.
 2. Continue the pending branch register in dependency order. PR #53 remains blocked until a git-enabled checkout can inspect its 21/16 divergent history and resolved tree.
 3. Keep **All branches reviewed: NO** until every live branch has current-head source and ancestry evidence; do not begin secondary audit or cleanup early.
+
+
+## Execution update — 2026-12-05: PR #114 Windows SDK/FFI audit branch review
+
+- Selected the next pending coding-review register branch after PR #44: `docs/windows-nt-ffi-sdk-audit` / merged PR #114.
+- Re-fetched PR #114 at head `2c878152d06301f5cd84ab0d14083bf04d3f3e09` and reviewed all four changed paths: `.github/workflows/rust-core-tests.yml`, `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`, `docs/security/NATIVE_FILESYSTEM_CI_MATRIX.md`, and `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md`.
+- The workflow explicitly replaces `windows-latest` with `windows-2022` and `windows-2025`, retaining Ubuntu and the macOS 15/26 arm64/Intel legs. The audit records x64 ABI structure/function signature comparisons and retains the user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` documentation mismatch as unresolved; no universal support or independent security approval is claimed.
+- Exact tested code-head Rust Core Tests [#45354176701](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45354176701) passed all seven jobs. Both Windows Server 2022 and 2025 jobs passed core tests, real secondary-NTFS VHDX boundary fixture, and detach/cleanup. Ubuntu and four macOS jobs passed. The PR's subsequent docs-only changes do not change the tested workflow/code.
+- No formal review submissions or inline threads were present. No defect found in the scoped workflow/docs diff. PR #114 is merged. Live compare against current target `ci/native-filesystem-platform-matrix` is 0 ahead / 4 behind, merge base equals the PR head, and there are no unique commits remaining on the branch.
+- Added this review to `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` on the target branch (commit `480ac803f27096606724b09a6cb49918a32ca53e`) and added PR discussion record #7432835683.
+- This branch's source diff and merged ancestry are reconciled. Independent Windows security review and authoritative clarification of the `OBJ_DONT_REPARSE` user-mode contract remain separate stack-wide gates.
+
+### PR #44 corrected test validation update
+- Code commit `32bd557a422103e84cd3ae38e79fa1973a831282` contains the corrected deterministic test; docs-inclusive head is `e721995a20c33aa115feef18558c5b6a6465b98d`.
+- Code-head workflow attempt #47485120283 / #47485120054 was cancelled when the subsequent documentation commit superseded it. Fresh docs-inclusive runs: Contract Validation #47485169854 passed; Rust Core Tests #47485169870 has Ubuntu and macOS passed, Windows still in progress at this poll. Final Windows conclusion is still pending.
+- PR #44 remains draft/open and mergeable; do not close the finding as fully validated until the Windows leg also passes.
+
+### Branch census
+- Live branches: 186 (100 + 86 + 0); register rows: 186. Pending literal source-review rows decreased from 143 to 142 after reconciling the merged PR #114 branch.
+- **All branches reviewed: NO.** The independent-review gates and remaining pending branch backlog remain. No PRs merged/closed and no branches deleted in this execution.
