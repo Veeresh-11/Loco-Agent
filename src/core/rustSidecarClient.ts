@@ -67,7 +67,7 @@ export class RustSidecarClient implements vscodeDisposable {
   }
 
   async evaluate(proposal: JsonObject, signal?: AbortSignal): Promise<SidecarDecision> {
-    if (typeof proposal.proposalId !== 'string' || !isValidId(proposal.proposalId)) {
+    if (typeof proposal.proposalId !== 'string' || !isValidProposalId(proposal.proposalId)) {
       throw new Error('Proposal identifier is invalid.');
     }
     const expectedProposalId = proposal.proposalId;
@@ -394,6 +394,8 @@ interface vscodeDisposable { dispose(): void; }
 
 
 /** Parse a protocol frame only after rejecting duplicate keys at every object depth. */
+const MAX_JSON_NESTING = 128;
+
 function parseJsonRejectingDuplicateKeys(text: string): unknown {
   let index = 0;
   const skipWhitespace = () => {
@@ -411,7 +413,8 @@ function parseJsonRejectingDuplicateKeys(text: string): unknown {
     }
     throw new Error('Unterminated JSON string.');
   };
-  const parseValue = (): void => {
+  const parseValue = (depth = 0): void => {
+    if (depth > MAX_JSON_NESTING) throw new Error('JSON nesting limit exceeded.');
     skipWhitespace();
     const character = text[index];
     if (character === '"') {
@@ -430,7 +433,7 @@ function parseJsonRejectingDuplicateKeys(text: string): unknown {
         keys.add(key);
         skipWhitespace();
         if (text[index++] !== ':') throw new Error('Expected JSON object colon.');
-        parseValue();
+        parseValue(depth + 1);
         skipWhitespace();
         const delimiter = text[index++];
         if (delimiter === '}') return;
@@ -443,7 +446,7 @@ function parseJsonRejectingDuplicateKeys(text: string): unknown {
       skipWhitespace();
       if (text[index] === ']') { index += 1; return; }
       while (index < text.length) {
-        parseValue();
+        parseValue(depth + 1);
         skipWhitespace();
         const delimiter = text[index++];
         if (delimiter === ']') return;
@@ -512,6 +515,19 @@ function isObject(value: unknown): value is JsonObject {
 
 function isValidId(value: string): boolean {
   return value.length >= 1 && value.length <= 128 && /^[A-Za-z0-9._:-]+$/.test(value);
+}
+
+function isValidProposalId(value: string): boolean {
+  if (value.length < 1 || value.length > 128) return false;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    const allowed = (code >= 0x41 && code <= 0x5a) ||
+      (code >= 0x61 && code <= 0x7a) ||
+      (code >= 0x30 && code <= 0x39) ||
+      code === 0x2e || code === 0x5f || code === 0x3a || code === 0x2d;
+    if (!allowed) return false;
+  }
+  return true;
 }
 
 function delay(milliseconds: number): Promise<void> {
