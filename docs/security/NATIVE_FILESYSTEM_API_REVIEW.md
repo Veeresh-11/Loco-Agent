@@ -126,3 +126,12 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 - Exact-head CI lookup for `e94279875c9899741dcb20b5f665bb3337e8143d` returned no Rust Core Tests or Contract Validation runs. Earlier runs #45182566472 and #45182566468 apply to the prior reviewed code head, not this current head. No formal review submissions or inline threads were present.
 - **Disposition: source review finding open; exact-head validation pending; PR #66 not accepted.** Retain the independent Windows SDK/FFI review, NTFS-only filesystem admission, and real secondary-volume mount-point tests as separate gates. PR #66 remains draft/open.
 - Review discussion: [PR #66 comment #7442930008](https://github.com/Veeresh-11/Loco-Agent/pull/66#issuecomment-7442930008).
+
+
+## PR #66 sentinel remediation submitted — 2026-12-05
+
+- Code change committed at `d7e2dee41873e0b80e58ec0638e939564b0a2884` in `core/loco-core/src/windows_root_handle.rs`.
+- Added `WindowsRootError::InvalidFileIdentity` and a single validation helper used by `query_file_identity()`. It rejects the all-zero and all-`0xFF` 16-byte sentinel values before a `WindowsFileIdentity` can be constructed; no legacy file-index fallback was added.
+- Added deterministic unit coverage for both rejected sentinel values and an ordinary accepted 128-bit ID. The existing native same-file stability / distinct-file identity test remains in place.
+- This addresses the source-level finding from the preceding review. Exact-head workflow lookup for code commit `d7e2dee41873e0b80e58ec0638e939564b0a2884` returned no pull-request or push workflow runs, and no combined commit statuses were present at the time of this update. **Validation is pending; no CI pass is claimed.**
+- PR #66 remains draft/open and non-mergeable. Independent Windows SDK/FFI review, NTFS-only admission, real secondary-volume mount-point evidence, exact-head cross-platform CI, and broader native acceptance remain open.
