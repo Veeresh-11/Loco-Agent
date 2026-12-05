@@ -211,3 +211,9 @@ The implementation has now been committed on PR #90 branch `security/sqlite-stor
 - Contract Validation #47366482266 passed, including the Rust core test command.
 - Rust Core Tests #47366482273: Ubuntu passed core tests and Linux mount-boundary checks; Windows passed core tests and real NTFS mount-boundary checks; macOS was still queued at the latest status check.
 - Full platform-matrix validation remains pending until macOS completes successfully. Keep the post-lock freshness gate open and do not promote the approval store to production authority.
+
+
+
+## PR #90 CI status correction — 2026-12-05
+
+The earlier status note said the macOS job was still queued. The exact-head Rust Core Tests run #47366482273 is now completed with overall conclusion failure because its macOS job was cancelled; Ubuntu and Windows jobs passed. Contract Validation #47366482266 passed. The full platform matrix is therefore incomplete, not green. A new macOS run is required before the post-lock approval-store implementation can be considered fully validated. This does not change the source-level post-lock remediation description or enable approval authority.
