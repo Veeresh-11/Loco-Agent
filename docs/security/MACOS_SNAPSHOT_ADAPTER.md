@@ -61,3 +61,14 @@ The sidecar advertises `macos_attr_cmnex_nofirmlinkpath` only when the extended 
 The extended attribute query is a metadata/path query performed before the adapter opens the child descriptor; it does not acquire the target file descriptor or read target content. Kernel path resolution still evaluates the requested directory entry, so this is not a claim that the kernel performs no vnode/name-cache traversal.
 
 The tested System/Data firmlinks are real APFS firmlinks. A same-volume nested-firmlink fixture is not available on the hosted runner; supported macOS versions/filesystems, sandbox profiles, long-path limits and independent security review remain release gates. The path attribute supplements, and does not replace, handle-relative opens, post-open descriptor comparison, `f_fsid` checks, or metadata revalidation.
+
+
+## Current-head parser-alignment correction and review — PR #103 (2026-12-05)
+
+Reviewed PR #103 at exact head `c56bf8208fb8dad82171105fc8bed691c5a086c3`; scoped review #6201949032. During review, the Rust no-firmlink attribute-record parser was found not to enforce the alignment required for the attribute reference and payload. The parser now checks both offsets using `align_of::<libc::attrreference_t>()`, and a synthetic record with a one-byte-shifted payload is rejected. No blocking defect remains in this scoped adapter after that correction.
+
+The adapter continues to use retained descriptor-relative no-follow opens, preflight `getattrlistat` no-firmlink path comparison, post-open `F_GETPATH_NOFIRMLINK` comparison, APFS device/`f_fsid` checks, root containment, hard-link/file-type checks, bounded reads and metadata revalidation. Native API availability is capability-probed; missing capabilities fail closed.
+
+Exact-head Rust Core Tests [run #47502523908](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502523908) passed Ubuntu, Windows and macOS (118 passed, 0 failed, 1 ignored; nested APFS fixture passed); Contract Validation [run #47502523927](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502523927) passed; TypeScript CI [run #47502523888](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502523888) passed Node 20/22.
+
+The branch is 28 ahead / 0 behind its declared base and mergeable. Independent native security review, same-volume nested-firmlink coverage and issue #74 remain unresolved. Keep the PR draft/open and runtime write/patch/command capabilities disabled.
