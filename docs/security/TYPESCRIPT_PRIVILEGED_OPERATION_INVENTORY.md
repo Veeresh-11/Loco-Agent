@@ -138,3 +138,16 @@ The following additional paths were inspected after the original inventory. They
 This source audit covers the inspected TypeScript extension entry point, agent, RAG engine, webview host, provider manager, history store, and secret helper. It does not establish a complete dependency-level audit of every provider implementation, VS Code internals, native modules, or any future Python service. Any new direct filesystem/process API must be reviewed and added to this inventory. No static regression gate has been added yet.
 
 The live implementation is unchanged. In particular, this document does not claim that the Rust sidecar controls editor-context reads, RAG indexing, Git process creation, patch writes, or history export.
+
+
+## Coding review correction — RAG pre-read size check is not a hard read bound (2026-12-05)
+
+The previous inventory wording that files are “capped at 1 MB” was inaccurate. `RAGEngine.indexWorkspace` stats a candidate, skips it only when the observed size exceeds 1,000,000 bytes, and then calls a separate `readFile` operation. The read is not limited to 1 MB and is not bound to the object observed by the stat. A replacement or growth race can therefore cause the full, larger content to be allocated and indexed.
+
+Required remediation remains:
+- Perform bounded acquisition from one retained file handle, reading no more than the configured cap plus one byte.
+- Bind metadata/identity checks to that same opened object and reject mutation/replacement.
+- Add aggregate workspace byte, file-count, chunk-count and retained-text budgets with cancellation.
+- Keep the direct TypeScript path out of the trusted authority boundary until parity and adversarial tests are complete.
+
+This correction updates the security interpretation only. It does not change runtime behavior or claim that the Rust read path is already production-ready.
