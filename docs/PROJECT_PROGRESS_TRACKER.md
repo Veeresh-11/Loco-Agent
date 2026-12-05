@@ -2278,7 +2278,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/windows-intermediate-reparse-race` — reconcile current head/review record
 - `test/windows-junction-race-retry` — reconcile current head/review record
 - `test/windows-obj-dont-reparse-runtime-probe` — scoped PR #184 source review; code head `23809e8bcf66ebcd8a3e6a15fc6187f05d308b8e`; exact-head Rust 9/9 + Contract Validation green (`47471470006`, `47471470022`), Windows Server 2022/2025 raw-status positive/negative controls and VHDX cleanup passed; no formal review; platform-scope caveat and full ancestry/independent review pending
-- `test/windows-preexisting-share-conflict` — reconcile current head/review record
+- `test/windows-preexisting-share-conflict` — PR #65 scoped exact-head source review at `6b101dee9dcad77d048812c2311b4970c15f5030`; pre-existing writer with share mode zero correctly causes fail-closed capture; Rust Core Tests Windows/Ubuntu/macOS and Contract Validation passed (`45181874421`, `45181874534`); stale base, 3 ahead / 2 behind current #64 head and diverged; rerun CI after ancestry reconciliation; independent native review pending
 - `test/windows-real-volume-mountpoint` — reconcile current head/review record
 - `test/windows-sdk-abi-probe` — reconcile current head/review record
 - `test/windows-symlink-reparse-coverage` — reconcile current head/review record
@@ -2529,3 +2529,14 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 1. Continue the native filesystem dependency chain by reviewing the next pending branch/PR stacked directly around PR #64 (PR #65) at its current head, focusing on its Windows share-conflict behavior and adversarial tests.
 2. Keep PR #64 open/draft pending independent SDK/FFI/security review and full ancestry review.
 3. Continue the remaining 186-branch source/ancestry register; keep **All branches reviewed: NO** until every live branch has an individually recorded review result.
+
+
+## Execution update — 2026-12-05: PR #65 pre-existing Windows share-conflict test review
+
+- Continued the Windows native dependency chain after PR #64. Reviewed PR #65 exact source diff at `6b101dee9dcad77d048812c2311b4970c15f5030`.
+- The new Windows test creates an incompatible pre-existing writer handle (`GENERIC_WRITE`, share mode zero) and asserts snapshot capture fails with `AcquisitionFailed`. The RAII handle remains alive during capture. No weaker-share retry or pathname fallback is added. No defect found in this scoped test/documentation diff.
+- Exact-head Rust Core Tests `45181874421` passed Windows, Ubuntu and macOS; Contract Validation `45181874534` passed. No formal reviews or inline threads were returned.
+- PR #65 is stacked on a stale #64 base: declared base SHA `624a106af15542a7863f10a04a38d5e550c1c28c`, current #64 head `e5a7b1cf5cbc1ea7dee8cbfe02ec41553da3ca70`. Compare is **3 ahead / 2 behind**, diverged, mergeability false. This divergence includes the #64 security-document update. No merge/rebase/force update was attempted. Exact-head CI must be rerun after safe ancestry reconciliation.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on PR #65 branch; documentation commit `94cf0ee88fb34b211b6ba373a0dd78dae854e880`.
+- **All branches reviewed: NO.** The 186-row live inventory remains the tracking baseline; this pass added scoped reviews for #64 and #65 but does not certify every branch's source and ancestry. No PRs merged/closed and no branches deleted.
+- Next: reconcile PR #65's base to current #64 head without losing its test, rerun exact-head CI, then proceed with the next pending branch in the register. Continue independent native review and the remaining full branch audit.
