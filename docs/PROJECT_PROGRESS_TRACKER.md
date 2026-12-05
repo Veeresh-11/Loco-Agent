@@ -2591,3 +2591,11 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 2. Continue with the next unreviewed macOS filesystem/firmlink branch in the live review register; preserve APFS-only admission until firmlink and mount-boundary behavior is independently validated.
 3. Revisit PR #65 ancestry and the Windows native stack in a git-enabled checkout only when the full merged tree can be verified; do not force-update diverged branches.
 4. Continue the 186-branch current-head unique-diff and ancestry review; keep **All branches reviewed: NO** until every branch has recorded evidence.
+
+
+### PR #68 documentation-inclusive CI refresh — 2026-12-05
+
+- Rechecked PR #68 after the security-note update. Current exact head is `d8efb1841a141319317987746e2e9fbdbc2914ec` (the PR head matches this SHA).
+- Exact-head Rust Core Tests run `47476305462` and Contract Validation run `47476305546` have now been created and are **in progress**. This supersedes the earlier observation that no exact-head runs had appeared; do not record them as passed until completed jobs and conclusions are checked.
+- PR #68 remains open/draft. The prior successful runs `45184396095` / `45184396003` validate only code head `b15e48e...`, not this documentation-inclusive head.
+- Next: poll both exact-head runs, inspect the macOS job outcome, then continue the next macOS firmlink/mount branch review.
