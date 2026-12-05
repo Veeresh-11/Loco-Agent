@@ -1495,7 +1495,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/windows-bounded-file-snapshot` | Scoped combined-source review completed at code head `1c79373`; FILE_ID_INFO ported; exact-head Rust/contract CI not found; full branch ancestry and independent native review pending |
 | `security/windows-ffi-x64-abi` | PR #64 scoped review completed: x86_64-only compile gate and repr(C) size/alignment/offset assertions; code-head Rust matrix + Contract Validation passed; latest docs-inclusive head has Contract pass and Windows Rust job pending; independent native review pending |
 | `security/windows-file-id-info` | PR #66 scoped source diff reviewed; FILE_ID_INFO implementation selectively ported to #53; exact-head CI passed on #66 head; full branch ancestry and independent review pending |
-| `security/windows-native-root-prototype` | PR #52 scoped source review and parent reconciliation completed; 17 ahead / 0 behind PR #51; CI passed, but NTFS handle-bound admission, real mounted-folder-root test, precise rename assertions, explicit symlink skip, and FFI review remain open |
+| `security/windows-native-root-prototype` | PR #52 parent reconciled; added GetVolumeInformationByHandleW NTFS-only gate, secondary-VHDX selected-mounted-root rejection test, precise rename error/identity assertions, and explicit symlink SKIP log; latest exact-head Rust/Contract CI running; independent native FFI review remains open |
 | `security/windows-ntfs-allowlist` | PR #67 scoped implementation review completed; handle-bound query and NTFS policy tests; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 | `security/windows-path-validation-cases` | PR #45 scoped review completed: fixed nondeterministic atomic-replacement capture test and actual tab/newline control-character inputs; code and docs-inclusive exact-head Rust matrix + Contract Validation passed; full ancestry and independent review pending |
 | `security/windows-root-handle-acquisition-gate` | PR #47 scoped design review completed; clarified dependency on trusted-root gate, handle-bound NTFS-only admission and selected-mounted-root rejection; docs-only; full ancestry and independent review pending |
@@ -2029,3 +2029,29 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 1. Complete PR #64's exact documentation-inclusive Windows Rust job; update tracker if it passes/fails.
 2. Implement PR #52's handle-bound NTFS-only admission and selected-mounted-folder-root adversarial test, tighten rename error/identity assertions, and make symlink skip reporting explicit. Re-run exact-head Windows tests.
 3. Continue the remaining root-proof/path-validation branch queue, then resume the global branch/ancestry audit. Keep the Windows adapter unavailable until the native gates and independent review pass.
+
+
+## Execution update — 2026-12-05: PR #52 native root prototype remediation
+
+### Changes executed
+- Added `GetVolumeInformationByHandleW` on the opened root and every opened descendant directory handle; exact NTFS-only allowlist, case-insensitive comparison, fail-closed API/UTF-16/empty-name handling.
+- Added unit tests accepting NTFS case variants and rejecting ReFS, FAT32, exFAT, empty and unterminated filesystem names.
+- Added ignored Windows test `rejects_selected_workspace_that_is_itself_a_volume_mount_point_root`. It derives the containing volume from the parent workspace path, preserves the `mounted` path component, and requires reparse rejection or volume-identity change.
+- Added Windows workflow VHDX fixture: create/attach/format secondary NTFS volume, mount at `LOCO_WINDOWS_MOUNT_WORKSPACE/mounted`, run the selected-root test, and detach in an `always()` cleanup step.
+- Tightened workspace and child rename assertions to require PermissionDenied plus raw Windows error 5 or 32, verify original entries remain, and re-open the same identity.
+- Directory-symlink test now emits an explicit `SKIP:` log when symlink creation is unavailable.
+
+### Commits and validation
+- Source commit `2720acee38f5a3b3aa7d6165a2cda1d07f1d126e`; assertion fix `b06f980830aef9505eeb3b253a70991423c6837d`; workflow commit `0b83bfb3a5eb4a6ddc18efc22e63cfca5bad0051`; review-doc commit/current head `d9ddffba19af13149ab3211abfb0729aa2737710`.
+- Branch is 22 ahead / 0 behind current PR #51 base.
+- Exact-head Rust Core Tests [#47472080134](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47472080134) and Contract Validation [#47472080139](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47472080139) were running at last poll. Windows runner was preparing the VHDX fixture; Linux/macOS were running core tests. Intermediate runs #47472015563/#47472015614 and #47472045841 were cancelled by subsequent pushes and are not validation.
+- Do not accept the change until latest-head Windows compilation, selected-root test, fixture detach, and Contract Validation all pass. PR #52 remains draft/open; no merge/close/delete action.
+
+### Branch review census
+- Current GitHub branches: 186; register rows: 186 unique; missing: 0; stale: 0.
+- **All branches reviewed: NO.** This execution adds scoped reviews for PRs #45/#47/#48/#51/#52/#64/#184. Full source/ancestry review of all branches and independent native security review remain incomplete.
+- No PRs merged/closed; no branches deleted.
+
+### Next task
+- Poll #47472080134/#47472080139. Fix any compile, Windows native test, mount fixture or cleanup failure and rerun on the resulting exact head.
+- After PR #52 is green, continue the remaining Windows root acquisition/path validation queue and then the global branch ancestry audit. Keep all security PRs draft until the native gates and independent review pass.
