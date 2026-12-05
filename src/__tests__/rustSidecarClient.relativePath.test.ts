@@ -69,13 +69,18 @@ class BoundaryTestChild extends EventEmitter {
 describe('RustSidecarClient relative path UTF-8 byte limit', () => {
   let child: BoundaryTestChild;
   let client: RustSidecarClient;
+  let spawnCalls: number;
 
   beforeEach(() => {
     child = new BoundaryTestChild();
+    spawnCalls = 0;
     client = new RustSidecarClient({
       resolveExecutable: () => '/extension/bin/loco-authority',
       extensionVersion: '0.1.0',
-      spawnProcess: () => child as unknown as cp.ChildProcessWithoutNullStreams,
+      spawnProcess: () => {
+        spawnCalls += 1;
+        return child as unknown as cp.ChildProcessWithoutNullStreams;
+      },
       sleep: async () => undefined
     });
   });
@@ -109,6 +114,6 @@ describe('RustSidecarClient relative path UTF-8 byte limit', () => {
       await expect(client.captureWorkspaceFile(handle, vector.path, 1))
         .rejects.toThrow(/relative path is invalid/i);
     }
-    expect(child.killed).toBe(false);
+    expect(spawnCalls).toBe(0);
   });
 });
