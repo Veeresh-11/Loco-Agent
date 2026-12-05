@@ -1523,13 +1523,13 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/macos-nested-firmlink-preflight` | Next branch scoped review: 25 ahead / 1 behind updated PR #104 (merge base old #104 head); nested C probe lacks attrreference alignment and UTF-8 max-name bound; adapter parser still has 256-byte cap; docs' same-volume-fixture rationale conflicts with PR #104 acceptance note; no PR, full branch review pending |
 | `test/macos-openat-resolve-beneath-firmlink` | PR #110 scoped source review and probe hardening completed; head 5f6aed9 exact-head Rust matrix + Contract Validation passed; full branch review/independent security review pending |
 | `test/windows-final-file-mutation-race` | PR #59 scoped test review completed; finding remains: shared-start barrier does not prove writer/capture overlap; exact-head Rust matrix + Contract Validation passed; full branch ancestry pending |
-| `test/windows-intermediate-reparse-race` | PR #57 scoped test review completed; finding remains: test does not prove capture during installed-junction window; exact-head Rust matrix + Contract Validation passed; full branch ancestry pending |
+| `test/windows-intermediate-reparse-race` | PR #57 deterministic installed-junction capture handshake implemented and source-reviewed; exact current-head Rust matrix + Contract Validation running; full branch ancestry and independent Windows review pending |
 | `test/windows-junction-race-retry` | Pending — branch-level source review not yet completed |
 | `test/windows-obj-dont-reparse-runtime-probe` | Pending — branch-level source review not yet completed |
 | `test/windows-preexisting-share-conflict` | PR #65 scoped test review completed; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 | `test/windows-real-volume-mountpoint` | Pending — branch-level source review not yet completed |
 | `test/windows-sdk-abi-probe` | Pending — branch-level source review not yet completed |
-| `test/windows-symlink-reparse-coverage` | Pending — branch-level source review not yet completed |
+| `test/windows-symlink-reparse-coverage` | PR #58 scoped test review completed: intermediate-directory and final-file symlink rejection tests require link creation and fail rather than skip; branch is 2 commits behind updated #57 base; full ancestry review pending |
 | `test/windows-volume-mountpoint-coverage` | Pending — branch-level source review not yet completed |
 
 ### Current review status and next action
@@ -1852,3 +1852,34 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - Checked exact-head workflow/check endpoints: no Rust Core Tests or Contract Validation workflow runs are associated with this head. GitGuardian passed on the code commit `1c79373c243e018fb8124a8d6a3c0117c4ea3bdc`; that secret scan is not build/test evidence.
 - Refreshed GitHub branches again: 186 current branch names; register contains 186 unique rows; missing names 0; stale register names 0.
 - **All branches reviewed: NO.** The scoped reviews added above do not close the full ancestry/source review requirement.
+
+
+## Execution update — 2026-12-05: PR #57 deterministic junction window and PR #58 symlink review
+
+### PR #57 — deterministic intermediate-junction capture phase
+- Tracker-directed task: close the review finding that the shared-start stress test did not prove a capture occurred while an NTFS junction was installed.
+- Updated `core/loco-core/src/windows_root_handle.rs` on `test/windows-intermediate-reparse-race`: commit `679138d2b69cf1ec6dbd67577226c08af6d7bbc9`.
+- The writer now renames the original `nested` directory, creates the NTFS junction at the original path, and only then reaches the ready barrier. The reader waits for readiness, attempts capture while the writer is blocked and the junction remains installed, then releases the writer. The writer removes the junction and restores the original directory. The test asserts the in-window capture returns `AcquisitionFailed` after the writer is joined. The existing bounded stress loop and outside-sentinel invariant remain.
+- Source-level review confirms the capture attempt is sequenced strictly between successful junction creation and junction removal; the prior scheduler-dependent gap is addressed in the test design. This is still test-only and makes no production adapter changes.
+- Updated `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` on the PR #57 branch; doc commit `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`.
+- PR #57 remains open/draft; exact current head `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`.
+- Exact-current-head Rust Core Tests run [#47470314309](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314309): Ubuntu, Windows and macOS jobs in progress at last check. Contract Validation run [#47470314314](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314314): in progress. GitGuardian passed; not a substitute for test execution. The earlier code-only head run #47470254174/#47470254182 was also in progress; final acceptance waits for the latest doc-inclusive head.
+- Posted the source-review update and disposition on PR #57. Independent Windows native review remains outstanding.
+
+### Next branch review — PR #58 / `test/windows-symlink-reparse-coverage`
+- Reviewed the unique diff: two tests separately reject an intermediate directory symlink and a final-file symlink, each aimed at an outside sentinel.
+- Both newly added tests use `symlink_dir` / `symlink_file` and `expect` creation to succeed; if the Windows runner lacks symlink privileges, the test fails rather than silently skipping. The older lower-level helper still contains a permission-based early return; the documentation was corrected to distinguish it from these new tests.
+- Updated the branch's `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` with this review and privilege behavior. PR #58 remains open/draft.
+- Branch ancestry check: PR #58 is currently **4 commits ahead / 2 behind** the updated PR #57 branch. Reconcile the two parent commits from #57 (deterministic test and roadmap update) before accepting #58 as current or relying on its CI as validation of the latest parent. No blind merge performed.
+- No production code changes were made on #58 in this review.
+
+### Live branch review census
+- Refreshed GitHub branches pages: 186 current branches (page 1 + page 2).
+- Register rows: 186 unique names; missing current names: 0; stale names: 0.
+- **All branches reviewed: NO.** The register records scoped reviews separately from complete branch/ancestry reviews. The remaining branch queue is still open; inventory presence and CI do not count as full code review.
+- No PRs merged/closed; no branches deleted.
+
+### Next task
+1. Poll PR #57 exact-current-head Rust Core Tests and Contract Validation. If any job fails, inspect logs, correct the issue, and rerun on the resulting exact head; do not mark the deterministic test accepted until Windows test execution passes.
+2. Reconcile PR #58 with current PR #57 base and rerun its exact-head Windows matrix to prove both symlink tests executed successfully.
+3. Continue with `test/windows-junction-race-retry` as the next Windows code-bearing branch, then the remaining unreviewed branches in dependency order.
