@@ -171,3 +171,13 @@ Reviewed PR #104 at exact head `a1f325d8240180b3892625a26689120d7c09a8fb`; revie
 Added regression assertions for unaligned reference and payload offsets. Exact-head Contract Validation [run #47502976267](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502976267) passed; Rust Core Tests [run #47502976271](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502976271) passed Ubuntu, Windows and macOS (129 passed, 0 failed, 1 ignored on macOS).
 
 The live parent advanced three commits beyond the declared base; PR #104 is 16 ahead / 3 behind and diverged, though GitHub reports mergeable=true. Independent native review, same-volume nested-firmlink coverage and issue #74 remain open. Keep PR #104 draft/open pending parent reconciliation and final security audit.
+
+
+
+## Current-head review refresh — PR #104 bounded bulk preflight (2026-12-05)
+
+Reviewed PR #104 at exact head 8eb89c3e26f4f4f727d1dfad0c18b1ed8064b37a; review comment #6202179312. No blocking defect found in the scoped bulk-preflight implementation. The request includes returned attrs/name/flags/error, no-firmlink path forkattr and extended-common mode. The parser checks returned bits, optional per-entry errors, signed/checked offsets, alignment, bounds, 766-byte Darwin name payload, NUL termination, absolute/no-dot path and payload non-overlap. The scan uses a fresh directory description, 16,384-entry/64KiB limits, checked cursor progression and exact name matching. Raw flags remain diagnostic only; post-open descriptor checks remain.
+
+Exact-current-head Contract Validation #47503143662 passed; Rust Core Tests #47503143583 passed Ubuntu/Windows/macOS. macOS job #145621443585 reported 129 passed, 0 failed, 1 ignored; the ignored nested APFS test was explicitly invoked and passed, and fixture cleanup succeeded.
+
+Acceptance remains blocked by the unresolved same-volume nested-firmlink criterion, the SF_NOUNLINK vs SF_FIRMLINK semantics discrepancy, issue #74 and independent native security review. The nested APFS mount test is not a substitute for a same-volume firmlink fixture. Add explicit Rust embedded-NUL name/path regression cases. Live parent is 1826835dc057c9331f7c9271459e54ce5e3923a0; PR #104 is 17 ahead / 3 behind and diverged at 15e9a8ce6d7d1a974fc04e369e8fffb899119916, though GitHub reports mergeable=true. Keep draft/open and do not enable runtime capability.
