@@ -11,7 +11,8 @@ use std::ptr::{null, null_mut};
 
 use windows_sys::Win32::Foundation::HANDLE;
 use windows_sys::Win32::Storage::FileSystem::{
-    CreateFileW, GetDriveTypeW, FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_REPARSE_POINT,
+    CreateFileW, GetDriveTypeW, GetVolumeInformationByHandleW, FILE_ATTRIBUTE_DIRECTORY,
+    FILE_ATTRIBUTE_REPARSE_POINT,
 };
 
 const DRIVE_FIXED_VALUE: u32 = 3;
@@ -118,6 +119,7 @@ pub enum WindowsRootError {
     NotDirectory,
     VolumeIdentityChanged,
     MetadataUnavailable,
+    UnsupportedFilesystem,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -291,6 +293,44 @@ fn open_relative_directory(parent: &File, component: &str) -> Result<File, Windo
     Ok(child)
 }
 
+fn require_ntfs_filesystem(file: &File) -> Result<(), WindowsRootError> {
+    let mut volume_name = [0u16; 260];
+    let mut filesystem_name = [0u16; 64];
+    // SAFETY: file owns a live handle and both output buffers are writable for
+    // the lengths passed. Optional numeric outputs are not needed by this gate.
+    let ok = unsafe {
+        GetVolumeInformationByHandleW(
+            file.as_raw_handle() as HANDLE,
+            volume_name.as_mut_ptr(),
+            volume_name.len() as u32,
+            null_mut(),
+            null_mut(),
+            null_mut(),
+            filesystem_name.as_mut_ptr(),
+            filesystem_name.len() as u32,
+        )
+    };
+    if ok == 0 {
+        return Err(WindowsRootError::MetadataUnavailable);
+    }
+    require_ntfs_filesystem_name(&filesystem_name)
+}
+
+fn require_ntfs_filesystem_name(buffer: &[u16]) -> Result<(), WindowsRootError> {
+    let end = buffer.iter().position(|unit| *unit == 0)
+        .ok_or(WindowsRootError::MetadataUnavailable)?;
+    if end == 0 {
+        return Err(WindowsRootError::MetadataUnavailable);
+    }
+    let name = String::from_utf16(&buffer[..end])
+        .map_err(|_| WindowsRootError::MetadataUnavailable)?;
+    if name.eq_ignore_ascii_case("NTFS") {
+        Ok(())
+    } else {
+        Err(WindowsRootError::UnsupportedFilesystem)
+    }
+}
+
 fn checked_directory_identity(
     file: &File,
     expected_volume: Option<u32>,
@@ -315,6 +355,7 @@ fn checked_directory_identity(
     if information.file_attributes & FILE_ATTRIBUTE_DIRECTORY == 0 {
         return Err(WindowsRootError::NotDirectory);
     }
+    require_ntfs_filesystem(file)?;
     let volume_serial = information.volume_serial_number;
     let file_index = ((information.file_index_high as u64) << 32)
         | information.file_index_low as u64;
@@ -366,6 +407,28 @@ fn invalid_handle_value() -> HANDLE {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn filesystem_allowlist_accepts_only_ntfs_case_insensitively() {
+        for name in ["NTFS", "ntfs", "NtFs"] {
+            let buffer: Vec<u16> = name.encode_utf16().chain(std::iter::once(0)).collect();
+            assert_eq!(require_ntfs_filesystem_name(&buffer), Ok(()));
+        }
+        for name in ["ReFS", "FAT32", "exFAT", ""] {
+            let buffer: Vec<u16> = name.encode_utf16().chain(std::iter::once(0)).collect();
+            let expected = if name.is_empty() {
+                WindowsRootError::MetadataUnavailable
+            } else {
+                WindowsRootError::UnsupportedFilesystem
+            };
+            assert_eq!(require_ntfs_filesystem_name(&buffer), Err(expected));
+        }
+        assert_eq!(
+            require_ntfs_filesystem_name(&[b'N' as u16, b'T' as u16, b'F' as u16, b'S' as u16]),
+            Err(WindowsRootError::MetadataUnavailable),
+            "unterminated filesystem name must fail closed"
+        );
+    }
 
     #[test]
     fn accepts_only_canonical_volume_guid_roots() {
@@ -424,15 +487,33 @@ mod tests {
         let borrowed: Vec<&str> = components.iter().map(String::as_str).collect();
         let pinned = root.open_directory_components(&borrowed).unwrap();
 
-        assert!(std::fs::rename(&workspace, parent.path().join("workspace-moved")).is_err(),
-            "the retained directory handle must deny delete-sharing needed for rename");
+        let workspace_moved = parent.path().join("workspace-moved");
+        let workspace_rename_error = std::fs::rename(&workspace, &workspace_moved)
+            .expect_err("retained workspace handle must deny delete-sharing needed for rename");
+        assert_eq!(workspace_rename_error.kind(), std::io::ErrorKind::PermissionDenied);
+        assert!(
+            matches!(workspace_rename_error.raw_os_error(), Some(5) | Some(32)),
+            "expected ERROR_ACCESS_DENIED or ERROR_SHARING_VIOLATION, got {workspace_rename_error:?}"
+        );
+        assert!(workspace.is_dir(), "original workspace entry must remain present");
+        assert!(!workspace_moved.exists(), "rename must not create the replacement path");
+        let workspace_again = root.open_directory_components(&borrowed).unwrap();
+        assert_eq!(pinned.identity(), workspace_again.identity());
+
         // Pin the final component itself, then attempt the classic
         // rename-and-replace attack against that exact directory entry.
         let child_path = workspace.join("child");
         let moved_child_path = workspace.join("child-moved");
         let pinned_child = pinned.open_child_directory("child").unwrap();
-        assert!(std::fs::rename(&child_path, &moved_child_path).is_err(),
-            "a retained child handle must deny delete-sharing needed for replacement");
+        let child_rename_error = std::fs::rename(&child_path, &moved_child_path)
+            .expect_err("retained child handle must deny delete-sharing needed for replacement");
+        assert_eq!(child_rename_error.kind(), std::io::ErrorKind::PermissionDenied);
+        assert!(
+            matches!(child_rename_error.raw_os_error(), Some(5) | Some(32)),
+            "expected ERROR_ACCESS_DENIED or ERROR_SHARING_VIOLATION, got {child_rename_error:?}"
+        );
+        assert!(child_path.is_dir(), "original child entry must remain present");
+        assert!(!moved_child_path.exists(), "child rename must not create the replacement path");
 
         // A second handle-relative lookup must still resolve to the same object;
         // the attacker must not be able to substitute a new directory at "child".
@@ -453,8 +534,10 @@ mod tests {
         let workspace = tempfile::tempdir().unwrap();
         let outside = tempfile::tempdir().unwrap();
         let link = workspace.path().join("linked");
-        if symlink_dir(outside.path(), &link).is_err() {
-            // Some Windows runners do not grant symbolic-link creation rights.
+        if let Err(error) = symlink_dir(outside.path(), &link) {
+            // Keep the test runnable on locked-down developer machines, but make
+            // the missing security coverage explicit in the Windows job log.
+            eprintln!("SKIP: directory symlink reparse test could not create link: {error:?}");
             return;
         }
 
@@ -623,6 +706,64 @@ mod tests {
         let pinned_workspace = root.open_directory_components(&borrowed).unwrap();
         assert!(pinned_workspace.open_child_directory("junction").is_err(),
             "an NTFS mount-point junction must not be traversed");
+    }
+
+    #[test]
+    #[ignore = "requires the dedicated secondary NTFS volume mount-point fixture"]
+    fn rejects_selected_workspace_that_is_itself_a_volume_mount_point_root() {
+        use std::os::windows::ffi::OsStringExt;
+        use std::path::Component;
+        use windows_sys::Win32::Storage::FileSystem::{
+            GetVolumeNameForVolumeMountPointW, GetVolumePathNameW,
+        };
+
+        let workspace = std::path::PathBuf::from(
+            std::env::var_os("LOCO_WINDOWS_MOUNT_WORKSPACE")
+                .expect("workflow must provide the real NTFS mount-point workspace")
+        );
+        let mountpoint = workspace.join("mounted");
+        assert!(mountpoint.is_dir(), "secondary NTFS mount point fixture is missing");
+
+        // Resolve the containing volume from the parent workspace, not from the
+        // selected mount-point root. Preserve the "mounted" component so the
+        // adapter must encounter and reject the mount-point reparse boundary.
+        let path_wide = to_wide_nul(workspace.to_string_lossy().as_ref());
+        let mut mount = vec![0u16; 1024];
+        // SAFETY: buffers are writable and lengths are UTF-16 code-unit counts.
+        let ok = unsafe { GetVolumePathNameW(path_wide.as_ptr(), mount.as_mut_ptr(), mount.len() as u32) };
+        assert_ne!(ok, 0, "GetVolumePathNameW failed for containing workspace");
+        let mount_end = mount.iter().position(|value| *value == 0).unwrap();
+        let mount_path = std::path::PathBuf::from(std::ffi::OsString::from_wide(&mount[..mount_end]));
+        let mut volume = vec![0u16; 128];
+        // SAFETY: mount is NUL-terminated and volume is writable.
+        let ok = unsafe {
+            GetVolumeNameForVolumeMountPointW(mount.as_ptr(), volume.as_mut_ptr(), volume.len() as u32)
+        };
+        assert_ne!(ok, 0, "GetVolumeNameForVolumeMountPointW failed for containing volume");
+        let volume_end = volume.iter().position(|value| *value == 0).unwrap();
+        let volume_root = String::from_utf16(&volume[..volume_end]).unwrap();
+
+        let relative = workspace.strip_prefix(&mount_path).unwrap();
+        let mut components: Vec<String> = relative
+            .components()
+            .filter_map(|part| match part {
+                Component::Normal(value) => value.to_str().map(str::to_owned),
+                _ => None,
+            })
+            .collect();
+        components.push("mounted".into());
+        let borrowed: Vec<&str> = components.iter().map(String::as_str).collect();
+
+        let root = WindowsWorkspaceRoot::open(&volume_root).unwrap();
+        let result = root.open_directory_components(&borrowed);
+        assert!(
+            matches!(
+                result,
+                Err(WindowsRootError::ReparsePointRejected)
+                    | Err(WindowsRootError::VolumeIdentityChanged)
+            ),
+            "selected mounted-folder root must fail closed, got {result:?}"
+        );
     }
 
     #[test]
