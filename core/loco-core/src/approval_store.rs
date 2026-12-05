@@ -834,6 +834,13 @@ mod tests {
             String::from_utf8_lossy(&output.stdout),
             String::from_utf8_lossy(&output.stderr)
         );
+        let child_stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            child_stdout.contains("1 passed"),
+            "child process did not execute exactly one test; stdout: {}; stderr: {}",
+            child_stdout,
+            String::from_utf8_lossy(&output.stderr)
+        );
 
         // The child rotated the persisted epoch. The parent's old store handle
         // must now fail closed rather than continuing as the active authority.
