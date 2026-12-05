@@ -90,3 +90,12 @@ A subsequent source review found that the name payload lower bound reserved the 
 PR #106 updated head `ba088e03e610e5c835f6b131b90a22ac75334877` passed Rust Core Tests run [#45997726375](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45997726375) on Ubuntu, Windows and macOS. The parser robustness fixes are validated by that matrix; the flag semantics discrepancy remains unresolved.
 
 PR #107 has been reconciled onto the validated #106 head in merge commit `e013d8e0fa5be7e14e0a4ed38a50bfe5cdeda5bb`. Exact-head Contract Validation [#45998186236](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998186236) was in progress and Rust Core Tests [#45998186291](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998186291) queued at the last poll. These workflows must complete on the reconciled commit before #107 is considered CI-green.
+
+
+## Current-head scoped review — PR #175 macOS bulk-record parser (2026-12-05)
+
+Reviewed PR #175 at exact head `53d9285c7b1410431c095b786f9e1434473ef6c9`; review comment #6201879012. No blocking defect was found in the scoped parser/request correction. The live `getattrlistbulk` request sets `ATTR_CMNEXT_NOFIRMLINKPATH` in `attrs.forkattr` and uses `FSOPT_ATTR_CMN_EXTENDED`, matching the parser's required returned bitmap. The parser checks record/reference/cursor arithmetic, signed offsets, alignment, payload bounds/overlap, returned attributes, per-entry errors and NUL termination.
+
+Exact-head Rust Core Tests [run #46455375665](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46455375665) passed Ubuntu, macOS and Windows. The macOS job compiled the C probe with strict clang flags and executed it; logs contain native observations for Users, Library, System, private, Applications and usr. Nested APFS fixture preparation, boundary verification and cleanup passed.
+
+The declared parent branch advanced by one documentation-only commit; PR #175 is 1 ahead / 1 behind and diverged at the previous base, though GitHub reports mergeable=true. The descendant PR #176 adds independent descriptor-query continuation after path API errors and synthetic parser fixtures. This remains diagnostic-only; issue #74 and independent native security review are still acceptance gates.
