@@ -1,4 +1,4 @@
-import { consumeModelStream, MAX_ERROR_BODY_BYTES, MAX_STREAM_LINE_BYTES, MAX_STREAM_TOTAL_BYTES } from '../providers/streaming';
+import { consumeModelStream, MAX_ERROR_BODY_BYTES, MAX_STREAM_EVENT_BYTES, MAX_STREAM_LINE_BYTES, MAX_STREAM_TOTAL_BYTES } from '../providers/streaming';
 
 function responseFrom(chunks: string[], status = 200): Response {
   const encoder = new TextEncoder();
@@ -45,6 +45,11 @@ describe('consumeModelStream', () => {
   });
   it('rejects an oversized line', async () => {
     await expect(consumeModelStream(responseFrom(['x'.repeat(MAX_STREAM_LINE_BYTES + 1)]), 'ollama-ndjson', () => undefined)).rejects.toThrow('maximum line size');
+  });
+  it('rejects an SSE event exceeding the event budget', async () => {
+    const line = 'data: ' + 'x'.repeat(60 * 1024) + '\n';
+    await expect(consumeModelStream(responseFrom([line.repeat(5) + '\n']), 'openai-sse', () => undefined))
+      .rejects.toThrow('maximum event size');
   });
   it('rejects a response exceeding the total byte budget', async () => {
     await expect(consumeModelStream(responseFrom([' '.repeat(MAX_STREAM_TOTAL_BYTES + 1)]), 'ollama-ndjson', () => undefined)).rejects.toThrow('maximum total response size');
