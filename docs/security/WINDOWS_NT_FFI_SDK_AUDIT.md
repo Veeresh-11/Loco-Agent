@@ -167,3 +167,48 @@ Reviewed PR #112 at exact head da6b484b908fc56364e43bbfa01aad0b3de85739. The sco
 Exact-head Rust Core Tests [#45949106596](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45949106596) passed all nine matrix jobs; Contract Validation [#45949106692](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45949106692) passed. Both Windows Server 2022/2025 jobs reported 124 passed / 0 failed / 1 ignored; the real secondary NTFS volume fixture and the all-zero/nonzero file-ID tests passed. macOS 15 arm64 and Intel each reported 130 passed / 0 failed / 1 ignored. These are exact-runner observations, not universal platform guarantees.
 
 Disposition unchanged: retain OBJ_DONT_REPARSE, post-open checks, and fail-closed behavior. The user-mode NtCreateFile documentation caveat remains unresolved; the tested matrix does not cover other Windows releases, architectures, filesystems, redirectors, or filter drivers. Keep PR #112 draft/open pending authoritative contract clarification and independent native security review.
+
+
+## Runtime probe test-strengthening review — 2026-12-05
+
+A scoped source review found that the previous probe allowed unflagged final/intermediate junction opens to fail and accepted any negative status from flagged opens. That meant the test could pass without proving that the unflagged call traversed the junction or that the flagged call failed specifically because of `OBJ_DONT_REPARSE`.
+
+The probe test now enforces both sides of the control:
+- Unflagged final-junction open must return NTSTATUS success and a handle.
+- Unflagged intermediate-junction open must return NTSTATUS success, a handle, and the outside sentinel bytes.
+- Flagged final and intermediate opens must return exactly `STATUS_REPARSE_POINT_ENCOUNTERED` (`0xC000050B`) and no handle.
+- Ordinary directory and file opens with `OBJ_DONT_REPARSE` remain positive controls.
+
+Source commit: `71dca10d119bff672f7c6b2a8a4c9d29be00bb9b`. The exact-head Rust Core Tests and Contract Validation workflows triggered by this source change must pass before this strengthening is accepted. Earlier runs #45362986206 and #45362986234 established successful baseline/flagged statuses on Windows Server 2022 and 2025, but do not validate the new stronger assertions until rerun.
+
+This remains a test-only probe. The runtime evidence is specific to the tested Windows Server builds and does not resolve the narrower public documentation wording or provide a universal API contract. Independent native security review remains required.
+
+
+### Exact-head validation of strengthened positive controls — 2026-12-05
+
+The follow-up probe assertions at head `c77f1f5fa64e0982dce4bb1f59155a9fd0a4b0ea` have now passed the full exact-head matrix:
+
+- Rust Core Tests [run #47470908527](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908527): all nine jobs passed — Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 arm64/Intel, and macOS 26 arm64/Intel.
+- Contract Validation [run #47470908516](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908516): passed.
+- Both Windows jobs completed the `Record raw Windows OBJ_DONT_REPARSE runtime statuses` step successfully, as well as the Windows SDK ABI compile, core unit tests, real secondary NTFS mount-point fixture, verification and detach steps.
+- Both Windows jobs reported 124 passed, 0 failed, 1 ignored. The workflow's raw-status probe step completed successfully on both Windows Server generations.
+
+This validates the stronger test assertions on the two hosted Windows Server builds and the listed OS matrix. It is not a universal Windows API contract, and the documented user-mode `NtCreateFile` support-scope caveat remains unresolved. Independent native security review remains required.
+
+
+## Exact-head review refresh — PR #184 OBJ_DONT_REPARSE positive controls (2026-12-05)
+
+- Re-fetched PR #184 at head `23809e8bcf66ebcd8a3e6a15fc6187f05d308b8e`, draft/open, targeting `test/macos-15-firmlink-matrix`. Its two-file scoped diff tightens `obj_dont_reparse_runtime_status_for_final_and_intermediate_junctions` and records the result in this audit.
+- The source now requires the unflagged final-junction open to return success and a handle; the unflagged intermediate-junction open must return success, a handle and the outside sentinel bytes. The flagged final and intermediate opens must return exactly `STATUS_REPARSE_POINT_ENCOUNTERED` (`0xC000050B`) and no handle. Ordinary directory/file opens remain positive controls.
+- The fixture uses `mklink /J` and first verifies the junction target through the ordinary Win32 path API. This makes a broken fixture fail before NTSTATUS interpretation. No defect was found in this narrow test-only diff.
+- Exact-head Rust Core Tests run `47471470006` completed successfully across all nine jobs. Both Windows Server 2022 and 2025 jobs passed the SDK ABI check, core unit tests, raw `OBJ_DONT_REPARSE` status probe, real NTFS volume-boundary fixture, and detach/cleanup. Ubuntu 22.04/24.04/26.04 and macOS 15/26 Intel/arm64 jobs passed their applicable native tests.
+- Exact-head Contract Validation run `47471470022` passed.
+- No submitted review approvals or inline review threads were present. This is a scoped PR diff review and hosted-runner observation only. It does not establish a universal user-mode `NtCreateFile` contract, nor does it replace independent Windows SDK/FFI/security review. Keep PR #184 draft/open pending independent review and branch ancestry review.
+
+
+## Scoped current-head review — PR #184 (2026-12-05)
+
+- Reviewed PR #184 code head `43192fe406e354084d6b6e4bb821beace8423012`, declared base `test/macos-15-firmlink-matrix` at `5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0`; compare 5 ahead / 0 behind, merge base equal to declared base, two changed files.
+- The test-only diff requires successful unflagged final/intermediate junction traversal with valid handles (and outside sentinel bytes for the intermediate case), exact `STATUS_REPARSE_POINT_ENCOUNTERED` for both flagged opens, and no returned handles on denial. It retains ordinary directory/file positive controls and validates the mklink-created junction via Win32 path resolution before interpreting native statuses. No blocking defect found in the scoped diff.
+- Exact-head Rust Core Tests #47475335390 passed all nine jobs; Contract Validation #47475335404 passed. Windows Server 2022 and 2025 both passed the SDK ABI check, unit tests, raw runtime probe, real NTFS volume-boundary fixture and detach/cleanup. Each Windows job reported 124 passed, 0 failed, 1 ignored. Both emitted the expected statuses: unflagged junction opens success (0x00000000), flagged junction opens STATUS_REPARSE_POINT_ENCOUNTERED (0xC000050B).
+- No formal review submissions or inline threads were present. Review comment #7431848993 records this scoped review. Evidence is limited to the two hosted Windows Server builds; it is not a universal user-mode NtCreateFile contract or independent security approval. Keep PR #184 draft/open pending independent review and full branch ancestry review.

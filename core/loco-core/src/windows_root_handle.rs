@@ -1053,41 +1053,44 @@ mod tests {
 
         let (baseline_final_status, baseline_final_handle) =
             nt_create_file_probe(parent, "junction", 0, true);
-        if baseline_final_status >= 0 {
-            assert!(baseline_final_handle.is_some(), "successful unflagged open must return a handle");
-            drop(baseline_final_handle);
-        } else {
-            assert!(baseline_final_handle.is_none(), "failed unflagged open must not return a handle");
-        }
+        assert_eq!(
+            baseline_final_status, 0,
+            "unflagged handle-relative open must follow the final junction as the positive control"
+        );
+        drop(baseline_final_handle.expect("successful unflagged final-junction open must return a handle"));
 
         let (flagged_final_status, flagged_final_handle) =
             nt_create_file_probe(parent, "junction", OBJ_DONT_REPARSE, true);
-        assert!(
-            flagged_final_status < 0 && flagged_final_handle.is_none(),
-            "OBJ_DONT_REPARSE must reject a final junction; raw NTSTATUS={:#010X}",
+        assert_eq!(
+            flagged_final_status,
+            STATUS_REPARSE_POINT_ENCOUNTERED,
+            "OBJ_DONT_REPARSE final-junction denial must report STATUS_REPARSE_POINT_ENCOUNTERED; raw NTSTATUS={:#010X}",
             flagged_final_status as u32
         );
+        assert!(flagged_final_handle.is_none(), "reparse denial must not return a handle");
 
         let (baseline_nested_status, baseline_nested_handle) =
             nt_create_file_probe(parent, r"junction\target.txt", 0, false);
-        if baseline_nested_status >= 0 {
-            let mut outside_bytes = Vec::new();
-            baseline_nested_handle
-                .expect("successful unflagged open must return a handle")
-                .read_to_end(&mut outside_bytes)
-                .unwrap();
-            assert_eq!(outside_bytes, b"outside-junction-sentinel");
-        } else {
-            assert!(baseline_nested_handle.is_none(), "failed unflagged open must not return a handle");
-        }
+        assert_eq!(
+            baseline_nested_status, 0,
+            "unflagged handle-relative open must traverse the intermediate junction as the positive control"
+        );
+        let mut outside_bytes = Vec::new();
+        baseline_nested_handle
+            .expect("successful unflagged intermediate-junction open must return a handle")
+            .read_to_end(&mut outside_bytes)
+            .unwrap();
+        assert_eq!(outside_bytes, b"outside-junction-sentinel");
 
         let (flagged_nested_status, flagged_nested_handle) =
             nt_create_file_probe(parent, r"junction\target.txt", OBJ_DONT_REPARSE, false);
-        assert!(
-            flagged_nested_status < 0 && flagged_nested_handle.is_none(),
-            "OBJ_DONT_REPARSE must reject intermediate junction traversal; raw NTSTATUS={:#010X}",
+        assert_eq!(
+            flagged_nested_status,
+            STATUS_REPARSE_POINT_ENCOUNTERED,
+            "OBJ_DONT_REPARSE intermediate-junction denial must report STATUS_REPARSE_POINT_ENCOUNTERED; raw NTSTATUS={:#010X}",
             flagged_nested_status as u32
         );
+        assert!(flagged_nested_handle.is_none(), "reparse denial must not return a handle");
 
         println!(
             "OBJ_DONT_REPARSE raw NTSTATUS: ordinary_directory={:#010X}, ordinary_file={:#010X}, final_junction_unflagged={:#010X}, final_junction_flagged={:#010X}, intermediate_junction_unflagged={:#010X}, intermediate_junction_flagged={:#010X}, expected_reparse_status={:#010X}",
