@@ -151,3 +151,19 @@ This narrows reliance on wall-clock time during a process lifetime, but does not
 Reviewed PR #88 at exact head f5ea3aab794ecf752a4c107cfeb325d262fc1e92; review comment #6202261430. The monotonic deadline map is capped at 1,024 and prunes expired entries before admission; exact-head Rust Core Tests #45326385333 and Contract Validation #45326385313 passed.
 
 Blocking lock inversion: issue takes deadline-cache mutex then SQLite transaction, while consume takes SQLite IMMEDIATE transaction then deadline-cache mutex. The five-second busy timeout can break the cycle but cause spurious failures. Both paths also sample wall/monotonic clocks before the SQLite lock, allowing stale expiry after lock wait. Descendant #89 fixes lock ordering; #90 fixes post-lock clock sampling and adds deterministic wait tests. Keep #88 draft/open pending descendant fixes and independent review.
+
+
+## PR #88 exact-head review refresh — 2026-12-05
+
+Re-reviewed PR #88 at live head `5d079655e852fc4144845cc5cf1f63260d347904`. Its unique source delta from the previous reviewed head `f5ea3aab794ecf752a4c107cfeb325d262fc1e92` is documentation-only (`docs/security/APPROVAL_TRUST_BOUNDARY.md`); the Rust implementation remains unchanged. Against declared base `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602`, the branch is 4 commits ahead / 0 behind. The current PR #88 head is now the base head used by the live PR #89 branch; no integration is authorized by this fact alone.
+
+### Current source findings
+- The in-memory monotonic deadline cache remains capped at 1,024 entries and prunes expired entries before admission; capacity rejection is fail-closed.
+- **Blocking lock-order inversion remains in this branch's source:** `issue()` acquires and holds the global deadline-cache mutex before opening/committing its SQLite transaction, while `consume()` obtains an IMMEDIATE SQLite transaction before acquiring that mutex. Concurrent issue/consume can wait in opposite lock order and stall until SQLite's busy timeout breaks one side with an error. The capacity helper test does not cover concurrent issue/consume lock ordering.
+- **Inherited stale-clock issue also remains in this branch's source:** both `issue()` and `consume()` sample wall and monotonic clocks before acquiring their SQLite write lock. A busy wait can cross expiry while subsequent checks use stale readings.
+- Descendant PR #89 changes issuance to SQLite transaction → cache mutex ordering and adds commit-failure cache cleanup. Descendant PR #90 moves clock sampling after IMMEDIATE transaction acquisition and adds deterministic busy-handler lock-wait tests. Those fixes must be validated on their own exact heads and integrated through a reconciled stack; they do not make this PR #88 head independently safe.
+
+### Exact-head validation and disposition
+- Exact-head Rust Core Tests #47508077732 passed all three platform jobs: Ubuntu Linux bind/distinct-filesystem fixtures, macOS nested APFS/firmlink metadata fixtures, and Windows NTFS mountpoint fixture. Contract Validation #47508077733 passed schema validation, TypeScript digest vectors and Rust core tests. These runs validate the PR #88 head, but green CI does not close the two source findings above.
+- One author-associated COMMENTED review submission exists at prior head `f5ea3a...`; no inline review threads. No independent security approval is established.
+- PR #88 remains draft/open. GitHub reports mergeable=true against its declared base, but the branch still contains the lock-order and stale-clock defects. **Disposition: exact-head refresh complete; do not accept or merge PR #88 independently.** Keep it dependent on the corrected PR #89/#90 descendants, reconciled ancestry, their exact-head cross-platform CI, and independent security review. Approval remains prototype-only; no production writes or commands.
