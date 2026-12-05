@@ -5572,3 +5572,33 @@ The second `Repository-wide branch review register` table earlier in this tracke
 3. Reconcile PR #179/#180 stale/diverged parent ancestry against the live `build/authority-native-artifact-matrix` branch; do not merge by guessing or force-pushing.
 4. Continue with PR #181, then #182/#183 and the remaining code-bearing branch inventory in dependency order. Keep independent security review distinct from author-associated self-review.
 
+
+
+## Execution update — 2026-12-05: PR #181 audit-event DTO/schema parity fixes
+
+### PR #181 — scoped review findings and remediation
+- Current PR head after review documentation: `64e45b95ffdce459cc9bd95d53fc2d5ad757c616`; code/test head: `68d32499cd14fea21fd93a4efd143625576ce19d`.
+- Found two concrete contract-parity defects:
+  1. The JSON Schema rejects unknown top-level fields via `additionalProperties: false`, but Rust `AuditEvent` deserialization silently ignored unknown fields because the DTO lacked Serde `deny_unknown_fields`.
+  2. Rust accepted lowercase `t` and `z` in timestamps, while the pinned `rfc3339-validator==0.1.4` used by the Python FormatChecker requires uppercase `T` and `Z` ([package source](https://sources.debian.org/src/rfc3339-validator/0.1.4-2/rfc3339_validator.py)).
+- Fixed:
+  - `92165af5412f3d7e935256a3652eaf24e7da6a96`: add Serde `deny_unknown_fields`, add Rust unknown-field deserialization test, enforce uppercase `T`/`Z` in Rust and add negative cases.
+  - `2016cd9bba3fe7ebad45ca77634d9d4799a7a0e6` and `4006f88fe12b181d9277df0286509e0d8580d15f`: add explicit canonical uppercase timestamp pattern to the schema; correct fractional-second pattern escaping.
+  - `68d32499cd14fea21fd93a4efd143625576ce19d`: add Python schema tests rejecting lowercase `t`, lowercase `z`, and both.
+  - `64e45b95ffdce459cc9bd95d53fc2d5ad757c616`: record the finding/remediation in `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- Review discussion comment #7439182604 posted; PR body updated.
+- **Exact-head validation pending:** no Rust Core Tests or Contract Validation workflow runs are currently visible for code head `68d3249...` or docs head `64e45b9...`. GitGuardian passed on the code head but does not validate compilation/schema behavior. Earlier green runs #47478500969, #47478500914 and #47478500916 predate these fixes and do not validate them.
+- PR #181 remains open/draft. No independent review approval is present; author-associated comments do not satisfy that gate.
+- Live parent `build/authority-native-artifact-matrix` is `d5133c1e58e54982173035c223a993d6eab8b09f`; compare PR #181: 21 ahead / 4 behind, diverged at declared base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; GitHub reports `mergeable=false`. Do not merge until ancestry is reconciled.
+
+### Updated review queue
+1. Obtain exact-head Rust Core Tests and Contract Validation for PR #181; fix any failures.
+2. Continue with PR #182 — canonical action digest vectors/consumers — rechecking the live head, Rust/TypeScript/Node/Python parity, and current-parent ancestry before reusing earlier CI evidence.
+3. Then review PR #183 and the remaining code-bearing branch inventory in dependency order.
+
+### Repository-wide review state
+- Branches inventoried: 190 (100 + 90; third page empty).
+- **All branches reviewed: NO.** The branch census is not a completed code review. Each branch still needs exact-head review, unique diff/ancestry, PR association, tests and security impact recorded.
+- Open-PR query still returns a maximum of 100 newest records, not a complete census.
+- No PRs merged/closed, no branches deleted, and no privileged operation enabled.
+
