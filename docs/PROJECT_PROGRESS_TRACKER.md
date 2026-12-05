@@ -1493,15 +1493,15 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/typescript-eslint-v8-remediation` | Pending — branch-level source review not yet completed |
 | `security/typescript-operation-regression-gate` | Pending — branch-level source review not yet completed |
 | `security/windows-bounded-file-snapshot` | Scoped combined-source review completed at code head `1c79373`; FILE_ID_INFO ported; exact-head Rust/contract CI not found; full branch ancestry and independent native review pending |
-| `security/windows-ffi-x64-abi` | Pending — branch-level source review not yet completed |
+| `security/windows-ffi-x64-abi` | PR #64 scoped review completed: x86_64-only compile gate and repr(C) size/alignment/offset assertions; code-head Rust matrix + Contract Validation passed; latest docs-inclusive head has Contract pass and Windows Rust job pending; independent native review pending |
 | `security/windows-file-id-info` | PR #66 scoped source diff reviewed; FILE_ID_INFO implementation selectively ported to #53; exact-head CI passed on #66 head; full branch ancestry and independent review pending |
-| `security/windows-native-root-prototype` | Pending — branch-level source review not yet completed |
+| `security/windows-native-root-prototype` | PR #52 scoped source review and parent reconciliation completed; 17 ahead / 0 behind PR #51; CI passed, but NTFS handle-bound admission, real mounted-folder-root test, precise rename assertions, explicit symlink skip, and FFI review remain open |
 | `security/windows-ntfs-allowlist` | PR #67 scoped implementation review completed; handle-bound query and NTFS policy tests; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
-| `security/windows-path-validation-cases` | Pending — branch-level source review not yet completed |
-| `security/windows-root-handle-acquisition-gate` | Pending — branch-level source review not yet completed |
-| `security/windows-root-handle-proof` | Pending — branch-level source review not yet completed |
+| `security/windows-path-validation-cases` | PR #45 scoped review completed: fixed nondeterministic atomic-replacement capture test and actual tab/newline control-character inputs; code and docs-inclusive exact-head Rust matrix + Contract Validation passed; full ancestry and independent review pending |
+| `security/windows-root-handle-acquisition-gate` | PR #47 scoped design review completed; clarified dependency on trusted-root gate, handle-bound NTFS-only admission and selected-mounted-root rejection; docs-only; full ancestry and independent review pending |
+| `security/windows-root-handle-proof` | PR #51 scoped design review completed; two findings resolved at specification level: handle-bound NTFS-only filesystem query and explicit rejection of selected mounted-folder roots; implementation proof/tests remain outstanding; full ancestry pending |
 | `security/windows-snapshot-acquisition-design` | Pending — branch-level source review not yet completed |
-| `security/windows-superscript-device-names` | Pending — branch-level source review not yet completed |
+| `security/windows-superscript-device-names` | PR #48 scoped review completed against Microsoft reserved-name list; all six COM¹–COM³/LPT¹–LPT³ forms and extension cases covered; code-head Rust matrix + Contract Validation passed; latest docs-only head has no fresh workflow run observed; full ancestry and independent review pending |
 | `security/workspace-snapshot-adapter-contract` | Pending — branch-level source review not yet completed |
 | `security/workspace-snapshot-adapter-research` | Pending — branch-level source review not yet completed |
 | `security/workspace-snapshot-contract-v1` | Pending — branch-level source review not yet completed |
@@ -1525,7 +1525,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/windows-final-file-mutation-race` | PR #59 scoped test review completed; finding remains: shared-start barrier does not prove writer/capture overlap; exact-head Rust matrix + Contract Validation passed; full branch ancestry pending |
 | `test/windows-intermediate-reparse-race` | PR #57 deterministic installed-junction capture handshake implemented and source-reviewed; exact-head Rust matrix (Ubuntu/Windows/macOS) and Contract Validation passed; full branch ancestry and independent Windows review pending |
 | `test/windows-junction-race-retry` | PR #119 scoped diff reviewed: bounded 250-attempt retry only for Windows sharing violation 32, 2 ms delay, other errors fail immediately; PR #119 merged; branch is 19 commits behind merged base (no unique active diff); full ancestry review pending |
-| `test/windows-obj-dont-reparse-runtime-probe` | PR #120 merged; scoped runtime-probe review found weak optional baselines/any-negative status; strengthened in follow-up PR #184 with mandatory positive controls and exact STATUS_REPARSE_POINT_ENCOUNTERED assertions; exact-head CI queued; full ancestry and independent native review pending |
+| `test/windows-obj-dont-reparse-runtime-probe` | PR #120 merged; follow-up PR #184 strengthens mandatory unflagged positive controls and exact STATUS_REPARSE_POINT_ENCOUNTERED assertions; latest docs-inclusive head #23809e8 exact-head Rust matrix (9 jobs, including Windows Server 2022/2025) + Contract Validation passed; Windows raw-status probe step passed on both; independent native review pending |
 | `test/windows-preexisting-share-conflict` | PR #65 scoped test review completed; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 | `test/windows-real-volume-mountpoint` | Scoped workflow/test review completed: VHDX-backed secondary NTFS mount fixture is explicitly prepared, exercised via ignored native test, and detached; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent native review pending |
 | `test/windows-sdk-abi-probe` | PR #117 merged; scoped C11/MSVC SDK ABI probe review completed; exact-head Rust matrix passed including Windows Server 2022/2025 SDK compile steps; branch 26 commits behind current base with no unique diff; full ancestry review pending |
@@ -1976,3 +1976,56 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - Contract Validation #47470908516 passed.
 - Rust Core Tests #47470908527: Ubuntu 22.04/24.04/26.04 and macOS 15 passed; Windows Server 2022/2025 and macOS 15 Intel/26/26 Intel were still running at latest poll.
 - PR #184 remains open/draft. Do not mark the probe strengthening complete until both Windows Server jobs pass and the exact NTSTATUS assertions execute.
+
+
+## Execution update — 2026-12-05: path validation, Windows root gate, native ABI review
+
+### PR #184 — strengthened OBJ_DONT_REPARSE runtime probe
+- Exact code head `c77f1f5fa64e0982dce4bb1f59155a9fd0a4b0ea` passed Rust Core Tests [#47470908527](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908527): all nine jobs passed (Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 arm64/Intel, macOS 26 arm64/Intel). Contract Validation [#47470908516](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908516) passed.
+- Documentation-inclusive head `23809e8bcf66ebcd8a3e6a15fc6187f05d308b8e` also passed Rust Core Tests [#47471470006](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471470006) and Contract Validation [#47471470022](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471470022).
+- Both Windows jobs executed the raw `OBJ_DONT_REPARSE` runtime-status probe step successfully, as well as the SDK ABI compile, unit tests, real secondary NTFS mount fixture, verification and detach. Each Windows job reported 124 passed / 0 failed / 1 ignored.
+- Updated `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` with exact evidence (commit `23809e8bcf66ebcd8a3e6a15fc6187f05d308b8e`). PR #184 remains draft/open; API documentation-scope caveat and independent native review remain unresolved.
+
+### PR #45 — portable path-validation test review and fixes
+- Reviewed the two-file test diff. Found that the atomic replacement test's shared-start barrier did not guarantee any capture happened after a replacement, and tab/newline inputs were literal backslash+t/backslash+n strings rather than control characters.
+- Added a deterministic 100-iteration writer-ready/reader-done handshake around atomic renames, retained the concurrent stress phase, and asserted each deterministic capture's payload, byte length and digest. The test collects failures and asserts after joining the writer to avoid stranding it.
+- Corrected path tests to use actual tab and newline characters, plus DEL.
+- Added `docs/security/PORTABLE_SNAPSHOT_PATH_VALIDATION.md`; PR #45 description/comment updated. Code head `42036dd7965060c61293867b8d2b0478b8182272`: Rust Core Tests #47471336406 and Contract Validation #47471336315 passed. Docs-inclusive head `4ca1bd706f37fcb03bb994c32af94acd487b2f5e`: Rust Core Tests [#47471492740](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471492740) passed Ubuntu/Windows/macOS; Contract Validation [#47471492782](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471492782) passed.
+- PR #45 remains draft/open pending independent security review and full ancestry review.
+
+### PR #48 — Windows superscript device names
+- Reviewed implementation against Microsoft's reserved-name list. All six COM¹/²/³ and LPT¹/²/³ forms are explicitly included; tests cover bare forms and representative lower-case prefix/extension variants. The component stem before the first dot is checked, so extensions are covered.
+- Added `docs/security/WINDOWS_SUPERSCRIPT_DEVICE_NAMES.md` with the source and scope limits.
+- Code head `1daa799d3366f79b50a057863baf12c1ab3b53fa`: Rust Core Tests [#47471414918](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471414918) passed Ubuntu/Windows/macOS; Contract Validation [#47471414965](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471414965) passed. The later docs-only head `91f0d7eb872e73daca539adc8f119c5e27b1c325` has no fresh workflow run observed at this poll.
+- PR #48 remains draft/open pending independent security review.
+
+### PR #51 — trusted root acquisition design gate
+- Updated `docs/security/WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md` to resolve two prior design findings at specification level:
+  1. Require `GetVolumeInformationByHandleW` on the retained root/descendant handle, exact NTFS-only allowlist, and fail-closed query/name handling; explicitly reject path-based filesystem queries.
+  2. Explicitly reject a selected workspace that is itself a mounted-folder root; resolver must preserve the containing volume and mount-point component or fail closed, never silently substitute the mounted target volume root.
+- PR #51 remains draft/open. This resolves design ambiguity only; the native resolver and selected-mounted-root adversarial test remain required.
+
+### PR #47 — overall Windows snapshot design
+- Reviewed its 26-line documentation refinement; it correctly separates trusted-root acquisition from component-wise relative traversal, combines reparse controls with post-open inspection, and retains no-fallback behavior.
+- Added a cross-reference to the detailed PR #51 root-acquisition gate and recorded that PR #52 implementation findings remain blockers. PR #47 remains draft/open and design-only.
+
+### PR #52 — native root prototype
+- Reconciled PR #52 with the latest PR #51 specification using merge commit `adede4ddca427c745161a12b2dea161ece9959c6`; PR #52 is 17 ahead / 0 behind its current base.
+- Updated the prototype note and PR description with the still-open implementation findings: `GetDriveTypeW` is not filesystem admission; no real secondary-volume mounted-folder-root test; rename assertions accept any error and do not verify identity; symlink creation silently returns; native FFI/status handling needs independent review.
+- Latest head `734821010223f29849f7405f99ed39a6aed5296a`: Rust Core Tests [#47471702603](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471702603) passed Ubuntu/Windows/macOS; Contract Validation [#47471702636](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471702636) passed. CI success does not close these review findings. PR #52 remains draft/open.
+
+### PR #64 — Windows x64 ABI gate
+- Reviewed the explicit x86_64-only Windows compile gate and compile-time size/alignment/offset assertions for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`. No defect found in this scoped diff.
+- Code head `624a106af15542a7863f10a04a38d5e550c1c28c`: Rust Core Tests #45181579566 passed Ubuntu/Windows/macOS; Contract Validation #45181579594 passed.
+- Latest documentation-inclusive head `91e9dd335f020caa30df5d9206c465202c574027`: Contract Validation [#47471799466](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471799466) passed; Rust Core Tests [#47471799463](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471799463) has Ubuntu/macOS passed and Windows still in progress at last poll.
+- Scope remains x86_64 only. Independent native review remains required.
+
+### Current branch census and review status
+- Current GitHub branch pages: 186; tracker register rows: 186 unique; missing branch names: 0; stale register names: 0.
+- **All branches reviewed: NO.** This turn completed scoped reviews for PRs #45/#47/#48/#51/#52/#64/#184, but full source and ancestry review across all 186 branches and independent native security review remain incomplete.
+- No PRs were merged or closed and no branches were deleted during this execution. All listed PRs remain draft/open.
+
+### Next task
+1. Complete PR #64's exact documentation-inclusive Windows Rust job; update tracker if it passes/fails.
+2. Implement PR #52's handle-bound NTFS-only admission and selected-mounted-folder-root adversarial test, tighten rename error/identity assertions, and make symlink skip reporting explicit. Re-run exact-head Windows tests.
+3. Continue the remaining root-proof/path-validation branch queue, then resume the global branch/ancestry audit. Keep the Windows adapter unavailable until the native gates and independent review pass.
