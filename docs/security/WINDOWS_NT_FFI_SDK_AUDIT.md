@@ -222,3 +222,26 @@ The test requires a valid unflagged positive control for both final and intermed
 Exact code-head Rust Core Tests [run #47475335390](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47475335390) passed all nine jobs; Contract Validation [run #47475335404](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47475335404) passed. Both Windows Server 2022 and 2025 jobs passed the SDK ABI check, core tests, raw runtime status probe, real NTFS volume fixture and detach/cleanup.
 
 No blocking defect was found in this scoped test-only diff. The PR API reports `mergeable=false`, although compare reports 6 ahead / 0 behind and merge base equal to declared base; reconcile this discrepancy before any merge. This review is author-associated, not independent security approval. Evidence remains limited to Windows Server 2022 build 20348 and Windows Server 2025 build 26100, x64/NTFS; it does not establish a universal user-mode `NtCreateFile` contract or resolve the documented API caveat. Keep PR #184 draft/open pending mergeability reconciliation, full branch ancestry review and independent Windows/native security review.
+
+
+## Scoped current-head review — PR #184 OBJ_DONT_REPARSE positive controls (2026-12-05)
+
+Reviewed the live PR #184 diff at PR head `5316e2a70be13cc4b41846bda45b99954fa0c02b`. The current PR includes a test-source change in `core/loco-core/src/windows_root_handle.rs` and this evidence document. The source change is the strengthened final/intermediate junction probe.
+
+### Review result
+No blocking defect was found in this scoped test-only change:
+- The unflagged final-junction open must return NTSTATUS success and a handle.
+- The unflagged intermediate-junction open must return success and a handle, and read the expected outside-junction sentinel bytes.
+- The flagged final and intermediate opens must return exactly `STATUS_REPARSE_POINT_ENCOUNTERED` (`0xC000050B`) and return no handle.
+- The existing ordinary directory/file positive controls remain in the test.
+- The probe is diagnostic/test-only; production path acquisition and authorization behavior are unchanged.
+
+### Exact-head and ancestry evidence
+- Live PR head: `5316e2a70be13cc4b41846bda45b99954fa0c02b`.
+- Commit `5316e2a70be13cc4b41846bda45b99954fa0c02b` is documentation-only after code head `43192fe406e354084d6b6e4bb821beace8423012`; the native test source is unchanged after that tested code head.
+- Exact code-head Rust Core Tests [run #47475335390](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47475335390) passed all nine matrix jobs; Contract Validation [run #47475335404](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47475335404) passed. Both Windows Server 2022 and 2025 jobs passed the SDK ABI check, core tests, raw runtime status probe, real NTFS volume fixture and detach/cleanup.
+- The current documentation-only PR head has no PR-event workflow runs visible in the commit-workflow lookup. The above tests remain applicable to the unchanged source code, but are not claimed as a new CI run on the documentation commit.
+- Compare against declared base `test/macos-15-firmlink-matrix` (`5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0`): 7 commits ahead / 0 behind, merge base equals declared base. GitHub PR metadata still reports `mergeable=false`; reconcile this state before merge.
+
+### Limits and disposition
+The runtime evidence is limited to Windows Server 2022 build 20348 and Windows Server 2025 build 26100, both x64/NTFS. It does not establish a universal user-mode `NtCreateFile` contract or resolve the function-specific documentation/support-scope caveat. Existing `OBJ_DONT_REPARSE`, post-open reparse checks and file-identity checks must remain fail-closed. No independent Windows/native security approval is present; this is author-associated scoped review only. Keep PR #184 draft/open pending mergeability reconciliation, full branch ancestry review and independent native security review.
