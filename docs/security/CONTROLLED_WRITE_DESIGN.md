@@ -513,3 +513,12 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Authority Native Artifact Builds run [#47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932): all four target-specific binary build jobs succeeded; the dependent VSIX packaging job remained **in progress** at this check. This packaging workflow is supplementary to the parser test gate.
 - PR #178 exact-head Rust and contract CI gates are green. PR #178 remains draft/open with no independent review submissions or inline threads. It is therefore **CI green; independent review pending**, not complete or merge-approved.
 - The parser implementation has now passed exact-head compilation and adversarial tests across all nine Rust CI targets. Proposal-ID grammar parity and shared identifier vectors remain open follow-up work.
+
+
+## Scoped current-head review — PR #179 canonical proposal ID parity (2026-12-05)
+
+Reviewed PR #179 at exact head `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8`; review comment #6201846593. No blocking defect was found in the five-file scoped change. Rust and TypeScript enforce the same 1–128 ASCII proposal-ID grammar; shared vectors cover whitespace, Unicode, line separators, controls and length boundaries. The TypeScript client validates the outbound ID and requires the returned decision ID to equal the original request ID before accepting the response.
+
+Exact-head Rust Core Tests [run #47387739901](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387739901) passed all nine jobs; TypeScript CI [run #47387740104](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387740104) passed Node 20/22; Contract Validation [run #47387739935](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387739935) passed. Native Artifact Builds [run #47387740534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387740534) attempt 1 cancelled the aarch64 macOS job and skipped VSIX packaging. Attempt 2 was requested; at this review update the aarch64 job is in progress and other three target builds passed. Do not claim native artifact completion until VSIX packaging finishes.
+
+The branch is 9 ahead / 0 behind its declared base and GitHub reports mergeable=true. This is an author-associated scoped review, not independent security approval. Keep PR #179 draft/open pending native artifact rerun, independent review and full ancestry audit.
