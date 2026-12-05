@@ -4600,7 +4600,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `investigate/macos-stat-firmlink-flags` | `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` | Pending: refresh exact-head review |
 | `main` | `a9a77ea4d7c2323598684142037650d8b184e655` | Pending: refresh exact-head review |
 | `security/approval-store-concurrent-consumption` | `d2aa4476c85337b64376b4b9eafae101c3173e0c` | Scoped exact-head concurrency review complete; Rust Core Tests and Contract Validation green on original code head; independent approval, trusted time, durable-store integrity and write-commit coupling pending |
-| `security/approval-store-input-bounds` | `9cedb9ddbbdd80ce8e8132985b788ea20cf6f7ea` | Scoped exact-head review refreshed; challenge-ID byte-length/control-character finding remains open; exact-head CI green but missing regression cases; independent approval and trusted-time/durable-store/write-coupling gates pending |
+| `security/approval-store-input-bounds` | `1894585aa11a6122986e642b5275b8ec9042c3e7` | Challenge-ID finding remediated in code head `26cc29f...`: shared printable-ASCII 128-byte validator enforced in issue/consume/binding; boundary, overlength, Unicode and control/NUL tests added; exact-head Rust/Contract runs on code head and docs head pending; independent review and trusted-time/durable-store/write-coupling gates pending |
 | `security/bound-approval-challenge-cache` | `12fe399c5c59cda18a5bb41ee26c28c130970e4b` | Exact-head source unchanged since prior review; 1,024-entry cap verified; lock-order inversion and pre-lock clock sampling remain in this branch; current-head Rust Core Tests #47525250843 and Contract Validation #47525250834 passed; independent review and stack acceptance pending |
 | `security/invalidate-approval-challenges-on-restart` | `055a36b0a6eb8a3696c549f821c3b02e819e82dd` | Scoped source review complete at code head `4763e74...`; inherited pre-lock clock defect and missing subprocess restart test block acceptance; independent review pending |
 | `security/linux-intermediate-directory-race-tests` | `c4371895e3d7e447aa05c5a694f2c6d76575c186` | Pending: refresh exact-head review |
@@ -5541,3 +5541,26 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 
 ### Next task
 - Reconcile PR #88 → #89 → #90 in dependency order using a git-enabled checkout: bring #89 onto current #88, then #90 onto the resulting #89, preserve the post-lock clock fix and Windows race correction, and inspect the complete resulting diff. Re-run exact-head Ubuntu, Windows, macOS and Contract Validation after reconciliation. Then add a real subprocess restart test / single-authority lifecycle enforcement and obtain independent security review before any acceptance decision. Keep **All branches reviewed: NO**.
+
+
+## Continuation execution — PR #79 approval-store challenge-ID bounds (2026-12-05)
+
+### Review and remediation
+- Continued from the approval-stack work and selected the next pending security-sensitive coding-review row, `security/approval-store-input-bounds`, PR #79.
+- Refreshed PR metadata, unique diff, base ancestry, comments, review submissions, inline threads and exact-head workflows. PR #79 was at code head `659b6c07e2331454a46a74576b48ac3993d95975`, 1 ahead / 0 behind declared base `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`. The source still allowed arbitrarily long IDs and only rejected whitespace-only IDs in store issue/consume and the standalone binding verifier. Prior exact-head CI #45323227325 and #45323227338 passed but did not cover this finding; no independent review or inline threads existed.
+- Implemented shared `is_valid_challenge_id()` in `approval_binding.rs`: ID must be non-empty printable ASCII, maximum 128 bytes (therefore no multibyte UTF-8), and contain no whitespace, NUL or other control characters.
+- Enforced the same validation in `ApprovalStore::issue()`, `ApprovalStore::consume()` before opening a transaction/lookup, and `verify_approval_binding()` for standalone callers.
+- Added regression tests for max accepted length, one byte over, Unicode/multibyte, NUL, line-feed and DEL controls, and invalid IDs rejected by both store entry points.
+- Code commit: `26cc29fb683e4ccad24f9e6d16c195d4efdea8be`. The PR branch then received a documentation-only review record commit `1894585aa11a6122986e642b5275b8ec9042c3e7` in `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- Compared against declared base: 4 commits ahead / 0 behind; merge base equals declared base. No merge/rebase was attempted. PR remains draft/open.
+
+### Validation and disposition
+- On code head `26cc29f...`, Rust Core Tests #47542985827 and Contract Validation #47542985885 were started. The Rust matrix includes Ubuntu, macOS and Windows jobs. At tracker update time both workflows were still in progress; do not mark them green.
+- The documentation-only head `1894585...` also has Rust Core Tests #47543019275 and Contract Validation #47543019298 queued/pending at tracker update time. These must complete before claiming current-head CI.
+- The challenge-ID source finding is **remediated in code, validation pending**. Independent security review remains absent. Trusted time, authenticated approval, protected durable storage/restart semantics, immediate target freshness and coupling between approval consumption and filesystem commit remain outside this PR and block production authorization.
+- PR #79 remains draft/open and unmerged. No PRs were closed and no branches deleted.
+
+### Branch inventory and next task
+- Re-fetched both live branch-search pages: **190 live unique branch names**. The Coding Review register contains **190 unique branch rows**, with **0 missing** and **0 extra/stale** branch names.
+- **All branches reviewed: NO.** The 183 pending/refresh/unresolved/blocked status matches are a queue indicator, not a precise count of never-reviewed unique deltas. Many branches still require exact-head refresh, unique-delta review, CI/ancestry validation and independent acceptance.
+- Next: inspect exact-head Rust Core Tests and Contract Validation for code head `26cc29f...` and current docs head `1894585...`; resolve any failures and add an independent review. Then resume approval-stack reconciliation (#88 → #89 → #90) in a Git-enabled checkout. Keep privileged writes, patch apply/restore and command execution disabled.
