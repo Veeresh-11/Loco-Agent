@@ -2339,3 +2339,13 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 1. Poll workflows for `3f265551279bb752bc0d3abd946b1d412f438cc8`. If they fail, inspect the failing Windows job logs and fix only the demonstrated issue.
 2. Once #52 exact-head validation is green, proceed to PR #53 reconciliation. Do not copy a sibling branch's code without preserving #53's bounded snapshot adapter and reviewing the merged result at its own head.
 3. Continue the 186-branch review inventory recorded in the preceding section. **All branches reviewed: NO.** A branch receives review credit only for its current head SHA and unique ancestry/diff.
+
+
+## Execution update — 2026-12-05: PR #52 follow-up validation scheduling status
+
+- The source assertion correction was committed as `3f265551279bb752bc0d3abd946b1d412f438cc8`; its first CI attempt (`47474085407` Contract Validation, `47474085799` Rust Core Tests) was cancelled after a subsequent documentation-only push updated the PR head. These cancelled runs are not validation evidence.
+- Added a source comment documenting why the Windows test asserts raw Win32 sharing codes rather than Rust `ErrorKind`; latest PR #52 branch head is now `a011062146f225b095d70f371c58d6fb30e47db4`. The code still checks only Win32 error 5/32 and verifies the original entries and object identities remain.
+- At the latest poll, no workflow runs or commit status checks were returned for `a011062146f225b095d70f371c58d6fb30e47db4`. Validation remains **not yet rerun / pending**. Do not infer a pass from the cancelled run or from the earlier failed run.
+- Security note `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` records the original Windows CI failure and the correction. PR #52 remains open/draft. The VHDX fixture cleanup passed on the earlier failed run, but selected-mounted-root test did not execute because the main Windows unit-test step failed first.
+- Next action: ensure GitHub Actions is triggered for the current PR head (or manually dispatch the repository's documented Rust Core Tests and Contract Validation workflows if permitted), then inspect exact-head Windows logs. Only after the selected-mounted-root test and fixture detach succeed can #52 move to the next acceptance gate.
+- Branch review census remains **186 branches; All branches reviewed: NO**. The full inventory is in the immediately preceding coding-review section. Do not close, merge, or delete branches during this incomplete audit.
