@@ -162,3 +162,12 @@ The test constructs an adapter directly from the root handle only inside the tes
 - **Acceptance remains blocked:** the PR body records the same-volume nested-firmlink fixture as unavailable/ignored. The successful nested APFS mount test is not evidence of a same-volume firmlink. The hosted runner's observed `SF_NOUNLINK` versus documented `SF_FIRMLINK` discrepancy also remains unresolved across the related firmlink work; do not infer a production firmlink guarantee from path metadata alone. Require authoritative Apple/XNU semantics reconciliation, a deterministic same-volume adversarial fixture (or explicitly unsupported/fail-closed scope), and independent native security review.
 - Keep PR #104 and dependent PR #103 open/draft. Do not merge this stack or describe macOS firmlink confinement as accepted. No branch refs changed.
 
+
+
+## Current-head scoped review — PR #104 bulk no-firmlink preflight (2026-12-05)
+
+Reviewed PR #104 at exact head `a1f325d8240180b3892625a26689120d7c09a8fb`; review comment #6201965900. No blocking defect was found in the scoped bulk-preflight implementation. The request asks for returned attributes, per-entry errors, name, flags and `ATTR_CMNEXT_NOFIRMLINKPATH` with extended-common mode. The parser validates returned bits, per-entry error, record/reference bounds, alignment, payload lengths, NUL termination and name/path non-overlap. The directory scan is bounded and uses a fresh open file description, checked cursor arithmetic and exact name matching.
+
+Added regression assertions for unaligned reference and payload offsets. Exact-head Contract Validation [run #47502976267](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502976267) passed; Rust Core Tests [run #47502976271](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502976271) passed Ubuntu, Windows and macOS (129 passed, 0 failed, 1 ignored on macOS).
+
+The live parent advanced three commits beyond the declared base; PR #104 is 16 ahead / 3 behind and diverged, though GitHub reports mergeable=true. Independent native review, same-volume nested-firmlink coverage and issue #74 remain open. Keep PR #104 draft/open pending parent reconciliation and final security audit.
