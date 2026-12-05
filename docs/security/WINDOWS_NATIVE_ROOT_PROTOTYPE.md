@@ -194,3 +194,19 @@ The current PR diff still contains the workflow fixture changes, the Windows nat
 A git-enabled checkout is still required to inspect the complete divergent graph, identify the 16 base-side commits and 20 head-side commits, resolve any same-file conflicts, and inspect the resulting merged tree. The connected repository operations available in this execution do not provide a conflict-resolved local worktree. **Do not merge, rebase, cherry-pick, force-update, or retarget this PR until that inspection is possible.**
 
 Disposition remains: keep PR #53 draft/open; exact-head Rust Core Tests and Contract Validation, full resolved-tree review, and independent Windows SDK/FFI/NTSTATUS/`OBJ_DONT_REPARSE` review remain required.
+
+
+
+## Final-file sharing regression test remediation — 2026-12-05
+
+At code head `eb13f2bffc5bd6304a7f242ab2d80eb77175adc8`, the Windows test `rejects_directories_and_pins_open_file_against_rename` was strengthened in response to the prior broad-`.is_err()` review finding.
+
+The test now:
+- Requires rename and write failures to report `ERROR_ACCESS_DENIED` (5) or `ERROR_SHARING_VIOLATION` (32), rather than accepting an arbitrary error.
+- Verifies the original `stable.txt` path remains and `moved.txt` is absent.
+- Reopens the file relative to the retained parent handle and compares the full handle-derived identity to the pinned handle.
+- Reads the original file and verifies its bytes remain `stable` after the denied rename/write attempts.
+
+This is a test-only change; production acquisition behavior is unchanged. The exact-head GitGuardian check passed [#145579961040](https://github.com/Veeresh-11/Loco-Agent/runs/145579961040). No exact-head Rust Core Tests or Contract Validation runs are currently visible for this commit. Do not close the test finding or claim validation complete until the Rust matrix and Contract Validation run on this exact SHA, including the Windows job.
+
+PR #53 remains draft/open and non-mergeable. Branch ancestry reconciliation and independent Windows-native FFI/ABI/NTSTATUS/OBJ_DONT_REPARSE review remain outstanding. Metadata-before/after checks remain best-effort mutation detection, not an atomic workspace snapshot.
