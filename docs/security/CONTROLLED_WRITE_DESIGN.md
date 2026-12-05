@@ -624,3 +624,14 @@ Keep the parent branch pending. The v2 schema/response contract gap, duplicate r
 - Align Rust audit-event validation and JSON Schema constraints with shared fixtures; test the timestamp format/length and detail bounds in both paths.
 - Complete the normative canonical digest edge-case tests in TypeScript and Python, ideally from common vectors.
 - Continue the parent branch's remaining unique-path ledger and inherited findings; then take the next pending exact-head product branch.
+
+
+## PR #140 current-head artifact workflow review — 2026-12-05
+
+Re-reviewed the native authority artifact workflow at current PR head after the previous review. The workflow builds four explicit target triples (Linux x86_64, Windows x86_64 MSVC, macOS arm64, macOS Intel), uploads uniquely named short-retention artifacts, and packages them only after the complete build matrix. The VSIX verification checks all four exact executable paths. The current PR-head run before the trigger adjustment, [#47392050946](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47392050946), passed all four native builds and the dependent VSIX packaging/contents-validation job.
+
+**Finding — medium: package-input path filters were incomplete.** Both `pull_request` and `push` triggers originally watched only `core/loco-core/**` and the workflow file. Changes to extension source, package manifests/lockfile, `.vscodeignore`, TypeScript configuration, resources, or package metadata could therefore change the VSIX while skipping the packaging and binary-presence verification job. The workflow path filters were expanded in commit `0ebc229b9f7682ef6b3df4fad6685595ee67e12d` to include `src/**`, `resources/**`, `package.json`, `package-lock.json`, `.vscodeignore`, `tsconfig*.json`, `README.md`, `CHANGELOG.md`, `LICENSE*`, in addition to the Rust source and workflow.
+
+The earlier supply-chain/reproducibility gates remain: actions use mutable major-version tags and the Rust toolchain uses floating `stable`; coordinate full-SHA action pinning with the immutable-action work and a pinned Rust toolchain with the toolchain branch. This workflow does not sign or attest artifacts, verify provenance, or prove runtime integrity. Treat PR-produced artifacts as untrusted build outputs, not release-trusted binaries.
+
+Validation status: the pre-adjustment exact-head run #47392050946 passed all five jobs. The trigger-filter correction is at commit `0ebc229b9f7682ef6b3df4fad6685595ee67e12d`; exact-head CI for that commit must be checked before considering the finding validated. Keep PR #140 draft/open; the current branch is still 25 ahead / 2 behind its live base, and its broader parent integration findings remain open.
