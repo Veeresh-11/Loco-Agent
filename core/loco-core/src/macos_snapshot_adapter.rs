@@ -159,7 +159,7 @@ fn parse_bulk_entry_record(record: &[u8]) -> Result<BulkEntryRecord, MacOsSnapsh
  let record_len = u32::from_ne_bytes(
   record[..4].try_into().map_err(|_| MacOsSnapshotAdapterError::InvalidRoot)?
  ) as usize;
- if record_len != record.len() {
+ if record_len != record.len() || record_len % 8 != 0 {
   return Err(MacOsSnapshotAdapterError::InvalidRoot);
  }
  let returned = unsafe {
@@ -277,7 +277,13 @@ fn bulk_entry_path_no_firmlink(parent: &File, name: &std::ffi::OsStr) -> Result<
   | ATTR_CMN_ERROR;
  attrs.forkattr = libc::ATTR_CMNEXT_NOFIRMLINKPATH;
 
- let mut buffer = vec![0u8; MAX_BULK_RECORD_BYTES];
+ let mut buffer_words = vec![0u64; MAX_BULK_RECORD_BYTES / std::mem::size_of::<u64>()];
+ let mut buffer = unsafe {
+  std::slice::from_raw_parts_mut(
+   buffer_words.as_mut_ptr().cast::<u8>(),
+   MAX_BULK_RECORD_BYTES,
+  )
+ };
  let mut scanned = 0usize;
  const MAX_DIRECTORY_ENTRIES: usize = 16 * 1024;
 
@@ -504,7 +510,8 @@ mod tests {
   let returned_offset = 4;
   let reference_offset = returned_offset + std::mem::size_of::<libc::attribute_set_t>();
   let path_offset = reference_offset + std::mem::size_of::<libc::attrreference_t>();
-  let record_len = path_offset + path.len();
+  let unaligned_record_len = path_offset + path.len();
+  let record_len = (unaligned_record_len + 7) & !7;
   let mut buffer = vec![0u8; record_len];
   buffer[..4].copy_from_slice(&(record_len as u32).to_ne_bytes());
   let mut returned: libc::attribute_set_t = unsafe { std::mem::zeroed() };
@@ -640,6 +647,12 @@ mod tests {
   let len = truncated.len() as u32;
   truncated[..4].copy_from_slice(&len.to_ne_bytes());
   assert!(parse_bulk_entry_record(&truncated).is_err());
+
+  let mut unaligned_group = valid.clone();
+  unaligned_group.pop();
+  let unaligned_len = unaligned_group.len() as u32;
+  unaligned_group[..4].copy_from_slice(&unaligned_len.to_ne_bytes());
+  assert!(parse_bulk_entry_record(&unaligned_group).is_err());
 
   let mut oversized = valid.clone();
   oversized[..4].copy_from_slice(&((MAX_BULK_RECORD_BYTES as u32) + 1).to_ne_bytes());
@@ -835,6 +848,9 @@ mod tests {
 
   assert!(attr_reference_range(
    32, 28, libc::attrreference_t { attr_dataoffset: 8, attr_length: 4 }, 1, 32
+  ).is_err());
+  assert!(attr_reference_range(
+   64, 25, libc::attrreference_t { attr_dataoffset: 8, attr_length: 4 }, 2, 32
   ).is_err());
  }
 
