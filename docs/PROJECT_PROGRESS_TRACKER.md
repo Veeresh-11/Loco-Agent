@@ -4516,3 +4516,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - PRs #52 and #53 remain open/draft; no PR merged or closed and no branch deleted.
 - No privileged writes, patch application, approval grants, command execution or sidecar launch enabled.
 - Secondary audit, branch consolidation and unwanted-branch/PR cleanup remain deferred until the existing TODOs and reviews are complete.
+
+### Branch register exact-head insertion — 2026-12-05
+- New live branch row inserted: `fix/native-filesystem-fixture-cleanup` — head `453f29ea50e233c00aeb8baf18cebb1e55313c32`; status **pending review**. Its current commit message is documentation-only; this does not substitute for inspecting its tree/unique delta.
+- Current live branch names: 187. Existing tracker names: 186 of 187. The inserted row closes the name-census gap; exact-head SHA and unique-delta audit remains pending for this branch and for every branch whose tip has advanced since its recorded review.
