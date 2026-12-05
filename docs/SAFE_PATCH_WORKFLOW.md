@@ -39,3 +39,15 @@ Restoring also creates a backup of the current file first, so the restore itself
 - The assistant chat does not yet convert generated code blocks into patch proposals automatically. The Command Palette workflow is the explicit entry point.
 - Backups live in the local VS Code extension storage and are not synchronized as a repository-level backup. Keep normal source control and backup practices.
 
+
+
+## PR #6 security review update — 2026-12-05
+
+A scoped review of the current TypeScript patch manager and streaming reader identified blockers that must be resolved before this feature stack can be treated as safe for privileged writes or untrusted provider responses.
+
+1. **Path-based write TOCTOU:** `PatchManager` resolves and checks a path, previews bytes, re-reads the target, creates a backup, re-reads again, and finally performs a path-based rename. A target or ancestor directory can change after the last comparison and before rename. The repeated path-based read does not make the final replacement atomic with respect to identity. A handle-relative/identity-checked commit primitive in the Rust authority is required; do not treat the TypeScript path writer as a security boundary.
+2. **Unbounded file reads:** the 2 MiB limit is checked using metadata before `readFile`, but the later path-based reads are not bounded. A replacement between stat and read can cause an arbitrarily large allocation. Backup restore reads the backup completely before checking its size. Reads must be from retained handles, bounded to limit + 1, with identity/metadata checks.
+3. **Unbounded provider error bodies:** the streaming error path uses `response.text()` and only then slices 500 characters, which still buffers the entire response. It must consume only a bounded prefix and cancel the reader.
+4. **Unbounded stream framing:** the SSE/NDJSON parser has no maximum buffer, event or total response size. A provider that omits newlines/event delimiters or sends a huge event can grow the extension-host buffer without limit. Add explicit caps and cancel/fail closed when exceeded.
+
+Inline review findings were submitted on PR #6 in review #6200968053. Exact-head workflow runs were not returned for current head `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614`. Current branch comparison against `main` is 48 ahead / 49 behind with merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`; GitHub reports mergeable=true, but the graph is divergent. Keep PR #6 unmerged until the path/handle, bounded-read, streaming-cap, and Rust-authority issues are addressed and the full stack is reconciled.
