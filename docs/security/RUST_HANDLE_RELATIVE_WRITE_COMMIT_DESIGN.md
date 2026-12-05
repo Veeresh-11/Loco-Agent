@@ -173,3 +173,66 @@ The review confirms the design's strong boundaries: handle-relative traversal is
 3. Specify recovery if replacement succeeds but post-commit identity/flush/cleanup verification fails. Never report ordinary success or blindly roll back; require durable operation state and fresh capture/approval after an indeterminate outcome.
 
 No runtime defect exists in this documentation-only PR. This is an author-associated first-pass review, not independent security approval. Keep PR #188 draft. No workspace write, patch, restore or command capability may be enabled until independent review and platform proof gates pass.
+
+
+## 13. Durable approval/commit operation state machine — review remediation (2026-12-05)
+
+This section closes the design ambiguity identified in the first-pass review. It specifies a fail-closed protocol; it does **not** claim that a database transaction and filesystem mutation are atomic or that the protocol alone solves same-user database tampering.
+
+### 13.1 Durable records and invariants
+
+The Rust authority must persist an operation record before entering the filesystem commit boundary. The record is keyed by a cryptographically random operation ID and binds:
+- challenge ID and approval-record version;
+- process/workspace registration epoch and registration identity;
+- canonical target path, parent identity and expected target identity;
+- snapshot contract version, content digest and byte length;
+- canonical action/patch digest and proposed-content digest;
+- selected platform primitive/capability version;
+- creation time, state version and bounded diagnostic outcome.
+
+The database must enforce uniqueness for both the challenge claim and operation ID. A challenge may have at most one operation claim. The operation ID is generated and owned by Rust; callers cannot choose or reuse it. State transitions use compare-and-update predicates inside SQLite transactions. The authority must use an IMMEDIATE transaction (or equivalently serialized durable claim) so competing processes/threads cannot both claim the same challenge.
+
+The persisted database is not itself an authenticator. Local ACLs, integrity/tamper protection, rollback resistance and recovery from database replacement remain separate security requirements. If the threat model includes a same-user attacker able to rewrite the authority database, this state machine is insufficient until that storage boundary is independently solved.
+
+### 13.2 States
+
+| State | Meaning | Permitted next states |
+|---|---|---|
+| `Issued` | Valid, unclaimed challenge; no operation owns it | `Reserved`, `Expired`, `Revoked` |
+| `Reserved` | One operation ID atomically claimed the challenge; no filesystem commit call has been entered | `CommitAttempted`, `Aborted` |
+| `CommitAttempted` | Durable intent recorded immediately before invoking the single accepted kernel primitive; outcome may become unknowable after a crash | `Committed`, `Aborted`, `Indeterminate` |
+| `Committed` | Primitive returned a documented success and required post-commit verification succeeded | terminal |
+| `Aborted` | A documented pre-commit failure proves no destination mutation occurred | terminal |
+| `Indeterminate` | Commit may have happened, or post-commit verification/flush/cleanup failed | terminal for this challenge; new capture and approval required |
+| `Expired` / `Revoked` | Challenge cannot be claimed | terminal |
+
+No transition from `Reserved`, `CommitAttempted`, `Committed`, `Aborted` or `Indeterminate` returns the challenge to `Issued`. A terminal operation record is retained under a bounded retention policy sufficient to reject replay and support diagnostics.
+
+### 13.3 Required transition protocol
+
+1. **Reserve:** after Rust validates the fresh capture, patch and approval binding, begin an IMMEDIATE transaction. Re-check challenge expiry, process epoch, registration binding, snapshot/action digests and unclaimed state using time sampled after acquiring the transaction. Insert the unique operation record and change the challenge from `Issued` to `Reserved` in the same transaction. Commit before staging/commit work proceeds. A uniqueness/conditional-update failure denies.
+2. **Stage:** create and write the bounded staging object through the retained parent handle. Flush it as required. A failure before the commit attempt may transition `Reserved` to `Aborted` only after the implementation proves the target was not modified; remove staging safely. The challenge remains consumed.
+3. **Arm commit:** immediately before the one kernel commit call, persist `CommitAttempted` with a compare-and-update from `Reserved`. If this durable transition cannot be confirmed, do not call the kernel primitive.
+4. **Invoke once:** call the accepted conditional primitive exactly once. Never retry automatically. A documented success proceeds to verification. A documented failure may become `Aborted` only if the OS contract guarantees that this result means no replacement occurred. Any error whose mutation semantics are not definitive becomes `Indeterminate`.
+5. **Finalize:** after documented success, verify the committed identity/content through retained handles and perform supported durability steps. Persist `Committed` only after those checks succeed. If verification, directory flush, cleanup, or durable finalization fails, persist/retain `Indeterminate` where possible and return a non-sensitive indeterminate result; never report ordinary success or attempt blind rollback.
+6. **Recover:** on process startup, every `Reserved` record may be safely finalized as `Aborted` only if the implementation can prove no commit call can have occurred before `CommitAttempted`; otherwise fail closed. Every `CommitAttempted` record without a durable terminal state is converted to `Indeterminate`. It is never replayed, retried or inferred successful from the target pathname or a leftover staging file. The associated challenge remains unusable and a new capture/approval is mandatory.
+
+### 13.4 Concurrency and crash properties
+
+- The unique challenge claim plus serialized conditional update ensures at most one request obtains `Reserved`; all competitors deny before the filesystem boundary.
+- Only the operation holding the durable `Reserved` → `CommitAttempted` transition may call the kernel primitive. The transition is single-use and is never reset.
+- A crash after persisting `CommitAttempted` but before the syscall is intentionally indistinguishable from a crash after the syscall but before recording its result. Recovery chooses `Indeterminate`, sacrificing availability rather than risking a duplicate write.
+- A crash after filesystem success but before database finalization is also `Indeterminate`; no blind replay or rollback is allowed.
+- A definite pre-commit failure can be `Aborted` only where the implementation can prove the kernel commit operation was never entered. A primitive error is not presumed to be a no-op without a documented guarantee.
+- Filesystem state and SQLite state are not one transaction. The protocol provides single-use reservation and conservative recovery, not cross-resource atomic commit.
+- Approval is not authenticated merely because the record exists. The separate human-authenticator and storage-integrity threat-model gates remain mandatory.
+
+### 13.5 Required deterministic tests
+
+Add barrier-controlled tests for: two concurrent reservations of one challenge (exactly one wins); crash after reservation; crash after `CommitAttempted` but before syscall; crash immediately after syscall but before finalization; definite no-op primitive failure; ambiguous primitive error; post-commit identity mismatch; directory flush failure; cleanup failure; database busy/commit failure at each transition; replay after restart; and database record rollback/tamper assumptions.
+
+For each test assert the durable state, challenge usability, operation-ID uniqueness, number of kernel primitive invocations, target bytes/identity, staging cleanup result and externally returned outcome. The crash-after-arm cases must end `Indeterminate` and must never invoke the primitive during recovery.
+
+### 13.6 Acceptance status
+
+This is a design-level resolution of the state-machine ambiguity, not implementation or proof of storage integrity. It does not close platform conditional-replacement proof, independent review, authenticated human presence, or same-user database tamper resistance. No writer may be implemented or enabled until those gates are separately accepted.
