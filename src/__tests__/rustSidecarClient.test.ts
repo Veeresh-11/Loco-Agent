@@ -73,6 +73,23 @@ describe('RustSidecarClient', () => {
     expect(decision.proposalId).toBe('p-1');
   });
 
+  it.each(['p-1\\n', 'p-1\\r', 'p-1\\u2028', 'p-1\\u2029'])(
+    'rejects proposal IDs with trailing line terminators before transport (%s)',
+    async proposalId => {
+      await expect(client.evaluate({ contractVersion: '1.0', proposalId }))
+        .rejects.toThrow(/invalid proposal ID/i);
+      expect(child.killed).toBe(false);
+    }
+  );
+
+  it.each(['a', 'A_1.z-9:x', 'x'.repeat(128)])(
+    'accepts valid ASCII proposal ID boundaries (%s)',
+    async proposalId => {
+      const decision = await client.evaluate({ contractVersion: '1.0', proposalId });
+      expect(decision.proposalId).toBe(proposalId);
+    }
+  );
+
   it('exposes optional runtime capabilities and clears them on shutdown', async () => {
     child.capabilities.push('macos_fcntl_getpath_nofirmlink', 'macos_attr_cmnex_nofirmlinkpath');
     expect(client.hasCapability('macos_fcntl_getpath_nofirmlink')).toBe(false);
