@@ -1766,3 +1766,40 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 - Refreshed inventory to 186 branches / 162 open PRs; recorded 11 new branches as pending.
 - Reviewed current PR #52/#53 heads and downstream fixes #66/#67. Updated the #53 security review note.
 - **All branches reviewed: NO.**
+
+ 
+## Execution update — 2026-12-05: PR #67 handle-bound NTFS admission implemented
+
+### Implementation completed
+- PR #67 branch `security/windows-ntfs-allowlist` now queries filesystem type with `GetVolumeInformationByHandleW` using the acquired retained root handle. The previous path-based `GetVolumeInformationW(volume_guid_root)` call was removed.
+- Root flow is now: validate canonical volume-GUID syntax; perform existing fixed-volume precheck; acquire root handle; validate opened directory and `FILE_ID_INFO`; query filesystem information from that same handle; allow NTFS only.
+- Query failure, empty/unterminated output, and invalid UTF-16 fail closed. Added deterministic decoder tests and explicit allowlist tests accepting NTFS case-insensitively while rejecting ReFS, FAT32, and exFAT.
+- Code commits: handle-bound API change `64388b2bbc0eacdb0b3195a003aa2e6c5ce21929`; allowlist tests `5e2678d11e8401f129ab8d68400e081a3d6fd373`. Security note updated in `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`.
+- Microsoft API contract: [GetVolumeInformationByHandleW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationbyhandlew) explicitly retrieves filesystem/volume information for the supplied file handle. [GetVolumeInformationW](https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationw) directs callers to the handle API when a handle is required.
+- PR #67 description and discussion were updated; follow-up comment #7430488817 records the remediation and outstanding gates.
+
+### Validation status
+- Exact source-head Rust Core Tests run [#47469202932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469202932) and Contract Validation run [#47469202915](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469202915) were pending at the time of this update. Do not claim CI passed until both runs and all jobs are inspected.
+- Hosted Windows tests still do not prove behavior on a real non-NTFS volume or exercise a real secondary-volume mounted-folder crossing.
+- Residual review: the pre-open `GetDriveTypeW` fixed-volume classification remains path-based. Assess its role in the supported threat model and whether an additional handle-bound local-volume proof is required. Independent Windows SDK/FFI review remains outstanding.
+- PR #67 remains draft/open. The handle-bound filesystem-query finding is addressed in implementation, but acceptance remains conditional on exact-head CI and remaining native/independent review gates.
+
+### Branch-review census
+- Re-fetched both GitHub branch pages: **186 branches** (100 + 86). Every current branch name is represented in the tracker register (186/186); no newly missing branch names were found in this refresh.
+- This is an inventory reconciliation, not a full source review of every branch. Many rows explicitly remain pending or have only scoped PR/diff/ancestry review. **All branches reviewed: NO.**
+- No branch was marked fully reviewed merely because it had a PR or passing CI.
+
+### Next implementation/review task
+1. After PR #67 exact-head CI is verified, reconcile PR #66's `FILE_ID_INFO` identity into the bounded snapshot implementation on PR #53's branch, preserving the dependency chain and avoiding a blind merge of unrelated stacked history.
+2. Review the combined root/relative-open/final-file capture diff at its exact head, including volume identity consistency, file identity use, bounded reads, metadata checks, reparse handling, and Windows FFI contracts.
+3. Add or document the best available native coverage for non-NTFS rejection and secondary-volume mount-point behavior; obtain independent Windows API review.
+4. Re-run exact-head Windows, Ubuntu, macOS, and contract validation; update this tracker and the Windows security note with actual job conclusions.
+5. Keep final secondary audit, PR/branch cleanup, and mainline consolidation after all implementation and acceptance gates.
+
+No PR was merged/closed and no branch deleted in this execution. Windows writes, approvals, patching, and command execution remain disabled.
+
+### Change log — 2026-12-05
+- Implemented handle-bound filesystem identity query and NTFS allowlist tests on PR #67.
+- Updated PR description, PR discussion, and Windows native security note.
+- Reconciled branch names: 186/186 present in the register; full branch code review remains incomplete.
+- **All branches reviewed: NO.**
