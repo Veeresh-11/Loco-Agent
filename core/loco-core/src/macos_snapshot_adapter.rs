@@ -741,6 +741,19 @@ mod tests {
  }
 
  #[test]
+ fn bulk_entry_record_parser_rejects_embedded_nul_in_name_and_path() {
+  let embedded_name = synthetic_bulk_entry_record(
+   b"Sys\\0tem\\0", b"/System\\0", 0, 0, true,
+  );
+  assert!(parse_bulk_entry_record(&embedded_name).is_err());
+
+  let embedded_path = synthetic_bulk_entry_record(
+   b"System\\0", b"/Sys\\0tem\\0", 0, 0, true,
+  );
+  assert!(parse_bulk_entry_record(&embedded_path).is_err());
+ }
+
+ #[test]
  fn bulk_entry_record_parser_rejects_missing_requested_attributes() {
   let valid = synthetic_bulk_entry_record(b"System\0", b"/System\0", 0, 0, true);
   let common = libc::ATTR_CMN_NAME | libc::ATTR_CMN_FLAGS | ATTR_CMN_ERROR;
