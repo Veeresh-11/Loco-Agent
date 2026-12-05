@@ -1357,7 +1357,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | Branch | Branch-level code-review status |
 |---|---|
 | `architecture/action-contracts` | PR #10 scoped schema/contract review completed at head `5fc0cfe614a3f51388046019ebd718f5d68d7e8f`; 6 original schema/docs/example paths reviewed plus new approval-required example; fixed Windows root-relative/UNC path filter, required decision expiry and conditional approval challenge, bounded audit details (32 entries, 64-char keys, 256-char string values); JSON parse + targeted path pattern tests pass; review comment #6200882469; no workflow runs for contracts-only head, full JSON Schema/runtime consumer validation pending; compare 12 ahead / 0 behind with merge base equal to base; GitHub mergeable=false, keep draft/open |
-| `architecture/polyglot-foundation` | Pending — branch-level source review not yet completed |
+| `architecture/polyglot-foundation` | PR #9 scoped documentation review completed at code head `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`; reviewed architecture, migration roadmap and threat model; no blocking contradiction/actionable defect in docs-only scope; threat boundaries and phased rollback/security gates consistent; no exact-head CI, no formal reviews/threads; review comment #6200885600; review note added to `POLYGLOT_THREAT_MODEL.md` commit `c68f4ee6`; current base `main` advanced, compare 3 ahead / 49 behind (merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`), GitHub mergeable=false; keep draft/open pending history reconciliation |
 | `build/authority-native-artifact-matrix` | Pending — branch-level source review not yet completed |
 | `ci/automated-quality-gates` | Pending — branch-level source review not yet completed |
 | `ci/enforce-immutable-authority-action-pins` | Pending — branch-level source review not yet completed |
@@ -3142,3 +3142,20 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 
 ### Next task
 Review the dependency base `architecture/polyglot-foundation` / PR #9 before treating PR #10's contract stack as fully reviewed. Then continue the pending branch register in dependency order. Preserve **All branches reviewed: NO** until all 186 live branches have individual source and ancestry evidence.
+
+
+## Execution update — 2026-12-05: PR #9 polyglot architecture dependency review
+
+- Continued in dependency order after reviewing PR #10: reviewed its base branch `architecture/polyglot-foundation` / PR #9.
+- Re-fetched PR #9 at exact code head `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`; reviewed all three changed documents: architecture proposal, migration roadmap and threat model. The trust model consistently makes Python output untrusted, TypeScript the presentation/integration layer, and Rust the authoritative privileged-operation gate.
+- Threat coverage includes prompt injection, workspace escape, approval tampering/replay, execution bypass, provider compromise, IPC spoofing/resource exhaustion, secret leakage, unsafe mutation, supply chain, local-service misconfiguration and fail-open behavior. The roadmap retains staged migration, adversarial tests, platform gates, rollback and packaging gates. No blocking contradiction or actionable defect found in the documentation-only scope.
+- Explicit open design gates remain: Python runtime packaging, detailed IPC process ownership/authentication, contract compatibility, integration acceptance criteria, and independent security review before privileged implementation. No implementation or security-certification claim is made.
+- No exact-head workflow runs, formal reviews or inline threads were present. Added review note to `docs/security/POLYGLOT_THREAT_MODEL.md` (commit `c68f4ee63da774220e373772a613cf2bfe46d3f0`) and submitted PR comment/review #6200885600.
+- PR #9 remains open/draft. Current base `main` is at `a9a77ea4d7c2323598684142037650d8b184e655`; compare is 3 ahead / 49 behind, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`, and GitHub reports mergeable=false. No merge/rebase attempted.
+
+### Current branch review census
+- Live branch count remains 186; register contains 186 rows. Pending literal source-review rows decreased from 141 to **140** after PR #9 review.
+- **All branches reviewed: NO.** The reviewed architecture branches still have unresolved history/readiness gates, and 140 register rows remain explicitly pending. No PRs merged/closed and no branches deleted.
+
+### Next task
+Continue the register in dependency order with the next pending architecture/build branch after the reviewed architecture foundation/action-contract rows. Keep the PR #9/#10 stack draft until its base-history reconciliation and contract validation gates are addressed. Preserve **All branches reviewed: NO**.
