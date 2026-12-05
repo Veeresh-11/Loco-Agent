@@ -513,3 +513,22 @@ Reviewed PR #178 at current head `643a9c020df76aaa648150896ffb640946246f11`; rev
 Exact code-head Rust Core Tests [#47385982026](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982026) passed 9/9; Contract Validation [#47385982025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982025) passed; Native Artifact Builds [#47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932) passed all four targets and VSIX packaging.
 
 Non-blocking resource-hardening recommendation: add a per-object or total object-member/key budget. The 12 MiB frame ceiling bounds raw input, but a key-dense object can cause the duplicate scanner's `HashSet<String>` to allocate substantially more transient memory than the input size. Test the chosen boundary. The live parent is `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #178 is 3 ahead / 11 behind, diverged at old base `470594de78c4271734e57d9e2ff886ea05ae4bdf`, and GitHub reports `mergeable=false`. Keep draft/open pending ancestry reconciliation and independent security review.
+
+
+## Current-head review refresh — PR #178 duplicate JSON-key parser (2026-12-05)
+
+Reviewed the live PR #178 source and current head:
+- Current PR head before this note: `f25fae74d9222f11d62335f9e05a0e6306578966`.
+- The current head is documentation-only relative to parser code head `b1b6f5a973b90238ae04536e543389eb19b99fe2`; the PR's only aggregate code delta remains `core/loco-core/src/bin/loco_authority/authority_v2.rs`. The raw parser source was re-fetched at the current branch and matches the previously reviewed parser implementation.
+- The parser runs before `serde_json::Value` / DTO construction, compares decoded JSON object keys (so escaped-equivalent keys collide), recursively traverses arrays/objects, applies a 128-level nesting cap, requires the full frame to be consumed, and is used on hello and subsequent frames. Tests cover duplicate hello/envelope/nested keys, escaped-equivalent keys and excessive nesting.
+- Exact parser-code-head CI remains applicable because code is unchanged after that head: Rust Core Tests [#47385982026](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982026) passed all nine jobs; Contract Validation [#47385982025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385982025) passed; Authority Native Artifact Builds [#47385981932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47385981932) passed the four native targets and VSIX packaging. No new run is claimed on the documentation-only head.
+- No blocking parser correctness defect was confirmed in this scoped review.
+
+### Bounded-resource follow-up
+The 12 MiB frame and 128-level nesting limits do not cap the number of object members. Each object currently accumulates a `HashSet<String>` until the object ends, so a deliberately key-dense frame can cause transient hash-table/string allocation substantially above the raw frame size. Add a conservative per-object and/or total-member budget with exact-boundary tests before treating this parser as fully resource-bounded. This is recorded as a follow-up hardening item, not as proof of an exploitable memory-safety issue.
+
+### Integration and review status
+- Declared base: `build/authority-native-artifact-matrix` at `470594de78c4271734e57d9e2ff886ea05ae4bdf`; PR branch is 4 commits ahead / 0 behind that historical base.
+- Live base branch head: `d5133c1e58e54982173035c223a993d6eab8b09f`. Compared with that live head, PR #178 is 4 ahead / 11 behind and diverged at `470594de78c4271734e57d9e2ff886ea05ae4bdf`; GitHub reports `mergeable=false`. Do not merge without parent ancestry reconciliation.
+- No independent review approval is present; existing review submissions are author-associated COMMENTs. This remains first-pass scoped review only.
+- Keep PR #178 draft/open pending resource-budget follow-up, current-parent ancestry reconciliation and independent security review. No privileged runtime operation is enabled by this parser change.
