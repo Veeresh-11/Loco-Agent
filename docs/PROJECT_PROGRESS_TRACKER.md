@@ -1495,7 +1495,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/windows-bounded-file-snapshot` | Scoped combined-source review completed at code head `1c79373`; FILE_ID_INFO ported; exact-head Rust/contract CI not found; full branch ancestry and independent native review pending |
 | `security/windows-ffi-x64-abi` | PR #64 scoped review completed: x86_64-only compile gate and repr(C) size/alignment/offset assertions; code-head Rust matrix + Contract Validation passed; latest docs-inclusive head has Contract pass and Windows Rust job pending; independent native review pending |
 | `security/windows-file-id-info` | PR #66 scoped source diff reviewed; FILE_ID_INFO implementation selectively ported to #53; exact-head CI passed on #66 head; full branch ancestry and independent review pending |
-| `security/windows-native-root-prototype` | PR #52 parent reconciled; added GetVolumeInformationByHandleW NTFS-only gate, secondary-VHDX selected-mounted-root rejection test, precise rename error/identity assertions, and explicit symlink SKIP log; latest exact-head Rust/Contract CI running; independent native FFI review remains open |
+| `security/windows-native-root-prototype` | PR #52 current head `a011062146f225b095d70f371c58d6fb30e47db4`; handle-bound NTFS gate, VHDX selected-root test, precise raw Win32 rename-error/identity assertions, explicit symlink SKIP and Debug compile fix present; Contract Validation #47474130265 passed, Rust #47474130173 in progress; independent native FFI review and full ancestry review pending |
 | `security/windows-ntfs-allowlist` | PR #67 scoped implementation review completed; handle-bound query and NTFS policy tests; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 | `security/windows-path-validation-cases` | PR #45 scoped review completed: fixed nondeterministic atomic-replacement capture test and actual tab/newline control-character inputs; code and docs-inclusive exact-head Rust matrix + Contract Validation passed; full ancestry and independent review pending |
 | `security/windows-root-handle-acquisition-gate` | PR #47 scoped design review completed; clarified dependency on trusted-root gate, handle-bound NTFS-only admission and selected-mounted-root rejection; docs-only; full ancestry and independent review pending |
@@ -1734,12 +1734,12 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 
 | Newly observed branch | Current head SHA | Status |
 |---|---|---|
-| `fix/audit-event-contract-parity` | `8b8273eb6672f33fefd83d7a795449a7e295ec55` | Scoped source review completed for PR #181; Rust/schema parity, bounds, timestamp validation, null semantics, tests and workflow reviewed; full branch ancestry and independent security review pending |
+| `fix/audit-event-contract-parity` | `6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7` | Scoped source review completed for PR #181; Rust/schema parity, bounds, timestamp validation, null semantics, tests and workflow reviewed; Contract Validation passed; Rust and native artifact workflows in progress; full branch ancestry and independent security review pending |
 | `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | Pending — full branch review |
 | `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | Pending — full branch review |
 | `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | Pending — full branch review |
 | `fix/rust-authority-duplicate-json-key-rejection` | `b1b6f5a973b90238ae04536e543389eb19b99fe2` | Pending — full branch review |
-| `fix/security-decision-required-message` | `9ea7747b10ccc4ce45ea555b21ca99e778fab9e0` | Pending — full branch review |
+| `fix/security-decision-required-message` | `311fd2d879d7afe32ce09261ab428b6be1bf223f` | Scoped source review completed for PR #183; required `message` parity verified in JSON Schema and Rust serde tests; Contract Validation passed on code head; cancelled Rust/macOS-arm64 and native artifact jobs rerun; independent review and full branch ancestry pending |
 | `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357` | Pending — full branch review |
 | `fix/v2-relative-path-byte-limit` | `2e5269b8d64f800c95bccea86e185a90ef09dbc4` | Pending — full branch review |
 | `test/canonical-action-digest-edge-vectors` | `34f51ac1e165ff141e67f44d592aebbb2b72c383` | Pending — full branch review |
@@ -2355,3 +2355,29 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - After recording the test failure/fix in `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`, the documentation update superseded the code-fix head and cancelled its in-flight CI. A follow-up source comment was committed to document the raw Win32-status assertion contract. Current PR #52 head is `a011062146f225b095d70f371c58d6fb30e47db4`.
 - The latest head currently has no GitHub Actions workflow runs or combined status checks returned by the connector. The prior source correction is present, but exact-current-head validation is still **pending**. The last completed evidence remains: Contract Validation passed on `018c877...`; Rust Core Tests failed on Windows at the overly strict `ErrorKind` assertion; the corrected commit's first workflows were cancelled by a subsequent push.
 - No workflow dispatch capability is available through the connected GitHub actions in this session. Do not rerun the old failed run as if it validates the new head; it is pinned to the old SHA. Next operator step is to trigger or wait for PR synchronization CI on `a011062...`, then inspect exact-head results.
+
+
+## Execution update — 2026-12-05: PR #183 security-decision contract review and CI refresh
+
+### PR #183 — required message parity
+- Reviewed PR #183 / `fix/security-decision-required-message`, exact code head `9ea7747b10ccc4ce45ea555b21ca99e778fab9e0`, base `build/authority-native-artifact-matrix` at `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; compare 4 ahead / 0 behind. Four unique paths: security-decision JSON Schema, Python schema test, Rust DTO deserialization test and controlled-write design note.
+- Confirmed `message` is a non-optional Rust `String` and is now included in the JSON Schema top-level `required` array. Python validation rejects a missing message; Rust serde deserialization rejects the same message-less wire object. Optional `expiresAt` and `approvalChallenge` behavior remains unchanged.
+- No defect found in this narrow wire-shape correction. It does not authenticate the sender, bind the decision to the request/proposal, establish trusted time, or grant authorization.
+- Exact-head Contract Validation `#47394373901` passed. Rust Core Tests `#47394374104`: Ubuntu 22/24/26, Windows Server 2022/2025 and macOS Intel jobs passed; macOS 15 arm64 and macOS 26 arm64 were cancelled. Authority Native Artifact Builds `#47394373912`: Windows, Linux and macOS Intel builds passed; macOS arm64 cancelled and VSIX packaging skipped. Rerun-failed-jobs requests for both workflows succeeded. After the review note was committed, PR #183 advanced to head `311fd2d879d7afe32ce09261ab428b6be1bf223f`; exact-head Contract Validation `#47474190868` was in progress, Rust `#47474190863` queued, and native artifact build `#47474190938` queued at the latest poll.
+- No formal reviews or inline threads were present. PR #183 remains draft/open pending current-head CI, independent review and full ancestry review.
+
+### PR #52 / #181 validation refresh
+- PR #52 latest code head `a011062146f225b095d70f371c58d6fb30e47db4` includes the `Debug` derive needed by the selected-mounted-root test and updates the rename assertions to check raw Win32 errors 5/32 instead of Rust `ErrorKind::PermissionDenied` (the Windows runner reports `ErrorKind::Uncategorized` for this API path). Contract Validation `#47474130265` passed; Rust Core Tests `#47474130173` was in progress. The earlier failed exact-head runs remain failures and are superseded only when this latest run passes.
+- PR #181 documentation-inclusive head `6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7`: Contract Validation `#47474102757` passed; Rust Core Tests `#47474102716` and Authority Native Artifact Builds `#47474102785` were in progress. Its earlier macOS 26 arm64 cancellation prompted a rerun; do not mark the complete matrix green until the current-head workflow concludes.
+
+### Branch census and coding-review register
+- The live branch pages remain **186/186 unique names** and the tracker coding-review register remains **186/186 unique rows**, with no missing or stale branch names.
+- Updated the existing register rows for `security/windows-native-root-prototype`, `fix/audit-event-contract-parity`, and `fix/security-decision-required-message` to show current head/review/CI status.
+- **All branches reviewed: NO.** Full source plus ancestry review is still outstanding for many registered branches. The PR #181 and #183 reviews are scoped unique-diff reviews only, not full review of their inherited stacks. Independent security review is also outstanding.
+- No PRs merged/closed and no branches deleted. Keep security and authority PRs draft until exact-head CI, independent review, dependency reconciliation and the final secondary audit are complete.
+
+### Next task
+1. Poll current-head PR #52 Rust run `#47474130173`; investigate any Windows test or cleanup failure before accepting the root prototype.
+2. Poll PR #181 runs `#47474102716` and `#47474102785`.
+3. Poll PR #183 runs `#47474190863`, `#47474190868` and `#47474190938`; inspect any failed/cancelled jobs and rerun only where appropriate.
+4. Continue the remaining branch register in dependency order, preserving the full 186-branch source/ancestry audit and final secondary security audit as separate acceptance gates.
