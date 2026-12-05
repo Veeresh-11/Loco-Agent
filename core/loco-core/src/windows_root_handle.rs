@@ -758,7 +758,7 @@ mod tests {
         let result = root.open_directory_components(&borrowed);
         assert!(
             matches!(
-                result,
+                &result,
                 Err(WindowsRootError::ReparsePointRejected)
                     | Err(WindowsRootError::VolumeIdentityChanged)
             ),
