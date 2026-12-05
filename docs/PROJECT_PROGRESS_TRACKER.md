@@ -4575,7 +4575,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `fix/authority-action-pin-validation-checkout` | `bc774e6ccbc6bb9861e922486feb72972d80af18` | Scoped source review complete; exact-head CI green; independent review/stack integration pending |
 | `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | Pending: refresh exact-head review |
 | `fix/linux-snapshot-exact-read-length` | `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` | Pending: refresh exact-head review |
-| `fix/native-filesystem-fixture-cleanup` | `784734cfd080ea11343ad67ba8af2bc580bc3a59` | Scoped workflow review complete; current exact-head Rust CI queued in PR #185 |
+| `fix/native-filesystem-fixture-cleanup` | `784734cfd080ea11343ad67ba8af2bc580bc3a59` | Scoped workflow review complete; exact-head Rust CI #47491258840 in progress (6/9 jobs passed) |
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | Duplicate of PR #185 remediation; scoped diff reviewed; duplicate PR #186 closed, branch retained for final audit |
 | `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | Pending: refresh exact-head review |
 | `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | Pending: refresh exact-head review |
@@ -4785,7 +4785,7 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Branch `fix/native-filesystem-fixture-cleanup` / PR #185
 - Current branch head is `784734cfd080ea11343ad67ba8af2bc580bc3a59`. It contains the two fail-closed teardown changes and the refreshed support matrix. PR #185 remains open/draft.
-- Earlier exact-head Rust Core Tests [#47486432742](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486432742) passed for the cleanup code before the support-matrix refresh. The current head has Rust Core Tests run [#47491258840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491258840) queued; no current-head pass is claimed. Keep the remediation pending until the current run passes, particularly Linux bind-mount and macOS APFS teardown.
+- Earlier exact-head Rust Core Tests [#47486432742](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486432742) passed for the cleanup code before the support-matrix refresh. Current-head Rust Core Tests [#47491258840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491258840) is in progress: six of nine platform jobs have passed (Ubuntu 22.04/24.04/26.04, Windows Server 2022, macOS 15 arm64 and macOS 26 arm64). All three Linux jobs passed the bind-mount fixture and the hardened cleanup step; both completed macOS arm64 jobs passed nested APFS verification and hardened detach; Windows Server 2022 passed the NTFS mount test and cleanup. Windows Server 2025 and both Intel macOS jobs remain in progress. No complete current-head pass is claimed.
 - Posted current-head validation update [#7433712707](https://github.com/Veeresh-11/Loco-Agent/pull/185#issuecomment-7433712707).
 
 ### Duplicate branch / PR #186
@@ -4799,3 +4799,9 @@ Every branch below remains pending unless the dated review register explicitly r
 - PR #140 exact-head workflow run [#47490484126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47490484126) is now fully successful, including all four native build jobs and VSIX packaging/contents validation.
 - No PRs were merged in this pass. PR #186 was closed unmerged because it duplicated PR #185. No branches were deleted. No privileged production capability was enabled.
 - Next: monitor PR #185 run #47491258840 to terminal success, then continue the explicit review queue at `ci/pin-authority-workflow-actions`. Revisit PR #53 exact-head Rust/Contract validation and the divergent Windows/Cargo stacks; do not merge based on partial CI or mergeability alone.
+
+
+## PR #185 exact-head matrix progress — 2026-12-05
+- Re-polled Rust Core Tests run [#47491258840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491258840) at head `784734cfd080ea11343ad67ba8af2bc580bc3a59`. Six of nine jobs have completed successfully: Ubuntu 22.04/24.04/26.04, Windows Server 2022, macOS 15 arm64, and macOS 26 arm64.
+- Step-level inspection confirms all three Ubuntu jobs passed the real bind-mount boundary test and the hardened Linux teardown step. Both completed macOS arm64 jobs passed the nested APFS mount test and hardened detach step. Windows Server 2022 passed its NTFS volume fixture and cleanup.
+- Windows Server 2025, macOS 15 Intel, and macOS 26 Intel remain in progress. PR #185 stays open/draft; do not mark the remediation fully validated until all nine jobs and the run itself finish successfully.
