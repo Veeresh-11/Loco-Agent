@@ -1528,7 +1528,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/windows-obj-dont-reparse-runtime-probe` | PR #184 current head `4eb313778707130ff30cfcda75f0a8c2f8d5dc2a`; code head `43192fe406e354084d6b6e4bb821beace8423012` scoped reviewed; mandatory unflagged positive controls, exact STATUS_REPARSE_POINT_ENCOUNTERED assertions, no-handle denial and junction fixture verification; Rust #47475335390 all 9 jobs and Contract Validation #47475335404 passed; Windows Server 2022/2025 raw status probes both emitted expected values; review comment #7431848993; no formal reviews; full ancestry and independent Windows review pending |
 | `test/windows-preexisting-share-conflict` | PR #65 scoped test review completed; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 | `test/windows-real-volume-mountpoint` | Scoped workflow/test review completed: VHDX-backed secondary NTFS mount fixture is explicitly prepared, exercised via ignored native test, and detached; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent native review pending |
-| `test/windows-sdk-abi-probe` | PR #117 merged; scoped C11/MSVC SDK ABI probe review completed; exact-head Rust matrix passed including Windows Server 2022/2025 SDK compile steps; branch 26 commits behind current base with no unique diff; full ancestry review pending |
+| `test/windows-sdk-abi-probe` | PR #117 merged; exact head `34392a1594160fa616944d6e8aca5e64dd640471` scoped source/workflow review revalidated; C11/MSVC SDK ABI probe, both Windows Server 2022/2025 compile steps, core tests, real secondary-NTFS mount test and detach/cleanup passed in run #45358492846; compare confirms merged ancestry (base 26 commits ahead, PR head is merge base, no unique branch commits); no formal reviews/inline threads; branch-level unique diff and ancestry reconciled, independent native security review still pending |
 | `test/windows-symlink-reparse-coverage` | PR #58 scoped test review completed; reconciled with updated #57 via merge commit `2a7df8b`; now 6 ahead / 0 behind base; exact-head Rust matrix + Contract Validation passed; full ancestry and independent review pending |
 | `test/windows-volume-mountpoint-coverage` | PR #60 scoped lexical/root-admission review completed; ordinary DOS/mounted-folder path rejected, but not a real mounted-folder resolver/traversal test; exact code-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 
@@ -3010,3 +3010,23 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 1. Resume the Windows-native chain with PR #53 ancestry/conflict reconciliation in a git-enabled checkout; do not merge/rebase/force-push from the connector-only evidence. After reconciliation, run exact-head Rust matrix and Contract Validation.
 2. Obtain independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review covering #53 and #64; retain Windows x86_64-only scope.
 3. Continue the pending coding-review register in dependency order. Keep all-branches-reviewed NO and defer secondary audit/cleanup until implementation and independent review gates are complete.
+
+## Execution update — 2026-12-05: PR #117 Windows SDK ABI probe source review revalidated
+
+### PR #117 — test/windows-sdk-abi-probe
+- Re-fetched merged PR #117 at exact head `34392a1594160fa616944d6e8aca5e64dd640471`; changed paths were `.github/workflows/rust-core-tests.yml`, `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md`, and `scripts/windows-ffi-abi-probe.c`.
+- Reviewed the complete C11 probe and workflow integration. The probe uses the installed Windows SDK headers and compile-time assertions for x64 native structure sizes, alignments and field offsets; validates `OBJ_DONT_REPARSE`, `OBJ_VALID_ATTRIBUTES`, and `FileIdInfo`; and type-checks the SDK `NtCreateFile` declaration against the full `NTAPI` function-pointer signature.
+- Rust Core Tests run [#45358492846](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45358492846) passed all nine matrix jobs. Both Windows Server 2022 and Windows Server 2025 jobs show the SDK ABI compile step, core tests, real secondary-NTFS volume mount-boundary test, and detach/cleanup all succeeded.
+- No formal review submissions or inline threads were present. PR #117 is merged. Compare of its base `test/macos-15-firmlink-matrix` against the PR head reports the base 26 commits ahead, with the PR head as merge base and no unique commits remaining on the branch. This reconciles the branch's unique ancestry; it is not independent security approval.
+- No defect found in the scoped C11 probe/workflow diff. Scope remains x64 and the two observed SDK/MSVC combinations. The probe does not prove runtime behavior across all Windows releases/filesystems/filter drivers and does not resolve the documented user-mode `NtCreateFile` + `OBJ_DONT_REPARSE` contract ambiguity.
+- Added this scoped result to `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` on `test/macos-15-firmlink-matrix` (commit `fac19f4c2aaef0bfd5e570dd3b93ff741760db61`) and added PR discussion record #7432761359.
+
+### Repository-wide branch review status
+- Re-enumerated live branch pages: 100 + 86 + 0 = **186 unique branches**; no third page. The coding-review register contains 186 unique branch rows from the last exact set comparison.
+- Updated the `test/windows-sdk-abi-probe` register row: this branch's unique PR diff and merged ancestry are now reconciled; other branches retain their individual pending/scoped statuses.
+- **All branches reviewed: NO.** This single branch review does not change the repository-wide status. The remaining 185 branches still require their own current-head source/ancestry evidence or explicit reconciled/no-unique-diff disposition; branches that advance must be re-reviewed.
+- No PRs merged/closed and no branches deleted in this execution. PR #53 remains open/draft, GitHub reports mergeable=false, and the local Git ancestry/conflict inspection remains blocked because a git-enabled checkout is unavailable here.
+
+### Next task
+1. Resume PR #53 only when a git-enabled checkout is available to inspect its exact base/head graph and resolved merge tree; do not blindly merge/rebase/cherry-pick.
+2. In parallel, continue the next unreviewed branch in dependency order, keeping the review register synchronized with the live 186-branch inventory. Preserve **All branches reviewed: NO** until every live branch has current-head source and ancestry evidence.
