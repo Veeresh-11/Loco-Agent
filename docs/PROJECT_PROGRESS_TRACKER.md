@@ -4561,7 +4561,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `ci/pin-rust-toolchain-version-reconciled` | `4da1152b7d23b022f2e2755db31ec614e1830e57` | Reconciled on current PR #145 head; Rust 1.100.0 exact-head CI #47491620928 green; independent review and Cargo-lock stack follow-up pending |
 | `ci/vsix-package-boundary` | `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` | Scoped package-boundary review complete; exact code-head CI green; stack reconciliation and independent dependency review pending |
 | `consolidation/validated-feature-stack` | `d73d36c932f0a1956ab6b81b45b12bc6e3ec82f0` | Partial high-risk review: patch writer/streaming blockers confirmed; full 20-file review and exact-head CI pending |
-| `contract/workspace-read-request-v1` | `6e0212328c9ff4635fff51766f1a5213ecd2981c` | Scoped schema/Rust/TypeScript review complete; Rust DEL/C1 tests added; exact-head CI #47492234431/#34436/#34473 pending |
+| `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | Scoped schema/Rust/TypeScript review complete; exact code-head Contract/Rust/TypeScript CI green; independent review and stack acceptance pending |
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Scoped design review complete; implementation-safety addendum present; live base diverged 2 ahead/3 behind; independent review pending |
 | `design/authenticated-approval-boundary` | `494cd5af0b46bd39918c3b92f01bd6dab83cfc35` | Pending: refresh exact-head review |
 | `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Pending: refresh exact-head review |
@@ -4918,3 +4918,9 @@ Every branch below remains pending unless the dated review register explicitly r
 - **All branches reviewed: NO.** Eleven of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **62 remain pending**. This does not count the consolidation branch's partial high-risk review.
 - Live branch census remains 189 unique names; all are represented in the tracker. Exact SHA matching remains separate from review completion.
 - Next explicit backlog row: `design/authenticated-approval-boundary`. Continue with the current-head threat model and authenticator trust boundary; preserve the no-production-authorization status.
+
+## PR #96 exact-head CI completion — 2026-12-05
+- Current branch head is documentation-only successor `22f1afa86f76e5eb57e2c3591b7b1c8244943c01`; exact code head `8b34cefd6d17a8f50ea85823d45bd76d12ecdd7d` / PR head `6e0212328c9ff4635fff51766f1a5213ecd2981c` passed all three workflows: Contract Validation [#47492234431](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492234431), Rust Core Tests [#47492234436](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492234436) on Ubuntu/Windows/macOS, and TypeScript CI [#47492234473](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492234473) on Node 20/22.
+- Updated `docs/security/TYPESCRIPT_PRIVILEGED_OPERATION_INVENTORY.md` and PR #96 body/comment with the final results. PR #96 remains draft/open pending independent review and PR #95/#94 stack acceptance. The contract remains shape/lexical-only, not a live read capability.
+- **All branches reviewed: NO.** Eleven of the original 73 stale/missing exact-head backlog entries have scoped reviews; 62 remain pending. Live census remains 189 unique branch names.
+- Next explicit backlog row: `design/authenticated-approval-boundary`.
