@@ -252,9 +252,7 @@ impl WindowsWorkspaceRoot {
         let root = unsafe { File::from(OwnedHandle::from_raw_handle(raw as RawHandle)) };
         let identity = checked_directory_identity(&root, None)?;
         let filesystem = query_filesystem_name(&root)?;
-        if !filesystem.eq_ignore_ascii_case("NTFS") {
-            return Err(WindowsRootError::UnsupportedFileSystem);
-        }
+        require_ntfs_filesystem(&filesystem)?;
         Ok(Self { root, identity })
     }
 
@@ -418,6 +416,14 @@ fn query_filesystem_name(root: &File) -> Result<String, WindowsRootError> {
         return Err(WindowsRootError::MetadataUnavailable);
     }
     decode_filesystem_name(&filesystem_name)
+}
+
+fn require_ntfs_filesystem(name: &str) -> Result<(), WindowsRootError> {
+    if name.eq_ignore_ascii_case("NTFS") {
+        Ok(())
+    } else {
+        Err(WindowsRootError::UnsupportedFileSystem)
+    }
 }
 
 fn decode_filesystem_name(buffer: &[u16]) -> Result<String, WindowsRootError> {
@@ -695,6 +701,15 @@ mod tests {
         let root = WindowsWorkspaceRoot::open(&volume_root).unwrap();
         let filesystem = query_filesystem_name(&root.root).unwrap();
         assert_eq!(filesystem.to_ascii_uppercase(), "NTFS", "Windows CI filesystem must be in the explicit NTFS allowlist");
+    }
+
+    #[test]
+    fn filesystem_allowlist_rejects_unvalidated_filesystems() {
+        assert_eq!(require_ntfs_filesystem("NTFS"), Ok(()));
+        assert_eq!(require_ntfs_filesystem("ntfs"), Ok(()));
+        assert_eq!(require_ntfs_filesystem("ReFS"), Err(WindowsRootError::UnsupportedFileSystem));
+        assert_eq!(require_ntfs_filesystem("FAT32"), Err(WindowsRootError::UnsupportedFileSystem));
+        assert_eq!(require_ntfs_filesystem("exFAT"), Err(WindowsRootError::UnsupportedFileSystem));
     }
 
     #[test]
