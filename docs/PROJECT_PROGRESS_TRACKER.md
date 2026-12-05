@@ -1492,11 +1492,11 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/typescript-eslint-v7-remediation` | Pending — branch-level source review not yet completed |
 | `security/typescript-eslint-v8-remediation` | Pending — branch-level source review not yet completed |
 | `security/typescript-operation-regression-gate` | Pending — branch-level source review not yet completed |
-| `security/windows-bounded-file-snapshot` | Pending — branch-level source review not yet completed |
+| `security/windows-bounded-file-snapshot` | Scoped combined-source review completed at code head `1c79373`; FILE_ID_INFO ported; exact-head Rust/contract CI not found; full branch ancestry and independent native review pending |
 | `security/windows-ffi-x64-abi` | Pending — branch-level source review not yet completed |
-| `security/windows-file-id-info` | Pending — branch-level source review not yet completed |
+| `security/windows-file-id-info` | PR #66 scoped source diff reviewed; FILE_ID_INFO implementation selectively ported to #53; exact-head CI passed on #66 head; full branch ancestry and independent review pending |
 | `security/windows-native-root-prototype` | Pending — branch-level source review not yet completed |
-| `security/windows-ntfs-allowlist` | Pending — branch-level source review not yet completed |
+| `security/windows-ntfs-allowlist` | PR #67 scoped implementation review completed; handle-bound query and NTFS policy tests; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 | `security/windows-path-validation-cases` | Pending — branch-level source review not yet completed |
 | `security/windows-root-handle-acquisition-gate` | Pending — branch-level source review not yet completed |
 | `security/windows-root-handle-proof` | Pending — branch-level source review not yet completed |
@@ -1522,11 +1522,11 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/macos-nested-apfs-mount-boundary` | Ancestry/diff checked: 0 ahead / 159 behind current feature base, no unique changes; inherited source review pending |
 | `test/macos-nested-firmlink-preflight` | Next branch scoped review: 25 ahead / 1 behind updated PR #104 (merge base old #104 head); nested C probe lacks attrreference alignment and UTF-8 max-name bound; adapter parser still has 256-byte cap; docs' same-volume-fixture rationale conflicts with PR #104 acceptance note; no PR, full branch review pending |
 | `test/macos-openat-resolve-beneath-firmlink` | PR #110 scoped source review and probe hardening completed; head 5f6aed9 exact-head Rust matrix + Contract Validation passed; full branch review/independent security review pending |
-| `test/windows-final-file-mutation-race` | Pending — branch-level source review not yet completed |
-| `test/windows-intermediate-reparse-race` | Pending — branch-level source review not yet completed |
+| `test/windows-final-file-mutation-race` | PR #59 scoped test review completed; finding remains: shared-start barrier does not prove writer/capture overlap; exact-head Rust matrix + Contract Validation passed; full branch ancestry pending |
+| `test/windows-intermediate-reparse-race` | PR #57 scoped test review completed; finding remains: test does not prove capture during installed-junction window; exact-head Rust matrix + Contract Validation passed; full branch ancestry pending |
 | `test/windows-junction-race-retry` | Pending — branch-level source review not yet completed |
 | `test/windows-obj-dont-reparse-runtime-probe` | Pending — branch-level source review not yet completed |
-| `test/windows-preexisting-share-conflict` | Pending — branch-level source review not yet completed |
+| `test/windows-preexisting-share-conflict` | PR #65 scoped test review completed; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 | `test/windows-real-volume-mountpoint` | Pending — branch-level source review not yet completed |
 | `test/windows-sdk-abi-probe` | Pending — branch-level source review not yet completed |
 | `test/windows-symlink-reparse-coverage` | Pending — branch-level source review not yet completed |
@@ -1813,3 +1813,35 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - Recounted the 186 branch-register rows: 184 explicitly pending full branch-level source review; one active feature branch has scoped implementation/CI evidence; one branch is recorded as stale ancestry with no unique diff. These categories do not add up to full branch acceptance. **All branches reviewed: NO.**
 - Re-fetched GitHub branch pages: 186/186 current branch names are present in the tracker register; no newly missing names in this refresh.
 - Next task after exact-head CI completes: reconcile #66's file identity implementation into #53's bounded snapshot branch and review the combined exact-head diff. Do not merge #66/#67 or mark Windows capture accepted solely on CI.
+
+
+## Execution update — 2026-12-05: PR #66 FILE_ID_INFO selectively reconciled into PR #53
+
+### Implementation and source review
+- PR #67 exact current-head CI was verified before starting this task: Rust Core Tests run [#47469226643](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469226643) passed Ubuntu, Windows and macOS; Contract Validation run [#47469226646](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469226646) passed. All four jobs completed successfully.
+- Compared PR #66 and PR #67 branches against #53 before editing. Their ancestry diverges substantially (49 and 57 commits ahead, respectively, with three commits behind the #53 head); the complete stacked branches contain unrelated Linux/macOS and documentation changes. No blind merge/cherry-pick was performed.
+- Selectively ported only the Windows `FILE_ID_INFO` identity implementation from #66 into `security/windows-bounded-file-snapshot`. Code commit: `1c79373c243e018fb8124a8d6a3c0117c4ea3bdc`. The subsequent security-note commit is `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2`; PR #53's latest head is expected to be that documentation commit (refresh live metadata before claiming exact head).
+- Root, descendant-directory, and final-file identities now use `GetFileInformationByHandleEx(FileIdInfo)`, 64-bit volume serial + full 128-bit file ID, with size/alignment/offset assertions and no legacy identity fallback. The old API structure remains only for attributes, file size, link count and timestamps. Snapshot identity encoding now includes the full 128-bit ID.
+- Added a Windows-native identity stability/distinct-file test. Re-reviewed the combined root/relative-open/final-file snapshot flow, identity consistency, bounded reads, hard-link/reparse rejection, metadata comparison and digest construction.
+- Exact-head workflow lookup for code commit `1c79373c243e018fb8124a8d6a3c0117c4ea3bdc` returned no Rust Core Tests or Contract Validation runs. The only check run found was GitGuardian Security Checks, successful (“No secrets detected”). Platform/contract validation is therefore **pending/not triggered**, not green. PR #53 remains draft/open with no submitted review approvals or inline threads.
+- Existing limitations remain: metadata comparison is best-effort, not atomic; the #53 root still needs the handle-bound NTFS allowlist reconciled; real secondary-volume mounted-folder traversal and independent Windows SDK/FFI review are outstanding.
+
+### Next branch review: PR #65 / `test/windows-preexisting-share-conflict`
+- Re-reviewed the unique PR #65 test diff (43 lines) against its declared base `security/windows-ffi-x64-abi`: three commits ahead / zero behind; only the Windows source test and two documentation updates are unique.
+- The test creates a pre-existing writer handle with no share permissions and asserts snapshot capture returns `AcquisitionFailed`. The owned handle is RAII-managed; no retry or weaker-sharing fallback is introduced.
+- Exact-head Rust Core Tests run [#45181874421](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45181874421) passed Ubuntu, Windows and macOS; Contract Validation run [#45181874534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45181874534) passed. No formal review submissions or inline threads exist. This is scoped test review only; full branch ancestry and independent Windows review remain pending.
+
+### Follow-on race-test review refresh
+- PR #59 / `test/windows-final-file-mutation-race`: rechecked the exact test and existing finding. Its shared-start barrier and `successful_writes > 0` do not prove a writer operation overlaps snapshot capture; deterministic phase coordination remains required. Exact-head Rust Core Tests run #45177587125 and Contract Validation run #45177586998 passed. The existing review note is author-authored, not independent approval.
+- PR #57 / `test/windows-intermediate-reparse-race`: rechecked direct junction rejection and replacement race. The test can complete all captures outside the installed-junction window because the writer only yields and does not wait for reader acknowledgement. Require a mandatory synchronized attack window where the reader captures while the junction is known to exist. Existing exact-head runs #45176246965 and #45176247014 passed; this does not resolve the test determinism finding. Existing review comments are author-authored.
+- No PR was merged/closed and no branch was deleted.
+
+### Repository-wide branch review register
+- Refreshed the two GitHub branch pages: **186 current branches** (100 + 86); all 186 names are represented in the existing register.
+- Updated branch rows to distinguish scoped source/test review from full branch-level ancestry review. PR #53, #65, #66, #67, #57 and #59 are not marked fully reviewed; scoped PR review, passing CI, or an author-authored comment does not constitute independent full-branch approval.
+- **All branches reviewed: NO.** Full source/ancestry review of the 186-branch inventory remains incomplete. No branch was marked fully reviewed based on inventory or CI alone.
+
+### Next task
+- First obtain exact-head Rust Core Tests (Windows/Linux/macOS) and Contract Validation for PR #53's updated head; fix any failures before advancing.
+- Then address PR #57's deterministic junction-window test gap (mandatory writer-installed junction / reader-capture handshake), rerun exact-head CI, and continue the Windows branch queue with `test/windows-junction-race-retry` and the remaining unreviewed Windows test branches.
+- Keep #53/#57/#59/#65/#66/#67 draft/open. Do not merge, close, or delete branches until their dependency chains, independent security review, and final secondary audit are complete. Windows writes, patching, approval and command execution remain disabled.
