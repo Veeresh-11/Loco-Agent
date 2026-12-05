@@ -78,7 +78,9 @@ fn parse_nofirmlink_path_record(buffer: &[u8]) -> Result<PathBuf, MacOsSnapshotA
   .map_err(|_| MacOsSnapshotAdapterError::InvalidRoot)?;
  let path_end = path_start.checked_add(path_len)
   .ok_or(MacOsSnapshotAdapterError::InvalidRoot)?;
- if path_start < minimum_path_start || path_len < 2 ||
+ let alignment = std::mem::align_of::<libc::attrreference_t>();
+ if reference_offset % alignment != 0 || path_start % alignment != 0 ||
+    path_start < minimum_path_start || path_len < 2 ||
     path_end > record_len || path_len > libc::PATH_MAX as usize + 64 {
   return Err(MacOsSnapshotAdapterError::InvalidRoot);
  }
@@ -397,6 +399,25 @@ mod tests {
    parse_nofirmlink_path_record(&valid).unwrap(),
    PathBuf::from("/System/Volumes/Data/Users")
   );
+
+  let reference_offset = 4 + std::mem::size_of::<libc::attribute_set_t>();
+  let path_offset = reference_offset + std::mem::size_of::<libc::attrreference_t>();
+  let mut unaligned = valid.clone();
+  unaligned.insert(path_offset, 0);
+  unaligned[..4].copy_from_slice(&(unaligned.len() as u32).to_ne_bytes());
+  let mut reference = unsafe {
+   std::ptr::read_unaligned(
+    unaligned.as_ptr().add(reference_offset).cast::<libc::attrreference_t>()
+   )
+  };
+  reference.attr_dataoffset += 1;
+  unsafe {
+   std::ptr::write_unaligned(
+    unaligned.as_mut_ptr().add(reference_offset).cast::<libc::attrreference_t>(),
+    reference,
+   );
+  }
+  assert!(parse_nofirmlink_path_record(&unaligned).is_err());
 
   let mut truncated=valid.clone();
   truncated.truncate(truncated.len()-1);
