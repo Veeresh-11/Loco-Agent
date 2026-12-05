@@ -41,3 +41,25 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Approval-store concurrency review — PR #80 (2026-12-05)
+
+Reviewed `core/loco-core/src/approval_store.rs` at exact PR #80 head `a2cad679a5f9e8402c81c5848ff92450c5f19aa7`, against base `659b6c07e2331454a46a74576b48ac3993d95975` (1 commit ahead / 0 behind; one Rust source file changed).
+
+### Implemented concurrency property
+
+- Each connection configures a five-second SQLite busy timeout.
+- `consume` starts a `TransactionBehavior::Immediate` transaction before reading challenge state, serializing competing writers before the read/conditional update sequence.
+- The update retains the `consumed_at IS NULL` and `expires_at > now` predicates and requires exactly one changed row before commit.
+- The new file-backed, two-connection barrier test starts two consumers against the same challenge, accepts only one successful consume, requires the loser to observe `AlreadyConsumedOrExpired`, and verifies the issuer connection observes the consumed state.
+
+### Review and exact-head validation
+
+- The full one-file diff and current source were reviewed. No defect was found in the scoped single-use concurrency change. The test exercises two independent SQLite connections in concurrent threads; it does not claim cross-host or power-loss validation.
+- Exact-head Rust Core Tests run [45323460406](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323460406) passed all three platform jobs. Ubuntu executed the bind-mount and distinct-filesystem checks; macOS executed the native metadata and nested APFS checks; Windows executed the NTFS mountpoint check. Contract Validation run [45323460133](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323460133) passed. These are exact-head checks for PR #80.
+- No independent review submissions or inline threads were present. This is an author-associated scoped code review, not independent security approval.
+
+### Explicit remaining limitations — not approval to enable writes
+
+This store remains a local prototype. It does not authenticate approver identity or user presence, establish a trusted clock (the caller still supplies `now_unix`), protect database ACLs against same-user tampering/rollback, pin and verify SQLite/VFS flush durability, or bind challenge consumption and filesystem replacement into one atomic operation. A successful single-use challenge consume is not itself a write authorization capability. The durable operation state machine and platform conditional-replacement requirements in `RUST_HANDLE_RELATIVE_WRITE_COMMIT_DESIGN.md` remain separate mandatory gates. Keep workspace writes, patch apply/restore and command execution disabled.
