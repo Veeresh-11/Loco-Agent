@@ -4568,7 +4568,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `2fa3e0c08b025c6b2b91be39c0676d7ea126c8d4` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4 |
 | `docs/complete-typescript-operation-inventory` | `fc35da3f3942f052795918b6f7ca9309374ec9f6` | Pending: exact-head review of refreshed documentation branch |
 | `docs/macos-volume-boundary-validation` | `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` | Pending: refresh exact-head review |
-| `docs/project-progress-tracker` | `d09a837962fda2d890d30a7bb4995356d963e56f` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
+| `docs/project-progress-tracker` | `a00154ad9c9096d0a673191551879dedbd07557b` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
 | `docs/protocol-v2-production-integration-gap` | `4a2be06d7fcb408b2141c3af7b77882c78d4c720` | Pending: refresh exact-head review |
 | `docs/tracker-mainline-reconciliation` | `68653695645854b1a04de12a4fdac4bbc15af8b5` | Pending: refresh exact-head review |
 | `feat/macos-bulk-firmlink-preflight` | `ac29b004445a552099d3cdd0887f176af64ae003` | Pending: refresh exact-head review |
