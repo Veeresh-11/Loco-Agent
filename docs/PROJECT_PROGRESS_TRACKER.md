@@ -1523,14 +1523,14 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/macos-nested-firmlink-preflight` | Next branch scoped review: 25 ahead / 1 behind updated PR #104 (merge base old #104 head); nested C probe lacks attrreference alignment and UTF-8 max-name bound; adapter parser still has 256-byte cap; docs' same-volume-fixture rationale conflicts with PR #104 acceptance note; no PR, full branch review pending |
 | `test/macos-openat-resolve-beneath-firmlink` | PR #110 scoped source review and probe hardening completed; head 5f6aed9 exact-head Rust matrix + Contract Validation passed; full branch review/independent security review pending |
 | `test/windows-final-file-mutation-race` | PR #59 scoped test review completed; finding remains: shared-start barrier does not prove writer/capture overlap; exact-head Rust matrix + Contract Validation passed; full branch ancestry pending |
-| `test/windows-intermediate-reparse-race` | PR #57 deterministic installed-junction capture handshake implemented and source-reviewed; exact current-head Rust matrix + Contract Validation running; full branch ancestry and independent Windows review pending |
+| `test/windows-intermediate-reparse-race` | PR #57 deterministic installed-junction capture handshake implemented and source-reviewed; exact-head Rust matrix (Ubuntu/Windows/macOS) and Contract Validation passed; full branch ancestry and independent Windows review pending |
 | `test/windows-junction-race-retry` | PR #119 scoped diff reviewed: bounded 250-attempt retry only for Windows sharing violation 32, 2 ms delay, other errors fail immediately; PR #119 merged; branch is 19 commits behind merged base (no unique active diff); full ancestry review pending |
 | `test/windows-obj-dont-reparse-runtime-probe` | Pending — branch-level source review not yet completed |
 | `test/windows-preexisting-share-conflict` | PR #65 scoped test review completed; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
-| `test/windows-real-volume-mountpoint` | Pending — branch-level source review not yet completed |
+| `test/windows-real-volume-mountpoint` | Scoped workflow/test review completed: VHDX-backed secondary NTFS mount fixture is explicitly prepared, exercised via ignored native test, and detached; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent native review pending |
 | `test/windows-sdk-abi-probe` | Pending — branch-level source review not yet completed |
-| `test/windows-symlink-reparse-coverage` | PR #58 scoped test review completed: intermediate-directory and final-file symlink rejection tests require link creation and fail rather than skip; branch is 2 commits behind updated #57 base; full ancestry review pending |
-| `test/windows-volume-mountpoint-coverage` | Pending — branch-level source review not yet completed |
+| `test/windows-symlink-reparse-coverage` | PR #58 scoped test review completed; reconciled with updated #57 via merge commit `2a7df8b`; now 6 ahead / 0 behind base; exact-head Rust matrix + Contract Validation passed; full ancestry and independent review pending |
+| `test/windows-volume-mountpoint-coverage` | PR #60 scoped lexical/root-admission review completed; ordinary DOS/mounted-folder path rejected, but not a real mounted-folder resolver/traversal test; exact code-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 
 ### Current review status and next action
 - PR #107: first-pass review performed; filename-bound defect corrected; exact-head Rust Core Tests and Contract Validation passed (runs #45996920804 and #45996920864); base reconciliation remains pending; independent review unavailable from PR author context.
@@ -1900,3 +1900,41 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 ### PR #58 stack status
 - Scoped test review is recorded above. Current PR #58 head is `e9444507c28edffa38cbef36da3358612dacbbdd`; it is 5 commits ahead / 2 behind the updated #57 base.
 - Required action remains to reconcile the two #57 parent commits before relying on #58 CI or progressing its dependency chain.
+
+
+## Execution update — 2026-12-05: PR #58 parent reconciliation and Windows mount-point review
+
+### PR #57 deterministic junction test — final validation
+- Exact PR #57 head `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`.
+- Rust Core Tests run [#47470314309](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314309): Ubuntu, Windows and macOS jobs all passed.
+- Contract Validation run [#47470314314](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314314): passed.
+- Deterministic in-window capture finding is closed at test-source and hosted Windows CI level. PR #57 remains open/draft; independent native review and full ancestry audit remain pending.
+
+### PR #58 — parent reconciliation completed
+- PR #58 branch `test/windows-symlink-reparse-coverage` was 5 ahead / 2 behind updated PR #57. Reconciled using a two-parent merge commit `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` (parents: prior PR #58 head `e9444507c28edffa38cbef36da3358612dacbbdd` and updated PR #57 head `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`). The PR #58 symlink tests were preserved and the deterministic #57 junction handshake is now inherited.
+- Compare against current PR #57 base: **6 ahead / 0 behind**; no remaining parent lag.
+- Exact reconciled-head Rust Core Tests run [#47470532208](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470532208): Ubuntu, Windows and macOS passed. Contract Validation run [#47470532234](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470532234): passed. GitGuardian also passed.
+- PR #58 remains open/draft. Its two symlink tests fail if symlink creation is unavailable; Windows job passed. No production adapter changes.
+
+### Next Windows review — real secondary-volume mount-point fixture branch
+- Reviewed `test/windows-real-volume-mountpoint` at code head `f07175b81f7e6c0526f08c829adb18b6db22dc43`; its only unique commit relative to parent `b0c1822e1c2927604ad0adeed753d789a2b7cf6a` changes Windows fixture cleanup in `.github/workflows/rust-core-tests.yml`.
+- The branch creates an expandable VHDX, attaches/formats it as NTFS, assigns a mounted-folder path, verifies the volume GUID and NTFS filesystem, explicitly invokes ignored test `rejects_real_secondary_ntfs_volume_mountpoint`, and detaches the VHDX in an `always()` cleanup step. The test asserts workspace and mounted child resolve to distinct volume GUIDs and capture fails closed at the child mount.
+- Exact-head Rust Core Tests run [#45186946850](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946850): all three platform jobs passed. Windows steps for fixture preparation, real mount-boundary test and detach completed successfully. Contract Validation [#45186946764](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946764) passed.
+- Low-priority workflow cleanup note: the final `exit 0` follows best-effort workspace/VHDX `Remove-Item` calls and can mask a file cleanup failure after successful detach; mount detach and residual-mount checks are explicit. No change made in this review.
+- Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` on that branch with fixture design, exact validation and scope limitations (commit `2da10facdd8bb2ccc786972e1a1a7b743cc47394`).
+
+### PR #60 — mounted-folder root admission test review
+- Reviewed PR #60's unique test and roadmap diff. It verifies a normal DOS temp-directory path is rejected by the volume-GUID-only root API, and rejects extended drive-letter and UNC forms.
+- The test is lexical/root-admission coverage only. It does **not** create an actual mounted-folder root or exercise the upstream selected-path resolver; it therefore does not prove that a mounted-folder selected as workspace root is handled according to the intended policy.
+- Exact code-head Rust Core Tests run [#47326588781](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47326588781) passed Ubuntu, Windows and macOS; Contract Validation [#47326588783](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47326588783) passed. The security note on PR #60's branch now reflects this validation while preserving the two-volume resolver evidence gap.
+- PR #60 remains draft/open; privileged native two-volume resolver/adapter test remains a separate acceptance gate.
+
+### Repository-wide branch review census
+- Current GitHub branch pages: 186 branch names; register rows: 186 unique; missing current branch names: 0; stale register names: 0.
+- **All branches reviewed: NO.** Scoped review evidence has been added for #57/#58/#60 and the real-volume fixture branch, but full source/ancestry review of all 186 branches and independent native security review remain incomplete.
+- No PRs merged/closed by this execution except PR #119, which was already closed/merged before this review; no branches deleted. PR #57/#58/#60 remain draft/open.
+
+### Next task
+- Poll PR #58 exact merge-head workflows (they passed on merge commit `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8`); update if new jobs appear or fail.
+- Continue Windows queue with `test/windows-obj-dont-reparse-runtime-probe` and `test/windows-sdk-abi-probe`, then return to the outstanding real mounted-folder selected-root resolver policy and the remaining platform branches.
+- Keep PRs draft/open until the full dependency chain, exact-head CI, independent review, and final secondary audit are complete.
