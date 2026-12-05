@@ -22,7 +22,7 @@ Review commits:
 - 0c961f44be238ea2136433313545483af6d0472d — deterministic replacement/capture handshake.
 - bffa6ef1a9b1ca32b2e0a21df5560e1585beaae6 — actual tab/newline inputs.
 
-The original PR-head Rust Core Tests run #44250104415 and Contract Validation #44250104395 passed before these two follow-up commits; they do not validate the strengthened tests. Exact-head CI must pass before this review finding is accepted.
+The original PR-head Rust Core Tests run #44250104415 and Contract Validation #44250104395 predate these corrections and are not used as validation. Exact-head validation for code head `42036dd7965060c61293867b8d2b0478b8182272` passed: Rust Core Tests [run #47471336406](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471336406) passed Ubuntu, Windows and macOS; Contract Validation [run #47471336315](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47471336315) passed. The Windows job passed, so the deterministic replacement/capture test and actual tab/newline test executed on the hosted Windows runner.
 
 ## Scope and remaining review
 
