@@ -122,3 +122,30 @@ PR #83 introduces a process-wide Rust wall-clock guard and changes the SQLite st
 This does **not** solve wall-clock rollback across process or machine restart. The persisted expiry is still Unix wall time. It also does not make challenge IDs unpredictable, authenticate a user, or protect the SQLite file from same-user tampering. The caller currently supplies the challenge ID; cryptographically random nonce generation and platform-authenticator assertions remain separate work.
 
 The clock abstraction has deterministic tests for backward movement, expiry, range overflow, and clock failure. Exact-head cross-platform CI is required before treating this checkpoint as validated.
+
+
+## Cryptographic challenge nonce checkpoint — 2026-11-24
+
+PR #84 changes the store to generate a fresh 256-bit challenge identifier from the operating system random source using `getrandom`. Callers no longer choose the challenge ID. The returned identifier is 64 lowercase hexadecimal characters and remains bound in SQLite to the canonical action digest and store-owned expiry.
+
+This improves unpredictability and prevents caller-selected ID collisions, but is not itself authenticated approval. The nonce is not a signature, the UI must treat it as opaque, and a future platform authenticator must bind its signed assertion to this nonce, the relying-party/application identity, and the action digest. Entropy-source failure fails closed. The database is still not protected from same-user tampering by this change.
+
+
+## Exact-head code review — PR #84 cryptographic challenge nonce (2026-12-05)
+
+Reviewed PR #84 branch `security/random-approval-challenge-nonce` at exact head `a89300917000fbc08d0fdfa50d48eef9320f6b62`, against declared base `2b19247d975ba7800ec2a030d0d94366aeaf2665` (6 commits ahead / 0 behind; merge base equals declared base). The unique delta changes `core/loco-core/Cargo.toml`, `core/loco-core/src/approval_store.rs`, and this document.
+
+### Verified behavior and validation
+- Adds `getrandom = 0.2` and generates 32 bytes from the OS random source, encoded as 64 lowercase hexadecimal characters. The caller no longer chooses challenge IDs.
+- Consumption rejects IDs unless they are exactly 64 ASCII hexadecimal characters. Entropy-source errors propagate as a fail-closed store error.
+- Issuance continues to bind the challenge to the canonical action digest and store-owned expiry.
+- Tests cover the encoded length/format, distinct generated IDs, and ordinary issue/consume behavior. They do not inject an entropy-source failure or prove platform RNG behavior beyond the dependency/API contract.
+- Exact-head Contract Validation [#45324816690](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45324816690) and Rust Core Tests [#45324816580](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45324816580) both completed successfully. PR #84 has no formal review submissions or inline review threads.
+
+### Findings and limitations
+1. **Inherited blocking freshness defect:** `consume()` samples the clock before acquiring the SQLite IMMEDIATE transaction. A busy wait can outlast the challenge TTL, after which expiry is evaluated using the stale pre-lock timestamp. This issue is inherited from PR #83 and is corrected in later descendant work (PR #90) by sampling after lock acquisition; that later fix is not part of PR #84's source head.
+2. The distinct-ID test is a collision smoke test, not a statistical entropy test. Security relies on the OS CSPRNG and correct `getrandom` platform implementation; tests should retain fail-closed error handling. If injectable entropy is introduced for testing, production must not gain a caller-controlled nonce source.
+3. A random nonce is an unguessable challenge identifier, not proof of user presence, authenticator identity, application identity, or signed approval. Same-user database tampering/rollback and compromised-authority threats remain unresolved.
+
+### Disposition
+Scoped nonce-generation review complete with no new blocking defect in the PR #84 unique delta. Do not accept/merge this branch independently of the inherited post-lock freshness remediation, the PR #85 epoch semantics, independent security review, and the broader authenticated-approval/storage gates. Keep approval prototype-only; no privileged writes, patch apply/restore or command execution.
