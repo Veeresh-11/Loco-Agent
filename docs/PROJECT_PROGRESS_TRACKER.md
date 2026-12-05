@@ -2241,11 +2241,11 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/typescript-eslint-v7-remediation` — reconcile current head/review record
 - `security/typescript-eslint-v8-remediation` — reconcile current head/review record
 - `security/typescript-operation-regression-gate` — reconcile current head/review record
-- `security/windows-bounded-file-snapshot` — reconcile current head/review record
+- `security/windows-bounded-file-snapshot` — scoped current code review `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2`; doc refresh commit `9355fd4830bdd50058f575aecc11079c8ee2cedc`; NTFS handle-bound admission absent, mount fixture not wired, exact-head CI pending, diverged base; full ancestry/native review pending
 - `security/windows-ffi-x64-abi` — reconcile current head/review record
-- `security/windows-file-id-info` — reconcile current head/review record
-- `security/windows-native-root-prototype` — reconcile current head/review record
-- `security/windows-ntfs-allowlist` — reconcile current head/review record
+- `security/windows-file-id-info` — scoped code review `f79c1c381ce0ac2657373b0ad7927c103bd885be`; FILE_ID_INFO selectively present in #53; independent FFI and full ancestry review pending
+- `security/windows-native-root-prototype` — scoped source review + exact-head Rust/Contract CI green at `a011062146f225b095d70f371c58d6fb30e47db4`; Windows VHDX selected-root test and cleanup passed; independent FFI/full ancestry review pending
+- `security/windows-ntfs-allowlist` — scoped source review `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`; handle-bound NTFS admission; Rust/Contract CI green (`47469226643` / `47469226646`); non-NTFS native test and independent FFI/full ancestry review pending
 - `security/windows-path-validation-cases` — reconcile current head/review record
 - `security/windows-root-handle-acquisition-gate` — reconcile current head/review record
 - `security/windows-root-handle-proof` — reconcile current head/review record
@@ -2381,3 +2381,38 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 2. Poll PR #181 runs `#47474102716` and `#47474102785`.
 3. Poll PR #183 runs `#47474190863`, `#47474190868` and `#47474190938`; inspect any failed/cancelled jobs and rerun only where appropriate.
 4. Continue the remaining branch register in dependency order, preserving the full 186-branch source/ancestry audit and final secondary security audit as separate acceptance gates.
+
+
+## Execution update — 2026-12-05: Windows snapshot chain current-head review and tracker reconciliation
+
+### PR #52 exact-head validation completed
+- Re-fetched PR #52: current code head `a011062146f225b095d70f371c58d6fb30e47db4`, open/draft, mergeable true.
+- Rust Core Tests [#47474130173](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474130173) completed successfully on Ubuntu, Windows and macOS. Windows job explicitly prepared the secondary NTFS VHDX fixture, executed `rejects_selected_workspace_that_is_itself_a_volume_mount_point_root`, and detached/cleaned up the fixture successfully.
+- Contract Validation [#47474130265](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474130265) completed successfully.
+- The earlier #52 validation-pending entries are superseded by these exact-head results. #52 remains unaccepted pending independent Windows SDK/FFI review and remaining security gates.
+
+### PR #67 handle-bound NTFS remediation re-review
+- Current exact head: `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`, based on PR #66 head `f79c1c381ce0ac2657373b0ad7927c103bd885be`.
+- Source now acquires the root handle before calling `GetVolumeInformationByHandleW` on that same handle. NTFS is the only accepted filesystem; API failure, empty/unterminated/invalid UTF-16 output and non-NTFS names fail closed. Deterministic allowlist/decoder tests cover NTFS, ReFS, FAT32, exFAT and malformed output.
+- Exact-head Rust Core Tests [#47469226643](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469226643) passed Windows, Ubuntu and macOS; Contract Validation [#47469226646](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469226646) passed.
+- The prior path-based query TOCTOU finding is addressed at the API/call-site level. Residuals: no native non-NTFS volume or secondary-volume mounted-folder test; the pre-open fixed-drive classification and native ABI/NTSTATUS/OBJ_DONT_REPARSE contract still require independent review. PR #67 remains draft/open without independent review.
+
+### PR #53 exact current-tree review
+- Current code head reviewed: `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2`. The source already contains the full 128-bit `FILE_ID_INFO` identity implementation and assertions; no legacy file-index fallback is used. The bounded read, hard-link rejection, final-file type/reparse checks, exact length, metadata comparison and shared digest remain present.
+- **Blocking:** #53's root acquisition still admits a fixed drive based only on `GetDriveTypeW`; it does not enforce handle-bound NTFS admission. The #67 implementation is not in #53's current source tree.
+- **Blocking:** the selected-mounted-folder-root test is ignored and not invoked by #53's current Rust workflow. That workflow has no secondary NTFS VHDX fixture setup/test/detach steps. No real second-volume mount-boundary test is wired into #53.
+- **Blocking:** #53 remains diverged from its current base: 13 ahead / 16 behind, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`, GitHub mergeability false. No Rust Core Tests or Contract Validation runs were found for its exact code head.
+- Native `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, NTSTATUS and `OBJ_DONT_REPARSE` contracts still need x64 gating/layout review and independent Windows SDK/FFI approval. Metadata-before/after is best-effort, not an atomic snapshot.
+- No formal review submissions or inline review threads are recorded for #53.
+
+### Documents and branch census
+- Updated the PR #53 security note at `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` with the current #52/#67 validation and #53 exact-tree findings. Documentation commit: `9355fd4830bdd50058f575aecc11079c8ee2cedc`; PR #53 now points to this docs-inclusive head while the reviewed code remains `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2`.
+- Re-enumerated both GitHub branch pages: **186 live branch names, 186 unique**. Compared against the existing coding-review register: **186 unique rows, zero missing, zero stale**. Updated the four Windows register rows for #52/#53/#66/#67 with their current scoped review/validation state.
+- **All branches reviewed: NO.** This pass reviewed current source/CI for #52 and #67 and the current code tree for #53, but did not review every branch's unique commits and ancestry. The 186-row register remains an inventory plus per-branch reconciliation backlog; independent security review remains outstanding.
+- No PRs merged/closed and no branches deleted. Privileged writes, patching, approvals and command execution remain disabled.
+
+### Next task
+1. Reconcile #53's tree with #67's handle-bound NTFS admission while preserving the bounded snapshot and existing FILE_ID_INFO implementation.
+2. Port the VHDX fixture workflow from the validated #52 chain and explicitly execute the ignored selected-mounted-folder-root test; add/verify a real secondary-volume crossing test.
+3. Reconcile #53's ancestry with the current #52 base (do not force-merge divergent histories), then run exact-head Windows/Ubuntu/macOS Rust tests and Contract Validation.
+4. Obtain independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review. Keep #53 draft/open until all gates pass.
