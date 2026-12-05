@@ -290,3 +290,14 @@ PR #90 is the proposed descendant remediation: sample both clocks only after acq
 - Neither integration PR has independent security approval. Keep PRs #189 and #190 draft/open; do not merge or enable production approval.
 - Remaining: independent security review; real subprocess restart test and single-authority lifecycle; authenticated platform user presence and IPC identity; private storage ACL/DACL and same-user tamper/rollback model; hard aggregate DB/WAL/SHM quota or explicitly accepted operational limit; backup/recovery and audit retention; target freshness and atomic approval-to-filesystem-commit coupling.
 - Keep privileged writes, patch apply/restore and command execution disabled until these gates are implemented and independently accepted.
+
+
+## Subprocess restart regression — PR #190 (2026-12-05)
+
+Added `subprocess_restart_invalidates_previous_process_challenge` to `approval_store.rs`. The parent test issues a challenge through public `ApprovalStore::open()`, re-executes the exact Rust test binary in a separate process with the file-backed database and challenge ID, and the child opens the same store through the public API. The child process rotates the persisted process epoch and must reject the parent's challenge as `AlreadyConsumedOrExpired`. The parent then verifies its old store handle fails with `StaleRuntime`. The test also asserts the child test harness actually ran one test (rather than allowing an unmatched `--exact` filter to return success with zero tests).
+
+Code head: `774fb6b0393e59646dfa139e21b26e14e2d4ff6e`.
+- Rust Core Tests [#47544058938](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47544058938) passed Ubuntu, macOS and Windows, including the Windows real NTFS volume fixture.
+- Contract Validation [#47544058940](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47544058940) passed.
+
+**Scope limitation:** this proves cross-process epoch rotation invalidates the previous process's challenge and stale handle. It does not implement an OS-level exclusive process lock or prevent a second process from opening the store and superseding the first. Single-authority ownership/supervision, crash recovery and stale-client lifecycle enforcement remain separate blockers. Do not interpret this test as production single-instance enforcement or authenticated approval.
