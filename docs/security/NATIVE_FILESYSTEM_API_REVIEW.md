@@ -151,3 +151,13 @@ These are exact hosted CI environment results, not universal platform guarantees
 PR #73 adds a native macOS test that uses the hosted runner's `/Users` firmlink into the APFS Data volume. The first run showed `/` and `$HOME` share the same `st_dev`, and `fstat` on the opened `/Users` handle did not expose the firmlink flag. The adapter now uses `getattrlistbulk` on the retained parent directory to inspect the `ATTR_CMN_FLAGS` field for `SF_FIRMLINK` before opening each descendant component. The test requires descriptor-relative capture through a discovered firmlink entry to fail closed.
 
 The test constructs an adapter directly from the root handle only inside the test module; this is not a production constructor change, and normal workspace admission continues to reject `/`. The exact-head macOS job must confirm that `getattrlistbulk` returns `SF_FIRMLINK` in the parent directory's entry metadata and that the adapter rejects the entry. Apple's XNU header defines `SF_FIRMLINK` as `0x00800000`; Apple's FileFlags documentation describes firmlinks as transparent links between the read-only System and writable Data volumes. Apple's `getattrlistbulk` documentation specifically identifies firmlink entries by this flag in `ATTR_CMN_FLAGS`. This does not cover all firmlink paths, OS releases, or APFS layouts.
+
+
+
+## PR #174 current-head request/parser mismatch recheck — 2026-12-05
+
+Re-fetched PR #174 at exact head 8efafe468260b6a9edfa54132a2225b117cd3c57 and re-read scripts/macos-firmlink-record-probe.c. The parser's required-attribute check rejects records without ATTR_CMNEXT_NOFIRMLINKPATH in the returned fork bitmap. However, main() sets only attrs.commonattr, does not set attrs.forkattr, and calls getattrlistbulk with options 0 rather than FSOPT_ATTR_CMN_EXTENDED. Therefore this branch does not request the attribute its parser requires and cannot provide the no-firmlink path evidence claimed by the parser.
+
+The corrected descendant PR #175 sets attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH and passes FSOPT_ATTR_CMN_EXTENDED. Existing blocking review comments #6201885925 and #6201886908 remain applicable. No exact-head Rust/native workflow runs are associated with PR #174; only GitGuardian is present.
+
+The declared base test/macos-nested-system-data-mappings advanced to cc18d013ef4f535844cbb2411749c48c3e8ebc09. PR #174 is 1 ahead / 2 behind with merge base 262194542fba081285a1b2ffbdde209c14d2fd65, diverged; GitHub reports mergeable=true, which does not resolve the functional mismatch. Disposition remains unaccepted/superseded by #175. Keep the PR/branch open until the final unique-diff/ancestry audit; do not merge or delete it.
