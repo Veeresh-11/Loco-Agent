@@ -114,3 +114,32 @@ Exact-head Rust Core Tests and Contract Validation must pass before these change
 - Correction commit: `3f265551279bb752bc0d3abd946b1d412f438cc8`.
 - Exact correction-head workflows: Contract Validation `47474085407` was in progress and Rust Core Tests `47474085799` was pending at the time of this documentation update. No pass claim is made until both conclude successfully and the Windows VHDX test/cleanup steps are inspected.
 - PR #52 remains draft/open. This change corrects the test's platform-specific error-kind assumption; it does not relax the runtime security behavior. Independent Windows SDK/FFI review and full branch ancestry review remain open.
+
+
+
+## Exact-head coding review and CI reconciliation — 2026-12-05
+
+Reviewed PR #52's five-file change at exact head `a011062146f225b095d70f371c58d6fb30e47db4` (base branch `security/windows-root-handle-proof`, base head `07d4ab0415061f93d0be32cac8d0aeda0c364313`). This corrects the stale head references in earlier review notes.
+
+### Current implementation and executed evidence
+
+- Root and descendant directory handles are checked with `GetVolumeInformationByHandleW`; the current allowlist is NTFS only, and query/format/unsupported-filesystem failures deny.
+- Component-wise opens use `NtCreateFile` with a retained parent handle in `OBJECT_ATTRIBUTES.RootDirectory`, `OBJ_DONT_REPARSE`, and post-open reparse/identity checks.
+- Windows CI prepares a secondary NTFS VHDX, runs `rejects_selected_workspace_that_is_itself_a_volume_mount_point_root`, and detaches/cleans the fixture.
+- Rename assertions verify Win32 access-denied/sharing-violation codes and preserve the original entry/identity. Symlink creation failure is made visible as an explicit skip.
+- Exact-head Rust Core Tests [#47474130173](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474130173): Ubuntu, Windows and macOS jobs all passed. The Windows job executed the VHDX setup, selected-mounted-root test and detach/cleanup successfully; fixture-only steps were correctly skipped on non-Windows runners.
+- Exact-head Contract Validation [#47474130265](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474130265): passed.
+- GitGuardian check [#145529443212](https://github.com/Veeresh-11/Loco-Agent/runs/145529443212): successful; no secrets reported in the 28 scanned commits.
+- A scoped author-side code review was posted on PR #52 (review #6201097643); exact-head validation reconciliation was posted as comment #7433415747. There are still no independent review submissions or inline review threads.
+
+### Residual findings / acceptance gates
+
+1. **High assurance gate — native FFI/ABI:** `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, the `NtCreateFile` signature and handle ownership/close semantics are hand-written. Require explicit size/alignment assertions for every claimed architecture and independent Windows-native ABI/FFI review.
+2. **Medium — `IO_STATUS_BLOCK` semantics:** the code consumes the returned NTSTATUS but does not validate the populated `IO_STATUS_BLOCK.Status` / `Information` fields. Document the authoritative status contract or validate expected IOSB state, with failure-closed tests.
+3. **Completeness boundary:** this remains a root/directory-handle prototype, not a `WorkspaceSnapshotAdapter`. There is no final regular-file open, bounded file read, content hash, before/after metadata comparison, or snapshot construction. Do not enable Windows workspace capture until those gates are implemented and tested.
+4. **Support boundary:** evidence is limited to the tested hosted Windows runner and NTFS VHDX fixture; it does not imply support for ReFS, FAT/exFAT, network/removable volumes, other Windows releases or other CPU architectures.
+5. **Independent approval:** the scoped review is author-side and does not satisfy independent security review.
+
+### Disposition
+
+Earlier implementation findings about handle-bound NTFS admission, selected mounted-folder-root coverage, rename assertion specificity and explicit symlink skip visibility are implemented and pass exact-head CI. Keep PR #52 draft/open pending independent Windows-native FFI/security review and subsequent final-file snapshot implementation. No merge, close, branch deletion, or privileged capability promotion.
