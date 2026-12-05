@@ -4563,37 +4563,37 @@ Every branch below remains pending unless the dated review register explicitly r
 | `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Workflow-slice remediation CI green; full 83-path branch ledger remains open |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Scoped exact-head review complete; PR #2 closed unmerged; integration/supersession pending |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Scoped finding confirmed; parent exact-head CI fails until child checkout fix is incorporated |
-| `ci/lock-authority-cargo-dependencies` | `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` | Scoped source review complete; stack diverged; reconcile and rerun exact-head CI pending |
+| `ci/lock-authority-cargo-dependencies` | `823fd21c1ca59579c847720b91e5fa4c00fc6f5f` | Scoped source review complete; stack diverged; reconcile and rerun exact-head CI pending; live head advanced; exact-head delta review pending |
 | `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | Scoped full unique-delta review complete; cleanup finding remediated in PR #185; independent native review pending |
 | `ci/pin-authority-workflow-actions` | `5385c688eb3abd14a39a61425b56d51de48bbc4d` | Scoped workflow review complete; checkout credentials disabled; exact code-head run #47491495866 cancelled by successor push; reconciled superset validation tracked in PR #187 |
 | `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Scoped compiler-pin review complete; old PR #152 base diverged; reconciled replacement PR #187 on current validator stack |
-| `ci/pin-rust-toolchain-version-reconciled` | `4da1152b7d23b022f2e2755db31ec614e1830e57` | Reconciled on current PR #145 head; Rust 1.100.0 exact-head CI #47491620928 green; independent review and Cargo-lock stack follow-up pending |
+| `ci/pin-rust-toolchain-version-reconciled` | `7be871ccaf5995515ad3efbf071f43c33321f9f6` | Reconciled on current PR #145 head; Rust 1.100.0 exact-head CI #47491620928 green; independent review and Cargo-lock stack follow-up pending; live head advanced; exact-head delta review pending |
 | `ci/vsix-package-boundary` | `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` | Scoped package-boundary review complete; exact code-head CI green; stack reconciliation and independent dependency review pending |
 | `consolidation/validated-feature-stack` | `f52649e2a0338193b69bb493fa4bd2fc0c5853c3` | Scoped security remediation reviewed; streaming/file-input bounds added and TypeScript writes fail closed; full 20-file review, exact-head CI and Rust write authority pending |
 | `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | Scoped schema/Rust/TypeScript review complete; exact code-head Contract/Rust/TypeScript CI green; independent review and stack acceptance pending |
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Scoped design review complete; implementation-safety addendum present; live base diverged 2 ahead/3 behind; independent review pending |
 | `design/authenticated-approval-boundary` | `10102fa6bca5eedd92839f098e921dadd57ab210` | Scoped three-document design review complete; current base ancestry 5 ahead/0 behind; independent platform/authenticator review pending |
 | `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Scoped protocol-design/source alignment review complete; current base diverged 2 ahead/13 behind; freshness/registration binding blockers documented |
-| `design/rust-sidecar-stdio-protocol` | `2fa3e0c08b025c6b2b91be39c0676d7ea126c8d4` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4 |
+| `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `fc35da3f3942f052795918b6f7ca9309374ec9f6` | Pending: exact-head review of refreshed documentation branch |
-| `docs/macos-volume-boundary-validation` | `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` | Pending: refresh exact-head review |
-| `docs/project-progress-tracker` | `a00154ad9c9096d0a673191551879dedbd07557b` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
-| `docs/protocol-v2-production-integration-gap` | `4a2be06d7fcb408b2141c3af7b77882c78d4c720` | Pending: refresh exact-head review |
-| `docs/tracker-mainline-reconciliation` | `68653695645854b1a04de12a4fdac4bbc15af8b5` | Pending: refresh exact-head review |
-| `feat/macos-bulk-firmlink-preflight` | `ac29b004445a552099d3cdd0887f176af64ae003` | Pending: refresh exact-head review |
-| `fix/audit-event-contract-parity` | `bd1872e59337cba2d62ffad54ace4b3d148945da` | Pending: refresh exact-head review |
+| `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `docs/project-progress-tracker` | `35e94bd3e3834db9cfed33b58c931d48ee852cc9` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
+| `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `docs/tracker-mainline-reconciliation` | `318c8ae5e501eb13ea7d35278468078c6134a50d` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `feat/macos-bulk-firmlink-preflight` | `54fb2fe35a416ce49d73af18e7c8d5ffdc47902b` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `fix/audit-event-contract-parity` | `9172f3d10188dd47f0532b037b694d11de39b112` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `fix/authority-action-pin-validation-checkout` | `bc774e6ccbc6bb9861e922486feb72972d80af18` | Scoped source review complete; exact-head CI green; independent review/stack integration pending |
-| `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | Pending: refresh exact-head review |
+| `fix/canonical-proposal-id-validation` | `33171e7eb339e3580c36b517e108e59ba3e4877f` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `fix/linux-snapshot-exact-read-length` | `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` | Pending: refresh exact-head review |
-| `fix/native-filesystem-fixture-cleanup` | `6cff3677c0eaabf8d8c23890843feedd80734c5c` | Scoped workflow review complete; exact code-head Rust CI #47491258840 green on all nine jobs; independent native review pending |
+| `fix/native-filesystem-fixture-cleanup` | `02235361fac2f3860ab4ad63f400902c1c72ae1d` | Scoped workflow review complete; exact code-head Rust CI #47491258840 green on all nine jobs; independent native review pending; live head advanced; exact-head delta review pending |
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | Duplicate of PR #185 remediation; scoped diff reviewed; duplicate PR #186 closed, branch retained for final audit |
-| `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | Pending: refresh exact-head review |
-| `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | Pending: refresh exact-head review |
-| `fix/rust-authority-duplicate-json-key-rejection` | `baab265a19e8a916a5fd2a1dad019f77e5feee07` | Pending: refresh exact-head review |
-| `fix/security-decision-required-message` | `311fd2d879d7afe32ce09261ab428b6be1bf223f` | Pending: refresh exact-head review |
-| `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `6883630d7b5c0f9abcddd210a5cb7ef8f19fe2be` | Pending: refresh exact-head review |
-| `fix/v2-relative-path-byte-limit` | `2e5269b8d64f800c95bccea86e185a90ef09dbc4` | Pending: refresh exact-head review |
-| `impl/authority-protocol-v2-session-state` | `77d0c78b0e6a07685481ff47cba9a58c65ca427a` | Pending: refresh exact-head review |
+| `fix/macos-diagnostic-probe-record-bounds` | `47034d7abd9761219f98d0ccc2fd31e6a369ca61` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `fix/macos-diagnostic-probe-record-bounds-v2` | `8e27b53a034ff23e897b294ff888eef5a9330894` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `fix/rust-authority-duplicate-json-key-rejection` | `f25fae74d9222f11d62335f9e05a0e6306578966` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `fix/security-decision-required-message` | `bfaebe51b62a48b397aa36d22d02bb2640af8647` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `6b753f7ca3db625dd31aeed5e0ecebc2980bcefd` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `fix/v2-relative-path-byte-limit` | `71377d9568355e7cec1c9f6747bd5a6f275c2166` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
+| `impl/authority-protocol-v2-session-state` | `d75cdf81b8e6b372def6cde9a63830ddccc7e620` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `investigate/macos-apfs-volume-identity` | `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` | Pending: refresh exact-head review |
 | `investigate/macos-fcntl-nofirmlink` | `cdaf70e0fa835f8df61ae13148721f782bcbe779` | Pending: refresh exact-head review |
 | `investigate/macos-firmlink-native-records` | `09d9e66718589ae1e10fc36d8adcf001cc74873d` | Pending: refresh exact-head review |
@@ -4601,7 +4601,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `main` | `a9a77ea4d7c2323598684142037650d8b184e655` | Pending: refresh exact-head review |
 | `security/approval-store-concurrent-consumption` | `a2cad679a5f9e8402c81c5848ff92450c5f19aa7` | Pending: refresh exact-head review |
 | `security/approval-store-input-bounds` | `659b6c07e2331454a46a74576b48ac3993d95975` | Pending: refresh exact-head review |
-| `security/bound-approval-challenge-cache` | `f5ea3aab794ecf752a4c107cfeb325d262fc1e92` | Pending: refresh exact-head review |
+| `security/bound-approval-challenge-cache` | `5d079655e852fc4144845cc5cf1f63260d347904` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `security/invalidate-approval-challenges-on-restart` | `4763e74c1e5c761e5e064d46340587188d0b3523` | Pending: refresh exact-head review |
 | `security/linux-intermediate-directory-race-tests` | `c4371895e3d7e447aa05c5a694f2c6d76575c186` | Pending: refresh exact-head review |
 | `security/macos-apfs-filesystem-admission` | `d8efb1841a141319317987746e2e9fbdbc2914ec` | Pending: refresh exact-head review |
@@ -4618,18 +4618,18 @@ Every branch below remains pending unless the dated review register explicitly r
 | `security/windows-root-handle-acquisition-gate` | `a4479cdf55f4d1147c38e23d1cfdfade132e9519` | Pending: refresh exact-head review |
 | `security/windows-snapshot-acquisition-design` | `94ce517b222be04dd331958f2135c7d681904dad` | Pending: refresh exact-head review |
 | `security/windows-superscript-device-names` | `556b740df65b51841acb44c5cfe6bf7fd7f7744f` | Pending: refresh exact-head review |
-| `test/canonical-action-digest-edge-vectors` | `5704ad9fe1847bebb1ee50a72dc06e2b94fe76c1` | Pending: refresh exact-head review |
+| `test/canonical-action-digest-edge-vectors` | `cd575ab18208d1d6e18923344c2126dd1955c8d3` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `test/linux-distinct-filesystem-mount-boundary` | `a816d32c01b9bc910d0345f7648b74e823299e69` | Pending: refresh exact-head review |
 | `test/linux-real-bind-mount-boundary` | `dc5f51419261011d4971076693457bcec7562e17` | Pending: refresh exact-head review |
 | `test/macos-15-firmlink-matrix` | `fac19f4c2aaef0bfd5e570dd3b93ff741760db61` | Pending: refresh exact-head review |
-| `test/macos-diagnostic-c-record-fixtures` | `45f94636aa586fbfed38f4664b9b860bcb06d626` | Pending: refresh exact-head review |
+| `test/macos-diagnostic-c-record-fixtures` | `52742a9fc61144b6a5356a632a02292cad39a111` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `test/macos-firmlink-volume-boundary` | `eb0928ff1519b6c3606823ff41433fbc8ecf2004` | Pending: refresh exact-head review |
 | `test/macos-intermediate-directory-swap-race` | `147164f5e28359dc4a3cbb59bc43d8c38c57eb8a` | Pending: refresh exact-head review |
 | `test/macos-nested-apfs-mount-boundary` | `b9159e4f41f4338c0386022f293743e41b45c94a` | Pending: refresh exact-head review |
 | `test/macos-nested-firmlink-preflight` | `db225ce9e29b73d92afd095b7b028d2fa45f29d8` | Pending: refresh exact-head review |
-| `test/macos-nested-system-data-mappings` | `9e36e45b46f4becf4e84fb18d3a465ce84a26257` | Pending: refresh exact-head review |
+| `test/macos-nested-system-data-mappings` | `b432bb3b801863fa1801e034e5f5395eb5744347` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `test/windows-intermediate-reparse-race` | `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d` | Pending: refresh exact-head review |
-| `test/windows-obj-dont-reparse-runtime-probe` | `4eb313778707130ff30cfcda75f0a8c2f8d5dc2a` | Pending: refresh exact-head review |
+| `test/windows-obj-dont-reparse-runtime-probe` | `5316e2a70be13cc4b41846bda45b99954fa0c02b` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `test/windows-preexisting-share-conflict` | `94cf0ee88fb34b211b6ba373a0dd78dae854e880` | Pending: refresh exact-head review |
 | `test/windows-real-volume-mountpoint` | `2da10facdd8bb2ccc786972e1a1a7b743cc47394` | Pending: refresh exact-head review |
 | `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Pending: refresh exact-head review |
@@ -5047,12 +5047,12 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `design/authority-workspace-protocol-v1` | `a5e3cc4ffd3342bf71bb1ca9e8a1bfc4a2293a22` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `design/rust-authority-snapshot-integration` | `17ab28990bda36fd223cecf7e543ddd40bd1251b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `design/secure-workspace-read-acquisition` | `4acbee29e26fc93896c9f74c6adffe89f4c555cc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `design/rust-handle-relative-write-commit-v1` | `e7a1ebf35a8bc603ef095e470e7891f3f7d4b023` | Design state-machine clarification reviewed; platform conditional-replacement experiments, independent review and storage-integrity proof pending |
+| `design/rust-handle-relative-write-commit-v1` | `2fa53fb7e11c0178262c806368882dbdc30a201b` | Design review updated at exact head 2fa53fb7e11c0178262c806368882dbdc30a201b; native POC blocked/not executed; independent review and storage durability proof pending |
 | `docs/accurate-capabilities-and-limitations` | `bd561a604a29aa52f5fca8c938419ba683c20d74` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/authority-attestation-verification-readiness` | `71523ae58a98a8faf168094b38ab98cd8fefee68` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/authority-runtime-verification-contract` | `71e64e8ce84da231c0222b20fca987d30b6543d1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/local-storage-ipc-security-boundary` | `867cad59ed6c0f2c85b315cf22b7bc72d8b10413` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/macos-firmlink-xnu-security-audit` | `903f736a9f60b7cfef411b3c3d1a36b136e249e7` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/local-storage-ipc-security-boundary` | `f011465d8e47415a61213f7110dd7a5db63142ee` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
+| `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5061,12 +5061,12 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `docs/update-authority-roadmap-stages` | `ac326d40baacbab266dc5f06ca7c8da62862c7a9` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/windows-nt-ffi-sdk-audit` | `2c878152d06301f5cd84ab0d14083bf04d3f3e09` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `feat/macos-bulk-firmlink-preflight-rebase` | `bf2d918a761f8b2ef5f93316674f293a63046e80` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `feat/macos-firmlink-runtime-capability` | `15e9a8ce6d7d1a974fc04e369e8fffb899119916` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `feat/macos-firmlink-runtime-capability` | `f812249af10bfe2ac2cfd4d3515757efe30736fc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `feat/real-streaming-provider-tests` | `7ce37bbc8ef3d46a57487f5c251be2ccb8f571aa` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `feat/retrieval-evaluation-baseline` | `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `feat/rust-sidecar-stdio-server` | `9b884836ee1b76aee60be0217d478edb124263db` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `feat/rust-sidecar-stdio-server` | `4d70f8ee12c063347fbaa712c1c80d0371e00e4c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `feat/safe-patch-preview-rollback` | `d75ddc50268f24665106c99eb5390a5dee0a442c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `feat/typescript-rust-sidecar-client` | `d30c70c5f485b2905aed78dd16bb593af3089d8b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `feat/typescript-rust-sidecar-client` | `a5a9744ab6c268a5b5ba02fe173592c6fcbbb0d8` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `fix/retrieval-evaluation-dedup` | `c9de1650dc383dceaf9288d119ba077b585067fc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `fix/typescript-portable-path-c1-controls` | `7477b4146be22b75d39c5096d22256018710b4a0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `fix/typescript-sidecar-ci-scope` | `590ba5c5462223b21e85e6484357f7fbbed32e81` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5109,7 +5109,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/npm-semver-remediation` | `30964e93f1e6523ef0c6466a9208df9e1e5c4aed` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/patch-proposal-validation` | `37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/persistent-approval-replay-store` | `4b8b7fe42c7ce2ab7398951dd77006d6772d0995` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `security/persistent-approval-retention` | `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/persistent-approval-retention` | `b44fd8e83133d5b90fcd4fbcf87068a43554b3f7` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `security/portable-invalid-character-tests` | `92870126190dbafab247cb05957e6f7e6e748f0d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/portable-snapshot-path-hardening` | `7bbfb77e4068038eade910115db67621704d65ef` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/reject-hardlinked-snapshot-targets` | `4ff60bd3c0b4691aa8d3df27a5ff928819875045` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5134,7 +5134,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/snapshot-payload-validation` | `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/snapshot-rename-race-assert-success` | `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/snapshot-rename-race-tests` | `12354f7e0cbc2a941f93fe3987f9276625b6712d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `security/sqlite-storage-bounds` | `61330e6564e6067a56bfd0ff582dffefc72d6c9d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/sqlite-storage-bounds` | `cac6871256f8f108f02c10e5ff369f7c805822f3` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `security/strict-unified-diff-validation` | `0f150641e8eba9b1e5b5bf7605c3533cf952dcf3` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/typescript-eslint-v7-remediation` | `8ad8004ca57bf1ac0bef86abd4f3d1f69a7561c0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/typescript-eslint-v8-remediation` | `198645acb8639362c28032387044ff9ace5b930b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5149,7 +5149,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `test/linux-tmpfs-workspace-root` | `27e565bd3da80b797766ad2cb27aad648e7416b3` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/macos-26-intel-firmlink-matrix` | `6f0979aa9a78030d8cc29d44c799a37bb3a6b5d1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/macos-bulk-record-parser-hardening` | `e5aa965e1e994012a3d766c720acf541c533b387` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `test/macos-bulk-record-parser-hardening-v2` | `2d2a153c8775f075f69bd79a162be550bea11472` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/macos-bulk-record-parser-hardening-v2` | `3c059e741ce5b1b6c122af66320d17ff77e45c49` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `test/macos-firmlink-extended-bulk-evidence` | `bee16c6261bbe614010d407626f3b8b8292bd586` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/macos-openat-resolve-beneath-firmlink` | `9786b155d7716fdf9699fd86fc593f4b90307d2e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/windows-final-file-mutation-race` | `f2e5c0a27ec6cad8a1039a7e4477615d61720718` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5299,3 +5299,31 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 3. Independently review the revised state machine and storage-integrity assumptions; add executable reservation/crash tests only after the API/primitive acceptance contract is established.
 4. Continue the exact-head coding-review queue; do not claim all branches reviewed, merge, or enable TypeScript patch/restore.
 
+
+
+## Continuation execution — platform conditional-replacement POC assessment (2026-12-05)
+
+### Task and evidence reviewed
+- Re-opened the canonical tracker and continued its explicit next task: prove expected-destination identity enforcement at the kernel replacement boundary on Linux, macOS and Windows. No writer was implemented.
+- Re-fetched PR #188 and its design document. Updated `docs/security/RUST_HANDLE_RELATIVE_WRITE_COMMIT_DESIGN.md` to exact head `2fa53fb7e11c0178262c806368882dbdc30a201b` (blob `1098e5c20782d726ddd27f5e387ef2b18ced1770`). Added a durable SQLite/VFS flush acceptance contract and a platform experiment record/protocol with a competing-process barrier, identity/byte assertions, supported-filesystem/version evidence and failure criteria.
+- Re-fetched protocol-v2 `core/loco-core/src/patch_validation.rs`: the module is validation-only and explicitly provides no apply/write API, authorization, approval or race-resistant filesystem behavior.
+- Inspected `.github/workflows/rust-core-tests.yml` on `ci/rust-core-tests`: Ubuntu, Windows and macOS runners exist, but the workflow currently runs only Cargo tests; it has no conditional-replacement primitive probe or commit-boundary barrier tests. Exact-head PR and push workflow-run queries for the documentation-only head returned no runs.
+
+### Executed review and platform result
+- **Platform POC: BLOCKED / NOT EXECUTED.** This environment's GitHub connector supports source and Actions metadata inspection, but not interactive native host execution or workflow dispatch. No native experiment was run on Linux, macOS or Windows; no positive or negative experimental result is claimed.
+- The documented API assessment remains unchanged: the inspected Linux `renameat2` flags, macOS `renameatx_np` flags and Windows `FILE_RENAME_INFORMATION_EX` contract do not document an expected-destination-file-identity condition. Documentation review is not proof that no lower-level primitive exists.
+- Added explicit storage durability prerequisites for the durable approval state machine: pin SQLite/VFS/journal/synchronous configuration, verify OS flush semantics, cover database/journal/directory-entry durability, fail closed when persistence is uncertain, and test host/power-loss recovery. Same-user database tamper/rollback defense remains unresolved.
+- PR #188 remains draft/open and documentation-only. Updated exact head `2fa53fb7e11c0178262c806368882dbdc30a201b`, base `impl/authority-protocol-v2-session-state`; it is 5 commits ahead of its original declared base. GitHub currently reports mergeable=false; do not merge/rebase automatically. Follow-up comment: https://github.com/Veeresh-11/Loco-Agent/pull/188#issuecomment-7438392562.
+- Review disposition: **design/documentation review updated; native POC, independent security review, accepted platform primitive, durable-store implementation and power-loss evidence remain pending**. No code tests or CI pass are claimed. Protocol v2 remains read-only; TypeScript patch apply/restore remain disabled.
+
+### Live branch census and coding-review queue
+- Re-fetched both complete branch pages: **190 live unique branches**. The coding-review table contains **190 unique rows**; **0 live branch names are missing** and **0 extra/stale-name rows** exist.
+- Refreshed all live head SHAs in the existing table. **31 branch heads had changed** since their recorded SHA; those rows are now marked for exact-head delta refresh. The tracker branch is a moving self-reference and will advance with this update.
+- **All branches reviewed: NO.** The previous table status scan found 182 rows with pending/refresh/unresolved wording; name coverage is not code-review completion. The 31 changed heads are explicitly pending exact-head review. Existing scoped reviews still require independent approval, exact-head CI, ancestry and acceptance evidence as applicable.
+- No PRs were merged or closed and no branches were deleted.
+
+### Next task — continue without weakening the gate
+1. Independently review PR #188's revised state machine and the new durable-store requirements; obtain a reviewer not associated with the author/implementation.
+2. Select and document exact native candidate APIs per supported filesystem, then add a separately reviewed, isolated native probe with deterministic pre-syscall barriers to the three-OS workflow. Do not use `std::fs::rename` as a proxy for native conditional semantics.
+3. Run and record OS build, kernel, filesystem, mount options, API/flags, file IDs, hashes and error/result for raced and non-raced cases. If no primitive passes, keep existing-file replacement read-only.
+4. Continue exact-head code review for every pending/stale branch; retain **All branches reviewed: NO** until all unique deltas and required evidence are complete.
