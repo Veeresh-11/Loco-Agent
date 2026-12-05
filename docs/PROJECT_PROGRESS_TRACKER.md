@@ -5602,3 +5602,35 @@ The second `Repository-wide branch review register` table earlier in this tracke
 - Open-PR query still returns a maximum of 100 newest records, not a complete census.
 - No PRs merged/closed, no branches deleted, and no privileged operation enabled.
 
+
+
+## Execution update — 2026-12-05: PR #182 canonical digest vector CI coverage correction
+
+### Review finding
+A review of the live workflow configuration found that two newly added digest fixture consumers were not included in CI:
+- `contracts/examples/test_canonical_action_digest.py` was outside Contract Validation's `python -m pytest -q contracts/tests` collection path.
+- `contracts/examples/canonicalActionDigest.test.ts` was outside Jest's configured `roots: ['<rootDir>/src']`; the TypeScript CI workflow also did not trigger for `contracts/examples/**` or `contracts/fixtures/**`.
+
+### Fix committed on PR #182
+- `fad81670dc884998f9f48f8cf982ae7f275fbc0e`: Contract Validation now explicitly runs `contracts/tests` and the Python digest example test, with `PYTHONPATH=contracts/examples`.
+- `5f916e5636133d64199c7020b34e640523fb028a`: Jest roots include `contracts/examples`.
+- `9d31db13430df34207bbb298932af3dd8f496b32`: TypeScript CI pull-request and main-push path filters include `contracts/examples/**` and `contracts/fixtures/**`.
+- `6f15b760e88f10650844a82dbdabe1afe9f8a8fe`: review record added to `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- PR review comment #7439250826 posted; PR body updated to correct the validation claims.
+
+### Exact validation status
+- Previously validated implementation head `fb93608d8282e620b51f78aa9fde7b9e3e3b19f9`: Contract Validation #47479092819 passed; Rust Core Tests #47479092891 passed 9/9 jobs; Authority Native Artifact Builds #47479092923 passed four native targets and VSIX verification. These runs validated Rust shared vectors and the Node 24 contract test but did **not** execute the Python example test or Jest fixture test.
+- Workflow/config head `9d31db13430df34207bbb298932af3dd8f496b32` and current PR docs head `6f15b760e88f10650844a82dbdabe1afe9f8a8fe`: no Contract Validation, TypeScript CI or Rust Core Tests workflows are currently visible in the PR-event run lookup. GitGuardian passed on the workflow/config head, but that does not execute these tests.
+- Therefore the new Python/Jest CI coverage is **fixed in code but unvalidated**. Do not mark PR #182 green or completed until new Contract Validation and TypeScript Node 20/22 workflows pass. The prior Rust/native runs remain applicable to unchanged source but should be rechecked in the integrated final gate.
+
+### Integration and acceptance
+- PR #182 remains open/draft, not merged. Current head `6f15b760e88f10650844a82dbdabe1afe9f8a8fe`.
+- Live parent `build/authority-native-artifact-matrix` is `d5133c1e58e54982173035c223a993d6eab8b09f`; compare is 16 ahead / 4 behind and diverged at declared base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`. GitHub reports `mergeable=false`. Resolve branch ancestry explicitly before integration.
+- Existing review is author-associated COMMENT only; no independent review approval exists. PR comment and author review do not substitute for independent security acceptance.
+- Shared digest vectors test deterministic canonical byte encoding only. The digest is not human approval, identity, authorization or filesystem proof. No production encoder format changed; no write/patch/command capability enabled.
+
+### Repository-wide status and next work
+- Current branch census remains 190 (100 + 90; third page empty). **All branches reviewed: NO.** The census is not code review; each branch still needs exact-current-SHA review, unique ancestry/diff, PR association, CI applicability, and security impact.
+- Open-PR search remains limited to the 100 newest results; do not report that as a complete open-PR census.
+- Next: obtain PR #182 exact-head Contract Validation and TypeScript Node 20/22 results; resolve any failures. Then reconcile the stale/diverged parent stack for #179–#182 and continue with PR #183 / remaining code-bearing branches in dependency order. Keep external independent security review as a separate gate.
+
