@@ -1360,7 +1360,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `architecture/polyglot-foundation` | PR #9 scoped documentation review completed at code head `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`; reviewed architecture, migration roadmap and threat model; no blocking contradiction/actionable defect in docs-only scope; threat boundaries and phased rollback/security gates consistent; no exact-head CI, no formal reviews/threads; review comment #6200885600; review note added to `POLYGLOT_THREAT_MODEL.md` commit `c68f4ee6`; current base `main` advanced, compare 3 ahead / 49 behind (merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`), GitHub mergeable=false; keep draft/open pending history reconciliation |
 | `build/authority-native-artifact-matrix` | PR #140 current-head workflow diff partially reviewed at code head `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; four native target builds + dependent VSIX packaging validated in run #47392050946 before latest trigger fix; finding: package-input path filters omitted extension/package inputs, fixed in workflow commit `0ebc229b9f7682ef6b3df4fad6685595ee67e12d`; latest docs head `088f3b5df0efed65fdee2b45c38f78f4c0b790a3`; exact workflow run #47485591752 in progress. Compare 27 ahead / 2 behind (merge base `e2758126ba567ec0eb4a7a0a818d949bfa83a15a`), PR mergeable=true/draft. Mutable action tags and floating Rust stable remain; full-SHA action pinning/toolchain pinning, independent artifact provenance/runtime integrity and the parent branch's 83-path source ledger remain pending; keep row pending until full branch review gates complete |
 | `ci/automated-quality-gates` | PR #2 scoped source review completed at head `a86ab0488cda6d67fae63e6a3c881bbef4e97936`; reviewed `.eslintrc.json` and quality workflow; Node 20/22 `npm ci`, compile, Jest and ESLint all passed in exact-head run #44119059326; package.json dependencies/scripts verified against current main; review comment #6200896382; lint config remains permissive (no-undef/no-unused-vars/explicit-any disabled, TS unused-vars warn-only); PR closed unmerged; current main compare 5 ahead / 49 behind, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`; workflow/config absent from main at same paths; preserve branch pending ancestry/stack reconciliation, no merge/delete |
-| `ci/enforce-immutable-authority-action-pins` | Pending — branch-level source review not yet completed |
+| `ci/enforce-immutable-authority-action-pins` | PR #144 scoped source review completed at head `bfcac60fac94875c3c369c585ecc6980ae3a4855`; validator correctly gates build, but exact-head run #45589370471 failed because validator job had no checkout (`FileNotFoundError` for workflow source); PR #145 child adds pinned checkout and credential persistence disabled; review comment #6200903004; compare 1 ahead / 0 behind base, keep draft pending child integration and exact-head CI |
 | `ci/lock-authority-cargo-dependencies` | Pending — branch-level source review not yet completed |
 | `ci/native-filesystem-platform-matrix` | Pending — branch-level source review not yet completed |
 | `ci/pin-authority-workflow-actions` | Pending — branch-level source review not yet completed |
@@ -1403,7 +1403,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `feat/rust-sidecar-stdio-server` | Pending — branch-level source review not yet completed |
 | `feat/safe-patch-preview-rollback` | Pending — branch-level source review not yet completed |
 | `feat/typescript-rust-sidecar-client` | Pending — branch-level source review not yet completed |
-| `fix/authority-action-pin-validation-checkout` | Pending — branch-level source review not yet completed |
+| `fix/authority-action-pin-validation-checkout` | PR #145 scoped review at head `fa4141816e1397aa609cc3b275ce489e66001cf2`; pinned checkout added to validator with `persist-credentials:false`, also disabled on build/package checkouts; replaced regex scan with Ruby YAML parsing and quoted-key/flow-style regression fixtures; review comment #6200903105; exact-head run #47485799079 queued at last poll; compare 3 ahead / 0 behind base; keep draft pending validator + four builds + VSIX verification green and independent review |
 | `fix/linux-snapshot-exact-read-length` | Pending — branch-level source review not yet completed |
 | `fix/retrieval-evaluation-dedup` | Pending — branch-level source review not yet completed |
 | `fix/typescript-portable-path-c1-controls` | Pending — branch-level source review not yet completed |
@@ -3189,3 +3189,22 @@ Continue the register in dependency order with the next pending architecture/bui
 ### Census
 - Live branches: 186; register rows: 186. Explicit pending source-review rows now **139**. PR #2's source diff is reviewed, but its branch ancestry/retirement disposition remains pending.
 - **All branches reviewed: NO.** No PRs merged/closed and no branches deleted in this execution.
+
+
+## Execution update — 2026-12-05: PR #144/#145 immutable action pin validator review
+
+### PR #144 — ci/enforce-immutable-authority-action-pins
+- Re-fetched exact head `bfcac60fac94875c3c369c585ecc6980ae3a4855`; its only unique diff adds a validator job and makes native builds depend on it.
+- Exact-head run [#45589370471](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45589370471) failed in the validator before native builds. The log confirms the job did not check out the repository and raised `FileNotFoundError` for `.github/workflows/authority-native-artifact-builds.yml`; build/package/attestation jobs were skipped.
+- Submitted review comment #6200903004. PR #145 is the dependent child that adds the missing pinned checkout; PR #144 remains draft and must not be treated as validated on its own.
+
+### PR #145 — fix/authority-action-pin-validation-checkout
+- Re-fetched exact head `e439dd86ae40aed01cf348bc32bc051bef7a74f6`; the child adds pinned checkout to the validator and `persist-credentials: false` to validator/build/package checkout steps.
+- Re-reviewed the inherited validator. The prior line-oriented regex can miss quoted YAML keys and flow-style step mappings. Replaced it in commit `fa4141816e1397aa609cc3b275ce489e66001cf2` with Ruby YAML parsing and recursive inspection of every mapping key named `uses`; added regression fixtures for quoted-key and flow-style action references.
+- The validator allows local `./` action paths and requires external references to use a lowercase 40-character commit SHA. This is syntax/pin validation only; it does not prove action source safety or create an independent trust boundary against PR-controlled workflow/validator code.
+- Submitted scoped review comment #6200903105. PR #145 compare is 3 ahead / 0 behind its declared #144 base. Exact-head workflow run [#47485799079](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47485799079) was queued at last poll; do not mark the child validated until the validator, all four native builds and VSIX packaging/contents checks pass.
+- Independent source review, trusted-main attestation policy and Rust compiler pinning remain separate gates.
+
+### Branch census
+- Live branch inventory remains 186; coding-review register remains 186 rows. The PR #144/#145 source review findings are recorded; exact-head CI remains pending for the latest PR #145 parser implementation.
+- **All branches reviewed: NO.** Numerous branches remain pending, and several reviewed branches still have unresolved ancestry/CI/security gates. No PRs merged/closed and no branches deleted.
