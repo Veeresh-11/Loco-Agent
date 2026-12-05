@@ -6,7 +6,7 @@ import { TextDecoder } from 'util';
 import { applyThreeWayMerge } from './threeWayMerge.apply';
 import { isPathWithinWorkspace } from './patchPath';
 
-const MAX_PATCH_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_PATCH_FILE_BYTES = 2 * 1024 * 1024;\n// Fail closed until the Rust authority provides handle-relative, identity-checked writes.\nconst TYPESCRIPT_PATCH_WRITES_ENABLED = false;
 const BACKUP_STATE_KEY = 'loco.patchBackups';
 const MAX_BACKUPS = 20;
 
