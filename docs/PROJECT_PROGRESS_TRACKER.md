@@ -4633,3 +4633,26 @@ Every branch below remains pending unless the dated review register explicitly r
 ### Disposition
 - PR #52 and #53 remain open/draft. No merges, PR closures or branch deletions were performed.
 - No production capability was enabled; no privileged writes, approval consumption, process execution or sidecar launch was enabled.
+
+
+
+## Follow-up code review — PR #64 Windows x64 FFI gate (2026-12-05)
+
+- Continued the native-filesystem review queue after the PR #53 test remediation. Re-fetched PR #64 at current head `87d97215e4a054f803ceeaef55d9bb32669566ee`, declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`; latest head adds a documentation-only update to the security review note, while the Rust source gate remains unchanged.
+- Re-reviewed the complete three-file PR delta. The Rust module rejects Windows targets other than x86_64 and asserts size/alignment/field offsets for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, `IO_STATUS_BLOCK` and its union. No defect found in this scoped layout-gate diff.
+- Exact-current-head Rust Core Tests [#47484483920](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483920) passed Ubuntu, Windows and macOS; Contract Validation [#47484483916](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483916) passed; GitGuardian [#145563169981](https://github.com/Veeresh-11/Loco-Agent/runs/145563169981) passed.
+- Posted scoped review result as PR #64 comment #7433504055. No formal independent review submissions or inline threads were found. **Independent Windows SDK/FFI/security approval remains pending**; layout assertions do not validate `NtCreateFile` parameter semantics, IOSB interpretation, `OBJ_DONT_REPARSE` runtime behavior or all Windows SDK versions. x86/ARM64 remain unsupported. PR #64 stays draft/open.
+- PR #64 link: https://github.com/Veeresh-11/Loco-Agent/pull/64
+
+### Updated immediate queue
+1. PR #53: trigger Rust Core Tests + Contract Validation on code head `eb13f2b...`; inspect Windows VHDX setup, mount tests and teardown. Its test-quality finding is fixed in source but remains validation-pending. Current docs-inclusive PR head is `27bc783019f4da570ff436426e2765e2fded8c3c`.
+2. PR #53: reconcile the diverged/non-mergeable ancestry in a git-enabled checkout; no blind history rewrite.
+3. PR #52/#53/#64: obtain independent Windows native FFI/SDK/NTSTATUS/IOSB/`OBJ_DONT_REPARSE` review before enabling the Windows adapter.
+4. Continue the exact-head branch backlog already listed above (73 stale/missing head entries from the latest 187-branch census). Exact SHA matches are not automatically proof of completed code review.
+5. After all planned TODOs and review gates are closed, run the secondary audit, then consolidate branches and close only confirmed unwanted PRs/branches.
+
+### Current status summary
+- Live branches in last complete census: 187 unique. Exact SHA reconciliation: 114 matching / 73 stale or missing. **All branches reviewed: NO.**
+- PR #53: source test remediation committed; GitGuardian passed; Rust/Contract exact-head CI not present. Open/draft/non-mergeable.
+- PR #64: scoped source review complete; exact-head Rust matrix + Contract Validation + GitGuardian passed; independent review still pending. Open/draft.
+- No PRs merged/closed, no branches deleted, and no privileged capability enabled.
