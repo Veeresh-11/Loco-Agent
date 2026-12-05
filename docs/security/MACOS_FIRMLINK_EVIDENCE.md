@@ -99,3 +99,10 @@ Reviewed PR #175 at exact head `53d9285c7b1410431c095b786f9e1434473ef6c9`; revie
 Exact-head Rust Core Tests [run #46455375665](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46455375665) passed Ubuntu, macOS and Windows. The macOS job compiled the C probe with strict clang flags and executed it; logs contain native observations for Users, Library, System, private, Applications and usr. Nested APFS fixture preparation, boundary verification and cleanup passed.
 
 The declared parent branch advanced by one documentation-only commit; PR #175 is 1 ahead / 1 behind and diverged at the previous base, though GitHub reports mergeable=true. The descendant PR #176 adds independent descriptor-query continuation after path API errors and synthetic parser fixtures. This remains diagnostic-only; issue #74 and independent native security review are still acceptance gates.
+
+
+## PR #174 unaccepted request/parser mismatch — current-head recheck (2026-12-05)
+
+At PR #174 exact head `8efafe468260b6a9edfa54132a2225b117cd3c57`, the parser requires the returned `ATTR_CMNEXT_NOFIRMLINKPATH` attribute, but the live `getattrlistbulk` request does not set `attrs.forkattr` and calls the API with options `0`, not `FSOPT_ATTR_CMN_EXTENDED`. This request cannot satisfy the parser's no-firmlink path requirement. Review comments #6201885925 and #6201886908 record the blocking finding. No exact-head native CI is present.
+
+Descendant PR #175 corrects both request settings. PR #174 remains unaccepted/superseded; do not merge. The live parent advanced by one commit in the macOS snapshot adapter, leaving this branch 1 ahead / 1 behind and diverged, although GitHub reports mergeable=true. Keep it open pending final unique-diff/ancestry audit; no branch or PR closure is authorized in this pass.
