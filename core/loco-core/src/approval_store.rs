@@ -221,7 +221,7 @@ mod tests {
     #[test]
     fn issue_rejects_unicode_and_control_character_ids() {
         let mut store = ApprovalStore::in_memory().unwrap();
-        for id in ["é", "nul\\0inside", "line\\nfeed", "delete\\u{007f}"] {
+        for id in ["é", "nul\0inside", "line\nfeed", "delete\u{007f}"] {
             let challenge = create_challenge(id.into(), &sample_action(), 200).unwrap();
             assert!(matches!(store.issue(&challenge), Err(StoreError::InvalidChallenge)));
         }
@@ -230,7 +230,7 @@ mod tests {
     #[test]
     fn consume_rejects_invalid_challenge_id_before_lookup() {
         let mut store = ApprovalStore::in_memory().unwrap();
-        for id in ["", " ", &"a".repeat(crate::approval_binding::MAX_CHALLENGE_ID_BYTES + 1), "nul\\0inside", "é"] {
+        for id in ["", " ", &"a".repeat(crate::approval_binding::MAX_CHALLENGE_ID_BYTES + 1), "nul\0inside", "é"] {
             assert!(matches!(
                 store.consume(id, &sample_action(), 100),
                 Err(StoreError::InvalidChallenge)
