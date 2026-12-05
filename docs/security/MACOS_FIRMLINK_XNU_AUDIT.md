@@ -52,11 +52,15 @@ Source: [XNU getattrlist(2)](https://github.com/apple-oss-distributions/xnu/blob
 
 ### 5. Platform design and fixture constraints
 
-Apple's WWDC19 filesystem session describes firmlinks as one-to-one traversal points from the System volume to the Data volume that cannot cross a volume-group boundary, and says the installer creates them. Apple's Filesystems lab answer says end users cannot create firmlinks. A synthetic same-volume symlink or user-created APFS construct is therefore not an equivalent native firmlink fixture.
+Apple's WWDC19 filesystem session describes the Catalina-era system firmlink model as one-to-one traversal points from the System volume to the Data volume that cannot cross a volume-group boundary, with the installer creating the system mappings. The 2019 Filesystems lab answer says end users could not create those system firmlinks at that time, while explicitly noting that synthetic firmlinks were planned. Treat both sources as historical design context, not a complete statement about every current macOS root-level synthetic entity.
+
+Do not conflate a root-level synthetic entry configured through `/etc/synthetic.conf` with a native System-to-Data firmlink. The `synthetic.conf(5)` interface describes synthetic symbolic links and empty directories at `/`; those entries can be user-controlled, but that fact does not establish that they carry the kernel's `SF_FIRMLINK` flag or reproduce the native firmlink lookup semantics. Conversely, Apple's current `FileFlags.firmlink` documentation identifies the corresponding C constant as `SF_FIRMLINK` and states that the flag may only be changed by the superuser. A synthetic.conf entry, ordinary symlink, mount point, or user-created APFS object must therefore not be accepted as a substitute for an OS-provided native firmlink test fixture.
 
 Sources:
 - [Apple WWDC19 session 710](https://developer.apple.com/videos/play/wwdc2019/710/)
 - [Apple Developer Forums Filesystems lab Q&A](https://developer.apple.com/forums/thread/117521)
+- [Apple Developer Documentation — FileFlags.firmlink](https://developer.apple.com/documentation/system/fileflags/firmlink)
+- [synthetic.conf(5) manual](https://keith.github.io/xcode-man-pages/synthetic.conf.5.html)
 
 ## Reconciliation with native observations
 
