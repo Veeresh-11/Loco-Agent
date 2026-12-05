@@ -129,3 +129,12 @@ The gate remains limited to x86_64 Windows. It does not establish x86/ARM64 supp
 - Exact-head Rust Core Tests run `47471799463` completed successfully on Windows, macOS and Ubuntu. Contract Validation run `47471799466` passed. The Windows job compiled the x64-gated module and ran core tests successfully.
 - No submitted formal reviews or inline review threads were returned. The change is a compile-time layout guard, not independent confirmation against every SDK/header version, nor runtime validation of every native parameter/NTSTATUS behavior. x86 and ARM64 remain explicitly unsupported.
 - Scoped source disposition: no defect found in this 53-line ABI-gate diff. Keep PR #64 draft/open pending independent Windows SDK/FFI/security review and the broader branch ancestry audit. Its stack ancestry is clean relative to the declared base (4 ahead / 0 behind); the branch's comparison to `main` is not an appropriate merge-readiness test for this stacked PR.
+
+
+## PR #64 current-head re-review — Windows x64 ABI gate (2026-12-05)
+
+- Re-fetched current code head e5a7b1cf5cbc1ea7dee8cbfe02ec41553da3ca70; declared base 31f7bc93702ba393d87ce9650f339c92d327ba68. Compare: 5 ahead / 0 behind; merge base equals declared base; GitHub reports mergeable=true. Three changed files: native Rust module, development roadmap, and this security review.
+- Re-read the exact 53-line Rust ABI gate diff. It rejects non-x86_64 Windows targets at compile time and asserts size/alignment/field offsets for UNICODE_STRING, OBJECT_ATTRIBUTES, FILETIME, BY_HANDLE_FILE_INFORMATION, IO_STATUS_BLOCK and its union. No source defect was found in this scoped diff.
+- Exact-head Rust Core Tests run 47475634365 passed all three jobs: Ubuntu, Windows and macOS. Contract Validation run 47475634397 passed. Windows job 145534287162 completed successfully.
+- No formal review submissions or inline review threads are recorded. This is still not independent Windows SDK/FFI/security approval. The assertions do not independently verify NtCreateFile parameter semantics, IO_STATUS_BLOCK interpretation, OBJ_DONT_REPARSE runtime behavior, or every Windows SDK version.
+- Support claim remains Windows x86_64 only; x86 and ARM64 are explicitly unsupported. Keep PR #64 draft/open pending independent native review and full branch ancestry review.
