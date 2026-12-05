@@ -2080,3 +2080,211 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 ### Repository-wide branch-review status
 - The last complete inventory recorded by the tracker is **186 branches / 162 open PRs**. The live branch search in this continuation returned 100 names on page 1 and 86 on page 2 (cursor indicates the second page is terminal); the previous 169/179 counts are stale.
 - **All branches reviewed: NO.** Branch enumeration is not code review; each branch still needs review against its current head SHA and unique commits/ancestry. This pass adds a scoped review of PR #53 only and does not complete the full branch audit.
+
+
+## Execution update — 2026-12-05: PR #52 exact-head review and live branch census
+
+### PR #52 current-head coding review
+- Re-fetched PR #52 after the prior tracker entry. Current head is `018c877f2ec74ab87ba29d3adaf9fd5c20a933fa` (the earlier `d9ddff...` head is stale); base remains `security/windows-root-handle-proof`. PR remains open/draft and GitHub currently reports mergeable true. No formal review submissions or inline review threads are recorded.
+- Re-reviewed the current implementation diff and workflow configuration for handle-bound NTFS admission, root/descendant handle checks, NTFS case-insensitive allowlist and fail-closed malformed/query behavior, selected-mounted-folder-root rejection, VHDX fixture setup/detach, rename error assertions and identity checks, and explicit symlink skip reporting.
+- Source-level disposition: the recorded implementation requirements are present in the current PR diff. The selected-root test is `#[ignore]` in normal test discovery and is explicitly invoked by the Windows workflow after creating a real secondary NTFS VHDX mount fixture; this is an intentional infrastructure-gated test, not evidence of a normal unit-test execution. Fixture setup and teardown must be judged from the Windows job result.
+- Exact-head workflows on `018c877f2ec74ab87ba29d3adaf9fd5c20a933fa`: Rust Core Tests run [#47473956225](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47473956225) and Contract Validation [#47473956178](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47473956178) are **in progress** at this check. Ubuntu core tests completed successfully; macOS tests were still running; Windows was still preparing the VHDX fixture; contract validation had completed schema and TypeScript checks and was running Rust tests. No final pass/fail claim is made.
+- **Remaining gates:** exact-head Windows VHDX test and cleanup result; final cross-platform/contract conclusions; independent Windows SDK/FFI review; full branch ancestry review. Keep PR #52 draft/open and do not merge on source review alone.
+
+### Live branch inventory and review census
+- Re-ran both pages of GitHub branch search: **186 branches** (100 on page 1, 86 on page 2; no next cursor). This is the current branch inventory, not the number of completed code reviews.
+- **All branches reviewed: NO.** Existing coding-review notes cover scoped PRs/branches only. Every branch must be reconciled to its current head SHA, unique commits and dependency ancestry; stale historical review entries do not count as review of a changed head.
+- The full 186-name live inventory is recorded below so the coding-review backlog can be reconciled without relying on old 169/179 snapshots. This is an inventory only: it does not assert that each listed branch is unreviewed, nor does it grant review credit. Mark a branch reviewed only when its current head and unique changes have been inspected and the result is recorded.
+
+#### Live branch inventory (186)
+- `architecture/action-contracts` — reconcile current head/review record
+- `architecture/polyglot-foundation` — reconcile current head/review record
+- `build/authority-native-artifact-matrix` — reconcile current head/review record
+- `ci/automated-quality-gates` — reconcile current head/review record
+- `ci/enforce-immutable-authority-action-pins` — reconcile current head/review record
+- `ci/lock-authority-cargo-dependencies` — reconcile current head/review record
+- `ci/native-filesystem-platform-matrix` — reconcile current head/review record
+- `ci/pin-authority-workflow-actions` — reconcile current head/review record
+- `ci/pin-rust-toolchain-version` — reconcile current head/review record
+- `ci/rust-core-tests` — reconcile current head/review record
+- `ci/ubuntu-version-matrix` — reconcile current head/review record
+- `ci/vsix-package-boundary` — reconcile current head/review record
+- `consolidation/validated-feature-stack` — reconcile current head/review record
+- `contract/workspace-read-request-v1` — reconcile current head/review record
+- `design/approval-snapshot-binding-v1` — reconcile current head/review record
+- `design/authenticated-approval-boundary` — reconcile current head/review record
+- `design/authority-approval-binding-v1` — reconcile current head/review record
+- `design/authority-approval-issue-consume-contract` — reconcile current head/review record
+- `design/authority-workspace-protocol-v1` — reconcile current head/review record
+- `design/rust-authority-snapshot-integration` — reconcile current head/review record
+- `design/rust-sidecar-stdio-protocol` — reconcile current head/review record
+- `design/secure-workspace-read-acquisition` — reconcile current head/review record
+- `docs/accurate-capabilities-and-limitations` — reconcile current head/review record
+- `docs/authority-attestation-verification-readiness` — reconcile current head/review record
+- `docs/authority-runtime-verification-contract` — reconcile current head/review record
+- `docs/complete-typescript-operation-inventory` — reconcile current head/review record
+- `docs/local-storage-ipc-security-boundary` — reconcile current head/review record
+- `docs/macos-firmlink-xnu-security-audit` — reconcile current head/review record
+- `docs/macos-volume-boundary-validation` — reconcile current head/review record
+- `docs/native-filesystem-roadmap-status-2026-11-24` — reconcile current head/review record
+- `docs/project-progress-tracker` — reconcile current head/review record
+- `docs/protocol-v2-production-integration-gap` — reconcile current head/review record
+- `docs/reconcile-project-roadmap-2026-11-24` — reconcile current head/review record
+- `docs/release-status-readme-accuracy` — reconcile current head/review record
+- `docs/roadmap-snapshot-approval-status-2026-11-24` — reconcile current head/review record
+- `docs/tracker-mainline-reconciliation` — reconcile current head/review record
+- `docs/typescript-privileged-operation-inventory` — reconcile current head/review record
+- `docs/update-authority-roadmap-stages` — reconcile current head/review record
+- `docs/windows-nt-ffi-sdk-audit` — reconcile current head/review record
+- `feat/macos-bulk-firmlink-preflight` — reconcile current head/review record
+- `feat/macos-bulk-firmlink-preflight-rebase` — reconcile current head/review record
+- `feat/macos-firmlink-runtime-capability` — reconcile current head/review record
+- `feat/real-streaming-provider-tests` — reconcile current head/review record
+- `feat/retrieval-evaluation-baseline` — reconcile current head/review record
+- `feat/rust-sidecar-stdio-server` — reconcile current head/review record
+- `feat/safe-patch-preview-rollback` — reconcile current head/review record
+- `feat/typescript-rust-sidecar-client` — reconcile current head/review record
+- `fix/audit-event-contract-parity` — reconcile current head/review record
+- `fix/authority-action-pin-validation-checkout` — reconcile current head/review record
+- `fix/canonical-proposal-id-validation` — reconcile current head/review record
+- `fix/linux-snapshot-exact-read-length` — reconcile current head/review record
+- `fix/macos-diagnostic-probe-record-bounds` — reconcile current head/review record
+- `fix/macos-diagnostic-probe-record-bounds-v2` — reconcile current head/review record
+- `fix/retrieval-evaluation-dedup` — reconcile current head/review record
+- `fix/rust-authority-duplicate-json-key-rejection` — reconcile current head/review record
+- `fix/security-decision-required-message` — reconcile current head/review record
+- `fix/typescript-portable-path-c1-controls` — reconcile current head/review record
+- `fix/typescript-sidecar-ci-scope` — reconcile current head/review record
+- `fix/typescript-sidecar-proposal-binding-and-json-duplicates` — reconcile current head/review record
+- `fix/v2-relative-path-byte-limit` — reconcile current head/review record
+- `hardening-path-boundary-tests` — reconcile current head/review record
+- `impl/authority-approval-protocol-v21-rebased` — reconcile current head/review record
+- `impl/authority-approval-protocol-v21` — reconcile current head/review record
+- `impl/authority-approval-registration-binding` — reconcile current head/review record
+- `impl/authority-protocol-v2-dtos` — reconcile current head/review record
+- `impl/authority-protocol-v2-session-state` — reconcile current head/review record
+- `impl/typescript-authority-protocol-v2-client` — reconcile current head/review record
+- `integration/snapshot-approval-native-stack` — reconcile current head/review record
+- `investigate/macos-apfs-volume-identity` — reconcile current head/review record
+- `investigate/macos-fcntl-nofirmlink` — reconcile current head/review record
+- `investigate/macos-firmlink-native-records` — reconcile current head/review record
+- `investigate/macos-stat-firmlink-flags` — reconcile current head/review record
+- `main` — reconcile current head/review record
+- `security/action-approval-binding` — reconcile current head/review record
+- `security/approval-monotonic-deadlines` — reconcile current head/review record
+- `security/approval-snapshot-binding` — reconcile current head/review record
+- `security/approval-store-concurrent-consumption` — reconcile current head/review record
+- `security/approval-store-input-bounds` — reconcile current head/review record
+- `security/audit-event-contract-validation` — reconcile current head/review record
+- `security/authority-build-provenance-attestations` — reconcile current head/review record
+- `security/azure-identity-4131-msal51-node20-candidate` — reconcile current head/review record
+- `security/azure-identity-4141-msal71-candidate` — reconcile current head/review record
+- `security/azure-msal-uuid-remediation` — reconcile current head/review record
+- `security/azure-node20-compatible-candidate` — reconcile current head/review record
+- `security/bound-approval-challenge-cache` — reconcile current head/review record
+- `security/bounded-filesystem-ops` — reconcile current head/review record
+- `security/brace-expansion-node20-candidate` — reconcile current head/review record
+- `security/canonical-action-digest-v1` — reconcile current head/review record
+- `security/controlled-write-design` — reconcile current head/review record
+- `security/cross-language-contract-verification` — reconcile current head/review record
+- `security/fifo-snapshot-rejection-test` — reconcile current head/review record
+- `security/glob-minimatch-node20-candidate` — reconcile current head/review record
+- `security/invalidate-approval-challenges-on-restart` — reconcile current head/review record
+- `security/isolate-vsce-node22-toolchain` — reconcile current head/review record
+- `security/linux-intermediate-directory-race-tests` — reconcile current head/review record
+- `security/linux-no-mount-crossing` — reconcile current head/review record
+- `security/linux-openat2-acquisition-design` — reconcile current head/review record
+- `security/linux-openat2-snapshot-adapter` — reconcile current head/review record
+- `security/linux-root-handle-acquisition` — reconcile current head/review record
+- `security/linux-snapshot-adversarial-tests` — reconcile current head/review record
+- `security/macos-apfs-filesystem-admission` — reconcile current head/review record
+- `security/macos-firmlink-volume-identity` — reconcile current head/review record
+- `security/macos-handle-snapshot-adapter` — reconcile current head/review record
+- `security/msal-uuid-11-node20-candidate` — reconcile current head/review record
+- `security/native-filesystem-api-review` — reconcile current head/review record
+- `security/native-workspace-adapter-factory-v1` — reconcile current head/review record
+- `security/nonblocking-snapshot-open` — reconcile current head/review record
+- `security/npm-audit-report` — reconcile current head/review record
+- `security/npm-lockfile-reconciliation` — reconcile current head/review record
+- `security/npm-semver-remediation` — reconcile current head/review record
+- `security/patch-proposal-validation` — reconcile current head/review record
+- `security/persistent-approval-replay-store` — reconcile current head/review record
+- `security/persistent-approval-retention` — reconcile current head/review record
+- `security/platform-authenticator-review` — reconcile current head/review record
+- `security/portable-invalid-character-tests` — reconcile current head/review record
+- `security/portable-snapshot-path-hardening` — reconcile current head/review record
+- `security/random-approval-challenge-nonce` — reconcile current head/review record
+- `security/reject-hardlinked-snapshot-targets` — reconcile current head/review record
+- `security/remove-unused-uuid` — reconcile current head/review record
+- `security/rust-audit-event-dto` — reconcile current head/review record
+- `security/rust-core-policy-prototype` — reconcile current head/review record
+- `security/rust-owned-approval-clock` — reconcile current head/review record
+- `security/rust-workspace-path-validation` — reconcile current head/review record
+- `security/rust-workspace-registry-v1` — reconcile current head/review record
+- `security/security-decision-contract-alignment` — reconcile current head/review record
+- `security/semver-safe-audit-remediation` — reconcile current head/review record
+- `security/semver-safe-transitive-audit-remediation` — reconcile current head/review record
+- `security/shared-portable-path-validator` — reconcile current head/review record
+- `security/snapshot-adapter-request-integration` — reconcile current head/review record
+- `security/snapshot-bound-approval-store-v1` — reconcile current head/review record
+- `security/snapshot-capture-request` — reconcile current head/review record
+- `security/snapshot-capture-trust-boundary-audit` — reconcile current head/review record
+- `security/snapshot-contract-builder` — reconcile current head/review record
+- `security/snapshot-identity-captured-length` — reconcile current head/review record
+- `security/snapshot-mutation-detection` — reconcile current head/review record
+- `security/snapshot-mutation-detection-tests` — reconcile current head/review record
+- `security/snapshot-payload-validation` — reconcile current head/review record
+- `security/snapshot-rename-race-assert-success` — reconcile current head/review record
+- `security/snapshot-rename-race-tests` — reconcile current head/review record
+- `security/sqlite-storage-bounds` — reconcile current head/review record
+- `security/strict-unified-diff-validation` — reconcile current head/review record
+- `security/typescript-eslint-v7-remediation` — reconcile current head/review record
+- `security/typescript-eslint-v8-remediation` — reconcile current head/review record
+- `security/typescript-operation-regression-gate` — reconcile current head/review record
+- `security/windows-bounded-file-snapshot` — reconcile current head/review record
+- `security/windows-ffi-x64-abi` — reconcile current head/review record
+- `security/windows-file-id-info` — reconcile current head/review record
+- `security/windows-native-root-prototype` — reconcile current head/review record
+- `security/windows-ntfs-allowlist` — reconcile current head/review record
+- `security/windows-path-validation-cases` — reconcile current head/review record
+- `security/windows-root-handle-acquisition-gate` — reconcile current head/review record
+- `security/windows-root-handle-proof` — reconcile current head/review record
+- `security/windows-snapshot-acquisition-design` — reconcile current head/review record
+- `security/windows-superscript-device-names` — reconcile current head/review record
+- `security/workspace-snapshot-adapter-contract` — reconcile current head/review record
+- `security/workspace-snapshot-adapter-research` — reconcile current head/review record
+- `security/workspace-snapshot-contract-v1` — reconcile current head/review record
+- `test/authority-artifact-verification-contract` — reconcile current head/review record
+- `test/authority-v2-adversarial-handler` — reconcile current head/review record
+- `test/canonical-action-digest-edge-vectors` — reconcile current head/review record
+- `test/linux-bind-mounted-workspace-root` — reconcile current head/review record
+- `test/linux-distinct-filesystem-mount-boundary` — reconcile current head/review record
+- `test/linux-real-bind-mount-boundary` — reconcile current head/review record
+- `test/linux-tmpfs-mount-boundary` — reconcile current head/review record
+- `test/linux-tmpfs-workspace-root` — reconcile current head/review record
+- `test/macos-15-firmlink-matrix` — reconcile current head/review record
+- `test/macos-26-intel-firmlink-matrix` — reconcile current head/review record
+- `test/macos-bulk-record-parser-hardening` — reconcile current head/review record
+- `test/macos-bulk-record-parser-hardening-v2` — reconcile current head/review record
+- `test/macos-diagnostic-c-record-fixtures` — reconcile current head/review record
+- `test/macos-firmlink-extended-bulk-evidence` — reconcile current head/review record
+- `test/macos-firmlink-volume-boundary` — reconcile current head/review record
+- `test/macos-intermediate-directory-swap-race` — reconcile current head/review record
+- `test/macos-nested-apfs-mount-boundary` — reconcile current head/review record
+- `test/macos-nested-firmlink-preflight` — reconcile current head/review record
+- `test/macos-nested-system-data-mappings` — reconcile current head/review record
+- `test/macos-openat-resolve-beneath-firmlink` — reconcile current head/review record
+- `test/windows-final-file-mutation-race` — reconcile current head/review record
+- `test/windows-intermediate-reparse-race` — reconcile current head/review record
+- `test/windows-junction-race-retry` — reconcile current head/review record
+- `test/windows-obj-dont-reparse-runtime-probe` — reconcile current head/review record
+- `test/windows-preexisting-share-conflict` — reconcile current head/review record
+- `test/windows-real-volume-mountpoint` — reconcile current head/review record
+- `test/windows-sdk-abi-probe` — reconcile current head/review record
+- `test/windows-symlink-reparse-coverage` — reconcile current head/review record
+- `test/windows-volume-mountpoint-coverage` — reconcile current head/review record
+
+### Next task
+1. Poll #47473956225 and #47473956178 until both conclude; inspect Windows job steps and fixture cleanup specifically. If any failure occurs, fix on the PR branch and rerun against the resulting exact head.
+2. Once #52 is validated, resume the dependent Windows snapshot adapter work at PR #53. Its current head `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2` has no CI runs returned and still needs #52's handle-bound NTFS admission reconciled into its own tree, plus exact-head FILE_ID_INFO validation and mounted-folder coverage.
+3. Continue branch-by-branch exact-head/ancestry review using the live inventory above; retain **All branches reviewed: NO** until every branch is individually accounted for.
