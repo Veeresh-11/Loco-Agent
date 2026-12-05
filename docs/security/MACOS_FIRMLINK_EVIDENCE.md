@@ -90,3 +90,82 @@ A subsequent source review found that the name payload lower bound reserved the 
 PR #106 updated head `ba088e03e610e5c835f6b131b90a22ac75334877` passed Rust Core Tests run [#45997726375](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45997726375) on Ubuntu, Windows and macOS. The parser robustness fixes are validated by that matrix; the flag semantics discrepancy remains unresolved.
 
 PR #107 has been reconciled onto the validated #106 head in merge commit `e013d8e0fa5be7e14e0a4ed38a50bfe5cdeda5bb`. Exact-head Contract Validation [#45998186236](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998186236) was in progress and Rust Core Tests [#45998186291](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998186291) queued at the last poll. These workflows must complete on the reconciled commit before #107 is considered CI-green.
+
+
+## Returned-flags diagnostic correction — 2026-12-01
+
+Follow-up to the PR #106 review finding: commit `309f46b1551695e2b5b056f26e688818d22e885e` adds `read_returned_flags` and uses it for both `getattrlistat` and `fgetattrlist` results. The helper validates the returned record length and checks `ATTR_CMN_FLAGS` in the returned bitmap before reading the subsequent flags word. If the bit is absent, the probe emits `flags=NOT_RETURNED`; malformed or truncated results are rejected.
+
+Synthetic fixtures now cover (1) a present flags bit and correct extraction, (2) an omitted bit with a sentinel value proving the following bytes are not read as flags, and (3) a truncated flags field. Exact-head Rust Core Tests [#46560033604](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560033604) was queued/in progress when recorded; this correction is not considered CI-validated until the full matrix and macOS fixture log complete. Diagnostic-only; no authorization behavior changes. Issue #74's native signal discrepancy remains unresolved.
+
+
+## Returned-flags fixture compile correction — 2026-12-01
+
+The first exact-head run after adding the regression helper, [#46560033604](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46560033604), failed at strict C compilation of `macos-firmlink-record-probe-tests.c`: the test invocation contained a literal escaped newline. The diagnostic probe compiled and executed, but the synthetic harness did not compile or run. Corrected the test entrypoint in commit `a75d3f53b9d580ccebc9ea8528915fcf0f6b573b`. New exact-head CI is pending; no fixture pass is claimed until the corrected harness is executed on macOS.
+
+
+## PR #176 follow-up review — 2026-12-04
+
+At exact head `36bbc51c4c6934438c18e5400d265857efc5182e`, two diagnostic/validation findings remain open:
+
+1. The TypeScript parent-side `isValidId()` still uses `/^[A-Za-z0-9._:-]+$/`. JavaScript's end anchor can match before a final line terminator, so trailing LF, CR, U+2028 or U+2029 can pass the parent check even though the Rust byte/ASCII validator rejects them. Add exact ASCII validation and shared parent/Rust regression vectors for all four terminators.
+2. `print_path_api_flags()` still returns immediately when `getattrlistat()` itself fails, suppressing the independent `openat()` + `fgetattrlist()` observation. The current synthetic test checks only the returned-flags status helper; it does not exercise a syscall-error branch or prove the descriptor query is attempted. Preserve the path API error as evidence and continue to the descriptor query when the path can still be opened. Keep malformed returned-buffer data as a separate early-return condition and test all three outcomes.
+
+Exact-head TypeScript CI [#46564420565](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46564420565) passed Node 20/22 (3 suites, 34 tests each). Rust Core Tests [#46564420777](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46564420777) passed Ubuntu, macOS and Windows; the macOS job compiled and ran the synthetic fixture harness and completed APFS fixture cleanup. No Contract Validation run is associated/confirmed for this exact head. The passing tests do not cover the two findings.
+
+Review details are recorded in [PR #176 comment #7415459064](https://github.com/Veeresh-11/Loco-Agent/pull/176#issuecomment-7415459064). Keep PR #176 draft/open until both issues are corrected and exact-head CI is rerun. These are diagnostic/validation findings, not evidence that the native production authorization boundary has been independently accepted. Issue #74 and the separate approval-store post-lock freshness gate remain open.
+
+
+## Current-head review — PR #174–#176 diagnostic parser chain (2026-12-05)
+
+### PR #174 request/parser mismatch — branch-local finding
+
+At PR #174 exact head `8efafe468260b6a9edfa54132a2225b117cd3c57`, the parser requires the returned `forkattr` bitmap to include `ATTR_CMNEXT_NOFIRMLINKPATH`, but the live `getattrlistbulk` request in that branch sets only `commonattr` and does not set `attrs.forkattr`. The diagnostic therefore does not request the path attribute that its parser requires. No exact-head CI run was found for this SHA. PR #175's descendant code explicitly sets `attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH` and calls `getattrlistbulk(..., FSOPT_ATTR_CMN_EXTENDED)`; the correction applies to that descendant, not retroactively to #174's own head. Keep #174 unaccepted/superseded; do not port its request as-is.
+
+### PR #175 request/parser parity
+
+At exact head `53d9285c7b1410431c095b786f9e1434473ef6c9`, the bulk request sets the required fork attribute and uses extended common-attribute mode, matching the parser's required returned bitmap. Checked record parsing includes overflow-safe addition, reference/payload bounds, alignment, required attributes, per-entry error handling, exact terminators, absolute path validation, overlap rejection and bounded cursor advancement. Rust Core Tests #46455375665 passed Ubuntu, macOS and Windows. This validates the Rust matrix but does not establish a native runtime execution of the standalone probe or independent security approval. A prior scoped review also records the remaining descriptor-query suppression on path API syscall failure in descendant #176.
+
+### PR #176 current-head findings
+
+Reviewed exact head `43402287a16e6aaa5b7f0d16db91962266c2cea7` on `test/macos-diagnostic-c-record-fixtures`, based on `fix/macos-diagnostic-probe-record-bounds-v2` head `53d9285c7b1410431c095b786f9e1434473ef6c9`.
+
+Two findings remain open:
+
+1. The parent-side TypeScript `isValidId()` still uses `/^[A-Za-z0-9._:-]+$/`. JavaScript's `$` can match before a final line terminator, so trailing LF, CR, U+2028 or U+2029 may pass this check although Rust's byte/ASCII validator rejects them. Add exact ASCII validation and parity tests. PR #177 adds proposal-ID correlation and recursive duplicate-key rejection, but its current diff still uses the same validator and does not resolve this specific edge case.
+2. `print_path_api_flags()` logs a `getattrlistat()` syscall error and returns before attempting the independent `openat()` + `fgetattrlist()` observation. Preserve the error and continue to the descriptor query when possible; distinguish syscall failure, omitted attribute and malformed returned buffer in tests.
+
+Exact-head Rust Core Tests #47361973514 and TypeScript CI #47361973475 passed on current #176 head. These tests do not cover the two findings; no Contract Validation run is confirmed for this head. No formal review submissions or inline review threads are present. Review comment [#7431743265](https://github.com/Veeresh-11/Loco-Agent/pull/176#issuecomment-7431743265) records the scoped review.
+
+**Disposition:** #176 is scoped-reviewed-with-findings, not accepted. Keep it draft/open until both issues are corrected and exact-head validation is rerun. The probe remains diagnostic-only. Issue #74, same-volume firmlink evidence and independent native security review remain open.
+
+
+## PR #176 remediation follow-up — 2026-12-05
+
+At code head `4b360a3b24d866bea06230679e1a011d809206ea`, both findings from the 2026-12-05 scoped review have been addressed in the branch:
+
+1. Parent-side proposal ID validation now iterates every UTF-16 code unit and accepts only the permitted ASCII letters, digits, period, underscore, colon and hyphen, with the existing 1–128 length bound. It no longer relies on JavaScript's `$` end-anchor semantics. Table-driven tests cover trailing LF, CR, U+2028 and U+2029 and valid short/maximum-length IDs.
+2. The diagnostic path-API continuation policy now treats a `getattrlistat()` syscall error as recorded evidence and continues to the independent `openat()` + `fgetattrlist()` observation. A malformed successful result remains an early return; omitted attributes and syscall errors continue. The synthetic policy test covers syscall error, omitted attribute, present attribute and malformed result.
+
+The updated C source and tests were re-fetched and checked for the new helper signature, continuation branch and test cases. Exact-head TypeScript CI, Rust Core Tests and Contract Validation have not yet appeared for this commit. These fixes are therefore **implemented but not yet CI-validated**. Re-run all relevant workflows and inspect the macOS strict C compile, synthetic fixtures, native probe and cleanup before marking complete. PR #176 remains draft/open. This does not resolve issue #74, prove general firmlink confinement, or replace independent native security review.
+
+
+## PR #176 exact-head CI completion — 2026-12-05
+
+The fake-child proposal-ID test fixture was corrected at code head `ec5eebaf6bb6ebed830c18555f0a9db519d8ffe4`: by default it now echoes the submitted proposal ID, while the mismatch test retains an explicit override. This resolves the test-only cause of the prior Node 20/22 failure; no production validator change was required for that failure.
+
+Exact-head validation now passes:
+- TypeScript CI #47478343873 — Node 20 and Node 22 passed.
+- Rust Core Tests #47478343939 — Ubuntu, macOS and Windows passed.
+- macOS job #145543041787 compiled the native C probe and synthetic fixture harness with `clang -Wall -Wextra -Werror`. The path/descriptor continuation policy tests passed, all synthetic bulk-record fixtures passed, the native metadata probe succeeded, the nested APFS fixture and boundary test succeeded, and fixture cleanup succeeded. Rust macOS core tests reported 121 passed, 0 failed, 1 ignored.
+
+No Contract Validation run is associated with this latest code head; that gate remains unconfirmed. The ignored Rust test is not counted as a pass; the workflow's real nested APFS mount-boundary step independently passed. PR #176 remains draft/open. The diagnostic is still not an authorization signal; issue #74 and independent native security review remain acceptance gates.
+
+
+## Current-head scoped review — PR #176 macOS diagnostic parser fixtures (2026-12-05)
+
+Reviewed PR #176 at exact head `45f94636aa586fbfed38f4664b9b860bcb06d626`; review comment #6201868146. No blocking defect was found in the scoped C parser/diagnostic remediation. Checked arithmetic, reference bounds/alignment, exact string termination, overlap, required returned attributes, per-entry errors, bulk cursor progression and returned-flags semantics are covered by the implementation and synthetic fixtures.
+
+Exact-head Rust Core Tests [run #47478550038](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47478550038) passed Ubuntu, Windows and macOS; TypeScript CI [run #47478550073](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47478550073) passed Node 20/22. The macOS job compiled the C probe and synthetic harness with strict clang flags, ran all synthetic fixtures, executed the native metadata probe, and passed nested APFS fixture preparation, boundary verification and cleanup.
+
+Residual test limitation: the path-API error continuation case tests the extracted decision helper, while the real native run observed successful path API calls; no injected syscall failure proves the descriptor query executes after a real path-API error. This is diagnostic-only evidence and does not establish firmlink confinement or authorization. Issue #74 and independent native security review remain unresolved.

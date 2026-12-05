@@ -166,6 +166,68 @@ static void dump_record(const unsigned char *record, size_t record_len) {
     }
 }
 
+static void dump_bulk_records(const unsigned char *buffer, size_t buffer_len,
+                               int count) {
+    size_t cursor = 0;
+
+    if (buffer == NULL || count < 0) {
+        fprintf(stderr, "invalid bulk record buffer or count\n");
+        exit(2);
+    }
+
+    for (int i = 0; i < count; ++i) {
+        size_t header_end;
+        if (!add_size(cursor, sizeof(uint32_t), &header_end) ||
+            header_end > buffer_len) {
+            fprintf(stderr, "record header outside buffer\n");
+            exit(2);
+        }
+
+        uint32_t record_len = 0;
+        memcpy(&record_len, buffer + cursor, sizeof(record_len));
+        size_t remaining = buffer_len - cursor;
+        if (record_len < sizeof(uint32_t) + sizeof(attribute_set_t) ||
+            (size_t)record_len > remaining) {
+            fprintf(stderr, "invalid bulk record length=%u remaining=%zu\n",
+                    record_len, remaining);
+            exit(2);
+        }
+
+        size_t next_cursor;
+        if (!add_size(cursor, (size_t)record_len, &next_cursor) ||
+            next_cursor <= cursor || next_cursor > buffer_len) {
+            fprintf(stderr, "bulk record cursor overflow\n");
+            exit(2);
+        }
+
+        dump_record(buffer + cursor, (size_t)record_len);
+        cursor = next_cursor;
+    }
+}
+
+/* 1: flags safely available; 0: requested attribute omitted; -1: malformed.
+ * The returned bitmap, not the requested bitmap, governs field decoding.
+ */
+static int read_returned_flags(const unsigned char *buffer, size_t capacity,
+                               attribute_set_t *returned, uint32_t *flags) {
+    uint32_t length = 0;
+    const size_t header_size = sizeof(length) + sizeof(*returned);
+    if (buffer == NULL || returned == NULL || flags == NULL || capacity < header_size) return -1;
+    memcpy(&length, buffer, sizeof(length));
+    if ((size_t)length < header_size || (size_t)length > capacity) return -1;
+    memcpy(returned, buffer + sizeof(length), sizeof(*returned));
+    if ((returned->commonattr & ATTR_CMN_FLAGS) == 0) return 0;
+    if ((size_t)length < header_size + sizeof(*flags)) return -1;
+    memcpy(flags, buffer + header_size, sizeof(*flags));
+    return 1;
+}
+
+static int should_probe_descriptor_after_path_result(int syscall_result, int flags_status) {
+    /* A syscall error or omitted attribute is evidence, not a reason to skip the descriptor API.
+       A malformed successful result remains a hard stop for this diagnostic sample. */
+    return syscall_result != 0 || flags_status >= 0;
+}
+
 static void print_path_api_flags(int rootfd, const char *path) {
     struct attrlist attrs;
     memset(&attrs, 0, sizeof(attrs));
@@ -175,31 +237,28 @@ static void print_path_api_flags(int rootfd, const char *path) {
     unsigned char buffer[256] __attribute__((aligned(8)));
     int result = getattrlistat(rootfd, path, &attrs, buffer, sizeof(buffer),
                                FSOPT_NOFOLLOW_ANY | FSOPT_RESOLVE_BENEATH);
+    uint32_t length = 0, flags = 0;
+    attribute_set_t returned = {0};
+    int flags_status = -1;
     if (result != 0) {
+        int path_error = errno;
         printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\n",
-               path, errno);
+               path, path_error);
+    } else {
+        flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
+        if (flags_status < 0) {
+            memcpy(&length, buffer, sizeof(length));
+            printf("getattrlistat path=%s malformed_length=%u\n", path, length);
+        } else if (flags_status == 0) {
+            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n", path, returned.commonattr);
+        } else {
+            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
+                   path, flags, returned.commonattr);
+        }
+    }
+    if (!should_probe_descriptor_after_path_result(result, flags_status)) {
         return;
     }
-
-    uint32_t length = 0;
-    attribute_set_t returned;
-    memcpy(&length, buffer, sizeof(length));
-    if (length < sizeof(length) + sizeof(returned) ||
-        length > sizeof(buffer)) {
-        printf("getattrlistat path=%s malformed_length=%u\n", path, length);
-        return;
-    }
-    memcpy(&returned, buffer + sizeof(length), sizeof(returned));
-    if ((returned.commonattr & ATTR_CMN_FLAGS) == 0 ||
-        length < sizeof(length) + sizeof(returned) + sizeof(uint32_t)) {
-        printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n",
-               path, returned.commonattr);
-        return;
-    }
-    uint32_t flags = 0;
-    memcpy(&flags, buffer + sizeof(length) + sizeof(returned), sizeof(flags));
-    printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
-           path, flags, returned.commonattr);
 
     int childfd = openat(rootfd, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (childfd < 0) {
@@ -214,14 +273,13 @@ static void print_path_api_flags(int rootfd, const char *path) {
     if (result != 0) {
         printf("fgetattrlist path=%s error=%d\n", path, errno);
     } else {
-        memcpy(&length, buffer, sizeof(length));
-        if (length >= sizeof(length) + sizeof(returned) + sizeof(uint32_t) &&
-            length <= sizeof(buffer)) {
-            memcpy(&returned, buffer + sizeof(length), sizeof(returned));
-            memcpy(&flags, buffer + sizeof(length) + sizeof(returned), sizeof(flags));
-            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n",
-                   path, flags, returned.commonattr);
+        int flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
+        if (flags_status > 0) {
+            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n", path, flags, returned.commonattr);
+        } else if (flags_status == 0) {
+            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\n", path, returned.commonattr);
         } else {
+            memcpy(&length, buffer, sizeof(length));
             printf("fgetattrlist path=%s malformed_length=%u\n", path, length);
         }
     }
@@ -254,38 +312,7 @@ int main(void) {
             break;
         }
 
-        size_t cursor = 0;
-        for (int i = 0; i < count; ++i) {
-            size_t header_end;
-            if (!add_size(cursor, sizeof(uint32_t), &header_end) ||
-                header_end > sizeof(buffer)) {
-                fprintf(stderr, "record header outside buffer\n");
-                close(dirfd);
-                return 2;
-            }
-
-            uint32_t record_len = 0;
-            memcpy(&record_len, buffer + cursor, sizeof(record_len));
-            size_t remaining = sizeof(buffer) - cursor;
-            if (record_len < sizeof(uint32_t) + sizeof(attribute_set_t) ||
-                (size_t)record_len > remaining) {
-                fprintf(stderr, "invalid bulk record length=%u remaining=%zu\n",
-                        record_len, remaining);
-                close(dirfd);
-                return 2;
-            }
-
-            size_t next_cursor;
-            if (!add_size(cursor, (size_t)record_len, &next_cursor) ||
-                next_cursor <= cursor || next_cursor > sizeof(buffer)) {
-                fprintf(stderr, "bulk record cursor overflow\n");
-                close(dirfd);
-                return 2;
-            }
-
-            dump_record(buffer + cursor, (size_t)record_len);
-            cursor = next_cursor;
-        }
+        dump_bulk_records(buffer, sizeof(buffer), count);
     }
 
     print_path_api_flags(dirfd, "Users");

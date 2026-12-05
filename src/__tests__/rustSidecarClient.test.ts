@@ -11,6 +11,7 @@ class FakeChild extends EventEmitter {
   signalCode: NodeJS.Signals | null = null;
   killed = false;
   mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' = 'normal';
+  decisionProposalId: string | null = null;
   capabilities = ['proposal_evaluation'];
 
   constructor() {
@@ -29,7 +30,7 @@ class FakeChild extends EventEmitter {
         response = {
           protocolVersion: '1.0', messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
-          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Proposal accepted for evaluation only.' }
+          decision: { contractVersion: '1.0', proposalId: this.decisionProposalId ?? request.proposal.proposalId, decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Proposal accepted for evaluation only.' }
         };
       } else {
         response = { protocolVersion: '1.0', messageType: 'shutdown', requestId: request.requestId, accepted: true };
@@ -72,6 +73,23 @@ describe('RustSidecarClient', () => {
     expect(decision.proposalId).toBe('p-1');
   });
 
+  it.each(['p-1\n', 'p-1\r', 'p-1\u2028', 'p-1\u2029'])(
+    'rejects proposal IDs with trailing line terminators before transport (%s)',
+    async proposalId => {
+      await expect(client.evaluate({ contractVersion: '1.0', proposalId }))
+        .rejects.toThrow(/invalid proposal ID/i);
+      expect(child.killed).toBe(false);
+    }
+  );
+
+  it.each(['a', 'A_1.z-9:x', 'x'.repeat(128)])(
+    'accepts valid ASCII proposal ID boundaries (%s)',
+    async proposalId => {
+      const decision = await client.evaluate({ contractVersion: '1.0', proposalId });
+      expect(decision.proposalId).toBe(proposalId);
+    }
+  );
+
   it('exposes optional runtime capabilities and clears them on shutdown', async () => {
     child.capabilities.push('macos_fcntl_getpath_nofirmlink', 'macos_attr_cmnex_nofirmlinkpath');
     expect(client.hasCapability('macos_fcntl_getpath_nofirmlink')).toBe(false);
@@ -103,6 +121,13 @@ describe('RustSidecarClient', () => {
     child.mode = 'wrong-id';
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
       .rejects.toThrow(/response ID/i);
+  });
+
+  it('rejects a decision bound to a different proposal ID and terminates the sidecar', async () => {
+    child.decisionProposalId = 'p-2';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/proposal ID/i);
+    expect(child.killed).toBe(true);
   });
 
   it('rejects oversized stdout frames', async () => {
