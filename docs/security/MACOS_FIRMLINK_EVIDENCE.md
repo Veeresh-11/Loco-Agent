@@ -90,3 +90,12 @@ A subsequent source review found that the name payload lower bound reserved the 
 PR #106 updated head `ba088e03e610e5c835f6b131b90a22ac75334877` passed Rust Core Tests run [#45997726375](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45997726375) on Ubuntu, Windows and macOS. The parser robustness fixes are validated by that matrix; the flag semantics discrepancy remains unresolved.
 
 PR #107 has been reconciled onto the validated #106 head in merge commit `e013d8e0fa5be7e14e0a4ed38a50bfe5cdeda5bb`. Exact-head Contract Validation [#45998186236](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998186236) was in progress and Rust Core Tests [#45998186291](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998186291) queued at the last poll. These workflows must complete on the reconciled commit before #107 is considered CI-green.
+
+
+## Closed candidate audit — PR #105 bulk parser hardening (2026-12-05)
+
+Audited the complete unique diff of closed PR #105 at head `e5aa965e1e994012a3d766c720acf541c533b387`. It is not safe to resurrect or merge. The parser requires `ATTR_CMN_ERROR` in every returned record, while the XNU `getattrlistbulk(2)` sample conditionally checks the returned bit before consuming the error field. It limits the UTF-8 name payload to 256 bytes, while XNU `getattrlist(2)` specifies up to `NAME_MAX * 3 + 1` bytes (766 on Darwin). It also omits 4-byte attribute-reference/payload alignment checks.
+
+PR #107 is not an ancestry descendant of #105 (35 ahead / 4 behind from common base `87ddb5e136f104007d7192af5acab38144c8b97c`), but independently replaces the parser with optional error handling, the 766-byte name bound and alignment validation. Thus #105 is semantically superseded, not commit-integrated. Keep the closed branch in the register until final secondary unique-diff/ancestry audit; do not delete it yet.
+
+Reference contracts: [XNU getattrlistbulk(2)](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/getattrlistbulk.2) and [XNU getattrlist(2)](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/getattrlist.2).
