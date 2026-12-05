@@ -3413,5 +3413,27 @@ Continue with the next pending register entry, `design/authority-approval-issue-
 - Explicit pending source-review rows decreased from 123 to **122**.
 - **All branches reviewed: NO.** The remaining 122 pending rows and unresolved implementation, ancestry and independent security gates remain. No PRs merged/closed and no branches deleted.
 
+
+
+## Execution update — 2026-12-05: PR #132 protocol v2 contract review and live branch census
+
+- Continued from the tracker’s next queued item: `design/authority-workspace-protocol-v1`, associated with draft PR #132.
+- Re-fetched PR #132 and reviewed its complete 244-line contract proposal at exact head `a5e3cc4ffd3342bf71bb1ca9e8a1bfc4a2293a22`, then cross-checked the Rust protocol v2 DTOs, session state, stdio handler and TypeScript client.
+- Submitted a scoped first-pass review on PR #132: [review #6201662965](https://github.com/Veeresh-11/Loco-Agent/pull/132#pullrequestreview-6201662965). Findings recorded:
+  1. The proposal promises typed error envelopes for malformed messages/session errors, but the Rust handler currently returns a terminal error for multiple validation/session failures; top-level sidecar handling exits the process. Define which failures are recoverable vs terminal and test exact request-ID correlation.
+  2. The proposal makes capabilities conditional on native implementation availability, while the TypeScript v2 client currently requires all four advertised capabilities unconditionally. Define required/optional capability behavior and align platform-specific advertisement with client negotiation.
+  3. State byte-level limits and cross-field constraints consistently for every text field, path and numeric field; align Rust and TypeScript validation, including UTF-8 byte limits and message-type/version error behavior.
+  4. Preserve the distinction between a capture acknowledgement and a trusted snapshot. Approval integration must use a fresh Rust-owned capture bound internally to the exact action; the acknowledgement or caller-supplied digest is not evidence of a trusted snapshot.
+- The review is a first-pass author-associated review, not independent security approval. No workflow run was returned for the documentation commit; no CI pass is claimed. PR #132 remains open/draft; no merge or retarget was performed.
+- Confirmed the handler does emit typed errors for some expected business denials (for example capture denied and unknown workspace), but malformed DTOs, invalid session transitions, invalid evaluate/shutdown envelopes and unknown message types propagate as `Err` to process termination. The review finding is therefore limited to consistency and contract classification, not a claim that every error path lacks a typed response.
+- Confirmed the current protocol path still does not enable writes, patch application, process launch, command execution, authenticated human approval, or execution tokens.
+
+### Live branch and PR census
+- Re-enumerated the live branch API across all pages on 2026-12-05: **190 branches**, 190 unique names (100 on page 1, 90 on page 2, page 3 empty).
+- The prior tracker count of 187 is stale. Three additional live branch names require registration in the detailed branch-head backlog and remain pending source review until inspected at their exact current SHAs.
+- **All branches reviewed: NO.** Enumeration is not code review; the repository-wide exact-head review and secondary audit are still incomplete. Do not use the historic scoped PR-first-pass percentage as a complete branch-review measure.
+- The open-PR listing now includes newer work through #188; the tracker’s earlier 145-open-PR snapshot is stale. PR #186 is closed unmerged. Refresh the complete PR state/branch association census before final cleanup; do not infer merge/acceptance from draft state or CI alone.
+- Canonical tracker is still on `docs/tracker-mainline-reconciliation` (PR #172), not `main`. No code PRs merged or closed and no branches deleted in this pass.
+
 ### Next task
-Review the next pending branch `design/authority-workspace-protocol-v1` at its live commit, determine whether it has an associated PR, and inspect the protocol design/source delta before proceeding.
+Continue the exact-head branch review backlog in dependency order. First inspect the next pending authority/security branch after `design/authority-workspace-protocol-v1`, confirm its current SHA and PR association, and review its unique commits against its parent/base. Keep all runtime write/command capabilities disabled and retain independent security review as a mandatory gate.
