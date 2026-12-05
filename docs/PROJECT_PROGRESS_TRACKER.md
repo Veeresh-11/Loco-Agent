@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `f005c80cfb05889655a51096bdaf9b3e7622bc2b` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `9568b42dbbbd3bd03c59e572afd56a6488f62326` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-05  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4633,7 +4633,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `test/windows-intermediate-reparse-race` | `83361a5232c890b5872a388b800973b47d5c41a2` | Current-head review complete: no source delta since deterministic code `679138d...`; exact-head Rust #47470314309 and Contract #47470314314 passed; Windows logs confirm both junction tests executed, 99 passed/0 failed/0 ignored; ancestry 4 ahead / 2 behind live base; GitHub mergeable=false; independent native review pending |
 | `test/windows-obj-dont-reparse-runtime-probe` | `1f4d89989503754860a02e4f40de4d78aa86c58a` | Current-head delta reviewed: one docs-only commit after `5316e2a...`; code head `43192fe...` exact Rust matrix #47475335390 and Contract #47475335404 passed; Windows Server 2022/2025 raw probe, SDK ABI, real NTFS mount-boundary and cleanup passed; current head has no new CI; 8 ahead / 0 behind declared base, GitHub mergeable=false; independent native review pending |
 | `test/windows-preexisting-share-conflict` | `94cf0ee88fb34b211b6ba373a0dd78dae854e880` | Pending: refresh exact-head review |
-| `test/windows-real-volume-mountpoint` | `1511815d956ba8f0cd0cffec9ab175b49231c41b` | Cleanup hardening workflow commit `9f0fbc8...`; Contract Validation #47553923034 passed; Rust Core Tests #47553923039 attempt 2 cancelled; failed/cancelled jobs re-requested (attempt 3 pending); inspect Windows VHDX detach, residual mount, workspace and VHDX deletion before accepting; independent native review pending |
+| `test/windows-real-volume-mountpoint` | `cefa258e8255bd79d4ce0fdf583fb70db097c210` | Cleanup masking finding remediated at workflow `9f0fbc8...`; Contract Validation #47553923034 passed; Rust Core Tests #47553923039 attempt 3 passed Ubuntu/macOS/Windows; Windows dedicated secondary-volume test passed and detach, residual-mount, workspace-delete and VHDX-delete checks all passed; independent native review pending |
 | `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Pending: refresh exact-head review |
 | `test/windows-volume-mountpoint-coverage` | `1eabf5938b0a56528754b0ee19d942cb42b381ca` | Current-head review complete: no source delta since reviewed code `43b4397...`; exact-head Rust #47470691278 passed Ubuntu/Windows/macOS and Contract #47470691113 passed; Windows core suite passed; lexical root admission only, true selected-mounted-root resolver test remains pending; 5 ahead / 0 behind, mergeable=true; independent review pending |
 
@@ -5154,7 +5154,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `test/macos-bulk-record-parser-hardening-v2` | `3c059e741ce5b1b6c122af66320d17ff77e45c49` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `test/macos-firmlink-extended-bulk-evidence` | `bee16c6261bbe614010d407626f3b8b8292bd586` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/macos-openat-resolve-beneath-firmlink` | `9786b155d7716fdf9699fd86fc593f4b90307d2e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `test/windows-final-file-mutation-race` | `f2e5c0a27ec6cad8a1039a7e4477615d61720718` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/windows-final-file-mutation-race` | `82cc125df6de30c6ca3694578d541f81e5115c3b` | Scoped review found shared-start race did not guarantee overlap; deterministic in-progress half-write capture phase added at code `ff5eae1...`, barrier failure-path hardened at `9236a0...`; docs updated; GitGuardian passed but exact-head Rust/Contract runs absent; ancestry 3 ahead / 4 behind, GitHub mergeable=false; independent native review pending |
 | `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/windows-sdk-abi-probe` | `34392a1594160fa616944d6e8aca5e64dd640471` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 
@@ -5885,3 +5885,26 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 ### PR #70 cleanup CI retry
 - Contract Validation #47553923034 passed for cleanup workflow commit `9f0fbc8...`.
 - Rust Core Tests #47553923039 attempt 2 was cancelled. The GitHub failed/cancelled-job retry action returned success; attempt 3 is pending/running. Do not accept cleanup remediation until the Windows job confirms all setup, mount-boundary, detach, residual-mount and file-removal checks.
+
+
+## Continuation execution — PR #70 cleanup validation and PR #59 final-file mutation review — 2026-12-05
+
+### PR #70 — exact-head cleanup validation complete
+- Workflow remediation commit: `9f0fbc82eda0680850aecbb13e27a91383cd0af7`; current PR/security-document head: `cefa258e8255bd79d4ce0fdf583fb70db097c210`.
+- Contract Validation [#47553923034](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553923034) passed.
+- Rust Core Tests [#47553923039](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553923039), attempt 3, passed Ubuntu/macOS/Windows. Windows job `145780907400` completed the real secondary NTFS VHDX setup, core tests, explicit `rejects_real_secondary_ntfs_volume_mountpoint` test (1 passed), VHDX detach, residual mountpoint check, workspace deletion and post-delete absence check, VHDX deletion and post-delete absence check. Windows core suite: 106 passed, 0 failed, 1 ignored; the ignored mountpoint test was explicitly run and passed.
+- Previous workflow attempts were cancelled; attempt 3 is the successful exact-head evidence. Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` at `cefa258...`; posted [PR #70 validation comment #7443280446](https://github.com/Veeresh-11/Loco-Agent/pull/70#issuecomment-7443280446).
+- PR #70 remains draft/open; independent Windows SDK/FFI/security review and full ancestry reconciliation remain pending. No merge/close/branch deletion.
+
+### PR #59 — deterministic final-file mutation review and remediation
+- Reviewed PR #59 current source and identified that the original shared-start barrier plus a 300-write/600-capture loop did not prove any capture overlapped an in-progress write. A writer could complete before the reader meaningfully exercised the race.
+- Added deterministic two-phase attack window at code commit `ff5eae1e825fb3967543745065adc1324a7a0e0d`: writer truncates and writes the first half of a known replacement payload, signals readiness and holds the write handle open; reader attempts capture while the file is incomplete; writer is then released to complete the payload. The test requires capture to fail closed, verifies the complete final bytes, restores the original payload and continues the stress loop.
+- Follow-up code commit `9236a014cb1552c2b5db68e8577c7cbd10f3552b` hardens the test failure path: writer setup errors are retained as `io::Result` and both barriers are always reached before errors propagate, preventing a failed writer setup from stranding the reader.
+- Updated `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` at `82cc125...`; posted [PR #59 remediation comment #7443262054](https://github.com/Veeresh-11/Loco-Agent/pull/59#issuecomment-7443262054).
+- GitGuardian passed for the new code commit, but exact-head Rust Core Tests and Contract Validation are not visible yet. Earlier green PR #59 runs predate these new tests and cannot validate them. CI remains pending.
+- PR #59 ancestry against live `test/windows-symlink-reparse-coverage` is diverged 3 ahead / 4 behind, and GitHub reports mergeable=false. Reconcile ancestry before integration; PR remains draft/open.
+
+### Branch census and review status
+- Latest paginated live census: **192 branches**. Canonical Coding Review register: **192 rows**, 0 missing, 0 stale.
+- Updated PR #59 and #70 rows to their current review-document heads and actual validation state.
+- **All branches reviewed: NO.** Several Windows native branches still require exact-head code review, CI, ancestry reconciliation and independent native approval; the broader cross-platform/security review queue remains open.
