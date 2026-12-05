@@ -5,9 +5,16 @@
   "description": "Shape-only request contract for a future bounded read-only capability. Validation does not authorize or perform filesystem access.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["contractVersion", "workspaceId", "relativePath", "maxBytes"],
+  "required": [
+    "contractVersion",
+    "workspaceId",
+    "relativePath",
+    "maxBytes"
+  ],
   "properties": {
-    "contractVersion": { "const": "1.0" },
+    "contractVersion": {
+      "const": "1.0"
+    },
     "workspaceId": {
       "type": "string",
       "minLength": 1,
@@ -19,8 +26,14 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 4096,
-      "description": "Portable workspace-relative path. Apply the shared portable path grammar and then enforce containment during secure handle-based acquisition."
+      "description": "Portable workspace-relative path. maxLength is a Unicode code-point bound; x-maxUtf8Bytes documents the additional 4,096 UTF-8 byte bound enforced by Rust and TypeScript runtime validators. Apply the shared portable path grammar and then enforce containment during secure handle-based acquisition.",
+      "pattern": "^(?!/)(?!.*[\\\\:])(?!.*[\\u0000-\\u001F\\u007F-\\u009F<>\"|?*])(?!.*//)(?!.*\\/$)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*(?:^|/)[^/]*[. ](?:/|$))(?!.*(?:^|/)(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|(?:[Cc][Oo][Mm]|[Ll][Pp][Tt])[1-9¹²³])(?:\\.[^/]*)?(?:/|$)).+$",
+      "x-maxUtf8Bytes": 4096
     },
-    "maxBytes": { "type": "integer", "minimum": 1, "maximum": 10485760 }
+    "maxBytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10485760
+    }
   }
 }
