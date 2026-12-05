@@ -58,3 +58,14 @@ Linux has a stronger initial candidate set of path-resolution controls documente
 - Node 20 and Node 22 both passed all three suites, 47 tests each. The RustSidecarClient suite includes the actual trailing LF/CR/U+2028/U+2029 proposal-ID cases, escaped-equivalent duplicate envelope keys, duplicate nested decision keys, and the over-128 nesting response case.
 - Documentation follow-up commit `cfb7697218965101daa6203f768a1880f744599b` records the review findings/fixes; PR comment #7431904454 records the exact-head CI result.
 - PR #177 remains open/non-draft. The declared base is 22 commits behind the current parent; full ancestry reconciliation and independent review remain pending. TypeScript CI success is not a complete branch review or security approval.
+
+
+## Current-head scoped review — PR #177 TypeScript sidecar parser (2026-12-05)
+
+Reviewed PR #177 at current head `6883630d7b5c0f9abcddd210a5cb7ef8f19fe2be`; review comment #6201858614. The current head is documentation-only after tested code head `088b6e68c83c45b71c4c708843ece2182094c0fb`. No blocking defect was found in the scoped TypeScript changes.
+
+The client parser scans raw response frames before object materialization, decodes keys before duplicate comparison, rejects escaped-equivalent duplicates and trailing content, recursively checks nested arrays/objects and enforces the same 128-level nesting cap as Rust PR #178. Proposal IDs use an explicit 1–128 ASCII allowlist; the client validates outbound IDs and requires the returned decision ID to exactly equal the request ID. Tests cover LF/CR/U+2028/U+2029, escaped duplicate keys, nested duplicates, mismatched IDs and excessive nesting.
+
+Exact code-head TypeScript CI [run #47479024222](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47479024222) passed Node 20 and 22, three suites and 47 tests on each. The current head adds documentation only.
+
+The live parent branch is at `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #177 is 8 ahead / 26 behind and diverged from that parent, and GitHub reports `mergeable=false`. Keep PR #177 open pending ancestry reconciliation, independent security review and final cross-language audit.
