@@ -57,10 +57,10 @@ impl LinuxWorkspaceSnapshotAdapter {
 impl LinuxWorkspaceSnapshotAdapter {
     // The callback is a private synchronization seam for deterministic tests:
     // production capture supplies a no-op and does not alter adapter behavior.
-    fn capture_with_after_open<F>(
+    fn capture_with_before_read<F>(
         &self,
         request: &SnapshotCaptureRequest,
-        after_open: F,
+        before_read: F,
     ) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError>
     where
         F: FnOnce(),
@@ -74,10 +74,6 @@ impl LinuxWorkspaceSnapshotAdapter {
         ).map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
 
         let mut file = File::from(fd);
-        // Tests can atomically replace the path here while this descriptor pins
-        // the original inode. Production passes a no-op callback.
-        after_open();
-
         let metadata = file.metadata().map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
         if !metadata.is_file() { return Err(SnapshotPayloadError::InvalidFileType); }
         // Strict provenance policy: reject files with multiple hard links because
@@ -86,6 +82,10 @@ impl LinuxWorkspaceSnapshotAdapter {
         if metadata.nlink() != 1 { return Err(SnapshotPayloadError::HardLinkNotAllowed); }
         let limit = MAX_SNAPSHOT_BYTES.min(request.max_bytes());
         if metadata.len() > limit as u64 { return Err(SnapshotPayloadError::LimitExceeded); }
+
+        // Tests can replace the pathname after all pre-read metadata checks,
+        // while this descriptor remains open. Production passes a no-op.
+        before_read();
 
         let mut bytes = Vec::with_capacity(metadata.len() as usize);
         (&mut file).take(limit as u64 + 1).read_to_end(&mut bytes)
@@ -108,7 +108,7 @@ impl LinuxWorkspaceSnapshotAdapter {
 
 impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
     fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
-        self.capture_with_after_open(request, || {})
+        self.capture_with_before_read(request, || {})
     }
 }
 
@@ -142,47 +142,40 @@ mod tests {
     }
 
     #[test]
-    fn captures_from_open_handle_when_path_is_atomically_replaced() {
+    fn rejects_path_replacement_after_open_before_read() {
         use std::sync::mpsc;
         use std::thread;
 
         let dir = tempfile::tempdir().unwrap();
         let target = dir.path().join("target.txt");
         let replacement = dir.path().join("replacement.tmp");
-        let original = b"original file contents".to_vec();
+        std::fs::write(&target, b"original file contents").unwrap();
         let replacement_bytes = b"replacement file contents".to_vec();
-        std::fs::write(&target, &original).unwrap();
         std::fs::write(&replacement, &replacement_bytes).unwrap();
 
         let adapter = LinuxWorkspaceSnapshotAdapter::new(dir.path(), "workspace").unwrap();
         let request = SnapshotCaptureRequest::new("target.txt", 128).unwrap();
-        let (opened_tx, opened_rx) = mpsc::channel();
+        let (checked_tx, checked_rx) = mpsc::channel();
         let (resume_tx, resume_rx) = mpsc::channel();
 
         let writer_target = target.clone();
         let writer = thread::spawn(move || {
-            // Do not replace the path until capture has opened and retained its
-            // descriptor. The reader is held at the callback until rename ends.
-            opened_rx.recv().unwrap();
+            // The reader has opened the target and captured its initial metadata.
+            // Replace the pathname before it reads, then allow validation to run.
+            checked_rx.recv().unwrap();
             std::fs::rename(&replacement, &writer_target).unwrap();
             resume_tx.send(()).unwrap();
         });
 
-        let captured = adapter.capture_with_after_open(&request, || {
-            opened_tx.send(()).unwrap();
+        let result = adapter.capture_with_before_read(&request, || {
+            checked_tx.send(()).unwrap();
             resume_rx.recv().unwrap();
-        }).unwrap();
+        });
         writer.join().unwrap();
 
-        // The path now names the replacement inode, while the already-open
-        // descriptor still yields the complete original payload.
         assert_eq!(std::fs::read(&target).unwrap(), replacement_bytes);
-        assert_eq!(captured.bytes(), original.as_slice());
-        assert_eq!(captured.snapshot().byte_length, original.len() as u64);
-        assert_eq!(
-            crate::snapshot_payload::validate_snapshot_payload(captured.snapshot(), captured.bytes()),
-            Ok(())
-        );
+        assert!(matches!(result, Err(SnapshotPayloadError::AcquisitionFailed)),
+            "replacement of the opened file must fail closed");
     }
 
 
