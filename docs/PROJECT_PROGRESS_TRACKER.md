@@ -5634,3 +5634,27 @@ A review of the live workflow configuration found that two newly added digest fi
 - Open-PR search remains limited to the 100 newest results; do not report that as a complete open-PR census.
 - Next: obtain PR #182 exact-head Contract Validation and TypeScript Node 20/22 results; resolve any failures. Then reconcile the stale/diverged parent stack for #179–#182 and continue with PR #183 / remaining code-bearing branches in dependency order. Keep external independent security review as a separate gate.
 
+
+
+## Execution update — 2026-12-05: PR #183 security-decision required-message review
+
+- Reviewed PR #183's four-file diff: schema, Python schema tests, Rust SecurityDecisionContract serde regression, and security design documentation.
+- No blocking defect found in the narrow required-field correction. Schema now lists `message` in `required`, matching Rust's non-optional `String`; Python and Rust serde regressions reject missing `message`; optional `expiresAt` and `approvalChallenge` remain optional.
+- Tested source head `311fd2d879d7afe32ce09261ab428b6be1bf223f` passed Contract Validation #47474190868, Rust Core Tests #47474190863 (9/9 jobs), and Authority Native Artifact Builds #47474190938 (four native targets and VSIX packaging). Current PR head `bfaebe51b62a48b397aa36d22d02bb2640af8647` adds only a documentation commit, so those tests remain applicable to unchanged source; no new CI run is claimed on the docs-only successor.
+- Scoped review record added to `docs/security/CONTROLLED_WRITE_DESIGN.md` at `b38d38a63c0e0afdb1ecaae6643309556a2b2985`. One author-associated COMMENT exists; no independent approval.
+- Separate contract-parity follow-up remains open: JSON Schema limits `message` to 2,000 characters while Rust accepts an unbounded `String`; both currently accept an empty string. Decide whether non-empty bounded message is normative, then align Rust/schema and define Unicode scalar vs UTF-8 byte length with boundary tests. This predates the required-field fix.
+- PR #183 remains open/draft. Live parent `build/authority-native-artifact-matrix` is `d5133c1e58e54982173035c223a993d6eab8b09f`; compare is 6 ahead / 4 behind and diverged at declared base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; GitHub reports `mergeable=false`. Reconcile ancestry before merge.
+- No independent security approval. This scoped author-associated review does not authenticate a decision or grant authorization. No privileged write, patch or command capability enabled.
+
+### Review queue after PR #183
+1. Resolve PR #182 CI wiring gate: obtain exact-head Contract Validation and TypeScript Node 20/22 runs to prove Python and Jest fixture tests execute.
+2. Obtain fresh exact-head validation for PRs #179, #180 and #181; their recent source fixes are not yet validated.
+3. Decide and align PR #183 message empty/length semantics.
+4. Reconcile diverged #179–#183 parent ancestry and `mergeable=false` statuses; do not force-merge.
+5. Continue branch-by-branch review beyond the current protocol/security stack.
+
+### Repository-wide branch review status
+- Live branch census: 190 (100 + 90; no third page).
+- **All branches reviewed: NO.** This scoped review is PR-specific; it does not complete the 190-branch review backlog. Branches must be reviewed at their current SHA with ancestry, unique diffs, PR association, tests and security impact recorded.
+- Open-PR query is capped at 100 newest records and remains an incomplete census.
+- No PRs merged/closed and no branches deleted in this pass.
