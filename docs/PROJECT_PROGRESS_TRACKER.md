@@ -4565,7 +4565,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Scoped design review complete; implementation-safety addendum present; live base diverged 2 ahead/3 behind; independent review pending |
 | `design/authenticated-approval-boundary` | `10102fa6bca5eedd92839f098e921dadd57ab210` | Scoped three-document design review complete; current base ancestry 5 ahead/0 behind; independent platform/authenticator review pending |
 | `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Scoped protocol-design/source alignment review complete; current base diverged 2 ahead/13 behind; freshness/registration binding blockers documented |
-| `design/rust-sidecar-stdio-protocol` | `1623ad08aa05e6e6e997c54015a7d185d47c407a` | Pending: refresh exact-head review |
+| `design/rust-sidecar-stdio-protocol` | `4a016e8821f71f6dd1ca24283fcac754a65d1fb9` | Scoped protocol/schema review complete; uncorrelated fatal error fix added; exact-head Contract Validation pending; live base diverged 10/4 |
 | `docs/complete-typescript-operation-inventory` | `3416964f94bf021ff8295b82d05f21c12a045ed2` | Pending: refresh exact-head review |
 | `docs/macos-volume-boundary-validation` | `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` | Pending: refresh exact-head review |
 | `docs/project-progress-tracker` | `c65a9903cfa186e7b181e1750d4f4b311de386ae` | Tracker self-update; documentation-only maintenance branch; SHA will advance with this tracker commit |
@@ -4915,7 +4915,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - PR #124 remains open/draft. No code was changed and no workflow run is expected for this docs-only branch.
 
 ### Updated review tally
-- **All branches reviewed: NO.** Thirteen of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **60 remain pending**. This does not count the consolidation branch's partial high-risk review.
+- **All branches reviewed: NO.** Fourteen of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **59 remain pending**. This does not count the consolidation branch's partial high-risk review.
 - Live branch census remains 189 unique names; all are represented in the tracker. Exact SHA matching remains separate from review completion.
 - Next explicit backlog row: `design/authenticated-approval-boundary`. Continue with the current-head threat model and authenticator trust boundary; preserve the no-production-authorization status.
 
@@ -4949,6 +4949,20 @@ Every branch below remains pending unless the dated review register explicitly r
 - PR #149 remains open/draft; prior scoped review comment records the detailed findings. No production approval capability is enabled.
 
 ### Updated review tally
-- **All branches reviewed: NO.** Thirteen of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **60 remain pending**. The consolidated feature stack remains a partial high-risk review.
+- **All branches reviewed: NO.** Fourteen of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **59 remain pending**. The consolidated feature stack remains a partial high-risk review.
 - Live branch census remains 189 unique names, all represented in the tracker.
 - Next explicit backlog row: `design/rust-sidecar-stdio-protocol`. Continue protocol contract review without enabling writes/commands or treating `bindingVerified` as authorization.
+
+## Follow-up protocol review — Rust sidecar stdio contract v1 (2026-12-05)
+
+### Branch `design/rust-sidecar-stdio-protocol` / PR #92
+- Reviewed the five-file contract delta: NDJSON schema, hello example, Python schema tests, stdio protocol document, and project roadmap. V1 is deliberately limited to proposal evaluation; the Rust binary target and TypeScript spawn/pipe bridge do not yet exist. The design correctly keeps stdout protocol-only, bounds frames and stderr, serializes one outstanding request, requires handshake, owns child lifecycle in the parent, and treats `allow` as non-executable.
+- **Finding/remediation:** `MALFORMED_MESSAGE` and other invalid-frame errors were defined, but `errorResponse.requestId` required a valid ID even when the frame could not be parsed or its ID was invalid/duplicated. Updated the schema to permit only a valid ID or explicit null for errors, added Python tests for null/valid/invalid/missing correlation IDs, and specified that null-ID errors are terminal uncorrelated protocol failures that cause parent close/reap. Updated `docs/architecture/RUST_SIDECAR_STDIO_PROTOCOL.md` and PR #92 body/comment [#7433947793](https://github.com/Veeresh-11/Loco-Agent/pull/92#issuecomment-7433947793).
+- Current head is `4a016e8821f71f6dd1ca24283fcac754a65d1fb9`. Exact-head Contract Validation has not appeared yet; do not claim the new schema/tests passed until the run is present and successful.
+- Current base `docs/local-storage-ipc-security-boundary` is `867cad59ed6c0f2c85b315cf22b7bc72d8b10413`; compare is 10 ahead / 4 behind, diverged at merge base `a9328a73b01c12b8827af62850fb89ec60e65abe`. Reconcile history before integration; PR metadata mergeability is not sufficient.
+- PR #92 remains open/draft. No production sidecar, workspace read/write, patch, command, approval or execution capability is enabled.
+
+### Updated review tally
+- **All branches reviewed: NO.** Fourteen of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **59 remain pending**. The consolidated feature stack remains a separate partial high-risk review.
+- Live branch census remains 189 unique branch names, all represented in the tracker.
+- Next explicit backlog row: `design/authority-approval-binding-v1` has been reviewed; continue to `docs/complete-typescript-operation-inventory` after PR #92's Contract Validation run is visible.
