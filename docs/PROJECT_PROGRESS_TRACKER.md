@@ -1,6 +1,6 @@
 # LOCO Agent — Project Progress Tracker
 
-**Last reconciled:** 2026-12-04  
+**Last reconciled:** 2026-12-05  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
 
 ## How to use this tracker
@@ -4577,7 +4577,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
-| `docs/project-progress-tracker` | `7101f0539967a50fba07bd599e1e90a462af3f2a` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
+| `docs/project-progress-tracker` | `4cc4fc70f4f5d3a9cee96015cc104f591a01d700` | Tracker self-update; documentation-only maintenance branch; SHA is the immediately preceding tracker commit and advances on each update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/tracker-mainline-reconciliation` | `318c8ae5e501eb13ea7d35278468078c6134a50d` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `feat/macos-bulk-firmlink-preflight` | `54fb2fe35a416ce49d73af18e7c8d5ffdc47902b` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
