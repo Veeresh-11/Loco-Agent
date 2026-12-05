@@ -4599,7 +4599,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `investigate/macos-firmlink-native-records` | `09d9e66718589ae1e10fc36d8adcf001cc74873d` | Pending: refresh exact-head review |
 | `investigate/macos-stat-firmlink-flags` | `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` | Pending: refresh exact-head review |
 | `main` | `a9a77ea4d7c2323598684142037650d8b184e655` | Pending: refresh exact-head review |
-| `security/approval-store-concurrent-consumption` | `a2cad679a5f9e8402c81c5848ff92450c5f19aa7` | Pending: refresh exact-head review |
+| `security/approval-store-concurrent-consumption` | `d2aa4476c85337b64376b4b9eafae101c3173e0c` | Scoped exact-head concurrency review complete; Rust Core Tests and Contract Validation green on original code head; independent approval, trusted time, durable-store integrity and write-commit coupling pending |
 | `security/approval-store-input-bounds` | `659b6c07e2331454a46a74576b48ac3993d95975` | Pending: refresh exact-head review |
 | `security/bound-approval-challenge-cache` | `5d079655e852fc4144845cc5cf1f63260d347904` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `security/invalidate-approval-challenges-on-restart` | `4763e74c1e5c761e5e064d46340587188d0b3523` | Pending: refresh exact-head review |
@@ -5374,3 +5374,24 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 
 ### Next task
 - Continue to the next pending exact-head branch in the existing coding-review register, prioritizing security-sensitive code over historical documentation where dependency order permits. Inspect its unique delta, declared base/ancestry, review threads, exact-head checks and inherited findings. Preserve the explicit NO status until every branch has been reviewed and its applicable gates satisfied.
+
+
+## Continuation execution — PR #80 approval-store concurrency review (2026-12-05)
+
+### Task executed
+- Continued the coding-review queue after PR #78 and reviewed the next security-sensitive pending branch, `security/approval-store-concurrent-consumption`, PR #80.
+- Reviewed exact code head `a2cad679a5f9e8402c81c5848ff92450c5f19aa7` against declared base `659b6c07e2331454a46a74576b48ac3993d95975`: 1 commit ahead / 0 behind, one changed Rust source file. Re-read the complete current `core/loco-core/src/approval_store.rs` implementation.
+- Verified the implementation configures a 5-second SQLite busy timeout, starts `TransactionBehavior::Immediate` before reading challenge state, retains the conditional `consumed_at IS NULL` / `expires_at > now` update, requires exactly one changed row, and commits before returning success. The new file-backed two-connection barrier test requires exactly one successful consumer and one `AlreadyConsumedOrExpired` result.
+- No defect was found in this scoped concurrency change. Added a review record to `docs/security/CONTROLLED_WRITE_DESIGN.md` (blob `4253552aee39c9b27cc94545138eab4a8cd3ee78`) and posted PR #80 comment https://github.com/Veeresh-11/Loco-Agent/pull/80#issuecomment-7438451346. Documentation update advances the branch to `d2aa4476c85337b64376b4b9eafae101c3173e0c`.
+
+### Exact-head validation and limitations
+- Original code head `a2cad679a5f9e8402c81c5848ff92450c5f19aa7` passed Rust Core Tests [#45323460406](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323460406) on Ubuntu, macOS and Windows, and Contract Validation [#45323460133](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323460133). Job inspection confirmed Ubuntu bind/distinct-filesystem checks, macOS native metadata/nested APFS checks, and Windows NTFS mountpoint checks. These runs validate the original code head; the later review-record-only docs head has not been re-run, and no code changed in that documentation commit.
+- **Scoped concurrency code review: COMPLETE; independent security approval: PENDING.** The store remains a local prototype. It does not authenticate approver identity/user presence, establish trusted time (caller still supplies `now_unix`), prove SQLite/VFS power-loss durability, protect against same-user database tamper/rollback, or atomically couple challenge consumption with filesystem replacement. Exactly-once challenge consumption is not a workspace-write capability.
+- PR #80 remains open/draft and GitHub reports mergeable=true; no merge is authorized by that metadata. Keep workspace writes, patch apply/restore and command execution disabled.
+
+### Branch inventory
+- Re-fetched both branch pages: **190 live unique branches**. The tracker register contains **190 unique rows**; **0 live branch names are missing** and **0 extra names** exist. Before this tracker update, two SHAs differed: the PR #80 branch (now refreshed to its review-record head) and the moving tracker self-reference.
+- **All branches reviewed: NO.** The register still contains pending exact-head/unique-delta reviews and separate CI, ancestry, independent-review and acceptance gates. Name coverage is not review completion. No PRs were merged/closed and no branches deleted.
+
+### Next task
+- Continue with the next pending security-sensitive branch in dependency order. Inspect its exact head, unique delta, declared base, review threads, workflow evidence and inherited findings. Preserve the NO status until all branch-specific and repository-wide gates are satisfied.
