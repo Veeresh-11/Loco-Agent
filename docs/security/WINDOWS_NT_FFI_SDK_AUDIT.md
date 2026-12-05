@@ -97,3 +97,15 @@ This is evidence for the two listed hosted Windows Server builds and their NTFS 
 ## Review disposition
 
 The static x64 layout comparison found no field-size or offset mismatch in the declarations listed above. This is not independent approval. Keep the Windows FFI and workspace snapshot PR stack draft until the `OBJ_DONT_REPARSE` user-mode contract discrepancy, expanded Windows version matrix, and independent native security review are resolved.
+
+
+## PR #114 scoped branch review — Windows SDK/FFI audit and explicit runner matrix (2026-12-05)
+
+Reviewed merged PR #114 at head `2c878152d06301f5cd84ab0d14083bf04d3f3e09`. The complete PR diff changed four paths: the Rust Core Tests workflow and the three security/CI evidence documents (`NATIVE_FILESYSTEM_API_REVIEW.md`, `NATIVE_FILESYSTEM_CI_MATRIX.md`, and this SDK audit).
+
+- The workflow replaces the moving `windows-latest` matrix entry with explicit `windows-2022` and `windows-2025` entries while retaining Ubuntu and the four macOS runner/architecture entries. This makes the Windows runner generations explicit rather than silently following a moving alias.
+- The audit documents the x64 structure layout comparisons and `NtCreateFile` parameter-shape review. It also retains the important unresolved user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` published-contract mismatch and explicitly avoids claiming independent approval or universal Windows compatibility.
+- Rust Core Tests run [#45354176701](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45354176701) passed all seven jobs on the tested PR code head `4848f5affe1c2a0e6871b9f6f69ce47fae379ab5`. Both Windows Server 2022 and Windows Server 2025 jobs passed core tests, the real secondary-NTFS VHDX mount-boundary test, and detach/cleanup; Ubuntu and all four macOS jobs also passed. The workflow run associated with merged PR head `2c878152...` is not a substitute for the explicit tested code-head evidence; the PR records the subsequent changes as documentation-only.
+- No formal review submissions or inline review threads were present on PR #114. No defect was found in the scoped workflow/documentation diff. This is a scoped implementation-author review, not independent Windows security approval and not a resolution of the `OBJ_DONT_REPARSE` documentation gap.
+
+Ancestry is reconciled: PR #114 was merged into `ci/native-filesystem-platform-matrix`. Comparing that current base (`6411f55e71497e7484ca368a38f3781106ba024a`) against branch head `2c878152...` reports 0 ahead / 4 behind, with the PR head as merge base and no unique commits remaining on the branch. The branch is therefore historical/merged and has no outstanding unique source diff. The independent native review and documented contract clarification remain separate stack-wide gates.
