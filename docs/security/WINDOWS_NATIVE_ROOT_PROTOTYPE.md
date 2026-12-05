@@ -154,3 +154,30 @@ Reviewed PR #53 exact head `dd286e0f7efc71ae2f4478ba6a1fd34ce115967c`, including
 - Current PR #53 head after the parity fix: `b859d3f0f2a1866135cfae9e4f905a03c410526a`. No exact-head pull_request/push workflow runs or combined status checks were returned at this poll. Do not infer CI from #52.
 - Ancestry remains diverged against `security/windows-native-root-prototype`: **18 ahead / 16 behind**, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`, GitHub mergeability false. No merge commit, rebase, force update or PR merge was attempted because a verified conflict-resolved tree and complete ancestry reconciliation have not been established. Reconcile with a git-enabled checkout and preserve both parent histories before moving the branch.
 - PR #53 remains draft/open. No formal review approval or inline review thread is recorded. Exact-head CI and independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review remain required.
+
+
+## Current-head review update — PR #53 bounded snapshot adapter (2026-12-05)
+
+Reviewed PR #53 current code head `8f2eb1d925d4d55d3e909b0d0b9b2888713a117f`, including:
+- `core/loco-core/src/windows_root_handle.rs` (1,279 lines),
+- `.github/workflows/rust-core-tests.yml`,
+- this security note.
+
+### Current implementation confirmed
+- Root acquisition opens the volume-GUID root, validates the opened handle, then queries filesystem type using `GetVolumeInformationByHandleW` on that same handle; only case-insensitive NTFS is accepted. Filesystem query/decoder failures fail closed.
+- Root, descendant directories and final files use `FILE_ID_INFO` (64-bit volume serial + 128-bit file ID), with compile-time x64 size/alignment/offset assertions and no legacy file-index identity fallback.
+- Directory traversal and final-file acquisition are handle-relative through `NtCreateFile`, `OBJ_DONT_REPARSE`, single-component validation and post-open metadata checks. Final files are opened non-directory with read-only access and `FILE_SHARE_READ`, denying concurrent write/delete sharing while the handle is held.
+- Capture rejects hard links, directories, reparse points and cross-volume identity changes; enforces the minimum of request and global byte limits; reads at most limit + 1; requires exact captured length; compares file identity, attributes, size, link count, creation time and last-write time before/after; and validates the shared snapshot payload/digest.
+- Windows workflow provisions a secondary NTFS VHDX, explicitly runs selected-mounted-root and cross-volume traversal tests, and detaches/verifies cleanup in an `always()` step. Source also includes NTFS junction and symlink tests, file identity tests, hard-link/oversize tests, and rename/write-sharing checks.
+
+### Scoped review findings / limitations
+- No new blocking source defect was confirmed in this scoped current-tree review. This is not an independent Windows SDK/FFI review.
+- The source explicitly compile-gates Windows native code to x86_64. The current Rust matrix includes Ubuntu, Windows and macOS, but the Windows-native implementation is only expected to compile/run on Windows x86_64; this must remain explicit in release/platform claims.
+- Metadata before/after comparison is best-effort mutation detection, not an atomic filesystem snapshot. The share mode blocks new write/delete opens while the final file handle is held, but does not establish a global immutable workspace view.
+- The native declarations and behavior still require independent verification against the supported Windows SDK/WDK contract: `NtCreateFile` signature/calling convention, `IO_STATUS_BLOCK` interpretation, `OBJ_DONT_REPARSE` behavior, NTSTATUS handling, and all manually declared structure layouts. Compile-time assertions are useful guards, not independent proof.
+- No exact-head Rust Core Tests, Contract Validation, or combined status checks were returned for code head `8f2eb1d925d4d55d3e909b0d0b9b2888713a117f` at this poll. Do not infer CI from #52/#67 or from earlier #53 heads.
+- PR metadata reports `mergeable=false`. Compare against its recorded base SHA `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc` reports 19 commits ahead / 0 behind and merge-base equal to that SHA. This compare result does not explain GitHub's mergeability=false state. A git-enabled checkout is still needed to inspect the merge/conflict state and full commit ancestry; no local clone was available in this execution environment. Do not force-update, rebase, merge or cherry-pick on this evidence alone.
+- No formal review approvals or inline review threads are recorded. This scoped review is not independent approval.
+
+### Disposition and next gates
+Keep PR #53 draft/open and unaccepted. Require: (1) git-enabled ancestry/conflict reconciliation and explicit resolved-tree audit; (2) exact-current-head Rust Core Tests on Ubuntu/Windows/macOS and Contract Validation, including both VHDX boundary tests and cleanup; (3) independent Windows-native SDK/FFI/NTSTATUS/`OBJ_DONT_REPARSE` review; (4) re-review if the code head changes. No merge/close/branch deletion is authorized by this scoped review.
