@@ -48,7 +48,7 @@ pub enum AuditOutcome {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct AuditEvent {
     pub contract_version: String,
     pub event_id: String,
@@ -96,7 +96,7 @@ fn is_valid_rfc3339_timestamp(value: &str) -> bool {
     if !(20..=64).contains(&bytes.len())
         || bytes.get(4) != Some(&b'-')
         || bytes.get(7) != Some(&b'-')
-        || !matches!(bytes.get(10), Some(b'T' | b't'))
+        || bytes.get(10) != Some(&b'T')
         || bytes.get(13) != Some(&b':')
         || bytes.get(16) != Some(&b':')
     {
@@ -140,7 +140,7 @@ fn is_valid_rfc3339_timestamp(value: &str) -> bool {
     }
 
     match bytes.get(pos) {
-        Some(b'Z' | b'z') => pos += 1,
+        Some(b'Z') => pos += 1,
         Some(b'+' | b'-') => {
             let Some(offset_hour) = digits(bytes, pos + 1, pos + 3) else { return false; };
             let Some(offset_minute) = digits(bytes, pos + 4, pos + 6) else { return false; };
@@ -263,7 +263,7 @@ mod tests {
         let mut e = event();
         for timestamp in [
             "2026-11-18T10:30:00Z",
-            "2026-11-18t10:30:00.123+05:30",
+            "2026-11-18T10:30:00.123+05:30",
             "2024-02-29T23:59:59-00:00",
         ] {
             e.occurred_at = timestamp.into();
@@ -280,6 +280,8 @@ mod tests {
             "2026-02-30T10:30:00Z",
             "2026-11-18T10:30:00",
             "2026-11-18T10:30:60Z",
+            "2026-11-18t10:30:00Z",
+            "2026-11-18T10:30:00z",
             "0000-01-01T00:00:00Z",
             "2026-11-18T10:30:00+24:00",
             "2026-11-18T10:30:00+00:60",
@@ -318,6 +320,13 @@ mod tests {
         }
         let parsed: AuditEvent = serde_json::from_value(value).unwrap();
         assert_eq!(parsed.validate(), Ok(()));
+    }
+
+    #[test]
+    fn rejects_unknown_top_level_audit_fields() {
+        let mut value = serde_json::to_value(event()).unwrap();
+        value["unrecognized"] = serde_json::Value::String("caller supplied".into());
+        assert!(serde_json::from_value::<AuditEvent>(value).is_err());
     }
 
     #[test]
