@@ -143,3 +143,11 @@ This is a single-active-authority design: opening a second authority against the
 The follow-on approval-store change keeps a process-local monotonic deadline for each challenge issued by the current authority. Issuance records both the existing Unix expiry (for the persisted record and diagnostics) and a deadline derived from a monotonic elapsed-time source. Consumption requires both checks to pass. The monotonic deadline is held only in memory; a challenge without a matching in-memory deadline is rejected. The process epoch from PR #85 continues to invalidate all challenges across restart, so no monotonic clock value is persisted or compared across processes.
 
 This narrows reliance on wall-clock time during a process lifetime, but does not make the wall clock trusted against reboot/OS-level manipulation, does not protect SQLite against same-user tampering, and does not authenticate user approval. The challenge store remains a prototype and cannot authorize production writes or commands.
+
+
+
+## Current-head source review — PR #88 bounded approval challenge cache (2026-12-05)
+
+Reviewed PR #88 at exact head f5ea3aab794ecf752a4c107cfeb325d262fc1e92; review comment #6202261430. The monotonic deadline map is capped at 1,024 and prunes expired entries before admission; exact-head Rust Core Tests #45326385333 and Contract Validation #45326385313 passed.
+
+Blocking lock inversion: issue takes deadline-cache mutex then SQLite transaction, while consume takes SQLite IMMEDIATE transaction then deadline-cache mutex. The five-second busy timeout can break the cycle but cause spurious failures. Both paths also sample wall/monotonic clocks before the SQLite lock, allowing stale expiry after lock wait. Descendant #89 fixes lock ordering; #90 fixes post-lock clock sampling and adds deterministic wait tests. Keep #88 draft/open pending descendant fixes and independent review.
