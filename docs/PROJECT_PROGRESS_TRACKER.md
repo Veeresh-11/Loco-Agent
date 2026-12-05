@@ -4528,3 +4528,108 @@ Every branch below remains pending unless the dated review register explicitly r
 - Exact-head Rust Core Tests run [#47486432742](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486432742) passed all nine jobs: Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 arm64/Intel, and macOS 26 arm64/Intel. GitGuardian check passed. This is CI evidence for the tested jobs, not independent security approval or general platform certification.
 - Register status: **scoped source review complete at exact head; independent security review pending**. This branch can be marked reviewed for its one-commit documentation delta only; any subsequent branch-head change requires refreshed review.
 - Branch tally remains **187 unique live branches**; **All branches reviewed: NO**. The newly discovered missing branch name has been added and now has an exact SHA and review result. The other pending rows and stale exact-head entries still require refresh against the live SHA census.
+
+
+
+## Latest execution and repository-wide coding-review reconciliation — 2026-12-05
+
+### PR #53 — final-file sharing regression test remediation
+- Executed test-only code change on `security/windows-bounded-file-snapshot`: commit `eb13f2bffc5bd6304a7f242ab2d80eb77175adc8`.
+- In `rejects_directories_and_pins_open_file_against_rename`, replaced broad `.is_err()` checks with explicit Windows raw error-code assertions for `ERROR_ACCESS_DENIED` (5) or `ERROR_SHARING_VIOLATION` (32). Added assertions that the original path remains, rename destination is absent, handle-relative reopen has the same 128-bit identity, and original bytes remain unchanged.
+- Security note updated on the same PR branch in documentation-only commit `27bc783019f4da570ff436426e2765e2fded8c3c`. Current PR head is `27bc783019f4da570ff436426e2765e2fded8c3c`; code under test remains `eb13f2b...`.
+- Exact code-head GitGuardian check [#145579961040](https://github.com/Veeresh-11/Loco-Agent/runs/145579961040) passed. **No exact-head Rust Core Tests or Contract Validation runs are visible.** The Contents-API commits did not produce these workflow runs in the observed GitHub Actions state; do not claim tests passed. Trigger/re-run the Rust matrix and Contract Validation on the exact code head using a normal PR branch push/authorized workflow trigger, then inspect the Windows job and VHDX teardown.
+- PR #53 remains draft/open, GitHub reports `mergeable=false`. The earlier test-quality finding is remediated in source but remains **validation-pending**. Independent native FFI/ABI/NTSTATUS/OBJ_DONT_REPARSE review and full ancestry/tree reconciliation remain required.
+- PR #53 link: https://github.com/Veeresh-11/Loco-Agent/pull/53
+
+### Full live branch census and exact-head review backlog
+- Re-fetched both pages of the GitHub branches REST endpoint: **187 unique live branches**, no duplicate names; all 187 live branch names are present in the canonical tracker.
+- Compared the live SHA of each branch against the SHA recorded nearest its branch entry in the tracker. **114 branch entries have a matching current SHA; 73 branch entries are stale or have no recorded SHA matching the live head.** This is a head-reconciliation metric only; it does not prove that the 114 matching entries have been fully reviewed.
+- **All branches reviewed: NO.** The full 73-branch stale/missing exact-head backlog is recorded below. Each requires current-head comparison, unique commit/diff review, inherited finding disposition and CI/security evidence as applicable. Do not merge, close or delete branches as part of this backlog pass.
+- Current live names are all represented in the tracker. The table below is the explicit coding-review queue for branches whose recorded head could not be matched to the current live SHA.
+
+| Branch | Current live head SHA | Review status |
+|---|---|---|
+| `architecture/action-contracts` | `5fc0cfe614a3f51388046019ebd718f5d68d7e8f` | Pending: refresh exact-head review |
+| `architecture/polyglot-foundation` | `c68f4ee63da774220e373772a613cf2bfe46d3f0` | Pending: refresh exact-head review |
+| `build/authority-native-artifact-matrix` | `088f3b5df0efed65fdee2b45c38f78f4c0b790a3` | Pending: refresh exact-head review |
+| `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Pending: refresh exact-head review |
+| `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Pending: refresh exact-head review |
+| `ci/lock-authority-cargo-dependencies` | `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` | Pending: refresh exact-head review |
+| `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | Pending: refresh exact-head review |
+| `ci/pin-authority-workflow-actions` | `26dafe4d750432190347aa3c03198ec7cf40963c` | Pending: refresh exact-head review |
+| `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Pending: refresh exact-head review |
+| `ci/vsix-package-boundary` | `f3fc75342967c9acaf24562aa105d9a9658e3374` | Pending: refresh exact-head review |
+| `consolidation/validated-feature-stack` | `8f882fba2b9fcbc673a5f358cfb2fb4c2e56fc4a` | Pending: refresh exact-head review |
+| `contract/workspace-read-request-v1` | `5293604af5272644da67cd8f3a4438dbeba5cd88` | Pending: refresh exact-head review |
+| `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Pending: refresh exact-head review |
+| `design/authenticated-approval-boundary` | `494cd5af0b46bd39918c3b92f01bd6dab83cfc35` | Pending: refresh exact-head review |
+| `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Pending: refresh exact-head review |
+| `design/rust-sidecar-stdio-protocol` | `1623ad08aa05e6e6e997c54015a7d185d47c407a` | Pending: refresh exact-head review |
+| `docs/complete-typescript-operation-inventory` | `3416964f94bf021ff8295b82d05f21c12a045ed2` | Pending: refresh exact-head review |
+| `docs/macos-volume-boundary-validation` | `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` | Pending: refresh exact-head review |
+| `docs/project-progress-tracker` | `72ba3f28e267bba6020906add27e802ecf961ea8` | Pending: refresh exact-head review |
+| `docs/protocol-v2-production-integration-gap` | `4a2be06d7fcb408b2141c3af7b77882c78d4c720` | Pending: refresh exact-head review |
+| `docs/tracker-mainline-reconciliation` | `68653695645854b1a04de12a4fdac4bbc15af8b5` | Pending: refresh exact-head review |
+| `feat/macos-bulk-firmlink-preflight` | `ac29b004445a552099d3cdd0887f176af64ae003` | Pending: refresh exact-head review |
+| `fix/audit-event-contract-parity` | `bd1872e59337cba2d62ffad54ace4b3d148945da` | Pending: refresh exact-head review |
+| `fix/authority-action-pin-validation-checkout` | `bc774e6ccbc6bb9861e922486feb72972d80af18` | Pending: refresh exact-head review |
+| `fix/canonical-proposal-id-validation` | `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` | Pending: refresh exact-head review |
+| `fix/linux-snapshot-exact-read-length` | `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` | Pending: refresh exact-head review |
+| `fix/macos-diagnostic-probe-record-bounds` | `8efafe468260b6a9edfa54132a2225b117cd3c57` | Pending: refresh exact-head review |
+| `fix/macos-diagnostic-probe-record-bounds-v2` | `53d9285c7b1410431c095b786f9e1434473ef6c9` | Pending: refresh exact-head review |
+| `fix/rust-authority-duplicate-json-key-rejection` | `baab265a19e8a916a5fd2a1dad019f77e5feee07` | Pending: refresh exact-head review |
+| `fix/security-decision-required-message` | `311fd2d879d7afe32ce09261ab428b6be1bf223f` | Pending: refresh exact-head review |
+| `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `6883630d7b5c0f9abcddd210a5cb7ef8f19fe2be` | Pending: refresh exact-head review |
+| `fix/v2-relative-path-byte-limit` | `2e5269b8d64f800c95bccea86e185a90ef09dbc4` | Pending: refresh exact-head review |
+| `impl/authority-protocol-v2-session-state` | `77d0c78b0e6a07685481ff47cba9a58c65ca427a` | Pending: refresh exact-head review |
+| `investigate/macos-apfs-volume-identity` | `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` | Pending: refresh exact-head review |
+| `investigate/macos-fcntl-nofirmlink` | `cdaf70e0fa835f8df61ae13148721f782bcbe779` | Pending: refresh exact-head review |
+| `investigate/macos-firmlink-native-records` | `09d9e66718589ae1e10fc36d8adcf001cc74873d` | Pending: refresh exact-head review |
+| `investigate/macos-stat-firmlink-flags` | `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` | Pending: refresh exact-head review |
+| `main` | `a9a77ea4d7c2323598684142037650d8b184e655` | Pending: refresh exact-head review |
+| `security/approval-store-concurrent-consumption` | `a2cad679a5f9e8402c81c5848ff92450c5f19aa7` | Pending: refresh exact-head review |
+| `security/approval-store-input-bounds` | `659b6c07e2331454a46a74576b48ac3993d95975` | Pending: refresh exact-head review |
+| `security/bound-approval-challenge-cache` | `f5ea3aab794ecf752a4c107cfeb325d262fc1e92` | Pending: refresh exact-head review |
+| `security/invalidate-approval-challenges-on-restart` | `4763e74c1e5c761e5e064d46340587188d0b3523` | Pending: refresh exact-head review |
+| `security/linux-intermediate-directory-race-tests` | `c4371895e3d7e447aa05c5a694f2c6d76575c186` | Pending: refresh exact-head review |
+| `security/macos-apfs-filesystem-admission` | `d8efb1841a141319317987746e2e9fbdbc2914ec` | Pending: refresh exact-head review |
+| `security/macos-firmlink-volume-identity` | `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` | Pending: refresh exact-head review |
+| `security/platform-authenticator-review` | `a53dc3190b7ef6c00243d997e432355f164e04aa` | Pending: refresh exact-head review |
+| `security/random-approval-challenge-nonce` | `a89300917000fbc08d0fdfa50d48eef9320f6b62` | Pending: refresh exact-head review |
+| `security/typescript-operation-regression-gate` | `488fe97d9276570239c29e7964aefa43cdfee5b9` | Pending: refresh exact-head review |
+| `security/windows-bounded-file-snapshot` | `27bc783019f4da570ff436426e2765e2fded8c3c` | Pending: refresh exact-head review |
+| `security/windows-ffi-x64-abi` | `87d97215e4a054f803ceeaef55d9bb32669566ee` | Pending: refresh exact-head review |
+| `security/windows-file-id-info` | `e94279875c9899741dcb20b5f665bb3337e8143d` | Pending: refresh exact-head review |
+| `security/windows-native-root-prototype` | `e00dcde4605837d44be0ef7ea7a904792aac9b30` | Pending: refresh exact-head review |
+| `security/windows-ntfs-allowlist` | `bbbbe848903cbd26a457e13420df5b6a4a577607` | Pending: refresh exact-head review |
+| `security/windows-path-validation-cases` | `4ca1bd706f37fcb03bb994c32af94acd487b2f5e` | Pending: refresh exact-head review |
+| `security/windows-root-handle-acquisition-gate` | `a4479cdf55f4d1147c38e23d1cfdfade132e9519` | Pending: refresh exact-head review |
+| `security/windows-snapshot-acquisition-design` | `94ce517b222be04dd331958f2135c7d681904dad` | Pending: refresh exact-head review |
+| `security/windows-superscript-device-names` | `556b740df65b51841acb44c5cfe6bf7fd7f7744f` | Pending: refresh exact-head review |
+| `test/canonical-action-digest-edge-vectors` | `5704ad9fe1847bebb1ee50a72dc06e2b94fe76c1` | Pending: refresh exact-head review |
+| `test/linux-distinct-filesystem-mount-boundary` | `a816d32c01b9bc910d0345f7648b74e823299e69` | Pending: refresh exact-head review |
+| `test/linux-real-bind-mount-boundary` | `dc5f51419261011d4971076693457bcec7562e17` | Pending: refresh exact-head review |
+| `test/macos-15-firmlink-matrix` | `fac19f4c2aaef0bfd5e570dd3b93ff741760db61` | Pending: refresh exact-head review |
+| `test/macos-diagnostic-c-record-fixtures` | `45f94636aa586fbfed38f4664b9b860bcb06d626` | Pending: refresh exact-head review |
+| `test/macos-firmlink-volume-boundary` | `eb0928ff1519b6c3606823ff41433fbc8ecf2004` | Pending: refresh exact-head review |
+| `test/macos-intermediate-directory-swap-race` | `147164f5e28359dc4a3cbb59bc43d8c38c57eb8a` | Pending: refresh exact-head review |
+| `test/macos-nested-apfs-mount-boundary` | `b9159e4f41f4338c0386022f293743e41b45c94a` | Pending: refresh exact-head review |
+| `test/macos-nested-firmlink-preflight` | `db225ce9e29b73d92afd095b7b028d2fa45f29d8` | Pending: refresh exact-head review |
+| `test/macos-nested-system-data-mappings` | `9e36e45b46f4becf4e84fb18d3a465ce84a26257` | Pending: refresh exact-head review |
+| `test/windows-intermediate-reparse-race` | `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d` | Pending: refresh exact-head review |
+| `test/windows-obj-dont-reparse-runtime-probe` | `4eb313778707130ff30cfcda75f0a8c2f8d5dc2a` | Pending: refresh exact-head review |
+| `test/windows-preexisting-share-conflict` | `94cf0ee88fb34b211b6ba373a0dd78dae854e880` | Pending: refresh exact-head review |
+| `test/windows-real-volume-mountpoint` | `2da10facdd8bb2ccc786972e1a1a7b743cc47394` | Pending: refresh exact-head review |
+| `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Pending: refresh exact-head review |
+| `test/windows-volume-mountpoint-coverage` | `9f28bfae42f70db1d2e93b23db718db5689ccbf8` | Pending: refresh exact-head review |
+
+### Next execution order
+1. Trigger exact-head Rust Core Tests and Contract Validation for PR #53 code head `eb13f2b...`; inspect Windows VHDX setup, both mount tests, and teardown. Treat the test finding as fixed in source but not accepted until these checks pass.
+2. Reconcile PR #53's diverged/non-mergeable history using a git-enabled checkout and full graph plus resolved-tree diff; no blind rebase/cherry-pick/merge.
+3. Complete independent Windows native FFI/ABI, `NtCreateFile`, `OBJ_DONT_REPARSE`, NTSTATUS and IOSB review.
+4. Work through the 73 exact-head backlog rows in priority order, updating each row only after its current tip and unique delta are reviewed.
+5. After all existing TODOs are completed, run the scheduled secondary audit, then consolidate branches and close only demonstrably unwanted PRs/branches.
+
+### Disposition
+- PR #52 and #53 remain open/draft. No merges, PR closures or branch deletions were performed.
+- No production capability was enabled; no privileged writes, approval consumption, process execution or sidecar launch was enabled.
