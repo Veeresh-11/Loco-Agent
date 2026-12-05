@@ -95,3 +95,8 @@ An error response always contains the `requestId` field, but the value may be ei
 - If a bounded error cannot be emitted safely (for example, stdout is broken), terminate the child and let the parent observe EOF/exit. Never invent a request ID or treat an uncorrelated error as a decision.
 
 This closes the schema ambiguity where `MALFORMED_MESSAGE` was defined but the error response required a valid request ID even when the frame could not be parsed. The JSON Schema and Python tests now allow only a valid ID or explicit null, and cover both correlated and uncorrelated errors.
+
+
+## Exact-head schema validation — 2026-12-05
+
+Contract Validation [run #47492746655](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492746655) passed at head `4a016e8821f71f6dd1ca24283fcac754a65d1fb9`, including the new null/valid/invalid/missing error-correlation ID cases. This validates the schema and Python contract tests only; no Rust sidecar framing implementation or TypeScript child-process bridge exists yet.
