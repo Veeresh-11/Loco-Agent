@@ -163,3 +163,57 @@ The connection also sets `PRAGMA journal_size_limit=1048576` (1 MiB) and `PRAGMA
 The configured main-database cap is a page-based ceiling, so the effective byte limit is rounded down to a whole page. This does not bound filesystem allocation metadata, WAL shared-memory sidecar size, temporary files, backup copies, or total application storage. A true hard quota for the complete database/WAL/SHM set requires an OS/filesystem quota or a dedicated storage boundary, and remains future work. No `journal_mode=OFF` or unsafe durability downgrade is used. The approval store remains a prototype and cannot authorize production writes or commands.
 
 SQLite references: [PRAGMA max_page_count and journal_size_limit](https://www.sqlite.org/pragma.html), [WAL checkpointing and checkpoint starvation](https://www.sqlite.org/wal.html), and [SQLite database page-count limits](https://www.sqlite.org/limits.html).
+
+
+## Approval expiry must be sampled after SQLite lock acquisition — 2026-12-04
+
+The approval-store review of PRs #83, #86, #89 and #90 identified an unresolved expiry-enforcement gap. The current `issue()` and `consume()` paths sample both the Rust-owned Unix clock and monotonic clock before acquiring an SQLite `IMMEDIATE` write transaction. Each connection has a 5-second SQLite busy timeout. A caller can therefore wait for a writer lock after its time sample has been taken.
+
+For `consume()`, a challenge may expire while the caller is waiting, but the post-lock checks and conditional SQL update still use the earlier wall-clock value; the monotonic comparison likewise uses the earlier monotonic reading. If the lock is released before the busy timeout, an expired challenge can pass the stale checks. This is a security-relevant expiry enforcement gap. For `issue()`, the same ordering can shorten the effective TTL and make persistent cleanup use a stale expiry cutoff.
+
+**Required acceptance criteria:**
+
+1. Acquire the SQLite `IMMEDIATE` transaction before sampling either clock in both `issue()` and `consume()`.
+2. Derive the Unix expiry and monotonic deadline, and run persistent cleanup, from post-lock clock readings. Preserve the consistent SQLite-transaction → deadline-cache-mutex lock order.
+3. Add deterministic two-connection tests that hold a write transaction, prove the second operation is waiting for the lock, advance both injected clocks beyond a challenge deadline, then release the lock. Consumption must fail closed; issuance TTL must begin from the post-lock sample.
+4. Do not rely only on arbitrary sleeps for the lock-wait proof; use explicit test synchronization such as a SQLite busy-handler signal or equivalent.
+5. Verify clock failures after transaction acquisition roll back without consuming or partially inserting a challenge.
+
+Existing expiry and concurrency tests do not cover expiry during the SQLite busy wait. Exact-head green Rust/contract CI for PRs #83, #86, #89 and #90 does not close this finding. The follow-up is recorded in [PR #90 review comment #7415412260](https://github.com/Veeresh-11/Loco-Agent/pull/90#issuecomment-7415412260).
+
+This remains an author-side review checkpoint, not independent security approval. The approval store is still a prototype and must not authorize production writes or commands until the expiry, authenticator, IPC identity, storage protection and target-freshness gates are independently satisfied.
+
+
+## Approval-store clock sampling review — 2026-12-04
+
+A follow-up source review of the current PR #90 stack head `3a86a7337d48167970d340e082e2d8d065655d13` reconfirmed that `ApprovalStore::issue()` and `ApprovalStore::consume()` sample both the wall clock and monotonic clock before calling `transaction_with_behavior(TransactionBehavior::Immediate)`. The connection is configured with a 5-second SQLite busy timeout. If an operation waits for a writer lock and the challenge deadline passes during that wait, `consume()` can compare expiry against pre-wait timestamps and the SQL conditional update also receives the stale wall-clock value. Issuance similarly computes expiry and pruning cutoffs before the lock is acquired.
+
+Required remediation remains: acquire the IMMEDIATE transaction before sampling both clocks; derive issuance expiry, monotonic deadline and persistent cleanup cutoff from post-lock readings; retain the SQLite-transaction then monotonic-deadline-mutex ordering. Add deterministic two-connection tests with an explicit lock-wait handshake (not only sleeps), advance injected wall and monotonic clocks while blocked, release the writer, and prove expired consumption is rejected and issuance TTL starts after lock acquisition. Test that clock failures roll back without partial rows/cache state.
+
+This review reconfirms a blocking freshness defect; no source fix was made in this pass. PR #90 remains open/draft and has no independent review submissions or inline threads. Historical Contract Validation run #45327152699 and Rust Core Tests run #45327152665 passed on the then-tested head, but do not cover lock-wait expiry. Do not treat these results as satisfying the missing regression. Human-authenticator verification and privileged operations remain disabled.
+
+
+## Approval-store post-lock remediation — implementation status 2026-12-04
+
+The implementation has now been committed on PR #90 branch `security/sqlite-storage-bounds`, current head `61330e6564e6067a56bfd0ff582dffefc72d6c9d`.
+
+- `issue()` acquires the SQLite IMMEDIATE transaction and validates the active process epoch before sampling wall and monotonic time. It calculates Unix expiry, monotonic deadline and persistent cleanup cutoff from those post-lock readings.
+- `consume()` acquires the IMMEDIATE transaction and validates the active process epoch before sampling time or reading challenge state. It therefore no longer evaluates a challenge using timestamps taken before a SQLite busy wait.
+- The database-transaction → deadline-cache-mutex ordering is preserved.
+- Added file-backed, two-connection regressions using a synchronized test-only SQLite busy-handler callback. The tests explicitly signal that the second connection is blocked, advance injected clocks while blocked, release the lock, and verify expired consumption fails closed and issuance TTL starts from the post-lock readings. Added issuance clock-failure rollback/no-row coverage.
+- Initial CI on intermediate commit `584b19b55c859ddcd46ea0d329bf291526dd3bfb` exposed two test harness compile issues: rusqlite's busy-handler API requires a function pointer rather than a capturing closure, and the blocker store needed a mutable binding. Both were corrected in current head `61330e6`.
+- Current exact-head Contract Validation run #47366482266 and Rust Core Tests run #47366482273 are pending. Do not consider this gate closed until both complete successfully across the configured platform matrix and the final source is reviewed independently.
+
+**Disposition:** implementation committed; validation pending; inherited finding remains open; PR #90 remains draft/open. This does not enable human-authenticated approval or privileged operations.
+
+
+### PR #90 exact-head CI update — 2026-12-04
+- Contract Validation #47366482266 passed, including the Rust core test command.
+- Rust Core Tests #47366482273: Ubuntu passed core tests and Linux mount-boundary checks; Windows passed core tests and real NTFS mount-boundary checks; macOS was still queued at the latest status check.
+- Full platform-matrix validation remains pending until macOS completes successfully. Keep the post-lock freshness gate open and do not promote the approval store to production authority.
+
+
+
+## PR #90 CI status correction — 2026-12-05
+
+The earlier status note said the macOS job was still queued. The exact-head Rust Core Tests run #47366482273 is now completed with overall conclusion failure because its macOS job was cancelled; Ubuntu and Windows jobs passed. Contract Validation #47366482266 passed. The full platform matrix is therefore incomplete, not green. A new macOS run is required before the post-lock approval-store implementation can be considered fully validated. This does not change the source-level post-lock remediation description or enable approval authority.
