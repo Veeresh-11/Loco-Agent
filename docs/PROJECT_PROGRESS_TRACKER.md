@@ -1524,7 +1524,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/macos-openat-resolve-beneath-firmlink` | PR #110 scoped source review and probe hardening completed; head 5f6aed9 exact-head Rust matrix + Contract Validation passed; full branch review/independent security review pending |
 | `test/windows-final-file-mutation-race` | PR #59 scoped test review completed; finding remains: shared-start barrier does not prove writer/capture overlap; exact-head Rust matrix + Contract Validation passed; full branch ancestry pending |
 | `test/windows-intermediate-reparse-race` | PR #57 deterministic installed-junction capture handshake implemented and source-reviewed; exact current-head Rust matrix + Contract Validation running; full branch ancestry and independent Windows review pending |
-| `test/windows-junction-race-retry` | Pending — branch-level source review not yet completed |
+| `test/windows-junction-race-retry` | PR #119 scoped diff reviewed: bounded 250-attempt retry only for Windows sharing violation 32, 2 ms delay, other errors fail immediately; PR #119 merged; branch is 19 commits behind merged base (no unique active diff); full ancestry review pending |
 | `test/windows-obj-dont-reparse-runtime-probe` | Pending — branch-level source review not yet completed |
 | `test/windows-preexisting-share-conflict` | PR #65 scoped test review completed; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 | `test/windows-real-volume-mountpoint` | Pending — branch-level source review not yet completed |
@@ -1863,7 +1863,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - Source-level review confirms the capture attempt is sequenced strictly between successful junction creation and junction removal; the prior scheduler-dependent gap is addressed in the test design. This is still test-only and makes no production adapter changes.
 - Updated `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` on the PR #57 branch; doc commit `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`.
 - PR #57 remains open/draft; exact current head `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`.
-- Exact-current-head Rust Core Tests run [#47470314309](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314309): Ubuntu, Windows and macOS jobs in progress at last check. Contract Validation run [#47470314314](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314314): in progress. GitGuardian passed; not a substitute for test execution. The earlier code-only head run #47470254174/#47470254182 was also in progress; final acceptance waits for the latest doc-inclusive head.
+- Exact-current-head Rust Core Tests run [#47470314309](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314309): Ubuntu and macOS jobs passed; Windows job remains in progress at latest check. Contract Validation run [#47470314314](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314314) passed. GitGuardian passed; not a substitute for test execution. The earlier code-only head run #47470254174/#47470254182 was also in progress; final acceptance waits for the latest doc-inclusive head.
 - Posted the source-review update and disposition on PR #57. Independent Windows native review remains outstanding.
 
 ### Next branch review — PR #58 / `test/windows-symlink-reparse-coverage`
@@ -1883,3 +1883,20 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 1. Poll PR #57 exact-current-head Rust Core Tests and Contract Validation. If any job fails, inspect logs, correct the issue, and rerun on the resulting exact head; do not mark the deterministic test accepted until Windows test execution passes.
 2. Reconcile PR #58 with current PR #57 base and rerun its exact-head Windows matrix to prove both symlink tests executed successfully.
 3. Continue with `test/windows-junction-race-retry` as the next Windows code-bearing branch, then the remaining unreviewed branches in dependency order.
+
+
+### Follow-on branch review — PR #119 / `test/windows-junction-race-retry` — 2026-12-05
+- The tracker queue's next Windows code-bearing branch is PR #119, now **closed/merged** into `test/macos-15-firmlink-matrix`. Exact PR head: `2471e6ea950c6ca24895e02982c936f0dff47d20`.
+- Reviewed its unique source diff in `core/loco-core/src/windows_root_handle.rs`: it replaces an unconditional junction `remove_dir` with a bounded retry loop for Windows `ERROR_SHARING_VIOLATION` (raw OS error 32) only. It retries up to 250 attempts with 2 ms sleeps, stops on success, and immediately fails on any other error or exhausted retries. The retry is limited to test cleanup; it does not weaken snapshot handle sharing or add a production retry/fallback.
+- Exact-head Rust Core Tests run [#45360363372](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45360363372) and Contract Validation [#45360363393](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45360363393) completed successfully. The PR's prior comment records both Windows Server 2022 and 2025 executing the junction race test successfully.
+- Base comparison reports the branch is 19 commits behind the merged base with no unique remaining diff. This is a scoped review of the merged PR delta, not full ancestry review. No additional code change required.
+
+### PR #57 latest exact-head validation refresh
+- Current PR #57 head remains `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`.
+- Rust Core Tests run #47470314309: Ubuntu and macOS passed; Windows is still in progress.
+- Contract Validation run #47470314314 passed.
+- Keep PR #57 draft/open until the Windows job completes successfully and independent review is recorded.
+
+### PR #58 stack status
+- Scoped test review is recorded above. Current PR #58 head is `e9444507c28edffa38cbef36da3358612dacbbdd`; it is 5 commits ahead / 2 behind the updated #57 base.
+- Required action remains to reconcile the two #57 parent commits before relying on #58 CI or progressing its dependency chain.
