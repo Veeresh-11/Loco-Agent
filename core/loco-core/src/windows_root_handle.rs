@@ -1094,24 +1094,30 @@ mod tests {
         let release = reader_finished.clone();
         let deterministic_writer = thread::spawn(move || {
             use std::io::Write;
-            let mut file = std::fs::OpenOptions::new()
-                .write(true)
-                .truncate(true)
-                .open(&deterministic_path)
-                .expect("deterministic writer must acquire the final file before capture");
-            let split = CONTENT_B.len() / 2;
-            file.write_all(&CONTENT_B[..split]).unwrap();
-            file.flush().unwrap();
+            let setup = (|| -> std::io::Result<std::fs::File> {
+                let mut file = std::fs::OpenOptions::new()
+                    .write(true)
+                    .truncate(true)
+                    .open(&deterministic_path)?;
+                let split = CONTENT_B.len() / 2;
+                file.write_all(&CONTENT_B[..split])?;
+                file.flush()?;
+                Ok(file)
+            })();
+            // Always rendezvous, even if opening or writing the first half
+            // fails, so the reader cannot be stranded at the first barrier.
             opened.wait();
             release.wait();
-            file.write_all(&CONTENT_B[split..]).unwrap();
-            file.flush().unwrap();
+            let mut file = setup?;
+            let split = CONTENT_B.len() / 2;
+            file.write_all(&CONTENT_B[split..])?;
+            file.flush()
         });
 
         writer_opened.wait();
         let in_progress_capture = adapter.capture(&request);
         reader_finished.wait();
-        deterministic_writer.join().expect("deterministic writer must finish publishing the complete payload");
+        deterministic_writer.join().expect("deterministic writer thread must complete").expect("deterministic writer must finish publishing the complete payload");
         assert!(
             matches!(in_progress_capture, Err(SnapshotPayloadError::AcquisitionFailed)),
             "capture during a known in-progress write must fail closed instead of returning partial bytes"
