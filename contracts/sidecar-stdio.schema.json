@@ -239,7 +239,14 @@
           "const": "error"
         },
         "requestId": {
-          "$ref": "#/$defs/id"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "error": {
           "type": "object",
