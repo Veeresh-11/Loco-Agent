@@ -4577,7 +4577,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
-| `docs/project-progress-tracker` | `35e94bd3e3834db9cfed33b58c931d48ee852cc9` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
+| `docs/project-progress-tracker` | `7101f0539967a50fba07bd599e1e90a462af3f2a` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/tracker-mainline-reconciliation` | `318c8ae5e501eb13ea7d35278468078c6134a50d` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `feat/macos-bulk-firmlink-preflight` | `54fb2fe35a416ce49d73af18e7c8d5ffdc47902b` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
@@ -4600,7 +4600,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `investigate/macos-stat-firmlink-flags` | `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` | Pending: refresh exact-head review |
 | `main` | `a9a77ea4d7c2323598684142037650d8b184e655` | Pending: refresh exact-head review |
 | `security/approval-store-concurrent-consumption` | `d2aa4476c85337b64376b4b9eafae101c3173e0c` | Scoped exact-head concurrency review complete; Rust Core Tests and Contract Validation green on original code head; independent approval, trusted time, durable-store integrity and write-commit coupling pending |
-| `security/approval-store-input-bounds` | `659b6c07e2331454a46a74576b48ac3993d95975` | Pending: refresh exact-head review |
+| `security/approval-store-input-bounds` | `9cedb9ddbbdd80ce8e8132985b788ea20cf6f7ea` | Scoped exact-head review refreshed; challenge-ID byte-length/control-character finding remains open; exact-head CI green but missing regression cases; independent approval and trusted-time/durable-store/write-coupling gates pending |
 | `security/bound-approval-challenge-cache` | `5d079655e852fc4144845cc5cf1f63260d347904` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `security/invalidate-approval-challenges-on-restart` | `4763e74c1e5c761e5e064d46340587188d0b3523` | Pending: refresh exact-head review |
 | `security/linux-intermediate-directory-race-tests` | `c4371895e3d7e447aa05c5a694f2c6d76575c186` | Pending: refresh exact-head review |
@@ -5395,3 +5395,27 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 
 ### Next task
 - Continue with the next pending security-sensitive branch in dependency order. Inspect its exact head, unique delta, declared base, review threads, workflow evidence and inherited findings. Preserve the NO status until all branch-specific and repository-wide gates are satisfied.
+
+
+## Continuation execution — PR #79 approval-store input-bounds review refresh (2026-12-05)
+
+### Task and exact-head evidence
+- Re-opened the canonical tracker and continued the approval-store review sequence. Re-fetched PR #79 metadata, changed-file list, full patch, current source, base source, reviews, inline threads, comments, exact-head workflow runs/jobs and branch ancestry.
+- PR #79 remains draft/open, branch `security/approval-store-input-bounds`, head `659b6c07e2331454a46a74576b48ac3993d95975` before this documentation-only review record, base `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`; compare is 1 ahead / 0 behind, one Rust file changed.
+- The unique source delta correctly adds ASCII hexadecimal digest validation and prevents expiry/consume timestamps above SQLite's signed 64-bit range from being cast/bound. Existing tests cover malformed digest and timestamp overflow.
+- Revalidated the previously recorded challenge-ID finding against both `approval_store.rs` and `approval_binding.rs`: `issue()`, `consume()` and `verify_approval_binding()` only reject whitespace-only IDs. There is no maximum UTF-8 byte length and no NUL/control-character policy. No tests cover maximum accepted length, one byte over, multibyte input, NUL or controls. **Finding remains open; no code remediation is present.**
+- Added a detailed revalidation entry to `docs/security/CONTROLLED_WRITE_DESIGN.md`; commit `9cedb9ddbbdd80ce8e8132985b788ea20cf6f7ea`, blob `5e33f3bf7b6657d87af6290a4660fa51588db1d3`. The branch register now records this new head.
+
+### Validation and disposition
+- Exact-head Rust Core Tests run [#45323227325](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323227325) succeeded; Contract Validation run [#45323227338](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323227338) succeeded. Inspected jobs show Linux, Windows and macOS test jobs; the corresponding Linux mount fixtures, Windows NTFS mountpoint fixture and macOS nested APFS fixture ran on their native jobs. These runs validate the existing source head and do not test the missing challenge-ID bounds.
+- PR #79 has zero independent review submissions and zero inline review threads. GitHub reports mergeable=true, but it remains draft/open. No new code CI was triggered by the documentation-only review commit. The PR's previous review comment remains the recorded actionable finding; no PR merge/close was performed.
+- **Disposition: scoped exact-head review refreshed; challenge-ID bound finding remains blocking.** Required fix: define a protocol-level fixed format/length or conservative maximum byte length; reject NUL/control characters; apply identical validation in issue, consume and binding verification before transaction/SQL; add boundary and malformed UTF-8-string tests. Do not treat this prototype as authenticated or production approval. Trusted clock, approval identity/user presence, protected durable storage/restart semantics, and atomic coupling to filesystem commit remain independent gates.
+
+### Live branch census and coding-review register
+- Re-fetched both branch API pages: **190 live unique branches**. The existing coding-review table has **190 unique rows**, **0 missing live names**, and **0 extra/stale names**. Refreshed the PR #79 row to its review-record head `9cedb9ddbbdd80ce8e8132985b788ea20cf6f7ea`; the tracker self-reference points to the prior tracker head and advances with this commit.
+- The status-text scan still finds **183 rows** with pending/refresh/unresolved wording; this is a keyword-based queue indicator, not a claim that exactly 183 branches have never been examined.
+- **All branches reviewed: NO.** Full name coverage is not full unique-delta review or acceptance. Independent review, ancestry, exact-head CI, inherited findings and security acceptance remain open across the register.
+- No branches were deleted; no PRs were merged or closed. Workspace writes, patch apply/restore and command execution remain disabled.
+
+### Next task
+- Continue with the next pending security-sensitive row after the approval-store pair: `security/bound-approval-challenge-cache`. Re-fetch its live PR/branch metadata, exact head/base, full unique delta, review threads and CI before deciding whether its cached challenge binding is bounded and invalidated correctly. Preserve **All branches reviewed: NO**.
