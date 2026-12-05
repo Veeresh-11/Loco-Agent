@@ -5318,7 +5318,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 
 ### Live branch census and coding-review queue
 - Re-fetched both complete branch pages: **190 live unique branches**. The coding-review table contains **190 unique rows**; **0 live branch names are missing** and **0 extra/stale-name rows** exist.
-- Refreshed all live head SHAs in the existing table. **31 branch heads had changed** since their recorded SHA; those rows are now marked for exact-head delta refresh. The tracker branch is a moving self-reference and will advance with this update.
+- Refreshed all live head SHAs in the existing table. **32 branch heads had changed** since their recorded SHA; those rows are now marked for exact-head delta refresh. The tracker branch is a moving self-reference and will advance with this update.
 - **All branches reviewed: NO.** The previous table status scan found 182 rows with pending/refresh/unresolved wording; name coverage is not code-review completion. The 31 changed heads are explicitly pending exact-head review. Existing scoped reviews still require independent approval, exact-head CI, ancestry and acceptance evidence as applicable.
 - No PRs were merged or closed and no branches were deleted.
 
