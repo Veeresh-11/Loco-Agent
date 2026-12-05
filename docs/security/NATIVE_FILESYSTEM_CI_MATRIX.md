@@ -65,3 +65,13 @@ The fail-closed teardown change at code head `784734cfd080ea11343ad67ba8af2bc580
 - macOS 15 arm64/Intel and macOS 26 arm64/Intel: nested APFS boundary tests and hardened APFS detach steps completed successfully on all four.
 
 All nine jobs and the workflow run concluded successfully. This validates the cleanup workflow on the exact hosted runner builds in this matrix. It does not expand the filesystem/OS support declaration and does not replace independent native security review.
+
+## Mount-state query error handling — PR #185 follow-up (2026-12-05)
+
+The teardown review found that the shell's conditional form treated a failed mount-state query the same as a successful query reporting "not mounted". The Linux cleanup steps now use `scripts/mount-state-query.sh`: util-linux `mountpoint(1)` exit code 0 means mounted, exit code 32 means not mounted, and all other statuses (including query/permission errors) are propagated as failures. See the [util-linux mountpoint(1) exit-status contract](https://man7.org/linux/man-pages/man1/mountpoint.1.html).
+
+The macOS APFS cleanup now captures the full `mount` output via a checked command substitution before matching the fixture path; a failed `mount` query aborts cleanup instead of being interpreted as an empty match.
+
+A mock-based regression script, `scripts/test-mount-state-query.sh`, exercises mounted/unmounted results, Linux query failures (including command-not-found), and macOS mount-query failures. The Rust Core Tests workflow runs this regression on Linux and includes both helper scripts in its path filters.
+
+These are CI-fixture reliability changes only. They do not change production filesystem authorization behavior or establish platform security acceptance. Exact-head CI for the updated workflow must pass before this follow-up is considered validated.
