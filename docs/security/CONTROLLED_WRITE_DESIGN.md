@@ -656,3 +656,13 @@ Exact-head Contract Validation [run #47474190868](https://github.com/Veeresh-11/
 Follow-up parity issue, not introduced by this change: JSON Schema caps `message` at 2000 characters, but Rust accepts an unconstrained `String`; both allow an empty string. If non-empty bounded messages are intended, enforce the same bound in Rust and schema, specify Unicode scalar vs UTF-8 byte semantics, and add shared boundary tests. Otherwise document that only field presence and string type are guaranteed.
 
 The branch is 5 ahead / 0 behind its declared base, with merge base equal to base, but GitHub PR metadata reports `mergeable=false`; reconcile before merging. No independent approval is present. This scoped author-associated review is not security acceptance and does not authenticate decisions or enable writes/commands. Keep PR #183 draft/open pending mergeability reconciliation, independent review and full ancestry review.
+
+
+## Current-head recheck — PR #183 security-decision required message (2026-12-05)
+
+- Live PR head `bfaebe51b62a48b397aa36d22d02bb2640af8647`; compared with tested code head `311fd2d879d7afe32ce09261ab428b6be1bf223f`, the sole subsequent commit changes only this security design document. Schema/Python/Rust source and tests are unchanged.
+- Reconfirmed Contract Validation #47474190868 passed, Rust Core Tests #47474190863 passed 9/9 platform jobs, and Authority Native Artifact Builds #47474190938 passed four native targets and VSIX packaging on the code head. These results remain applicable to unchanged code; no new workflow run is claimed for the docs-only successor.
+- No blocking defect found in the narrow required-field correction. The schema and Rust DTO both reject a missing `message`; optional `expiresAt` and `approvalChallenge` remain optional.
+- Separate known contract parity follow-up remains: schema allows maxLength 2000 for `message`, whereas Rust DTO currently accepts arbitrary-length `String`; both accept empty. Decide whether non-empty/bounded message is normative, then align Rust/schema and define Unicode character vs UTF-8 byte length before closing this item.
+- Current parent branch `build/authority-native-artifact-matrix` is `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #183 is 6 ahead / 4 behind and diverged at historical base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`. GitHub reports `mergeable=false`. Do not merge pending ancestry reconciliation.
+- No independent review approval. The review is author-associated COMMENT only; keep PR #183 draft/open pending the message length/empty-value decision, mergeability reconciliation and independent security review.
