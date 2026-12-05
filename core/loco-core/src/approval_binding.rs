@@ -164,7 +164,7 @@ mod tests {
     #[test]
     fn challenge_id_rejects_nul_and_control_characters() {
         let action = sample();
-        for id in ["nul\\0inside", "line\\nfeed", "delete\\u{007f}"] {
+        for id in ["nul\0inside", "line\nfeed", "delete\u{007f}"] {
             let challenge = create_challenge(id.into(), &action, 500).unwrap();
             assert_eq!(verify_approval_binding(&challenge, &action, 499), Err(ApprovalError::InvalidChallengeId));
         }
