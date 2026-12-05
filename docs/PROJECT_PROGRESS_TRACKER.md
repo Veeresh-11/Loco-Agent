@@ -4994,3 +4994,31 @@ Every branch below remains pending unless the dated review register explicitly r
 - All branches reviewed: NO. The historical exact-head backlog and partial consolidation review remain incomplete; enumeration or a matching SHA is not a code review. Do not reuse the older 64/59 pending figures without recomputing the full register against this live snapshot.
 - Next dependency-ordered review item: security/secure-workspace-read-acquisition / PR #97 current head, then PR #99 static direct-operation regression gate. Keep filesystem acceptance and independent native/security review blockers active.
 - No PRs merged/closed and no branches deleted. No writes, patch application, command execution, authenticated approval, or execution tokens enabled.
+
+
+## Follow-up coding review — TypeScript inventory and privileged-operation regression gate (2026-12-05)
+
+### PR #98 — operation inventory correction
+- Exact previously reviewed head: 3416964f94bf021ff8295b82d05f21c12a045ed2. The existing source review correctly identified that RAG's 1,000,000-byte stat check is only a pre-read filter; the subsequent workspace.fs.readFile is separate and unbounded, so growth/replacement can exceed the nominal threshold.
+- Corrected docs/security/TYPESCRIPT_PRIVILEGED_OPERATION_INVENTORY.md on branch docs/complete-typescript-operation-inventory in commit fc35da3f3942f052795918b6f7ca9309374ec9f6 (verified blob 8b4863d2c3680afe590b52c9da5014fc6dde4242).
+- PR #98 current head is fc35da3f3942f052795918b6f7ca9309374ec9f6; draft/open. Documentation-only; no runtime CI or security acceptance is claimed.
+- Required engineering follow-up: same-handle bounded reads (cap + 1), identity/change validation, aggregate file/byte/chunk/text budgets, cancellation, and Rust-authority integration before retiring TypeScript bypasses.
+
+### PR #99 — static direct-operation gate review and limited remediation
+- Reviewed exact starting head 488fe97d9276570239c29e7964aefa43cdfee5b9, including the AST script, TypeScript workflow, package script and inventory claim. Confirmed the prior CI run #45334666975 failed at lint before the new security check could run.
+- Confirmed findings: duplicate CI invocation; guard lacks a reviewed baseline for existing child-process and VS Code filesystem call sites; it does not machine-validate structured inventory entries; it handles only limited .ts import/property-call syntax and misses several alias/dynamic/CommonJS forms; import reporting is broader than call-site classification; current lint scope is not full-source lint.
+- Removed the duplicate workflow step in commit 131c130bb3214e52cec478b6b99e305cd0941f6c.
+- Corrected the inventory description of detector scope and added explicit baseline/fixture/coverage requirements in commit 68fd6852e8d8364f5daab319dee43f1d9dc6b2a8. Verified both modified files from the PR branch.
+- Updated PR #99 description with changes and blockers. New PR head is 68fd6852e8d8364f5daab319dee43f1d9dc6b2a8; no workflow runs were returned for this head. Do not mark CI green: compile, tests, lint and the detector remain unverified on the updated head.
+- PR #99 remains open/draft and not mergeable. No production operation was removed or changed. The AST gate is a regression detector, not a sandbox, taint analysis, or Rust authority boundary.
+
+### PR #97 dependency review
+- PR #97 is design-only and its prior review at head 4acbee29e26fc93896c9f74c6adffe89f4c555cc is recorded. The current PR #96 base has advanced to 22f1afa86f76e5eb57e2c3591b7b1c8244943c01; comparing PR #96 branch with PR #97 head shows 1 ahead / 11 behind and diverged at merge base 7ef0decbf53c90b75010a9238825155b633ac1df. GitHub reports PR #97 mergeable against its stored base, but this compare means the stack needs deliberate reconciliation before integration. No rebase performed.
+- PR #97 remains open/draft, no submitted independent reviews, and no runtime CI is expected for its design-only delta.
+
+### Repository branch and PR census
+- Refreshed both branch API pages: 189 unique branch names (100 + 89).
+- Refreshed both open-PR pages: 165 open PRs (100 + 65).
+- All branches reviewed: NO. Branch enumeration and SHA reconciliation do not equal a code review. The tracker contains a historical exact-head backlog; do not present old pending counts as current until the entire register is recomputed against this snapshot. The docs/project-progress-tracker self-reference will move when this tracker commit lands.
+- Next task: complete PR #99's reviewed baseline and positive/negative AST fixtures, broaden supported detection or accurately constrain CI, then obtain exact-head Node 20/22 validation. After that, continue the remaining inventory work (provider/transitive and future Python paths) and review branches in dependency order.
+- No PRs merged or closed, no branches deleted, no writes/patch/command/approval/execution capability enabled.
