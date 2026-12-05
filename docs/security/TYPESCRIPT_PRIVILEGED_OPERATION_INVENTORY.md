@@ -165,3 +165,12 @@ Required follow-up before relying on this gate:
 5. Keep full-source lint and independent security review as separate requirements.
 
 This change removes duplicated CI work and corrects scope documentation only. It does not remove existing TypeScript reads, writes or process operations, and it does not make those operations safe or Rust-authorized.
+
+
+## Exact-count TypeScript baseline — 2026-12-05
+
+The regression gate now reads `scripts/privileged-operations-baseline.json`. Each reviewed entry records source path, detection kind (`import` or `call`), exact API/module expression, expected occurrence count and a human-readable rationale. The scanner compares observed AST findings against this baseline and fails on new groups, changed counts, and stale entries. This is a machine-checkable record of the current known direct-operation set; it does not mean those legacy operations are safe or approved for new use.
+
+The baseline explicitly retains the legacy `LOCOAgent` workspace reads and direct patch write, RAG stat/read pair, Git child-process import, Rust sidecar spawn, and user-selected history export. Their rationales preserve the outstanding security boundary and migration requirements. New call sites that increase a recorded count fail until the source change and baseline are reviewed together.
+
+The scanner now walks `.ts`, `.tsx`, `.mts` and `.cts` files. Remaining limitations include CommonJS `require`, dynamic import/createRequire, reflective/dynamically constructed access, multi-hop aliasing and arbitrary indirection, dependency code, VS Code internals and non-TypeScript sources. The baseline currently has no dedicated scanner fixture suite and exact-head CI has not been observed; do not mark the gate accepted until positive/negative fixtures and Node 20/22 CI pass. This remains a regression detector, not a sandbox or complete taint analysis.
