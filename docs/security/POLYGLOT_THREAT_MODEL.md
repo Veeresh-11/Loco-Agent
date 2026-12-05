@@ -111,3 +111,14 @@ Rust does not automatically provide sandboxing. A Rust process can still contain
 - Dependency and supply-chain checks.
 - Manual VS Code Extension Development Host smoke test.
 - Security review of privileged interfaces before release.
+
+
+## Scoped PR #9 architecture/threat-model review — 2026-12-05
+
+Reviewed PR #9 at head `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`, including all three changed documents: `POLYGLOT_ARCHITECTURE.md`, `POLYGLOT_MIGRATION_ROADMAP.md`, and this threat model.
+
+The documents consistently establish the intended trust boundary: TypeScript owns presentation/integration, Python produces untrusted proposals, and Rust is the authoritative policy/authorization and privileged-operation gate. The threat model explicitly covers prompt injection, workspace escape, stale/tampered approval, execution bypass, provider compromise, IPC spoofing/resource exhaustion, secret leakage, unsafe mutation, supply-chain risk, local-service misconfiguration, and policy downgrade/fail-open behavior. The roadmap stages migration behind contracts, adversarial tests, platform validation, rollback and packaging gates. No implementation or security-certification claim is made.
+
+No blocking contradiction or actionable defect was established in this documentation-only scoped review. Residual design work is correctly left open: Python runtime packaging, detailed IPC authentication/process ownership, contract compatibility policy, integration acceptance criteria, and independent security review before privileged implementation. These are roadmap/decision gates, not evidence that the proposed architecture is already implemented.
+
+No formal review submissions or inline review threads existed. No workflow runs were returned for exact PR head `e5baf884...`; the change is documentation-only. PR #9 remains open/draft. Its base `main` has advanced: current compare is 3 ahead / 49 behind with merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`; GitHub reports mergeable=false. Do not merge or rebase without a separate history reconciliation and updated architecture review.
