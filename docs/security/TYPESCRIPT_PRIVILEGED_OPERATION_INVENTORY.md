@@ -123,3 +123,13 @@ The path byte limit also has a representation caveat: JSON Schema `maxLength` co
 ### Rust portable-path control regression parity — 2026-12-05
 
 The DEL/C1 negative cases are now also explicit in the Rust `portable_path.rs` regression list (`U+007F` and `U+0085`), matching the TypeScript and JSON Schema/Python cases. Rust already rejects these through `char::is_control()`; this adds direct test evidence rather than relying only on the implementation predicate. Exact-head Rust Core Tests and Contract Validation are required for the new regression commit.
+
+
+### Exact-head conformance validation — 2026-12-05
+
+The DEL/C1 Rust regression addition at code head `8b34cefd6d17a8f50ea85823d45bd76d12ecdd7d` (PR head `6e0212328c9ff4635fff51766f1a5213ecd2981c), followed by a documentation-only successor, passed all exact-head checks:
+- Contract Validation [#47492234431](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492234431): passed.
+- Rust Core Tests [#47492234436](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492234436): passed Ubuntu, Windows and macOS.
+- TypeScript CI [#47492234473](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492234473): passed Node 20 and Node 22.
+
+The schema/runtime path parity and DEL/C1 test cases are green at this code head. This remains shape/lexical validation only; no workspace acquisition, containment proof, read capability, or authorization is implemented.
