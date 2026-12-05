@@ -163,3 +163,11 @@ The connection also sets `PRAGMA journal_size_limit=1048576` (1 MiB) and `PRAGMA
 The configured main-database cap is a page-based ceiling, so the effective byte limit is rounded down to a whole page. This does not bound filesystem allocation metadata, WAL shared-memory sidecar size, temporary files, backup copies, or total application storage. A true hard quota for the complete database/WAL/SHM set requires an OS/filesystem quota or a dedicated storage boundary, and remains future work. No `journal_mode=OFF` or unsafe durability downgrade is used. The approval store remains a prototype and cannot authorize production writes or commands.
 
 SQLite references: [PRAGMA max_page_count and journal_size_limit](https://www.sqlite.org/pragma.html), [WAL checkpointing and checkpoint starvation](https://www.sqlite.org/wal.html), and [SQLite database page-count limits](https://www.sqlite.org/limits.html).
+
+
+
+## Current-head source review — PR #90 approval-store post-lock expiry remediation (2026-12-05)
+
+Reviewed PR #90 at exact head 61330e6564e6067a56bfd0ff582dffefc72d6c9d; review comment #6202247020. No blocking source defect found in the post-lock remediation. issue() and consume() acquire an IMMEDIATE transaction and verify the active process epoch before sampling wall and monotonic clocks. The tests use a synchronized two-connection busy-handler to prove lock wait before advancing clocks; they cover expired consume after lock wait, issuance TTL starting after lock wait and clock-failure rollback.
+
+Exact-head Contract Validation #47366482266 passed. Rust Core Tests #47366482273 overall failed because the macOS job was cancelled; Ubuntu and Windows passed. This is incomplete platform validation, not a reported test assertion failure. Re-run macOS at this exact head. The 16 MiB max_page_count is a main-database page ceiling; the 1 MiB journal_size_limit is a WAL retention target and not a hard instantaneous cap; wal_autocheckpoint is 128 pages. No private directory/ACL, aggregate quota, custom VFS, backup/restore or authenticator is implemented. Keep draft/open and prototype-only pending macOS rerun and independent review.
