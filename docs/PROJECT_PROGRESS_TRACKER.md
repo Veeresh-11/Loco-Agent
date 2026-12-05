@@ -1368,7 +1368,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `ci/rust-core-tests` | PR #14 scoped workflow review completed at head `3df285889d0cb4215c614fd13bf60d69314bac76`; reviewed minimal Rust Core Tests workflow (Ubuntu/Windows/macOS, contents:read, PR/push path filters); exact-head run #44241636431 passed all three jobs; no formal reviews/threads; review #6200953728. Branch is fully superseded by `ci/native-filesystem-platform-matrix`: compare 0 ahead / 394 behind, merge base equals PR #14 head, no unique diff remains; keep PR open/draft pending final secondary-audit retirement decision, do not merge/delete |
 | `ci/ubuntu-version-matrix` | Merged PR #115 scoped workflow/docs review completed at head `bb4b23e9f8f74e81eb1d89fff7520f1ebc6c49ef`; explicit Ubuntu 22.04/24.04/26.04 runner matrix and kernel/filesystem evidence reviewed; exact run #45354964372 passed all 9 jobs, all 3 Ubuntu jobs passed core tests, real bind + ext4 loop-mount boundary tests and cleanup; review #6200956433; merged into `ci/native-filesystem-platform-matrix`; compare 0 ahead / 2 behind, no unique commits remain; exact hosted-image evidence only, no general kernel/filesystem support claim |
 | `ci/vsix-package-boundary` | PR #154 scoped source/package review completed at code head `dcb4993530424ee4c828cde7fd6bcf49eaa59643`; root-owned VSIX exclusions, narrowed archive negative assertions, extension entrypoint/manifest and `uuid` runtime package/resolution/execution checks verified; exact-head native run #45848679359 passed validator, all four builds, VSIX package, executable membership, UUID smoke, negative assertions and upload; trusted-main attestation skipped on PR event; review #6200960698; latest docs head `f3fc75342967c9acaf24562aa105d9a9658e3374`; compare 12 ahead / 1 behind base, diverged at old #153 head `33ca688...`, GitHub mergeable=false; does not inherit current YAML-aware action validator from #145; dependency audit #155, provenance/signing and independent package review remain gates; keep draft |
-| `consolidation/validated-feature-stack` | Pending — branch-level source review not yet completed |
+| `consolidation/validated-feature-stack` | PR #6 scoped security review completed at code head `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614`; blocking findings: path-based patch writer retains TOCTOU between final read/compare and rename; 2 MiB file/backup reads are not bounded after stat; stream error path buffers full `response.text()` before slicing; SSE/NDJSON line/event buffers have no caps. Inline review #6200968053; SAFE_PATCH_WORKFLOW.md updated commit `8f882fba`; no exact-head CI. Current PR head `8f882fba2b9fcbc673a5f358cfb2fb4c2e56fc4a`, 49 ahead / 49 behind main, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`, GitHub mergeable=false; keep open/unmerged pending Rust-authoritative write path, bounded reads/stream framing and full history reconciliation |
 | `contract/workspace-read-request-v1` | Pending — branch-level source review not yet completed |
 | `design/approval-snapshot-binding-v1` | Pending — branch-level source review not yet completed |
 | `design/authenticated-approval-boundary` | Pending — branch-level source review not yet completed |
@@ -3304,3 +3304,19 @@ Continue the register in dependency order with the next pending architecture/bui
 ### Census
 - Live branches: 187; register rows: 187. Explicit pending source-review rows decrease to **128**.
 - **All branches reviewed: NO.** Remaining 128 source-review rows and stack/independent security gates remain. No PRs merged/closed and no branches deleted.
+
+
+## Execution update — 2026-12-05: PR #6 validated feature stack security review
+
+- Reviewed PR #6 current code head `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614`, including the patch manager, path containment, streaming provider reader, provider integrations, extension command wiring, retrieval evaluator and tests.
+- Found blocking security/resource issues:
+  1. **Patch write TOCTOU:** workspace containment and content checks are path-based; after the final read/compare, a target or ancestor directory can be replaced before path-based rename. Repeated path reads do not make the write identity-atomic.
+  2. **Unbounded file reads:** 2 MiB checks are performed against metadata before `readFile`; concurrent path replacement can make the subsequent read allocate unbounded data. Backup restore also reads the entire backup before checking its length.
+  3. **Unbounded error response:** `response.text()` buffers the full non-OK provider response before slicing 500 characters.
+  4. **Unbounded stream framing:** SSE/NDJSON `buffer` and `dataLines` can grow without bound if delimiters are missing or an oversized event is sent.
+- Submitted inline review findings #6200968053 and updated `docs/SAFE_PATCH_WORKFLOW.md` (commit `8f882fba2b9fcbc673a5f358cfb2fb4c2e56fc4a`) to record required fixes. No exact-head workflow runs were returned.
+- PR #6 remains open and non-draft, but current graph is **49 ahead / 49 behind** `main`, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`, and GitHub reports mergeable=false. Do not merge; require handle-bound bounded reads, Rust-authoritative write commit, stream size caps, exact-head CI, and git-enabled ancestry/conflict reconciliation.
+
+### Census
+- Live branches: 187; register rows: 187. Explicit pending source-review rows decrease to **127**.
+- **All branches reviewed: NO.** The remaining 127 source-review rows and current-head/ancestry/security gates remain. No PRs merged/closed and no branches deleted.
