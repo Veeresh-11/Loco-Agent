@@ -2625,3 +2625,12 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 2. Keep #103/#104 draft/open until same-volume firmlink evidence or an explicitly fail-closed unsupported boundary, authoritative Apple/XNU semantics, and independent native review are established.
 3. Continue branch-by-branch current-head unique-diff and ancestry review across all 186 live branches. Retain **All branches reviewed: NO** until every live branch has individual recorded evidence.
 
+
+
+### PR #104 security-note commit and exact-head validation status — 2026-12-05
+- Added the scoped review record to `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on the PR #104 branch. Security-note commit `ac29b004445a552099d3cdd0887f176af64ae003`; PR #104 now points to this documentation-inclusive head.
+- The previously passing Rust Core Tests `46001917390` and Contract Validation `46001917511` validate code head `a52d5b64929c10c3596b45db38ca902ac8f88ecc`, not the new documentation-inclusive head.
+- A fresh workflow lookup for exact head `ac29b004445a552099d3cdd0887f176af64ae003` returned no runs yet. Exact-head validation is **pending**; do not carry forward the prior green result as validation of the new head.
+- PR #104 remains open/draft, mergeable true; no merge or ref movement was performed.
+- Next immediate action: poll/trigger exact-head Rust Core Tests and Contract Validation for `ac29b004...`, inspect macOS core-test and nested APFS fixture/cleanup steps; then proceed to PR #76 / `investigate/macos-apfs-volume-identity` review.
+
