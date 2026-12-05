@@ -5402,6 +5402,11 @@ Reconcile PR #153's Cargo.lock and `cargo build --locked` change onto a clean de
 
 
 
+
+
+### Historical register snapshot clarification — 2026-12-05
+
+The second `Repository-wide branch review register` table earlier in this tracker is a preserved historical snapshot. Its rows for `docs/project-progress-tracker` and `docs/native-filesystem-roadmap-status-2026-11-24` still say “Pending” because they reflect the state at the time that older table was captured. They are superseded for current status by the later active register entries at lines approximately 1393–1394 and the dated execution entries above: PR #123 has a scoped review and is integrated into main; PR #148 has a scoped current-head review/comment #6202618262 and remains open/draft pending unique-history reconciliation. Do not interpret the historical “Pending” cells as the current disposition. Similarly, the historical duplicate PR #6 row is superseded by the refreshed current-head row in the active register. No branch is counted as fully reviewed solely from these scoped reviews.
 ## Execution update — 2026-12-05: PR #148 tracker branch review and current-record reconciliation
 
 - Reviewed PR #148 at exact head `1c8c950a3127e3384b98df65d6d8c3bf105e7c5b`; it changes exactly `README.md` and `docs/PROJECT_PROGRESS_TRACKER.md`. The tracker blob is `af4ff90e2b51f1ee894e8fc095f5dbae897ccf95` (5,269 lines, approximately 1.02 MB). Scoped review examined the complete file structure and the current/high-risk records; it is not a line-by-line audit of every historical sentence.
