@@ -4,10 +4,10 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const ts = require("typescript");
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = process.env.LOCO_OPERATION_SCAN_ROOT || path.resolve(__dirname, "..");
 const SOURCE_ROOT = path.join(ROOT, "src");
 const inventoryPath = path.join(ROOT, "docs/security/TYPESCRIPT_PRIVILEGED_OPERATION_INVENTORY.md");
-const baselinePath = path.join(__dirname, "privileged-operations-baseline.json");
+const baselinePath = process.env.LOCO_OPERATION_BASELINE_PATH || path.join(__dirname, "privileged-operations-baseline.json");
 const bannedModules = new Set(["fs","node:fs","fs/promises","node:fs/promises","child_process","node:child_process","worker_threads","node:worker_threads"]);
 const fsMethods = new Set(["readFile","readFileSync","writeFile","writeFileSync","appendFile","appendFileSync","truncate","truncateSync","unlink","unlinkSync","rename","renameSync","copyFile","copyFileSync","mkdir","mkdirSync","rm","rmSync","rmdir","rmdirSync","readdir","readdirSync","stat","statSync","lstat","lstatSync","realpath","realpathSync","open","openSync","createReadStream","createWriteStream"]);
 const processMethods = new Set(["exec","execSync","execFile","execFileSync","spawn","spawnSync","fork"]);
