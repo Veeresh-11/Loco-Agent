@@ -4562,7 +4562,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `ci/vsix-package-boundary` | `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` | Scoped package-boundary review complete; exact code-head CI green; stack reconciliation and independent dependency review pending |
 | `consolidation/validated-feature-stack` | `d73d36c932f0a1956ab6b81b45b12bc6e3ec82f0` | Partial high-risk review: patch writer/streaming blockers confirmed; full 20-file review and exact-head CI pending |
 | `contract/workspace-read-request-v1` | `6e0212328c9ff4635fff51766f1a5213ecd2981c` | Scoped schema/Rust/TypeScript review complete; Rust DEL/C1 tests added; exact-head CI #47492234431/#34436/#34473 pending |
-| `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Pending: refresh exact-head review |
+| `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Scoped design review complete; implementation-safety addendum present; live base diverged 2 ahead/3 behind; independent review pending |
 | `design/authenticated-approval-boundary` | `494cd5af0b46bd39918c3b92f01bd6dab83cfc35` | Pending: refresh exact-head review |
 | `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Pending: refresh exact-head review |
 | `design/rust-sidecar-stdio-protocol` | `1623ad08aa05e6e6e997c54015a7d185d47c407a` | Pending: refresh exact-head review |
@@ -4901,6 +4901,20 @@ Every branch below remains pending unless the dated review register explicitly r
 - This is a shape/lexical contract only. It does not resolve workspace IDs, prove filesystem containment, open/read files, authenticate a caller or authorize a read. The live sidecar does not advertise this capability; `workspace_fs.rs` remains a TOCTOU-vulnerable prototype. PR #96 remains draft/open pending current-head CI, independent review and PR #95/#94 stack acceptance.
 
 ### Updated review tally
-- **All branches reviewed: NO.** Ten of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **63 remain pending**. The consolidation branch remains a partial high-risk review.
+- **All branches reviewed: NO.** Eleven of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **62 remain pending**. The consolidation branch remains a partial high-risk review.
 - Live branch inventory remains **189 unique branches**, with all branch names represented. The most recent SHA reconciliation had 188/189 exact SHA matches; the one self-reference is the tracker branch, which advances whenever this file is committed.
 - Next explicit backlog row: `design/approval-snapshot-binding-v1`. Continue the current-head review after the three PR #96 exact-head CI runs reach terminal status.
+
+## Follow-up design review — snapshot-bound approval v1 (2026-12-05)
+
+### Branch `design/approval-snapshot-binding-v1` / PR #124
+- Reviewed the complete 130-line design document at head `b685ce55cbb59d6da3e215ab00f30af63ac5e703`. The design adds a separate domain-separated snapshot binding digest over version, workspace, exact relative path, file kind, byte length, content SHA-256 and adapter-derived identity; uses Rust-owned monotonic capture freshness; restricts v1 to file-scoped ReadFile/ProposePatch; denies RunCommand; and specifies one-time SQLite challenge migration/fail-closed behavior.
+- The 2026-12-05 implementation-safety addendum correctly requires the digest input to be a Rust-owned `CapturedWorkspaceSnapshot` after payload validation and 10 MiB bounds, explicit adapter identity namespace/version, capture-start timestamp before adapter acquisition, exact validated path bytes, atomic fail-closed migration of legacy rows, and corresponding tests. It avoids promoting metadata-only `WorkspaceSnapshot::validate_contract` into proof that digest matches bytes.
+- Confirmed this is a proposed design only: no implementation or CI is claimed. The document explicitly preserves platform authenticator, same-user tampering, credential lifecycle, IPC identity and independent security-review gates. No production authorization/write/command capability is enabled.
+- **Ancestry blocker refreshed:** live base `security/sqlite-storage-bounds` is now `61330e6564e6067a56bfd0ff582dffefc72d6c9d`; PR head `b685ce55...` compares 2 ahead / 3 behind, diverged at merge base `3a86a7337d48167970d340e082e2d8d065655d13`. PR metadata reports mergeable=true against its old recorded base, but the live compare is diverged. Do not merge or rebase blindly; reconcile in a git-enabled checkout. Posted comment [#7433887913](https://github.com/Veeresh-11/Loco-Agent/pull/124#issuecomment-7433887913).
+- PR #124 remains open/draft. No code was changed and no workflow run is expected for this docs-only branch.
+
+### Updated review tally
+- **All branches reviewed: NO.** Eleven of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **62 remain pending**. This does not count the consolidation branch's partial high-risk review.
+- Live branch census remains 189 unique names; all are represented in the tracker. Exact SHA matching remains separate from review completion.
+- Next explicit backlog row: `design/authenticated-approval-boundary`. Continue with the current-head threat model and authenticator trust boundary; preserve the no-production-authorization status.
