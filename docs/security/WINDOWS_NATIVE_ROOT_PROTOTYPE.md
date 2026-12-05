@@ -37,3 +37,34 @@ The PR CI must compile and run the Windows-only tests on `windows-latest`, as we
 - A documented supported Windows version and filesystem matrix.
 
 No path-based fallback is permitted. If a required operation or guarantee is unavailable, the Windows adapter must remain unavailable.
+
+
+## Real secondary NTFS volume mount-point validation — 2026-12-05
+
+The Windows test branch adds a real secondary-volume boundary fixture rather than treating a directory junction as equivalent to a volume mount point.
+
+- The Windows workflow creates an expandable VHDX, attaches it, creates and formats an NTFS partition, and assigns it to `$RUNNER_TEMP/loco-windows-workspace/mounted`.
+- It verifies the mount path resolves to a volume GUID and the volume label resolves to NTFS before exporting `LOCO_WINDOWS_MOUNT_WORKSPACE`.
+- The ignored native test `rejects_real_secondary_ntfs_volume_mountpoint` is explicitly invoked by a dedicated workflow step. It confirms the workspace and mounted child resolve to distinct volume GUID roots, opens the workspace root, and requires capture of `mounted/probe.txt` to fail closed.
+- Exact head: `f07175b81f7e6c0526f08c829adb18b6db22dc43`. Rust Core Tests run [#45186946850](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946850) passed Ubuntu, Windows and macOS. Windows job step “Prepare real NTFS volume mountpoint fixture”, “Verify real Windows volume mount boundary”, and “Detach real NTFS volume mountpoint fixture” all completed successfully. Contract Validation run [#45186946764](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45186946764) passed.
+- The workflow's cleanup verifies that the mount point is gone before deleting the workspace directory. Minor maintenance note: the final `exit 0` follows best-effort `Remove-Item` calls and can mask a workspace/VHDX file cleanup failure after successful detach; the mountpoint-detach and residual-mount checks themselves are explicit and fail the job.
+- This test establishes the exercised Windows runner's behavior for an NTFS secondary-volume mount point. It does not establish behavior for all Windows versions, storage drivers, filesystems, or arbitrary mount configurations. The branch is a scoped test/workflow review, not independent native API certification.
+
+
+## Cleanup hardening follow-up — PR #70 real secondary NTFS volume fixture (2026-12-05)
+
+- Scoped review of the current Windows VHDX workflow found that the cleanup step used `$ErrorActionPreference = 'Continue'` and ended with `exit 0` after best-effort `Remove-Item` calls. The mountpoint detach/residual-mount checks were explicit, but a failed deletion of the workspace directory or VHDX file could be masked by the final successful exit.
+- Hardened `.github/workflows/rust-core-tests.yml` on branch `test/windows-real-volume-mountpoint`: after each `Remove-Item`, the workflow now checks whether the workspace or VHDX path still exists and throws a clear error if cleanup did not remove it. The existing VHDX detach and mountpoint residual checks remain unchanged.
+- Workflow commit: `9f0fbc82eda0680850aecbb13e27a91383cd0af7`.
+- The previously validated code head `f07175b81f7e6c0526f08c829adb18b6db22dc43` passed Rust Core Tests #45186946850 and Contract Validation #45186946764, including the real secondary NTFS volume-boundary test and detach/mountpoint cleanup. These earlier runs do **not** validate the new cleanup assertions. Exact-head CI for the workflow change is pending; verify the Windows step and cleanup before accepting this remediation.
+- The test still establishes only hosted-runner NTFS secondary-volume behavior. It does not expand the filesystem allowlist or validate ReFS/FAT/exFAT, removable/network filesystems or all filter-driver configurations. Independent Windows SDK/FFI/security review remains required.
+- PR #70 remains draft/open. No merge, close or branch deletion was performed.
+
+
+## Exact-head validation — PR #70 cleanup hardening (2026-12-05)
+
+- Cleanup workflow source commit: `9f0fbc82eda0680850aecbb13e27a91383cd0af7`; current PR/documentation head at this validation record: `1511815d956ba8f0cd0cffec9ab175b49231c41b`.
+- Contract Validation [#47553923034](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553923034) passed.
+- Rust Core Tests [#47553923039](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553923039), attempt 3, completed successfully across Ubuntu, macOS and Windows. The Windows job `145780907400` completed successfully for: secondary NTFS VHDX setup; core tests; explicit `rejects_real_secondary_ntfs_volume_mountpoint` invocation (1 passed); VHDX detach; residual mountpoint check; workspace deletion and post-delete absence check; VHDX deletion and post-delete absence check. Windows core suite reported 106 passed, 0 failed, 1 ignored; the one ignored mountpoint test was then explicitly run and passed.
+- The previous attempts were cancelled; attempt 3 is the accepted exact-head evidence. The cleanup finding is addressed and validated on the hosted Windows runner. This does not establish behavior for non-NTFS filesystems, other Windows versions/drivers, or universal mount-manager semantics.
+- PR #70 remains draft/open. Independent Windows SDK/FFI/security review and full ancestry reconciliation remain pending. No merge, close or branch deletion.
