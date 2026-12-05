@@ -1,4 +1,4 @@
-import { consumeModelStream, MAX_ERROR_BODY_BYTES, MAX_STREAM_EVENT_BYTES, MAX_STREAM_LINE_BYTES, MAX_STREAM_TOTAL_BYTES } from '../providers/streaming';
+import { consumeModelStream, MAX_ERROR_BODY_BYTES, MAX_STREAM_LINE_BYTES, MAX_STREAM_TOTAL_BYTES } from '../providers/streaming';
 
 function responseFrom(chunks: string[], status = 200): Response {
   const encoder = new TextEncoder();
