@@ -67,3 +67,12 @@ No path-based fallback is permitted. If a required operation or guarantee is una
 - The handle-bound API query remains `GetVolumeInformationByHandleW` against the retained root handle. Empty, unterminated, and invalid UTF-16 output is rejected by deterministic decoder tests; API failure maps to `MetadataUnavailable` and root acquisition fails closed.
 - Exact-head workflows: Rust Core Tests [#47469202932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469202932) and Contract Validation [#47469202915](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469202915) were pending at the time this entry was written. Verify job conclusions before treating validation as complete.
 - Still not covered by hosted tests: a real non-NTFS volume and a real secondary-volume mounted-folder traversal. Independent Windows SDK/FFI review and assessment of the pre-open fixed-drive-type check remain open. Keep PR #67 draft.
+
+
+## Current-head scoped review — PR #67 handle-bound NTFS admission (2026-12-05)
+
+- Reviewed exact head `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`, base `security/windows-file-id-info` at `f79c1c381ce0ac2657373b0ad7927c103bd885be`; compare 8 ahead / 1 behind, merge base equals declared base, four changed files.
+- The previous path-to-handle TOCTOU finding is addressed in the current code: root acquisition and handle-derived FILE_ID_INFO validation occur before `GetVolumeInformationByHandleW` queries the filesystem name from the retained root handle. Query failure, empty/unterminated output and invalid UTF-16 fail closed; the allowlist admits NTFS only.
+- Exact-head Rust Core Tests #47469226643 passed Ubuntu/Windows/macOS. Windows job #145513481304 reports 108 passed, 0 failed, 0 ignored and explicitly passed the handle-bound NTFS query, non-NTFS allowlist-helper rejection and filesystem-name decoder tests. Contract Validation #47469226646 passed.
+- Residual: no real non-NTFS volume and no real secondary-volume mounted-folder traversal were exercised. Pure policy tests do not replace native unsupported-filesystem evidence. The pre-open GetDriveTypeW fixed-volume check remains path-based as a preliminary gate; the filesystem-name allowlist decision is now bound to the acquired handle. Assess the remaining classification gate against the threat model.
+- No formal review submissions or inline threads were present. Review comment #7431960095 records this scoped review. Keep PR #67 draft/open pending secondary-volume coverage and independent Windows SDK/FFI/security review; keep ReFS/FAT/exFAT unsupported.
