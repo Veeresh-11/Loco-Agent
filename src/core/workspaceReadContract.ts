@@ -19,7 +19,7 @@ export function isSafePortableRelativePath(path: string): boolean {
     if (!component || component === '.' || component === '..' ||
         component.endsWith('.') || component.endsWith(' ')) return false;
     // eslint-disable-next-line no-control-regex -- reject portable-path control bytes.
-    if (/[\x00-\x1f<>"|?*]/.test(component)) return false;
+    if (/[\x00-\x1f\x7f-\x9f<>"|?*]/.test(component)) return false;
     const stem = component.split('.')[0];
     return !RESERVED_WINDOWS_NAMES.test(stem);
   });
