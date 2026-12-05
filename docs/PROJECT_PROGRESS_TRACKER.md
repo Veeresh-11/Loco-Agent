@@ -5022,3 +5022,126 @@ Every branch below remains pending unless the dated review register explicitly r
 - All branches reviewed: NO. Branch enumeration and SHA reconciliation do not equal a code review. The tracker contains a historical exact-head backlog; do not present old pending counts as current until the entire register is recomputed against this snapshot. The docs/project-progress-tracker self-reference will move when this tracker commit lands.
 - Next task: complete PR #99's reviewed baseline and positive/negative AST fixtures, broaden supported detection or accurately constrain CI, then obtain exact-head Node 20/22 validation. After that, continue the remaining inventory work (provider/transitive and future Python paths) and review branches in dependency order.
 - No PRs merged or closed, no branches deleted, no writes/patch/command/approval/execution capability enabled.
+
+
+### Live branch reconciliation addendum — 2026-12-05
+
+Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) against the explicit branch table above. The live snapshot contains 189 unique branches. The explicit table contained 76 parseable branch rows; 113 live names had no row, 3 recorded SHAs were stale, and 73 rows matched the current head. This is a register-coverage result, not a review-completion result.
+
+**All branches reviewed: NO.** Every branch below is added as pending exact-head review; no branch is treated as reviewed merely because its name or SHA is present elsewhere in narrative history. Existing rows with stale SHAs remain pending refresh/review.
+
+| Branch | Current live head SHA | Review status |
+|---|---|---|
+| `ci/rust-core-tests` | `3df285889d0cb4215c614fd13bf60d69314bac76` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `ci/ubuntu-version-matrix` | `bb4b23e9f8f74e81eb1d89fff7520f1ebc6c49ef` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `design/authority-approval-issue-consume-contract` | `25c15b442f1afa2994caed2039b7735a5cff9bfa` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `design/authority-workspace-protocol-v1` | `a5e3cc4ffd3342bf71bb1ca9e8a1bfc4a2293a22` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `design/rust-authority-snapshot-integration` | `17ab28990bda36fd223cecf7e543ddd40bd1251b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `design/secure-workspace-read-acquisition` | `4acbee29e26fc93896c9f74c6adffe89f4c555cc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/accurate-capabilities-and-limitations` | `bd561a604a29aa52f5fca8c938419ba683c20d74` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/authority-attestation-verification-readiness` | `71523ae58a98a8faf168094b38ab98cd8fefee68` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/authority-runtime-verification-contract` | `71e64e8ce84da231c0222b20fca987d30b6543d1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/local-storage-ipc-security-boundary` | `867cad59ed6c0f2c85b315cf22b7bc72d8b10413` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/macos-firmlink-xnu-security-audit` | `903f736a9f60b7cfef411b3c3d1a36b136e249e7` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/roadmap-snapshot-approval-status-2026-11-24` | `3374c1eeba68962f5413ef9039cfa5b494b23e7b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/typescript-privileged-operation-inventory` | `c953b8ccc4cb729a70c2281b5de6324f7c8946dd` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/update-authority-roadmap-stages` | `ac326d40baacbab266dc5f06ca7c8da62862c7a9` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `docs/windows-nt-ffi-sdk-audit` | `2c878152d06301f5cd84ab0d14083bf04d3f3e09` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `feat/macos-bulk-firmlink-preflight-rebase` | `bf2d918a761f8b2ef5f93316674f293a63046e80` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `feat/macos-firmlink-runtime-capability` | `15e9a8ce6d7d1a974fc04e369e8fffb899119916` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `feat/real-streaming-provider-tests` | `7ce37bbc8ef3d46a57487f5c251be2ccb8f571aa` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `feat/retrieval-evaluation-baseline` | `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `feat/rust-sidecar-stdio-server` | `9b884836ee1b76aee60be0217d478edb124263db` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `feat/safe-patch-preview-rollback` | `d75ddc50268f24665106c99eb5390a5dee0a442c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `feat/typescript-rust-sidecar-client` | `d30c70c5f485b2905aed78dd16bb593af3089d8b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `fix/retrieval-evaluation-dedup` | `c9de1650dc383dceaf9288d119ba077b585067fc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `fix/typescript-portable-path-c1-controls` | `7477b4146be22b75d39c5096d22256018710b4a0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `fix/typescript-sidecar-ci-scope` | `590ba5c5462223b21e85e6484357f7fbbed32e81` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `hardening-path-boundary-tests` | `392cd82af24d9bb34fcaf8a992cfbc8e4a8dea09` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `impl/authority-approval-protocol-v21-rebased` | `8f5bdc351896962d052058353cdf33acf88e1aa5` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `impl/authority-approval-protocol-v21` | `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `impl/authority-approval-registration-binding` | `387ea67fc6bae0d8352e566890f0b7b195c6dbcf` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `impl/authority-protocol-v2-dtos` | `805c4fb3cbacfd8f79da87faa06c06342ff3a269` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `impl/typescript-authority-protocol-v2-client` | `328ad3d338f7da9cf31ec3aa72be531ad4a2e615` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `integration/snapshot-approval-native-stack` | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/action-approval-binding` | `28a0c286fd11a650ba6fd7bfa2a72385d9130b43` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/approval-monotonic-deadlines` | `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/approval-snapshot-binding` | `94f73c4163f2e9e3fa520e780b00f77cf4d65309` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/audit-event-contract-validation` | `f2317609132a3e6bc5e5e5f2df9b5e5003923ad5` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/authority-build-provenance-attestations` | `171f3c3d4197b463135baf8fd0b018c39a2d3ec5` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/azure-identity-4131-msal51-node20-candidate` | `96dda1f0ddb81dbc6b4f7ce56b023bef55cfdd47` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/azure-identity-4141-msal71-candidate` | `3e002b0d49383fd2515cc2389d4981753f8a1b4f` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/azure-msal-uuid-remediation` | `3350ef8c336efa11a37e81a21c65d3c141bb6f0d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/azure-node20-compatible-candidate` | `6025b8ffed313db2828161687c5359a38bf2b814` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/bounded-filesystem-ops` | `cd4b1093d673851ea9cccafea06ed93399477f79` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/brace-expansion-node20-candidate` | `513f4a640c277a146f59c43da017512af233d52d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/canonical-action-digest-v1` | `ac55ef066da67ac41bc67237b2533c5b99f3f15b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/controlled-write-design` | `d160b4b414e3162ccd4dfe064b839028e409d661` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/cross-language-contract-verification` | `18706772f4c78c917a0db7870da512c44c66fd9c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/fifo-snapshot-rejection-test` | `4e50bc372ba1c3ea27a525737da2712fe09e4118` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/glob-minimatch-node20-candidate` | `562bad242a10ce0dadddfa980441dd8572a4d943` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/isolate-vsce-node22-toolchain` | `a57073ec581cd15ff022c63429f7c760fe1ef709` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/linux-no-mount-crossing` | `31f7bc93702ba393d87ce9650f339c92d327ba68` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/linux-openat2-acquisition-design` | `fa98375916c77e4ac99dc71f65b38a4aac2e3e20` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/linux-openat2-snapshot-adapter` | `aed9b690a930168f70a2c9be9bc8ed3f71a524f6` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/linux-root-handle-acquisition` | `03c07d372193a38c5e40d34bb00da791fb52897b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/linux-snapshot-adversarial-tests` | `10a0762ab93f9f6f9491b21e48429cf28efde0f2` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/macos-handle-snapshot-adapter` | `ef155b669cd82a1b502a3790efd282034adfc483` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/msal-uuid-11-node20-candidate` | `f718d30afa0d2571fdd5110ce9ed029cad59c80c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/native-filesystem-api-review` | `e7dab6d7f39916b17253d79323fd498fbff9149e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/native-workspace-adapter-factory-v1` | `2238a9786d44344c0bde64364a99dc8708b540e6` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/nonblocking-snapshot-open` | `c5c851a902f9514c8505492fc60edc2afefba7a5` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/npm-audit-report` | `96bf0598bb15fc0b9e76f92ad55ff97055f030e8` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/npm-lockfile-reconciliation` | `29f6d2a62608f9b57a15b97ba5f0e9fd8850f07c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/npm-semver-remediation` | `30964e93f1e6523ef0c6466a9208df9e1e5c4aed` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/patch-proposal-validation` | `37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/persistent-approval-replay-store` | `4b8b7fe42c7ce2ab7398951dd77006d6772d0995` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/persistent-approval-retention` | `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/portable-invalid-character-tests` | `92870126190dbafab247cb05957e6f7e6e748f0d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/portable-snapshot-path-hardening` | `7bbfb77e4068038eade910115db67621704d65ef` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/reject-hardlinked-snapshot-targets` | `4ff60bd3c0b4691aa8d3df27a5ff928819875045` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/remove-unused-uuid` | `62c46a0fab38dc40affc0eacff0040fda3bac835` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/rust-audit-event-dto` | `3848db1aa6989d36ec32e7b98a2ebce1ecdc2416` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/rust-core-policy-prototype` | `a69941d7bd540e5524e5d3750c55a6346225518b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/rust-owned-approval-clock` | `2b19247d975ba7800ec2a030d0d94366aeaf2665` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/rust-workspace-path-validation` | `76e770b305a7433e493c037853c571f466e5006a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/rust-workspace-registry-v1` | `4142b0dd89fab1dff745865104d4f4aefe9c9ee1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/security-decision-contract-alignment` | `0be5e964591139f3ac6e1fda324aff337975932c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/semver-safe-audit-remediation` | `61493bd36f945a7992979ffafc5862b606cd05fd` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/semver-safe-transitive-audit-remediation` | `c14f500eef2c05d62ea975a010c9ff05d87214f1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/shared-portable-path-validator` | `93b42540956ff531d99c3c7a8abddbff425d401b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-adapter-request-integration` | `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-bound-approval-store-v1` | `13e286f29d110e96fe80e2c87a3f75954ba20da3` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-capture-request` | `ae730c9c92e22d11780c77f095c9f4eec044bb3e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-capture-trust-boundary-audit` | `fb2068ed28b2295045c037fcab747ce551b92efc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-contract-builder` | `81a1593dff46d143948efe98da2ca59f2007b6f1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-identity-captured-length` | `3394e0d515a109f3c920052a4f416b37e9ca410d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-mutation-detection` | `450f2968af7294a8d8f2e8a92cd2779aede630db` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-mutation-detection-tests` | `1c57f24a236ef945076060dd440d7841abdf360c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-payload-validation` | `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-rename-race-assert-success` | `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-rename-race-tests` | `12354f7e0cbc2a941f93fe3987f9276625b6712d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/sqlite-storage-bounds` | `61330e6564e6067a56bfd0ff582dffefc72d6c9d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/strict-unified-diff-validation` | `0f150641e8eba9b1e5b5bf7605c3533cf952dcf3` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/typescript-eslint-v7-remediation` | `8ad8004ca57bf1ac0bef86abd4f3d1f69a7561c0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/typescript-eslint-v8-remediation` | `198645acb8639362c28032387044ff9ace5b930b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/windows-root-handle-proof` | `07d4ab0415061f93d0be32cac8d0aeda0c364313` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/workspace-snapshot-adapter-contract` | `700bdbd6422c07baa6d2849c38493d5f002f16e6` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/workspace-snapshot-adapter-research` | `47b07b50526db530a96d7691fe05e934be932c94` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/workspace-snapshot-contract-v1` | `b073397fc0438d5913a71682aeb466104333c22e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/authority-artifact-verification-contract` | `71bfe8cda54cc58f60f0028e970f70fa6819e428` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/authority-v2-adversarial-handler` | `d8d3c0fe7bd941eb64d89676b4f7fe0ca03f076f` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/linux-bind-mounted-workspace-root` | `ddee8b86b00debbf55912540df986b273ec832dd` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/linux-tmpfs-mount-boundary` | `143587fcd6394dea41f886d9a7957f147761711d` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/linux-tmpfs-workspace-root` | `27e565bd3da80b797766ad2cb27aad648e7416b3` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/macos-26-intel-firmlink-matrix` | `6f0979aa9a78030d8cc29d44c799a37bb3a6b5d1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/macos-bulk-record-parser-hardening` | `e5aa965e1e994012a3d766c720acf541c533b387` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/macos-bulk-record-parser-hardening-v2` | `2d2a153c8775f075f69bd79a162be550bea11472` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/macos-firmlink-extended-bulk-evidence` | `bee16c6261bbe614010d407626f3b8b8292bd586` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/macos-openat-resolve-beneath-firmlink` | `9786b155d7716fdf9699fd86fc593f4b90307d2e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/windows-final-file-mutation-race` | `f2e5c0a27ec6cad8a1039a7e4477615d61720718` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/windows-sdk-abi-probe` | `34392a1594160fa616944d6e8aca5e64dd640471` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
