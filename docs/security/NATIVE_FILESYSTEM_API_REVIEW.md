@@ -107,3 +107,16 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 ## Review disposition
 
 **Do not approve the snapshot stack for merge yet.** The review found actionable hardening work and policy decisions, but no claim is made here that the adapters are exploitable or that the native APIs fail. Resolve the findings, add the native tests, and obtain an independent review of the Windows FFI and cross-platform mount policy before changing PR readiness.
+
+
+## PR #64 scoped review result — Windows x64 FFI gate (2026-12-05)
+
+Reviewed the PR #64 source delta in `windows_root_handle.rs` and the related roadmap/security-note edits.
+
+- The module is explicitly gated to `target_os = "windows"` + `target_arch = "x86_64"`; other Windows architectures fail compilation instead of silently using unverified native layouts.
+- Compile-time assertions cover size, alignment and field offsets for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, `IO_STATUS_BLOCK` and its union.
+- The assertion set is consistent with the x64 pointer-sized ABI and the declarations in this branch. No defect was found in this scoped diff.
+- Rust Core Tests [run #45181579566](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45181579566) passed Ubuntu, Windows and macOS; Contract Validation [run #45181579594](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45181579594) passed. The Windows job is the relevant compile/test evidence for this Windows-only module.
+- A separate SDK-header C11 probe in PR #117 later checked the installed x64 Windows SDK declarations and passed on Windows Server 2022/2025. That is complementary evidence, not a replacement for the source assertions or an independent review of this branch.
+
+The gate remains limited to x86_64 Windows. It does not establish x86/ARM64 support, a universal Windows API contract, or independent native security approval. The branch is a scoped review only; full ancestry and independent review remain pending.
