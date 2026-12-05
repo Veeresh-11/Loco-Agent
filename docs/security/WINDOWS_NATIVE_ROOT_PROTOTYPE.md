@@ -69,3 +69,22 @@ The existing implementation findings remain open and are not fixed by this paren
 5. Manual FFI layout, NTSTATUS/IO_STATUS_BLOCK handling, and independent native review remain acceptance gates.
 
 The previous Rust Core Tests run #45169188911 and Contract Validation #45169189020 validate the pre-reconciliation code head only. Exact-head validation is required after any implementation changes. PR #52 remains draft/open and is not accepted for merge.
+
+
+## Implementation follow-up — handle-bound NTFS and selected mounted-root rejection (2026-12-05)
+
+The PR #52 prototype now implements several of the previously recorded review requirements:
+
+1. **Handle-bound filesystem allowlist:** `checked_directory_identity` queries `GetVolumeInformationByHandleW` using the opened root/descendant handle itself. The initial allowlist is exactly NTFS, compared case-insensitively. Query failure, empty/unterminated/invalid UTF-16 output, or any other filesystem returns an error. Path-based `GetVolumeInformationW` is not used as proof.
+2. **Filesystem policy unit tests:** NTFS case variants are accepted; ReFS, FAT32, exFAT, empty names, and unterminated names fail closed.
+3. **Selected mounted-folder root test:** added ignored Windows test `rejects_selected_workspace_that_is_itself_a_volume_mount_point_root`. It derives the containing volume from the parent workspace path, preserves the `mounted` component, and requires handle-relative acquisition to fail with reparse rejection or volume-identity change. This avoids resolving directly to the secondary volume root and omitting the mount-point boundary.
+4. **Dedicated VHDX fixture:** Windows CI creates and formats a secondary NTFS VHDX, mounts it at `LOCO_WINDOWS_MOUNT_WORKSPACE/mounted`, runs the ignored selected-root test, then detaches the volume in an `always()` cleanup step.
+5. **Rename assertions:** workspace and child rename attempts now require `PermissionDenied` plus Windows error 5 (access denied) or 32 (sharing violation), verify the original entries remain, and re-open the same identity.
+6. **Symlink skip visibility:** if the runner cannot create a directory symlink, the test emits an explicit `SKIP:` reason in the Windows test log instead of silently returning.
+
+Implementation commits:
+- `2720acee38f5a3b3aa7d6165a2cda1d07f1d126e` — handle-bound NTFS check, selected-mounted-root test, rename assertions, and explicit symlink skip.
+- `b06f980830aef9505eeb3b253a70991423c6837d` — borrow the test result in the assertion.
+- `0b83bfb3a5eb4a6ddc18efc22e63cfca5bad0051` — Windows VHDX fixture, test invocation and cleanup workflow.
+
+Exact-head Rust Core Tests and Contract Validation must pass before these changes are accepted. The previous #45169188911/#45169189020 and #47471702603/#47471702636 runs predate this implementation and do not validate it. The prototype remains test/design-only: it still does not read files or build WorkspaceSnapshot payloads. Independent native FFI/security review remains required.
