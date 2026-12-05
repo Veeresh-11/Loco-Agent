@@ -199,7 +199,7 @@ mod tests {
     #[test]
     fn capture_request_rejects_trailing_dot_space_and_control_chars() {
         for path in [
-            "src/name.", "src/name ", "src/tab\\tname", "src/new\\nline",
+            "src/name.", "src/name ", "src/tab\tname", "src/new\nline",
             "src/\u{7f}name",
         ] {
             assert_eq!(
