@@ -4563,7 +4563,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `consolidation/validated-feature-stack` | `d73d36c932f0a1956ab6b81b45b12bc6e3ec82f0` | Partial high-risk review: patch writer/streaming blockers confirmed; full 20-file review and exact-head CI pending |
 | `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | Scoped schema/Rust/TypeScript review complete; exact code-head Contract/Rust/TypeScript CI green; independent review and stack acceptance pending |
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | Scoped design review complete; implementation-safety addendum present; live base diverged 2 ahead/3 behind; independent review pending |
-| `design/authenticated-approval-boundary` | `494cd5af0b46bd39918c3b92f01bd6dab83cfc35` | Pending: refresh exact-head review |
+| `design/authenticated-approval-boundary` | `10102fa6bca5eedd92839f098e921dadd57ab210` | Scoped three-document design review complete; current base ancestry 5 ahead/0 behind; independent platform/authenticator review pending |
 | `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Pending: refresh exact-head review |
 | `design/rust-sidecar-stdio-protocol` | `1623ad08aa05e6e6e997c54015a7d185d47c407a` | Pending: refresh exact-head review |
 | `docs/complete-typescript-operation-inventory` | `3416964f94bf021ff8295b82d05f21c12a045ed2` | Pending: refresh exact-head review |
@@ -4915,7 +4915,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - PR #124 remains open/draft. No code was changed and no workflow run is expected for this docs-only branch.
 
 ### Updated review tally
-- **All branches reviewed: NO.** Eleven of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **62 remain pending**. This does not count the consolidation branch's partial high-risk review.
+- **All branches reviewed: NO.** Twelve of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **61 remain pending**. This does not count the consolidation branch's partial high-risk review.
 - Live branch census remains 189 unique names; all are represented in the tracker. Exact SHA matching remains separate from review completion.
 - Next explicit backlog row: `design/authenticated-approval-boundary`. Continue with the current-head threat model and authenticator trust boundary; preserve the no-production-authorization status.
 
@@ -4924,3 +4924,17 @@ Every branch below remains pending unless the dated review register explicitly r
 - Updated `docs/security/TYPESCRIPT_PRIVILEGED_OPERATION_INVENTORY.md` and PR #96 body/comment with the final results. PR #96 remains draft/open pending independent review and PR #95/#94 stack acceptance. The contract remains shape/lexical-only, not a live read capability.
 - **All branches reviewed: NO.** Eleven of the original 73 stale/missing exact-head backlog entries have scoped reviews; 62 remain pending. Live census remains 189 unique branch names.
 - Next explicit backlog row: `design/authenticated-approval-boundary`.
+
+## Follow-up design review — authenticated approval trust boundary (2026-12-05)
+
+### Branch `design/authenticated-approval-boundary` / PR #81
+- Reviewed the current three-document design delta at head `10102fa6bca5eedd92839f098e921dadd57ab210`: `APPROVAL_TRUST_BOUNDARY.md`, `POLYGLOT_MIGRATION_ROADMAP.md`, and `DEVELOPMENT_STATUS_AND_ROADMAP.md`. The design consistently keeps provider/Python proposals untrusted, TypeScript as presentation/transport, Rust as challenge/time/assertion-verification/consumption authority, and SQLite untrusted against same-user tampering.
+- The transaction-display integrity gate is essential: an authenticator assertion bound to an action digest does not prove the person saw the exact action. The document requires either an integrity-protected display of the Rust-canonical action bound to the challenge digest or an explicitly narrower attacker model; if unavailable, fail closed. It adds adversarial substitution, truncation and stale-display tests.
+- No platform authenticator is selected and no implementation/production approval is claimed. Same-user malware, enrollment/recovery/revocation, IPC identity, clock rollback, OS-owned user-presence semantics, trusted display and independent platform review remain open gates.
+- Current base `security/approval-store-concurrent-consumption` is `a2cad679a5f9e8402c81c5848ff92450c5f19aa7`; current branch is 5 ahead / 0 behind. Ancestry is reconciled. Documentation-only; no runtime workflow is applicable. Posted PR comment [#7433911294](https://github.com/Veeresh-11/Loco-Agent/pull/81#issuecomment-7433911294).
+- PR #81 remains open/draft and prototype-only. No privileged approval/write/command capability was enabled.
+
+### Updated review tally
+- **All branches reviewed: NO.** Twelve of the original 73 stale/missing exact-head backlog entries now have scoped reviews; **61 remain pending**. The consolidated feature stack remains a separate partial high-risk review.
+- Live census remains 189 unique branch names, all represented in the tracker. Exact SHA matches remain distinct from completed code review.
+- Next explicit backlog row: `design/authority-approval-binding-v1`. Continue its current-head review; preserve the no-production-authorization gate.
