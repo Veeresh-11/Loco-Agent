@@ -4475,3 +4475,44 @@ Every branch below remains pending unless the dated review register explicitly r
 - Row-level accounting after reconciliation: **55 reviewed / 130 pending / 1 tracker-only / 186 total**. **All branches reviewed: NO.**
 - The parent `build/authority-native-artifact-matrix` remains pending its cumulative 83-path ledger and inherited finding dispositions. The new PR #182 and #183 branches remain pending independent review; PR #181's macOS 26 Rust matrix job is still queued at this check.
 - No PRs were merged/closed and no branches were deleted. Privileged writes, patch application and command execution remain disabled.
+
+
+
+## Current execution — Windows root review, bounded-snapshot follow-up, and branch census (2026-12-05)
+
+### Canonical tracker and branch census
+- Canonical tracker remains `docs/PROJECT_PROGRESS_TRACKER.md` on branch `docs/project-progress-tracker`; this section is an append-only live reconciliation and does not rewrite historical evidence.
+- Refreshed paginated branch search: **187 unique live branches** (100 on page 1, 87 on page 2, page 3 empty).
+- The prior tracker census recorded 186. Exact quoted-name comparison found one live branch absent from the recorded name register: `fix/native-filesystem-fixture-cleanup`. Add it to the pending register; do not infer that the other branches have current reviewed SHAs merely because their names are present.
+- **All branches reviewed: NO.** The census is complete for the current snapshot; exact-head source review is not complete. Historical row-accounting and stale-head counts must be refreshed against the full register before using them as completion metrics. Each branch remains pending until its current head SHA and unique code delta are recorded and reviewed.
+- Do not equate a PR review, a branch-name match, a green workflow, or a documentation-only update with review of every commit on a branch.
+
+### PR #52 — Windows native root prototype: exact code-head review and CI complete
+- Source review performed against code head `a011062146f225b095d70f371c58d6fb30e47db4`, base branch `security/windows-root-handle-proof` at `07d4ab0415061f93d0be32cac8d0aeda0c364313`. The current PR head then advanced by documentation-only commit `e00dcde4605837d44be0ef7ea7a904792aac9b30`; no Rust source change was introduced by that doc update.
+- Reviewed the five-file scope: Windows root-handle code, workflow, Cargo/module wiring, and prototype documentation. The branch now performs handle-bound NTFS-only admission, component-wise handle-relative traversal, reparse/identity checks, expected raw Win32 rename errors, visible symlink skip diagnostics, and a secondary NTFS VHDX selected-mounted-root test.
+- Exact code-head Rust Core Tests [#47474130173](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474130173): Ubuntu, Windows and macOS jobs passed. The Windows job successfully prepared the secondary NTFS VHDX, ran `rejects_selected_workspace_that_is_itself_a_volume_mount_point_root`, and detached/verified cleanup. Non-Windows jobs correctly skipped those Windows-only fixture steps.
+- Exact code-head Contract Validation [#47474130265](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474130265): passed. GitGuardian [#145529443212](https://github.com/Veeresh-11/Loco-Agent/runs/145529443212): success, no secrets detected across 28 commits.
+- A scoped author-side COMMENT review was posted at `a011062...` (review #6201097643); CI reconciliation comment #7433415747 is also recorded on PR #52. This is not independent approval.
+- Residual gates: hand-written `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, `NtCreateFile` ABI/calling convention, handle ownership, NTSTATUS and IOSB semantics still require independent Windows-native review and architecture-specific validation. The module at this PR stage remains a directory-root prototype, not a file-snapshot adapter. Keep PR #52 draft/open; do not merge or promote it solely on these tests.
+- PR #52 link: https://github.com/Veeresh-11/Loco-Agent/pull/52
+
+### PR #53 — bounded Windows file snapshots: scoped source review and finding
+- Current exact code head: `f1e90e5a8f6fd2b0e7487248c1fb8d6ceabe60b8`; base `security/windows-native-root-prototype` at `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc). PR remains draft/open and GitHub reports `mergeable=false`. Compare against the declared base is 21 commits ahead / 0 behind; GitHub mergeability remains false, so this compare alone is not proof that the PR can merge.
+- Current diff has three files: workflow, Windows root/snapshot source, and Windows prototype security note. Source implements root/descendant handle-bound NTFS admission, x86_64-only compile gate, explicit x64 ABI layout assertions, full 128-bit `FILE_ID_INFO` identity, handle-relative final regular-file open, reparse/directory/hard-link rejection, request/global byte bounds, bounded read of at most limit+1, exact captured-length check, before/after metadata comparison and shared snapshot contract/digest construction.
+- Workflow includes a real secondary NTFS VHDX mount, explicit selected-mounted-root and cross-volume traversal test invocations, and detach/cleanup in an `always()` step.
+- Exact-head workflow verification returned **no Rust Core Tests and no Contract Validation runs/statuses** for `f1e90e5...`. The only exact-head check is GitGuardian #145563918105, success. Do not infer green CI from PR #52 or older #53 heads.
+- Review finding posted on PR #53 comment #7433435988: `rejects_directories_and_pins_open_file_against_rename` still uses broad `.is_err()` assertions for final-file rename and write. These can pass for unrelated ACL/environment errors and do not prove the `FILE_SHARE_READ` policy. Require narrowly asserted raw Win32 status, verify original path remains and moved path is absent, reopen and compare 128-bit identity, and verify bytes remain unchanged after the denied write.
+- No formal review submissions or inline review threads were present for PR #53 at the time of review. Independent native FFI/ABI/NTSTATUS/OBJ_DONT_REPARSE review remains required. Metadata before/after checks are best-effort mutation detection, not an atomic workspace snapshot.
+- PR #53 link: https://github.com/Veeresh-11/Loco-Agent/pull/53
+
+### Coding-review register and next queue
+1. Keep `security/windows-native-root-prototype` registered as scoped self-reviewed at source head `a011062146f225b095d70f371c58d6fb30e47db4`; its current head `e00dcde4605837d44be0ef7ea7a904792aac9b30` is a documentation-only successor. Independent Windows-native approval remains pending.
+2. Keep `security/windows-bounded-file-snapshot` pending acceptance. Its source was scoped reviewed at `f1e90e5a8f6fd2b0e7487248c1fb8d6ceabe60b8), but current exact-head Rust/Contract CI is absent and the final-file sharing assertion finding remains open.
+3. Add `fix/native-filesystem-fixture-cleanup` as a pending branch row with current SHA to be refreshed from the branch API when the full SHA inventory is rebuilt.
+4. Next execution: fix PR #53 final-file share test assertions, run Rust Core Tests on Ubuntu/Windows/macOS and Contract Validation on that exact code head, inspect Windows VHDX fixture setup/test/cleanup job steps, then reconcile the PR ancestry/mergeability via a git-enabled checkout and full resolved-tree diff audit.
+5. After #53, continue independent review of Windows native FFI and the remaining branch backlog; do not enable Windows workspace capture until supported-platform, final-file acquisition and snapshot acceptance criteria are signed off.
+
+### Repository disposition
+- PRs #52 and #53 remain open/draft; no PR merged or closed and no branch deleted.
+- No privileged writes, patch application, approval grants, command execution or sidecar launch enabled.
+- Secondary audit, branch consolidation and unwanted-branch/PR cleanup remain deferred until the existing TODOs and reviews are complete.
