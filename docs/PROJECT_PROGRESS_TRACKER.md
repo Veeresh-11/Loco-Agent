@@ -4568,7 +4568,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `2fa3e0c08b025c6b2b91be39c0676d7ea126c8d4` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4 |
 | `docs/complete-typescript-operation-inventory` | `fc35da3f3942f052795918b6f7ca9309374ec9f6` | Pending: exact-head review of refreshed documentation branch |
 | `docs/macos-volume-boundary-validation` | `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` | Pending: refresh exact-head review |
-| `docs/project-progress-tracker` | `c7fafb2f5f97648b772086ddc51c5bbeaf224f42` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
+| `docs/project-progress-tracker` | `936a84e85bd3c3fe5eaf8a951601b1852046f632` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
 | `docs/protocol-v2-production-integration-gap` | `4a2be06d7fcb408b2141c3af7b77882c78d4c720` | Pending: refresh exact-head review |
 | `docs/tracker-mainline-reconciliation` | `68653695645854b1a04de12a4fdac4bbc15af8b5` | Pending: refresh exact-head review |
 | `feat/macos-bulk-firmlink-preflight` | `ac29b004445a552099d3cdd0887f176af64ae003` | Pending: refresh exact-head review |
@@ -5038,6 +5038,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `design/authority-workspace-protocol-v1` | `a5e3cc4ffd3342bf71bb1ca9e8a1bfc4a2293a22` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `design/rust-authority-snapshot-integration` | `17ab28990bda36fd223cecf7e543ddd40bd1251b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `design/secure-workspace-read-acquisition` | `4acbee29e26fc93896c9f74c6adffe89f4c555cc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `design/rust-handle-relative-write-commit-v1` | `1689c0603568abefe1a06566ada88b9faff5a36b` | Scoped design/source review complete; independent security review and platform primitive proof pending |
 | `docs/accurate-capabilities-and-limitations` | `bd561a604a29aa52f5fca8c938419ba683c20d74` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/authority-attestation-verification-readiness` | `71523ae58a98a8faf168094b38ab98cd8fefee68` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/authority-runtime-verification-contract` | `71e64e8ce84da231c0222b20fca987d30b6543d1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5221,3 +5222,33 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 3. Run exact-head Node 20/22 compile, full Jest, full-source lint and native contract CI after the current PR branch is reconciled with its base.
 4. Complete the remaining 20-file PR #6 review and resolve inline threads only when their underlying findings are actually remediated.
 5. Continue the branch queue in dependency order; do not mark all branches reviewed until all live branch heads have a reviewed unique delta and required CI/security evidence.
+
+
+## Follow-up coding review — native handle-relative write/commit design gate (2026-12-05)
+
+### Tracker-directed task and source review
+- Re-read the canonical tracker. The prior PR #6 review explicitly set the next task as a Rust handle-relative, identity-checked write/commit authority, followed by bounded target/backup reads, adversarial race tests and exact-head CI.
+- Reviewed the current protocol-v2 native source at `impl/authority-protocol-v2-session-state` head `77d0c78b0e6a07685481ff47cba9a58c65ca427a`: `workspace_registry.rs`, `workspace_factory.rs`, `snapshot_payload.rs`, `authority_protocol_v2.rs`, `authority_v2.rs`, `patch_validation.rs`, plus the existing Rust authority snapshot integration and protocol proposal documents.
+- Confirmed the native registry owns retained workspace adapters but exposes capture/revocation only; protocol v2 has registration, capture, revocation, policy evaluation and shutdown only; patch validation checks a bounded single-file diff but does not write. Existing architecture explicitly lists workspace writes and patch application as non-goals.
+- This makes a direct write implementation premature. A path check followed by directory-relative rename is not, by itself, an atomic conditional replacement against the exact reviewed file identity. No platform proof in the inspected source establishes that required commit semantic for Linux, macOS and Windows.
+
+### Executed task: security design gate
+- Created branch `design/rust-handle-relative-write-commit-v1` from exact PR #135 head `77d0c78b0e6a07685481ff47cba9a58c65ca427a`.
+- Added `docs/security/RUST_HANDLE_RELATIVE_WRITE_COMMIT_DESIGN.md` (blob `5426c8351dc06302d40cde765157c628c399b727`, commit/head `1689c0603568abefe1a06566ada88b9faff5a36b`). It defines the exact snapshot/action/approval binding, fresh recapture, bounded staging, atomic conditional-replacement requirement, per-platform proof obligations, fail-closed behavior, concurrency/replay/crash semantics and an adversarial race-test matrix.
+- Explicitly prohibits path-based rename fallback, second path checks, advisory locks as a security boundary, best-effort rollback, ambiguous success, and TypeScript write fallback. If a platform cannot prove the required atomic condition, it remains read-only; create-only behavior would be a separate reviewed capability.
+- Opened draft PR #188 targeting `impl/authority-protocol-v2-session-state`: https://github.com/Veeresh-11/Loco-Agent/pull/188. It is documentation-only; no Rust write API, protocol message or runtime capability was added. The existing TypeScript patch/restore gate remains disabled.
+- Review result: **scoped design/source review complete; independent security review and platform primitive proof pending**. This is not implementation completion or authorization to ship writes.
+
+### Validation and branch census
+- Re-fetched branch API pages 1–3 after creating the branch: **190 live unique branches**. The explicit coding-review register now has **190 rows** and **0 live branch names missing**.
+- The only SHA mismatch at this checkpoint is the tracker self-reference: live tracker head before this update was `936a84e85bd3c3fe5eaf8a951601b1852046f632`; this commit advances it again and the row must be refreshed on the next census. The new design branch row records its exact current head.
+- No code tests were run for this documentation-only PR. Exact platform primitive semantics are not yet experimentally verified; do not claim CI or runtime validation.
+- **All branches reviewed: NO.** The register contains 190 names, but many exact-head unique deltas remain pending, and scoped review records still have independent review, CI, ancestry or acceptance gates. Name coverage is not code-review completion.
+- No PRs merged or closed and no branches deleted. No write/patch/command/approval capability was enabled.
+
+### Next task
+1. Obtain independent security review of PR #188 and the conditional-replacement threat model.
+2. Prototype and document the exact candidate commit semantics on Linux, macOS and Windows, including whether the kernel can enforce expected destination identity at the replacement boundary. Reject any primitive that only performs a pre-check plus rename.
+3. If any platform cannot prove atomic conditional replacement, keep it read-only; do not weaken the requirement to make the feature ship.
+4. Only after platform proofs are accepted, implement a narrowly versioned Rust-internal commit API with bounded staging and adversarial tests at the actual kernel commit boundary.
+5. Continue the repository-wide exact-head coding-review queue; preserve `All branches reviewed: NO` until every live branch has a reviewed unique delta and all required evidence.
