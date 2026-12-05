@@ -50,7 +50,7 @@ Re-reviewed PR #143 at workflow code head `ec744f4ca9a7ea4dad6c72b15b702c9eb7d08
 Exact-head Authority Native Artifact Builds [run #45589239943](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45589239943) passed all four native build/stage/upload jobs and the dependent VSIX packaging/archive-membership validation. The trusted-main attestation job was skipped as expected on a pull-request event; no claim is made that trusted-main attestation generation was exercised by this run.
 
 Remaining gates:
-- The parent workflow's checkout actions still use the default `persist-credentials: true`; dependent PR #145 adds `persist-credentials: false` on validator/build/package checkouts.
+- At the time of the initial manifest review, both checkout steps relied on the default `persist-credentials: true`. The follow-up below now explicitly sets `persist-credentials: false` on both pinned checkout steps in this PR branch.
 - The Rust toolchain action is pinned, but its `toolchain` input is omitted and therefore follows moving `stable`; explicit compiler-version pinning is tracked separately in #152.
 - Action manifest/ref inspection is not a complete source or transitive-dependency audit, and provenance attestation on main still needs trusted policy/verification review.
 
