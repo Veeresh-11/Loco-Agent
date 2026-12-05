@@ -72,3 +72,13 @@ The adapter continues to use retained descriptor-relative no-follow opens, prefl
 Exact-head Rust Core Tests [run #47502523908](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502523908) passed Ubuntu, Windows and macOS (118 passed, 0 failed, 1 ignored; nested APFS fixture passed); Contract Validation [run #47502523927](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502523927) passed; TypeScript CI [run #47502523888](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47502523888) passed Node 20/22.
 
 The branch is 28 ahead / 0 behind its declared base and mergeable. Independent native security review, same-volume nested-firmlink coverage and issue #74 remain unresolved. Keep the PR draft/open and runtime write/patch/command capabilities disabled.
+
+
+
+## Current-head review refresh — PR #103 macOS runtime capability and descriptor adapter (2026-12-05)
+
+Reviewed PR #103 at exact head 1826835dc057c9331f7c9271459e54ce5e3923a0; review comment #6202191056. No blocking defect found in the scoped implementation. The adapter combines bounded F_GETPATH_NOFIRMLINK descriptor paths, pre-open extended no-firmlink entry-path comparison, descriptor-relative O_NOFOLLOW opens, post-open exact path equality, component-aware root containment, APFS/device/f_fsid checks, file type/hard-link checks, bounded reads and metadata revalidation. The parser validates aligned attrreference/payload offsets and rejects the one-byte-shifted malformed fixture. Runtime capabilities are descriptive only; the TypeScript client validates names and clears state on process shutdown/exit.
+
+Exact-current-head Rust Core Tests #47502793013 passed Ubuntu/Windows/macOS; TypeScript CI #47502792957 passed Node 20/22; Contract Validation #47502793007 passed. The macOS job reported 118 passed, 0 failed, 1 ignored; the ignored nested APFS mount test was explicitly run and passed. The sandbox handshake omitted F_GETPATH capability while retaining the extended no-firmlink path capability.
+
+The branch is 29 ahead / 0 behind its declared live base d30c70c5f485b2905aed78dd16bb593af3089d8b, mergeable=true. Same-volume nested-firmlink acceptance, issue #74 and independent native security approval remain unresolved. The APFS mount test is not a same-volume firmlink test. Keep draft/open; no runtime write/patch/command enablement.
