@@ -113,3 +113,21 @@ Public platform documentation supports investigating a FIDO2/WebAuthn assertion 
 **Research conclusion:** WebAuthn/FIDO2 is a promising protocol candidate because it can bind a fresh challenge to a relying-party identity and return a verifiable assertion. It is not yet approved as LOCO's cross-platform authenticator. Native platform API parity, origin/RP identity strategy for a local desktop application, user-verification policy, transaction-display limitations, and Linux availability remain open. A generic FIDO assertion generally proves authenticator participation for an RP challenge; it does not necessarily display or cryptographically attest the full human-readable command/file diff. LOCO must display the exact action in its own trusted UI boundary and must not overstate what the authenticator attests.
 
 No dependency, native API, key enrollment flow, or production code is selected by this survey.
+
+
+## Transaction-display integrity gate — 2026-12-05
+
+A platform-authenticator assertion bound to the action digest proves, at most, that the selected authenticator participated in a challenge for those bytes under its reported user-presence/user-verification policy. It does **not** prove that the person saw, understood, or deliberately approved the corresponding human-readable action.
+
+This distinction is material because TypeScript/webview is currently classified as a presentation boundary, not an authority. If the renderer or its IPC path is compromised, it may display a harmless proposal while requesting an authenticator assertion for a different, more dangerous action digest. Preventing the UI from changing the action fields in the returned DTO does not prevent this display substitution.
+
+Before production approval can claim that a person approved the exact action:
+
+- Define and review the trusted display boundary separately from the authorization boundary. If compromised TypeScript/webview or same-user process injection is in scope, a renderer controlled by that attacker cannot be the sole trusted transaction display.
+- Either provide a reviewed integrity-protected confirmation surface that renders the canonical Rust-owned action (including all security-relevant parameters, target path, command arguments/environment where applicable, and patch content/summary) and binds the confirmation to the exact challenge digest, or explicitly narrow the attacker model to exclude compromise of that display process and document the protections supporting that assumption.
+- Do not describe WebAuthn user presence, Windows Hello, LocalAuthentication success, a touch, or a generic OS “approve” prompt as proof that the user reviewed the full transaction unless the selected platform mechanism actually displays and binds those transaction details.
+- If no trusted transaction display can be established on a platform, the platform may provide only an authenticator/user-presence signal; that is insufficient for a production claim of informed approval of the exact action. Fail closed for privileged operations.
+
+Add adversarial acceptance tests in which the displayed action differs from the challenge digest, the display omits or truncates a security-relevant argument/path/diff, the display is stale while the challenge changes, and a compromised renderer attempts to substitute the action. The test must demonstrate that the user-facing confirmation and Rust-consumed digest cannot diverge.
+
+This is an additional exit gate, not a selected UI or authenticator implementation. The feature remains prototype-only until the trusted-display threat model and platform-specific implementation are independently reviewed.
