@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `03f266bf02d50e63a094104645a180e0d87fcea6` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `bdf1ff48f96a7b80eb8bdb189eb5ee6d670ce3e0` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-05  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4614,8 +4614,8 @@ Every branch below remains pending unless the dated review register explicitly r
 | `security/windows-bounded-file-snapshot` | `baf9ccd3b3f7b7abf4c8de14e10cdf00fd66e2d3` | Scoped review finding remediated: code `1442e446...` rejects all-zero/all-ones FILE_ID_INFO IDs and tests ordinary IDs; exact-head Rust/Contract CI still absent; ancestry 23 ahead / 17 behind; independent Windows SDK/FFI review pending |
 | `security/windows-ffi-x64-abi` | `ec043f92a77f97f13397ae68798a2f0a2d8a1878` | Scoped source review complete at code head `87d97215e4a054f803ceeaef55d9bb32669566ee`; exact-head Rust Core Tests #47484483920 and Contract Validation #47484483916 passed; documentation review record is current branch head `ec043f92...`; independent Windows SDK/FFI review remains pending |
 | `security/windows-file-id-info` | `20f4a792a407835d07bc76b093b4c3406e4d7598` | Sentinel remediation implemented at code head `d7e2dee41873e0b80e58ec0638e939564b0a2884`; deterministic all-zero/all-ones/valid-ID tests added; exact-head Actions lookup has no runs/statuses yet; review record is current docs head `20f4a792...`; independent native review and NTFS/secondary-volume gates pending |
-| `security/windows-native-root-prototype` | `e00dcde4605837d44be0ef7ea7a904792aac9b30` | Pending: refresh exact-head review |
-| `security/windows-ntfs-allowlist` | `bbbbe848903cbd26a457e13420df5b6a4a577607` | Pending: refresh exact-head review |
+| `security/windows-native-root-prototype` | `63f999c9143a9b4b817415a49ce67bec3554081e` | Current-head refresh complete: no source delta since reviewed code head `a011062...`; exact-head Rust Core Tests #47489414759 passed Ubuntu/Windows/macOS including VHDX setup, selected-mounted-root test and cleanup; Contract Validation #47489414752 passed; 29 ahead / 0 behind live base; independent Windows FFI/ABI/IOSB review pending |
+| `security/windows-ntfs-allowlist` | `31f5db7455da188ef00997a4c37280049e01e826` | Current-head refresh complete: no source delta since reviewed code head `bcaaa1d...`; exact-head Rust Core Tests #47479531438 passed Ubuntu/Windows/macOS; Contract Validation #47479531410 passed; workflow lacks real secondary-volume/non-NTFS native tests; ancestry 81 ahead / 3 behind live base; independent FFI review pending |
 | `security/windows-path-validation-cases` | `4ca1bd706f37fcb03bb994c32af94acd487b2f5e` | Pending: refresh exact-head review |
 | `security/windows-root-handle-acquisition-gate` | `a4479cdf55f4d1147c38e23d1cfdfade132e9519` | Pending: refresh exact-head review |
 | `security/windows-snapshot-acquisition-design` | `94ce517b222be04dd331958f2135c7d681904dad` | Pending: refresh exact-head review |
@@ -5767,3 +5767,38 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 3. Reconcile PR #53 ancestry against live #52 in a git-enabled checkout and inspect the resolved tree.
 4. Continue the next pending Windows-native review rows and update each corresponding security document and tracker row.
 5. Keep PR #53/#66 draft/open until CI, ancestry, independent review and broader platform gates pass.
+
+
+## Continuation execution — Windows native root and NTFS admission review refresh — 2026-12-05
+
+### PR #52 — Windows root-handle prototype
+- Re-fetched PR #52, source, workflow, security note, formal reviews, exact-head Actions and current base ancestry.
+- Current PR/documentation head after this review note: `63f999c9143a9b4b817415a49ce67bec3554081e`. Compared with previously reviewed code head `a011062146f225b095d70f371c58d6fb30e47db4`, the only intervening change was a 29-line documentation-only commit; no new source delta.
+- Exact-head Rust Core Tests [#47489414759](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47489414759) passed Ubuntu, Windows and macOS. Windows job `145578474841` explicitly completed secondary NTFS VHDX setup, core tests, selected-mounted-folder-root rejection and fixture detach/cleanup. Contract Validation [#47489414752](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47489414752) passed.
+- Live comparison against `security/windows-root-handle-proof`: 29 ahead / 0 behind, merge base `07d4ab0415061f93d0be32cac8d0aeda0c364313`; GitHub mergeable=true.
+- Residual: manual `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, `NtCreateFile` ABI and handle ownership still require independent Windows SDK/FFI review; `IO_STATUS_BLOCK.Status/Information` contract is not interpreted by source; this is directory-root/traversal prototype only, not a snapshot adapter. Only hosted Windows/NTFS VHDX evidence is established. Formal review is author-side COMMENTED only, no independent approval.
+- Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` at `63f999c...`; posted [PR #52 current-head review comment #7443094091](https://github.com/Veeresh-11/Loco-Agent/pull/52#issuecomment-7443094091). PR remains draft/open.
+
+### PR #67 — handle-bound NTFS-only admission
+- Re-fetched current PR head `bbbbe848903cbd26a457e13420df5b6a4a577607`, source, workflow, security note, CI and ancestry.
+- Since the previously reviewed source head `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`, the only new commit was documentation-only (9 insertions, 0 deletions); no source-code delta. The retained-root `GetVolumeInformationByHandleW` query, fail-closed decoder and NTFS-only allowlist are unchanged.
+- Exact-head Rust Core Tests [#47479531438](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47479531438) passed Ubuntu/Windows/macOS; Windows core unit tests passed. Contract Validation [#47479531410](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47479531410) passed.
+- Current live-base comparison is diverged 81 ahead / 3 behind, merge base `555ad8763fac5b6ac580898240940acf87a9829b`; GitHub reports mergeable=true. Full dependency-stack ancestry still needs reconciliation.
+- Residual: the current workflow has no secondary-volume VHDX/mounted-folder traversal step and does not test a real non-NTFS volume. The pre-open `GetDriveTypeW` fixed-volume classification remains path-based; the filesystem-name decision is handle-bound. Independent Windows SDK/FFI review remains pending. Keep NTFS as the only supported filesystem.
+- Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` at `31f5db7...`; posted [PR #67 current-head review comment #7443106194](https://github.com/Veeresh-11/Loco-Agent/pull/67#issuecomment-7443106194). PR remains draft/open.
+
+### Branch census and review status
+- Live paginated census: **192 unique branches**. Canonical Coding Review register: **192 rows**, 0 missing names, 0 stale names.
+- Updated both Windows branch rows to their latest documentation heads and current-head CI/review dispositions. Tracker self-row is one commit behind by design.
+- **All branches reviewed: NO.** Complete branch registration is not equivalent to source-level unique-delta review, exact-head CI, ancestry reconciliation or independent security approval. Numerous pending/refresh entries remain in the existing Coding Review register.
+
+### Next tasks
+1. Continue with the next pending Windows branch in the existing register: `security/windows-root-handle-acquisition-gate` / PR #51, then the remaining Windows path/reparse/mount-point test branches.
+2. Resolve the 81-ahead/3-behind PR #67 stack ancestry in a git-enabled checkout before any integration.
+3. Obtain independent Windows SDK/FFI/ABI/NTSTATUS/IOSB review for PR #52/#53/#67.
+4. Continue exact-head reviews of remaining pending branches; do not mark all branches reviewed until every unique delta, CI, ancestry and independent review gate is reconciled.
+
+### Safety
+- No PR merged or closed; no branch deleted; no force push, rebase or cherry-pick.
+- PR #52 and #67 remain draft/open. No production write, approval or command-execution capability is enabled.
+- **All branches reviewed: NO.**
