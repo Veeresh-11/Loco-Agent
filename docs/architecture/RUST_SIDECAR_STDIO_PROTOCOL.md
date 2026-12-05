@@ -100,3 +100,11 @@ This closes the schema ambiguity where `MALFORMED_MESSAGE` was defined but the e
 ## Exact-head schema validation — 2026-12-05
 
 Contract Validation [run #47492746655](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492746655) passed at head `4a016e8821f71f6dd1ca24283fcac754a65d1fb9`, including the new null/valid/invalid/missing error-correlation ID cases. This validates the schema and Python contract tests only; no Rust sidecar framing implementation or TypeScript child-process bridge exists yet.
+
+
+
+## Current-head contract review — PR #92 sidecar stdio schema (2026-12-05)
+
+Reviewed PR #92 at exact head 2fa3e0c08b025c6b2b91be39c0676d7ea126c8d4; review comment #6202229559. The schema defines strict v1 request/response shapes, nested ActionProposal, capability uniqueness, bounded messages and valid-or-null fatal error correlation. Contract Validation #47492746655 passed at schema/test head 4a016e8821f71f6dd1ca24283fcac754a65d1fb9; current head is docs-only.
+
+Blocking parity gaps: the request-ID regex dollar end-anchor can accept a final line terminator in JSON Schema/Python semantics while Rust rejects it; JSON Schema cannot detect duplicate object keys, so raw-frame duplicate-key scanning must be an explicit protocol requirement; the decision message maxLength is not enforced by the unconstrained Rust String and its count semantics need definition. Live base is 867cad59ed6c0f2c85b315cf22b7bc72d8b10413; PR #92 is 11 ahead / 4 behind and diverged at a9328a73b01c12b8827af62850fb89ec60e65abe. Keep draft/open pending parity and independent review.
