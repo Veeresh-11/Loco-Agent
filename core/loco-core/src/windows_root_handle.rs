@@ -8,6 +8,12 @@ use std::fs::File;
 use std::mem::{size_of, zeroed};
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle, RawHandle};
 use std::ptr::{null, null_mut};
+
+// The manually declared NT native structures/calling conventions are validated
+// for Windows x64 only. Do not compile this adapter for unverified architectures.
+#[cfg(not(all(target_os = "windows", target_arch = "x86_64")))]
+compile_error!("LOCO Windows native filesystem adapter currently supports x86_64 only");
+
 use std::io::Read;
 
 use windows_sys::Win32::Foundation::HANDLE;
@@ -97,6 +103,47 @@ struct IoStatusBlock {
     information: usize,
 }
 
+// Compile-time Windows x64 SDK ABI checks for the manually declared native
+// structures used by NtCreateFile and handle metadata queries.
+const _: () = {
+    use std::mem::{align_of, offset_of, size_of};
+    assert!(size_of::<UnicodeString>() == 16);
+    assert!(align_of::<UnicodeString>() == 8);
+    assert!(offset_of!(UnicodeString, length) == 0);
+    assert!(offset_of!(UnicodeString, maximum_length) == 2);
+    assert!(offset_of!(UnicodeString, buffer) == 8);
+    assert!(size_of::<ObjectAttributes>() == 48);
+    assert!(align_of::<ObjectAttributes>() == 8);
+    assert!(offset_of!(ObjectAttributes, length) == 0);
+    assert!(offset_of!(ObjectAttributes, root_directory) == 8);
+    assert!(offset_of!(ObjectAttributes, object_name) == 16);
+    assert!(offset_of!(ObjectAttributes, attributes) == 24);
+    assert!(offset_of!(ObjectAttributes, security_descriptor) == 32);
+    assert!(offset_of!(ObjectAttributes, security_quality_of_service) == 40);
+    assert!(size_of::<FileTime>() == 8);
+    assert!(align_of::<FileTime>() == 4);
+    assert!(offset_of!(FileTime, low_date_time) == 0);
+    assert!(offset_of!(FileTime, high_date_time) == 4);
+    assert!(size_of::<ByHandleFileInformation>() == 52);
+    assert!(align_of::<ByHandleFileInformation>() == 4);
+    assert!(offset_of!(ByHandleFileInformation, file_attributes) == 0);
+    assert!(offset_of!(ByHandleFileInformation, creation_time) == 4);
+    assert!(offset_of!(ByHandleFileInformation, last_access_time) == 12);
+    assert!(offset_of!(ByHandleFileInformation, last_write_time) == 20);
+    assert!(offset_of!(ByHandleFileInformation, volume_serial_number) == 28);
+    assert!(offset_of!(ByHandleFileInformation, file_size_high) == 32);
+    assert!(offset_of!(ByHandleFileInformation, file_size_low) == 36);
+    assert!(offset_of!(ByHandleFileInformation, number_of_links) == 40);
+    assert!(offset_of!(ByHandleFileInformation, file_index_high) == 44);
+    assert!(offset_of!(ByHandleFileInformation, file_index_low) == 48);
+    assert!(size_of::<IoStatusValue>() == 8);
+    assert!(align_of::<IoStatusValue>() == 8);
+    assert!(offset_of!(IoStatusBlock, value) == 0);
+    assert!(offset_of!(IoStatusBlock, information) == 8);
+    assert!(size_of::<IoStatusBlock>() == 16);
+    assert!(align_of::<IoStatusBlock>() == 8);
+};
+
 #[link(name = "kernel32")]
 extern "system" {
     fn GetFileInformationByHandle(
@@ -108,6 +155,16 @@ extern "system" {
         information_class: u32,
         information: *mut std::ffi::c_void,
         buffer_size: u32,
+    ) -> i32;
+    fn GetVolumeInformationByHandleW(
+        file_handle: HANDLE,
+        volume_name: *mut u16,
+        volume_name_size: u32,
+        volume_serial: *mut u32,
+        max_component_length: *mut u32,
+        filesystem_flags: *mut u32,
+        filesystem_name: *mut u16,
+        filesystem_name_size: u32,
     ) -> i32;
 }
 
@@ -132,6 +189,7 @@ extern "system" {
 pub enum WindowsRootError {
     InvalidVolumeGuidRoot,
     UnsupportedVolumeType,
+    UnsupportedFileSystem,
     RootAcquisitionFailed,
     InvalidComponent,
     RelativeOpenFailed,
@@ -202,6 +260,8 @@ impl WindowsWorkspaceRoot {
         // SAFETY: raw is a valid, uniquely owned handle returned by CreateFileW.
         let root = unsafe { File::from(OwnedHandle::from_raw_handle(raw as RawHandle)) };
         let identity = checked_directory_identity(&root, None)?;
+        let filesystem = query_filesystem_name(&root)?;
+        require_ntfs_filesystem(&filesystem)?;
         Ok(Self { root, identity })
     }
 
@@ -369,6 +429,40 @@ fn query_file_identity(file: &File) -> Result<WindowsFileIdentity, WindowsRootEr
         volume_serial: information.volume_serial_number,
         file_id: information.file_id,
     })
+}
+
+fn query_filesystem_name(root: &File) -> Result<String, WindowsRootError> {
+    let mut filesystem_name = [0u16; 64];
+    // SAFETY: root is a live owned handle and the output buffer is writable
+    // for its declared length. This queries the exact retained root handle.
+    let ok = unsafe {
+        GetVolumeInformationByHandleW(
+            root.as_raw_handle() as HANDLE,
+            null_mut(), 0, null_mut(), null_mut(), null_mut(),
+            filesystem_name.as_mut_ptr(), filesystem_name.len() as u32,
+        )
+    };
+    if ok == 0 {
+        return Err(WindowsRootError::MetadataUnavailable);
+    }
+    decode_filesystem_name(&filesystem_name)
+}
+
+fn require_ntfs_filesystem(name: &str) -> Result<(), WindowsRootError> {
+    if name.eq_ignore_ascii_case("NTFS") {
+        Ok(())
+    } else {
+        Err(WindowsRootError::UnsupportedFileSystem)
+    }
+}
+
+fn decode_filesystem_name(buffer: &[u16]) -> Result<String, WindowsRootError> {
+    let length = buffer.iter().position(|unit| *unit == 0)
+        .ok_or(WindowsRootError::MetadataUnavailable)?;
+    if length == 0 {
+        return Err(WindowsRootError::MetadataUnavailable);
+    }
+    String::from_utf16(&buffer[..length]).map_err(|_| WindowsRootError::MetadataUnavailable)
 }
 
 fn validate_component(component: &str) -> Result<(), WindowsRootError> {
@@ -612,6 +706,114 @@ fn query_regular_file_metadata(file: &File) -> Result<WindowsFileMetadata, Windo
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn filesystem_allowlist_rejects_unvalidated_filesystems() {
+        assert_eq!(require_ntfs_filesystem("NTFS"), Ok(()));
+        assert_eq!(require_ntfs_filesystem("ntfs"), Ok(()));
+        assert_eq!(require_ntfs_filesystem("ReFS"), Err(WindowsRootError::UnsupportedFileSystem));
+        assert_eq!(require_ntfs_filesystem("FAT32"), Err(WindowsRootError::UnsupportedFileSystem));
+        assert_eq!(require_ntfs_filesystem("exFAT"), Err(WindowsRootError::UnsupportedFileSystem));
+    }
+
+    #[test]
+    fn filesystem_name_decoder_rejects_empty_unterminated_and_invalid_utf16() {
+        assert_eq!(decode_filesystem_name(&[0]), Err(WindowsRootError::MetadataUnavailable));
+        assert_eq!(decode_filesystem_name(&[b'N' as u16, b'T' as u16]), Err(WindowsRootError::MetadataUnavailable));
+        assert_eq!(decode_filesystem_name(&[0xD800, 0]), Err(WindowsRootError::MetadataUnavailable));
+    }
+
+    #[test]
+    fn trusted_root_admission_queries_the_retained_handle() {
+        let workspace = tempfile::tempdir().unwrap();
+        let root = WindowsWorkspaceRoot::open(&test_volume_root_for(workspace.path())).unwrap();
+        let filesystem = query_filesystem_name(&root.root).unwrap();
+        assert_eq!(filesystem.to_ascii_uppercase(), "NTFS");
+    }
+
+    #[test]
+    #[ignore = "requires the dedicated secondary NTFS volume mount-point fixture"]
+    fn rejects_selected_workspace_that_is_itself_a_volume_mount_point_root() {
+        use std::os::windows::ffi::OsStringExt;
+        use std::path::Component;
+        use windows_sys::Win32::Storage::FileSystem::{
+            GetVolumeNameForVolumeMountPointW, GetVolumePathNameW,
+        };
+
+        let workspace = std::path::PathBuf::from(
+            std::env::var_os("LOCO_WINDOWS_MOUNT_WORKSPACE")
+                .expect("workflow must provide the real NTFS mount-point workspace")
+        );
+        let mountpoint = workspace.join("mounted");
+        assert!(mountpoint.is_dir(), "secondary NTFS mount point fixture is missing");
+        let path_wide = to_wide_nul(workspace.to_string_lossy().as_ref());
+        let mut mount = vec![0u16; 1024];
+        // SAFETY: buffers are writable and lengths are UTF-16 code-unit counts.
+        let ok = unsafe { GetVolumePathNameW(path_wide.as_ptr(), mount.as_mut_ptr(), mount.len() as u32) };
+        assert_ne!(ok, 0, "GetVolumePathNameW failed for containing workspace");
+        let mount_end = mount.iter().position(|value| *value == 0).unwrap();
+        let mount_path = std::path::PathBuf::from(std::ffi::OsString::from_wide(&mount[..mount_end]));
+        let mut volume = vec![0u16; 128];
+        // SAFETY: mount is NUL-terminated and volume is writable.
+        let ok = unsafe { GetVolumeNameForVolumeMountPointW(mount.as_ptr(), volume.as_mut_ptr(), volume.len() as u32) };
+        assert_ne!(ok, 0, "GetVolumeNameForVolumeMountPointW failed for containing volume");
+        let volume_end = volume.iter().position(|value| *value == 0).unwrap();
+        let volume_root = String::from_utf16(&volume[..volume_end]).unwrap();
+        let relative = workspace.strip_prefix(&mount_path).unwrap();
+        let mut components: Vec<String> = relative.components().filter_map(|part| match part {
+            Component::Normal(value) => value.to_str().map(str::to_owned),
+            _ => None,
+        }).collect();
+        components.push("mounted".into());
+        let borrowed: Vec<&str> = components.iter().map(String::as_str).collect();
+        let root = WindowsWorkspaceRoot::open(&volume_root).unwrap();
+        let result = root.open_directory_components(&borrowed);
+        assert!(matches!(&result,
+            Err(WindowsRootError::ReparsePointRejected) | Err(WindowsRootError::VolumeIdentityChanged)),
+            "selected mounted-folder root must fail closed, got {result:?}");
+    }
+
+    #[test]
+    #[ignore = "requires the dedicated secondary NTFS volume mount-point fixture"]
+    fn rejects_traversal_across_real_secondary_volume_mount_point() {
+        use std::os::windows::ffi::OsStringExt;
+        use std::path::Component;
+        use windows_sys::Win32::Storage::FileSystem::{
+            GetVolumeNameForVolumeMountPointW, GetVolumePathNameW,
+        };
+
+        let workspace = std::path::PathBuf::from(
+            std::env::var_os("LOCO_WINDOWS_MOUNT_WORKSPACE")
+                .expect("workflow must provide the real NTFS mount-point workspace")
+        );
+        let mountpoint = workspace.join("mounted");
+        assert!(mountpoint.is_dir(), "secondary NTFS mount point fixture is missing");
+        let path_wide = to_wide_nul(workspace.to_string_lossy().as_ref());
+        let mut mount = vec![0u16; 1024];
+        // SAFETY: buffers are writable and lengths are UTF-16 code-unit counts.
+        let ok = unsafe { GetVolumePathNameW(path_wide.as_ptr(), mount.as_mut_ptr(), mount.len() as u32) };
+        assert_ne!(ok, 0);
+        let mount_end = mount.iter().position(|value| *value == 0).unwrap();
+        let mount_path = std::path::PathBuf::from(std::ffi::OsString::from_wide(&mount[..mount_end]));
+        let mut volume = vec![0u16; 128];
+        // SAFETY: mount is NUL-terminated and volume is writable.
+        let ok = unsafe { GetVolumeNameForVolumeMountPointW(mount.as_ptr(), volume.as_mut_ptr(), volume.len() as u32) };
+        assert_ne!(ok, 0);
+        let volume_end = volume.iter().position(|value| *value == 0).unwrap();
+        let volume_root = String::from_utf16(&volume[..volume_end]).unwrap();
+        let relative = workspace.strip_prefix(&mount_path).unwrap();
+        let components: Vec<String> = relative.components().filter_map(|part| match part {
+            Component::Normal(value) => value.to_str().map(str::to_owned),
+            _ => None,
+        }).collect();
+        let borrowed: Vec<&str> = components.iter().map(String::as_str).collect();
+        let root = WindowsWorkspaceRoot::open(&volume_root).unwrap();
+        let containing = root.open_directory_components(&borrowed).unwrap();
+        let result = containing.open_child_directory("mounted");
+        assert!(matches!(&result,
+            Err(WindowsRootError::ReparsePointRejected) | Err(WindowsRootError::VolumeIdentityChanged)),
+            "cross-volume mounted-folder traversal must fail closed, got {result:?}");
+    }
 
     #[test]
     fn accepts_only_canonical_volume_guid_roots() {
