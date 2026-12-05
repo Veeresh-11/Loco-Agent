@@ -291,3 +291,11 @@ Until then, preserve the existing TypeScript implementation and keep the new sta
 - This deterministic phase specifically exercises the final-file sharing boundary: the adapter's read handle must not be opened while an existing writer handle is active, and no prefix snapshot may be returned. The stress loop still verifies successful captures contain only one of the two complete known payloads and validate against the shared digest.
 - Previous exact-head Rust Core Tests run #45177881612 and Contract Validation #45177881677 passed for the prior source but do not validate this new deterministic test. Exact-head CI for `ff5eae1...` is pending; require Windows test execution and the full platform/contract matrix before accepting the test.
 - PR #59 remains draft/open. Current ancestry is diverged against live base `test/windows-symlink-reparse-coverage` (3 ahead / 4 behind at the last compare; GitHub mergeable=false). Reconcile the dependency graph before integration. This is test-only and does not change production adapter behavior.
+
+
+### Deterministic writer failure-path hardening — PR #59 (2026-12-05)
+
+- Follow-up review identified that an `expect()` before the writer's first barrier could strand the reader forever if opening the file or writing the first half failed.
+- Updated the deterministic writer to retain setup as an `io::Result`, always rendezvous at both barriers, then propagate setup/write errors after the reader has been released. The reader now joins the thread and asserts the writer result explicitly.
+- Follow-up code commit: `9236a014cb1552c2b5db68e8577c7cbd10f3552b`. This changes test synchronization/failure handling only; production adapter behavior is unchanged.
+- No Rust Core Tests or Contract Validation runs are currently returned for either deterministic source commit `ff5eae1...` or latest code head `9236a01...`. Exact-head CI is still pending; the older PR #59 green runs do not validate this new test code.
