@@ -4602,7 +4602,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `security/approval-store-concurrent-consumption` | `d2aa4476c85337b64376b4b9eafae101c3173e0c` | Scoped exact-head concurrency review complete; Rust Core Tests and Contract Validation green on original code head; independent approval, trusted time, durable-store integrity and write-commit coupling pending |
 | `security/approval-store-input-bounds` | `9cedb9ddbbdd80ce8e8132985b788ea20cf6f7ea` | Scoped exact-head review refreshed; challenge-ID byte-length/control-character finding remains open; exact-head CI green but missing regression cases; independent approval and trusted-time/durable-store/write-coupling gates pending |
 | `security/bound-approval-challenge-cache` | `12fe399c5c59cda18a5bb41ee26c28c130970e4b` | Exact-head review refreshed; 1,024-entry cap verified; lock-order inversion and pre-lock clock sampling remain blocking in this branch; descendant PRs #89/#90 contain proposed fixes; exact-head CI green but independent review/stack acceptance pending |
-| `security/invalidate-approval-challenges-on-restart` | `4763e74c1e5c761e5e064d46340587188d0b3523` | Pending: refresh exact-head review |
+| `security/invalidate-approval-challenges-on-restart` | `055a36b0a6eb8a3696c549f821c3b02e819e82dd` | Scoped source review complete at code head `4763e74...`; inherited pre-lock clock defect and missing subprocess restart test block acceptance; independent review pending |
 | `security/linux-intermediate-directory-race-tests` | `c4371895e3d7e447aa05c5a694f2c6d76575c186` | Pending: refresh exact-head review |
 | `security/macos-apfs-filesystem-admission` | `d8efb1841a141319317987746e2e9fbdbc2914ec` | Pending: refresh exact-head review |
 | `security/macos-firmlink-volume-identity` | `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` | Pending: refresh exact-head review |
@@ -5463,4 +5463,29 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 
 ### Next task
 - Continue with the next pending security-sensitive exact-head row in the Coding Review register, after PR #90. Refresh its branch head, PR/base ancestry, unique delta, reviews/threads and exact-head workflows first. Keep **All branches reviewed: NO** until every live branch unique delta and each applicable acceptance gate is complete.
+
+
+
+## Continuation execution — PR #85 process-restart invalidation review (2026-12-05)
+
+### Task and exact-head review
+- Continued from the canonical tracker and selected the next pending security-sensitive item after PR #90: PR #85, `security/invalidate-approval-challenges-on-restart`.
+- Reviewed code head `4763e74c1e5c761e5e064d46340587188d0b3523` against declared base `a89300917000fbc08d0fdfa50d48eef9320f6b62`: 5 commits ahead / 0 behind; merge base equals declared base. The unique delta changes `core/loco-core/src/approval_store.rs` and `docs/security/APPROVAL_TRUST_BOUNDARY.md`.
+- Verified process epoch generation through `OnceLock`, persisted singleton epoch rotation, per-challenge epoch binding, stale-handle rejection, and fail-closed migration of pre-epoch challenge rows.
+- Revalidated the restart test: it invokes `initialize_with_epoch` twice in one test process with injected epoch strings. It verifies takeover/epoch-rotation semantics, but does not spawn a subprocess or exercise the public `open()`/process-entropy path across a real process boundary.
+- Added detailed exact-head findings to `docs/security/APPROVAL_TRUST_BOUNDARY.md`. Review record commit: `055a36b0a6eb8a3696c549f821c3b02e819e82dd`. No runtime code changed.
+
+### Findings, validation and disposition
+- **Inherited blocking freshness defect:** `issue()` and `consume()` sample wall-clock time before SQLite transaction/write-lock acquisition. In `consume()`, lock contention can exceed the remaining challenge lifetime while the operation continues with a stale timestamp. Descendant PR #90 moves clock sampling after lock acquisition, but that fix must be accepted and integrated through the dependency stack; it is not present in PR #85's own code head.
+- Exact-code-head Rust Core Tests [#45325513104](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45325513104) and Contract Validation [#45325513079](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45325513079) both passed. PR #85 has zero formal review submissions and zero inline review threads; its prior author-authored issue comment is not independent security approval.
+- The epoch design assumes one authority owner but does not itself provide process-level exclusion/supervision. Same-user SQLite tampering, rollback, compromised authority, ACLs, IPC peer identity, authenticated user presence and target freshness remain outside this change.
+- **Scoped source review: COMPLETE; acceptance: BLOCKED.** Keep PR #85 draft/open and do not merge until the inherited post-lock freshness issue is resolved in the integrated stack, a subprocess test is added or claims narrowed, single-authority lifecycle is enforced, and independent security review is obtained. Approval remains prototype-only; privileged writes, patch apply/restore and command execution remain disabled.
+
+### Live branch census and coding-review accounting
+- Re-fetched both branch pages: 100 + 90 = **190 live unique branches**. The Coding Review register contains **190 branch rows**, with **0 missing live names** and **0 extra/stale names**. Updated the PR #85 row to its review-record head `055a36b...`; its source review was performed at code head `4763e74...` and the intervening commit is documentation-only.
+- The pending/refresh/unresolved/blocked keyword scan still finds **183 rows**. This is a queue indicator, not an exact count of branches never examined; some rows have scoped reviews but outstanding independent-review, CI, ancestry or security-acceptance gates.
+- **All branches reviewed: NO.** All live branch names are represented, but exact-head unique-delta reviews and applicable CI, ancestry, independent review and acceptance gates remain incomplete. No PRs were merged/closed and no branches deleted.
+
+### Next task
+- Continue to the next pending security-sensitive code branch in dependency order. Refresh the live tracker, branch and PR heads, unique delta, ancestry, reviews/threads and exact-head workflows before selecting the next review. Preserve **All branches reviewed: NO** until all 190 branch deltas and their applicable gates are complete.
 
