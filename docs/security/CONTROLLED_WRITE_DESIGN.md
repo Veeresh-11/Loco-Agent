@@ -41,3 +41,16 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## PR #154 VSIX package-boundary re-review — 2026-12-05
+
+Re-reviewed PR #154 at exact code head `dcb4993530424ee4c828cde7fd6bcf49eaa59643`. The current `.vscodeignore` uses root-owned `src/**` and `core/**` exclusions rather than recursive `**/src/**` and `**/core/**`, preserving similarly named directories in runtime dependencies. The workflow now positively checks the compiled extension entrypoint, package metadata, and the declared production dependency `uuid`; it unpacks the VSIX, resolves `uuid` from the extension root, and executes v4/validate/version smoke assertions. The current `package.json` has `uuid` as its only production dependency, so the positive runtime dependency assertion covers the current declared dependency set.
+
+The archive negative assertions are now scoped to repository-owned source/test/build paths rather than rejecting every nested dependency `src/` or `core/` directory. No additional defect was confirmed in this follow-up diff.
+
+Exact-head Authority Native Artifact Builds [run #45848679359](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45848679359) passed immutable-action validation, all four native builds and artifact uploads, VSIX packaging, native executable membership checks, runtime entrypoint/manifest checks, UUID resolution/execution, negative archive assertions, and VSIX upload. Trusted-main attestation was skipped as expected for a PR event; this is not provenance evidence.
+
+**Stack blocker:** PR #154 is based on old PR #153 code head `33ca68877f087fded146f814c33dc56ded80a550`. Current #153 has advanced to `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2`; compare is 11 ahead / 1 behind and diverged at the old #153 code head. The #153/#154 chain also does not include the latest YAML-aware action-pin validator on PR #145. Reconcile #145 → #152 → #153 → #154 in a git-enabled checkout and rerun exact-head CI before integration.
+
+Package CI is not a dependency security clearance. The separate #155 dependency audit/remediation, independent package/dependency review, trusted-main provenance verification, signing and release acceptance remain required. Keep PR #154 draft/open.
