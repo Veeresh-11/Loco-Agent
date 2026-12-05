@@ -77,3 +77,34 @@ def test_evaluate_rejects_unknown_nested_proposal_field():
     }
     message["proposal"]["trusted"] = True
     assert list(VALIDATOR.iter_errors(message))
+
+
+def valid_error_response(request_id=None):
+    return {
+        "protocolVersion": "1.0",
+        "messageType": "error",
+        "requestId": request_id,
+        "error": {
+            "code": "MALFORMED_MESSAGE",
+            "message": "Unparseable protocol frame",
+            "retryable": False,
+        },
+    }
+
+
+def test_fatal_error_response_allows_null_request_id():
+    assert not list(VALIDATOR.iter_errors(valid_error_response()))
+
+
+def test_error_response_echoes_valid_request_id_when_available():
+    assert not list(VALIDATOR.iter_errors(valid_error_response("eval-1")))
+
+
+def test_error_response_rejects_invalid_non_null_request_id():
+    assert list(VALIDATOR.iter_errors(valid_error_response("not a safe id")))
+
+
+def test_error_response_requires_request_id_field_even_when_null():
+    message = valid_error_response()
+    del message["requestId"]
+    assert list(VALIDATOR.iter_errors(message))
