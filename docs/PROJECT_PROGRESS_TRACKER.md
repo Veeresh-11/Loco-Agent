@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `9ee04929bf320fb08f80b755982a009e7a6fb09e` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `03f266bf02d50e63a094104645a180e0d87fcea6` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-05  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4611,7 +4611,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `security/platform-authenticator-review` | `a53dc3190b7ef6c00243d997e432355f164e04aa` | Pending: refresh exact-head review |
 | `security/random-approval-challenge-nonce` | `f4cc7426cf7e7f2be06f87cb9249a00ccbd95a0f` | Scoped nonce-generation review complete at code head `a893009...`; inherited pre-lock expiry race remains blocking; independent review and stack acceptance pending |
 | `security/typescript-operation-regression-gate` | `c259f411f233d8ccdc915eb3feb94c8841daab3b` | Pending: exact-head review after scanner fixture additions; CI acceptance pending |
-| `security/windows-bounded-file-snapshot` | `60a75fdae54b9311d700613ecb49bd695931a82c` | Scoped current-head review complete; blocking inherited FILE_ID_INFO sentinel gap remains (all-zero/all-ones IDs accepted); exact-head Rust/Contract CI absent; ancestry 23 ahead / 17 behind; independent Windows SDK/FFI review pending |
+| `security/windows-bounded-file-snapshot` | `baf9ccd3b3f7b7abf4c8de14e10cdf00fd66e2d3` | Scoped review finding remediated: code `1442e446...` rejects all-zero/all-ones FILE_ID_INFO IDs and tests ordinary IDs; exact-head Rust/Contract CI still absent; ancestry 23 ahead / 17 behind; independent Windows SDK/FFI review pending |
 | `security/windows-ffi-x64-abi` | `ec043f92a77f97f13397ae68798a2f0a2d8a1878` | Scoped source review complete at code head `87d97215e4a054f803ceeaef55d9bb32669566ee`; exact-head Rust Core Tests #47484483920 and Contract Validation #47484483916 passed; documentation review record is current branch head `ec043f92...`; independent Windows SDK/FFI review remains pending |
 | `security/windows-file-id-info` | `20f4a792a407835d07bc76b093b4c3406e4d7598` | Sentinel remediation implemented at code head `d7e2dee41873e0b80e58ec0638e939564b0a2884`; deterministic all-zero/all-ones/valid-ID tests added; exact-head Actions lookup has no runs/statuses yet; review record is current docs head `20f4a792...`; independent native review and NTFS/secondary-volume gates pending |
 | `security/windows-native-root-prototype` | `e00dcde4605837d44be0ef7ea7a904792aac9b30` | Pending: refresh exact-head review |
@@ -5740,3 +5740,30 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 - No force push, rebase, cherry-pick, workflow dispatch or privileged filesystem action was performed.
 - PR #53 and #66 remain draft/open; no production write, approval or command-execution capability is enabled.
 - **All branches reviewed: NO.**
+
+
+## Implementation continuation — PR #53 FILE_ID_INFO sentinel remediation (2026-12-05)
+
+### Change executed
+- Implemented the next remediation identified in the PR #53 source review on branch `security/windows-bounded-file-snapshot`.
+- Code commit: `1442e44634b86fe18b3bf020e14acfb6a093b877`; changed `core/loco-core/src/windows_root_handle.rs`.
+- Added `WindowsRootError::InvalidFileIdentity` and `validate_file_id()`. The `query_file_identity()` call path now rejects reserved all-zero and all-`0xFF` 128-bit IDs before constructing `WindowsFileIdentity`.
+- Added deterministic test `file_id_validation_rejects_reserved_sentinel_values`: rejects all-zero, rejects all-ones, accepts an ordinary non-sentinel ID. Legacy file-index fallback remains disabled.
+- Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` at documentation commit `baf9ccd3b3f7b7abf4c8de14e10cdf00fd66e2d3`; posted follow-up [PR #53 comment #7443058625](https://github.com/Veeresh-11/Loco-Agent/pull/53#issuecomment-7443058625).
+
+### Validation and disposition
+- Exact-head workflow lookup for code commit `1442e446...` returned no Rust Core Tests or Contract Validation runs. **CI remains pending; no pass is claimed.** The Windows job must execute the sentinel regression once the workflow is run.
+- PR #53 remains draft/open; GitHub reports mergeable=false. Live-base ancestry remains 23 ahead / 17 behind, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. Resolve and inspect the full tree in a git-enabled checkout before any merge/rebase/retarget operation.
+- Independent Windows SDK/FFI/NTSTATUS/`OBJ_DONT_REPARSE` review remains pending. No PR was merged/closed and no branch was deleted.
+
+### Branch inventory and review status
+- Latest paginated live census remains **192 branches** (100 + 92), with **192 canonical Coding Review rows**, **0 missing**, and **0 stale branch names**.
+- Updated the PR #53 row to the latest documentation head and recorded the code remediation separately. The tracker self-row records the immediately preceding tracker commit.
+- **All branches reviewed: NO.** The 192-branch inventory is complete; exact-head code review, CI, ancestry and independent acceptance remain incomplete for numerous branches.
+
+### Next execution order
+1. Obtain exact-head Rust Core Tests and Contract Validation for PR #53 code commit `1442e446...`; verify Ubuntu/Windows/macOS and the two Windows VHDX boundary tests/cleanup.
+2. Obtain exact-head Rust Core Tests and Contract Validation for PR #66 sentinel code commit `d7e2dee...`.
+3. Reconcile PR #53 ancestry against live #52 in a git-enabled checkout and inspect the resolved tree.
+4. Continue the next pending Windows-native review rows and update each corresponding security document and tracker row.
+5. Keep PR #53/#66 draft/open until CI, ancestry, independent review and broader platform gates pass.
