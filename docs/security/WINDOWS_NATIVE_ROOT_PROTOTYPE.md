@@ -54,3 +54,18 @@ Reviewed PR #52 exact head 52cc705ed21a65d039c96ddfda3e3f01cf75f6bc, including c
 **Native ABI gate remains open:** the repr(C) declarations for UNICODE_STRING, OBJECT_ATTRIBUTES, IO_STATUS_BLOCK, and the extern system NtCreateFile declaration are consistent with the documented field/parameter shapes at static review. Still require explicit size/alignment assertions and compile/runtime validation for every supported Windows architecture (at minimum x64; include x86/ARM64 only if claimed), exact NTSTATUS/IoStatusBlock error handling, and an independent Windows-native review. Do not infer universal behavior from one windows-latest run.
 
 **Exact-head validation:** Rust Core Tests run #45169188911 passed on Ubuntu, macOS, and Windows; Contract Validation run #45169189020 passed. The Windows-only tests execute on the Windows runner; the other platform jobs do not exercise Windows APIs. No PR reviews, inline threads, or prior discussion comments were present at review time. PR #52 remains draft/open and is not accepted for merge. No production adapter, file-read, write, approval, or execution path is introduced by this PR.
+
+
+## Review and dependency refresh — 2026-12-05
+
+PR #52's branch has been reconciled with the latest PR #51 design gate using merge commit `adede4ddca427c745161a12b2dea161ece9959c6`. The branch is now 17 commits ahead / 0 behind `security/windows-root-handle-proof`; the latest gate explicitly requires handle-bound NTFS-only admission and rejects a selected workspace that is itself a mounted-folder root.
+
+The existing implementation findings remain open and are not fixed by this parent reconciliation:
+
+1. `GetDriveTypeW == DRIVE_FIXED` checks drive type, not filesystem type. The prototype still needs a handle-bound `GetVolumeInformationByHandleW` query and explicit NTFS-only allowlist, applied to root and descendant handles.
+2. The suite still lacks a true second-volume mounted-folder test, including the case where the selected workspace root is itself the mount-point root. A directory junction test is not equivalent.
+3. Rename tests still accept any `rename(...).is_err()` result; assert the expected sharing/access error and verify original entry/identity remains unchanged.
+4. The symlink test still returns normally when link creation is unavailable; make the skip explicit in CI output or require the capability on the dedicated runner.
+5. Manual FFI layout, NTSTATUS/IO_STATUS_BLOCK handling, and independent native review remain acceptance gates.
+
+The previous Rust Core Tests run #45169188911 and Contract Validation #45169189020 validate the pre-reconciliation code head only. Exact-head validation is required after any implementation changes. PR #52 remains draft/open and is not accepted for merge.
