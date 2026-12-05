@@ -173,10 +173,11 @@ Snapshot adapters are **read-only prototypes**. Their metadata comparisons are b
 
 ## 5. Current follow-up task: Windows symlink reparse-tag coverage
 
-Pull request: pending creation — `test/windows-symlink-reparse-coverage` (stacked on PR #57)  
-Base commit: `c6d74d0319acc237b28ae3bf1e4bec3a499b5d4d`
+Pull request: [#58 — test(windows): cover symlink reparse points in snapshot adapter](https://github.com/Veeresh-11/Loco-Agent/pull/58) (open, draft)  
+Branch: `test/windows-symlink-reparse-coverage`  
+Base: PR #57 branch `test/windows-intermediate-reparse-race`, latest head `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`
 
-PR #57's Windows-only intermediate NTFS junction tests passed on `windows-latest`, alongside the macOS/Ubuntu Rust matrix and contract validation. The PR remains open/draft.
+PR #57's mandatory deterministic junction-window test and roadmap update are now included in this branch's reconciled parent. On PR #57 exact head `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`, Rust Core Tests run [#47470314309](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314309) passed Ubuntu, Windows and macOS; Contract Validation run [#47470314314](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314314) passed. PR #57 remains open/draft.
 
 This follow-up adds two Windows-only snapshot-adapter tests:
 1. Reject an intermediate directory symbolic link before it can redirect traversal to an outside target.
@@ -278,5 +279,5 @@ Until then, preserve the existing TypeScript implementation and keep the new sta
 - Reviewed the two unique test additions in `core/loco-core/src/windows_root_handle.rs`: intermediate directory symlink and final-file symlink, each pointing to an outside sentinel.
 - Both tests require Windows symlink creation to succeed with `expect`, then assert snapshot acquisition returns `AcquisitionFailed`. This is stronger than silently skipping when Developer Mode/privilege is unavailable; the Windows runner must provide the required privilege or the job fails.
 - The tests exercise separate reparse positions (intermediate directory and final file), complementing PR #57's NTFS mount-point junction coverage. No production adapter behavior is changed.
-- Review finding: PR #58 branch is currently behind its updated PR #57 base by two commits. Reconcile the new deterministic-junction test and roadmap update from #57 before treating the stack as current or accepting #58 CI as validation of the latest parent.
+- Parent reconciliation: the latest PR #57 deterministic-junction test and roadmap update are included as the second parent of this merge commit. PR #58 retains its two symlink tests on top; exact-head CI must be rerun after this reconciliation.
 - PR #58 remains open/draft. Scoped diff review only; inherited history and full branch review remain pending.

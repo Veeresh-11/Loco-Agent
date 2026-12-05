@@ -1083,6 +1083,41 @@ mod tests {
             &test_workspace_relative_path(&workspace),
             "windows-race-workspace",
         ).unwrap());
+
+        // Mandatory deterministic attack window: the writer installs a real
+        // junction and blocks until the reader has attempted a capture while
+        // that junction is known to exist. This avoids relying on scheduler
+        // luck from the stress loop below.
+        let attack_ready = Arc::new(Barrier::new(2));
+        let attack_release = Arc::new(Barrier::new(2));
+        let attack_workspace = workspace.clone();
+        let attack_outside = outside.clone();
+        let writer_ready = attack_ready.clone();
+        let writer_release = attack_release.clone();
+        let attack_writer = thread::spawn(move || {
+            let active = attack_workspace.join("nested");
+            let held = attack_workspace.join("nested-held-deterministic");
+            std::fs::rename(&active, &held)
+                .expect("deterministic attack setup must move the original directory");
+            create_junction(&active, &attack_outside);
+            writer_ready.wait();
+            writer_release.wait();
+            std::fs::remove_dir(&active).expect("remove installed junction after reader capture");
+            std::fs::rename(&held, &active).expect("restore original directory after attack window");
+        });
+
+        attack_ready.wait();
+        let request = SnapshotCaptureRequest::new("nested/target.txt", 128).unwrap();
+        let attack_capture = adapter.capture(&request);
+        // Release the writer before asserting so a failed assertion cannot
+        // strand the worker while the test harness joins it.
+        attack_release.wait();
+        attack_writer.join().expect("deterministic junction writer must complete");
+        assert!(
+            matches!(attack_capture, Err(SnapshotPayloadError::AcquisitionFailed)),
+            "capture during a known-installed intermediate junction must fail closed"
+        );
+
         let barrier = Arc::new(Barrier::new(2));
         let writer_workspace = workspace.clone();
         let writer_outside = outside.clone();
