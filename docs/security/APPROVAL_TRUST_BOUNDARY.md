@@ -265,3 +265,28 @@ Exact-head workflow runs for current source head `b44fd8e83133d5b90fcd4fbcf87068
 PR #90 is the proposed descendant remediation: sample both clocks only after acquiring the SQLite write reservation and add deterministic two-connection busy-handler synchronization tests. Treat #90 as a separate exact-head review/validation gate; do not infer its fix is present in #89. The 4,096-row/256-row limits are row/work bounds, not a hard byte-level SQLite/WAL quota. Database ACLs, same-user tamper/rollback defense, WAL/SHM growth and audit retention remain unresolved.
 
 **Disposition:** scoped retention/capacity implementation review refreshed at `b44fd8e83133d5b90fcd4fbcf87068a43554b3f7`; inherited stale-clock issue remains blocking; independent review, current-base ancestry reconciliation and full acceptance remain pending.
+
+
+## Reconciled approval-stack integration and exact-head validation — PRs #189–#190 (2026-12-05)
+
+### Dependency reconciliation
+- PR #189 branch `integration/approval-retention-reconciled` was created from the current PR #88 head `12fe399c5c59cda18a5bb41ee26c28c130970e4b`. It reapplies the PR #89 persistent-retention `approval_store.rs` source snapshot and carries forward the latest PR #88 exact-head review evidence. Compare: 2 commits ahead / 0 behind; merge base equals base.
+- PR #190 branch `integration/approval-sqlite-bounds-reconciled` was created from PR #189 head `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5`. It reapplies PR #90's current `approval_store.rs` and `windows_root_handle.rs` source snapshots and preserves the PR #88/#89 review sections. Compare: 4 commits ahead / 0 behind; merge base equals base.
+- This is a snapshot-based reconciliation onto new draft branches, not a Git rebase or merge of the original PR branches. Original PRs #88, #89 and #90 remain open and unchanged. The integration PRs are the linear candidate stack for subsequent review.
+
+### Scoped source review
+- The reconciled PR #189 delta preserves the 4,096-row persistent challenge cap, 256-row bounded cleanup, 1,024-entry monotonic cache cap, SQLite-transaction → cache-mutex lock order and cache rollback on commit failure. Its own source still samples clocks before the write lock; this is intentionally an intermediate dependency and must not be accepted alone.
+- The reconciled PR #190 source samples wall and monotonic clocks only after acquiring SQLite's IMMEDIATE transaction and validating the active process epoch in both `issue()` and `consume()`. Its file-backed two-connection tests use a busy-handler handshake to prove lock wait before advancing injected clocks; it also tests clock-failure rollback.
+- The 16 MiB page-aware main-database ceiling is enforced through `max_page_count`. The 1 MiB `journal_size_limit` and 128-page autocheckpoint are WAL retention/checkpoint controls, not an instantaneous aggregate DB/WAL/SHM quota; pinned readers can delay WAL reset.
+- The Windows junction-race test counts a rename blocked by `ERROR_SHARING_VIOLATION` (32) as an expected outcome, while unexpected OS errors and failed cleanup/restore remain test failures.
+
+### Exact code-head validation
+- PR #189 code/document integration head `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5`: Rust Core Tests [#47543574398](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47543574398) passed Ubuntu, macOS and Windows; Contract Validation [#47543574371](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47543574371) passed.
+- PR #190 source integration head `d93a92681597ce6b9c0810666b342905da2610d0`: Rust Core Tests [#47543633359](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47543633359) passed Ubuntu, macOS and Windows; Contract Validation [#47543633327](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47543633327) passed.
+- The current PR #190 branch may receive a later documentation-only update; CI claims remain specifically tied to the exact source integration heads above.
+
+### Disposition and residual gates
+- The post-lock freshness remediation and Windows test correction are now present together with the persistent retention and cache-capacity changes on a linear candidate stack, with both integration heads cross-platform green.
+- Neither integration PR has independent security approval. Keep PRs #189 and #190 draft/open; do not merge or enable production approval.
+- Remaining: independent security review; real subprocess restart test and single-authority lifecycle; authenticated platform user presence and IPC identity; private storage ACL/DACL and same-user tamper/rollback model; hard aggregate DB/WAL/SHM quota or explicitly accepted operational limit; backup/recovery and audit retention; target freshness and atomic approval-to-filesystem-commit coupling.
+- Keep privileged writes, patch apply/restore and command execution disabled until these gates are implemented and independently accepted.
