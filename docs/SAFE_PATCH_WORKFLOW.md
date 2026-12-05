@@ -50,4 +50,18 @@ A scoped review of the current TypeScript patch manager and streaming reader ide
 3. **Unbounded provider error bodies:** the streaming error path uses `response.text()` and only then slices 500 characters, which still buffers the entire response. It must consume only a bounded prefix and cancel the reader.
 4. **Unbounded stream framing:** the SSE/NDJSON parser has no maximum buffer, event or total response size. A provider that omits newlines/event delimiters or sends a huge event can grow the extension-host buffer without limit. Add explicit caps and cancel/fail closed when exceeded.
 
-Inline review findings were submitted on PR #6 in review #6200968053. Exact-head workflow runs were not returned for current head `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614`. Current branch comparison against `main` is 48 ahead / 49 behind with merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`; GitHub reports mergeable=true, but the graph is divergent. Keep PR #6 unmerged until the path/handle, bounded-read, streaming-cap, and Rust-authority issues are addressed and the full stack is reconciled.
+Inline review findings were submitted on PR #6 in review #6200968053. The exact-head check at that time found no workflow runs for `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614`.
+
+
+## Exact-head review follow-up — 2026-12-05
+
+Current branch head: `8f882fba2b9fcbc673a5f358cfb2fb4c2e56fc4a`. The current compare against `main` (`270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`) is **49 ahead / 0 behind**, with main as merge base. The previous 48-ahead/49-behind divergent-graph statement above was stale and is superseded by this current comparison. GitHub reports PR #6 mergeable, but mergeability does not resolve the code findings.
+
+Additional bounded-resource findings confirmed at the current head:
+- The command handler reads the selected proposed file completely through `vscode.workspace.fs.readFile` before `PatchManager` checks the 2 MiB patch limit. The size check therefore does not bound the initial allocation.
+- `LOCOAgent.askStream` concatenates every emitted chunk into one `response` string and later stores the complete result without a total-output cap.
+- `consumeModelStream` releases its reader lock in `finally`, but does not cancel the underlying response body when JSON parsing or the consumer callback throws. A provider can continue sending after the consumer has failed.
+
+These are in addition to the existing four inline blocking threads: unbounded target/backup reads, path-based write TOCTOU, unbounded HTTP error bodies, and unbounded SSE/NDJSON framing. Fixes require bounded file/stream reads, total response caps, reader cancellation, and a Rust handle-relative identity-checked commit primitive. The TypeScript patch writer must not be treated as a security boundary or enabled for privileged writes before those controls exist.
+
+No exact-head Actions runs were returned for `8f882fba...`. The earlier Node 20/22 streaming compile/test result on `7ce37bbc...` is historical and does not validate this consolidated head; the retrieval benchmark's five cases remain a smoke-test seed only. Keep PR #6 unmerged pending remediation, exact-head CI, independent review and full feature-stack acceptance.
