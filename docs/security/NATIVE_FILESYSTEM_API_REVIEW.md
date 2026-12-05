@@ -138,3 +138,11 @@ The gate remains limited to x86_64 Windows. It does not establish x86/ARM64 supp
 - Exact-head Rust Core Tests run 47475634365 passed all three jobs: Ubuntu, Windows and macOS. Contract Validation run 47475634397 passed. Windows job 145534287162 completed successfully.
 - No formal review submissions or inline review threads are recorded. This is still not independent Windows SDK/FFI/security approval. The assertions do not independently verify NtCreateFile parameter semantics, IO_STATUS_BLOCK interpretation, OBJ_DONT_REPARSE runtime behavior, or every Windows SDK version.
 - Support claim remains Windows x86_64 only; x86 and ARM64 are explicitly unsupported. Keep PR #64 draft/open pending independent native review and full branch ancestry review.
+
+## PR #64 current-head scoped review — Windows x64 ABI gate (2026-12-05)
+
+- Re-reviewed current PR head `87d97215e4a054f803ceeaef55d9bb32669566ee` against declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`; compare is 6 ahead / 0 behind. The three-file diff contains the Windows x64-only compile gate, adjacent ABI size/alignment/offset assertions, and roadmap/review text.
+- The source assertions cover `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, and `IO_STATUS_BLOCK`/its union. The current source delta matches the already-reviewed ABI guard; no new defect was found in this scoped pass.
+- Exact-head Rust Core Tests [#47484483920](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483920) and Contract Validation [#47484483916](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483916) passed. No formal review submissions or inline review threads were present.
+- Keep Windows support explicitly x86_64 only. This is not independent SDK/FFI approval and does not prove all `NtCreateFile` parameter, NTSTATUS, or `OBJ_DONT_REPARSE` runtime semantics. PR #64 remains draft/open pending independent Windows-native review and the broader filesystem gates.
+- Review discussion: [PR #64 comment #7442929503](https://github.com/Veeresh-11/Loco-Agent/pull/64#issuecomment-7442929503).
