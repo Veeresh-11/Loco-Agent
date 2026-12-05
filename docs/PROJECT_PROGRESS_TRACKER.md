@@ -1356,7 +1356,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 - Live GitHub branch pagination: page 1 = 100; page 2 = 90; total = **190 live branches**, 190 unique names.
 - Existing coding-review table: **190 rows**, 190 unique names; 0 live branches missing, 0 extra/stale names, 0 duplicate rows.
 - **All branches reviewed: NO.** This is a complete name inventory, not a completed source/ancestry audit. Each branch still needs current-head SHA inspection, unique-diff/source review, base/main ancestry comparison, PR/review-thread inspection, exact-head CI and reachability/staleness classification.
-- Row-text status audit: 179 rows contain explicit pending/uncompleted wording; 61 contain scoped-review markers; 43 contain ancestry-only/stale markers. These categories overlap and are not mutually exclusive. No row is being treated as a full branch-level review solely because it has a scoped PR review, green CI or a name in this table.
+- Row-text status audit after PR #109: 178 rows contain explicit pending/uncompleted wording; 62 contain scoped-review markers; 43 contain ancestry-only/stale markers. These categories overlap and are not mutually exclusive. No row is being treated as a full branch-level review solely because it has a scoped PR review, green CI or a name in this table.
 - All 190 live branch names are enumerated below. Keep each branch's current-head and inherited-history status separate; branches that advance after review must be re-reviewed. Do not delete branches based on age or name alone.
 
 | Branch | Branch-level code-review status |
@@ -2765,7 +2765,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 - Live GitHub branch pagination: page 1 = 100; page 2 = 90; total = **190 live branches**, 190 unique names.
 - Existing coding-review table: **190 rows**, 190 unique names; 0 live branches missing, 0 extra/stale names, 0 duplicate rows.
 - **All branches reviewed: NO.** This is a complete name inventory, not a completed source/ancestry audit. Each branch still needs current-head SHA inspection, unique-diff/source review, base/main ancestry comparison, PR/review-thread inspection, exact-head CI and reachability/staleness classification.
-- Row-text status audit: 179 rows contain explicit pending/uncompleted wording; 61 contain scoped-review markers; 43 contain ancestry-only/stale markers. These categories overlap and are not mutually exclusive. No row is being treated as a full branch-level review solely because it has a scoped PR review, green CI or a name in this table.
+- Row-text status audit after PR #109: 178 rows contain explicit pending/uncompleted wording; 62 contain scoped-review markers; 43 contain ancestry-only/stale markers. These categories overlap and are not mutually exclusive. No row is being treated as a full branch-level review solely because it has a scoped PR review, green CI or a name in this table.
 - All 190 live branch names are enumerated below. Keep each branch's current-head and inherited-history status separate; branches that advance after review must be re-reviewed. Do not delete branches based on age or name alone.
 
 | Branch | Branch-level code-review status |
