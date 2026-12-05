@@ -105,3 +105,12 @@ Exact-head Rust Core Tests and Contract Validation must pass before these change
 - Added `#[derive(Debug)]` to `WindowsDirectoryHandle`; its owned `File` member implements `Debug`. This is a test diagnostic/trait-bound correction and does not alter root acquisition, NTFS admission, handle-relative opens, share modes, or authorization behavior.
 - Source fix commit `018c877f2ec74ab87ba29d3adaf9fd5c20a933fa`. PR #52 subsequently advanced to exact head `d78454a8e479ab7f495e4499fa519035d45ea652`; Rust Core Tests `47474043379` and Contract Validation `47474043443` were running at the latest poll. Treat the earlier failed run as superseded only after these exact-head workflows pass and Windows selected-root test plus VHDX detach complete successfully.
 - PR #52 remains draft/open; independent Windows SDK/FFI review and full branch ancestry review remain open gates.
+
+
+## Coding review follow-up — Windows rename assertion CI correction (2026-12-05)
+
+- On implementation head `018c877f2ec74ab87ba29d3adaf9fd5c20a933fa`, Contract Validation run `47473956178` passed. Rust Core Tests run `47473956225` failed only on Windows in `retained_directory_handle_blocks_workspace_rename`: the filesystem operation returned Rust `ErrorKind::Uncategorized`, so the test's `PermissionDenied` kind assertion failed. Ubuntu and macOS jobs passed (94 passed / 1 failed / 1 ignored on Windows). The Windows VHDX fixture setup and detach cleanup both succeeded; the dedicated selected-mounted-root test did not run because the earlier unit-test command failed.
+- Corrected the two workspace/child rename assertions in `core/loco-core/src/windows_root_handle.rs`: removed the overly strict Rust `ErrorKind::PermissionDenied` requirement and retained the direct raw Win32 code check for `ERROR_ACCESS_DENIED` (5) or `ERROR_SHARING_VIOLATION` (32). The checks that original entries remain, moved paths are absent, and handle-relative identity is unchanged are retained.
+- Correction commit: `3f265551279bb752bc0d3abd946b1d412f438cc8`.
+- Exact correction-head workflows: Contract Validation `47474085407` was in progress and Rust Core Tests `47474085799` was pending at the time of this documentation update. No pass claim is made until both conclude successfully and the Windows VHDX test/cleanup steps are inspected.
+- PR #52 remains draft/open. This change corrects the test's platform-specific error-kind assumption; it does not relax the runtime security behavior. Independent Windows SDK/FFI review and full branch ancestry review remain open.
