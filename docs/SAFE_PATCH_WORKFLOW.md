@@ -65,3 +65,12 @@ Additional bounded-resource findings confirmed at the current head:
 These are in addition to the existing four inline blocking threads: unbounded target/backup reads, path-based write TOCTOU, unbounded HTTP error bodies, and unbounded SSE/NDJSON framing. Fixes require bounded file/stream reads, total response caps, reader cancellation, and a Rust handle-relative identity-checked commit primitive. The TypeScript patch writer must not be treated as a security boundary or enabled for privileged writes before those controls exist.
 
 No exact-head Actions runs were returned for `8f882fba...`. The earlier Node 20/22 streaming compile/test result on `7ce37bbc...` is historical and does not validate this consolidated head; the retrieval benchmark's five cases remain a smoke-test seed only. Keep PR #6 unmerged pending remediation, exact-head CI, independent review and full feature-stack acceptance.
+
+
+## Fail-closed status — 2026-12-05
+
+The TypeScript patch-apply and backup-restore entry points are disabled until a Rust-authoritative, handle-relative and identity-checked commit primitive is implemented and reviewed. Modal user approval and path-based re-reads do not close the final target/ancestor replacement race. The UI commands remain registered but return an explicit disabled result; no TypeScript path-based rename is accepted as a security boundary.
+
+The proposed-file read now uses a retained file handle, rejects non-regular files and files larger than 2 MiB, reads at most 2 MiB + 1, and compares handle metadata before and after the read. Provider streams now have 64 KiB line, 256 KiB event, 8 MiB total-response and 500-byte error-detail caps; parse/consumer/limit failures cancel the underlying response reader. Streamed history accumulation is capped at 2 MiB.
+
+These are bounded-resource mitigations, not a substitute for the native write-authority implementation. Exact-head CI and independent security review remain required.
