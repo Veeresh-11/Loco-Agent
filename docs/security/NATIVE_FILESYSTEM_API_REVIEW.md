@@ -181,3 +181,11 @@ Reviewed PR #104 at exact head 8eb89c3e26f4f4f727d1dfad0c18b1ed8064b37a; review 
 Exact-current-head Contract Validation #47503143662 passed; Rust Core Tests #47503143583 passed Ubuntu/Windows/macOS. macOS job #145621443585 reported 129 passed, 0 failed, 1 ignored; the ignored nested APFS test was explicitly invoked and passed, and fixture cleanup succeeded.
 
 Acceptance remains blocked by the unresolved same-volume nested-firmlink criterion, the SF_NOUNLINK vs SF_FIRMLINK semantics discrepancy, issue #74 and independent native security review. The nested APFS mount test is not a substitute for a same-volume firmlink fixture. Add explicit Rust embedded-NUL name/path regression cases. Live parent is 1826835dc057c9331f7c9271459e54ce5e3923a0; PR #104 is 17 ahead / 3 behind and diverged at 15e9a8ce6d7d1a974fc04e369e8fffb899119916, though GitHub reports mergeable=true. Keep draft/open and do not enable runtime capability.
+
+## PR #104 follow-up — embedded-NUL bulk-record regression coverage (2026-12-05)
+
+- The current parser already rejects embedded NUL bytes in both `ATTR_CMN_NAME` and `ATTR_CMNEXT_NOFIRMLINKPATH` payloads by checking the bytes before the final terminator. The previous synthetic fixture suite covered missing terminators but lacked explicit interior-NUL cases.
+- Added `bulk_entry_record_parser_rejects_embedded_nul_in_name_and_path`, using synthetic records with `Sys\0tem\0` in the name and `/Sys\0tem\0` in the path. Both must fail closed.
+- Test-only commit: `75491f372ce0dd96de22e9731ccf47b865d62887`. No production parser behavior changed.
+- Exact-head Rust Core Tests/Contract Validation have not appeared yet for this commit. Keep this follow-up unvalidated until fresh macOS/Linux/Windows Rust and contract gates complete.
+- Existing acceptance blockers remain: same-volume nested-firmlink evidence (or explicit unsupported/fail-closed scope), authoritative reconciliation of observed `SF_NOUNLINK` versus documented `SF_FIRMLINK`, issue #74 and independent native security review. The nested APFS mount test is not a same-volume firmlink test.
