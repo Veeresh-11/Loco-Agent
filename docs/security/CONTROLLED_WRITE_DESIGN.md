@@ -51,3 +51,10 @@ Linux has a stronger initial candidate set of path-resolution controls documente
 - Commits: parser/validator `35f3192e93ae19fbf3b159f63078dfc27a52fde1`; test coverage `97df468019fdbb36638584570d932a97fa268907`; corrected line-terminator test literals `088b6e68c83c45b71c4c708843ece2182094c0fb`.
 - Re-fetched the branch and confirmed the 128-level guard, explicit ASCII validator and actual LF/CR/U+2028/U+2029 test literals. Exact-head TypeScript CI has not yet appeared for the latest commit; do not mark the remediation validated until it passes.
 - Review comment #7431889168 records the findings and fixes. PR #177 remains open pending exact-head CI, full ancestry reconciliation (declared base is 22 commits behind current parent), and independent review. No production write/patch/command capability is enabled.
+
+### Exact-head validation of PR #177 TypeScript remediation — 2026-12-05
+
+- Exact code head `088b6e68c83c45b71c4c708843ece2182094c0fb` passed TypeScript CI #47479024222.
+- Node 20 and Node 22 both passed all three suites, 47 tests each. The RustSidecarClient suite includes the actual trailing LF/CR/U+2028/U+2029 proposal-ID cases, escaped-equivalent duplicate envelope keys, duplicate nested decision keys, and the over-128 nesting response case.
+- Documentation follow-up commit `cfb7697218965101daa6203f768a1880f744599b` records the review findings/fixes; PR comment #7431904454 records the exact-head CI result.
+- PR #177 remains open/non-draft. The declared base is 22 commits behind the current parent; full ancestry reconciliation and independent review remain pending. TypeScript CI success is not a complete branch review or security approval.
