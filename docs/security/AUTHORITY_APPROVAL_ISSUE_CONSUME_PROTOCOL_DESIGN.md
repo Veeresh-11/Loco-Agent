@@ -104,3 +104,39 @@ Never log paths, contents, challenge IDs, handles or raw storage errors. Do not 
 7. Keep privileged operations disabled and obtain independent security review.
 
 **Acceptance criterion:** a 2.1 client can issue and consume a short-lived, single-use binding challenge tied to an exact action and fresh Rust-owned capture; revocation/restart invalidates it; no human-approval claim or privileged operation is enabled.
+
+
+## Scoped implementation-alignment review — 2026-12-05
+
+Reviewed this proposed wire contract against the exact Rust source present on this branch: \`ApprovalStore\`, \`ApprovalChallenge\`, \`CapturedWorkspaceSnapshot\`, the native snapshot adapters, and protocol v2 DTO/session code. The three-event distinction is correct: binding issue, a future independent authenticator ceremony, and binding consume are not interchangeable. \`bindingVerified\` must never become an approval grant or execution capability.
+
+Two implementation prerequisites must be closed before the protocol is wired:
+
+### A. Snapshot freshness currently starts too late
+
+The current \`CapturedWorkspaceSnapshot::new(snapshot, bytes)\` records \`process_monotonic_now()\` when the validated object is constructed. The Linux, macOS, and Windows adapters call \`new\` only after opening, reading, and validating the file. \`ApprovalStore::ensure_snapshot_fresh\` then measures the 30-second age from that construction timestamp. A slow acquisition can therefore take longer than the freshness limit and still appear fresh immediately after construction.
+
+Required fix before handler integration:
+- Capture the monotonic start instant in Rust immediately before the adapter begins acquisition and pass that instant through \`CapturedWorkspaceSnapshot::new_at\`.
+- Reject acquisition that itself exceeds the configured 30-second limit, and reject stale snapshots at both issue and consume.
+- Add a deterministic delayed-adapter test proving an acquisition that exceeds the age limit is rejected even when the store is called immediately after the adapter returns.
+- Apply the same rule to all three platform adapters; do not let a platform-specific path silently retain completion-time stamping.
+
+### B. Challenge storage does not yet bind workspace registration identity
+
+The current \`approval_challenges\` table stores challenge ID, action digest, snapshot digest, expiry, consumed state and process epoch. It has no registration ID or workspace-handle binding. The snapshot digest includes \`workspace_id\`, but that is not the same as the process-local registration capability whose revocation controls access.
+
+Required fix before handler integration:
+- Give each successful workspace registration a fresh, Rust-owned registration identifier distinct from the caller-visible handle and workspace display ID.
+- Store that registration identifier with each binding challenge and require it to match the live registration at consume.
+- Revoke/invalidate every outstanding challenge for the registration atomically when its handle is revoked, the session terminates/EOFs, or the registration is replaced. A new registration must not revive old challenges, even if it points to the same root or display/workspace ID.
+- Add tests for revoke-before-consume, re-register-same-root, stale handle, EOF/shutdown, and concurrent revoke/consume.
+
+### Wire-level failure and compatibility constraints
+
+- The current protocol constant is \`2.0\`; the proposed 2.1 path must negotiate support explicitly during the hello handshake. Unknown or unsupported versions/capabilities must fail closed; 2.0 clients retain only registration/capture/revoke semantics.
+- The store distinguishes \`NotFound\` from \`AlreadyConsumedOrExpired\`. The 2.1 handler must normalize unknown, expired, and consumed challenge IDs to the same public response so the protocol does not expose challenge existence/state.
+- Keep the existing strict DTO rules: no caller-supplied snapshot fields, digests, identity, expiry or timestamp; bounded frames; unique process-lifetime request IDs; no file bytes in responses; no writes, commands, patch application, approval grants or execution tokens.
+- A mismatch must be checked before the atomic consumed-state update. Failed action/snapshot/registration mismatches must not burn a valid challenge unless a separately documented policy deliberately changes this behavior.
+
+No implementation was changed in this documentation-only PR. The above are concrete source-alignment gates, not claims that the issue/consume handler already exists.
