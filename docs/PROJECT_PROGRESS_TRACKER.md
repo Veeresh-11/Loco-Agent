@@ -1743,7 +1743,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `b2ab397d794f0a9b3c3e048ca2e923a9ea2e1357` | Pending — full branch review |
 | `fix/v2-relative-path-byte-limit` | `2e5269b8d64f800c95bccea86e185a90ef09dbc4` | Pending — full branch review |
 | `test/canonical-action-digest-edge-vectors` | `34f51ac1e165ff141e67f44d592aebbb2b72c383` | Pending — full branch review |
-| `test/macos-diagnostic-c-record-fixtures` | `274b928d4ec805da395bb8d05a1e41a7494189b6` | PR #176 scoped-reviewed-with-findings; code head `43402287a16e6aaa5b7f0d16db91962266c2cea7`; Rust Core Tests #47361973514 and TypeScript CI #47361973475 passed, but `isValidId()` still accepts trailing LF/CR/U+2028/U+2029 and `print_path_api_flags()` suppresses descriptor probe after `getattrlistat` syscall error; review comment #7431743265; docs-only follow-up commit `274b928d`; exact-head code findings remain open; independent review pending |
+| `test/macos-diagnostic-c-record-fixtures` | `2ec92763d25a719fe09001456e9591d6820a715d` | PR #176 current head includes remediation code `4b360a3b24d866bea06230679e1a011d809206ea` plus evidence-doc commit `2ec92763`; exact ASCII proposal-ID validator and LF/CR/U+2028/U+2029 tests added; diagnostic continues descriptor query after path API syscall errors with synthetic policy coverage; exact-head CI pending; prior code-head CI #47361973514/#47361973475 passed but does not validate fixes; scoped review comments #7431743265/#7431770046; issue #74 and independent native review pending |
 | `test/macos-nested-system-data-mappings` | `9e36e45b46f4becf4e84fb18d3a465ce84a26257` | Pending — full branch review |
 
 ### Windows native review: PRs #51–#53
@@ -2694,3 +2694,18 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 2. Fix the diagnostic continuation policy so getattrlistat() syscall failure is recorded but does not suppress openat() + fgetattrlist(); add tests proving descriptor probing on syscall failure and omitted attributes, but not malformed buffers.
 3. Re-run TypeScript CI, Rust Core Tests and Contract Validation on the new exact code head; inspect macOS native probe and synthetic fixtures. Keep #174/#175/#176 draft/open until their own exact-head review/CI and inherited issue #74/independent review gates are resolved.
 4. Continue the 186-branch coding-review register; keep **All branches reviewed: NO** until every live branch has current unique-diff and ancestry evidence. Schedule the secondary audit only after implementation work is complete.
+
+## Execution update — 2026-12-05: PR #176 review findings remediated; exact-head CI pending
+
+- Implemented exact ASCII proposal-ID validation in `src/core/rustSidecarClient.ts`; accepted characters are explicitly limited to ASCII letters, digits, period, underscore, colon and hyphen, preserving the 1–128 code-unit bound. Added table-driven tests for trailing LF, CR, U+2028, U+2029 and valid short/maximum-length IDs.
+- Updated `scripts/macos-firmlink-record-probe.c` so a `getattrlistat()` syscall error is recorded but no longer suppresses the independent `openat()` + `fgetattrlist()` probe. Malformed successful result buffers remain an early return; omitted attributes and syscall errors continue. Updated the policy helper and synthetic tests for syscall error, omitted attribute, present attribute and malformed result.
+- Code commits: validator `3f28fb0ea084708b6a72ed195e0687c7fbe9da67`; proposal-ID tests `4b360a3b24d866bea06230679e1a011d809206ea`; diagnostic continuation `b92b4132568f36608eefb059a15679cb5185cce6`; policy fixtures `de7c7eaaf3921d96d0968f41f82a34fa7272f09b`. A final test-source correction is included in code head `4b360a3b24d866bea06230679e1a011d809206ea`.
+- Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` with the remediation details and explicit validation status; documentation commit `2ec92763d25a719fe09001456e9591d6820a715d`. PR #176 current head is `2ec92763d25a719fe09001456e9591d6820a715d` (open/draft).
+- Re-fetched the current branch files and confirmed the explicit ASCII validator, actual line-terminator test literals, two-argument descriptor-continuation policy, syscall-error continuation branch and synthetic test cases are present.
+- Exact-head Rust Core Tests, TypeScript CI and Contract Validation have not yet appeared for the new code/documentation-inclusive head. The earlier green runs #47361973514 and #47361973475 validate only code head `43402287...`, not these fixes. Status: **implemented; exact-head CI pending; not yet accepted**. Do not close the finding until current-head CI passes and the macOS C harness/probe/cleanup steps are inspected.
+- PR #176 remains draft/open. Issue #74 and independent native security review remain unresolved; this diagnostic remains non-authoritative.
+
+### Updated next task
+1. Poll or trigger TypeScript CI, Rust Core Tests and Contract Validation for PR #176 current head; inspect the macOS strict C compile, synthetic parser fixtures, native probe and cleanup. Fix any failures before marking the two review findings closed.
+2. After #176 validates, continue the live 186-branch coding-review register in dependency order; reconcile each branch's current head and unique ancestry before granting review credit.
+3. Keep **All branches reviewed: NO** until all 186 live branches have individually recorded current-head source and ancestry review. Schedule the secondary audit only after implementation tasks are complete.
