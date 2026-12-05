@@ -66,7 +66,8 @@ Native FFI must be isolated in one Windows-only module, with documented safety i
 | Case | Required outcome |
 |---|---|
 | Valid local volume GUID root and ordinary workspace | Open and retain the selected directory handle |
-| Workspace path includes a symlink, junction, mount point, or other reparse point | Reject during component traversal |\n| Selected workspace directory is itself a mounted-folder root | Reject; do not canonicalize directly to the mounted target volume root |
+| Workspace path includes a symlink, junction, mount point, or other reparse point | Reject during component traversal |
+| Selected workspace directory is itself a mounted-folder root | Reject; do not canonicalize directly to the mounted target volume root |
 | Intermediate directory is renamed/replaced during traversal | Continue only through the already-opened parent handle; never escape to replacement path |
 | Final target is replaced after open | Read from the opened file handle; identity describes that handle |
 | UNC, mapped network drive, device namespace, drive-relative path | Reject before filesystem access |
@@ -130,3 +131,12 @@ The two PR #51 design-review findings are now resolved at specification level:
 2. The initial policy for a selected workspace that is itself a mounted-folder root is explicit: reject it. The resolver must preserve the containing volume and mount-point component so the adapter can reject the reparse point during handle-relative traversal; it may not silently substitute the mounted target volume root. If this cannot be proven, initialization fails closed.
 
 This closes the design ambiguity only. It does not implement the resolver or native adapter, and it does not replace the required mounted-folder-root adversarial test in the implementation branch. PR #51 remains draft/open until the later implementation proves both gates on Windows.
+
+
+## Current-head documentation review — PR #51 trusted Windows root gate (2026-12-05)
+
+- Reviewed current PR #51 head `07d4ab0415061f93d0be32cac8d0aeda0c364313` and the complete `docs/security/WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md` specification. This is a design-only PR; it does not implement a native adapter. No exact-head workflow runs are expected evidence of implementation correctness, and none were returned for this head.
+- The current specification explicitly requires a retained volume-GUID root handle, handle-bound NTFS-only filesystem admission, validated one-component handle-relative traversal, post-open reparse/volume checks, rejection of a selected workspace that is itself a mount-point root, bounded final-file capture requirements, and no path-based fallback. The two previous design findings (filesystem query binding and selected-mounted-root ambiguity) are resolved at specification level only.
+- **Documentation defect fixed:** the adversarial acceptance matrix contained a literal escaped newline between the reparse-point row and selected-mounted-root row, corrupting the Markdown table. Replaced it with a real row break; no security policy or implementation behavior changed.
+- PR #51's live ancestry against `security/linux-root-handle-acquisition` is diverged 11 ahead / 3 behind, merge base `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca`; GitHub reports mergeable=true. Reconcile the dependent stack before integration; do not infer conflict-free resolved-tree review from the mergeability flag alone.
+- PR #51 remains draft/open. Independent Windows-native FFI/security review and implementation evidence remain separate acceptance gates. No merge, close, or branch deletion was performed.
