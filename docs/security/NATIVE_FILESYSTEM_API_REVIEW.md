@@ -162,3 +162,16 @@ The hosted macOS firmlink metadata diagnostic still reports `SF_NOUNLINK` rather
 
 The broader merge disposition is unchanged: keep the stack draft until independent review, approval freshness/replay enforcement, controlled Rust writes, Python/TypeScript integration, end-to-end adversarial tests, and packaging/release gates are complete. The successful matrix is hosted-runner evidence for the exact fixtures above, not certification of every filesystem or OS release.
 
+
+
+## Documentation review — PR #78 APFS volume-boundary evidence (2026-12-05)
+
+PR #78's three-file documentation diff was reviewed against PR #77's implementation diff and exact-head CI metadata. The claims in this document are consistent with the inspected code: PR #77 copies Darwin's fixed-width `fsid_t` representation opaquely from `fstatfs`, stores the root descriptor's filesystem identity, and checks each opened descendant directory and final file against it alongside `st_dev`. The tests assert the expected identity difference for both the nested APFS mount fixture and the hosted System/Data `/` versus `/Users` mapping, and require the cross-volume capture to fail closed.
+
+**Exact implementation validation (PR #77 head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`):** Rust Core Tests run [45322641807](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45322641807) passed all Ubuntu, macOS, and Windows Cargo test jobs; Contract Validation run [45322641628](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45322641628) passed; GitGuardian Security Checks passed on the same SHA. These results validate PR #77's implementation head and its tested fixtures only.
+
+**PR #78 documentation-head status:** PR #78 head `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` has GitGuardian Security Checks success only. No Rust Core Tests or Contract Validation workflow/check exists for that SHA. The successful PR #77 runs are inherited implementation evidence, not CI for PR #78. PR #78 is open/draft, three docs changed, five commits ahead and zero behind its declared PR #77 head branch; GitHub reports mergeable/clean. No runtime code changed.
+
+**Security interpretation:** `f_fsid` equality is a volume-boundary control for the tested cross-volume cases. It does not identify every firmlink, does not reject a hypothetical same-volume firmlink on identity alone, and does not establish support for untested APFS layouts, macOS releases, HFS+, network/removable volumes, or other filesystems. The hosted `SF_NOUNLINK` observation is not a substitute for `SF_FIRMLINK`. Keep issue #74 and the general firmlink-confinement claim unresolved until supported native semantics or an explicit fail-closed platform policy and appropriate fixtures are established.
+
+**Review disposition:** no blocking inconsistency was found in the scoped documentation diff. This is a documentation review, not independent approval of the native implementation or the wider security stack; keep PR #78 draft/open and do not merge on the basis of the inherited PR #77 CI.
