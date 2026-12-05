@@ -301,3 +301,13 @@ Reviewed PR #60 exact code head `92d9d75f3cb886da4849f3213f8465292fbab6cf`.
 - Rust Core Tests run #47326588781: Ubuntu, Windows and macOS passed.
 - Contract Validation run #47326588783: passed.
 - The Windows job passing validates the lexical root-admission test on the hosted runner. It does not close the distinct real mounted-folder-root resolver/traversal evidence gap described above.
+
+
+## Current-head review refresh — PR #60 Windows mounted-folder root lexical gate (2026-12-05)
+
+- Current PR #60 head: `9f28bfae42f70db1d2e93b23db718db5689ccbf8`. Compared with previously reviewed code head `43b4397877885a8c5277bb83d642051468ab9a32`, the only new commit changes this roadmap document (9 lines); no source-code or workflow delta.
+- The current source test remains narrow and correctly asserts that a normal DOS workspace path is rejected by `WindowsWorkspaceRoot::open` as `InvalidVolumeGuidRoot`; it also rejects extended drive-letter namespace and UNC strings in the volume-GUID parser. This is lexical/root-admission coverage only, not a real mounted-folder root resolver test.
+- Exact current-head Rust Core Tests [#47470691278](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470691278) passed Ubuntu, Windows and macOS; Windows job `145518295925` completed the core unit-test step. Exact-head Contract Validation [#47470691113](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470691113) passed.
+- Compare against declared base `test/windows-final-file-mutation-race` at `f2e5c0a27ec6cad8a1039a7e4477615d61720718`: 5 ahead / 0 behind, merge base equals declared base; GitHub reports mergeable=true.
+- **Residual acceptance gap:** the test uses an ordinary temporary DOS directory, not a true selected mounted-folder root. It does not exercise the host resolver mapping selected path to volume-GUID plus components, nor prove the actual resolver/adapter rejects a selected mounted-folder root. PR #70's separate secondary-volume traversal test covers a nested mountpoint but does not automatically close this selected-root resolver case. A privileged Windows VM test through the real resolver remains required.
+- No formal independent review approval found. PR #60 remains draft/open; no merge, close or branch deletion.
