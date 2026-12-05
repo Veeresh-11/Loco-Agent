@@ -2875,7 +2875,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/npm-semver-remediation` | Pending — branch-level source review not yet completed |
 | `security/patch-proposal-validation` | Pending — branch-level source review not yet completed |
 | `security/persistent-approval-replay-store` | Pending — branch-level source review not yet completed |
-| `security/persistent-approval-retention` | Pending — branch-level source review not yet completed |
+| `security/persistent-approval-retention` | PR #89 exact head `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`; review #6202254240. Persistent rows capped 4096; cleanup max 256 consumed/expired/old-epoch rows per issuance in IMMEDIATE transaction; cache cap 1024; transaction→cache lock order; commit failure removes cache. Rust #45326697672 and Contract #45326697669 passed. Blocking: issue()/consume() sample wall/monotonic clocks before IMMEDIATE lock; five-second busy wait can make expiry/cleanup stale. Descendant #90 moves samples post-lock and adds synchronized lock-wait tests; #90 macOS CI still cancelled/incomplete. 4 ahead / 0 behind base `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`, mergeable=true. Keep draft/open; not independently accepted |
 | `security/platform-authenticator-review` | Pending — branch-level source review not yet completed |
 | `security/portable-invalid-character-tests` | Pending — branch-level source review not yet completed |
 | `security/portable-snapshot-path-hardening` | Pending — branch-level source review not yet completed |
@@ -5286,4 +5286,17 @@ Reconcile PR #153's Cargo.lock and `cargo build --locked` change onto a clean de
 - Main DB page ceiling 16MiB, WAL journal_size_limit 1MiB retention target and wal_autocheckpoint 128 pages are correctly distinguished. WAL growth can exceed target while checkpoint/reset is blocked. No private directory/ACL, aggregate quota, custom VFS, backup/restore or authenticator is implemented; approval remains prototype-only.
 - PR #90 is 7 ahead / 0 behind declared base security/persistent-approval-retention at 5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9; merge base equals base and GitHub reports mergeable=true. Keep draft/open pending macOS rerun and independent security review.
 - Next task: review PR #89 / security/persistent-approval-retention at its exact current head. Inspect row retention and persistent capacity, process epoch invalidation, transaction ordering, migration behavior, expiry cleanup and exact-head Rust/Contract CI; ensure its live parent contains the post-lock fixes before reconciling.
+- Live branch census remains 190 unique names / 190 register rows. All branches reviewed: NO. No PR merged/closed and no branch deleted.
+
+
+
+## Execution update — 2026-12-05: PR #89 persistent challenge retention source review
+
+- Re-fetched PR #89 at exact head 5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9; reviewed the full approval_store.rs diff, retention tests and approval trust-boundary documentation.
+- Confirmed a 4,096 persisted-row cap, 256-row bounded cleanup per issuance for consumed/expired/old-epoch rows, IMMEDIATE transaction serialization, 1,024-entry monotonic cache cap, consistent transaction→cache lock order and cache removal on commit failure.
+- Submitted scoped current-head review #6202254240. Blocking inherited defect remains: issue() and consume() sample wall/monotonic clocks before acquiring IMMEDIATE transaction; a busy wait can cross expiry and allow stale checks/cleanup. Descendant PR #90 moves both samples post-lock and adds synchronized two-connection busy-handler tests.
+- Exact-head Rust Core Tests #45326697672 and Contract Validation #45326697669 passed. These do not cover the busy-wait expiry gap.
+- The row-count cap is not a byte-level DB/WAL quota; descendant #90 adds the main DB page ceiling and WAL retention target. PR #90's macOS matrix remains cancelled/incomplete and needs rerun.
+- PR #89 is 4 ahead / 0 behind declared base security/bound-approval-challenge-cache at f5ea3aab794ecf752a4c107cfeb325d262fc1e92; merge base equals base and GitHub reports mergeable=true. Keep draft/open; do not accept without #90 remediation and independent review.
+- Next task: review PR #88 / security/bound-approval-challenge-cache at its exact current head. Inspect in-memory deadline cache bounds, monotonic expiry, process epoch, cross-connection single-use transaction ordering and exact-head Rust/Contract CI. Update approval trust-boundary evidence and tracker.
 - Live branch census remains 190 unique names / 190 register rows. All branches reviewed: NO. No PR merged/closed and no branch deleted.
