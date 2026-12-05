@@ -872,15 +872,32 @@ mod tests {
         let borrowed: Vec<&str> = components.iter().map(String::as_str).collect();
         let pinned = root.open_directory_components(&borrowed).unwrap();
 
-        assert!(std::fs::rename(&workspace, parent.path().join("workspace-moved")).is_err(),
-            "the retained directory handle must deny delete-sharing needed for rename");
+        let workspace_moved = parent.path().join("workspace-moved");
+        let workspace_rename_error = std::fs::rename(&workspace, &workspace_moved)
+            .expect_err("retained workspace handle must deny delete-sharing needed for rename");
+        // Windows ErrorKind normalization varies; assert the native status.
+        assert!(
+            matches!(workspace_rename_error.raw_os_error(), Some(5) | Some(32)),
+            "expected ERROR_ACCESS_DENIED or ERROR_SHARING_VIOLATION, got {workspace_rename_error:?}"
+        );
+        assert!(workspace.is_dir(), "original workspace entry must remain present");
+        assert!(!workspace_moved.exists(), "rename must not create the replacement path");
+        let workspace_again = root.open_directory_components(&borrowed).unwrap();
+        assert_eq!(pinned.identity(), workspace_again.identity());
         // Pin the final component itself, then attempt the classic
         // rename-and-replace attack against that exact directory entry.
         let child_path = workspace.join("child");
         let moved_child_path = workspace.join("child-moved");
         let pinned_child = pinned.open_child_directory("child").unwrap();
-        assert!(std::fs::rename(&child_path, &moved_child_path).is_err(),
-            "a retained child handle must deny delete-sharing needed for replacement");
+        let child_rename_error = std::fs::rename(&child_path, &moved_child_path)
+            .expect_err("retained child handle must deny delete-sharing needed for replacement");
+        // Windows ErrorKind normalization varies; assert the native status.
+        assert!(
+            matches!(child_rename_error.raw_os_error(), Some(5) | Some(32)),
+            "expected ERROR_ACCESS_DENIED or ERROR_SHARING_VIOLATION, got {child_rename_error:?}"
+        );
+        assert!(child_path.is_dir(), "original child entry must remain present");
+        assert!(!moved_child_path.exists(), "child rename must not create the replacement path");
 
         // A second handle-relative lookup must still resolve to the same object;
         // the attacker must not be able to substitute a new directory at "child".
@@ -901,8 +918,9 @@ mod tests {
         let workspace = tempfile::tempdir().unwrap();
         let outside = tempfile::tempdir().unwrap();
         let link = workspace.path().join("linked");
-        if symlink_dir(outside.path(), &link).is_err() {
-            // Some Windows runners do not grant symbolic-link creation rights.
+        if let Err(error) = symlink_dir(outside.path(), &link) {
+            // Make missing symlink coverage visible in the Windows job log.
+            eprintln!("SKIP: directory symlink reparse test could not create link: {error:?}");
             return;
         }
 
