@@ -290,3 +290,12 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## Current-head validation refresh — PR #57 Windows intermediate junction race (2026-12-05)
+
+- Current PR #57 head: `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`. Compared with reviewed deterministic source head `679138d2b69cf1ec6dbd67577226c08af6d7bbc9`, the only new commit changes this roadmap document (19 insertions, 0 deletions); no source/workflow delta.
+- Exact-head Rust Core Tests [#47470314309](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314309) passed Ubuntu, Windows and macOS; Contract Validation [#47470314314](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314314) passed. Inspected Windows job `145517057057` logs: both `snapshot_adapter_rejects_intermediate_ntfs_junction` and `intermediate_junction_replacement_race_never_captures_outside_bytes` executed and passed; Windows test result was 99 passed, 0 failed, 0 ignored.
+- The deterministic two-barrier attack window requires the writer to install a real NTFS junction before the reader attempts capture, holds the junction in place until the capture returns, then restores the original directory. The bounded stress phase additionally requires at least one replacement and validates every successful snapshot against the in-workspace bytes and digest. The scoped source review found no new blocking defect in this test-only delta.
+- Compare against the live base branch `test/macos-intermediate-directory-swap-race`: 4 ahead / 2 behind, merge base `459c3f723a88da3fd34f858233ef50bff50f44d7`; GitHub reports mergeable=true. The base has advanced beyond the PR's recorded base SHA, so reconcile the 2 base-side commits in the full dependency graph before integration.
+- The Windows job executes the platform-gated tests on the hosted Windows runner, but this remains test evidence for that runner/configuration, not universal Windows/filesystem assurance or independent native API review. Metadata checks do not establish an atomic content snapshot. PR #57 remains draft/open; no merge, close or branch deletion.
