@@ -55,3 +55,19 @@ Revalidated the live pull request at exact head `659b6c07e2331454a46a74576b48ac3
 Exact-head CI evidence remains Rust Core Tests run [#45323227325](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323227325) and Contract Validation run [#45323227338](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45323227338), both successful. The Rust matrix ran Linux, Windows and macOS jobs; Linux bind/distinct-filesystem, Windows NTFS mountpoint, and macOS nested APFS checks ran on their respective hosts. This validates the existing exact head only; it does not cover the missing identifier-bound cases. No subsequent exact-head run exists.
 
 PR #79 remains draft/open, mergeable=true, with no independent review submissions or inline review threads. **Disposition: scoped review refreshed; blocking challenge-ID input-bound finding still open.** Keep the PR unmerged and do not treat the approval store as production authorization. Trusted time, authenticated approval, protected durable storage/restart semantics, and coupling to filesystem commit remain separate gates.
+
+
+## Challenge identifier input-bound remediation — PR #79 (2026-12-05)
+
+Implemented the previously open challenge-ID bound on the PR #79 branch. The shared `is_valid_challenge_id()` rule now requires a non-empty printable ASCII token of at most 128 bytes. This rejects overlong identifiers, all multibyte UTF-8, whitespace, NUL and other ASCII control characters.
+
+The same validator is enforced in:
+- `ApprovalStore::issue()`, before SQLite insertion;
+- `ApprovalStore::consume()`, before transaction creation or lookup; and
+- `verify_approval_binding()`, so the standalone binding API cannot bypass the store boundary.
+
+Added tests for the maximum accepted length, one byte over the limit, Unicode/multibyte identifiers, NUL/line-feed/DEL controls, and invalid IDs rejected by both store entry points before lookup. Existing digest ASCII/hex and signed-64-bit timestamp validation remains unchanged.
+
+**Code head:** `26cc29fb683e4ccad24f9e6d16c195d4efdea8be` (4 commits ahead / 0 behind declared base `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`). Exact-head Rust Core Tests run #47542985827 is pending and Contract Validation run #47542985885 is queued. Do not mark CI green until both complete successfully and the Rust matrix's Linux, Windows and macOS jobs are inspected.
+
+This closes the previously documented unbounded-ID finding at source level, subject to exact-head CI and independent review. It does not establish trusted time, authenticated approval, protected durable storage/restart semantics, immediate target freshness, or coupling between approval consumption and filesystem commit. PR #79 remains draft/open and prototype-only pending CI and independent review.
