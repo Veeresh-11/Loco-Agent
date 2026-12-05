@@ -4613,7 +4613,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `security/typescript-operation-regression-gate` | `c259f411f233d8ccdc915eb3feb94c8841daab3b` | Pending: exact-head review after scanner fixture additions; CI acceptance pending |
 | `security/windows-bounded-file-snapshot` | `27bc783019f4da570ff436426e2765e2fded8c3c` | Pending: refresh exact-head review |
 | `security/windows-ffi-x64-abi` | `ec043f92a77f97f13397ae68798a2f0a2d8a1878` | Scoped source review complete at code head `87d97215e4a054f803ceeaef55d9bb32669566ee`; exact-head Rust Core Tests #47484483920 and Contract Validation #47484483916 passed; documentation review record is current branch head `ec043f92...`; independent Windows SDK/FFI review remains pending |
-| `security/windows-file-id-info` | `f66ff5545eb8db89ea6591d54089764eecb7d6a4` | Blocking sentinel finding at code head `e94279875c9899741dcb20b5f665bb3337e8143d`: all-zero/all-ones 128-bit file IDs are accepted; remediation and exact-head Rust/Contract CI pending; review record is current branch head `f66ff554...`; independent Windows review pending |
+| `security/windows-file-id-info` | `20f4a792a407835d07bc76b093b4c3406e4d7598` | Sentinel remediation implemented at code head `d7e2dee41873e0b80e58ec0638e939564b0a2884`; deterministic all-zero/all-ones/valid-ID tests added; exact-head Actions lookup has no runs/statuses yet; review record is current docs head `20f4a792...`; independent native review and NTFS/secondary-volume gates pending |
 | `security/windows-native-root-prototype` | `e00dcde4605837d44be0ef7ea7a904792aac9b30` | Pending: refresh exact-head review |
 | `security/windows-ntfs-allowlist` | `bbbbe848903cbd26a457e13420df5b6a4a577607` | Pending: refresh exact-head review |
 | `security/windows-path-validation-cases` | `4ca1bd706f37fcb03bb994c32af94acd487b2f5e` | Pending: refresh exact-head review |
@@ -5656,3 +5656,20 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 1. Remediate the PR #66 sentinel handling and add deterministic tests for all-zero, all-ones and ordinary 128-bit IDs.
 2. Run exact-head Rust Core Tests on Ubuntu, Windows and macOS, plus Contract Validation; inspect the Windows job to confirm the new sentinel tests execute.
 3. Refresh the tracker and native review document with the exact code head and run IDs. Keep PR #66 draft until independent native review and the broader Windows filesystem gates pass.
+
+
+## PR #66 FILE_ID_INFO sentinel remediation — 2026-12-05
+
+- Verified the live branch `security/windows-file-id-info` now contains code commit `d7e2dee41873e0b80e58ec0638e939564b0a2884` and documentation follow-up `20f4a792a407835d07bc76b093b4c3406e4d7598`. The current PR #66 head is the documentation-only commit `20f4a79...`; the source fix is the preceding code commit.
+- Code change: introduced `WindowsRootError::InvalidFileIdentity`; `query_file_identity()` now passes the 16-byte result through `validate_file_id()`; all-zero and all-`0xFF` sentinels fail closed before a `WindowsFileIdentity` is constructed. No legacy file-index fallback was added.
+- Added a deterministic unit test for all-zero rejection, all-ones rejection and acceptance of an ordinary non-sentinel ID. The existing Windows-native identity stability/distinct-file test is retained.
+- Re-fetched the source and security review documents on the live branch and verified the helper, error variant, test and remediation record are present.
+- Exact-head validation: `fetch_commit_workflow_runs` returned no pull-request runs for code commit `d7e2dee...`; push-event lookup also returned none; the Actions runs API filtered by that `head_sha` returned an empty set; combined commit statuses returned no contexts. **CI is not verified and remains pending.** The absence of visible workflow records is not a pass.
+- PR #66 remains draft/open and GitHub reports mergeable=false. The prior review comment is #7442930008. Independent Windows SDK/FFI review, NTFS-only admission and real secondary-volume mount-point validation remain separate acceptance gates.
+- **All branches reviewed: NO.** The live branch census remains 192 names (100 + 92 + 0); this continuation reviews only the Windows x64 ABI and file-identity branches.
+- No PRs were merged or closed and no branches were deleted. Privileged writes, patch application, command execution, approval grants and sidecar launch remain disabled.
+
+### Next action
+1. Obtain an exact-head run of Rust Core Tests and Contract Validation for the sentinel-fix source commit; inspect the Windows job to prove the new regression test executed.
+2. If the Actions event was not generated for the API-created commit, use the normal authorized PR branch push/re-run mechanism; no pass should be inferred from prior commit runs.
+3. After exact-head CI, continue with the next pending Windows native review row, preserving independent review and platform acceptance gates.
