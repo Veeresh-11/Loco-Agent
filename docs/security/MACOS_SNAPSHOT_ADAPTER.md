@@ -82,3 +82,12 @@ Reviewed PR #103 at exact head 1826835dc057c9331f7c9271459e54ce5e3923a0; review 
 Exact-current-head Rust Core Tests #47502793013 passed Ubuntu/Windows/macOS; TypeScript CI #47502792957 passed Node 20/22; Contract Validation #47502793007 passed. The macOS job reported 118 passed, 0 failed, 1 ignored; the ignored nested APFS mount test was explicitly run and passed. The sandbox handshake omitted F_GETPATH capability while retaining the extended no-firmlink path capability.
 
 The branch is 29 ahead / 0 behind its declared live base d30c70c5f485b2905aed78dd16bb593af3089d8b, mergeable=true. Same-volume nested-firmlink acceptance, issue #74 and independent native security approval remain unresolved. The APFS mount test is not a same-volume firmlink test. Keep draft/open; no runtime write/patch/command enablement.
+
+## PR #103 macOS race-test CI correction — 2026-12-05
+
+- Exact PR head `f812249af10bfe2ac2cfd4d3515757efe30736fc` had successful Contract Validation #47506827889 and TypeScript CI #47506827919, but Rust Core Tests #47506827921 failed only on the macOS job.
+- The failing test was `intermediate_directory_swap_never_escapes_retained_workspace_root`. During a concurrent intermediate-path replacement, the pre-open no-firmlink query correctly returned `SnapshotPayloadError::FirmlinkBoundary` for the outside symlink. The test accepted `AcquisitionFailed` only and incorrectly classified this safe fail-closed denial as unexpected. The test's successful-capture assertion already rejects any bytes other than the inside sentinel.
+- Commit `b0fb847bcce6653474db2f5275dd651b4a57104c` updates the test to accept both `AcquisitionFailed` and `FirmlinkBoundary` as fail-closed outcomes. It does not change production adapter behavior.
+- Current code head is `b0fb847bcce6653474db2f5275dd651b4a57104c`; the one commit after reviewed head `1826835dc057c9331f7c9271459e54ce5e3923a0` is test-only. Exact-head Rust Core Tests rerun is pending; do not mark the matrix green until macOS passes.
+- The failed run's macOS job still completed APFS fixture detach/cleanup successfully. Linux and Windows jobs passed; TypeScript CI and Contract Validation passed at `f812249...`.
+- Same-volume nested-firmlink evidence, issue #74 and independent native security review remain outstanding. This test correction is not evidence of broader firmlink confinement or authorization.
