@@ -1525,10 +1525,10 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/windows-final-file-mutation-race` | PR #59 scoped test review completed; finding remains: shared-start barrier does not prove writer/capture overlap; exact-head Rust matrix + Contract Validation passed; full branch ancestry pending |
 | `test/windows-intermediate-reparse-race` | PR #57 deterministic installed-junction capture handshake implemented and source-reviewed; exact-head Rust matrix (Ubuntu/Windows/macOS) and Contract Validation passed; full branch ancestry and independent Windows review pending |
 | `test/windows-junction-race-retry` | PR #119 scoped diff reviewed: bounded 250-attempt retry only for Windows sharing violation 32, 2 ms delay, other errors fail immediately; PR #119 merged; branch is 19 commits behind merged base (no unique active diff); full ancestry review pending |
-| `test/windows-obj-dont-reparse-runtime-probe` | Pending — branch-level source review not yet completed |
+| `test/windows-obj-dont-reparse-runtime-probe` | PR #120 merged; scoped runtime-probe review found weak optional baselines/any-negative status; strengthened in follow-up PR #184 with mandatory positive controls and exact STATUS_REPARSE_POINT_ENCOUNTERED assertions; exact-head CI queued; full ancestry and independent native review pending |
 | `test/windows-preexisting-share-conflict` | PR #65 scoped test review completed; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 | `test/windows-real-volume-mountpoint` | Scoped workflow/test review completed: VHDX-backed secondary NTFS mount fixture is explicitly prepared, exercised via ignored native test, and detached; exact-head Rust matrix + Contract Validation passed; full branch ancestry and independent native review pending |
-| `test/windows-sdk-abi-probe` | Pending — branch-level source review not yet completed |
+| `test/windows-sdk-abi-probe` | PR #117 merged; scoped C11/MSVC SDK ABI probe review completed; exact-head Rust matrix passed including Windows Server 2022/2025 SDK compile steps; branch 26 commits behind current base with no unique diff; full ancestry review pending |
 | `test/windows-symlink-reparse-coverage` | PR #58 scoped test review completed; reconciled with updated #57 via merge commit `2a7df8b`; now 6 ahead / 0 behind base; exact-head Rust matrix + Contract Validation passed; full ancestry and independent review pending |
 | `test/windows-volume-mountpoint-coverage` | PR #60 scoped lexical/root-admission review completed; ordinary DOS/mounted-folder path rejected, but not a real mounted-folder resolver/traversal test; exact code-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 
@@ -1938,3 +1938,34 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - Poll PR #58 exact merge-head workflows (they passed on merge commit `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8`); update if new jobs appear or fail.
 - Continue Windows queue with `test/windows-obj-dont-reparse-runtime-probe` and `test/windows-sdk-abi-probe`, then return to the outstanding real mounted-folder selected-root resolver policy and the remaining platform branches.
 - Keep PRs draft/open until the full dependency chain, exact-head CI, independent review, and final secondary audit are complete.
+
+
+## Execution update — 2026-12-05: Windows native probe and SDK ABI branch reviews
+
+### PR #120 / `test/windows-obj-dont-reparse-runtime-probe`
+- Reviewed PR #120's direct `NtCreateFile` runtime probe and its Windows Server 2022/2025 NTFS evidence. The original test's negative controls were optional: unflagged final/intermediate junction opens could fail without failing the test, and flagged opens accepted any negative NTSTATUS. That weakened the causal assertion that `OBJ_DONT_REPARSE` caused the denial.
+- Strengthened the probe: unflagged final and intermediate junction opens must succeed; the intermediate baseline must read the outside sentinel; flagged final/intermediate opens must return exactly `STATUS_REPARSE_POINT_ENCOUNTERED` and no handle. Ordinary directory/file positive controls remain.
+- Source commit `71dca10d119bff672f7c6b2a8a4c9d29be00bb9b`; documentation commit `6b8332d623698fcf0aeb602fec06ac6cc77b709f`.
+- Reconciled the follow-up branch with current base `test/macos-15-firmlink-matrix` using merge commit `c77f1f5fa64e0982dce4bb1f59155a9fd0a4b0ea` (3 ahead / 0 behind), then opened **PR #184**: [test(windows): require positive controls for OBJ_DONT_REPARSE probe](https://github.com/Veeresh-11/Loco-Agent/pull/184), open/draft.
+- Exact-head Rust Core Tests run [#47470908527](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908527) and Contract Validation [#47470908516](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470908516) were queued at last check. Do not treat prior PR #120 runs as validation of the new assertions.
+- The change is test/documentation-only. The existing Windows Server 2022/2025 observations do not establish a universal `OBJ_DONT_REPARSE` API contract; the documentation caveat and independent native review remain open.
+
+### PR #117 / `test/windows-sdk-abi-probe`
+- Reviewed the unique PR #117 diff: C11 probe includes the installed `windows.h`/`winternl.h` declarations, asserts x64 size/alignment/offset for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, `FILE_ID_INFO`; checks `OBJ_DONT_REPARSE`/valid mask, `FileIdInfo == 18`, and type-checks the `NTAPI NtCreateFile` function pointer.
+- Workflow locates x64 MSVC via `vswhere`, initializes `vcvars64.bat`, and compiles with `/W4 /WX /std:c11`. No actionable defect found in the scoped probe/workflow diff.
+- PR #117 is already closed/merged. Rust Core Tests run #45358148067 passed all nine matrix jobs; the SDK ABI compile step passed on Windows Server 2022 and 2025. The exact C probe commit's branch is now 26 commits behind the current base with no unique active diff; this is a scoped merged-PR review, not a full ancestry review.
+
+### PR #60 documentation refresh
+- Updated `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` on `test/windows-volume-mountpoint-coverage` (documentation commit `9f28bfae42f70db1d2e93b23db718db5689ccbf8`) to reflect exact code-head validation: Rust Core Tests #47326588781 passed Ubuntu/Windows/macOS and Contract Validation #47326588783 passed.
+- The separate acceptance gap remains: the lexical test does not create a real mounted-folder root or exercise the selected-path resolver.
+
+### Current PR #58 and branch census
+- PR #58 reconciled head `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8`: Rust Core Tests #47470532208 passed Ubuntu, Windows and macOS; Contract Validation #47470532234 passed. Compare remains 6 ahead / 0 behind current PR #57 base.
+- Current branch inventory: 186; register rows: 186 unique; missing names 0; stale names 0.
+- **All branches reviewed: NO.** Scoped branch/PR reviews do not replace full source/ancestry review of every branch or independent native security review.
+- No PRs merged/closed and no branches deleted during this execution. PR #117/#119/#120 were already merged before this execution; PR #57/#58/#60/#184 remain open/draft.
+
+### Next task
+- Poll PR #184 exact-head Rust Core Tests and Contract Validation. If Windows Server 2022/2025 jobs pass, verify the stronger assertions ran and update the audit/tracker with exact outputs.
+- Continue remaining Windows review queue with `test/windows-real-volume-mountpoint` (already scoped-reviewed), `test/windows-volume-mountpoint-coverage` (already scoped-reviewed), then unreviewed Windows root-proof/path-validation branches; retain the separate real mounted-folder selected-root resolver gate.
+- Keep all active security/snapshot PRs draft until exact-head CI, independent native review, and the full secondary audit are complete.
