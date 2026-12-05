@@ -10,7 +10,7 @@ class FakeChild extends EventEmitter {
   exitCode: number | null = null;
   signalCode: NodeJS.Signals | null = null;
   killed = false;
-  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
+  mode: 'normal' | 'wrong-id' | 'wrong-proposal-id' | 'duplicate-envelope-key' | 'duplicate-escaped-envelope-key' | 'duplicate-decision-key' | 'excessive-nesting' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation'];
   workspaceHandle = 'a'.repeat(64);
 
@@ -31,7 +31,7 @@ class FakeChild extends EventEmitter {
         response = {
           protocolVersion: '2.0', messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
-          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
+          decision: { contractVersion: '1.0', proposalId: this.mode === 'wrong-proposal-id' ? 'p-2' : 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
         };
       } else if (request.messageType === 'registerWorkspace') {
         response = { protocolVersion: '2.0', messageType: 'workspaceRegistered', requestId: request.requestId, workspaceHandle: this.workspaceHandle };
@@ -45,9 +45,20 @@ class FakeChild extends EventEmitter {
       } else {
         response = { protocolVersion: '2.0', messageType: 'shutdown', requestId: request.requestId, accepted: true };
       }
+      let serialized = JSON.stringify(response);
+      if (request.messageType === 'evaluate' && this.mode === 'duplicate-envelope-key') {
+        serialized = serialized.replace('"protocolVersion":"2.0"', '"protocolVersion":"2.0","protocolVersion":"2.0"');
+      } else if (request.messageType === 'evaluate' && this.mode === 'duplicate-escaped-envelope-key') {
+        serialized = serialized.replace('"protocolVersion":"2.0"', '"protocolVersion":"2.0","protocolVers\\u0069on":"2.0"');
+      } else if (request.messageType === 'evaluate' && this.mode === 'duplicate-decision-key') {
+        serialized = serialized.replace('"proposalId":"p-1"', '"proposalId":"p-1","proposalId":"p-1"');
+      } else if (request.messageType === 'evaluate' && this.mode === 'excessive-nesting') {
+        const nested = '['.repeat(130) + '0' + ']'.repeat(130);
+        serialized = serialized.replace('"decision":{', '"nested":' + nested + ',"decision":{');
+      }
       const frame = this.mode === 'oversized' && request.messageType === 'evaluate'
         ? Buffer.concat([Buffer.alloc(12 * 1024 * 1024 + 1, 0x61), Buffer.from('\n')])
-        : Buffer.from(JSON.stringify(response) + '\n');
+        : Buffer.from(serialized + '\n');
       this.stdout.write(frame);
     });
   }
@@ -76,6 +87,29 @@ describe('RustSidecarClient protocol v2', () => {
   });
 
   afterEach(async () => client.shutdown());
+
+  it.each(['p-1\n', 'p-1\r', 'p-1\u2028', 'p-1\u2029'])(
+    'rejects proposal IDs with trailing line terminators before transport (%s)',
+    async proposalId => {
+      await expect(client.evaluate({ contractVersion: '1.0', proposalId }))
+        .rejects.toThrow(/proposal identifier is invalid/i);
+      expect(child.killed).toBe(false);
+    }
+  );
+
+  it('rejects escaped-equivalent duplicate envelope keys', async () => {
+    child.mode = 'duplicate-escaped-envelope-key';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/invalid UTF-8 or JSON frame/i);
+    expect(child.killed).toBe(true);
+  });
+
+  it('rejects JSON nesting deeper than the Rust authority limit', async () => {
+    child.mode = 'excessive-nesting';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/invalid UTF-8 or JSON frame/i);
+    expect(child.killed).toBe(true);
+  });
 
   it('requires a v2 handshake and correlates a policy decision', async () => {
     const decision = await client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' });
@@ -127,6 +161,27 @@ describe('RustSidecarClient protocol v2', () => {
     child.mode = 'wrong-id';
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
       .rejects.toThrow(/response ID/i);
+  });
+
+  it('rejects a validly shaped decision for a different proposal', async () => {
+    child.mode = 'wrong-proposal-id';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/invalid sidecar decision payload/i);
+    expect(child.killed).toBe(true);
+  });
+
+  it('rejects duplicate keys in the protocol envelope', async () => {
+    child.mode = 'duplicate-envelope-key';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/invalid UTF-8 or JSON frame/i);
+    expect(child.killed).toBe(true);
+  });
+
+  it('rejects duplicate keys in nested decision payloads', async () => {
+    child.mode = 'duplicate-decision-key';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/invalid UTF-8 or JSON frame/i);
+    expect(child.killed).toBe(true);
   });
 
   it('rejects oversized stdout frames', async () => {
