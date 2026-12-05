@@ -159,3 +159,17 @@ Microsoft documents FILE_RENAME_INFORMATION_EX with a RootDirectory handle for r
 ### Result of this first-pass research
 
 No reviewed API description above establishes the required atomic expected-target-identity replacement. This is a bounded conclusion about the documented APIs inspected, not proof that no lower-level or filesystem-specific mechanism exists. The implementation gate therefore remains closed. The next research task is to prototype and adversarially test candidate primitives on supported filesystems, then obtain independent review of their exact guarantees. Until then, Linux/macOS/Windows remain read-only for replacement of existing workspace files; create-only semantics, if pursued, must be separately specified and reviewed.
+
+## First-pass design review findings — PR #188 (2026-12-05)
+
+Reviewed at exact head `abb9e0a3634d0dcbae0281283764f4b7e7c1c02b`; review comment #6201726577. The branch is a clean two-commit descendant of its declared parent `impl/authority-protocol-v2-session-state` at `77d0c78b0e6a07685481ff47cba9a58c65ca427a`. The change is documentation-only; no workflow run was returned.
+
+The review confirms the design's strong boundaries: handle-relative traversal is not confused with conditional replacement; Linux/macOS/Windows rename APIs are not overclaimed; the future operation is bound to Rust-owned registration, fresh capture, target identity/content, canonical action digest and Rust-owned approval; adversarial race/replay/crash cases are enumerated; protocol v2 and the TypeScript patch/restore path remain read-only/disabled.
+
+**Required clarification before implementation:**
+
+1. Define a durable approval/commit state machine. The design must specify how Rust atomically reserves a single-use approval, records an operation ID/commit-in-progress state, and finalizes definite success, definite pre-commit failure, or ambiguous post-commit outcome. A simple consume-after-commit can leave a committed write with an apparently reusable approval after a crash; consume-before-commit can burn approval without a write. SQLite and filesystem replacement are not one atomic transaction. Prove concurrent requests cannot both reach the kernel commit boundary.
+2. For each OS/filesystem, record exact API/flags, documented guarantees, tested kernel/filesystem versions, and barrier-controlled race tests proving expected destination identity is checked at the replacement operation itself.
+3. Specify recovery if replacement succeeds but post-commit identity/flush/cleanup verification fails. Never report ordinary success or blindly roll back; require durable operation state and fresh capture/approval after an indeterminate outcome.
+
+No runtime defect exists in this documentation-only PR. This is an author-associated first-pass review, not independent security approval. Keep PR #188 draft. No workspace write, patch, restore or command capability may be enabled until independent review and platform proof gates pass.
