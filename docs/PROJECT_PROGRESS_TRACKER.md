@@ -4556,7 +4556,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Scoped finding confirmed; parent exact-head CI fails until child checkout fix is incorporated |
 | `ci/lock-authority-cargo-dependencies` | `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` | Scoped source review complete; stack diverged; reconcile and rerun exact-head CI pending |
 | `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | Scoped full unique-delta review complete; cleanup finding remediated in PR #185; independent native review pending |
-| `ci/pin-authority-workflow-actions` | `26dafe4d750432190347aa3c03198ec7cf40963c` | Pending: refresh exact-head review |
+| `ci/pin-authority-workflow-actions` | `5385c688eb3abd14a39a61425b56d51de48bbc4d` | Scoped workflow review complete; checkout credentials disabled; exact code-head CI #47491495866 in progress; toolchain/source audit pending |
 | `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Pending: refresh exact-head review |
 | `ci/vsix-package-boundary` | `f3fc75342967c9acaf24562aa105d9a9658e3374` | Pending: refresh exact-head review |
 | `consolidation/validated-feature-stack` | `8f882fba2b9fcbc673a5f358cfb2fb4c2e56fc4a` | Pending: refresh exact-head review |
@@ -4794,7 +4794,7 @@ Every branch below remains pending unless the dated review register explicitly r
 
 ### Branch inventory and review tally
 - Live census: **188 unique branch names** across the two GitHub branch-list pages. All 188 names are represented in the tracker after adding the duplicate follow-up branch.
-- Six entries from the original 73-branch stale/missing exact-head backlog now have scoped exact-head reviews: `architecture/action-contracts`, `architecture/polyglot-foundation`, `ci/automated-quality-gates`, `fix/authority-action-pin-validation-checkout`, `ci/lock-authority-cargo-dependencies`, and `ci/native-filesystem-platform-matrix`. **67 remain pending** in that original queue. The two fixture-teardown branch records are tracked separately.
+- Seven entries from the original 73-branch stale/missing exact-head backlog now have scoped exact-head reviews: `architecture/action-contracts`, `architecture/polyglot-foundation`, `ci/automated-quality-gates`, `fix/authority-action-pin-validation-checkout`, `ci/lock-authority-cargo-dependencies`, `ci/native-filesystem-platform-matrix`, and `ci/pin-authority-workflow-actions`. **66 remain pending** in that original queue. The two fixture-teardown branch records are tracked separately.
 - **All branches reviewed: NO.** Branch-name census is complete for this snapshot; the repository-wide exact-head review, independent security approvals, stack reconciliation and final secondary audit are not complete.
 - PR #140 exact-head workflow run [#47490484126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47490484126) is now fully successful, including all four native build jobs and VSIX packaging/contents validation.
 - No PRs were merged in this pass. PR #186 was closed unmerged because it duplicated PR #185. No branches were deleted. No privileged production capability was enabled.
@@ -4805,3 +4805,20 @@ Every branch below remains pending unless the dated review register explicitly r
 - Re-polled Rust Core Tests run [#47491258840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491258840) at head `784734cfd080ea11343ad67ba8af2bc580bc3a59`. Six of nine jobs have completed successfully: Ubuntu 22.04/24.04/26.04, Windows Server 2022, macOS 15 arm64, and macOS 26 arm64.
 - Step-level inspection confirms all three Ubuntu jobs passed the real bind-mount boundary test and the hardened Linux teardown step. Both completed macOS arm64 jobs passed the nested APFS mount test and hardened detach step. Windows Server 2022 passed its NTFS volume fixture and cleanup.
 - Windows Server 2025, macOS 15 Intel, and macOS 26 Intel remain in progress. PR #185 stays open/draft; do not mark the remediation fully validated until all nine jobs and the run itself finish successfully.
+
+
+## Follow-up branch review — immutable authority workflow action pins (2026-12-05)
+
+### Branch `ci/pin-authority-workflow-actions` / PR #143
+- Refreshed current branch head to `5385c688eb3abd14a39a61425b56d51de48bbc4d`. Compared with declared base #141 head `171f3c3d4197b463135baf8fd0b018c39a2d3ec5`, it is 5 commits ahead / 0 behind; its unique diff changes the authority native artifact workflow and its review record.
+- Confirmed all six external action references remain full lowercase 40-character commit SHAs (checkout, Rust toolchain, upload/download artifact, setup-node, provenance attestation). The prior exact-head run [#47485984031](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47485984031) passed four native build/stage/upload jobs and VSIX packaging/archive checks; trusted-main attestation was skipped as expected for a PR event.
+- **Finding/remediation:** both checkout steps had relied on default `persist-credentials: true`, leaving the read-only workflow token in local Git configuration for subsequent PR-controlled build/package scripts. Both now explicitly set `persist-credentials: false` in workflow code head `48f2271547afc422a8faccff7a2c46f3c1b7aa89`. Updated the security review note to remove the stale default-true statement. Posted PR #143 comment [#7433752602](https://github.com/Veeresh-11/Loco-Agent/pull/143#issuecomment-7433752602).
+- Exact code-head Authority Native Artifact Builds run [#47491495866](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491495866) was in progress at the last poll; all four native build jobs were still running and package/attestation status was not yet terminal. The later head `5385c688...` changes documentation only; no exact-head run was returned for that docs-only successor.
+- Remaining gates: the Rust toolchain action SHA is immutable but its omitted `toolchain` input still follows moving `stable`; explicit compiler pin is tracked separately. Exact action SHAs and manifest retrieval do not replace complete source/bundled-dependency review. Trusted-main attestation and verification policy remain unexercised. PR #143 stays open/draft and GitHub reports mergeable=false at this check.
+- This is a scoped full unique-delta workflow/documentation review, not independent supply-chain approval or merge authorization.
+
+### Updated branch-review tally
+- **All branches reviewed: NO.** Seven of the original 73 stale/missing exact-head backlog entries now have scoped exact-head reviews; **66 remain pending**. The cleanup branch PR #185 and its duplicate branch record are tracked separately.
+- Live census remains **188 unique branch names**, all represented in the tracker. Branch-name inventory is not code-review completion.
+- PR #185 run #47491258840 remains in progress at its recorded six-of-nine successful jobs; wait for the three remaining Windows/macOS jobs before declaring cleanup validation complete.
+- Next explicit backlog row: `ci/pin-rust-toolchain-version`. Continue with exact current head, compiler version selection and build reproducibility evidence. Keep PR #53's missing exact-head Rust/Contract validation and Windows/Cargo stack divergence as active blockers.
