@@ -4575,7 +4575,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/authenticated-approval-boundary` | `10102fa6bca5eedd92839f098e921dadd57ab210` | Scoped three-document design review complete; current base ancestry 5 ahead/0 behind; independent platform/authenticator review pending |
 | `design/authority-approval-binding-v1` | `bd72f94cf00fea272e1df9987cf60849969e30e5` | Scoped protocol-design/source alignment review complete; current base diverged 2 ahead/13 behind; freshness/registration binding blockers documented |
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
-| `docs/complete-typescript-operation-inventory` | `fc35da3f3942f052795918b6f7ca9309374ec9f6` | Pending: exact-head review of refreshed documentation branch |
+| `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/project-progress-tracker` | `35e94bd3e3834db9cfed33b58c931d48ee852cc9` | Tracker self-update; documentation-only maintenance branch; SHA advances with tracker commits |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
@@ -5327,3 +5327,28 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 2. Select and document exact native candidate APIs per supported filesystem, then add a separately reviewed, isolated native probe with deterministic pre-syscall barriers to the three-OS workflow. Do not use `std::fs::rename` as a proxy for native conditional semantics.
 3. Run and record OS build, kernel, filesystem, mount options, API/flags, file IDs, hashes and error/result for raced and non-raced cases. If no primitive passes, keep existing-file replacement read-only.
 4. Continue exact-head code review for every pending/stale branch; retain **All branches reviewed: NO** until all unique deltas and required evidence are complete.
+
+
+## Continuation execution — PR #98 TypeScript operation inventory exact-head review (2026-12-05)
+
+### Task executed
+- Re-opened the canonical tracker and followed the first pending branch in the coding-review register: `docs/complete-typescript-operation-inventory`, PR #98.
+- Reviewed PR #98 at exact head `fc35da3f3942f052795918b6f7ca9309374ec9f6` against declared base `4acbee29e26fc93896c9f74c6adffe89f4c555cc`: 2 commits ahead / 0 behind, one changed file, 42 insertions. The branch's latest review-record update advances the head to `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` (inventory document blob `310de599e88b652c5f84db3d05ea34c2867752ff`).
+- Re-fetched the base `src/core/ragEngine.ts` and `src/core/locoAgent.ts`. Confirmed that RAG uses `workspace.fs.stat`, skips candidates above 1,000,000 bytes, then separately performs unbounded `workspace.fs.readFile`; the stat threshold is not a hard read cap or same-object identity guarantee. Confirmed the inventory's descriptions of full-file direct reads, direct patch write, and fixed-argument shell-free Git subprocess.
+- No additional actionable defect was established in the documentation correction. Appended exact-head review scope, source verification, limitations and follow-up requirements to `docs/security/TYPESCRIPT_PRIVILEGED_OPERATION_INVENTORY.md` on the PR branch; posted PR #98 comment https://github.com/Veeresh-11/Loco-Agent/pull/98#issuecomment-7438428519.
+
+### Review and validation disposition
+- **Scoped exact-head documentation review: COMPLETE.** The RAG 1 MB wording correction is accurate and important. This does not complete the transitive filesystem/process dependency audit or prove production-safe Rust read acquisition.
+- PR #98 remains draft/open, latest head `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3`, base `4acbee29e26fc93896c9f74c6adffe89f4c555cc`, mergeable=true. Mergeability is not acceptance. No independent review submissions or inline review threads were present. Exact-head PR workflow lookup returned no runs and the head has no status checks; no test/CI pass is claimed.
+- Required follow-up: retained-handle cap-plus-one reads; same-object metadata/identity validation; aggregate RAG file/byte/chunk/retained-text budgets and cancellation; static regression gate for direct/transitive APIs; broader dependency audit; independent security review. Keep TypeScript direct patch writes outside the Rust-authority boundary.
+
+### Live branch census and review status
+- Re-fetched both branch pages: **190 live unique branches**. The explicit tracker table contains **190 unique branch rows**; **0 live branch names are missing** and **0 extra branch-name rows** exist.
+- Refreshed PR #98's row to its latest exact head and recorded the scoped review disposition. One non-tracker branch head changed during this pass (`docs/complete-typescript-operation-inventory`); the tracker self-reference also advances with each tracker commit and is not counted as an unreviewed product delta.
+- **All branches reviewed: NO.** Name coverage is complete, but the register still contains pending exact-head, unique-delta, CI, ancestry, independent-review and acceptance work. No branch is considered reviewed solely because it is listed. Continue from the next pending exact-head row in dependency order.
+- No PRs were merged or closed and no branches were deleted.
+
+### Next task
+1. Continue with the next pending exact-head branch in the register after PR #98; inspect its unique delta, declared base/ancestry, review threads, exact-head CI and inherited findings.
+2. Keep the Rust read path and static TypeScript privileged-operation regression gate as separate acceptance tasks; do not infer completion from this documentation review.
+3. Preserve **All branches reviewed: NO** until every live branch's unique delta and all applicable validation/security evidence are complete.
