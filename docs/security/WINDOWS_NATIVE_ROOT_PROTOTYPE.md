@@ -143,3 +143,13 @@ Reviewed PR #52's five-file change at exact head `a011062146f225b095d70f371c58d6
 ### Disposition
 
 Earlier implementation findings about handle-bound NTFS admission, selected mounted-folder-root coverage, rename assertion specificity and explicit symlink skip visibility are implemented and pass exact-head CI. Keep PR #52 draft/open pending independent Windows-native FFI/security review and subsequent final-file snapshot implementation. No merge, close, branch deletion, or privileged capability promotion.
+
+
+## Current-head review refresh — PR #52 Windows root-handle prototype (2026-12-05)
+
+- Re-fetched PR #52 and the live branch. Current PR head is documentation-only commit `e00dcde4605837d44be0ef7ea7a904792aac9b30`; current source blob for `core/loco-core/src/windows_root_handle.rs` is unchanged from the previously reviewed source tree. Comparing prior reviewed head `a011062146f225b095d70f371c58d6fb30e47db4` to current head shows exactly one changed file: this security note (29 insertions, 0 deletions). No new source-code delta was introduced.
+- Exact-head Rust Core Tests run [#47489414759](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47489414759) completed successfully. Jobs: Ubuntu, Windows and macOS all passed. Inspected the Windows job steps: secondary NTFS VHDX fixture preparation, core unit tests, selected-mounted-folder-root rejection test, and detach/cleanup all completed successfully.
+- Exact-head Contract Validation run [#47489414752](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47489414752) completed successfully; its validation job passed.
+- Current live base comparison against `security/windows-root-handle-proof` is 29 ahead / 0 behind, merge base `07d4ab0415061f93d0be32cac8d0aeda0c364313`; GitHub reports PR mergeable=true. This does not substitute for independent security approval or release acceptance.
+- Existing source findings remain: the manually declared Windows native FFI/ABI (`UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, `NtCreateFile`, handle ownership) still requires independent Windows SDK/FFI review and explicit layout/NTSTATUS/IOSB contract verification. The module remains a root/directory-handle prototype, not a file snapshot adapter; do not enable Windows workspace capture from this PR alone. Tested support evidence is limited to the hosted Windows runner and NTFS VHDX fixture.
+- Formal review history contains only an author-side COMMENTED review; no independent approval was found. PR #52 remains draft/open. No merge, close, branch deletion or privileged capability promotion was performed.
