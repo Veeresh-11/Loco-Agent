@@ -138,3 +138,18 @@ This is direct runtime evidence for the exact user-mode, handle-relative `NtCrea
 ## Review disposition
 
 The static x64 layout comparison found no field-size or offset mismatch in the declarations listed above. This is not independent approval. Keep the Windows FFI and workspace snapshot PR stack draft until the `OBJ_DONT_REPARSE` user-mode contract discrepancy, expanded Windows version matrix, and independent native security review are resolved.
+
+
+## Runtime probe test-strengthening review — 2026-12-05
+
+A scoped source review found that the previous probe allowed unflagged final/intermediate junction opens to fail and accepted any negative status from flagged opens. That meant the test could pass without proving that the unflagged call traversed the junction or that the flagged call failed specifically because of `OBJ_DONT_REPARSE`.
+
+The probe test now enforces both sides of the control:
+- Unflagged final-junction open must return NTSTATUS success and a handle.
+- Unflagged intermediate-junction open must return NTSTATUS success, a handle, and the outside sentinel bytes.
+- Flagged final and intermediate opens must return exactly `STATUS_REPARSE_POINT_ENCOUNTERED` (`0xC000050B`) and no handle.
+- Ordinary directory and file opens with `OBJ_DONT_REPARSE` remain positive controls.
+
+Source commit: `71dca10d119bff672f7c6b2a8a4c9d29be00bb9b`. The exact-head Rust Core Tests and Contract Validation workflows triggered by this source change must pass before this strengthening is accepted. Earlier runs #45362986206 and #45362986234 established successful baseline/flagged statuses on Windows Server 2022 and 2025, but do not validate the new stronger assertions until rerun.
+
+This remains a test-only probe. The runtime evidence is specific to the tested Windows Server builds and does not resolve the narrower public documentation wording or provide a universal API contract. Independent native security review remains required.
