@@ -131,3 +131,10 @@ Before production approval can claim that a person approved the exact action:
 Add adversarial acceptance tests in which the displayed action differs from the challenge digest, the display omits or truncates a security-relevant argument/path/diff, the display is stale while the challenge changes, and a compromised renderer attempts to substitute the action. The test must demonstrate that the user-facing confirmation and Rust-consumed digest cannot diverge.
 
 This is an additional exit gate, not a selected UI or authenticator implementation. The feature remains prototype-only until the trusted-display threat model and platform-specific implementation are independently reviewed.
+
+
+## Current-head scoped review — 2026-12-05
+
+Reviewed the current branch head `494cd5af0b46bd39918c3b92f01bd6dab83cfc35` across the three documentation paths in PR #81. The trust roles and fail-closed protocol remain consistent, and the transaction-display integrity gate above is a necessary additional condition: an authenticator assertion bound to a digest does not prove the user saw that transaction. No authenticator or production protocol is selected.
+
+Current base `security/approval-store-concurrent-consumption` is `a2cad679a5f9e8402c81c5848ff92450c5f19aa7`; the branch is 5 ahead / 0 behind. This is documentation-only, so runtime CI is not applicable. Independent platform-specific authenticator, same-user threat-model and trusted-display review remain mandatory. PR #81 stays draft and prototype-only.
