@@ -41,3 +41,13 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## PR #177 scoped review remediation — 2026-12-05
+
+- Reviewed PR #177's TypeScript sidecar proposal binding and duplicate-key parser. Two gaps were found in the initial unique diff: no explicit nesting limit in the recursive TypeScript JSON scanner (Rust PR #178 uses a 128-level ceiling), and proposal IDs still used the older end-anchored regex that can accept a final line terminator.
+- Added an explicit 128-level JSON nesting guard with depth propagation, matching the Rust parser's limit. Added explicit per-code-unit ASCII allowlist validation for proposal IDs (1–128 chars, letters/digits/period/underscore/colon/hyphen), rejecting trailing LF, CR, U+2028 and U+2029.
+- Added TypeScript tests for the four actual trailing line terminators, escaped-equivalent duplicate envelope keys, and a deeply nested response beyond the Rust authority limit. Existing tests continue to cover duplicate envelope and nested decision keys, proposal decision binding and request correlation.
+- Commits: parser/validator `35f3192e93ae19fbf3b159f63078dfc27a52fde1`; test coverage `97df468019fdbb36638584570d932a97fa268907`; corrected line-terminator test literals `088b6e68c83c45b71c4c708843ece2182094c0fb`.
+- Re-fetched the branch and confirmed the 128-level guard, explicit ASCII validator and actual LF/CR/U+2028/U+2029 test literals. Exact-head TypeScript CI has not yet appeared for the latest commit; do not mark the remediation validated until it passes.
+- Review comment #7431889168 records the findings and fixes. PR #177 remains open pending exact-head CI, full ancestry reconciliation (declared base is 22 commits behind current parent), and independent review. No production write/patch/command capability is enabled.
