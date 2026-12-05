@@ -59,3 +59,12 @@ The Windows test branch adds a real secondary-volume boundary fixture rather tha
 - The previously validated code head `f07175b81f7e6c0526f08c829adb18b6db22dc43` passed Rust Core Tests #45186946850 and Contract Validation #45186946764, including the real secondary NTFS volume-boundary test and detach/mountpoint cleanup. These earlier runs do **not** validate the new cleanup assertions. Exact-head CI for the workflow change is pending; verify the Windows step and cleanup before accepting this remediation.
 - The test still establishes only hosted-runner NTFS secondary-volume behavior. It does not expand the filesystem allowlist or validate ReFS/FAT/exFAT, removable/network filesystems or all filter-driver configurations. Independent Windows SDK/FFI/security review remains required.
 - PR #70 remains draft/open. No merge, close or branch deletion was performed.
+
+
+## Exact-head validation — PR #70 cleanup hardening (2026-12-05)
+
+- Cleanup workflow source commit: `9f0fbc82eda0680850aecbb13e27a91383cd0af7`; current PR/documentation head at this validation record: `1511815d956ba8f0cd0cffec9ab175b49231c41b`.
+- Contract Validation [#47553923034](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553923034) passed.
+- Rust Core Tests [#47553923039](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553923039), attempt 3, completed successfully across Ubuntu, macOS and Windows. The Windows job `145780907400` completed successfully for: secondary NTFS VHDX setup; core tests; explicit `rejects_real_secondary_ntfs_volume_mountpoint` invocation (1 passed); VHDX detach; residual mountpoint check; workspace deletion and post-delete absence check; VHDX deletion and post-delete absence check. Windows core suite reported 106 passed, 0 failed, 1 ignored; the one ignored mountpoint test was then explicitly run and passed.
+- The previous attempts were cancelled; attempt 3 is the accepted exact-head evidence. The cleanup finding is addressed and validated on the hosted Windows runner. This does not establish behavior for non-NTFS filesystems, other Windows versions/drivers, or universal mount-manager semantics.
+- PR #70 remains draft/open. Independent Windows SDK/FFI/security review and full ancestry reconciliation remain pending. No merge, close or branch deletion.
