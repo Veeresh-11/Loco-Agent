@@ -2315,3 +2315,27 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 1. Poll the new exact-head PR #52 workflows for `018c877f2ec74ab87ba29d3adaf9fd5c20a933fa`; if Windows fails, inspect the new log and correct the root cause before proceeding.
 2. Poll the rerun of PR #181's cancelled macOS 26 arm64 job and update exact-head CI status.
 3. Continue the branch register in dependency order with the next pending code-bearing authority/security branch, while retaining the full ancestry audit and secondary audit as final gates.
+
+
+## Execution update — 2026-12-05: PR #52 Windows CI failure triage and correction
+
+### Exact-head CI result for implementation head `018c877f2ec74ab87ba29d3adaf9fd5c20a933fa`
+- Contract Validation run [#47473956178](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47473956178) **passed**.
+- Rust Core Tests run [#47473956225](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47473956225) **failed**. Ubuntu and macOS jobs passed; Windows job failed in `windows_root_handle::tests::retained_directory_handle_blocks_workspace_rename` (94 passed, 1 failed, 1 ignored).
+- Failure evidence from Windows job `145528871128`: `std::fs::rename` returned a Rust `ErrorKind::Uncategorized`, while the test asserted `PermissionDenied`. The failure occurred at the ErrorKind assertion; the subsequent raw Win32 code assertion was not reached. The VHDX fixture creation succeeded and the detach/cleanup step succeeded. The selected-mounted-root test was skipped because the main Windows unit-test command failed before the dedicated invocation step.
+
+### Remediation applied
+- Updated `core/loco-core/src/windows_root_handle.rs` on `security/windows-native-root-prototype` to stop requiring Rust `ErrorKind::PermissionDenied` for the workspace and child rename cases.
+- Both assertions now validate the authoritative Windows raw error code (`ERROR_ACCESS_DENIED` 5 or `ERROR_SHARING_VIOLATION` 32) directly. They retain the stronger checks that the original directory entries remain, no moved path appears, and a second handle-relative lookup resolves to the same object identity.
+- Source commit: `3f265551279bb752bc0d3abd946b1d412f438cc8` (current PR #52 head at the time of this entry). The previous code head `018c877...` is superseded.
+- This is a narrow test assertion correction; it does not weaken the native sharing requirement or accept arbitrary I/O failures.
+
+### Validation status and disposition
+- The corrected exact head `3f265551279bb752bc0d3abd946b1d412f438cc8` has been pushed. No workflow runs were returned for this exact head at the first poll; validation is **pending**, not passed.
+- PR #52 remains open/draft and unaccepted. Do not merge until exact-head Rust Core Tests pass on Windows, Ubuntu and macOS, Contract Validation passes, and the Windows VHDX selected-mounted-root test plus detach/cleanup complete successfully.
+- Independent Windows SDK/FFI and NTSTATUS review and full branch ancestry review remain separate gates.
+
+### Updated next task
+1. Poll workflows for `3f265551279bb752bc0d3abd946b1d412f438cc8`. If they fail, inspect the failing Windows job logs and fix only the demonstrated issue.
+2. Once #52 exact-head validation is green, proceed to PR #53 reconciliation. Do not copy a sibling branch's code without preserving #53's bounded snapshot adapter and reviewing the merged result at its own head.
+3. Continue the 186-branch review inventory recorded in the preceding section. **All branches reviewed: NO.** A branch receives review credit only for its current head SHA and unique ancestry/diff.
