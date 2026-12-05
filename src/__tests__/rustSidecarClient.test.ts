@@ -10,7 +10,7 @@ class FakeChild extends EventEmitter {
   exitCode: number | null = null;
   signalCode: NodeJS.Signals | null = null;
   killed = false;
-  mode: 'normal' | 'wrong-id' | 'wrong-proposal-id' | 'duplicate-envelope-key' | 'duplicate-decision-key' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
+  mode: 'normal' | 'wrong-id' | 'wrong-proposal-id' | 'duplicate-envelope-key' | 'duplicate-escaped-envelope-key' | 'duplicate-decision-key' | 'excessive-nesting' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation'];
   workspaceHandle = 'a'.repeat(64);
 
@@ -48,8 +48,13 @@ class FakeChild extends EventEmitter {
       let serialized = JSON.stringify(response);
       if (request.messageType === 'evaluate' && this.mode === 'duplicate-envelope-key') {
         serialized = serialized.replace('"protocolVersion":"2.0"', '"protocolVersion":"2.0","protocolVersion":"2.0"');
+      } else if (request.messageType === 'evaluate' && this.mode === 'duplicate-escaped-envelope-key') {
+        serialized = serialized.replace('"protocolVersion":"2.0"', '"protocolVersion":"2.0","protocolVers\\u0069on":"2.0"');
       } else if (request.messageType === 'evaluate' && this.mode === 'duplicate-decision-key') {
         serialized = serialized.replace('"proposalId":"p-1"', '"proposalId":"p-1","proposalId":"p-1"');
+      } else if (request.messageType === 'evaluate' && this.mode === 'excessive-nesting') {
+        const nested = '['.repeat(130) + '0' + ']'.repeat(130);
+        serialized = serialized.replace('"decision":{', '"nested":' + nested + ',"decision":{');
       }
       const frame = this.mode === 'oversized' && request.messageType === 'evaluate'
         ? Buffer.concat([Buffer.alloc(12 * 1024 * 1024 + 1, 0x61), Buffer.from('\n')])
@@ -82,6 +87,29 @@ describe('RustSidecarClient protocol v2', () => {
   });
 
   afterEach(async () => client.shutdown());
+
+  it.each(['p-1\\n', 'p-1\\r', 'p-1\\u2028', 'p-1\\u2029'])(
+    'rejects proposal IDs with trailing line terminators before transport (%s)',
+    async proposalId => {
+      await expect(client.evaluate({ contractVersion: '1.0', proposalId }))
+        .rejects.toThrow(/proposal identifier is invalid/i);
+      expect(child.killed).toBe(false);
+    }
+  );
+
+  it('rejects escaped-equivalent duplicate envelope keys', async () => {
+    child.mode = 'duplicate-escaped-envelope-key';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/invalid UTF-8 or JSON frame/i);
+    expect(child.killed).toBe(true);
+  });
+
+  it('rejects JSON nesting deeper than the Rust authority limit', async () => {
+    child.mode = 'excessive-nesting';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/invalid UTF-8 or JSON frame/i);
+    expect(child.killed).toBe(true);
+  });
 
   it('requires a v2 handshake and correlates a policy decision', async () => {
     const decision = await client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' });
