@@ -1,3 +1,5 @@
+import * as fs from 'fs';
+import * as path from 'path';
 import { EventEmitter } from 'events';
 import { PassThrough } from 'stream';
 import type * as cp from 'child_process';
@@ -10,7 +12,7 @@ class FakeChild extends EventEmitter {
   exitCode: number | null = null;
   signalCode: NodeJS.Signals | null = null;
   killed = false;
-  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
+  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' | 'wrong-proposal-id' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation'];
   workspaceHandle = 'a'.repeat(64);
 
@@ -31,7 +33,7 @@ class FakeChild extends EventEmitter {
         response = {
           protocolVersion: '2.0', messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
-          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
+          decision: { contractVersion: '1.0', proposalId: this.mode === 'wrong-proposal-id' ? 'other-proposal' : request.proposal?.proposalId, decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
         };
       } else if (request.messageType === 'registerWorkspace') {
         response = { protocolVersion: '2.0', messageType: 'workspaceRegistered', requestId: request.requestId, workspaceHandle: this.workspaceHandle };
@@ -76,6 +78,29 @@ describe('RustSidecarClient protocol v2', () => {
   });
 
   afterEach(async () => client.shutdown());
+
+  it('matches the shared canonical proposal ID parity vectors', async () => {
+    const fixturePath = path.join(process.cwd(), 'contracts', 'proposal-id-vectors.json');
+    const fixture = JSON.parse(fs.readFileSync(fixturePath, 'utf8')) as {
+      vectors: Array<{ value: string; valid: boolean }>;
+    };
+    for (const vector of fixture.vectors) {
+      if (vector.valid) {
+        await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
+          .resolves.toMatchObject({ proposalId: vector.value });
+      } else {
+        await expect(client.evaluate({ contractVersion: '1.0', proposalId: vector.value }))
+          .rejects.toThrow(/proposal identifier is invalid/i);
+      }
+    }
+  });
+
+  it('fails closed when the sidecar decision is bound to another proposal', async () => {
+    child.mode = 'wrong-proposal-id';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/invalid sidecar decision payload/i);
+    expect(child.killed).toBe(true);
+  });
 
   it('requires a v2 handshake and correlates a policy decision', async () => {
     const decision = await client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' });

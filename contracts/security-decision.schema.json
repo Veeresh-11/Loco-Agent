@@ -9,7 +9,13 @@
   "properties": {
     "contractVersion": { "const": "1.0" },
     "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
-    "proposalId": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "proposalId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$",
+      "not": { "pattern": "[^A-Za-z0-9._:-]" }
+    },
     "decision": { "enum": ["deny", "approval_required", "allow"] },
     "reasonCode": { "type": "string", "pattern": "^[A-Z0-9_]{1,64}$" },
     "message": { "type": "string", "maxLength": 2000 },

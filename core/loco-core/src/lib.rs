@@ -8,6 +8,12 @@ use serde::{Deserialize, Serialize};
 
 pub const CONTRACT_VERSION: &str = "1.0";
 
+/// Canonical proposal ID: 1-128 ASCII bytes from [A-Za-z0-9._:-].
+pub fn is_valid_proposal_id(value: &str) -> bool {
+    !value.is_empty() && value.len() <= 128 &&
+        value.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'_' | b':' | b'-'))
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "type", rename_all = "snake_case", rename_all_fields = "camelCase", deny_unknown_fields)]
 pub enum ProposedAction {
@@ -93,7 +99,7 @@ pub fn evaluate(proposal: &ActionProposal, config: PolicyConfig) -> SecurityDeci
             "UNSUPPORTED_CONTRACT_VERSION",
             "Proposal contract version is not supported.",
         )
-    } else if proposal.proposal_id.trim().is_empty() || proposal.task_id.trim().is_empty() {
+    } else if !is_valid_proposal_id(&proposal.proposal_id) || proposal.task_id.trim().is_empty() {
         (
             DecisionKind::Deny,
             "MISSING_IDENTIFIERS",
@@ -200,6 +206,17 @@ mod tests {
             action,
             created_at: "2026-11-18T00:00:00Z".into(),
             reason: None,
+        }
+    }
+
+    #[test]
+    #[test]
+    fn proposal_id_matches_shared_cross_language_parity_vectors() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!("../../../contracts/proposal-id-vectors.json")).unwrap();
+        for vector in fixture["vectors"].as_array().unwrap() {
+            let value = vector["value"].as_str().unwrap();
+            let expected = vector["valid"].as_bool().unwrap();
+            assert_eq!(is_valid_proposal_id(value), expected, "proposal ID vector: {value:?}");
         }
     }
 

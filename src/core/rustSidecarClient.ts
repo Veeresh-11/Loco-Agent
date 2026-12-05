@@ -67,6 +67,9 @@ export class RustSidecarClient implements vscodeDisposable {
   }
 
   async evaluate(proposal: JsonObject, signal?: AbortSignal): Promise<SidecarDecision> {
+    if (typeof proposal.proposalId !== 'string' || !isValidProposalId(proposal.proposalId)) {
+      throw new Error('Proposal identifier is invalid.');
+    }
     const response = await this.request({
       messageType: 'evaluate',
       proposal
@@ -79,7 +82,8 @@ export class RustSidecarClient implements vscodeDisposable {
     }
     const decision = response.decision;
     if (decision.contractVersion !== POLICY_CONTRACT_VERSION ||
-        typeof decision.proposalId !== 'string' || decision.proposalId.length < 1 || decision.proposalId.length > 128 ||
+        typeof decision.proposalId !== 'string' || !isValidProposalId(decision.proposalId) ||
+        decision.proposalId !== proposal.proposalId ||
         !['deny', 'approval_required', 'allow'].includes(String(decision.decision)) ||
         typeof decision.reasonCode !== 'string' || !/^[A-Z0-9_]{1,64}$/.test(decision.reasonCode) ||
         typeof decision.message !== 'string' || decision.message.length > 2000) {
@@ -437,6 +441,11 @@ function isObject(value: unknown): value is JsonObject {
 
 function isValidId(value: string): boolean {
   return value.length >= 1 && value.length <= 128 && /^[A-Za-z0-9._:-]+$/.test(value);
+}
+
+/** Canonical cross-language proposal ID: 1-128 ASCII bytes in [A-Za-z0-9._:-]. */
+function isValidProposalId(value: string): boolean {
+  return value.length >= 1 && value.length <= 128 && !/[^A-Za-z0-9._:-]/.test(value);
 }
 
 function delay(milliseconds: number): Promise<void> {
