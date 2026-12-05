@@ -114,3 +114,27 @@ At exact head `36bbc51c4c6934438c18e5400d265857efc5182e`, two diagnostic/validat
 Exact-head TypeScript CI [#46564420565](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46564420565) passed Node 20/22 (3 suites, 34 tests each). Rust Core Tests [#46564420777](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46564420777) passed Ubuntu, macOS and Windows; the macOS job compiled and ran the synthetic fixture harness and completed APFS fixture cleanup. No Contract Validation run is associated/confirmed for this exact head. The passing tests do not cover the two findings.
 
 Review details are recorded in [PR #176 comment #7415459064](https://github.com/Veeresh-11/Loco-Agent/pull/176#issuecomment-7415459064). Keep PR #176 draft/open until both issues are corrected and exact-head CI is rerun. These are diagnostic/validation findings, not evidence that the native production authorization boundary has been independently accepted. Issue #74 and the separate approval-store post-lock freshness gate remain open.
+
+
+## Current-head review — PR #174–#176 diagnostic parser chain (2026-12-05)
+
+### PR #174 request/parser mismatch — branch-local finding
+
+At PR #174 exact head `8efafe468260b6a9edfa54132a2225b117cd3c57`, the parser requires the returned `forkattr` bitmap to include `ATTR_CMNEXT_NOFIRMLINKPATH`, but the live `getattrlistbulk` request in that branch sets only `commonattr` and does not set `attrs.forkattr`. The diagnostic therefore does not request the path attribute that its parser requires. No exact-head CI run was found for this SHA. PR #175's descendant code explicitly sets `attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH` and calls `getattrlistbulk(..., FSOPT_ATTR_CMN_EXTENDED)`; the correction applies to that descendant, not retroactively to #174's own head. Keep #174 unaccepted/superseded; do not port its request as-is.
+
+### PR #175 request/parser parity
+
+At exact head `53d9285c7b1410431c095b786f9e1434473ef6c9`, the bulk request sets the required fork attribute and uses extended common-attribute mode, matching the parser's required returned bitmap. Checked record parsing includes overflow-safe addition, reference/payload bounds, alignment, required attributes, per-entry error handling, exact terminators, absolute path validation, overlap rejection and bounded cursor advancement. Rust Core Tests #46455375665 passed Ubuntu, macOS and Windows. This validates the Rust matrix but does not establish a native runtime execution of the standalone probe or independent security approval. A prior scoped review also records the remaining descriptor-query suppression on path API syscall failure in descendant #176.
+
+### PR #176 current-head findings
+
+Reviewed exact head `43402287a16e6aaa5b7f0d16db91962266c2cea7` on `test/macos-diagnostic-c-record-fixtures`, based on `fix/macos-diagnostic-probe-record-bounds-v2` head `53d9285c7b1410431c095b786f9e1434473ef6c9`.
+
+Two findings remain open:
+
+1. The parent-side TypeScript `isValidId()` still uses `/^[A-Za-z0-9._:-]+$/`. JavaScript's `$` can match before a final line terminator, so trailing LF, CR, U+2028 or U+2029 may pass this check although Rust's byte/ASCII validator rejects them. Add exact ASCII validation and parity tests. PR #177 adds proposal-ID correlation and recursive duplicate-key rejection, but its current diff still uses the same validator and does not resolve this specific edge case.
+2. `print_path_api_flags()` logs a `getattrlistat()` syscall error and returns before attempting the independent `openat()` + `fgetattrlist()` observation. Preserve the error and continue to the descriptor query when possible; distinguish syscall failure, omitted attribute and malformed returned buffer in tests.
+
+Exact-head Rust Core Tests #47361973514 and TypeScript CI #47361973475 passed on current #176 head. These tests do not cover the two findings; no Contract Validation run is confirmed for this head. No formal review submissions or inline review threads are present. Review comment [#7431743265](https://github.com/Veeresh-11/Loco-Agent/pull/176#issuecomment-7431743265) records the scoped review.
+
+**Disposition:** #176 is scoped-reviewed-with-findings, not accepted. Keep it draft/open until both issues are corrected and exact-head validation is rerun. The probe remains diagnostic-only. Issue #74, same-volume firmlink evidence and independent native security review remain open.
