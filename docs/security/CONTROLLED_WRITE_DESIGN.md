@@ -531,3 +531,25 @@ Reviewed PR #179 at current head `8cb89713d81aee1ceb95bff5a606d0b41291166a`; rev
 All code-head workflows passed: Rust Core Tests [#47387739901](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387739901) (9/9); TypeScript CI [#47387740104](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387740104) (Node 20/22); Contract Validation [#47387739935](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387739935); Native Artifact Builds [#47387740534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47387740534) attempt 2 (5/5, including macOS arm64 and VSIX packaging).
 
 The live PR base branch is `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #179 is 10 ahead / 9 behind, diverged at old declared base `e5783e853dc47c5d0c51517485c11e4c81643b41`, and GitHub reports `mergeable=false`. Keep draft/open pending base ancestry reconciliation and independent review. This scoped author-associated review is not independent security acceptance.
+
+
+## Security follow-up — immutable proposal snapshot and response binding (PR #179, 2026-12-05)
+
+A follow-up review found a concrete asynchronous mutation window in `RustSidecarClient.evaluate()`:
+- It validated `proposal.proposalId` at method entry.
+- It then awaited sidecar startup/request handling while retaining the caller-owned mutable proposal object.
+- The request was serialized only after that await, so a caller could mutate the proposal ID or other fields after invoking `evaluate()` but before transport.
+- The response binding also compared `decision.proposalId` to the same mutable object property. A caller mutation could therefore make a mismatched sidecar response appear to match.
+
+### Remediation committed
+- Commit `29f179f66823aea9c94b013e8a6524a0893ae864` snapshots the proposal synchronously using JSON serialization/parsing before the first await, rejects non-object/non-serializable/oversized payloads, validates the ID from the snapshot and sends only the snapshot.
+- Commit `7dadea24ffb8a1ef6b6f9452769fab190437e203` binds the response to the captured immutable `requestedProposalId`, not the caller's object after the await.
+- Commit `17ac1e3c30403655c2fa04ce4ec682b83469dae7` adds a regression test: the fake sidecar returns a different proposal ID while the caller mutates the original proposal immediately after invocation. The test asserts the sidecar received the original ID and the mismatched response causes fail-closed termination.
+- Commit `2daad13db6764441b3c0a6f4238b3810f3dd6151` removes the duplicate consecutive `#[test]` attribute on the shared Rust vector test.
+
+### Validation status
+- Current PR head at this record: `2daad13db6764441b3c0a6f4238b3810f3dd6151`.
+- GitHub Actions workflow-run lookup for this exact head returned no workflow runs. Commit combined status is `pending` with zero legacy statuses. The only visible check run is GitGuardian Security Checks, completed successfully with no secrets detected. Do not describe Rust, TypeScript, schema or packaging CI as passed for this change until exact-head workflows complete.
+- Earlier green CI on code head `f6d6b90144d4e494d9bf9fcf31a976d29cf4a7f8` predates this mutation-window fix and does not validate the new code.
+- PR #179 remains draft/open. Against the current live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`, it is 11 commits ahead / 9 behind and diverged at the old declared base `e5783e853dc47c5d0c51517485c11e4c81643b41`; GitHub reports `mergeable=false`.
+- No independent review approval is present. This remediation is author-associated and remains pending fresh exact-head Rust/TypeScript/Contract/Native Artifact CI, base ancestry reconciliation and independent security review.
