@@ -69,3 +69,12 @@ The client parser scans raw response frames before object materialization, decod
 Exact code-head TypeScript CI [run #47479024222](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47479024222) passed Node 20 and 22, three suites and 47 tests on each. The current head adds documentation only.
 
 The live parent branch is at `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #177 is 8 ahead / 26 behind and diverged from that parent, and GitHub reports `mergeable=false`. Keep PR #177 open pending ancestry reconciliation, independent security review and final cross-language audit.
+
+
+## Current-head review refresh — PR #177 TypeScript sidecar parser (2026-12-05)
+
+Reviewed PR #177 at current head `fe4116d47ea80f5faa685c0fffde6c4df143cebd`; review comment #6202120192. This head is documentation-only after tested code head `088b6e68c83c45b71c4c708843ece2182094c0fb`. No blocking correctness defect found. The TypeScript raw-frame scanner rejects decoded/escaped duplicate keys before JSON.parse, recursively checks arrays/objects, rejects trailing content and enforces depth 128. Proposal IDs use an explicit 1–128 ASCII allowlist; outbound IDs and returned decision IDs are bound exactly.
+
+TypeScript CI [#47479024222](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47479024222) passed Node 20 and 22, three suites and 47 tests each on the code head. A non-blocking resource-hardening recommendation is to cap per-object or total visited keys to limit transient Set memory amplification from a key-dense 12 MiB frame; coordinate with PR #178's Rust parser budget recommendation.
+
+The live parent is `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #177 is 9 ahead / 26 behind, diverged at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`, and GitHub reports `mergeable=false`. Keep open pending ancestry reconciliation and independent review.
