@@ -159,10 +159,11 @@ mod tests {
         let (descriptor_opened_tx, descriptor_opened_rx) = mpsc::channel();
         let (replacement_done_tx, replacement_done_rx) = mpsc::channel();
         let writer_target = target.clone();
+        let second_writer = second.clone();
 
         let writer = thread::spawn(move || {
             descriptor_opened_rx.recv().expect("capture must open and inspect target first");
-            std::fs::write(&replacement, &second).unwrap();
+            std::fs::write(&replacement, &second_writer).unwrap();
             std::fs::rename(&replacement, &writer_target).unwrap();
             replacement_done_tx.send(()).unwrap();
         });
