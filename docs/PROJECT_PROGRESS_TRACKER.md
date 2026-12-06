@@ -6346,9 +6346,12 @@ Review PR #25 / `security/workspace-snapshot-contract-v1` at exact live head `b0
 ### Coding-review register and repository-wide branch status
 | Branch | Current head | PR association | Coding review status | Next review / exit gate |
 |---|---|---|---|---|
-| test/canonical-action-digest-edge-vectors | e18d97c8847dd48f518e44597944760e64ca45af (implementation/test head bf88ec4c6a715ecb1c650b5cc2a6fbdc8fe38a5f) | PR #182 | Scoped implementation and contract review updated; u64 finding remediated in code; exact-head CI and independent review pending | Run Contract Validation, TypeScript Node 20/22 and Rust Core CI on the updated branch; reconcile 24-ahead/4-behind parent history and obtain independent review |
+| test/canonical-action-digest-edge-vectors | ece43af034c6a1d13c656d44987824715de4cb68 (latest fix commit; TypeScript prefix fix is its direct ancestor) | PR #182 | Scoped source review found and fixed malformed TypeScript NUL prefix and incorrectly escaped Python optional-marker test expectations; u64 input-domain fix remains; exact-head CI and independent review pending | Run Contract Validation, TypeScript Node 20/22 and Rust Core CI on exact head ece43af; reconcile 27-ahead/4-behind parent history and obtain independent review |
+| fix/approval-registration-generation-lifecycle | Current head SHA not resolved in this inventory pass | PR #194 | Pending exact-head source review; branch newly reconciled into coding-review register | Inspect generation binding, invalidation lifecycle, concurrency/restart behavior, challenge registration and exact-head CI |
+| fix/protocol-v21-fail-stop-contract | Current head SHA not resolved in this inventory pass | PR #195 | Pending exact-head source review; branch newly reconciled into coding-review register | Inspect protocol v2.1 fail-stop states, partial-frame/error handling, shutdown/timeout behavior, state cleanup and adversarial tests |
+| fix/v21-raw-json-parser-integration | Current head SHA not resolved in this inventory pass | PR #196 | Pending exact-head source review; branch newly reconciled into coding-review register | Inspect bounded parser integration, duplicate-key rejection, raw-byte/member/depth limits, fail-closed behavior and exact-head CI |
 
-- Re-enumerated all live branch pages: 100 + 95 + 0 = 195; 195 unique names, zero duplicates. Compared all 195 live names against the complete canonical tracker text: 195 represented, zero missing.
+- Re-enumerated all live branch pages: 100 + 98 + 0 = **198 unique branch names**, zero duplicates. Compared the live names against the tracker before this update: 195 represented and three missing; the three missing branches are now added to this coding-review register.
 - The existing coding-review register/history continues to carry the other branch rows; do not interpret inventory membership as review completion. Any branch without an exact-current-head source and unique ancestry review remains pending in its existing row. Continue updating those rows as reviews occur; do not delete historical snapshots.
 - **All branches reviewed: NO.** This pass refreshed PR #182 only. The 195-branch census is complete, but full exact-head source review, unique-commit/ancestry review, CI applicability and independent review are not complete for every branch.
 - No PR merged or closed, no branch deleted, and no privileged write/patch/command capability enabled.
@@ -6545,3 +6548,29 @@ Review PR #17 / `security/canonical-action-digest-v1` at exact live head `ac55ef
 - The existing Coding Review register already contains the 198 live names, including `test/canonical-action-digest-edge-vectors`; no branch name needed to be added in this pass.
 - **All branches reviewed: NO.** A census/register entry is not a source review. Many branches still require review against their exact current head, unique commits, parent ancestry, CI, review discussions and security impact.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #182 exact-current-source review and branch-register reconciliation
+
+### PR #182 current-head source review
+- Re-fetched all relevant files from `test/canonical-action-digest-edge-vectors` and reviewed the TypeScript, Python, Rust, shared fixture, test consumers and CI workflow wiring.
+- Found a blocking cross-language encoding defect in `contracts/examples/canonicalActionDigest.ts`: the TypeScript prefix literal contained a double-escaped `\\\\0`, which encoded a literal backslash followed by `0`, not the required NUL byte. This would make TypeScript digests diverge from the normative Python/Rust prefix and fail shared digest vectors. Fixed the source literal to the actual NUL escape `\\0`.
+- Found a test defect in `contracts/examples/test_canonical_action_digest.py`: two expected optional-marker literals were double-escaped, testing the printable bytes `\\x01` rather than the single marker byte `0x01`. Fixed both expectations to use the actual Python byte escape `\\x01`.
+- Fix commits are on the PR branch; latest head is `ece43af034c6a1d13c656d44987824715de4cb68`. Verified the fetched TypeScript source now contains one escape before zero and the Python tests now contain one escape before x01. The normative v1 prefix, variant tags, field order, integer encoding and digest format are unchanged.
+- Reconfirmed the u64 input-domain remediation: TypeScript accepts safe nonnegative number or bigint across u64; Python rejects bool/float/negative/out-of-range; Rust uses typed u64 and tests endpoints. Shared fixture is consumed by TypeScript Jest, Node 24, Python and Rust.
+- **CI status:** no Contract Validation, TypeScript CI or Rust Core Tests workflow run is visible for latest head `ece43af...`. Earlier green runs predate the current workflow wiring and numeric-domain/fix changes; they do not validate this latest source. Exact-head CI remains pending.
+- **Ancestry status:** comparing latest head `ece43af...` against live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f` is 27 ahead / 4 behind, merge base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; GitHub reports diverged and PR mergeable=false. Do not merge or force-update around this divergence.
+- No independent review approval or inline review threads are present. Posted the source finding and fixes to PR #182 discussion. Keep draft/open pending exact-head CI, ancestry reconciliation and independent security review.
+- Security boundary remains unchanged: digest equality identifies canonical action bytes only; it is not approval, identity, authorization or filesystem acquisition proof.
+
+### Live branch census and coding-review register reconciliation
+- Live GitHub branch search returned 100 + 98 + 0 = **198 unique branches**, with no duplicates.
+- The tracker contained 195 of those names before this update. Added the three missing branch rows to the existing coding-review register: `fix/approval-registration-generation-lifecycle` (PR #194), `fix/protocol-v21-fail-stop-contract` (PR #195), and `fix/v21-raw-json-parser-integration` (PR #196).
+- Their PR associations are confirmed by GitHub head-branch searches. Their current head SHAs are not yet resolved in this pass; they are explicitly marked pending rather than inventing SHAs or granting review credit.
+- **All branches reviewed: NO.** All 198 live branch names are now represented in the tracker/register, but this is inventory coverage only. Full exact-head source review, unique-commit/ancestry analysis, CI applicability and independent security review remain incomplete across the repository.
+
+### Next execution task
+1. Wait for/verify exact-head Contract Validation, TypeScript Node 20/22 and Rust Core CI on PR #182 head `ece43af...`; inspect jobs to confirm Python example and Jest fixture tests actually run.
+2. Reconcile PR #182's 27-ahead/4-behind parent divergence without force-merging or discarding the four parent-side commits.
+3. Continue the new register rows in dependency order: PR #194 approval registration-generation lifecycle, then PR #195 protocol v2.1 fail-stop contract, then PR #196 bounded raw JSON parser integration; resolve each exact branch head before source review.
+4. Preserve independent review, final security audit and branch/PR cleanup as later gates. No PR merged/closed, no branch deleted, and no privileged capability enabled in this pass.
