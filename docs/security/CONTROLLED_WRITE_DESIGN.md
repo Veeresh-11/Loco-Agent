@@ -704,3 +704,14 @@ Disposition: current-head scoped review refreshed; the required-message correcti
 - Replaced derived `Serialize` on `SecurityDecisionContract` with a custom implementation that calls `validate()` before emitting the unchanged camelCase wire shape. Added a regression asserting serialization rejects a 2,001-scalar message.
 - The inbound custom deserializer and outbound serializer now enforce the same 2,000 Unicode-scalar ceiling. The validation remains limited to message length and is not authentication, request binding, or authorization.
 - Exact-current-head Rust/Contract CI has not yet run for this follow-up commit. Do not treat prior green workflow runs on older source heads as validation of this implementation.
+
+
+## Current-head review finding and remediation — PR #183 orphaned Serde helper attributes — 2026-12-06
+
+A re-review of `core/loco-core/src/security_decision_contract.rs` at pre-fix head `8213d4e3df3a14e054a26ef29ee9f1e19baa1aed` found two `#[serde(skip_serializing_if = "Option::is_none")]` field helper attributes left on `SecurityDecisionContract` after its Serde derives were removed for manual serialization/deserialization. These helper attributes are registered by Serde derive macros; on the non-derived DTO they are orphaned and can cause compilation failure.
+
+Removed the two redundant attributes from `SecurityDecisionContract` in commit `3be754b4de097a017150484198c5d78ec461d3af`. Kept the attributes on `SecurityDecisionContractRef`, which derives `Serialize` and is the struct actually used by the custom serializer. No wire behavior changes: absent `expiresAt` and `approvalChallenge` continue to be omitted by the reference DTO.
+
+The new current PR head is `3be754b4de097a017150484198c5d78ec461d3af`. Exact-head Rust Core Tests and Contract Validation lookups for pull_request and push returned no runs. Compilation and tests therefore remain unverified; do not rely on older green runs from before the custom serializer change. PR #183 remains diverged 15 ahead / 4 behind live parent `d5133c1e58e54982173035c223a993d6eab8b09f`, merge base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`, GitHub `mergeable=false`. Independent review is still required.
+
+This remains wire-contract validation only; it does not authenticate a sender, bind a decision to a request/proposal, establish trusted timestamps, or grant authorization.
