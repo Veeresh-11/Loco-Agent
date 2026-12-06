@@ -2891,7 +2891,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/semver-safe-audit-remediation` | Pending — branch-level source review not yet completed |
 | `security/semver-safe-transitive-audit-remediation` | Pending — branch-level source review not yet completed |
 | `security/shared-portable-path-validator` | Pending — branch-level source review not yet completed |
-| `security/snapshot-adapter-request-integration` | Pending — branch-level source review not yet completed |
+| `security/snapshot-adapter-request-integration` | PR #32 exact head `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826` scoped interface review complete. Adapter trait now receives &SnapshotCaptureRequest with private fields/validated constructor, avoiding raw path/limit arguments. Lexical validation only; not filesystem confinement, root capability or authorization. Contract #44246960281 + Rust #44246959513 passed. One commit ahead/0 behind PR #31, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `8d474c910eae2227b6c0003aa32e1a177fd90a4e`. Independent review/full ancestry pending |
 | `security/snapshot-bound-approval-store-v1` | Pending — branch-level source review not yet completed |
 | `security/snapshot-capture-request` | Pending — branch-level source review not yet completed |
 | `security/snapshot-capture-trust-boundary-audit` | Pending — branch-level source review not yet completed |
@@ -3643,7 +3643,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/semver-safe-audit-remediation` — reconcile current head/review record
 - `security/semver-safe-transitive-audit-remediation` — reconcile current head/review record
 - `security/shared-portable-path-validator` — reconcile current head/review record
-- `security/snapshot-adapter-request-integration` — reconcile current head/review record
+- `security/snapshot-adapter-request-integration` — scoped interface review complete; lexical-only boundary recorded; exact-head CI green; independent review pending
 - `security/snapshot-bound-approval-store-v1` — reconcile current head/review record
 - `security/snapshot-capture-request` — reconcile current head/review record
 - `security/snapshot-capture-trust-boundary-audit` — reconcile current head/review record
@@ -6191,4 +6191,24 @@ Review PR #32 / `security/snapshot-adapter-request-integration` at exact live he
 ### Repository-wide status
 - Live branch census: 195 unique branches; all 195 names represented in tracker.
 - **All branches reviewed: NO.** The snapshot chain is being reviewed in dependency order; many other branches remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #32 validated snapshot request interface review
+
+- Re-fetched PR #32 at exact head `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826`; one-line trait change replaces separate path/limit arguments with `&SnapshotCaptureRequest`.
+- Confirmed SnapshotCaptureRequest fields are private and construction applies lexical path checks and nonzero/global-bounded max_bytes. The trait now consumes the validated request rather than unconstrained raw values.
+- This is only a typed lexical-validation boundary; it does not establish filesystem confinement, root capability binding, descriptor identity, race resistance or authorization. Platform adapters must independently enforce handle-relative acquisition and filesystem policy.
+- No blocking defect found in the narrow interface change.
+- Exact-head Contract Validation #44246960281 and Rust Core Tests #44246959513 passed.
+- PR #32 is one commit ahead / 0 behind parent PR #31 head `7bbfb77e4068038eade910115db67621704d65ef`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent security review pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `8d474c910eae2227b6c0003aa32e1a177fd90a4e`, updated coding-review row/queue and posted findings on PR #32.
+- Disposition: scoped interface review complete; keep PR #32 draft/open pending independent review and ancestry.
+
+### Next dependency-order task
+Review PR #31 / `security/portable-snapshot-path-hardening` at exact live head `7bbfb77e4068038eade910115db67621704d65ef`. Inspect path-component validation for control characters, trailing dot/space, Windows reserved names with extensions and cross-platform edge cases; compare with PR #30, verify exact-head Rust/Contract CI and update snapshot security evidence/register. Keep lexical validation separate from actual OS path confinement.
+
+### Repository-wide status
+- Live branch inventory remains 195 unique names; all 195 represented in tracker.
+- **All branches reviewed: NO.** Many platform, policy and integration branches remain pending exact-head source/ancestry review and independent security assessment.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
