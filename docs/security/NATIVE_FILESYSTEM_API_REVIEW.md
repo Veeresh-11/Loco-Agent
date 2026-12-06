@@ -113,3 +113,25 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 ## Review disposition
 
 **Do not approve the snapshot stack for merge yet.** The review found actionable hardening work and policy decisions, but no claim is made here that the adapters are exploitable or that the native APIs fail. Resolve the findings, add the native tests, and obtain an independent review of the Windows FFI and cross-platform mount policy before changing PR readiness.
+
+
+## PR #62 exact-live-head source review refresh — 2026-12-06
+
+Reviewed the live PR #62 branch `fix/linux-snapshot-exact-read-length` at commit `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6`; the Linux adapter source blob is `618be90fd003c1c7c89d306330ff089e784148e2`.
+
+### Source result
+
+- The helper `captured_length_matches(expected: u64, actual: usize)` uses checked `usize`-to-`u64` conversion and exact equality. Conversion failure fails closed.
+- In `capture`, the adapter first checks the initial handle metadata length against the configured/request limit, performs the bounded read, rejects over-limit bytes, then requires the actual byte count to equal the initial opened-handle `metadata.len()`. This occurs before the post-read metadata comparison and snapshot contract construction.
+- The pure helper tests cover empty and exact lengths, one-byte-short, and one-byte-over values. They validate the predicate, not an injected short-read I/O implementation; a deterministic reader-level truncation test would provide stronger end-to-end coverage. The production path nevertheless fails closed on a short result.
+- The retained handle is used for the read and metadata comparison. The exact-length check does not make the read atomic, does not eliminate all concurrent mutation races, and does not resolve F-01 mount/bind-mount policy. The source still omits `RESOLVE_NO_XDEV`; this remains an explicit policy decision, not a finding silently resolved by PR #62.
+
+### Exact-head validation and stack status
+
+- Exact code head `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6`: Rust Core Tests [#47486604976](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486604976) passed Ubuntu, macOS and Windows; Contract Validation [#47486605136](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486605136) passed.
+- No inline review threads were present. The only review submission is a COMMENTED scoped review from the branch author; it is not independent approval.
+- PR #62 remains open/draft. GitHub currently reports mergeable=true. Against its recorded base commit `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`, the branch is 7 ahead / 0 behind. The live PR #61 head has advanced to `e7dab6d7f39916b17253d79323fd498fbff9149e`; comparing against that current base gives 7 ahead / 22 behind, diverged, with merge base `8ece642a250a38dee91cef1b2b73c9c53c6c0a44`. Reconcile the stack against the live base before acceptance; do not infer merge safety from the GitHub mergeable flag alone.
+
+### Disposition
+
+Scoped exact-live-head source review complete; no blocking defect found in the 16-line Linux exact-length code delta. Exact-head CI is green on all three Rust platform jobs plus contract validation. Keep PR #62 draft/open pending stack ancestry reconciliation, the stronger optional reader-level short-read test, F-01 mount policy, broader platform gates, and independent security review. This is not an atomic snapshot guarantee and does not approve the snapshot stack for merge.
