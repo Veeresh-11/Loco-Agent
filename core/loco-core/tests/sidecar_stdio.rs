@@ -436,14 +436,8 @@ fn protocol_v21_re_registration_does_not_rebind_old_challenge_to_new_workspace_h
     let old_challenge = serde_json::from_str::<Value>(&line).unwrap()["challengeId"].as_str().unwrap().to_string();
     line.clear();
 
-    writeln!(stdin, "{}", json!({
-        "protocolVersion":"2.1","messageType":"revokeWorkspace","requestId":"replace-revoke-old",
-        "workspaceHandle":old_handle
-    })).unwrap();
-    stdout.read_line(&mut line).unwrap();
-    assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "workspaceRevoked");
-    line.clear();
-
+    // Register the same root a second time while the first generation is still
+    // live. This isolates generation binding from explicit revocation cleanup.
     writeln!(stdin, "{}", register("replace-register-new")).unwrap();
     stdout.read_line(&mut line).unwrap();
     let new_handle = serde_json::from_str::<Value>(&line).unwrap()["workspaceHandle"].as_str().unwrap().to_string();
@@ -478,6 +472,25 @@ fn protocol_v21_re_registration_does_not_rebind_old_challenge_to_new_workspace_h
     let accepted = serde_json::from_str::<Value>(&line).unwrap();
     assert_eq!(accepted["messageType"], "bindingVerified");
     assert_eq!(accepted["bindingVerified"], true);
+    line.clear();
+
+    // The old registration remains live until explicitly revoked below.
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"consumeBindingChallenge","requestId":"replace-consume-old-on-old",
+        "workspaceHandle":old_handle,"challengeId":old_challenge,"action":action
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    let old_accepted = serde_json::from_str::<Value>(&line).unwrap();
+    assert_eq!(old_accepted["messageType"], "bindingVerified");
+    assert_eq!(old_accepted["bindingVerified"], true);
+    line.clear();
+
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"revokeWorkspace","requestId":"replace-revoke-old",
+        "workspaceHandle":old_handle
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "workspaceRevoked");
     line.clear();
 
     writeln!(stdin, "{}", json!({
