@@ -2882,7 +2882,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/random-approval-challenge-nonce` | Pending — branch-level source review not yet completed |
 | `security/reject-hardlinked-snapshot-targets` | PR #37 exact head `4ff60bd3c0b4691aa8d3df27a5ff928819875045` scoped review complete. Descriptor nlink != 1 rejects multi-link regular files as HardLinkNotAllowed; outside-created/in-workspace hard-link regression present. Strict policy can reject legitimate internal hard links; point-in-time nlink is not atomic provenance proof against concurrent link creation. Descendant #40 adds post-read nlink compare, still best-effort. Contract #44248731131 + Rust #44248731102 passed. One commit ahead/0 behind PR #36, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `8d5b5ef91b59704655b05632caf062d31dc9fa67`. Independent review/policy acceptance/ancestry pending |
 | `security/remove-unused-uuid` | Pending — branch-level source review not yet completed |
-| `security/rust-audit-event-dto` | Pending — branch-level source review not yet completed |
+| `security/rust-audit-event-dto` | PR #21 exact head `3848db1aa6989d36ec32e7b98a2ebce1ecdc2416` scoped DTO review complete. Typed enums/camelCase/scalar details and bounds reviewed. Historical parity gaps: byte vs schema character counts; unknown top-level keys ignored; Option accepts null; occurredAt unconstrained String. Descendant #181 addresses these. No redaction/trusted-time/storage/auth. Contract #44243653510 + Rust #44243653436 passed. Four commits ahead/0 behind PR #20, mergeable=true. Evidence in core/loco-core/README.md at `d5e82fd5130671ea739a52519a1e0331efc3186d`. Independent review/full ancestry pending |
 | `security/rust-core-policy-prototype` | Pending — branch-level source review not yet completed |
 | `security/rust-owned-approval-clock` | Pending — branch-level source review not yet completed |
 | `security/rust-workspace-path-validation` | Pending — branch-level source review not yet completed |
@@ -3634,7 +3634,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/random-approval-challenge-nonce` — reconcile current head/review record
 - `security/reject-hardlinked-snapshot-targets` — scoped review complete; strict hard-link policy tradeoff and non-atomic race limitation recorded; exact-head CI green; independent review pending
 - `security/remove-unused-uuid` — reconcile current head/review record
-- `security/rust-audit-event-dto` — reconcile current head/review record
+- `security/rust-audit-event-dto` — scoped DTO review complete; parity gaps tracked to #181; exact-head CI green; independent review pending
 - `security/rust-core-policy-prototype` — reconcile current head/review record
 - `security/rust-owned-approval-clock` — reconcile current head/review record
 - `security/rust-workspace-path-validation` — reconcile current head/review record
@@ -6417,4 +6417,24 @@ Review PR #21 / `security/rust-audit-event-dto` at exact live head `3848db1aa698
 ### Repository-wide status
 - Live branch census: 195 unique names; all 195 represented in tracker.
 - **All branches reviewed: NO.** PR #21 and earlier security foundations plus other branch families remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #21 typed Rust audit-event DTO review
+
+- Re-fetched PR #21 at exact head `3848db1aa6989d36ec32e7b98a2ebce1ecdc2416`; four-file diff adds AuditEvent DTO, serde representation, validation/tests, module export and README note.
+- Confirmed typed event/action/outcome enums, camelCase fields, scalar-only BTreeMap details, validation bounds for IDs/details/reason code/digest, serialization and non-redaction test.
+- Recorded known historical Rust/schema parity gaps: UTF-8 byte length vs JSON Schema character count; serde ignores unknown top-level fields by default; Option fields accept explicit null; occurredAt is unconstrained String. Descendant PR #181 addresses Unicode character counts, deny_unknown_fields, optional-null schema parity and bounded RFC3339 syntax/calendar checks.
+- No redaction/classification, trusted time, durable append-only storage, tamper-evident chain or authorization is provided. No blocking defect beyond the recorded parity gaps for this initial DTO milestone.
+- Exact-head Contract Validation #44243653510 and Rust Core Tests #44243653436 passed.
+- PR #21 is 4 commits ahead / 0 behind parent PR #20 head `88fe60f2e32e28dbf26ff6da061050a2ec15a500`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent review pending.
+- Updated `core/loco-core/README.md` at commit `d5e82fd5130671ea739a52519a1e0331efc3186d`, updated coding-review row/queue and posted findings on PR #21.
+- Disposition: keep PR #21 draft/open pending integrated parity, independent security review and ancestry.
+
+### Next dependency-order task
+Review PR #20 / `security/audit-event-contract-validation` at exact live head `f2317609132a3e6bc5e5e5f2df9b5e5003923ad5`. Inspect the JSON Schema, example event and Python tests for required fields, unknown properties, nested values, bounds and secret-redaction limitations; compare with PR #19 and exact-head Contract CI. Update audit security evidence/register. Do not treat schema validation as runtime redaction or authorization.
+
+### Repository-wide status
+- Live branch census: 195 unique names; all 195 represented in tracker.
+- **All branches reviewed: NO.** PR #20 and earlier audit/approval foundations plus other branch families remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
