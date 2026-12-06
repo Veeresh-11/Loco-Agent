@@ -5882,3 +5882,22 @@ The branch census has 195 live unique names, but this pass did not yet rewrite t
 
 ### Next task
 Continue with the next pending dependency-order branch in the coding-review register after PR #189/#190: refresh PR #181 (`fix/audit-event-contract-parity`) at its live head, inspect Rust audit-event validation and JSON Schema required/bounded fields, timestamp/detail constraints, serialization and shared fixtures, verify exact-head Contract/Rust/Native CI, and update the relevant security contract plus tracker. Keep the #189/#190 approval stack draft pending the separately recorded blockers.
+
+
+## Execution update — 2026-12-06: PR #181 audit-event contract parity review refresh
+
+- Re-fetched PR #181 at implementation head `68d32499cd14fea21fd93a4efd143625576ce19d` and current PR head `1a15bd9e31ddb18856d7c6c4ed340fa94a6101c8`. The two commits between these refs change only `docs/security/CONTROLLED_WRITE_DESIGN.md`; no Rust/schema/test/workflow source changed after the implementation head. The security-document review update on the PR branch is committed at `9870073f71f7fea3ac7383c7f309a6eabad73fab`.
+- Re-reviewed the five-file implementation delta: strict Rust DTO rejects unknown top-level fields; Rust and JSON Schema share the canonical uppercase RFC3339 T/Z profile; calendar/offset/timestamp bounds, non-whitespace identifiers, Unicode character-count semantics, bounded detail keys/strings/map size and explicit-null optional fields are aligned; the Python workflow pins the date-time checker.
+- No additional source defect was confirmed. Timestamp validation remains syntax/calendar checking only, not trusted time or chronology. DTO/schema validation does not redact sensitive detail values.
+- Exact-head workflow lookup returned no Rust Core Tests or Contract Validation runs for implementation head `68d32499...` or current PR head `1a15bd9...`. Earlier green runs predate the latest fixes and cannot validate them. Exact-head CI remains blocking.
+- Against live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`, PR #181 is 22 ahead / 4 behind, diverged at merge base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; GitHub reports mergeable=false. Parent ancestry reconciliation is required.
+- No formal reviews or inline review threads were present. Scoped author review is not independent security approval. Keep PR #181 draft/open pending exact-head Rust/Contract CI, ancestry reconciliation, independent review and a separate audit-detail minimization/redaction policy.
+- Updated the audit evidence in `docs/security/CONTROLLED_WRITE_DESIGN.md` and posted the refreshed findings on PR #181.
+
+### Next task
+Refresh PR #182 (`test/canonical-action-digest-edge-vectors`) at its exact live head. Inspect shared canonical digest vectors and edge cases across Rust, TypeScript and Python; confirm canonical serialization, Unicode/escaping, numeric representation, missing/null/optional fields and rejection of unsupported values. Verify exact-head Rust/TypeScript/Contract CI and update the digest contract/security document plus coding-review register. Keep #181 unmerged until its separate exact-head CI and ancestry gates pass.
+
+### Repository-wide status
+- Live branch inventory: 195 unique names, all 195 represented in the tracker.
+- **All branches reviewed: NO.** Many branches still need exact-current-head source review, unique ancestry, CI applicability and independent review.
+- No PRs merged/closed, no branches deleted, and no privileged operation enabled.
