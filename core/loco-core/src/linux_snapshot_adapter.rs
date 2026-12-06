@@ -52,10 +52,18 @@ impl LinuxWorkspaceSnapshotAdapter {
     }
 
     pub fn root_path(&self) -> &Path { &self.canonical_root }
-}
 
-impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
-    fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
+    // Keep this seam private: production capture uses a no-op callback, while
+    // unit tests can coordinate a namespace replacement after openat2 has
+    // acquired the descriptor but before bytes are read from that descriptor.
+    fn capture_with_after_open<F>(
+        &self,
+        request: &SnapshotCaptureRequest,
+        after_open: F,
+    ) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError>
+    where
+        F: FnOnce(),
+    {
         let fd: OwnedFd = openat2(
             &self.root,
             request.relative_path(),
@@ -63,6 +71,10 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
             Mode::empty(),
             ResolveFlags::BENEATH | ResolveFlags::NO_SYMLINKS | ResolveFlags::NO_MAGICLINKS,
         ).map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+
+        // The descriptor is now pinned to the opened inode. Test coordination
+        // here deterministically places an atomic rename inside this capture.
+        after_open();
 
         let mut file = File::from(fd);
         let metadata = file.metadata().map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
@@ -93,6 +105,12 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
     }
 }
 
+impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
+    fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
+        self.capture_with_after_open(request, || {})
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -120,6 +138,52 @@ mod tests {
         let before = std::fs::metadata(&path).unwrap();
         let after = std::fs::metadata(&path).unwrap();
         assert!(metadata_matches(&before, &after));
+    }
+
+
+    #[test]
+    fn capture_keeps_open_descriptor_across_coordinated_atomic_replacement() {
+        use std::sync::mpsc;
+        use std::thread;
+
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("target.txt");
+        let replacement = dir.path().join("replacement.tmp");
+        let first = vec![b'A'; 4096];
+        let second = vec![b'B'; 8192];
+        std::fs::write(&target, &first).unwrap();
+
+        let adapter = LinuxWorkspaceSnapshotAdapter::new(dir.path(), "workspace").unwrap();
+        let request = SnapshotCaptureRequest::new("target.txt", 8192).unwrap();
+        let (descriptor_opened_tx, descriptor_opened_rx) = mpsc::channel();
+        let (replacement_done_tx, replacement_done_rx) = mpsc::channel();
+        let writer_target = target.clone();
+
+        let writer = thread::spawn(move || {
+            descriptor_opened_rx.recv().expect("capture must open target descriptor first");
+            std::fs::write(&replacement, &second).unwrap();
+            std::fs::rename(&replacement, &writer_target).unwrap();
+            replacement_done_tx.send(()).unwrap();
+        });
+
+        // The callback runs after openat2 succeeds and blocks the read until
+        // the writer has atomically replaced the path. This proves the rename
+        // occurs while this capture invocation is in flight, not merely after
+        // two threads pass a shared start barrier.
+        let captured = adapter.capture_with_after_open(&request, || {
+            descriptor_opened_tx.send(()).unwrap();
+            replacement_done_rx.recv().expect("writer must finish replacement");
+        }).unwrap();
+        writer.join().unwrap();
+
+        assert_eq!(std::fs::read(&target).unwrap(), second);
+        assert_eq!(captured.bytes(), first.as_slice(),
+            "capture must read the complete inode opened before the rename");
+        assert_eq!(captured.snapshot().byte_length, first.len() as u64);
+        assert_eq!(
+            crate::snapshot_payload::validate_snapshot_payload(captured.snapshot(), captured.bytes()),
+            Ok(())
+        );
     }
 
     #[test]
