@@ -4577,7 +4577,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
-| `docs/project-progress-tracker` | `f09c0691f93b1e5f016e116f4bc171b61e8b15bf` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
+| `docs/project-progress-tracker` | `d0268b782258131f9b6e887a96cff2950a115a93` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/tracker-mainline-reconciliation` | `b1b2ebd8035fbed2e966db971c4fc5a751af5613` | Live head advanced from 318c8ae5e5 to b1b2ebd8035fbed2e966db971c4fc5a751af5613; pending exact-head unique-delta review, CI and ancestry refresh |
 | `feat/macos-bulk-firmlink-preflight` | `d4b5674c0f520fc0264fa8ca858ef038d7796820` | Live head advanced from 54fb2fe35a to d4b5674c0f520fc0264fa8ca858ef038d7796820; pending exact-head unique-delta review, CI and ancestry refresh |
@@ -5156,7 +5156,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `test/macos-openat-resolve-beneath-firmlink` | `9786b155d7716fdf9699fd86fc593f4b90307d2e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/windows-final-file-mutation-race` | `b49abf31b683320efeaf931debe63cb2278dc755` | Current-head scoped review refreshed; deterministic held half-write phase and barrier error-path verified; exact-head Rust/Contract CI absent; base diverged 7 ahead / 4 behind, mergeable=false; independent Windows-native review pending |
 | `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `test/windows-sdk-abi-probe` | `34392a1594160fa616944d6e8aca5e64dd640471` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `test/windows-sdk-abi-probe` | `e8ad9e7925d31c399d00e16d8d586fd27d176520` | Current retained-head scoped review complete; PR #117 merged; exact nine-job Rust run #45358492846 passed, including MSVC ABI probe, both Windows 121-test suites and real NTFS mount fixture/teardown; no C-probe defect found; push path filter omits `scripts/windows-*.c` (follow-up); branch 0 ahead / 27 behind declared base; independent native security approval still pending |
 
 
 ## Follow-up execution — exact-count privileged-operation baseline and full branch queue reconciliation (2026-12-05)
@@ -6065,4 +6065,38 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 - Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` on `security/windows-bounded-file-snapshot` at commit `5827c6a8aa96d5d71ce6cf936a80308b95d635eb`.
 - Recorded the current 28-ahead/18-behind live-base divergence, current `mergeable=false`, absent exact-head Rust/Contract runs, and the outstanding VHDX validation, resolved-tree and independent Windows FFI gates.
 - Updated the PR #53 row in the existing Coding Review register to the latest security-document commit. The current branch census remains 192 live branches / 192 unique register rows, with 0 missing and 0 stale branch names. **All branches reviewed: NO.**
+
+
+
+## Continuation execution — Windows SDK ABI probe retained-branch review — 2026-12-06
+
+### Task and review scope
+- Selected the next pending Windows-native entry in the existing Coding Review register: `test/windows-sdk-abi-probe` (PR #117).
+- Current retained branch head before review: `34392a1594160fa616944d6e8aca5e64dd640471`; review-record commit: `e8ad9e7925d31c399d00e16d8d586fd27d176520`.
+- PR #117 is already merged as `59cb6a16b5431c80dc5f1f7272ddf3459d91db78`. Compared with its declared base `test/macos-15-firmlink-matrix`, the retained branch is 0 ahead / 27 behind and the merge base equals the retained head. No integration action was needed or taken.
+- Re-fetched and reviewed all three PR paths: `scripts/windows-ffi-abi-probe.c`, `.github/workflows/rust-core-tests.yml`, and `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md`.
+
+### Review result and validation evidence
+- The C11 probe checks x64 widths and sizes/alignments/field offsets for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, and `FILE_ID_INFO`; validates `OBJ_DONT_REPARSE` and `OBJ_VALID_ATTRIBUTES`; checks `FileIdInfo == 18`; and type-checks the complete `NtCreateFile` `NTAPI` function pointer.
+- Rust Core Tests [#45358492846](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45358492846) passed all nine matrix jobs.
+- Windows Server 2022 job `138322235212` and Windows Server 2025 job `138322235329` each passed the native ABI probe, real secondary-NTFS fixture setup, Rust core tests (121 passed, 0 failed, 1 ignored), real volume-mount boundary test and teardown.
+- Both runners used Windows SDK `10.0.26100.0`; MSVC versions were `19.44.35230.0` (Server 2022) and `19.52.37029.0` (Server 2025). Logs identify `windows-ffi-abi-probe.c` and the successful workflow step. This is evidence only for these two hosted x64 SDK/toolchain combinations.
+- No defect found in the C11 assertions or MSVC compile integration. This does not establish universal Windows ABI/runtime guarantees and does not resolve the user-mode `NtCreateFile`/`OBJ_DONT_REPARSE` contract ambiguity. Independent native security review remains pending.
+
+### Follow-up finding
+- The workflow's `pull_request.paths` includes `scripts/windows-*.c`, but `push.paths` for `main` omits that glob. A future direct main push changing only a Windows C probe would not trigger this workflow. PR validation is covered.
+- Recorded this non-blocking workflow trigger gap in `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` and the PR #117 discussion. No workflow change was made in this scoped review; schedule a follow-up workflow change to add the same glob to the push path filter.
+
+### Register and repository-wide review status
+- Updated the existing Coding Review row for `test/windows-sdk-abi-probe` to retained branch documentation head `e8ad9e7925d31c399d00e16d8d586fd27d176520`; it now records merged PR status, exact validation, the trigger finding, ancestry and the independent-review limitation.
+- Re-fetched both branch pages: 192 live branches. The existing Coding Review register has 192 unique rows, 0 missing branch names and 0 stale names.
+- The branch census is not equivalent to source review. Numerous branches remain pending or require exact-head refresh, CI, ancestry reconciliation or independent review. **All branches reviewed: NO.**
+- No PR was merged/closed by this continuation and no branch was deleted.
+
+### Next queue
+1. Follow up the `push.paths` omission for `scripts/windows-*.c` in a focused workflow PR and verify the push trigger.
+2. Continue the independent Windows-native review: resolve the documented user-mode `NtCreateFile`/`OBJ_DONT_REPARSE` contract caveat, NTSTATUS/IOSB semantics, handle ownership and supported-build guarantees.
+3. Return to PR #53/#59 exact-head CI and ancestry gates; neither is complete.
+4. Continue the remaining pending entries in the existing Coding Review table and refresh every row against the live branch head.
+5. Keep **All branches reviewed: NO** until all 192 current branch heads have actual code review and evidence-based dispositions.
 
