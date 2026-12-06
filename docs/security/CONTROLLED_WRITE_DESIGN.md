@@ -592,3 +592,13 @@ Added `MAX_JSON_TOTAL_ARRAY_ELEMENTS = 16,384` per frame, shared across nested a
 Added nested-array exact-boundary tests: 16,384 total elements across an outer array and two inner arrays are accepted; 16,385 are rejected. This ensures the budget is shared across nested arrays rather than applied independently to each array.
 
 Implementation commit: `ca35beaf5ca31972c13d1b06c74f2d1c34c9db19`. Exact-head Rust Core Tests and Contract Validation are pending; do not claim this follow-up validated until both complete successfully. This change bounds array-node count before the second Value-materialization pass; it does not change protocol DTOs or enable privileged operations.
+
+
+### Exact-head validation refresh — PR #192 array-element budget — 2026-12-06
+
+The latest PR #192 head `32a9fc5a71a27746508255e61d3292f393bed4e9` (source implementation `ca35beaf5ca31972c13d1b06c74f2d1c34c9db19`) passed all configured exact-head workflows after the nested-array budget change:
+- Rust Core Tests [#47632410388](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632410388): 9/9 Ubuntu/Windows/macOS jobs passed.
+- Contract Validation [#47632410312](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632410312): passed.
+- Authority Native Artifact Builds [#47632410336](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632410336): 5/5 jobs passed, including four native targets and VSIX packaging.
+
+The array-boundary tests are included in this exact source head. Implementation and CI gates are complete for this PR revision. PR #192 remains draft pending reconciliation of its 11-ahead/11-behind divergent ancestry with PR #178/live parent and independent security review.
