@@ -532,3 +532,21 @@ The 12 MiB frame and 128-level nesting limits do not cap the number of object me
 - Live base branch head: `d5133c1e58e54982173035c223a993d6eab8b09f`. Compared with that live head, PR #178 is 4 ahead / 11 behind and diverged at `470594de78c4271734e57d9e2ff886ea05ae4bdf`; GitHub reports `mergeable=false`. Do not merge without parent ancestry reconciliation.
 - No independent review approval is present; existing review submissions are author-associated COMMENTs. This remains first-pass scoped review only.
 - Keep PR #178 draft/open pending resource-budget follow-up, current-parent ancestry reconciliation and independent security review. No privileged runtime operation is enabled by this parser change.
+
+## Current-head follow-up review — PR #178 duplicate-key parser — 2026-12-06
+
+Reviewed the complete PR #178 patch at exact head `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0`. Changed paths are `core/loco-core/src/bin/loco_authority/authority_v2.rs` and this design record.
+
+### Findings
+
+- No new blocking duplicate-key correctness defect was confirmed in this scoped review. The raw-frame `DeserializeSeed`/`Visitor` scan runs before `serde_json::Value` and DTO construction; keys are decoded to `String` before `HashSet` comparison; nested arrays/objects are traversed; depth is capped at 128; trailing input is rejected with `Deserializer::end()`; and the same parser is used for the initial hello and subsequent frames.
+- Existing handler tests cover duplicate hello keys, escaped-equivalent hello keys, duplicate follow-up envelope keys, nested proposal/action keys and excessive nesting.
+- **Resource-hardening gap remains:** the 12 MiB frame cap and depth cap do not bound the number of members in a single object. `visit_map` accumulates a `HashSet<String>` for that object's full lifetime. A key-dense frame can therefore amplify transient allocation above the raw frame size. Add a conservative per-object member/key budget (and preferably a total visited-member budget) with exact boundary tests.
+- **Positive-control gap remains:** add tests proving the same key name is accepted in distinct sibling objects and in separate objects nested in arrays. Duplicate rejection must be scoped to each object, not globally across the frame.
+- No exact-head workflow runs were returned for `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0`. Previously recorded Rust Core Tests #47385982026 (9/9), Contract Validation #47385982025 and Authority Native Artifact Builds #47385981932 apply to earlier parser code head `b1b6f5a973b90238ae04536e543389eb19b99fe2`; they are not exact-current-head validation.
+- Declared-base compare is 5 ahead / 0 behind. Against live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`, compare is 5 ahead / 11 behind, diverged at merge base `470594de78c4271734e57d9e2ff886ea05ae4bdf`; GitHub reports `mergeable=false`.
+- Existing review submissions are author-associated COMMENTs; no independent approval or inline review threads are present.
+
+### Disposition
+
+Scoped current-head review completed; no blocking duplicate-key correctness defect confirmed. **Do not accept or merge.** Keep PR #178 draft/open pending member-budget hardening, sibling-object positive controls, exact-head Rust/Contract CI, reconciliation with the live parent, and independent security review. Protocol v2 remains read-only; no approval, write, patch-apply or command capability is enabled.
