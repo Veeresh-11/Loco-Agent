@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `ca0ef0b2c3a7953e77456d55fb1bf26c9fe2b8b9` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `ca0ef0b2c3a7953e77456d55fb1bf26c9fe2b8b9` | Tracker self-row records the immediately preceding tracker head; refreshed on each update || `design/authority-approval-binding-v1` | `45ee36f0ed4d33e84056d96d516d2d66eedf2112` | Design/source review complete at source head `bd72f94`; review note is docs-only successor `45ee36f`; two implementation blockers remain: pre-acquisition freshness and registration-bound revocation; PR #149 draft, diverged 2 ahead / 13 behind, independent review pending || `docs/project-progress-tracker` | `28c17d3afb0f4e2af2fe8b51f762a3c8cf2dc385` | Tracker self-row records the immediately preceding tracker branch head; refreshed on each update || `integration/approval-sqlite-bounds-reconciled` | `63f2fe2ecf424bb23951cbdd0cca677991a61c7c` | Scoped source integration review complete at code head `6b5b39c`; documentation successor `63f2fe2`; exact source-head Rust/Contract evidence is recorded above; exclusive single-authority ownership, independent review and remaining storage/authentication gates remain pending || `main` | `370e1152cbfc24f487058d22045fff9f42fab89c` | Pending: refreshed live head SHA; full exact-head review remains outstanding |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -5119,6 +5119,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `fix/typescript-sidecar-ci-scope` | `590ba5c5462223b21e85e6484357f7fbbed32e81` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `01f5d1d8ae79f9bd481ead790fc0aa2d89b1ea5b` | Live head advanced; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/v2-relative-path-byte-limit` | `a877fa7e796a0ece1cf6d29406045afdf232f995` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
+| `fix/snapshot-pre-acquisition-freshness` | `8371341ef006d70c11a9baa7e093c34730bbc65c` | PR #193 scoped review: pre-acquisition monotonic timestamp is captured in Linux/macOS/Windows adapters and passed to new_at; exact-head Actions/status checks not yet present; registration-ID lifecycle remains unimplemented; independent review pending |
 | `fix/windows-ffi-abi-push-trigger` | `e167e1395b5feb541c81f341a64c3b02b04bf799` | Scoped workflow review; current head `e167e139`; nine-job Rust Core Tests passed; post-merge push-only trigger verification and independent review pending. |
 | `hardening-path-boundary-tests` | `392cd82af24d9bb34fcaf8a992cfbc8e4a8dea09` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `impl/authority-approval-protocol-v21` | `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -6685,3 +6686,31 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 - Added a current-head review confirmation to `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on branch `design/authority-approval-binding-v1`, commit `45ee36f0ed4d33e84056d96d516d2d66eedf2112`.
 - The design branch now records the two confirmed implementation prerequisites, required adversarial tests, explicit protocol version constraints and current ancestry blocker.
 - The tracker Coding Review row now points to the documentation successor while preserving the exact source/design head reviewed. No runtime code or protocol behavior changed.
+
+
+## Continuation — PR #193 pre-acquisition snapshot freshness implementation and live branch reconciliation — 2026-12-06
+
+### Task executed
+- Reopened the canonical tracker on `docs/project-progress-tracker`, refreshed both pages of the GitHub branches API, and checked the latest explicit Coding Review table against live branch names and heads.
+- Implemented PR #193 on branch `fix/snapshot-pre-acquisition-freshness`. At entry to each Linux, macOS and Windows native adapter capture method, the adapter now samples `process_monotonic_now()` before filesystem traversal/open/read/metadata validation and passes that original timestamp to `CapturedWorkspaceSnapshot::new_at`.
+- Updated `docs/security/APPROVAL_TRUST_BOUNDARY.md` on the PR branch to document the corrected freshness boundary and explicitly preserve remaining trust-boundary limitations. Documentation update commit: `8371341ef006d70c11a9baa7e093c34730bbc65c`.
+- PR #193: https://github.com/Veeresh-11/Loco-Agent/pull/193. Current head `8371341ef006d70c11a9baa7e093c34730bbc65c`; 4 commits ahead? The implementation branch has three source commits plus the security-doc commit; compare against its base before merge. PR remains draft/open.
+- Source patch review confirms only the three native adapters were changed for runtime behavior. The pre-existing 30-second freshness check in ApprovalStore consumes the stored capture timestamp. No approval, write, patch, or command capability was enabled.
+- **Validation status:** no workflow runs and no commit status checks were returned for the exact PR head or the implementation source head at this checkpoint. Do not claim Rust Core Tests or Contract Validation passed. Exact-head cross-platform Rust Core Tests and Contract Validation remain required. No independent review is present.
+- **Remaining PR #149 blocker:** approval challenges still have no persisted Rust-owned workspace-registration ID. The registry currently owns adapters by opaque handle; revoke drops the adapter, but the ApprovalStore is not bound to that registration lifecycle. Revoke-before-consume, same-root re-registration, stale-handle, EOF/shutdown and concurrent revoke/consume invalidation are not implemented. PR #149 therefore remains open/draft and its issue/consume handlers must not be wired as authorization.
+- **Disposition:** freshness subtask implemented but not validated; PR #193 stays draft/open. Registration-bound revocation remains the next implementation task. No merge or branch deletion performed.
+
+### Live branch census and Coding Review register
+- Live branch API: **195 branches, 195 unique names**.
+- Before this update, the latest explicit Coding Review table had **194 unique rows**, with one missing live branch: `fix/snapshot-pre-acquisition-freshness`. That branch is now added to the existing table with its exact current head and pending validation/review disposition.
+- The table now has **195 unique branch rows**, with **0 missing names** and **0 stale names** against this live name snapshot.
+- Refreshed current-head SHA entries for `design/authority-approval-binding-v1`, `integration/approval-sqlite-bounds-reconciled`, `main`, and the tracker self-row. The tracker self-row intentionally records the immediately preceding tracker branch head.
+- **All branches reviewed: NO.** Name/head reconciliation does not equal complete code review. The PR #193 row is scoped/pending validation; many other branches retain unique-delta, inherited-finding, exact-head CI, ancestry and independent-review work.
+- No PR was merged or closed; no branch was deleted. No privileged production capability was enabled.
+
+### Next execution order
+1. Add registration identity as Rust-owned registry state and persist that ID on every approval challenge; consume must require the same live registration ID.
+2. Invalidate outstanding challenges atomically on explicit revoke, EOF/session termination and same-root re-registration; cover revoke/consume concurrency and restart semantics.
+3. Add deterministic tests for revoke-before-consume, same-root re-register, stale handle, EOF/shutdown and concurrent revoke/consume; run exact-head Rust Core Tests and Contract Validation on supported platforms.
+4. Re-run exact-head workflows for PR #193, obtain independent security review, and reconcile the PR #149 design branch with its live base before any integration.
+5. Continue the remaining Coding Review queue and retain **All branches reviewed: NO** until every live branch has an evidence-backed current-head disposition.
