@@ -31,16 +31,29 @@ def test_invalid_contract_version_rejected():
 
 
 def test_optional_proposal_fields_accept_explicit_null_like_rust_options():
-    examples = [
-        ("action-proposal.read-file.json", "maxBytes"),
-        ("action-proposal.patch.json", "expectedTargetSha256"),
-        ("action-proposal.run-command.json", "workingDirectory"),
-    ]
-    for filename, optional_field in examples:
-        data = json.loads((ROOT / "examples" / filename).read_text(encoding="utf-8"))
-        data["reason"] = None
-        data["action"][optional_field] = None
-        if optional_field == "workingDirectory":
-            data["action"]["timeoutMs"] = None
+    read = json.loads((ROOT / "examples" / "action-proposal.read-file.json").read_text(encoding="utf-8"))
+    read["reason"] = None
+    read["action"]["maxBytes"] = None
+
+    patch = json.loads((ROOT / "examples" / "action-proposal.read-file.json").read_text(encoding="utf-8"))
+    patch["reason"] = None
+    patch["action"] = {
+        "type": "propose_patch",
+        "path": "src/lib.rs",
+        "patch": "diff",
+        "expectedTargetSha256": None,
+    }
+
+    command = json.loads((ROOT / "examples" / "action-proposal.read-file.json").read_text(encoding="utf-8"))
+    command["reason"] = None
+    command["action"] = {
+        "type": "run_command",
+        "executable": "cargo",
+        "args": [],
+        "workingDirectory": None,
+        "timeoutMs": None,
+    }
+
+    for data in (read, patch, command):
         errors = list(VALIDATOR.iter_errors(data))
-        assert not errors, f"{filename}: " + "; ".join(e.message for e in errors)
+        assert not errors, "; ".join(e.message for e in errors)
