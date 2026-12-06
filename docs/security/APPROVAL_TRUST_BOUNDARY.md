@@ -163,3 +163,17 @@ The connection also sets `PRAGMA journal_size_limit=1048576` (1 MiB) and `PRAGMA
 The configured main-database cap is a page-based ceiling, so the effective byte limit is rounded down to a whole page. This does not bound filesystem allocation metadata, WAL shared-memory sidecar size, temporary files, backup copies, or total application storage. A true hard quota for the complete database/WAL/SHM set requires an OS/filesystem quota or a dedicated storage boundary, and remains future work. No `journal_mode=OFF` or unsafe durability downgrade is used. The approval store remains a prototype and cannot authorize production writes or commands.
 
 SQLite references: [PRAGMA max_page_count and journal_size_limit](https://www.sqlite.org/pragma.html), [WAL checkpointing and checkpoint starvation](https://www.sqlite.org/wal.html), and [SQLite database page-count limits](https://www.sqlite.org/limits.html).
+
+
+## Snapshot-binding encoder borrow correction — scoped code review — 2026-12-06
+
+The live `security/approval-snapshot-binding` branch contains one commit relative to its recorded parent (`c2af7f4962251b1106d51f4f929da7f9dc5cb540`). The only source delta changes the file-kind match in `snapshot_binding_digest` from matching `snapshot.file_kind` by value to matching `&snapshot.file_kind`.
+
+This is the correct ownership form for a `WorkspaceSnapshot` borrowed by reference: the encoder inspects the enum discriminant without attempting to move a field out of the borrowed snapshot. The `SnapshotFileKind` enum is not `Copy`. The existing `action_and_snapshot_digests_are_stable` test calls the digest function repeatedly with the same snapshot, so the crate's test suite provides a compile-time/use-after-call regression check for this borrowing behavior. Contract validation rejects non-regular file kinds before encoding, and the encoder retains its explicit fail-closed fallback for other variants.
+
+Scoped result: no additional defect was found in this one-line delta. This review is limited to the live branch's unique change and is not approval of the inherited approval/snapshot design or a production security sign-off.
+
+- Reviewed branch head: `94f73c4163f2e9e3fa520e780b00f77cf4d65309`.
+- Parent: `c2af7f4962251b1106d51f4f929da7f9dc5cb540`; compare is 1 ahead / 0 behind with a clean common base.
+- No pull request is associated with this branch and no exact-head GitHub Actions run or commit status was returned. CI remains unverified; do not infer success from prior related branches.
+- Inherited blockers remain: snapshot metadata is only as trustworthy as its adapter acquisition path; the design does not itself prove secure handle-relative capture, freshness at the eventual write boundary, authenticated human approval, or atomic integration with a controlled writer. Those requirements remain governed by the trust-boundary and platform-adapter reviews.
