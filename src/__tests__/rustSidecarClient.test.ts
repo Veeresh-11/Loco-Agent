@@ -10,7 +10,7 @@ class FakeChild extends EventEmitter {
   exitCode: number | null = null;
   signalCode: NodeJS.Signals | null = null;
   killed = false;
-  mode: 'normal' | 'wrong-id' | 'wrong-proposal-id' | 'duplicate-envelope-key' | 'duplicate-escaped-envelope-key' | 'duplicate-decision-key' | 'excessive-nesting' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
+  mode: 'normal' | 'wrong-id' | 'wrong-proposal-id' | 'duplicate-envelope-key' | 'duplicate-escaped-envelope-key' | 'duplicate-decision-key' | 'excessive-nesting' | 'exact-object-and-array-budgets' | 'exact-total-member-budget' | 'object-member-limit-plus-one' | 'total-member-limit-plus-one' | 'array-element-limit-plus-one' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation'];
   workspaceHandle = 'a'.repeat(64);
   lastHelloRequest?: Record<string, unknown>;
@@ -70,6 +70,29 @@ class FakeChild extends EventEmitter {
       } else if (request.messageType === 'evaluate' && this.mode === 'excessive-nesting') {
         const nested = '['.repeat(130) + '0' + ']'.repeat(130);
         serialized = serialized.replace('"decision":{', '"nested":' + nested + ',"decision":{');
+      } else if (request.messageType === 'evaluate' && [
+        'exact-object-and-array-budgets', 'exact-total-member-budget',
+        'object-member-limit-plus-one', 'total-member-limit-plus-one', 'array-element-limit-plus-one'
+      ].includes(this.mode)) {
+        const objectWithMembers = (count: number): string =>
+          '{' + Array.from({ length: count }, (_, index) => '"key' + index + '":0').join(',') + '}';
+        const arrayWithElements = (count: number): string =>
+          '[' + Array.from({ length: count }, () => 'null').join(',') + ']';
+        const injectProbe = (probe: string): void => {
+          serialized = serialized.replace(',"decision":', ',"probe":' + probe + ',"decision":');
+        };
+        if (this.mode === 'exact-object-and-array-budgets') {
+          serialized = serialized.replace(',"decision":', ',"probe":' + objectWithMembers(4096) +
+            ',"arrayProbe":' + arrayWithElements(16384) + ',"decision":');
+        } else if (this.mode === 'exact-total-member-budget') {
+          injectProbe('[' + [4096, 4096, 4096, 4086].map(objectWithMembers).join(',') + ']');
+        } else if (this.mode === 'object-member-limit-plus-one') {
+          injectProbe(objectWithMembers(4097));
+        } else if (this.mode === 'total-member-limit-plus-one') {
+          injectProbe('[' + [4096, 4096, 4096, 4087].map(objectWithMembers).join(',') + ']');
+        } else {
+          injectProbe(arrayWithElements(16385));
+        }
       }
       const frame = this.mode === 'oversized' && request.messageType === 'evaluate'
         ? Buffer.concat([Buffer.alloc(12 * 1024 * 1024 + 1, 0x61), Buffer.from('\n')])
@@ -225,6 +248,34 @@ describe('RustSidecarClient protocol v2', () => {
 
   it('rejects duplicate keys in nested decision payloads', async () => {
     child.mode = 'duplicate-decision-key';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/invalid UTF-8 or JSON frame/i);
+    expect(child.killed).toBe(true);
+  });
+
+  it('accepts exact per-object, total-member, and array-element budgets', async () => {
+    child.mode = 'exact-object-and-array-budgets';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .resolves.toMatchObject({ proposalId: 'p-1' });
+
+    child = new FakeChild();
+    client = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority',
+      extensionVersion: '0.1.0',
+      spawnProcess: () => child as unknown as cp.ChildProcessWithoutNullStreams,
+      sleep: async () => undefined
+    });
+    child.mode = 'exact-total-member-budget';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .resolves.toMatchObject({ proposalId: 'p-1' });
+  });
+
+  it.each([
+    'object-member-limit-plus-one',
+    'total-member-limit-plus-one',
+    'array-element-limit-plus-one'
+  ] as const)('rejects JSON parser resource budget overflow: %s', async mode => {
+    child.mode = mode;
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
       .rejects.toThrow(/invalid UTF-8 or JSON frame/i);
     expect(child.killed).toBe(true);
