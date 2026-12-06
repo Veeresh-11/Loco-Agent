@@ -6746,3 +6746,6 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 5. Refresh the complete paginated branch census and every coding-review row by exact head SHA; keep **All branches reviewed: NO** until every branch has an evidence-backed source/ancestry/CI/acceptance disposition.
 
 **Execution result:** PR #193 exact-head Rust 9/9 and Contract Validation are green. Scoped review confirms source behavior and records the deterministic test gap. PR #150/#151 review corrected an earlier overstatement: v2.1 issue/consume and explicit revoke hooks exist, but stable registration generation, EOF invalidation and atomic registry/store revocation remain incomplete. No PR was merged or closed, no branch deleted, and privileged approval/write/patch/command capability remains disabled.
+- PR #151 discussion follow-up posted with the corrected implementation summary and five concrete lifecycle acceptance gaps (registration generation, EOF invalidation, revoke/store failure ordering, same-root re-registration, and sequential/concurrent request contract): https://github.com/Veeresh-11/Loco-Agent/pull/151#issuecomment-7453796747.
+- PR #151 ancestry rechecked against PR #150: 15 commits ahead / 0 behind; merge base equals #150 head `387ea67fc6bae0d8352e566890f0b7b195c6dbcf`. This dependency edge is linear; keep other review/security gates open.
+
