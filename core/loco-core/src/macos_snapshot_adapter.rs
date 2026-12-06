@@ -439,6 +439,8 @@ impl MacOsWorkspaceSnapshotAdapter {
 
 impl WorkspaceSnapshotAdapter for MacOsWorkspaceSnapshotAdapter {
  fn capture(&self,request:&SnapshotCaptureRequest)->Result<CapturedWorkspaceSnapshot,SnapshotPayloadError>{
+  // Start the freshness budget before any filesystem acquisition work.
+  let capture_started_at = crate::approval_clock::process_monotonic_now();
   use std::os::unix::fs::MetadataExt;
   let parts:Vec<&str>=request.relative_path().split('/').collect();
   if parts.is_empty()||parts.iter().any(|p|p.is_empty()||*p=="."||*p==".."){return Err(SnapshotPayloadError::AcquisitionFailed)}
