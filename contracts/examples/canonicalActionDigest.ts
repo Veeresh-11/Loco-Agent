@@ -1,5 +1,5 @@
 /** Canonical LOCO action digest v1 helper. See contracts/action-digest-v1.md */
-const PREFIX = new TextEncoder().encode("LOCO-ACTION-DIGEST-V1\\0");
+const PREFIX = new TextEncoder().encode("LOCO-ACTION-DIGEST-V1\0");
 const encoder = new TextEncoder();
 
 function join(...parts: Uint8Array[]): Uint8Array {
