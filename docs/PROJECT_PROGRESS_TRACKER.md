@@ -5103,7 +5103,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/retrieval-evaluation-dedup` | `c9de1650dc383dceaf9288d119ba077b585067fc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `fix/rust-authority-duplicate-json-key-rejection` | `c8635b95ce55343e0e03b06c174db0ea336de8a1` | Scoped parser review complete; member-budget and sibling-object controls implemented in stacked child PR #192; parent remains 6 ahead / 11 behind live parent, diverged, mergeable=false; exact-head CI and independent security review pending |
-| `fix/rust-authority-json-member-budgets` | `ed5c899c55e21958c369af22fcf77f181ae5d213` | PR #192 draft; scoped patch review complete; 4,096 per-object and 16,384 total-member limits plus six boundary/positive-control tests; exact-head Rust Core Tests #47618061815, Contract Validation #47618061807 and Native Builds #47618061834 running; Linux Rust jobs passed; 2 commits ahead / 0 behind stacked parent; independent security review pending |
+| `fix/rust-authority-json-member-budgets` | `ed5c899c55e21958c369af22fcf77f181ae5d213` | PR #192 draft; scoped patch review complete; exact-head Contract Validation #47618061807 passed; Rust Core Tests #47618061815: 5/9 jobs passed, 4 macOS/Windows jobs running; Native Builds #47618061834: 1/4 passed, 3 running; 2 commits ahead / 0 behind stacked parent; independent security review pending |
 | `fix/security-decision-required-message` | `b38d38a63c0e0afdb1ecaae6643309556a2b2985` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/typescript-portable-path-c1-controls` | `7477b4146be22b75d39c5096d22256018710b4a0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `fix/typescript-sidecar-ci-scope` | `590ba5c5462223b21e85e6484357f7fbbed32e81` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -6580,3 +6580,9 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 - Contract Validation: schema/examples, TypeScript digest vectors and initial Rust core-test step passed; the final `cargo test --manifest-path core/loco-core/Cargo.toml` step was still running.
 - Native artifact builds: all four target builds were still running.
 - **Overall validation remains IN PROGRESS; no full workflow is marked passed yet.** Keep PR #192 draft and do not merge. Recheck all matrix jobs and workflow conclusions before updating to final status.
+
+### PR #192 CI status refresh — 2026-12-06 (second checkpoint)
+- Contract Validation [#47618061807](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061807) completed **successfully**.
+- Rust Core Tests [#47618061815](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061815): 5 of 9 matrix jobs completed successfully (Ubuntu 22.04, 24.04, 26.04; macOS 26; Windows 2022). macOS 15 Intel, macOS 26 Intel, macOS 15 and Windows 2025 remained in progress.
+- Authority Native Artifact Builds [#47618061834](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061834): aarch64-apple-darwin passed; x86_64-apple-darwin, x86_64-unknown-linux-gnu and x86_64-pc-windows-msvc remained in progress.
+- No failing job was present at this checkpoint. **Overall Rust Core Tests and Native Artifact Builds remain in progress**, so do not claim complete CI or merge readiness.
