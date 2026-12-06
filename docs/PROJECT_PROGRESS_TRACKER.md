@@ -5748,3 +5748,52 @@ After exact-head CI for PR #104 completes, continue with the next pending depend
 ### Branch inventory status
 - 190 live branches, 190 unique names in the coding-review register, 0 missing and 0 stale.
 - **All branches reviewed: NO.** Current-head source review and unique ancestry review remain outstanding across the broader branch set.
+  
+## Execution update — 2026-12-06: branch census refresh and PR #192 duplicate-key resource review
+
+### Canonical branch inventory refresh
+- Re-enumerated the GitHub branches endpoint through all pages: **100 + 95 + 0 = 195 live branches**, with 195 unique names.
+- The prior tracker snapshot records 190 branches. The inventory has therefore grown by five branches since that snapshot. Newly observed names not represented in the previous 190-name register include:
+  - `fix/snapshot-pre-acquisition-freshness` (PR #193)
+  - `fix/rust-authority-json-member-budgets` (PR #192)
+  - `integration/approval-sqlite-bounds-reconciled` (PR #190)
+  - `ci/windows-sdk-abi-push-trigger` (PR #191)
+- `test/windows-obj-dont-reparse-runtime-probe` is also a current branch name but is already represented in the existing historical register, so it is not counted as a fifth missing name.
+- **All branches reviewed: NO.** The refreshed census is complete for the branch listing observed at this point, but a full current-head source review, unique-commit/ancestry review, CI applicability review and independent review have not been performed for every branch. The old 190-name register is stale; the five new names above must be added to the existing branch inventory rows and reviewed at their exact head SHAs.
+
+### PR #192 — bounded Rust duplicate-key JSON member tracking
+- Reviewed current PR #192 at head `2ba44091eeae2ecd15e608e44f8ff6e9d2d4054f`; code implementation head `b35c3180d1c1805450ab57c9de2dd59c36a137fe`, followed by documentation-only commit `ed5c899c55e21958c369af22fcf77f181ae5d213`.
+- Reviewed changed source `core/loco-core/src/bin/loco_authority/authority_v2.rs` and its security evidence update in `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- The raw-frame `DeserializeSeed` / `Visitor` continues to reject duplicate decoded keys before `serde_json::Value` materialization. This follow-up adds:
+  - `MAX_JSON_OBJECT_MEMBERS = 4,096` per object.
+  - `MAX_JSON_TOTAL_MEMBERS = 16,384` across the complete frame, shared across recursive array/object visitors.
+  - Checked counter increments and fail-closed deserialization errors when either limit is exceeded.
+  - Six regressions for exact limits, limit-plus-one, repeated names in sibling objects, and repeated names in separate array objects.
+- Scoped review found no blocking defect in the new budget logic or object-scoped duplicate semantics. The total member counter is a resource budget only; duplicate-key sets remain local to each object.
+- Exact-code-head validation:
+  - Rust Core Tests [#47618347485](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618347485): passed all nine platform targets.
+  - Contract Validation [#47618347529](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618347529): passed.
+  - Authority Native Artifact Builds [#47618347476](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618347476): passed all five jobs, including four native targets and VSIX packaging.
+- No formal reviews or inline review threads were present on PR #192 at review time. The review is author-associated first-pass work, not independent security approval.
+- Parent/ancestry gate remains unresolved: PR #192 targets PR #178's branch. Compared with live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`, the PR branch is 9 ahead / 11 behind, diverged at merge base `470594de78c4271734e57d9e2ff886ea05ae4bdf`; GitHub reports mergeable true for the immediate PR metadata but the compare remains divergent. Do not integrate until the complete #178 parent chain is reconciled using a git-enabled resolved-tree review.
+- Disposition: implementation and exact-code-head CI complete; keep #192 draft/open pending parent reconciliation, independent security review and final integrated validation. No approval, workspace write, patch-apply or command capability is added.
+
+### PR #193 — snapshot freshness timing validation
+- Live PR #193 head is `8371341ef006d70c11a9baa7e093c34730bbc65c`; it starts the monotonic freshness clock at entry to the Linux, macOS and Windows native capture methods, before filesystem acquisition, and passes the original timestamp to `CapturedWorkspaceSnapshot::new_at`.
+- Contract Validation [#47619694278](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47619694278) passed.
+- Rust Core Tests [#47619694293](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47619694293) has completed successfully across all nine jobs: Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 arm64/Intel and macOS 26 arm64/Intel. The macOS firmlink/APFS and Windows SDK/NTFS fixture steps relevant to each runner passed.
+- No review submissions, inline threads or requested reviewers were present. Keep #193 draft pending scoped source review, independent security review and integration with the outstanding workspace-registration identity binding.
+- The change fixes late freshness timestamping only; it does not provide atomic snapshot semantics, registration/session binding, human authentication or execution authority.
+
+### Current next-task order
+1. Review PR #193's full freshness/adapter/test diff and ensure the test proves acquisition latency consumes the age budget, including failure and monotonic-clock edge cases.
+2. Continue approval-store stack review with PR #190 / #189 after verifying their latest parent heads, cross-connection transaction semantics, busy-wait timing, bounded SQLite page/WAL behavior and subprocess restart invalidation.
+3. Reconcile PR #178–#192 ancestry and mergeability from a git-enabled checkout before considering any integration.
+4. Add the four confirmed missing branch names to the existing coding-review inventory (PR #193, #192, #190 and #191), then continue the exact-head branch review queue. Do not call every inventoried branch reviewed.
+5. Keep independent security review, issue #74 firmlink acceptance, Windows API support scope, and authenticated human approval as separate acceptance gates.
+
+### Repository-wide disposition
+- Live branch census: **195 unique branches**; prior tracker snapshot: 190; four confirmed missing names from the just-added recent PR branches are listed above, while the fifth recent branch name is already represented in historical register content. Reconcile the full name set against all register rows before declaring zero missing/stale.
+- **All branches reviewed: NO.**
+- The canonical tracker remains on `docs/tracker-mainline-reconciliation`; it is not present at `main` under this path. Live `main` tip observed during this pass: `370e1152cbfc24f487058d22045fff9f42fab89c`. Do not imply this tracker update is already merged into main.
+- No PRs merged or closed; no branches deleted; no privileged operation enabled. Secondary audit and cleanup remain deferred until implementation and security acceptance gates are complete.
