@@ -40,3 +40,24 @@ These schemas define the first proposed cross-component message shapes for the T
 ## Examples
 
 See `examples/action-proposal.read-file.json` and `examples/action-proposal.patch.json`.
+
+
+## Current-head review — PR #19 security-decision wire DTO alignment — 2026-12-06
+
+Reviewed PR #19 at exact head 0be5e964591139f3ac6e1fda324aff337975932c. The five-file diff adds SecurityDecisionContract/ApprovalChallengeContract, an example, Python schema tests and module export.
+
+### Source review
+- The DTO maps DecisionKind to the published snake_case enum and serializes camelCase fields. from_evaluation copies the pure evaluation result and accepts caller-supplied request ID, issued_at, optional expiry and approval challenge; optional fields are omitted during serialization when None.
+- Tests cover wire field names/values and omission of optional fields. The example and Python tests cover schema validity, unknown top-level field rejection and nested actionDigest format.
+- The PR's stated security boundary is correct: caller-supplied request ID/timestamps are not authenticated or trusted; the DTO does not sign decisions, authorize execution or integrate with an executor.
+- **Rust/schema validation gap:** the Rust DTO derives Deserialize but has no deny_unknown_fields, so unknown top-level and nested fields may be silently ignored even though the schema rejects them. String fields such as requestId, proposalId, reasonCode, message, issuedAt, expiresAt and challengeId/actionDigest are not validated by the DTO; no Rust validate method checks schema bounds, formats or digest pattern. Option fields accept explicit JSON null during deserialization while the schema declares string/object types rather than nullable unions. PR #183 makes message required in the schema (matching the non-optional Rust String) but does not resolve the other parity gaps.
+- **Binding/authority gap (documented):** from_evaluation accepts arbitrary caller-supplied request ID/time/challenge and does not bind challenge actionDigest to the evaluated proposal/action. Consumers must correlate request/proposal IDs, verify freshness/expiry and bind the challenge to the exact canonical action independently.
+- No blocking defect in the narrow serialization mapping itself, but this DTO must not be treated as a validated security-decision response until the Rust/schema parity and binding checks are resolved.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44243254657 and Rust Core Tests #44243254684 completed successfully.
+- PR #19 is 5 commits ahead / 0 behind parent PR #18 head 18706772f4c78c917a0db7870da512c44c66fd9c; merge base equals declared base. PR #18 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped wire-mapping review complete; acceptance remains blocked on Rust/schema strictness/validation parity, request/challenge binding and independent review. Keep PR #19 draft/open. Serialization is not authentication, trusted time, approval evidence or authorization.
