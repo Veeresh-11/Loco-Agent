@@ -745,3 +745,13 @@ The resolved v1 security-decision contract retains PR #10's documented rule that
 - This aligns field presence and challenge shape only. It does not authenticate timestamps, prove `issuedAt < expiresAt`, ensure a challenge expires no later than its enclosing decision, or grant authorization. Callers/consumers must continue enforcing trusted time and expiry semantics.
 
 The source/schema/test update is committed together as a single branch commit. Exact-head Rust Core Tests and Contract Validation must pass before this parity item is accepted; no prior CI result is carried forward.
+
+
+### Required-expiry source follow-up and exact-head status — 2026-12-06
+
+- The resolved schema now combines PR #10's required `expiresAt` and approval-challenge conditional rules with PR #183's required `message` and 2,000 Unicode-scalar limit.
+- Rust's DTO, deserialization wire struct, serializer reference and `from_evaluation` constructor now all require expiry as a `String`. The optional-expiry omission test was replaced with required-field deserialization and outbound-presence regressions; optional challenge omission remains covered.
+- The combined schema, Python tests, Rust DTO and this design note were committed in `8deefa58d48c527e55aec7ee10e230fc4134b805`. A subsequent source-only test-fixture correction at `3441ce5bd32408fbdf030698b61f7f20080e291a` supplies the required expiry to the final outbound validation test. All four in-module `from_evaluation` calls now pass a required expiry; a scan of the current Rust source tree found no other in-repository call sites.
+- The PR description was updated to state the required-expiry contract and the exact-head CI/independent-review gates.
+- Exact-head workflow lookup for `3441ce5...` returned no Rust Core Tests or Contract Validation runs for push or pull_request. The source is updated, but compilation/schema test execution remains unverified. Do not mark the implementation green until exact-head workflows actually complete.
+- This is field-presence and shape parity only. It does not authenticate timestamps, enforce temporal ordering/freshness, or authorize actions. PR #183 remains draft/open and non-mergeable pending parent ancestry reconciliation and independent review.
