@@ -6249,3 +6249,25 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 - Live inventory remains **193 unique branch names** (100 + 93 + 0); all names are represented in the tracker register as last reconciled. This is an inventory check, not proof of source review.
 - PR #70 was recorded as scoped reviewed at its current head `cefa258e8255bd79d4ce0fdf583fb70db097c210`; PR #53 remains pending current-head CI, ancestry and independent native review.
 - **All branches reviewed: NO.** Preserve the pending exact-head entries and continue refreshing branch-head SHAs before final secondary audit.
+
+
+## Continuation execution — Windows path-to-volume resolver dependency review — 2026-12-06
+
+### Review scope and findings
+- Re-fetched PR #60 (`test/windows-volume-mountpoint-coverage`) at head `9cdea67da8f5331254fec2141458a36c4c6a152b`. Its code patch adds lexical rejection of DOS/mounted-folder paths as trusted volume roots and confirms UNC/extended-drive paths are rejected by the volume-GUID parser. It does not provision a real second-volume VHDX fixture or execute the product's selected-root resolver through the adapter.
+- Re-fetched the existing Windows resolver in `core/loco-core/src/workspace_factory.rs` on `build/authority-native-artifact-matrix` (blob `ebf3bd24f0f2a7f61409e9955a52293d874ee507`). The factory already calls `GetVolumePathNameW`, then `GetVolumeNameForVolumeMountPointW`, checks the returned mount prefix and derives relative path components before constructing `WindowsWorkspaceSnapshotAdapter`. A new resolver implementation would duplicate existing work and is not justified.
+- Re-reviewed PR #131 and its source history. Its earlier Windows path-conversion defect (lossy path conversion, embedded NUL and unbounded UTF-16 path input) was remediated with strict Unicode conversion, NUL/length guards and Windows regression tests. Exact-head Rust Core Tests #45837716656 passed all nine configured jobs and Contract Validation #45837716481 passed on remediation head `9dbb8179695fe2b2913d93e16af35382ce8452dd`. PR #131 remains draft/open and no independent review is recorded.
+- Current unresolved product acceptance gap: the resolver's existing unit tests cover normalization, UNC/traversal, embedded NUL, overlong paths and invalid UTF-16, but the inspected tests do not exercise the complete selected-mounted-root resolution result on a real secondary-volume fixture. PR #60's lexical test is not equivalent. Required next test must start from a host-selected path at the actual mounted-folder root, run the same factory resolver, and prove the containing volume root plus the mounted-folder component are preserved so the handle-relative adapter encounters and rejects the mount point. It must not silently switch to the target volume's GUID root and omit the boundary.
+- The resolver currently deliberately rejects the volume root itself (empty relative component list), and PR #51's trust gate states that selected paths that are themselves mount-point roots are rejected. Preserve this fail-closed policy unless an independently reviewed design explicitly changes it.
+- No production source change was made. No duplicate PR was created. This pass identifies the missing integration test/acceptance proof and keeps it as a pending blocker.
+
+### Repository and branch status
+- The live branch inventory remains 193 names (100 + 93 + 0). Tracker register coverage remains recorded as 193/193 names, but current head-SHA verification and full source review remain incomplete.
+- **All branches reviewed: NO.** PR #70 has a scoped review record; PR #53 remains pending exact-head CI/ancestry/independent review; PR #60 remains pending real selected-mounted-root resolver/adapter proof; other pending branches remain in the Coding Review backlog.
+- No PR merged/closed, no branch deleted, and no privileged functionality enabled.
+
+### Next task
+1. Add a deterministic Windows-only integration test to the existing workspace factory/adapter path using the real secondary NTFS VHDX fixture already used by PR #70. The test must invoke the factory with the selected mounted-folder root and assert fail-closed rejection without substituting the mounted target's volume-GUID root.
+2. Inspect the actual Win32 path-resolution outputs (containing mount path, selected path, volume GUID and derived components) in the test without logging sensitive workspace content; use test assertions rather than production diagnostics.
+3. Run exact-head Rust Core Tests and Contract Validation; inspect Windows job logs for fixture setup, resolver result, rejection, detach and teardown.
+4. Update PR #60 and the Windows security design/tracker with exact-head evidence. Keep PRs draft until independent Windows-native review and ancestry reconciliation are complete.
