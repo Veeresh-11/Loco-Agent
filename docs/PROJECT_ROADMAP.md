@@ -888,3 +888,26 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 6. Obtain independent native/security and dependency reviews separately; reconcile parent stacks and complete secondary audit before cleanup.
 
 **Execution result:** PR #178 received a fresh exact-current-head scoped review and the branch census was refreshed. No PR was merged/closed, no branch was deleted, and no production capability was enabled. **All branches reviewed: NO.**
+
+
+## Current-head scoped review — PR #177 TypeScript sidecar decision binding (2026-12-06)
+
+- Reviewed PR #177 at exact current head `6b753f7ca3db625dd31aeed5e0ecebc2980bcefd`; branch `fix/typescript-sidecar-proposal-binding-and-json-duplicates`. Changed files: `src/core/rustSidecarClient.ts`, `src/__tests__/rustSidecarClient.test.ts`, and `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- **Blocking decision-binding finding:** `evaluate()` captures only the proposal ID synchronously, then passes the caller-owned mutable `proposal` object by reference to `request()`. `request()` awaits `ensureStarted()` before calling `exchange()`, and `exchange()` serializes the message with `JSON.stringify` only after that await. During cold start/handshake, the caller can mutate nested decision-relevant fields while preserving the same proposal ID. Rust can therefore evaluate a different action from the state supplied when `evaluate()` was invoked, while the client only checks the originally captured ID. Request a complete synchronous JSON snapshot before the first await; derive the expected proposal ID from that same snapshot; send only the snapshot. Add a cold-start regression that mutates a nested action field before handshake completion and verifies the original snapshot is sent (or the call safely rejects).
+- Other checks passed at source-review level: raw response frames are scanned before `JSON.parse`; keys are decoded before Set comparison; nested arrays/objects are visited; trailing content and nesting over 128 are rejected; proposal IDs use a 1–128 ASCII allowlist that rejects LF, CR, U+2028 and U+2029. Tests cover duplicate envelope and nested decision keys, escaped-equivalent keys, excessive nesting, mismatched response/proposal IDs, and invalid proposal-ID line terminators.
+- Non-blocking resource follow-up: the per-object `Set<string>` has no member-count budget. A key-dense frame can amplify transient allocation relative to the 12 MiB frame limit. Add a per-object or total-key budget and boundary tests; coordinate with Rust PR #178. Add positive controls for same-named keys in separate sibling objects.
+- Exact current-head workflow lookup returned no PR/push workflow runs. The only exact-head check is GitGuardian Security Checks, success (10 commits scanned, no secrets detected). TypeScript CI #47479024222 passed Node 20 and Node 22, three suites and 47 tests each on earlier code head `088b6e68c83c45b71c4c708843ece2182094c0fb`; current head includes later documentation commits and has no new exact-current-head TypeScript run.
+- Declared base `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`: **10 ahead / 0 behind**. Live parent `d5133c1e58e54982173035c223a993d6eab8b09f`: **10 ahead / 26 behind**, merge base `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`; GitHub reports `mergeable=false`.
+- No independent review approval is present; the two recorded review submissions are author-associated COMMENTs, and there are no inline review threads. Review comment: [PR #177 current-head review](https://github.com/Veeresh-11/Loco-Agent/pull/177#issuecomment-7452069305).
+- Disposition: request the complete-proposal snapshot fix and regression before accepting decision binding. Keep PR #177 open pending fix, exact-head TypeScript CI, parent ancestry reconciliation and independent security review.
+
+### Updated coding-review queue
+
+1. **PR #182** — canonical action digest edge vectors; review canonicalization parity, numeric/string edge cases, shared fixtures and exact-head CI.
+2. PR #183 — required security-decision message; verify Rust/schema/TypeScript parity and missing/empty/whitespace cases.
+3. PR #177 follow-up — snapshot the complete proposal synchronously before the first await and add mutation-window regression; then rerun exact-head TypeScript CI.
+4. PR #178 follow-up — bound object-member accounting and add positive sibling-scope/array-object tests; run Rust Core Tests and Contract Validation on the exact updated head.
+5. Review unmatched/stale-head branches in the current census; prioritize approval, sidecar and native filesystem security boundaries.
+6. Obtain independent native/security and dependency reviews separately; reconcile parent stacks and complete secondary audit before cleanup.
+
+**Execution result:** PR #177 received an exact-current-head source/test review. A blocking mutable-proposal race was identified and documented in the PR; no code change was made in this review pass. Exact-current-head TypeScript CI is absent, and the branch diverges substantially from the live parent. The branch census remains 193 branches / 189 PR records / 184 exact head matches / 9 unmatched heads. **All branches reviewed: NO.** No PR was merged/closed and no branch was deleted.
