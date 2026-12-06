@@ -411,11 +411,203 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 
 - Fresh GitHub REST census: **193 unique branch heads** (page 1: 100; page 2: 93; page 3: empty).
 - Refreshed pull-request census: **189 PR records** across open and closed states. **187 branch heads** match at least one PR head; **6 branches** have no matching PR head in this census.
-- Unmatched branches (including `main`): `design/authority-approval-issue-consume-contract`, `feat/macos-bulk-firmlink-preflight-rebase`, `fix/typescript-sidecar-ci-scope`, `impl/authority-approval-protocol-v21-rebased`, `main`, `security/approval-snapshot-binding`. These may be stacked bases, rebased/historical work, or unassociated branches; do not delete without ancestry and unique-delta review.
-- **All branches reviewed: NO.** The census is inventory/mapping, not code review. PR association, a historical review, or green CI does not count as review of the exact current branch SHA. The branch heads still require per-head diff/ancestry/CI/review reconciliation. The 193-branch inventory is not a completed review count.
-- Branches with a PR-head match (187): `architecture/action-contracts`, `architecture/polyglot-foundation`, `build/authority-native-artifact-matrix`, `ci/automated-quality-gates`, `ci/enforce-immutable-authority-action-pins`, `ci/lock-authority-cargo-dependencies`, `ci/native-filesystem-platform-matrix`, `ci/pin-authority-workflow-actions`, `ci/pin-rust-toolchain-version`, `ci/pin-rust-toolchain-version-reconciled`, `ci/rust-core-tests`, `ci/ubuntu-version-matrix`, `ci/vsix-package-boundary`, `consolidation/validated-feature-stack`, `contract/workspace-read-request-v1`, `design/approval-snapshot-binding-v1`, `design/authenticated-approval-boundary`, `design/authority-approval-binding-v1`, `design/authority-workspace-protocol-v1`, `design/rust-authority-snapshot-integration`, `design/rust-handle-relative-write-commit-v1`, `design/rust-sidecar-stdio-protocol`, `design/secure-workspace-read-acquisition`, `docs/accurate-capabilities-and-limitations`, `docs/authority-attestation-verification-readiness`, `docs/authority-runtime-verification-contract`, `docs/complete-typescript-operation-inventory`, `docs/local-storage-ipc-security-boundary`, `docs/macos-firmlink-xnu-security-audit`, `docs/macos-volume-boundary-validation`, `docs/native-filesystem-roadmap-status-2026-11-24`, `docs/project-progress-tracker`, `docs/protocol-v2-production-integration-gap`, `docs/reconcile-project-roadmap-2026-11-24`, `docs/release-status-readme-accuracy`, `docs/roadmap-snapshot-approval-status-2026-11-24`, `docs/tracker-mainline-reconciliation`, `docs/typescript-privileged-operation-inventory`, `docs/update-authority-roadmap-stages`, `docs/windows-nt-ffi-sdk-audit`, `feat/macos-bulk-firmlink-preflight`, `feat/macos-firmlink-runtime-capability`, `feat/real-streaming-provider-tests`, `feat/retrieval-evaluation-baseline`, `feat/rust-sidecar-stdio-server`, `feat/safe-patch-preview-rollback`, `feat/typescript-rust-sidecar-client`, `fix/audit-event-contract-parity`, `fix/authority-action-pin-validation-checkout`, `fix/canonical-proposal-id-validation`, `fix/linux-snapshot-exact-read-length`, `fix/macos-diagnostic-probe-record-bounds`, `fix/macos-diagnostic-probe-record-bounds-v2`, `fix/native-filesystem-fixture-cleanup`, `fix/native-filesystem-fixture-teardown-verification`, `fix/retrieval-evaluation-dedup`, `fix/rust-authority-duplicate-json-key-rejection`, `fix/security-decision-required-message`, `fix/typescript-portable-path-c1-controls`, `fix/typescript-sidecar-proposal-binding-and-json-duplicates`, `fix/v2-relative-path-byte-limit`, `fix/windows-ffi-abi-push-trigger`, `hardening-path-boundary-tests`, `impl/authority-approval-protocol-v21`, `impl/authority-approval-registration-binding`, `impl/authority-protocol-v2-dtos`, `impl/authority-protocol-v2-session-state`, `impl/typescript-authority-protocol-v2-client`, `integration/approval-retention-reconciled`, `integration/approval-sqlite-bounds-reconciled`, `integration/snapshot-approval-native-stack`, `investigate/macos-apfs-volume-identity`, `investigate/macos-fcntl-nofirmlink`, `investigate/macos-firmlink-native-records`, `investigate/macos-stat-firmlink-flags`, `security/action-approval-binding`, `security/approval-monotonic-deadlines`, `security/approval-store-concurrent-consumption`, `security/approval-store-input-bounds`, `security/audit-event-contract-validation`, `security/authority-build-provenance-attestations`, `security/azure-identity-4131-msal51-node20-candidate`, `security/azure-identity-4141-msal71-candidate`, `security/azure-msal-uuid-remediation`, `security/azure-node20-compatible-candidate`, `security/bound-approval-challenge-cache`, `security/bounded-filesystem-ops`, `security/brace-expansion-node20-candidate`, `security/canonical-action-digest-v1`, `security/controlled-write-design`, `security/cross-language-contract-verification`, `security/fifo-snapshot-rejection-test`, `security/glob-minimatch-node20-candidate`, `security/invalidate-approval-challenges-on-restart`, `security/isolate-vsce-node22-toolchain`, `security/linux-intermediate-directory-race-tests`, `security/linux-no-mount-crossing`, `security/linux-openat2-acquisition-design`, `security/linux-openat2-snapshot-adapter`, `security/linux-root-handle-acquisition`, `security/linux-snapshot-adversarial-tests`, `security/macos-apfs-filesystem-admission`, `security/macos-firmlink-volume-identity`, `security/macos-handle-snapshot-adapter`, `security/msal-uuid-11-node20-candidate`, `security/native-filesystem-api-review`, `security/native-workspace-adapter-factory-v1`, `security/nonblocking-snapshot-open`, `security/npm-audit-report`, `security/npm-lockfile-reconciliation`, `security/npm-semver-remediation`, `security/patch-proposal-validation`, `security/persistent-approval-replay-store`, `security/persistent-approval-retention`, `security/platform-authenticator-review`, `security/portable-invalid-character-tests`, `security/portable-snapshot-path-hardening`, `security/random-approval-challenge-nonce`, `security/reject-hardlinked-snapshot-targets`, `security/remove-unused-uuid`, `security/rust-audit-event-dto`, `security/rust-core-policy-prototype`, `security/rust-owned-approval-clock`, `security/rust-workspace-path-validation`, `security/rust-workspace-registry-v1`, `security/security-decision-contract-alignment`, `security/semver-safe-audit-remediation`, `security/semver-safe-transitive-audit-remediation`, `security/shared-portable-path-validator`, `security/snapshot-adapter-request-integration`, `security/snapshot-bound-approval-store-v1`, `security/snapshot-capture-request`, `security/snapshot-capture-trust-boundary-audit`, `security/snapshot-contract-builder`, `security/snapshot-identity-captured-length`, `security/snapshot-mutation-detection`, `security/snapshot-mutation-detection-tests`, `security/snapshot-payload-validation`, `security/snapshot-rename-race-assert-success`, `security/snapshot-rename-race-tests`, `security/sqlite-storage-bounds`, `security/strict-unified-diff-validation`, `security/typescript-eslint-v7-remediation`, `security/typescript-eslint-v8-remediation`, `security/typescript-operation-regression-gate`, `security/windows-bounded-file-snapshot`, `security/windows-ffi-x64-abi`, `security/windows-file-id-info`, `security/windows-native-root-prototype`, `security/windows-ntfs-allowlist`, `security/windows-path-validation-cases`, `security/windows-root-handle-acquisition-gate`, `security/windows-root-handle-proof`, `security/windows-snapshot-acquisition-design`, `security/windows-superscript-device-names`, `security/workspace-snapshot-adapter-contract`, `security/workspace-snapshot-adapter-research`, `security/workspace-snapshot-contract-v1`, `test/authority-artifact-verification-contract`, `test/authority-v2-adversarial-handler`, `test/canonical-action-digest-edge-vectors`, `test/linux-bind-mounted-workspace-root`, `test/linux-distinct-filesystem-mount-boundary`, `test/linux-real-bind-mount-boundary`, `test/linux-tmpfs-mount-boundary`, `test/linux-tmpfs-workspace-root`, `test/macos-15-firmlink-matrix`, `test/macos-26-intel-firmlink-matrix`, `test/macos-bulk-record-parser-hardening`, `test/macos-bulk-record-parser-hardening-v2`, `test/macos-diagnostic-c-record-fixtures`, `test/macos-firmlink-extended-bulk-evidence`, `test/macos-firmlink-volume-boundary`, `test/macos-intermediate-directory-swap-race`, `test/macos-nested-apfs-mount-boundary`, `test/macos-nested-firmlink-preflight`, `test/macos-nested-system-data-mappings`, `test/macos-openat-resolve-beneath-firmlink`, `test/windows-final-file-mutation-race`, `test/windows-intermediate-reparse-race`, `test/windows-junction-race-retry`, `test/windows-obj-dont-reparse-runtime-probe`, `test/windows-preexisting-share-conflict`, `test/windows-real-volume-mountpoint`, `test/windows-sdk-abi-probe`, `test/windows-symlink-reparse-coverage`, `test/windows-volume-mountpoint-coverage`.
-- The census records the branch names and exact current head SHAs from GitHub at the time of refresh; refresh again before branch cleanup or final secondary audit.
-- Branch inventory mapping includes branches associated with closed PRs and branches that are PR bases; matching does not imply a PR is active or that its unique diff is accepted.
+- **All branches reviewed: NO.** This inventory is a branch/PR mapping, not a completed code review. Each branch still requires review against its exact current SHA, including unique diff, ancestry, CI and existing review state. PR association, historical review, or green CI does not count as current-head review.
+- Exact branch-head register (branch, current SHA, matching PR number(s); unmatched branches are explicitly marked):
+- `architecture/action-contracts` — `9ed6d8d4d5114d955c776cacf36edbd49334ebf0` — PR #10
+- `architecture/polyglot-foundation` — `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8` — PR #9
+- `build/authority-native-artifact-matrix` — `d5133c1e58e54982173035c223a993d6eab8b09f` — PR #140
+- `ci/automated-quality-gates` — `a86ab0488cda6d67fae63e6a3c881bbef4e97936` — PR #2
+- `ci/enforce-immutable-authority-action-pins` — `bfcac60fac94875c3c369c585ecc6980ae3a4855` — PR #144
+- `ci/lock-authority-cargo-dependencies` — `823fd21c1ca59579c847720b91e5fa4c00fc6f5f` — PR #153
+- `ci/native-filesystem-platform-matrix` — `480ac803f27096606724b09a6cb49918a32ca53e` — PR #113
+- `ci/pin-authority-workflow-actions` — `5385c688eb3abd14a39a61425b56d51de48bbc4d` — PR #143
+- `ci/pin-rust-toolchain-version` — `650092221dce59a3012e6eb766573b6ad5d52e26` — PR #152
+- `ci/pin-rust-toolchain-version-reconciled` — `7be871ccaf5995515ad3efbf071f43c33321f9f6` — PR #187
+- `ci/rust-core-tests` — `3df285889d0cb4215c614fd13bf60d69314bac76` — PR #14
+- `ci/ubuntu-version-matrix` — `bb4b23e9f8f74e81eb1d89fff7520f1ebc6c49ef` — PR #115
+- `ci/vsix-package-boundary` — `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` — PR #154
+- `consolidation/validated-feature-stack` — `f52649e2a0338193b69bb493fa4bd2fc0c5853c3` — PR #6
+- `contract/workspace-read-request-v1` — `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` — PR #96
+- `design/approval-snapshot-binding-v1` — `b685ce55cbb59d6da3e215ab00f30af63ac5e703` — PR #124
+- `design/authenticated-approval-boundary` — `10102fa6bca5eedd92839f098e921dadd57ab210` — PR #81
+- `design/authority-approval-binding-v1` — `bd72f94cf00fea272e1df9987cf60849969e30e5` — PR #149
+- `design/authority-approval-issue-consume-contract` — `25c15b442f1afa2994caed2039b7735a5cff9bfa` — no matching PR head
+- `design/authority-workspace-protocol-v1` — `a5e3cc4ffd3342bf71bb1ca9e8a1bfc4a2293a22` — PR #132
+- `design/rust-authority-snapshot-integration` — `17ab28990bda36fd223cecf7e543ddd40bd1251b` — PR #129
+- `design/rust-handle-relative-write-commit-v1` — `2fa53fb7e11c0178262c806368882dbdc30a201b` — PR #188
+- `design/rust-sidecar-stdio-protocol` — `4040958a9744d67799cceeacd12bd57ff410e0e6` — PR #92
+- `design/secure-workspace-read-acquisition` — `4acbee29e26fc93896c9f74c6adffe89f4c555cc` — PR #97
+- `docs/accurate-capabilities-and-limitations` — `bd561a604a29aa52f5fca8c938419ba683c20d74` — PR #1
+- `docs/authority-attestation-verification-readiness` — `71523ae58a98a8faf168094b38ab98cd8fefee68` — PR #146
+- `docs/authority-runtime-verification-contract` — `71e64e8ce84da231c0222b20fca987d30b6543d1` — PR #142
+- `docs/complete-typescript-operation-inventory` — `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` — PR #98
+- `docs/local-storage-ipc-security-boundary` — `621ebcdc346f77048a3c8a76a89738ec833006a1` — PR #91
+- `docs/macos-firmlink-xnu-security-audit` — `eac0b15c7aec023f4240aaed18ca2f1ea194019a` — PR #109
+- `docs/macos-volume-boundary-validation` — `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` — PR #78
+- `docs/native-filesystem-roadmap-status-2026-11-24` — `c28d09b5671952889b1a376c5c1606b3379d4b34` — PR #123
+- `docs/project-progress-tracker` — `ede69fbb2e3bb6b53ecdb7a98a4905da3d21fdbd` — PR #148
+- `docs/protocol-v2-production-integration-gap` — `02148859b1310fd5c4da919032681c19fa9f87de` — PR #139
+- `docs/reconcile-project-roadmap-2026-11-24` — `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` — PR #122, #101
+- `docs/release-status-readme-accuracy` — `459370a9f031b57919a283a5e9c2abbd1b7e4203` — PR #167
+- `docs/roadmap-snapshot-approval-status-2026-11-24` — `3374c1eeba68962f5413ef9039cfa5b494b23e7b` — PR #126
+- `docs/tracker-mainline-reconciliation` — `b1b2ebd8035fbed2e966db971c4fc5a751af5613` — PR #172
+- `docs/typescript-privileged-operation-inventory` — `c953b8ccc4cb729a70c2281b5de6324f7c8946dd` — PR #95
+- `docs/update-authority-roadmap-stages` — `ac326d40baacbab266dc5f06ca7c8da62862c7a9` — PR #134
+- `docs/windows-nt-ffi-sdk-audit` — `2c878152d06301f5cd84ab0d14083bf04d3f3e09` — PR #114
+- `feat/macos-bulk-firmlink-preflight` — `d4b5674c0f520fc0264fa8ca858ef038d7796820` — PR #104
+- `feat/macos-bulk-firmlink-preflight-rebase` — `bf2d918a761f8b2ef5f93316674f293a63046e80` — no matching PR head
+- `feat/macos-firmlink-runtime-capability` — `5d86763b7fad3c32b4f1682c2f328a1a8bb0c0cb` — PR #103
+- `feat/real-streaming-provider-tests` — `7ce37bbc8ef3d46a57487f5c251be2ccb8f571aa` — PR #4
+- `feat/retrieval-evaluation-baseline` — `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614` — PR #5
+- `feat/rust-sidecar-stdio-server` — `4d70f8ee12c063347fbaa712c1c80d0371e00e4c` — PR #93
+- `feat/safe-patch-preview-rollback` — `d75ddc50268f24665106c99eb5390a5dee0a442c` — PR #3
+- `feat/typescript-rust-sidecar-client` — `a5a9744ab6c268a5b5ba02fe173592c6fcbbb0d8` — PR #94
+- `fix/audit-event-contract-parity` — `1a15bd9e31ddb18856d7c6c4ed340fa94a6101c8` — PR #181
+- `fix/authority-action-pin-validation-checkout` — `bc774e6ccbc6bb9861e922486feb72972d80af18` — PR #145
+- `fix/canonical-proposal-id-validation` — `93804740750a37d364361691ff040afb49ab46cb` — PR #179
+- `fix/linux-snapshot-exact-read-length` — `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` — PR #62
+- `fix/macos-diagnostic-probe-record-bounds` — `14471ad8bdf5b0b4c84c6134398d621bb1e9fb08` — PR #174
+- `fix/macos-diagnostic-probe-record-bounds-v2` — `8e27b53a034ff23e897b294ff888eef5a9330894` — PR #175
+- `fix/native-filesystem-fixture-cleanup` — `ad5d077fc0b8827c55ea69a29dcb6a0da888e108` — PR #185
+- `fix/native-filesystem-fixture-teardown-verification` — `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` — PR #186
+- `fix/retrieval-evaluation-dedup` — `c9de1650dc383dceaf9288d119ba077b585067fc` — PR #7
+- `fix/rust-authority-duplicate-json-key-rejection` — `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0` — PR #178
+- `fix/security-decision-required-message` — `b38d38a63c0e0afdb1ecaae6643309556a2b2985` — PR #183
+- `fix/typescript-portable-path-c1-controls` — `7477b4146be22b75d39c5096d22256018710b4a0` — PR #138
+- `fix/typescript-sidecar-ci-scope` — `590ba5c5462223b21e85e6484357f7fbbed32e81` — no matching PR head
+- `fix/typescript-sidecar-proposal-binding-and-json-duplicates` — `6b753f7ca3db625dd31aeed5e0ecebc2980bcefd` — PR #177
+- `fix/v2-relative-path-byte-limit` — `a877fa7e796a0ece1cf6d29406045afdf232f995` — PR #180
+- `fix/windows-ffi-abi-push-trigger` — `e167e1395b5feb541c81f341a64c3b02b04bf799` — PR #191
+- `hardening-path-boundary-tests` — `392cd82af24d9bb34fcaf8a992cfbc8e4a8dea09` — PR #8
+- `impl/authority-approval-protocol-v21-rebased` — `8f5bdc351896962d052058353cdf33acf88e1aa5` — no matching PR head
+- `impl/authority-approval-protocol-v21` — `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` — PR #151
+- `impl/authority-approval-registration-binding` — `387ea67fc6bae0d8352e566890f0b7b195c6dbcf` — PR #150
+- `impl/authority-protocol-v2-dtos` — `805c4fb3cbacfd8f79da87faa06c06342ff3a269` — PR #133
+- `impl/authority-protocol-v2-session-state` — `d75cdf81b8e6b372def6cde9a63830ddccc7e620` — PR #135
+- `impl/typescript-authority-protocol-v2-client` — `328ad3d338f7da9cf31ec3aa72be531ad4a2e615` — PR #136
+- `integration/approval-retention-reconciled` — `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5` — PR #189
+- `integration/approval-sqlite-bounds-reconciled` — `6b5b39cb38c1f29650fe762f2448e6568f2b7349` — PR #190
+- `integration/snapshot-approval-native-stack` — `14ce4d420c401d3e5ddf4e1983e7816de8974444` — PR #128
+- `investigate/macos-apfs-volume-identity` — `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` — PR #76
+- `investigate/macos-fcntl-nofirmlink` — `cdaf70e0fa835f8df61ae13148721f782bcbe779` — PR #102
+- `investigate/macos-firmlink-native-records` — `09d9e66718589ae1e10fc36d8adcf001cc74873d` — PR #75
+- `investigate/macos-stat-firmlink-flags` — `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` — PR #100
+- `main` — `11554475422b583f18dc92c9b89d8cd20041dccd` — no matching PR head
+- `security/action-approval-binding` — `28a0c286fd11a650ba6fd7bfa2a72385d9130b43` — PR #15
+- `security/approval-monotonic-deadlines` — `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602` — PR #86
+- `security/approval-snapshot-binding` — `94f73c4163f2e9e3fa520e780b00f77cf4d65309` — no matching PR head
+- `security/approval-store-concurrent-consumption` — `d2aa4476c85337b64376b4b9eafae101c3173e0c` — PR #80
+- `security/approval-store-input-bounds` — `a92416b43e1a4755c20ea3b264130848770c10c6` — PR #79
+- `security/audit-event-contract-validation` — `f2317609132a3e6bc5e5e5f2df9b5e5003923ad5` — PR #20
+- `security/authority-build-provenance-attestations` — `171f3c3d4197b463135baf8fd0b018c39a2d3ec5` — PR #141
+- `security/azure-identity-4131-msal51-node20-candidate` — `96dda1f0ddb81dbc6b4f7ce56b023bef55cfdd47` — PR #170
+- `security/azure-identity-4141-msal71-candidate` — `3e002b0d49383fd2515cc2389d4981753f8a1b4f` — PR #169
+- `security/azure-msal-uuid-remediation` — `3350ef8c336efa11a37e81a21c65d3c141bb6f0d` — PR #159
+- `security/azure-node20-compatible-candidate` — `6025b8ffed313db2828161687c5359a38bf2b814` — PR #166
+- `security/bound-approval-challenge-cache` — `12fe399c5c59cda18a5bb41ee26c28c130970e4b` — PR #88
+- `security/bounded-filesystem-ops` — `cd4b1093d673851ea9cccafea06ed93399477f79` — PR #13
+- `security/brace-expansion-node20-candidate` — `513f4a640c277a146f59c43da017512af233d52d` — PR #164
+- `security/canonical-action-digest-v1` — `ac55ef066da67ac41bc67237b2533c5b99f3f15b` — PR #17
+- `security/controlled-write-design` — `d160b4b414e3162ccd4dfe064b839028e409d661` — PR #24
+- `security/cross-language-contract-verification` — `18706772f4c78c917a0db7870da512c44c66fd9c` — PR #18
+- `security/fifo-snapshot-rejection-test` — `4e50bc372ba1c3ea27a525737da2712fe09e4118` — PR #39
+- `security/glob-minimatch-node20-candidate` — `562bad242a10ce0dadddfa980441dd8572a4d943` — PR #165
+- `security/invalidate-approval-challenges-on-restart` — `055a36b0a6eb8a3696c549f821c3b02e819e82dd` — PR #85
+- `security/isolate-vsce-node22-toolchain` — `a57073ec581cd15ff022c63429f7c760fe1ef709` — PR #171
+- `security/linux-intermediate-directory-race-tests` — `c4371895e3d7e447aa05c5a694f2c6d76575c186` — PR #55
+- `security/linux-no-mount-crossing` — `31f7bc93702ba393d87ce9650f339c92d327ba68` — PR #63
+- `security/linux-openat2-acquisition-design` — `fa98375916c77e4ac99dc71f65b38a4aac2e3e20` — PR #33
+- `security/linux-openat2-snapshot-adapter` — `aed9b690a930168f70a2c9be9bc8ed3f71a524f6` — PR #34
+- `security/linux-root-handle-acquisition` — `03c07d372193a38c5e40d34bb00da791fb52897b` — PR #50
+- `security/linux-snapshot-adversarial-tests` — `10a0762ab93f9f6f9491b21e48429cf28efde0f2` — PR #35
+- `security/macos-apfs-filesystem-admission` — `d8efb1841a141319317987746e2e9fbdbc2914ec` — PR #68
+- `security/macos-firmlink-volume-identity` — `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` — PR #77
+- `security/macos-handle-snapshot-adapter` — `ef155b669cd82a1b502a3790efd282034adfc483` — PR #54
+- `security/msal-uuid-11-node20-candidate` — `f718d30afa0d2571fdd5110ce9ed029cad59c80c` — PR #168
+- `security/native-filesystem-api-review` — `e7dab6d7f39916b17253d79323fd498fbff9149e` — PR #61
+- `security/native-workspace-adapter-factory-v1` — `f7693d3739db00de7784e7415d2e68ef71decfe1` — PR #131
+- `security/nonblocking-snapshot-open` — `c5c851a902f9514c8505492fc60edc2afefba7a5` — PR #38
+- `security/npm-audit-report` — `96bf0598bb15fc0b9e76f92ad55ff97055f030e8` — PR #155
+- `security/npm-lockfile-reconciliation` — `29f6d2a62608f9b57a15b97ba5f0e9fd8850f07c` — PR #156
+- `security/npm-semver-remediation` — `30964e93f1e6523ef0c6466a9208df9e1e5c4aed` — PR #157
+- `security/patch-proposal-validation` — `37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7` — PR #22
+- `security/persistent-approval-replay-store` — `4b8b7fe42c7ce2ab7398951dd77006d6772d0995` — PR #16
+- `security/persistent-approval-retention` — `a92c56678eaa9dfb11826cb04b04c96c8b2c3252` — PR #89
+- `security/platform-authenticator-review` — `a53dc3190b7ef6c00243d997e432355f164e04aa` — PR #87
+- `security/portable-invalid-character-tests` — `92870126190dbafab247cb05957e6f7e6e748f0d` — PR #46
+- `security/portable-snapshot-path-hardening` — `7bbfb77e4068038eade910115db67621704d65ef` — PR #31
+- `security/random-approval-challenge-nonce` — `f4cc7426cf7e7f2be06f87cb9249a00ccbd95a0f` — PR #84
+- `security/reject-hardlinked-snapshot-targets` — `4ff60bd3c0b4691aa8d3df27a5ff928819875045` — PR #37
+- `security/remove-unused-uuid` — `62c46a0fab38dc40affc0eacff0040fda3bac835` — PR #158
+- `security/rust-audit-event-dto` — `3848db1aa6989d36ec32e7b98a2ebce1ecdc2416` — PR #21
+- `security/rust-core-policy-prototype` — `a69941d7bd540e5524e5d3750c55a6346225518b` — PR #11
+- `security/rust-owned-approval-clock` — `2b19247d975ba7800ec2a030d0d94366aeaf2665` — PR #83
+- `security/rust-workspace-path-validation` — `76e770b305a7433e493c037853c571f466e5006a` — PR #12
+- `security/rust-workspace-registry-v1` — `4142b0dd89fab1dff745865104d4f4aefe9c9ee1` — PR #130
+- `security/security-decision-contract-alignment` — `0be5e964591139f3ac6e1fda324aff337975932c` — PR #19
+- `security/semver-safe-audit-remediation` — `61493bd36f945a7992979ffafc5862b606cd05fd` — PR #160
+- `security/semver-safe-transitive-audit-remediation` — `c14f500eef2c05d62ea975a010c9ff05d87214f1` — PR #163
+- `security/shared-portable-path-validator` — `93b42540956ff531d99c3c7a8abddbff425d401b` — PR #49
+- `security/snapshot-adapter-request-integration` — `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826` — PR #32
+- `security/snapshot-bound-approval-store-v1` — `13e286f29d110e96fe80e2c87a3f75954ba20da3` — PR #125
+- `security/snapshot-capture-request` — `ae730c9c92e22d11780c77f095c9f4eec044bb3e` — PR #30
+- `security/snapshot-capture-trust-boundary-audit` — `fb2068ed28b2295045c037fcab747ce551b92efc` — PR #127
+- `security/snapshot-contract-builder` — `81a1593dff46d143948efe98da2ca59f2007b6f1` — PR #28
+- `security/snapshot-identity-captured-length` — `3394e0d515a109f3c920052a4f416b37e9ca410d` — PR #36
+- `security/snapshot-mutation-detection` — `450f2968af7294a8d8f2e8a92cd2779aede630db` — PR #40
+- `security/snapshot-mutation-detection-tests` — `1c57f24a236ef945076060dd440d7841abdf360c` — PR #41
+- `security/snapshot-payload-validation` — `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6` — PR #27
+- `security/snapshot-rename-race-assert-success` — `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca` — PR #43
+- `security/snapshot-rename-race-tests` — `12354f7e0cbc2a941f93fe3987f9276625b6712d` — PR #42
+- `security/sqlite-storage-bounds` — `28b6dedb25fc01037208891d717f6aead8bd07b0` — PR #90
+- `security/strict-unified-diff-validation` — `0f150641e8eba9b1e5b5bf7605c3533cf952dcf3` — PR #23
+- `security/typescript-eslint-v7-remediation` — `8ad8004ca57bf1ac0bef86abd4f3d1f69a7561c0` — PR #161
+- `security/typescript-eslint-v8-remediation` — `198645acb8639362c28032387044ff9ace5b930b` — PR #162
+- `security/typescript-operation-regression-gate` — `c259f411f233d8ccdc915eb3feb94c8841daab3b` — PR #99
+- `security/windows-bounded-file-snapshot` — `d9a0692ef8733891a7ad584c6cabf9459a32d8cc` — PR #53
+- `security/windows-ffi-x64-abi` — `ec043f92a77f97f13397ae68798a2f0a2d8a1878` — PR #64
+- `security/windows-file-id-info` — `20f4a792a407835d07bc76b093b4c3406e4d7598` — PR #66
+- `security/windows-native-root-prototype` — `63f999c9143a9b4b817415a49ce67bec3554081e` — PR #52
+- `security/windows-ntfs-allowlist` — `31f5db7455da188ef00997a4c37280049e01e826` — PR #67
+- `security/windows-path-validation-cases` — `4ca1bd706f37fcb03bb994c32af94acd487b2f5e` — PR #45
+- `security/windows-root-handle-acquisition-gate` — `a4479cdf55f4d1147c38e23d1cfdfade132e9519` — PR #47
+- `security/windows-root-handle-proof` — `25fad5b61eea19113c4e2f11b216765024cf07ad` — PR #51
+- `security/windows-snapshot-acquisition-design` — `94ce517b222be04dd331958f2135c7d681904dad` — PR #44
+- `security/windows-superscript-device-names` — `556b740df65b51841acb44c5cfe6bf7fd7f7744f` — PR #48
+- `security/workspace-snapshot-adapter-contract` — `700bdbd6422c07baa6d2849c38493d5f002f16e6` — PR #29
+- `security/workspace-snapshot-adapter-research` — `47b07b50526db530a96d7691fe05e934be932c94` — PR #26
+- `security/workspace-snapshot-contract-v1` — `b073397fc0438d5913a71682aeb466104333c22e` — PR #25
+- `test/authority-artifact-verification-contract` — `71bfe8cda54cc58f60f0028e970f70fa6819e428` — PR #147
+- `test/authority-v2-adversarial-handler` — `d8d3c0fe7bd941eb64d89676b4f7fe0ca03f076f` — PR #137
+- `test/canonical-action-digest-edge-vectors` — `6f15b760e88f10650844a82dbdabe1afe9f8a8fe` — PR #182
+- `test/linux-bind-mounted-workspace-root` — `ddee8b86b00debbf55912540df986b273ec832dd` — PR #121
+- `test/linux-distinct-filesystem-mount-boundary` — `a816d32c01b9bc910d0345f7648b74e823299e69` — PR #72
+- `test/linux-real-bind-mount-boundary` — `dc5f51419261011d4971076693457bcec7562e17` — PR #71
+- `test/linux-tmpfs-mount-boundary` — `143587fcd6394dea41f886d9a7957f147761711d` — PR #116
+- `test/linux-tmpfs-workspace-root` — `27e565bd3da80b797766ad2cb27aad648e7416b3` — PR #118
+- `test/macos-15-firmlink-matrix` — `fac19f4c2aaef0bfd5e570dd3b93ff741760db61` — PR #112
+- `test/macos-26-intel-firmlink-matrix` — `6f0979aa9a78030d8cc29d44c799a37bb3a6b5d1` — PR #111
+- `test/macos-bulk-record-parser-hardening` — `e5aa965e1e994012a3d766c720acf541c533b387` — PR #105
+- `test/macos-bulk-record-parser-hardening-v2` — `3c059e741ce5b1b6c122af66320d17ff77e45c49` — PR #107
+- `test/macos-diagnostic-c-record-fixtures` — `52742a9fc61144b6a5356a632a02292cad39a111` — PR #176
+- `test/macos-firmlink-extended-bulk-evidence` — `bee16c6261bbe614010d407626f3b8b8292bd586` — PR #106
+- `test/macos-firmlink-volume-boundary` — `eb0928ff1519b6c3606823ff41433fbc8ecf2004` — PR #73
+- `test/macos-intermediate-directory-swap-race` — `147164f5e28359dc4a3cbb59bc43d8c38c57eb8a` — PR #56
+- `test/macos-nested-apfs-mount-boundary` — `b9159e4f41f4338c0386022f293743e41b45c94a` — PR #69
+- `test/macos-nested-firmlink-preflight` — `db225ce9e29b73d92afd095b7b028d2fa45f29d8` — PR #108
+- `test/macos-nested-system-data-mappings` — `b432bb3b801863fa1801e034e5f5395eb5744347` — PR #173
+- `test/macos-openat-resolve-beneath-firmlink` — `9786b155d7716fdf9699fd86fc593f4b90307d2e` — PR #110
+- `test/windows-final-file-mutation-race` — `cb1abd47e7d64d59e2bf40784ed9e3d6e09daefc` — PR #59
+- `test/windows-intermediate-reparse-race` — `83361a5232c890b5872a388b800973b47d5c41a2` — PR #57
+- `test/windows-junction-race-retry` — `2471e6ea950c6ca24895e02982c936f0dff47d20` — PR #119
+- `test/windows-obj-dont-reparse-runtime-probe` — `b755cda86acdd74b870f55391904fe3fe1d1487b` — PR #184, #120
+- `test/windows-preexisting-share-conflict` — `94cf0ee88fb34b211b6ba373a0dd78dae854e880` — PR #65
+- `test/windows-real-volume-mountpoint` — `cefa258e8255bd79d4ce0fdf583fb70db097c210` — PR #70
+- `test/windows-sdk-abi-probe` — `e8ad9e7925d31c399d00e16d8d586fd27d176520` — PR #117
+- `test/windows-symlink-reparse-coverage` — `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` — PR #58
+- `test/windows-volume-mountpoint-coverage` — `9cdea67da8f5331254fec2141458a36c4c6a152b` — PR #60
+- Unmatched branches may be stacked bases, rebased/historical work, or unassociated branches; do not delete without ancestry and unique-delta review. Refresh this census before branch cleanup or final secondary audit.
+- Matching a PR head does not imply the PR is active, mergeable, reviewed or accepted.
 
 ### PR #181 current-head scoped review — 2026-12-06
 
