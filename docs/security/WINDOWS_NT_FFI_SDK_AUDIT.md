@@ -179,3 +179,12 @@ Reviewed the exact merged PR #117 head `34392a1594160fa616944d6e8aca5e64dd640471
 - No formal review submissions or inline review threads were present. PR #117 was merged into `test/macos-15-firmlink-matrix`; comparison now shows that target branch is 26 commits ahead of the PR head, with the PR head as merge base and no unique commits remaining on the PR branch.
 
 Scoped disposition: no defect found in the C11 probe or its workflow integration. This is compile-time ABI corroboration for the two installed x64 SDK/MSVC combinations, not runtime validation of every Windows release, architecture, filesystem or filter-driver environment. It does not resolve the separate published-contract ambiguity around user-mode `NtCreateFile` with `OBJ_DONT_REPARSE`, and it is not independent security approval. Keep the broader Windows FFI/snapshot stack gated on that unresolved contract and independent native review.
+
+
+## Follow-up workflow trigger correction — 2026-12-06
+
+- Scoped review of merged PR #117 found that `.github/workflows/rust-core-tests.yml` included `scripts/windows-*.c` in `pull_request.paths` but omitted it from `push.paths` (which is scoped to `main`). A direct main push changing only a Windows C probe would therefore skip this workflow.
+- Corrected the push path filter on branch `fix/windows-ffi-abi-push-trigger` by adding the same `scripts/windows-*.c` glob. The pull-request filter remains unchanged.
+- Workflow change commit: `ad11446e141bba4ce6c4c86376629756fe46c1c3`.
+- This is a CI-trigger-only change; it does not alter Rust, C ABI assertions, filesystem behavior, authorization, or production capabilities.
+- Validation is pending: require the PR workflow to pass and, after merge to the declared base/main integration path, verify a push changing only a `scripts/windows-*.c` file triggers Rust Core Tests. No push-trigger behavior is claimed as tested yet.
