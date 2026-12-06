@@ -180,3 +180,14 @@ Reviewed PR #196 exact head `83b978698c2d791b14412a514d7b2e22233d1c60`, includin
 Exact PR #196 head Rust Core Tests #47626880758 passed all 9/9 configured Linux/macOS/Windows jobs; Contract Validation #47626880732 passed. No TypeScript CI result is claimed for this Rust-only parser integration. PR #196 is 6 ahead / 0 behind its declared PR #195 base and GitHub reports mergeable=true. No independent review approval or inline thread is present. PR #178 and #192 ancestry/review gates remain separate; no merge, close or retarget is implied.
 
 Both scoped reviews and their limitations were recorded in the corresponding PR discussions. These reviews do not constitute independent security acceptance, authenticated human approval or authorization to enable privileged operations.
+
+
+## Follow-up hardening — total JSON array-element budget in protocol v2.1 — 2026-12-06
+
+A resource review found that the parser's object-member limits did not constrain array elements. A 12 MiB frame can contain a very large array of small primitive values; while the duplicate-key visitor itself does not materialize the array, the second `serde_json::Value` parse could allocate a large vector. This left an input-amplification path in the v2.1 dispatcher.
+
+Added `MAX_JSON_TOTAL_ARRAY_ELEMENTS = 16,384` per frame, shared across nested arrays using the existing visitor state. Checked arithmetic rejects the frame when the total would exceed the limit. Existing per-object (4,096), total object-member (16,384), nesting (128) and raw-frame (12 MiB) limits remain in place.
+
+Added nested-array exact-boundary regressions: an outer array plus two inner arrays totaling 16,384 elements is accepted; a total of 16,385 is rejected. The scanner still runs before Value construction, request-ID extraction and v2.1 dispatch.
+
+Implementation commit: `7e3040c7bdd0b30fadeafd65df2b4e43ad33947e`. Exact-head Rust Core Tests and Contract Validation are pending. The earlier PR #196 source-head runs do not validate this new array-budget follow-up. Keep PR draft/open until exact-head validation, independent security review and parent-stack reconciliation complete.
