@@ -1,6 +1,6 @@
 | `docs/project-progress-tracker` | `9568b42dbbbd3bd03c59e572afd56a6488f62326` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
-**Last reconciled:** 2026-12-05  
+**Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
 
 ## How to use this tracker
@@ -6195,3 +6195,36 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 5. After PR #191 is approved/merged, verify the push-only path filter with a dedicated Windows C-only push.
 6. Continue the remaining Coding Review backlog; retain **All branches reviewed: NO** until all 193 current heads have evidence-based review dispositions.
 
+
+
+## Continuation execution — PR #70 Windows secondary-volume mountpoint review — 2026-12-06
+
+### Exact-head review and validation
+- Re-fetched PR #70 and reviewed the complete five-file patch at current head `cefa258e8255bd79d4ce0fdf583fb70db097c210`, branch `test/windows-real-volume-mountpoint`, base `test/macos-nested-apfs-mount-boundary` at `b9159e4f41f4338c0386022f293743e41b45c94a`.
+- Scope reviewed: Windows VHDX fixture setup, explicit ignored native test invocation, workspace-relative capture through a real secondary NTFS mount point, teardown, and associated security/roadmap notes.
+- The test distinguishes this from a same-volume junction: it verifies distinct volume-GUID roots, confirms the secondary volume is admitted as NTFS under the current policy, and requires capture through the workspace-relative mounted child to fail closed.
+- Exact workflow runs for cleanup commit `9f0fbc82eda0680850aecbb13e27a91383cd0af7`: Contract Validation [#47553923034](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553923034) succeeded; Rust Core Tests [#47553923039](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553923039), attempt 3, succeeded on Ubuntu/macOS/Windows.
+- Inspected Windows job `145780907400`: VHDX preparation passed; core tests passed; `rejects_real_secondary_ntfs_volume_mountpoint` was explicitly invoked and passed; VHDX detach, residual mountpoint check, workspace removal/post-removal absence check, and VHDX removal/post-removal absence check all passed. Windows suite reported 106 passed, 0 failed, 1 ignored before the dedicated ignored test was run separately (1 passed).
+- No new blocking defect was identified in this scoped test/workflow review. The cleanup assertions now make failed workspace/VHDX deletion visible; prior cleanup attempts do not count as validation, and attempt 3 is the accepted evidence.
+- Limitations: evidence covers the tested hosted Windows runner and NTFS VHDX mount-point case only. It does not establish other filesystems, all Windows versions, storage/filter drivers, or arbitrary mount-manager races. This is not independent Windows native FFI/ABI review or security certification.
+- GitHub formal review submissions and inline review threads are absent; the available discussion notes are authored by the repository owner. The scoped review therefore does not satisfy independent approval. PR #70 remains draft/open and mergeable; no merge or close action taken.
+
+### Branch census and review status
+- Re-fetched the paginated branch search: page 1 = 100, page 2 = 93, page 3 = 0; **193 unique live branch names**.
+- The current canonical tracker register records 193 branch rows, with 0 missing and 0 stale names at the last reconciliation. Reconcile head SHAs again before final cleanup; the branch-search listing itself does not prove all code has been reviewed.
+- Updated the existing Coding Review record for `test/windows-real-volume-mountpoint` to current PR head `cefa258e8255bd79d4ce0fdf583fb70db097c210`, scoped review result, exact CI runs, and independent-review limitation.
+- **All branches reviewed: NO.** The inventory is complete, but many branches remain pending exact-current-head source review, ancestry/resolved-tree checks, CI reconciliation and independent security review. Keep every unreviewed branch in the existing Coding Review backlog.
+
+### Refreshed Windows queue
+- PR #53 current head is `b160232b6d2714c2d224a9954f209911a448962b`; GitHub reports non-mergeable. The tracker records divergence (23 ahead/17 behind at earlier source review, later document head 29 ahead/18 behind); re-run current compare and exact-head Rust/Contract workflows before integration.
+- PR #59 current head is `cb1abd47e7d64d59e2bf40784ed9e3d6e09daefc`; GitHub reports non-mergeable. Exact-head Rust/Contract evidence and deterministic Windows race execution must be refreshed.
+- PR #60 current head is `9cdea67da8f5331254fec2141458a36c4c6a152b`; its lexical mounted-folder-root rejection CI passed, but the product path-to-volume resolver is not implemented/integrated. A real selected-mounted-root resolver/adapter test remains blocked on that component.
+- PR #191 current head is `e167e1395b5feb541c81f341a64c3b02b04bf799`; Rust Core Tests #47603965534 passed 9/9. The push-only trigger behavior still needs a dedicated main-branch push that changes only `scripts/windows-*.c`, after PR #191 is accepted and merged through the repository's required review process.
+- No PR was merged or closed and no branch was deleted. Windows filesystem writes, patch application, privileged approval and command execution remain disabled.
+
+### Next task
+1. Continue the ordered Windows queue with PR #53: inspect its latest source delta and current exact-head Rust Core Tests / Contract Validation, including Windows secondary-volume fixture execution and cleanup.
+2. Reconcile PR #53 and #59 ancestry against their current bases and inspect their resolved trees before any merge consideration.
+3. Continue the product path-to-volume resolver design/integration prerequisite for PR #60, preserving mount-point components rather than replacing a selected mounted-root path with the target volume GUID.
+4. Keep independent Windows SDK/FFI/ABI/NTSTATUS/IOSB/`OBJ_DONT_REPARSE` review outstanding; do not treat owner-authored review comments or green CI as independent approval.
+5. Preserve the 193-row Coding Review backlog and **All branches reviewed: NO** until each current branch head has evidence-based disposition.
