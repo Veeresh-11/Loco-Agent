@@ -78,11 +78,14 @@ export class RustSidecarClient implements vscodeDisposable {
       throw new Error('Unexpected sidecar decision response.');
     }
     const decision = response.decision;
+    const messageScalarLength = typeof decision.message === 'string'
+      ? unicodeScalarLength(decision.message)
+      : undefined;
     if (decision.contractVersion !== POLICY_CONTRACT_VERSION ||
         typeof decision.proposalId !== 'string' || decision.proposalId.length < 1 || decision.proposalId.length > 128 ||
         !['deny', 'approval_required', 'allow'].includes(String(decision.decision)) ||
         typeof decision.reasonCode !== 'string' || !/^[A-Z0-9_]{1,64}$/.test(decision.reasonCode) ||
-        typeof decision.message !== 'string' || decision.message.length > 2000) {
+        messageScalarLength === undefined || messageScalarLength > 2000) {
       await this.terminate();
       throw new Error('Invalid sidecar decision payload.');
     }
@@ -437,6 +440,23 @@ function isObject(value: unknown): value is JsonObject {
 
 function isValidId(value: string): boolean {
   return value.length >= 1 && value.length <= 128 && /^[A-Za-z0-9._:-]+$/.test(value);
+}
+
+/** Count Unicode scalar values and reject unpaired UTF-16 surrogates. */
+function unicodeScalarLength(value: string): number | undefined {
+  let count = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return undefined;
+      index += 1;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return undefined;
+    }
+    count += 1;
+  }
+  return count;
 }
 
 function delay(milliseconds: number): Promise<void> {
