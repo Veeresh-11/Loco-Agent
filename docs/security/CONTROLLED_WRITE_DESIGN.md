@@ -41,3 +41,23 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #41 Linux snapshot metadata comparison tests — 2026-12-06
+
+Reviewed PR #41 at exact head 1c57f24a236ef945076060dd440d7841abdf360c. The one-file diff extracts the existing before/after metadata predicate into metadata_matches and adds two unit tests.
+
+### Source review
+- The helper compares device, inode, file length, link count, mtime seconds/nanoseconds and ctime seconds/nanoseconds. The production capture path calls it after the bounded descriptor read and fails with AcquisitionFailed when any compared field differs.
+- The changed-content test writes a longer payload and confirms metadata_matches returns false. The unchanged-file test obtains metadata twice without mutation and confirms true.
+- No production behavior change is intended beyond extracting the existing predicate; no defect was found in the narrow refactor.
+- Coverage limitation: the mutation test deterministically exercises the length mismatch, but does not independently prove the mtime/ctime-only branches or same-length in-place mutation detection. This is non-blocking for this refactor because the predicate includes those timestamp fields and the code explicitly documents metadata checks as best-effort, not an atomic snapshot guarantee. A follow-up may add a same-length write test with a filesystem-supported timestamp-resolution assumption or a test seam for synthetic metadata.
+- The metadata comparison is not an atomic snapshot primitive and must not be represented as one. Captured-byte digest/contract validation remains the content-integrity check for the bytes actually read.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44249401474 and Rust Core Tests #44249401424 passed. Rust matrix jobs for Ubuntu, macOS and Windows all completed successfully. Ubuntu job #134616096635 logs both metadata_comparison_detects_content_change and metadata_comparison_accepts_unchanged_file as passing; suite result 89 passed, 0 failed, 0 ignored.
+- PR #41 is one commit ahead / zero behind declared parent PR #40 head 450f2968af7294a8d8f2e8a92cd2779aede630db; merge base equals declared base. PR #40 remains open/draft.
+- No formal review submissions or inline review threads were present. GitHub reports mergeable=true; this is not independent security approval.
+
+### Disposition
+Scoped source review complete; no blocking defect found. Keep PR #41 open/draft pending independent review and full branch ancestry review. Preserve the best-effort/non-atomic metadata limitation. No production privilege is added.
