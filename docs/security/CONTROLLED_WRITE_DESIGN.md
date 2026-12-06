@@ -41,3 +41,23 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #28 snapshot contract builder — 2026-12-06
+
+Reviewed PR #28 at exact head 81a1593dff46d143948efe98da2ca59f2007b6f1. The one-file diff adds build_snapshot_contract and its positive/negative tests.
+
+### Source review
+- The builder rejects payloads over the 10 MiB hard ceiling, computes SHA-256 from the supplied byte slice, derives byte_length from bytes.len(), sets the regular-file contract fields, and runs WorkspaceSnapshot::validate_contract before returning.
+- It requires workspace_id, relative_path and file_identity as caller-supplied inputs; contract validation rejects invalid workspace/path/empty identity. The tests cover consistent construction, empty identity and invalid path.
+- No blocking defect found in the scoped builder.
+- Security boundary is explicit: this function does not acquire bytes, bind a file descriptor, establish that file_identity is authentic or adapter-derived, prevent concurrent mutation, or authorize access. The caller-supplied identity is only as trustworthy as the adapter that supplies it. Later PRs introduce CapturedWorkspaceSnapshot validation and concrete platform adapters.
+- The builder's digest and length identify the byte slice provided to it; they do not prove that the slice is an atomic or immutable view of a filesystem object.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44246037787 and Rust Core Tests #44246037902 completed successfully.
+- PR #28 is one commit ahead / zero behind parent PR #27 head 2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6; merge base equals declared base. PR #27 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped builder review complete; no blocking defect found. Keep PR #28 draft/open pending independent review and full ancestry review. Preserve caller-supplied identity and non-atomic acquisition limitations. No privileged capability is added.
