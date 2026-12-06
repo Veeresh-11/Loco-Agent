@@ -19,3 +19,9 @@ test("canonical action digest v1 shared edge-case vectors", async () => {
     assert.notEqual(digests.get(pair.left), digests.get(pair.right), `${pair.left} vs ${pair.right}`);
   }
 });
+
+test("rejects unpaired UTF-16 surrogates before UTF-8 encoding", () => {
+  assert.throws(() => canonicalActionDigest({ type: "read_file", path: String.fromCharCode(0xd800) }), RangeError);
+  assert.throws(() => canonicalActionDigest({ type: "read_file", path: String.fromCharCode(0xdc00) }), RangeError);
+  assert.doesNotThrow(() => canonicalActionDigest({ type: "read_file", path: "😀" }));
+});
