@@ -277,6 +277,20 @@ mod tests {
     }
 
     #[test]
+    fn registration_generations_are_distinct_from_handles_and_each_other() {
+        let mut registry = WorkspaceRegistry::new();
+        let first = registry.register(adapter()).unwrap();
+        let second = registry.register(adapter()).unwrap();
+        let first_id = registry.registration_id_by_wire_handle(first.as_str()).unwrap();
+        let second_id = registry.registration_id_by_wire_handle(second.as_str()).unwrap();
+
+        assert_ne!(first.as_str(), first_id);
+        assert_ne!(second.as_str(), second_id);
+        assert_ne!(first_id, second_id);
+        assert!(registry.registration_id_by_wire_handle("a".repeat(64).as_str()).is_err());
+    }
+
+    #[test]
     fn handles_are_distinct_for_separate_registrations() {
         let mut registry = WorkspaceRegistry::new();
         let first = registry.register(adapter()).unwrap();
