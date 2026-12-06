@@ -13,21 +13,21 @@ pub const CONTRACT_VERSION: &str = "1.0";
 pub enum ProposedAction {
     ReadFile {
         path: String,
-        #[serde(default)]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         max_bytes: Option<u64>,
     },
     ProposePatch {
         path: String,
         patch: String,
-        #[serde(default)]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         expected_target_sha256: Option<String>,
     },
     RunCommand {
         executable: String,
         args: Vec<String>,
-        #[serde(default)]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         working_directory: Option<String>,
-        #[serde(default)]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
         timeout_ms: Option<u64>,
     },
 }
@@ -43,7 +43,7 @@ pub struct ActionProposal {
     pub action: ProposedAction,
     #[serde(rename = "createdAt")]
     pub created_at: String,
-    #[serde(default)]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reason: Option<String>,
 }
 
@@ -306,6 +306,32 @@ mod tests {
         assert_eq!(json["workingDirectory"], "core");
         assert_eq!(json["timeoutMs"], 5000);
         assert!(json.get("working_directory").is_none());
+    }
+
+    #[test]
+    fn absent_optional_fields_are_omitted_from_wire_json() {
+        let read = proposal(ProposedAction::ReadFile { path: "README.md".into(), max_bytes: None });
+        let json = serde_json::to_value(read).unwrap();
+        assert!(json.get("reason").is_none());
+        assert!(json["action"].get("maxBytes").is_none());
+
+        let patch = proposal(ProposedAction::ProposePatch {
+            path: "src/lib.rs".into(),
+            patch: "diff".into(),
+            expected_target_sha256: None,
+        });
+        let json = serde_json::to_value(patch).unwrap();
+        assert!(json["action"].get("expectedTargetSha256").is_none());
+
+        let command = proposal(ProposedAction::RunCommand {
+            executable: "cargo".into(),
+            args: vec![],
+            working_directory: None,
+            timeout_ms: None,
+        });
+        let json = serde_json::to_value(command).unwrap();
+        assert!(json["action"].get("workingDirectory").is_none());
+        assert!(json["action"].get("timeoutMs").is_none());
     }
 
     #[test]
