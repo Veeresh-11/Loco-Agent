@@ -2903,7 +2903,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/snapshot-rename-race-assert-success` | PR #43 exact head `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca` scoped review completed. Added successful-capture counter, but shared-start Barrier does not prove successful capture overlaps writer activity; writer may finish 100 renames before reader runs. Test-oracle gap, not production defect. Contract #44249713422 + Rust #44249713472 passed; Linux stress test passes but does not prove overlap. One commit ahead/0 behind PR #42, merge base equal; mergeable=true. Finding in CONTROLLED_WRITE_DESIGN.md at `458a4030b8e9f41ae8b352093608c77d3dfbf6ca`. Keep draft pending deterministic overlap proof and independent review |
 | `security/snapshot-rename-race-tests` | PR #42 exact head `12354f7e0cbc2a941f93fe3987f9276625b6712d` scoped review complete. Successful payloads validated against A/B complete buffers, byte length and snapshot contract; but all captures may fail and shared-start Barrier does not prove overlap with 100 writer renames. PR #43 adds success count but inherits overlap gap. Contract #44249633300 + Rust #44249633226 passed (Ubuntu/macOS/Windows); Linux stress test passed but does not prove overlap. One commit ahead/0 behind PR #41, merge base equal; mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `461fde34878570099e4d1016b59ae29b50475c24`. Keep draft pending deterministic overlap proof and independent review |
 | `security/sqlite-storage-bounds` | PR #90 exact head `61330e6564e6067a56bfd0ff582dffefc72d6c9d`; review #6202247020. issue()/consume() acquire IMMEDIATE transaction + epoch check before wall/monotonic samples; post-lock expiry/cleanup, deterministic two-connection busy-handler lock-wait tests, transaction→cache lock order, rollback/cache cleanup. DB page ceiling 16MiB; WAL 1MiB retention target; autocheckpoint 128 pages. Contract #47366482266 passed; Rust #47366482273 overall failure because macOS job cancelled (Ubuntu/Windows passed); exact-head macOS rerun required. 7 ahead / 0 behind base `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`, mergeable=true. No ACL/private dir/aggregate quota/custom VFS/backup or authenticator; prototype only. Keep draft/open |
-| `security/strict-unified-diff-validation` | Pending — branch-level source review not yet completed |
+| `security/strict-unified-diff-validation` | PR #23 current PR head `91bd2980d5e0f2f0d47e2aa0ec3df6d19f6ee0cb`; code head `6e1e381d7fbda4614b690f4242673cb3df83a075`. Reviewed and fixed: numeric hunk start/count, old/new signs, zero-start rule, strict delimiters, exact no-newline marker, portable target components incl. control/trailing dot-space/Windows superscript COM/LPT aliases. Added regressions. Contract #47623311148 + Rust #47623311098 passed only on earlier code head `07aadd48...`, before newest path/range tests; current exact-head CI/status absent. Parent #22 advanced to `a646eaaa...`; compare 9 ahead/1 behind, mergeable=false. Evidence in core/loco-core/README.md at `91bd2980d5e0f2f0d47e2aa0ec3df6d19f6ee0cb`. Keep draft pending current-head CI, ancestry and independent review |
 | `security/typescript-eslint-v7-remediation` | Pending — branch-level source review not yet completed |
 | `security/typescript-eslint-v8-remediation` | Pending — branch-level source review not yet completed |
 | `security/typescript-operation-regression-gate` | Pending — branch-level source review not yet completed |
@@ -3655,7 +3655,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/snapshot-rename-race-assert-success` — scoped review complete; deterministic capture/writer overlap proof pending; exact-head Contract/Rust CI green; independent review pending
 - `security/snapshot-rename-race-tests` — scoped review complete; no-success and deterministic-overlap test-oracle gaps; exact-head CI green; independent review pending
 - `security/sqlite-storage-bounds` — reconcile current head/review record
-- `security/strict-unified-diff-validation` — reconcile current head/review record
+- `security/strict-unified-diff-validation` — parser/path hardening committed; current exact-head CI pending; parent 9 ahead/1 behind and mergeable=false; independent review pending
 - `security/typescript-eslint-v7-remediation` — reconcile current head/review record
 - `security/typescript-eslint-v8-remediation` — reconcile current head/review record
 - `security/typescript-operation-regression-gate` — reconcile current head/review record
@@ -6478,4 +6478,26 @@ Review PR #18 / `security/cross-language-contract-verification` at exact live he
 ### Repository-wide status
 - Live branch inventory: 195 unique names; all represented in tracker.
 - **All branches reviewed: NO.** PR #18 and earlier contract foundations plus other branch families remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #23 strict unified-diff parser review and hardening
+
+- Re-fetched PR #23 at code head `6e1e381d7fbda4614b690f4242673cb3df83a075`; latest PR head after documentation update is `91bd2980d5e0f2f0d47e2aa0ec3df6d19f6ee0cb`.
+- Reviewed the strict one-file/one-hunk validator. Found and fixed malformed range handling: starts were not parsed, old/new signs were not enforced, zero start with nonzero count was accepted, extra delimiters were ignored, and arbitrary backslash-prefixed hunk metadata was accepted.
+- Added validation for numeric start/count, old '-' and new '+' range signs, zero-start/nonzero-count rejection, exactly paired hunk delimiters and the exact standard no-newline marker.
+- Found and fixed a portable target-path gap: patch target components now reject control characters, trailing dot/space, ASCII Windows reserved device stems and superscript COM¹/²/³/LPT¹/²/³ aliases, including extension forms. Regression tests cover these cases.
+- Code commits include `ecd2dad...`, `bb6eca...`, `07aadd...`, `e38a15...` and `6e1e381...`; README review record is `91bd298...`.
+- Contract Validation #47623311148 and Rust Core Tests #47623311098 passed on earlier code head `07aadd48f4b25edc5ed1baf50b513adf985f315c`, before the latest portable-path and range-boundary additions. No workflow runs or combined status checks were found for code head `6e1e381...`; current exact-head validation remains pending. Do not claim latest tests are green.
+- Parent PR #22 advanced from declared base `37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7` to docs-only head `a646eaaaa349a34e7742c4dff287f580aa4067e5`. Current compare is 9 ahead / 1 behind, merge base remains historical base, and GitHub reports mergeable=false. Reconcile parent history and inspect resolved tree.
+- No formal reviews or inline threads; independent security review pending. PR #23 remains draft/open.
+- Updated `core/loco-core/README.md`, coding-review row/queue and posted current findings on PR #23.
+- Disposition: source parser/path hardening committed; acceptance blocked on fresh exact-current-head Contract/Rust CI, parent ancestry/mergeability reconciliation and independent review. No patch application or write capability added.
+
+### Next dependency-order task
+Review PR #18 / `security/cross-language-contract-verification` at exact live head `18706772f4c78c917a0db7870da512c44c66fd9c`. Inspect cross-language contract fixtures, canonical digest behavior, Rust/TypeScript/Python serialization, schema validation and CI workflow coverage; compare with PR #17 and update the cross-language contract/security evidence and coding-review register.
+
+### Repository-wide status
+- Live branch census: 195 unique branch names; all 195 represented in tracker.
+- **All branches reviewed: NO.** PR #23 has scoped source review and pending current-head CI; many other branches still require current-head review, ancestry, CI and independent security approval.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
