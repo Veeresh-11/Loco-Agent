@@ -50,3 +50,29 @@ Important limitations:
 - This is not yet connected to action execution.
 
 This provides a binding-validation prototype, not a complete approval system.
+
+
+## Audit event DTO
+
+`audit_event` provides typed v1.0 audit metadata and bounded scalar `details` validation (32 keys, 128-byte keys, 2,000-byte string values). Call `AuditEvent::validate()` before serialization/storage. It is not a redaction engine and scalar fields can still contain secrets; sensitive-value filtering is a separate required layer.
+
+
+## Current-head review — PR #21 typed Rust audit-event DTO — 2026-12-06
+
+Reviewed PR #21 at exact head 3848db1aa6989d36ec32e7b98a2ebce1ecdc2416. The four-file diff adds the Rust AuditEvent DTO, serde wire representation, bounded metadata validation/tests and README scope note.
+
+### Source review
+- DTO enums and camelCase fields provide a typed v1.0 event representation. Details are restricted to scalar String/Number/Boolean/Null values in a BTreeMap; validation caps detail count, keys/strings, identifiers, reason codes and action digest format.
+- Tests cover serialization, valid event, too many details, malformed digest, oversized string and explicit non-redaction behavior.
+- The README correctly states this is metadata only: no redaction, trusted time, durable append-only storage, tamper-evident chain or authorization is provided.
+- **Known Rust/schema parity gaps on this historical head:** identifier/detail key/string limits use UTF-8 byte length rather than JSON Schema character-count semantics; Rust deserialization ignores unknown top-level fields by default; Option fields accept explicit null even if the schema only describes absence; occurredAt is an unconstrained String with no timestamp syntax validation. These are not hidden: descendant PR #181 later adds Unicode character-count parity, deny_unknown_fields, optional-null schema parity and bounded RFC3339 syntax/calendar validation.
+- AuditScalar::String and details are not redacted or classified. A syntactically valid scalar may contain secrets; callers must apply a separate minimization/redaction policy.
+- No blocking defect beyond the recorded contract parity gaps for this initial DTO milestone. Do not accept this branch as the final cross-language audit contract.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44243653510 and Rust Core Tests #44243653436 completed successfully.
+- PR #21 is 4 commits ahead / 0 behind parent PR #20 head 88fe60f2e32e28dbf26ff6da061050a2ec15a500; merge base equals declared base. PR #20 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped DTO review complete with known parity gaps tracked to descendant PR #181. Keep PR #21 draft/open pending integrated schema parity, independent security review and full ancestry review. The DTO is not a redaction, storage, trusted-time or authorization boundary.
