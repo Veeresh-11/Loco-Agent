@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `290e516850a2e5bd7ff02042a856adcc45c069b0` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `b502048bd43f323522c34875577b7a5196ce0b5a` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -7210,13 +7210,13 @@ The cross-branch blocker identified in the previous continuation was implemented
   - TypeScript CI #47646845186 — passed on Node 20 and Node 22.
   - Rust Core Tests #47646845100 — passed all 9/9 platform jobs (Ubuntu 22.04/24.04/26.04; macOS 15/26 on Apple Silicon and Intel; Windows 2022/2025).
   - Authority Native Artifact Builds #47646845025 — in progress; x86_64 Apple Intel build outstanding.
-- Earlier Contract Validation success #47646702344 was associated with the immediately prior source/doc head and does not replace the current-head run. No pass is claimed for the latest head.
+- Earlier Contract Validation success #47646702344 was associated with the immediately prior source/doc head and is not used as current-head evidence. The current-head Contract Validation, TypeScript CI and Rust Core Tests have all passed; only the native artifact build remains in progress.
 - Independent security review remains pending. PR #10 and PR #183 remain open/draft; no original branch was rewritten or deleted.
 
 ### Branch census and Coding Review register
 
 - Re-fetched both live branch API pages after creating the integration branch: **199 live branches** (100 + 99). Added `integration/security-decision-contract-resolved` to the existing Coding Review register at exact head `5120d7d...`.
-- The register now has **199 unique branch rows**, **0 missing** and **0 stale** names. The integration branch has scoped review evidence, but exact-head CI and independent review are pending; other pending branch rows remain pending.
+- The register now has **199 unique branch rows**, **0 missing** and **0 stale** names. The integration branch has scoped review evidence; current-head Contract Validation, TypeScript CI and Rust Core Tests passed, while the native artifact build and independent security review remain pending. Other pending branch rows remain pending.
 - **All branches reviewed: NO.** Inventory coverage is not full code review, ancestry audit, CI applicability or independent security acceptance.
 
 ### Next execution order
