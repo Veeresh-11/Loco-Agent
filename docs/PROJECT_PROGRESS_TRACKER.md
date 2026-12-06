@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `f2e70d955fe533c8c9a53de1270381acee5963d9` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `00a0138fcf5b3a007472e9059c55f38939d526a9` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -5046,7 +5046,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 |---|---|---|
 | `architecture/action-contracts` | `9ed6d8d4d5114d955c776cacf36edbd49334ebf0` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `architecture/polyglot-foundation` | `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
-| `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Pending full 83-path unique-delta code review; do not treat child PR reviews as completion of the parent branch ledger. |
+| `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Pending full 83-path unique-delta code review; child PR reviews do not complete the parent branch ledger. |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `ci/lock-authority-cargo-dependencies` | `823fd21c1ca59579c847720b91e5fa4c00fc6f5f` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
@@ -5076,7 +5076,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/project-progress-tracker` | `f2e70d955fe533c8c9a53de1270381acee5963d9` | Tracker-only branch; no product code review. Current tracker head is the immediately preceding commit. |
+| `docs/project-progress-tracker` | `00a0138fcf5b3a007472e9059c55f38939d526a9` | Tracker-only branch; no product code review. Self-row records immediately preceding tracker head. |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5156,7 +5156,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/macos-handle-snapshot-adapter` | `ef155b669cd82a1b502a3790efd282034adfc483` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/msal-uuid-11-node20-candidate` | `f718d30afa0d2571fdd5110ce9ed029cad59c80c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/native-filesystem-api-review` | `e7dab6d7f39916b17253d79323fd498fbff9149e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `security/native-workspace-adapter-factory-v1` | `2238a9786d44344c0bde64364a99dc8708b540e6` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/native-workspace-adapter-factory-v1` | `a0b762d25f1b88c76895003ea65fe55112335549` | PR #131: implemented Windows-only factory integration test using real secondary NTFS VHDX mount fixture; workflow invokes it and verifies teardown. Current head `a0b762d2`; exact-head Rust/Contract CI absent; 16 ahead / 0 behind declared base; PR draft/open, GitHub mergeable=false; independent macOS/Windows security gates pending. |
 | `security/nonblocking-snapshot-open` | `c5c851a902f9514c8505492fc60edc2afefba7a5` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/npm-audit-report` | `96bf0598bb15fc0b9e76f92ad55ff97055f030e8` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/npm-lockfile-reconciliation` | `29f6d2a62608f9b57a15b97ba5f0e9fd8850f07c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5231,12 +5231,12 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `test/windows-final-file-mutation-race` | `cb1abd47e7d64d59e2bf40784ed9e3d6e09daefc` | Scoped test review; current head `cb1abd47`; exact-head Rust/Contract CI absent; 7 ahead / 4 behind and mergeable=false; independent Windows-native review pending. |
 | `test/windows-intermediate-reparse-race` | `83361a5232c890b5872a388b800973b47d5c41a2` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `test/windows-obj-dont-reparse-runtime-probe` | `b755cda86acdd74b870f55391904fe3fe1d1487b` | Scoped source review complete for unchanged probe blob `4c29d756`; source matches tested code head `43192fe`. Exact source CI #47475335390/#47475335404 passed; current docs head has no new CI. 9 ahead / 1 behind, GitHub mergeable=false; independent Windows-native review pending. |
+| `test/windows-obj-dont-reparse-runtime-probe` | `b755cda86acdd74b870f55391904fe3fe1d1487b` | Scoped source review complete for unchanged probe blob `4c29d756`; current docs head `b755cda8`. Exact source CI #47475335390/#47475335404 passed; current docs head has no new CI. 9 ahead / 1 behind, GitHub mergeable=false; independent Windows-native review pending. |
 | `test/windows-preexisting-share-conflict` | `94cf0ee88fb34b211b6ba373a0dd78dae854e880` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `test/windows-real-volume-mountpoint` | `cefa258e8255bd79d4ce0fdf583fb70db097c210` | Scoped current-head review at `cefa258e`; Rust Core Tests #47553923039 and Contract Validation #47553923034 passed, including real secondary NTFS fixture and verified teardown. Independent native review and final ancestry audit pending. |
 | `test/windows-sdk-abi-probe` | `e8ad9e7925d31c399d00e16d8d586fd27d176520` | Current retained-head scoped review complete; PR #117 merged; exact nine-job Rust run #45358492846 passed, including MSVC ABI probe, both Windows 121-test suites and real NTFS mount fixture/teardown; no C-probe defect found; push path filter omits `scripts/windows-*.c` (follow-up); branch 0 ahead / 27 behind declared base; independent native security approval still pending |
 | `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
-| `test/windows-volume-mountpoint-coverage` | `9cdea67da8f5331254fec2141458a36c4c6a152b` | Lexical root-admission test reviewed; current head `9cdea67`; real selected-mounted-root factory/adapter integration proof remains pending. |
+| `test/windows-volume-mountpoint-coverage` | `9cdea67da8f5331254fec2141458a36c4c6a152b` | Lexical root-admission test reviewed; current head `9cdea67`; real selected-mounted-root factory/adapter proof is implemented in PR #131 but exact-head CI is pending. |
 
 
 ## Follow-up execution — exact-count privileged-operation baseline and full branch queue reconciliation (2026-12-05)
@@ -6373,3 +6373,30 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 3. Continue independent Windows-native FFI/ABI/NTSTATUS/IOSB/`OBJ_DONT_REPARSE` review; PR #184's successful probe is empirical evidence, not an authoritative API contract.
 4. Continue exact-head review of the 193-row Coding Review register in dependency order. Refresh row SHAs before each review and keep **All branches reviewed: NO** until each branch has a dated review and disposition.
 5. Only after TODO completion and the scheduled secondary audit may unwanted branches/PRs be classified for closure or deletion. No cleanup action is authorized by this pass.
+
+
+## Continuation execution — Windows selected-mounted-root factory integration implementation — 2026-12-06
+
+### Task execution
+- Followed the outstanding Windows selected-mounted-root task by extending the existing product factory on PR #131 (`security/native-workspace-adapter-factory-v1`), rather than duplicating the resolver in PR #60.
+- Added ignored Windows integration test `factory_rejects_selected_secondary_volume_mountpoint_root`. It consumes `LOCO_WINDOWS_MOUNT_WORKSPACE` from the existing real secondary NTFS VHDX fixture, selects its `mounted` directory, verifies the path exists, and calls the public `create_workspace_adapter` entry point. It requires `WorkspaceFactoryError::InvalidSelection`, preserving the existing policy that a selected root which is itself a volume mount-point root is rejected.
+- Added an explicit Windows workflow invocation for the ignored test after the existing real-volume boundary test.
+- Hardened the Windows fixture teardown: stop on errors; verify the mount is gone before deleting the workspace; verify workspace, VHDX and DiskPart detach script are absent after removal.
+- Commits: test/workflow `66c7872fc3290fb970a07c316d5a2c46ca559541`; teardown `8a315cd6f72fec938a9eac3df97fec102fd0bc1b`; security design update `a0b762d25f1b88c76895003ea65fe55112335549`. PR #131 remains draft/open. PR #60 discussion comment #7451163390 links the implementation and clarifies that its lexical test is not the product-factory integration proof.
+
+### Validation and limitations
+- Re-fetched PR #131 at head `a0b762d25f1b88c76895003ea65fe55112335549`. Compare against `security/rust-workspace-registry-v1`: 16 ahead / 0 behind, merge base equals declared base. GitHub reports `mergeable=false`.
+- Exact-head Rust Core Tests and Contract Validation lookup returned no runs for this code/workflow head. The integration test is implemented but **not yet executed**. Previous PR #131 green runs at `9dbb817...` predate this test and do not validate it.
+- The security design document explicitly records the test, expected fail-closed result, cleanup assertions, missing exact-head CI, and remaining independent native review gates.
+- This test exercises selected-root rejection through the product factory. It does not authorize crossing the mounted volume, does not enable capture from the target volume, and does not resolve the universal Windows `NtCreateFile` / `OBJ_DONT_REPARSE` contract caveat.
+- PR #131 and #60 remain draft/open. No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+### Coding Review census
+- Refreshed both GitHub REST branch pages after the implementation/documentation commits: **193 live branches, 193 unique names**. Rebuilt the Coding Review table against the live exact branch heads; **193 rows, 0 missing names, 0 stale names**.
+- The 193 rows are review obligations, not 193 completed reviews. Rows whose current head changed are marked pending exact-head delta review; newly added branches are pending; scoped review rows retain explicit CI/ancestry/independent-review limitations.
+- **All branches reviewed: NO.** The repository-wide source/ancestry/CI review remains incomplete. Do not close/delete branches until the final secondary audit.
+
+### Next task
+1. Obtain exact-head Rust Core Tests and Contract Validation for PR #131 and inspect the Windows job proving the new factory integration test executed and passed, including teardown checks.
+2. Continue the next pending exact-head Coding Review row in dependency order; refresh its branch SHA, inspect unique commits/diff, PR/review threads, CI and ancestry, and update the row.
+3. Continue PR #53/#59 exact-head validation and resolved-tree ancestry audit, then the independent Windows-native review. Keep **All branches reviewed: NO** until every current branch has an evidence-backed review and disposition.
