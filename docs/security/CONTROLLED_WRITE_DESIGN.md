@@ -703,3 +703,30 @@ A workflow review found that two claimed consumers of the shared vector fixture 
 
 ### Disposition
 Scoped test-wiring finding fixed; validation pending. PR #182 remains draft/open pending fresh exact-head Contract Validation and TypeScript Node 20/22 runs, current-parent ancestry reconciliation, and independent review. Existing Rust/native source tests remain applicable to unchanged source, but must still be rechecked as part of the integrated release gate.
+
+
+## Exact-current-head follow-up review — PR #182 canonical action digest u64 domain — 2026-12-06
+
+Re-fetched PR #182 at current head 6f15b760e88f10650844a82dbdabe1afe9f8a8fe. The two commits after implementation/test-wiring head 9d31db13430df34207bbb298932af3dd8f496b32 are documentation-only; the fixture, TypeScript helper/tests, Python helper/tests, Rust encoder/test, Jest config and workflows are unchanged.
+
+### Confirmed scoped result
+- The normative digest spec requires unsigned 64-bit big-endian values and says all three implementations must reproduce the same canonical bytes.
+- The shared fixture is consumed by TypeScript Jest, Node 24, Python and Rust. It covers UTF-8 byte lengths, absent versus present-empty optional strings, empty versus one-empty args, argument boundaries/order, field changes and action-variant tags.
+- Rust maps numeric values into Option<u64>; Python _optional_u64 explicitly rejects values outside 0..2^64-1. The TypeScript helper currently exposes max_bytes/timeout_ms as number|null, converts with BigInt(value), then calls DataView.setBigUint64 without validating the original Number's safe-integer status or the u64 range.
+- Consequently, negative values and values >=2^64 can be reduced modulo 2^64 by setBigUint64 rather than rejected. A Number above Number.MAX_SAFE_INTEGER may already have lost precision before BigInt conversion. This is a real cross-language input-domain mismatch, even though all current normative fixture hashes match.
+- The fixture does not currently exercise 0, u64::MAX, -1, 2^64 or unsafe JavaScript Number inputs. No production digest v1 byte encoding change is needed to fix the API-domain mismatch.
+
+### Required remediation before parity acceptance
+- Define the TypeScript input contract explicitly: either accept bigint for the full u64 domain and range-check it, while permitting number only for safe nonnegative integers; or restrict the public API to safe nonnegative integers if full u64 is not required.
+- Reject negative values, unsafe Number integers and values greater than 2^64-1 before DataView encoding. Apply consistently to max_bytes and timeout_ms.
+- Add boundary tests for 0, u64::MAX (through bigint if supported), -1, 2^64 and Number.MAX_SAFE_INTEGER+1. Add matching Python/Rust boundary tests so the accepted/rejected domain is explicit across implementations.
+- Keep the normative digest v1 encoding unchanged; this is input validation, not a new wire format.
+
+### CI and integration
+- Workflow lookups for exact current PR head 6f15b760... and implementation/test-wiring head 9d31db1... returned no Contract Validation, TypeScript CI or Rust Core Tests runs. The prior green runs at fb93608... predate the Python/Jest workflow corrections and do not validate the newly wired consumers.
+- The 9d31db1... to 6f15b760... comparison is two commits ahead, zero behind, with only docs/security/CONTROLLED_WRITE_DESIGN.md changed.
+- Against live parent build/authority-native-artifact-matrix at d5133c1e58e54982173035c223a993d6eab8b09f, PR #182 is 16 ahead / 4 behind, diverged at merge base 012c6aafaf5aeb34d265565e6f3ec20352d2f7b3; GitHub reports mergeable=false.
+- No independent review approval or inline review thread is present. The existing COMMENT reviews are author-associated.
+
+### Disposition
+The enumerated digest vectors and shared-consumer wiring have been scoped-reviewed, but cross-language numeric-domain parity is not complete and exact-head workflow validation for the Python/Jest wiring is still missing. Keep PR #182 draft/open pending the TypeScript u64 input-domain remediation, matching boundary tests, fresh exact-head Contract/TypeScript/Rust CI, parent ancestry reconciliation and independent review. The digest remains a canonical action-byte identifier only, not an approval signature, identity assertion or authorization decision.
