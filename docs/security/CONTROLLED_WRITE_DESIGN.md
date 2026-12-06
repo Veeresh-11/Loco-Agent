@@ -679,3 +679,26 @@ Reviewed live PR #180 at code/test head `71377d9568355e7cec1c9f6747bd5a6f275c216
 - Declared base `build/authority-native-artifact-matrix` at `82953692479ca20939cdb38f45dbdb28c7f140cf`.
 - Live parent branch head is `d5133c1e58e54982173035c223a993d6eab8b09f`; compare is 15 ahead / 5 behind and diverged at the declared base. GitHub reports `mergeable=false`. Reconcile parent workflow/path-filter changes and overlapping security-document ancestry before any integration.
 - PR #180 remains open/draft. This author-associated scoped review is not independent protocol/security acceptance. Exact-head CI, ancestry reconciliation and independent review remain mandatory.
+
+
+## Exact-current-head review refresh — PR #180 protocol v2 path byte ceiling — 2026-12-06
+
+Reviewed live PR head `a877fa7e796a0ece1cf6d29406045afdf232f995` across all eight changed files, including the Rust capture-request DTO/handler, TypeScript client and tests, shared vectors, Draft 2020-12 schema, Python schema test and Contract Validation workflow.
+
+### Findings
+- Rust checks `relative_path.len()` (UTF-8 bytes) against 4,096 before portable-path validation and before `SnapshotCaptureRequest` construction.
+- TypeScript checks runtime type and `Buffer.byteLength(relativePath, 'utf8')` before its portable-path guard and before sidecar startup/request transport. The over-limit test counts spawn calls.
+- Rust and TypeScript tests consume the shared ASCII and multibyte exact/over-limit vectors.
+- The focused schema is tested by `contracts/tests/test_authority_protocol_v2_capture_request_schema.py`, which is included by Contract Validation's `python -m pytest -q contracts/tests`. The custom `x-maxUtf8Bytes` validator enforces the normative UTF-8 byte limit; standard JSON Schema `maxLength` remains only a character-count guard.
+- Workspace registered/captured/revoked/error responses use typed DTOs and preserve the v2 camelCase wire shape. Captured bytes remain internal to Rust and are discarded. No write, patch, restore or command capability is introduced.
+- No blocking defect was confirmed in the scoped byte-limit/typed-response changes.
+
+### Portability follow-up — distinguish total-path bytes from component validity
+The shared ASCII-at-limit fixture uses one 4,096-character component. The current lexical `is_safe_portable_relative_path` helper has no per-component length bound, so the client/DTO accept this as within the total UTF-8 byte budget. That does not prove the path can be created/opened on every supported filesystem; common Windows filesystems impose a per-component limit (typically 255 UTF-16 code units). Interpret fixture `valid` as “within the total UTF-8 byte budget,” not “universally filesystem-valid.” Track a separate cross-platform component-length policy and boundary-test task; do not silently fold it into this total-path byte ceiling.
+
+### Exact-head CI and integration gates
+- No pull_request or push workflow runs were returned for current head `a877fa7e796a0ece1cf6d29406045afdf232f995`. Earlier green runs predate the shared fixture/schema-consumer and pre-spawn regression additions; they do not validate this current head.
+- Against live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`, the branch is 16 ahead / 5 behind, diverged at merge base `82953692479ca20939cdb38f45dbdb28c7f140cf`. GitHub reports mergeable=false. Reconcile parent workflow/path-filter changes and shared design-document history before integration.
+- Two submitted reviews are author-associated COMMENTs; no independent approval or inline review threads are present.
+
+Disposition: scoped current-head review refreshed; keep PR #180 draft/open pending exact-head Contract Validation, TypeScript, Rust Core Tests and Native Artifact Builds, parent ancestry reconciliation, the separate per-component portability decision, and independent protocol/security review. No privileged capability is enabled.
