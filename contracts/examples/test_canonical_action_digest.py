@@ -18,6 +18,15 @@ class DigestVectors(unittest.TestCase):
             self.assertEqual(actual, vector["sha256"], vector["name"])
             digests[vector["name"]] = actual
 
+    def test_u64_input_domain(self):
+        from canonical_action_digest import _optional_u64
+        self.assertEqual(_optional_u64(0), b"\\x01" + (0).to_bytes(8, "big"))
+        self.assertEqual(_optional_u64(0xFFFFFFFFFFFFFFFF), b"\\x01" + (0xFFFFFFFFFFFFFFFF).to_bytes(8, "big"))
+        for invalid in (-1, 1 << 64, True, 1.5):
+            with self.subTest(value=invalid):
+                with self.assertRaises(ValueError):
+                    _optional_u64(invalid)
+
     def test_distinct_encoding_boundaries(self):
         digests = {
             vector["name"]: canonical_action_digest(vector["action"])
