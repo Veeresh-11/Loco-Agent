@@ -65,3 +65,24 @@ This provides a binding-validation prototype, not a complete approval system.
 ## Strict patch envelope follow-up
 
 The follow-up validator prototype deliberately supports one file and one hunk only, and checks unified-diff hunk line counts. Multi-file and multi-hunk patches are rejected. This remains envelope validation, not a patch parser/application engine; tests must confirm behavior before use.
+
+
+## Current-head review — PR #23 strict unified-diff proposal validation — 2026-12-06
+
+Reviewed PR #23 at current head 6e1e381d7fbda4614b690f4242673cb3df83a075. The source diff is limited to patch_validation.rs; the README update records the review and limitations.
+
+### Parser findings and remediation
+- Hunk range parsing now validates both start and count as unsigned integers; old/new signs are enforced; zero start with nonzero count is rejected; the header must use one well-formed opening/closing delimiter pair with exactly two ranges.
+- Hunk body validation counts context/deletion/addition lines against the declared old/new counts and accepts only the exact standard no-newline marker. Arbitrary backslash-prefixed metadata is rejected.
+- Target path validation now rejects empty/dot/dot-dot components, control characters, trailing dot/space and Windows reserved device stems including COM¹/²/³ and LPT¹/²/³ aliases with extensions. This aligns the patch target's portable lexical policy with the snapshot request hardening.
+- Regression tests cover nonnumeric starts, swapped range signs, malformed delimiters, zero start/nonzero count, arbitrary backslash metadata and nonportable target components, in addition to multi-file/multi-hunk/count mismatch cases.
+- No patch application, write, authorization or race-safety is implemented. Validation does not apply a diff or prove that a later filesystem operation is safe.
+
+### Exact-head CI and ancestry
+- Contract Validation #47623311148 and Rust Core Tests #47623311098 passed on code head 07aadd48f4b25edc5ed1baf50b513adf985f315c, which included strict hunk parsing/sign/marker tests but preceded the later portable-target path tests and corrected test literals.
+- Current code head 6e1e381d7fbda4614b690f4242673cb3df83a075 has no associated PR/push workflow runs or combined status checks at the time of this review. Therefore the newest path/range regressions are not yet CI-validated.
+- Parent PR #22 advanced to docs-only head a646eaaaa349a34e7742c4dff287f580aa4067e5 after this branch's declared base 37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7. Current comparison is 9 ahead / 1 behind, merge base remains the historical declared base, and GitHub reports mergeable=false. Reconcile the parent documentation commit and inspect the resolved tree before merge.
+- No formal review submissions or inline threads were present; independent security review remains pending.
+
+### Disposition
+Source hardening changes are committed on the PR branch, but acceptance remains blocked on fresh exact-current-head Contract Validation and Rust Core Tests, parent ancestry/mergeability reconciliation and independent review. Keep PR #23 draft/open. Patch validation remains distinct from patch application, filesystem mutation, authorization and race-safe commit.
