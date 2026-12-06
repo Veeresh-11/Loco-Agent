@@ -163,3 +163,9 @@ The connection also sets `PRAGMA journal_size_limit=1048576` (1 MiB) and `PRAGMA
 The configured main-database cap is a page-based ceiling, so the effective byte limit is rounded down to a whole page. This does not bound filesystem allocation metadata, WAL shared-memory sidecar size, temporary files, backup copies, or total application storage. A true hard quota for the complete database/WAL/SHM set requires an OS/filesystem quota or a dedicated storage boundary, and remains future work. No `journal_mode=OFF` or unsafe durability downgrade is used. The approval store remains a prototype and cannot authorize production writes or commands.
 
 SQLite references: [PRAGMA max_page_count and journal_size_limit](https://www.sqlite.org/pragma.html), [WAL checkpointing and checkpoint starvation](https://www.sqlite.org/wal.html), and [SQLite database page-count limits](https://www.sqlite.org/limits.html).
+
+## Snapshot freshness begins before native acquisition — 2026-12-06
+
+The Linux, macOS and Windows native snapshot adapters now sample the Rust process-monotonic clock at entry to the capture method, before opening or traversing the selected workspace path. They pass that timestamp to CapturedWorkspaceSnapshot::new_at after bounded acquisition and payload validation. The existing 30-second approval snapshot-age check therefore includes adapter open/read/validation latency instead of starting when the completed byte buffer is wrapped.
+
+This change corrects the late-timestamp gap only. It does not establish atomic filesystem snapshot semantics, registration/session identity, authenticated user presence, approval authorization, or write/command authority. Approval challenges are still not bound to a Rust-owned workspace-registration ID; revoke, EOF/session termination and same-root re-registration invalidation remain unimplemented. Exact-head cross-platform CI and independent security review are pending. No privileged operation is enabled.
