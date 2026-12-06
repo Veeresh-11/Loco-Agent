@@ -28,7 +28,25 @@ function u64(value: number | bigint): Uint8Array {
   new DataView(out.buffer).setBigUint64(0, integer, false);
   return out;
 }
+function assertWellFormedUnicode(value: string): void {
+  for (let index = 0; index < value.length; index += 1) {
+    const unit = value.charCodeAt(index);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) {
+        throw new RangeError("string contains an unpaired UTF-16 surrogate");
+      }
+      index += 1;
+    } else if (unit >= 0xdc00 && unit <= 0xdfff) {
+      throw new RangeError("string contains an unpaired UTF-16 surrogate");
+    }
+  }
+}
+
 function stringBytes(value: string): Uint8Array {
+  // TextEncoder replaces lone surrogates with U+FFFD. Reject them instead so
+  // TypeScript accepts the same Unicode scalar strings as Python and Rust.
+  assertWellFormedUnicode(value);
   const bytes = encoder.encode(value);
   return join(u64(bytes.length), bytes);
 }
