@@ -361,10 +361,27 @@ impl ApprovalStore {
     /// Invalidate every outstanding registration-bound challenge at session end.
     /// The delete is one SQLite statement, so callers never observe a partial cleanup.
     pub fn invalidate_all_registrations(&mut self) -> Result<(), StoreError> {
-        self.conn.execute(
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
+        let challenge_ids = {
+            let mut statement = tx.prepare(
+                "SELECT challenge_id FROM approval_challenges WHERE registration_digest != ''"
+            )?;
+            let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+            rows.collect::<Result<Vec<_>, _>>()?
+        };
+        tx.execute(
             "DELETE FROM approval_challenges WHERE registration_digest != ''",
             [],
         )?;
+        tx.commit()?;
+
+        if let Some(deadlines) = MONOTONIC_DEADLINES.get() {
+            let mut deadlines = deadlines.lock().map_err(|_| StoreError::RuntimeEpochUnavailable)?;
+            for challenge_id in challenge_ids {
+                deadlines.remove(&challenge_id);
+            }
+        }
         Ok(())
     }
 
