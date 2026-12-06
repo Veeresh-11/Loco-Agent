@@ -5102,7 +5102,8 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `fix/native-filesystem-fixture-cleanup` | `ad5d077fc0b8827c55ea69a29dcb6a0da888e108` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/retrieval-evaluation-dedup` | `c9de1650dc383dceaf9288d119ba077b585067fc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `fix/rust-authority-duplicate-json-key-rejection` | `c8635b95ce55343e0e03b06c174db0ea336de8a1` | Parser code reviewed at 7b2eafd2; tracker/documentation follow-up advanced PR head to c8635b95 (docs-only); member-count budget and sibling-object positive controls pending; no exact-head CI on code head; 6 ahead / 11 behind live parent, diverged, mergeable=false; independent review pending |
+| `fix/rust-authority-duplicate-json-key-rejection` | `c8635b95ce55343e0e03b06c174db0ea336de8a1` | Scoped parser review complete; member-budget and sibling-object controls implemented in stacked child PR #192; parent remains 6 ahead / 11 behind live parent, diverged, mergeable=false; exact-head CI and independent security review pending |
+| `fix/rust-authority-json-member-budgets` | `ed5c899c55e21958c369af22fcf77f181ae5d213` | PR #192 draft; scoped patch review complete; 4,096 per-object and 16,384 total-member limits plus six boundary/positive-control tests; exact-head Rust/Contract CI pending (no runs returned); 2 commits ahead / 0 behind stacked parent; independent security review pending |
 | `fix/security-decision-required-message` | `b38d38a63c0e0afdb1ecaae6643309556a2b2985` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/typescript-portable-path-c1-controls` | `7477b4146be22b75d39c5096d22256018710b4a0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `fix/typescript-sidecar-ci-scope` | `590ba5c5462223b21e85e6484357f7fbbed32e81` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -6555,3 +6556,20 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 - Re-fetched GitHub REST branch pages 1 and 2 and parsed the latest canonical Coding Review table: **193 live branches, 193 unique names; 193 unique register rows; 0 missing names; 0 stale names**.
 - Three head-SHA advances were reconciled in the table: tracker self-row (records the preceding tracker commit), `fix/typescript-sidecar-proposal-binding-and-json-duplicates`, and `main`. No branch-name omissions were found.
 - Name/SHA inventory completeness is not source-review completion. The table still contains pending exact-head reviews, inherited-finding dispositions, CI, ancestry and independent-review obligations. **All branches reviewed: NO.**
+
+## Continuation — PR #192 bounded JSON member tracking — 2026-12-06
+
+### Task execution
+- Completed the next task from the prior execution order on new branch `fix/rust-authority-json-member-budgets`, stacked on PR #178's current head `c8635b95ce55343e0e03b06c174db0ea336de8a1`.
+- Implemented `MAX_JSON_OBJECT_MEMBERS = 4,096` and `MAX_JSON_TOTAL_MEMBERS = 16,384` in the Rust protocol v2 raw-frame visitor. The total budget is shared across recursive nested arrays/objects with `Rc<Cell<usize>>`; both limits use checked arithmetic and fail closed.
+- Added six regressions for exact and over-limit boundaries, plus positive controls for identical keys in distinct sibling objects and objects inside arrays. Existing 12 MiB frame and 128-level nesting bounds remain unchanged.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` with implementation details, limits, tests and outstanding validation gates (branch doc commit `ed5c899c55e21958c369af22fcf77f181ae5d213`).
+- Opened draft stacked PR [#192](https://github.com/Veeresh-11/Loco-Agent/pull/192), base `fix/rust-authority-duplicate-json-key-rejection`, head `ed5c899c55e21958c369af22fcf77f181ae5d213`. Compare is 2 ahead / 0 behind; merge base equals the base head. GitHub currently reports mergeable=true for this child PR. Keep it draft pending exact-head CI, independent review and parent-stack integration.
+- Fetched push and pull_request workflow runs for the PR head: no runs were returned. **Do not claim Rust Core Tests or Contract Validation passed.** Exact-head validation remains pending.
+- Reviewed the complete child PR patch. The member counters are shared across nested visits; the per-object duplicate HashSet remains local; boundary and positive-control test coverage matches the stated contract. No blocking issue was confirmed in this scoped source review. This is not independent security approval.
+- PR #178 remains open/draft and still diverges from its live parent; do not merge either PR until the parent ancestry and security review gates are resolved.
+
+### Branch census and coding-review register
+- Live branch census after creating the child branch: **194 branches, 194 unique names**. The prior register had 193 rows; added `fix/rust-authority-json-member-budgets` and updated the parent branch disposition.
+- **All branches reviewed: NO.** All 194 branch names must remain represented, but name coverage does not equal source/ancestry/CI/independent-review completion. The remaining pending rows continue in the existing Coding Review register.
+- Next: obtain exact-head Rust Core Tests and Contract Validation for PR #192; address any failures; independently review; then reconcile the stacked PR #192 / #178 ancestry against the live parent before integration. Continue the next pending branch review only after these gates are recorded.
