@@ -61,3 +61,14 @@ Reviewed PR #30 at exact head ae730c9c92e22d11780c77f095c9f4eec044bb3e. The one-
 
 ### Disposition
 Scoped source review complete; no blocking defect in the initial lexical constructor. Keep PR #30 draft/open pending independent review and full ancestry review. Treat descendant PR #31's portability additions as required before claiming the broader cross-platform lexical policy. Filesystem confinement and authorization remain separate.
+
+
+## PR #30 exact-live-head revalidation — 2026-12-06
+
+Re-fetched the live branch and PR after the snapshot-bound approval review. Current branch head is `879a71ef368878664a8ae2732628966ea9837244`; the source constructor remains the previously reviewed one-file delta in `snapshot_payload.rs`, and the additional current-head commit only records this review in documentation.
+
+Exact-current-head Contract Validation [#47622450780](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622450780) and Rust Core Tests [#47622450840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622450840) both completed successfully on `879a71e...`.
+
+Ancestry against PR #30's declared base SHA `700bdbd6422c07baa6d2849c38493d5f002f16e6` is 2 ahead / 0 behind with the merge base equal to the declared base. GitHub PR metadata currently reports `mergeable=false`; do not override that status based only on the compare result. PR #30 remains draft/open and has no independent approval.
+
+The scoped conclusion remains unchanged: the initial request type rejects common lexical traversal/absolute forms and enforces the 1–10 MiB request limit. Its limitations are deliberate and documented. Descendant PR #31 supplies additional portability checks for control characters, trailing dot/space and reserved Windows device names, including superscript aliases; those checks are not present in PR #30's own source tree. The request remains lexical input validation, not a filesystem capability or secure acquisition proof. Keep the broader cross-platform snapshot path contract dependent on the descendant hardening and independent review.
