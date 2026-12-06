@@ -208,3 +208,10 @@ The previous diagnosis that an unconditional `mountvol /D` was the cause was the
 Workflow follow-up commit enables `$PSNativeCommandUseErrorActionPreference = $false` for this cleanup step. This makes native command exit status available for explicit `$LASTEXITCODE` inspection, so an expected no-association result does not terminate the script before the residual-mount check. The script continues to fail closed if a query positively reports a volume association after detach, and it retains post-cleanup absence assertions for the workspace, VHDX and DiskPart script.
 
 **Validation status:** this follow-up is not validated until exact-head Rust Core Tests pass on both Windows runners and all nine matrix jobs pass, with the cleanup step reaching and passing the residual-mount and deletion assertions. Contract Validation is tracked separately. The selected-root test is already proven to pass on both Windows runners in run #47606328845; the full task remains pending.
+
+
+### Native mountvol invocation follow-up — 2026-12-06
+
+The next exact-head run #47607029089 still failed on both Windows runners at the first mountvol /L query even after setting $PSNativeCommandUseErrorActionPreference = $false. Logs show DiskPart detached successfully and then the PowerShell step exited immediately after the query; the residual check was not reached. This disproves the prior hypothesis that native-command error preference alone was sufficient.
+
+The cleanup now invokes mountvol.exe with Start-Process, redirects stdout/stderr to temporary files, waits for process completion, and inspects the process exit code/output as data. It detects a remaining volume association by the returned Volume{ text, conditionally runs /D, checks that command's exit code, repeats the query, and refuses workspace deletion if the association remains. Temporary output files are removed in a finally block. This avoids PowerShell's direct native-command stream/error semantics for the query. Exact-head Windows CI is still required; no pass is claimed.
