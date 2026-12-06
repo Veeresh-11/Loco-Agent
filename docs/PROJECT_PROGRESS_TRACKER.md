@@ -2918,7 +2918,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/windows-snapshot-acquisition-design` | PR #44 race-test finding resolved; code head `32bd557a422103e84cd3ae38e79fa1973a831282` uses deterministic channel handshake and asserts fail-closed `AcquisitionFailed` after atomic replacement changes link metadata. First attempt `c05dba3b` failed 89/1 due incorrect success expectation; corrected code passed Rust Core Tests #47485169870 (Ubuntu/Windows/macOS; Ubuntu 90/0) and Contract Validation #47485169854 on tested docs-inclusive head `e721995a20c33aa115feef18558c5b6a6465b98d`. Latest docs-only head `94ce517b222be04dd331958f2135c7d681904dad`; compare 9 ahead / 0 behind, merge base equals base; GitHub reports mergeable=true at latest poll despite ahead-only compare; keep draft/open pending separate Windows implementation gates. Review thread #6200848125 resolved; design doc updated through `94ce517b` |
 | `security/windows-superscript-device-names` | PR #48 scoped review completed against Microsoft reserved-name list; all six COM¹–COM³/LPT¹–LPT³ forms and extension cases covered; code-head Rust matrix + Contract Validation passed; latest docs-only head has no fresh workflow run observed; full ancestry and independent review pending |
 | `security/workspace-snapshot-adapter-contract` | PR #29 exact head `700bdbd6422c07baa6d2849c38493d5f002f16e6` scoped type/trait review complete. CapturedWorkspaceSnapshot stores private metadata/bytes and validates contract, global cap, exact byte length and SHA-256 before construction; accessors read-only. Trait documents root-relative secure acquisition but is not itself secure. No blocking defect; raw path/limit later replaced by SnapshotCaptureRequest in #32. Contract #44246312995 + Rust #44246313012 passed. One commit ahead/0 behind PR #28, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `56688b3a72a53b8fe1e394d2c94d06ae6767f098`. Independent review/full ancestry pending |
-| `security/workspace-snapshot-adapter-research` | Pending — branch-level source review not yet completed |
+| `security/workspace-snapshot-adapter-research` | PR #26 exact head `47b07b50526db530a96d7691fe05e934be932c94` scoped design review complete. Correctly separates root capability, handle-relative resolution, metadata/type, bounds, captured-byte digest and authorization; compares cap-std/rustix/direct adapters/std::fs without selecting dependency. Descendant review reconciled: FIFO #38/#39; captured length #36; hardlink #37; best-effort metadata #40; RESOLVE_NO_XDEV/mount policy unresolved; rename overlap #42/#43 not deterministic; Windows/macOS separate. Docs-only; no CI expected. One commit ahead/0 behind PR #25, mergeable=true. Evidence in WORKSPACE_SNAPSHOT_ADAPTER_RESEARCH.md at `995642104207e7f67b1ceba1ac654430cb87c170`. Independent review/design gates pending |
 | `security/workspace-snapshot-contract-v1` | Pending — branch-level source review not yet completed |
 | `test/authority-artifact-verification-contract` | Pending — branch-level source review not yet completed |
 | `test/authority-v2-adversarial-handler` | Pending — branch-level source review not yet completed |
@@ -3670,7 +3670,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/windows-snapshot-acquisition-design` — reconcile current head/review record
 - `security/windows-superscript-device-names` — reconcile current head/review record
 - `security/workspace-snapshot-adapter-contract` — scoped type/trait review complete; payload validation distinct from secure acquisition; exact-head CI green; independent review pending
-- `security/workspace-snapshot-adapter-research` — reconcile current head/review record
+- `security/workspace-snapshot-adapter-research` — scoped research review complete; no dependency selected; mount/race/platform/independent-review gates remain open
 - `security/workspace-snapshot-contract-v1` — reconcile current head/review record
 - `test/authority-artifact-verification-contract` — reconcile current head/review record
 - `test/authority-v2-adversarial-handler` — reconcile current head/review record
@@ -6308,4 +6308,24 @@ Review PR #26 / `security/workspace-snapshot-adapter-research` at exact live hea
 ### Repository-wide status
 - Live branch inventory remains 195 unique names; all represented in tracker.
 - **All branches reviewed: NO.** PR #26 and earlier snapshot foundations plus unrelated branch families remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #26 workspace snapshot adapter research review
+
+- Re-fetched PR #26 at exact head `47b07b50526db530a96d7691fe05e934be932c94`; documentation-only addition of WORKSPACE_SNAPSHOT_ADAPTER_RESEARCH.md. No code, dependency or CI change.
+- Confirmed the threat model requires host-established workspace-root capability, handle-relative resolution, opened-handle type/size/identity, bounded read, digest over captured bytes and explicit unsupported outcomes. The document correctly says canonical path strings and lexical validation are not security boundaries.
+- Confirmed the alternatives are evaluated without dependency selection: cap-std requires advisory/fallback/dependency review; rustix is platform-specific; direct adapters have maintenance cost; std::fs path operations alone are not sufficient. The cap-std advisory statement remains explicitly unverified and is a research blocker, not a universal vulnerability claim.
+- Reconciled descendants: #27–#29 payload/type boundary; #30–#32 lexical request API; #34 Linux openat2 prototype; #36 captured-length identity; #37 strict hard-link policy; #38/#39 FIFO nonblocking; #40 best-effort metadata comparison; #42/#43 rename stress with unresolved deterministic overlap. RESOLVE_NO_XDEV/mount policy and Windows/macOS implementations remain separate open gates.
+- No blocking defect found in the research document. No dependency or platform implementation is approved by this PR. No PR CI expected for docs-only research.
+- PR #26 is one commit ahead / 0 behind parent PR #25 head `b073397fc0438d5913a71682aeb466104333c22e`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent security review pending.
+- Updated `docs/security/WORKSPACE_SNAPSHOT_ADAPTER_RESEARCH.md` at commit `995642104207e7f67b1ceba1ac654430cb87c170`, updated coding-review row/queue and posted review findings on PR #26.
+- Disposition: keep PR #26 draft/open pending independent review and the explicit mount, race, platform and advisory research gates.
+
+### Next dependency-order task
+Review PR #25 / `security/workspace-snapshot-contract-v1` at exact live head `b073397fc0438d5913a71682aeb466104333c22e`. Inspect versioned WorkspaceSnapshot DTO, contract validation, binding comparison semantics, required identity/digest/path constraints and serialization tests; compare with PR #24 and exact-head CI. Update the snapshot contract/security evidence and coding-review register. Preserve the distinction between a valid metadata contract and a securely acquired/current filesystem snapshot.
+
+### Repository-wide status
+- Live branch census: 195 unique branches; all 195 represented in tracker.
+- **All branches reviewed: NO.** PR #25 and earlier foundations plus other branch families remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
