@@ -2841,7 +2841,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/approval-snapshot-binding` | Pending — branch-level source review not yet completed |
 | `security/approval-store-concurrent-consumption` | Pending — branch-level source review not yet completed |
 | `security/approval-store-input-bounds` | Pending — branch-level source review not yet completed |
-| `security/audit-event-contract-validation` | Pending — branch-level source review not yet completed |
+| `security/audit-event-contract-validation` | PR #20 exact head `f2317609132a3e6bc5e5e5f2df9b5e5003923ad5` scoped schema/example review complete. Required fields, additionalProperties:false, enums, 32 scalar detail cap and Python tests reviewed. Historical omissions: incomplete ID/detail char bounds, whitespace IDs accepted, FormatChecker registration not asserted/impossible date untested; descendant #181 addresses. Scalar values not redacted; schema not authorization. Contract #44243648587 passed. Six commits ahead/0 behind PR #19, mergeable=true. Evidence in contracts/README.md at `9acfc09f1da6cab86cce9a9701a8be24a7a79426`. Independent review/parity pending |
 | `security/authority-build-provenance-attestations` | Pending — branch-level source review not yet completed |
 | `security/azure-identity-4131-msal51-node20-candidate` | Pending — branch-level source review not yet completed |
 | `security/azure-identity-4141-msal71-candidate` | Pending — branch-level source review not yet completed |
@@ -3593,7 +3593,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/approval-snapshot-binding` — reconcile current head/review record
 - `security/approval-store-concurrent-consumption` — reconcile current head/review record
 - `security/approval-store-input-bounds` — reconcile current head/review record
-- `security/audit-event-contract-validation` — reconcile current head/review record
+- `security/audit-event-contract-validation` — scoped schema review complete; cross-language parity fixes tracked to #181; exact-head Contract CI green; independent review pending
 - `security/authority-build-provenance-attestations` — reconcile current head/review record
 - `security/azure-identity-4131-msal51-node20-candidate` — reconcile current head/review record
 - `security/azure-identity-4141-msal71-candidate` — reconcile current head/review record
@@ -6437,4 +6437,24 @@ Review PR #20 / `security/audit-event-contract-validation` at exact live head `f
 ### Repository-wide status
 - Live branch census: 195 unique names; all 195 represented in tracker.
 - **All branches reviewed: NO.** PR #20 and earlier audit/approval foundations plus other branch families remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #20 audit-event schema review
+
+- Re-fetched PR #20 at exact head `f2317609132a3e6bc5e5e5f2df9b5e5003923ad5`; four-file diff adds example, 32-property scalar details cap, Python schema tests and README notes.
+- Confirmed required core fields, additionalProperties:false, enum constraints, scalar-only details and tests for example validity, unknown fields, nested values, property count and missing required outcome.
+- Historical omissions recorded: incomplete identifier/proposal/detail-key/string character bounds; whitespace-only identifiers accepted; date-time FormatChecker registration not asserted and impossible calendar dates not tested. Descendant PR #181 adds bounds, optional-null parity and pinned/asserted RFC3339 checker with malformed-date tests.
+- Scalar values remain unredacted/unclassified; permitted strings can contain secrets. Schema validation is not redaction or authorization. README correctly warns about active format checkers, filesystem validation and unknown security fields.
+- Exact-head Contract Validation #44243648587 passed; no Rust workflow expected for schema/example-only PR.
+- PR #20 is 6 commits ahead / 0 behind parent PR #19 head `0be5e964591139f3ac6e1fda324aff337975932c`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent review pending.
+- Updated `contracts/README.md` at commit `9acfc09f1da6cab86cce9a9701a8be24a7a79426`, updated coding-review row/queue and posted findings on PR #20.
+- Disposition: keep PR #20 draft/open pending cross-language parity, independent review and full ancestry.
+
+### Next dependency-order task
+Review PR #19 / `security/security-decision-contract-alignment` at exact live head `0be5e964591139f3ac6e1fda324aff337975932c`. Inspect the security-decision wire DTO, caller-supplied request/timestamp fields, optional expiry/challenge semantics, schema parity, request correlation and fail-closed handling; compare with PR #18 and exact-head Rust/Contract CI. Update security-decision evidence/register. Preserve the boundary that serialization is not authentication, trusted time or authorization.
+
+### Repository-wide status
+- Live branch inventory: 195 unique names; all 195 represented in tracker.
+- **All branches reviewed: NO.** PR #19 and earlier foundations plus other branch families remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
