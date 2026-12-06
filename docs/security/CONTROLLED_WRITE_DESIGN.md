@@ -717,3 +717,17 @@ The findings are fixed in the PR branch, but acceptance remains pending exact-he
 - Exact-head Rust Core Tests and Contract Validation lookups returned no runs for code head `68d32499...`. Older green runs #47478500914 and #47478500969 predate the latest fixes and do not validate them. Exact-head CI remains pending.
 - Compare against live parent `build/authority-native-artifact-matrix` is 21 ahead / 4 behind with merge base `012c6aaf...`, while the current parent head is `d5133c1e...`; ancestry reconciliation is required. PR #181 remains draft/open and GitHub reports mergeable=false.
 - Review comment: [PR #181 current-head review](https://github.com/Veeresh-11/Loco-Agent/pull/181#issuecomment-7443002490). No independent review approval is claimed.
+
+
+## Exact-current-head scoped review refresh — PR #181 audit-event contract parity — 2026-12-06
+
+Refreshed PR #181 at live head 1a15bd9e31ddb18856d7c6c4ed340fa94a6101c8. Compared with implementation head 68d32499cd14fea21fd93a4efd143625576ce19d, the two intervening commits change only this security document (32 added lines); the Rust DTO, JSON Schema, Python tests and contract workflow are unchanged.
+
+- Re-read the five-file unique implementation diff and verified the strict Rust DTO with deny_unknown_fields, canonical uppercase RFC3339 T/Z profile, calendar/date/offset checks, 64-character timestamp cap, Unicode character-count parity, non-whitespace identifiers, bounded detail keys/strings/map size, optional-null behavior and pinned format-checker dependency.
+- Confirmed Rust and Python tests cover impossible calendar dates, lowercase timestamp delimiters, whitespace-only IDs, Unicode bounds, explicit null optionals and unknown Rust top-level fields. Timestamp validation is syntax/calendar validation only; it does not authenticate time or chronology. Neither schema nor DTO validation redacts sensitive detail values.
+- No additional source defect was confirmed in this scoped review.
+- Exact-head Rust Core Tests and Contract Validation lookups returned no runs for implementation head 68d32499... or current documentation head 1a15bd9.... Earlier green runs predate the remediation commits and are not valid evidence for the latest implementation. Exact-head CI remains a blocking gate.
+- Current live-parent comparison: 22 ahead / 4 behind, merge base 012c6aafaf5aeb34d265565e6f3ec20352d2f7b3; GitHub reports mergeable=false. Reconcile the parent stack before integration.
+- No formal review submissions or inline threads are present; independent security review remains outstanding.
+
+Disposition: scoped source review refreshed; no acceptance/merge. Keep PR #181 draft/open pending exact-head Rust/Contract CI, mergeability/ancestry reconciliation, independent review and audit-data minimization/redaction policy. No privileged operation is enabled.
