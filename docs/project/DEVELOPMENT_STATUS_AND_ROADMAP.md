@@ -296,3 +296,12 @@ Reviewed PR #62 at code head `03a315d836b26aab043a26e849410664778defe9`. The Lin
 Exact-head Contract Validation [run #45180875545](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45180875545) passed. Rust Core Tests [run #45180875554](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45180875554) passed Ubuntu, macOS and Windows jobs. No defect found in the scoped implementation.
 
 Limitations: this is a consistency check, not an atomic snapshot guarantee; metadata comparisons remain best-effort. It does not resolve Linux mount/bind-mount policy (F-01). The PR is stacked on #61; current base branch has advanced, and live compare is 6 ahead / 22 behind with merge base `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`. Keep draft/open until stack ancestry is reconciled and the broader platform/security gates are complete.
+
+
+## PR #62 exact-live-head review refresh — 2026-12-06
+
+Re-reviewed the Linux exact-read change at current PR #62 code head `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` (adapter source blob `618be90fd003c1c7c89d306330ff089e784148e2`). The checked conversion and exact `bytes.len() == metadata.len()` predicate are correctly applied after the bounded read/over-limit check and before post-read metadata validation and snapshot construction. Tests cover zero, exact, short and over-length predicate cases. No blocking defect was found in the scoped source delta.
+
+Exact-head Rust Core Tests [#47486604976](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486604976) passed Ubuntu, macOS and Windows; Contract Validation [#47486605136](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486605136) passed. The tests exercise the length predicate directly rather than injecting an actual short-read I/O result; reader-level truncation coverage remains a useful follow-up.
+
+The PR remains open/draft. GitHub reports mergeable=true, but current PR #61 base head `e7dab6d7f39916b17253d79323fd498fbff9149e` is 22 commits ahead of PR #62's recorded base; compare is 7 ahead / 22 behind, diverged at merge base `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`. Reconcile ancestry before acceptance. F-01 Linux mount/bind-mount policy, Windows/macOS native gates and independent review remain open. Exact-length validation is not an atomic snapshot guarantee.
