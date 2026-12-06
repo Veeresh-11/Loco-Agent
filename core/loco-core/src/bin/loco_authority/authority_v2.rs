@@ -232,7 +232,7 @@ pub fn run<R: BufRead, W: Write>(
     let first_value = parse_frame_value(&first_frame)
         .map_err(|error| format!("frame is not valid JSON or contains duplicate keys: {error}"))?;
     if first_value.get("protocolVersion").and_then(Value::as_str) == Some(AUTHORITY_PROTOCOL_V21) {
-        return run_v21(first_frame, reader, writer);
+        return run_v21(first_value, reader, writer);
     }
     let hello: HelloRequestV2 = serde_json::from_value(first_value)
         .map_err(|_| "invalid protocol v2 hello".to_string())?;
@@ -429,10 +429,8 @@ fn send_error_v21<W: Write>(
     }))
 }
 
-fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &mut W) -> Result<(), String> {
-    let value = parse_frame_value(&first_frame)
-        .map_err(|error| format!("frame is not valid JSON or contains duplicate keys: {error}"))?;
-    let hello: HelloRequestV21 = serde_json::from_value(value).map_err(|_| "invalid protocol v2.1 hello".to_string())?;
+fn run_v21<R: BufRead, W: Write>(first_value: Value, reader: &mut R, writer: &mut W) -> Result<(), String> {
+    let hello: HelloRequestV21 = serde_json::from_value(first_value).map_err(|_| "invalid protocol v2.1 hello".to_string())?;
     hello.validate().map_err(|_| "unsupported protocol v2.1 handshake".to_string())?;
     let mut session = AuthorityProtocolV2Session::new();
     session.accept_hello(&hello.request_id).map_err(|_| "invalid protocol handshake state".to_string())?;
