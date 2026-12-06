@@ -191,3 +191,12 @@ Added `MAX_JSON_TOTAL_ARRAY_ELEMENTS = 16,384` per frame, shared across nested a
 Added nested-array exact-boundary regressions: an outer array plus two inner arrays totaling 16,384 elements is accepted; a total of 16,385 is rejected. The scanner still runs before Value construction, request-ID extraction and v2.1 dispatch.
 
 Implementation commit: `7e3040c7bdd0b30fadeafd65df2b4e43ad33947e`. Exact-head Rust Core Tests and Contract Validation are pending. The earlier PR #196 source-head runs do not validate this new array-budget follow-up. Keep PR draft/open until exact-head validation, independent security review and parent-stack reconciliation complete.
+
+
+### Exact-head validation refresh — PR #196 v2.1 parser array budget — 2026-12-06
+
+The latest PR #196 head `41753ffbc40e39b4fcb8d37e79bb73ed449030b1` (array-budget source `7e3040c7bdd0b30fadeafd65df2b4e43ad33947e`) passed its exact-head workflows:
+- Rust Core Tests [#47632415389](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632415389): 9/9 Ubuntu/Windows/macOS jobs passed.
+- Contract Validation [#47632415376](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632415376): passed.
+
+The nested-array exact/over budget regressions are included in this exact source head. PR #196 remains draft pending independent security review and PR #195 stack/parent ancestry review; PR #178/#192 remain separate parent gates. No privileged capability is added.
