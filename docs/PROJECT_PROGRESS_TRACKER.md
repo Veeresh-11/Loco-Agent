@@ -2895,7 +2895,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/snapshot-bound-approval-store-v1` | Pending — branch-level source review not yet completed |
 | `security/snapshot-capture-request` | PR #30 exact head `ae730c9c92e22d11780c77f095c9f4eec044bb3e` scoped review complete. Private fields/fallible constructor reject empty/absolute/drive/backslash/colon/NUL/repeated-separator/dot/dot-dot paths; max_bytes 1..10 MiB. No blocking defect in initial lexical abstraction. Control chars/trailing dot-space/Windows reserved-name gaps fixed in descendant #31 (including superscript aliases). Not filesystem confinement/root capability. Contract #44246578682 + Rust #44246578657 passed. One commit ahead/0 behind PR #29, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `879a71ef368878664a8ae2732628966ea9837244`. Independent review/full ancestry pending |
 | `security/snapshot-capture-trust-boundary-audit` | Pending — branch-level source review not yet completed |
-| `security/snapshot-contract-builder` | Pending — branch-level source review not yet completed |
+| `security/snapshot-contract-builder` | PR #28 exact head `81a1593dff46d143948efe98da2ca59f2007b6f1` scoped builder review complete. Enforces 10 MiB cap, computes SHA-256/byte_length from supplied bytes, sets regular-file fields and validates contract. No blocking defect. Caller-supplied file_identity is not authenticated/adapter-bound; digest/length do not prove atomic filesystem snapshot. Contract #44246037787 + Rust #44246037902 passed. One commit ahead/0 behind PR #27, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `fcb4847e4046f2dd0503d00e7516220b0d2c807a`. Independent review/full ancestry pending |
 | `security/snapshot-identity-captured-length` | PR #36 exact head `3394e0d515a109f3c920052a4f416b37e9ca410d` scoped review complete. file_identity now uses bytes.len() after bounded read, aligning identity metadata with contract byte_length/digest from captured payload; device/inode remain descriptor-derived. No blocking defect; not immutability/atomicity/provenance proof. Contract #44248665711 + Rust #44248665753 passed. One commit ahead/0 behind PR #35, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `188a6879883a32a5ba366e13c0a7e82b24aa1557`. Independent review/full ancestry pending |
 | `security/snapshot-mutation-detection` | PR #40 exact head `450f2968af7294a8d8f2e8a92cd2779aede630db` scoped source review complete. openat2 BENEATH/NO_SYMLINKS/NO_MAGICLINKS, regular-file/single-link checks, bounded read and before/after descriptor metadata dev/ino/len/nlink/mtime+ns/ctime+ns reviewed; no blocking defect. Metadata remains best-effort/non-atomic; captured-byte digest authoritative. Contract #44249187613 + Rust #44249187547 passed (Ubuntu/macOS/Windows). Two commits ahead/0 behind PR #39, merge base equal, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `4273342bc1d4df70acd81b2b7384d14431ea9247`. Independent review/full ancestry pending |
 | `security/snapshot-mutation-detection-tests` | PR #41 exact head `1c57f24a236ef945076060dd440d7841abdf360c` scoped review complete. Extracted metadata_matches preserves dev/ino/len/nlink/mtime+ns/ctime+ns checks; tests cover changed length and unchanged metadata. No blocking defect; non-blocking coverage gap: timestamp-only/same-length mutation branches not independently exercised. Contract #44249401474 + Rust #44249401424 passed (Ubuntu/macOS/Windows); Ubuntu suite 89/0/0. One commit ahead/0 behind PR #40, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `cc65add2c8c72990281c015666368f8a2cbaaefa`. Keep draft; independent review and full ancestry pending |
@@ -3647,7 +3647,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/snapshot-bound-approval-store-v1` — reconcile current head/review record
 - `security/snapshot-capture-request` — scoped review complete; lexical-only boundary explicit; portability gaps addressed in descendant #31; exact-head CI green; independent review pending
 - `security/snapshot-capture-trust-boundary-audit` — reconcile current head/review record
-- `security/snapshot-contract-builder` — reconcile current head/review record
+- `security/snapshot-contract-builder` — scoped builder review complete; caller-supplied identity limitation retained; exact-head CI green; independent review pending
 - `security/snapshot-identity-captured-length` — scoped review complete; captured-length consistency verified; atomicity/provenance limitations retained; exact-head CI green; independent review pending
 - `security/snapshot-mutation-detection` — scoped source review complete; best-effort metadata limitation retained; exact-head CI green; independent review pending
 - `security/snapshot-mutation-detection-tests` — scoped review complete; metadata helper/tests reviewed; non-blocking timestamp-only coverage gap; exact-head CI green; independent review pending
@@ -6268,4 +6268,24 @@ Review PR #28 / `security/snapshot-contract-builder` at exact live head `81a1593
 ### Repository-wide status
 - Live branch census: 195 unique branches; all 195 represented in tracker.
 - **All branches reviewed: NO.** PR #28 and earlier dependencies plus many unrelated branches remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #28 snapshot contract builder review
+
+- Re-fetched PR #28 at exact head `81a1593dff46d143948efe98da2ca59f2007b6f1`; one-file diff adds build_snapshot_contract and positive/negative tests.
+- Confirmed the builder enforces the 10 MiB cap, computes SHA-256 and byte_length from the supplied byte slice, sets regular-file contract fields and calls WorkspaceSnapshot::validate_contract before returning.
+- Tests cover consistent construction, empty identity and invalid path. No blocking defect found.
+- Security boundary: file_identity remains caller-supplied and is not authenticated or adapter-bound by this builder. Digest/length identify the supplied byte slice; they do not prove secure acquisition, immutable content, atomic filesystem snapshot or authorization.
+- Exact-head Contract Validation #44246037787 and Rust Core Tests #44246037902 passed.
+- PR #28 is one commit ahead / 0 behind parent PR #27 head `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent review pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `fcb4847e4046f2dd0503d00e7516220b0d2c807a`, updated coding-review row/queue and posted findings on PR #28.
+- Disposition: scoped builder review complete; keep PR #28 draft/open pending independent review and full ancestry review.
+
+### Next dependency-order task
+Review PR #27 / `security/snapshot-payload-validation` at exact live head `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`. Inspect payload validator semantics for byte ceiling, exact length, SHA-256 equality, required identity and contract errors; compare with PR #26 and exact-head Rust/Contract CI; update security evidence/register. Preserve the fact that payload validation does not prove secure acquisition.
+
+### Repository-wide status
+- Live branch census: 195 unique names; all 195 represented in tracker.
+- **All branches reviewed: NO.** PR #27 and earlier dependencies plus unrelated branch families remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
