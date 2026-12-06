@@ -559,9 +559,10 @@ mod tests {
         install_lock_wait_handshake(&issuer, entered_tx, release_rx);
 
         let action = sample_action();
+        let issue_action = action.clone();
         let snapshot = sample_snapshot_at(Duration::ZERO);
         let worker = std::thread::spawn(move || {
-            let result = issuer.issue(&action, &snapshot, 10);
+            let result = issuer.issue(&issue_action, &snapshot, 10);
             (issuer, result)
         });
         entered_rx.recv_timeout(StdDuration::from_secs(5))
