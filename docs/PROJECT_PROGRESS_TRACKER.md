@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `b502048bd43f323522c34875577b7a5196ce0b5a` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `fe80f6d58888d4cbf8cc2ba90d0cd49400687641` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -5135,7 +5135,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `impl/typescript-authority-protocol-v2-client` | `328ad3d338f7da9cf31ec3aa72be531ad4a2e615` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `integration/approval-retention-reconciled` | `fb7a24d0696b27d4643e4a227b77fdb1d29d2fc8` |  Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `integration/approval-sqlite-bounds-reconciled` | `63f2fe2ecf424bb23951cbdd0cca677991a61c7c` |  Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
-| `integration/security-decision-contract-resolved` | `5120d7de0354537ae329b0b4645160fdb18e9d9d` | PR #197 draft, 4-parent resolved tree preserving artifact-matrix, architecture, PR #10 and PR #183 histories; scoped schema/DTO/test review and TypeScript Unicode-scalar message fix complete. Exact-head Contract Validation #47646845152 and TypeScript CI #47646845186 passed; Rust Core Tests #47646845100 passed all 9/9 jobs; Authority Native Artifact Builds #47646845025 remains in progress (x86_64 Apple Intel job outstanding). Downstream blocker: v1 required-expiry DTO is not wired to v2 sidecar; no authority-issued timestamp/TTL or TS expiry validation yet. Runtime freshness and independent security review pending. |
+| `integration/security-decision-contract-resolved` | `5120d7de0354537ae329b0b4645160fdb18e9d9d` | PR #197 draft, 4-parent resolved tree preserving artifact-matrix, architecture, PR #10 and PR #183 histories; scoped schema/DTO/test review and TypeScript Unicode-scalar message fix complete. Exact-head Contract Validation #47646845152 and TypeScript CI #47646845186 passed; Rust Core Tests #47646845100 passed all 9/9 jobs; Authority Native Artifact Builds #47646845025: all four native target builds passed; final VSIX packaging job remains in progress. Downstream blocker: v1 required-expiry DTO is not wired to v2 sidecar; no authority-issued timestamp/TTL or TS expiry validation yet. Runtime freshness and independent security review pending. |
 | `integration/snapshot-approval-native-stack` | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `investigate/macos-apfs-volume-identity` | `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `investigate/macos-fcntl-nofirmlink` | `cdaf70e0fa835f8df61ae13148721f782bcbe779` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
@@ -7209,7 +7209,7 @@ The cross-branch blocker identified in the previous continuation was implemented
   - Contract Validation #47646845152 — passed.
   - TypeScript CI #47646845186 — passed on Node 20 and Node 22.
   - Rust Core Tests #47646845100 — passed all 9/9 platform jobs (Ubuntu 22.04/24.04/26.04; macOS 15/26 on Apple Silicon and Intel; Windows 2022/2025).
-  - Authority Native Artifact Builds #47646845025 — in progress; x86_64 Apple Intel build outstanding.
+  - Authority Native Artifact Builds #47646845025 — all four native target builds passed (Windows MSVC, Apple Silicon, Apple Intel, Linux GNU); final VSIX packaging job in progress.
 - Earlier Contract Validation success #47646702344 was associated with the immediately prior source/doc head and is not used as current-head evidence. The current-head Contract Validation, TypeScript CI and Rust Core Tests have all passed; only the native artifact build remains in progress.
 - Independent security review remains pending. PR #10 and PR #183 remain open/draft; no original branch was rewritten or deleted.
 
@@ -7235,6 +7235,13 @@ The cross-branch blocker identified in the previous continuation was implemented
 - Exact-head Contract Validation [#47646845152](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47646845152) passed.
 - Exact-head TypeScript CI [#47646845186](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47646845186) passed on Node 20 and Node 22, including the new Unicode-scalar/lone-surrogate decision-message tests.
 - Exact-head Rust Core Tests [#47646845100](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47646845100) passed all 9/9 jobs: Ubuntu 22.04, 24.04, 26.04; macOS 15 and 26 on Apple Silicon and Intel; Windows 2022 and 2025.
-- Exact-head Authority Native Artifact Builds [#47646845025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47646845025) remains in progress; the x86_64 Apple Intel job is still running. Do not mark the artifact matrix complete yet.
+- Exact-head Authority Native Artifact Builds [#47646845025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47646845025): all four native target builds passed (Windows MSVC, Apple Silicon, Apple Intel, Linux GNU); the final VSIX packaging job remains in progress. Do not mark the full packaging workflow complete yet.
 - Additional expiry review: `MAX_APPROVAL_TTL_SECONDS = 300` is an upper bound for approval-challenge issuance; the store requires a caller-supplied TTL. It is not a default security-decision TTL and does not resolve the v2 decision-expiry gap.
 - PR #197 remains draft/open and mergeable=true. Runtime expiry issuance/validation and independent security review remain blockers. No merge/close action taken.
+
+
+### Native artifact build update — PR #197 — 2026-12-06
+
+- Exact-head Authority Native Artifact Builds run [#47646845025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47646845025) completed all four native target build jobs successfully: `x86_64-pc-windows-msvc`, `aarch64-apple-darwin`, `x86_64-apple-darwin`, and `x86_64-unknown-linux-gnu`.
+- The final `Package VSIX with native authority artifacts` job remains in progress. Full artifact packaging is not yet complete.
+- PR #197 exact-head Contract Validation, TypeScript CI and 9/9 Rust Core Test jobs are green. PR remains draft/open, mergeable=true; runtime expiry/freshness design and independent security review remain acceptance blockers.
