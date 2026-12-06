@@ -600,7 +600,7 @@ fn protocol_v21_unknown_message_type_is_session_fatal() {
 fn protocol_v21_malformed_json_is_session_fatal_without_correlated_response() {
     let mut input = Vec::new();
     line(&hello_v21("fatal-json-hello"), &mut input);
-    input.extend_from_slice(b"{not-json}\\n");
+    input.extend_from_slice(b"{not-json}\n");
 
     let output = run_with_input(&input);
     assert!(!output.status.success(), "malformed JSON must terminate the session");
