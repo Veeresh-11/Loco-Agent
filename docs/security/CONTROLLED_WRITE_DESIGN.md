@@ -41,3 +41,22 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #36 snapshot identity captured-length alignment — 2026-12-06
+
+Reviewed PR #36 at exact head 3394e0d515a109f3c920052a4f416b37e9ca410d. The one-line change updates the Linux adapter's file_identity string from pre-read metadata.len() to bytes.len() after the bounded read.
+
+### Source review
+- The snapshot contract builder already derives byte_length and content_sha256 from the captured byte buffer. Using bytes.len() in the identity string makes that identity metadata consistent with the payload actually returned, rather than describing a potentially stale pre-read length.
+- Device and inode remain descriptor-derived. This change does not alter the opened object, path resolution, byte acquisition, limits, digest algorithm or authorization semantics.
+- No blocking defect found in the narrow consistency correction.
+- Security boundary: using captured length in the identity string does not prove the file was immutable during capture, does not authenticate inode provenance and does not make the read atomic. Those remain separate concerns handled only best-effort by later metadata checks and policy restrictions.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44248665711 and Rust Core Tests #44248665753 completed successfully.
+- PR #36 is one commit ahead / zero behind parent PR #35 head 10a0762ab93f9f6f9491b21e48429cf28efde0f2; merge base equals declared base. PR #35 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped source review complete; no blocking defect found. Keep PR #36 draft/open pending independent review and full ancestry review. Do not treat captured-length identity as atomic snapshot or provenance proof. No privileged operation is enabled.
