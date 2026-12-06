@@ -7290,3 +7290,36 @@ The cross-branch blocker identified in the previous continuation was implemented
 5. Continue exact-live-head reviews in the 199-row Coding Review register. Keep **All branches reviewed: NO** until every live branch has an evidence-backed source/ancestry/CI/review disposition. Keep secondary repository-wide PR/branch audit and cleanup after delivery orders 0–9.
 
 **Execution result:** PR #197 received a 14-file scoped review; exact-head Contract Validation, TypeScript CI, 9/9 Rust Core Tests, and native artifact/VSIX workflow are confirmed green. No new blocker beyond the already documented runtime-expiry/freshness integration gap was established. The required freshness implementation remains the next task. Branch review remains incomplete; **All branches reviewed: NO**.
+
+
+## Continuation — PR #198 runtime freshness design started — 2026-12-06
+
+### PR #198 — authority-owned security-decision freshness design
+
+- Created draft PR [#198](https://github.com/Veeresh-11/Loco-Agent/pull/198), branch `design/runtime-security-decision-freshness-v1`, based directly on PR #197 candidate head `5120d7de0354537ae329b0b4645160fdb18e9d9d`.
+- Added `docs/security/RUNTIME_SECURITY_DECISION_FRESHNESS_V1.md` (142 lines). The PR is now a one-commit, one-file documentation-only delta: compare reports 1 ahead / 0 behind, with only the new design document added. The initial branch-tree construction accidentally created an unrelated full-tree deletion diff; it was corrected before acceptance, and the current PR compare was re-fetched to verify the clean single-file scope.
+- Design covers authority-generated request/proposal-bound timestamps, process-epoch monotonic freshness versus persistent rollback-resistant time, TTL policy as an explicit pending decision, challenge/decision expiry invariants, request replay, restart invalidation, clock failures, Rust/TypeScript responsibilities, cross-language vectors and fail-closed rollout.
+- No TTL value is selected. The existing 300-second approval-challenge maximum is explicitly not treated as a security-decision TTL. The design does not claim persistent rollback resistance from the process-local `SystemApprovalClock`.
+- No runtime code, schema, wire format or sidecar behavior changed. No privileged capability is enabled. This is a design proposal awaiting policy-owner and independent security review; documentation-only CI may be skipped by path filters.
+
+### Review and validation state
+
+- PR #198 current head: `b2e719784470fc9c6c9876306cb0f3f195fe95c5`; base: PR #197 head `5120d7de0354537ae329b0b4645160fdb18e9d9d`.
+- GitHub reports mergeable=true, draft/open. No CI result is claimed for the documentation-only PR.
+- Independent security review has not been requested/received. Do not merge until policy decisions and review are complete.
+
+### Branch census / Coding Review register
+
+- Latest complete census remains **199 live branches / 199 Coding Review rows**, zero missing/stale names as last fully paginated. This pass created one new branch, `design/runtime-security-decision-freshness-v1`; the existing table must be refreshed to 200 rows on the next complete branch-page fetch. Do not label the inventory fully reconciled until that refresh is complete.
+- **All branches reviewed: NO.** This design review is one scoped branch review only; many live branches remain pending exact-head source/ancestry/CI disposition and independent security review.
+- No PR merged/closed; no branch deleted. PR #197 remains open/draft. No human approval, workspace write, patch, or command execution enabled.
+
+### Next execution order
+
+1. Obtain policy-owner and independent security decisions on the time trust model (process-epoch monotonic freshness versus persistent rollback-resistant time), decision TTL by outcome, challenge/decision consumption, and clock-skew semantics. Do not implement runtime timestamps until resolved.
+2. If the process-epoch model is selected, specify an unpredictable authority epoch and monotonic deadline representation; invalidate all results on child restart and bind the response to the negotiated protocol session. If persistent time is selected, require a protected rollback-resistant store and corruption/recovery policy.
+3. Implement the negotiated protocol version atomically in Rust and TypeScript only after the design is accepted. Add exact cross-language vectors and clock/replay/restart failure tests.
+4. Refresh the branch register for the new 200th branch and continue the remaining exact-current-head Coding Review backlog. Keep **All branches reviewed: NO** until every row has evidence-backed review and disposition.
+5. Keep secondary audit, PR consolidation and branch cleanup scheduled after implementation orders 0–9 are complete.
+
+**Execution result:** A scoped PR #197 code review and current-head CI verification were completed earlier in this continuation. The next planned runtime freshness task has been advanced to a design-only draft PR #198 with a clean one-file diff. Runtime implementation remains blocked on the explicit time-trust/TTL policy decision and independent review. Branch-review completion remains **NO**.
