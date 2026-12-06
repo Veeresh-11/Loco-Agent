@@ -206,7 +206,7 @@ mod tests {
     fn rejects_zero_start_with_nonzero_hunk_count() {
         let p = PATCH.replace("@@ -1 +1 @@", "@@ -0 +1 @@");
         assert_eq!(
-            validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
+            validate_patch_proposal(&p, b"old\n", Some(&digest()), "src/lib.rs"),
             Err(PatchValidationError::InvalidUnifiedDiff)
         );
     }
@@ -220,10 +220,10 @@ mod tests {
             "src/LPT³",
             "src/trailing.",
             "src/trailing ",
-            "src/control\\nchar",
+            "src/control\nchar",
         ] {
             assert_eq!(
-                validate_patch_proposal(PATCH, b"old\\n", Some(&digest()), target),
+                validate_patch_proposal(PATCH, b"old\n", Some(&digest()), target),
                 Err(PatchValidationError::InvalidTargetHeader),
                 "target: {target}"
             );
