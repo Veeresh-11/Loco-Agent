@@ -197,3 +197,14 @@ The overall Rust workflow failed on both Windows jobs during the fixture teardow
 Workflow correction committed at `0ba0a77cc3a1514bbf982c88bbbaa8166dd5c5d8`: cleanup now queries the mount association first, calls `mountvol /D` only if a volume association remains, then queries again and refuses workspace deletion if the mount remains. It still verifies workspace, VHDX and detach-script absence. This avoids treating an already-detached mount point as a cleanup failure while retaining fail-closed residual-mount checks.
 
 No exact-head workflow runs are visible yet for `0ba0a77...`. The integration test itself has passed on both Windows versions, but the overall acceptance gate remains **pending** until the corrected cleanup passes on both runners and the full Rust matrix is green. Do not close the fixture teardown gate based only on the earlier test pass.
+
+
+## Native PowerShell status handling in Windows fixture cleanup — 2026-12-06
+
+The corrected-teardown rerun [#47606328845](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47606328845) completed with the selected-mounted-root factory test and the existing real NTFS boundary test passing on both Windows Server 2022 and 2025. The two Windows jobs still failed in the detach step. The job logs show DiskPart successfully detached the VHDX, then the PowerShell step exited immediately after invoking `mountvol <mountpoint> /L`; neither the first nor second mount query produced logged output, and the workflow did not reach its residual-mount or filesystem cleanup assertions.
+
+The previous diagnosis that an unconditional `mountvol /D` was the cause was therefore incomplete: the revised workflow no longer unconditionally invokes `/D`, but it still failed at the query. A likely PowerShell-specific cause is native-command nonzero exit handling when `mountvol /L` is used to query a now-unmounted path. This is an evidence-based hypothesis from the last visible command boundary, not yet confirmed by a runner trace.
+
+Workflow follow-up commit enables `$PSNativeCommandUseErrorActionPreference = $false` for this cleanup step. This makes native command exit status available for explicit `$LASTEXITCODE` inspection, so an expected no-association result does not terminate the script before the residual-mount check. The script continues to fail closed if a query positively reports a volume association after detach, and it retains post-cleanup absence assertions for the workspace, VHDX and DiskPart script.
+
+**Validation status:** this follow-up is not validated until exact-head Rust Core Tests pass on both Windows runners and all nine matrix jobs pass, with the cleanup step reaching and passing the residual-mount and deletion assertions. Contract Validation is tracked separately. The selected-root test is already proven to pass on both Windows runners in run #47606328845; the full task remains pending.
