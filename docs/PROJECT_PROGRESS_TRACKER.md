@@ -6348,8 +6348,8 @@ Review PR #25 / `security/workspace-snapshot-contract-v1` at exact live head `b0
 |---|---|---|---|---|
 | test/canonical-action-digest-edge-vectors | ece43af034c6a1d13c656d44987824715de4cb68 (latest fix commit; TypeScript prefix fix is its direct ancestor) | PR #182 | Scoped source review found and fixed malformed TypeScript NUL prefix and incorrectly escaped Python optional-marker test expectations; u64 input-domain fix remains; exact-head CI and independent review pending | Run Contract Validation, TypeScript Node 20/22 and Rust Core CI on exact head ece43af; reconcile 27-ahead/4-behind parent history and obtain independent review |
 | fix/approval-registration-generation-lifecycle | `986869376713bebb748a95d693a01145d47529c5` | PR #194 | Scoped source review completed; found and corrected an integration-test isolation gap so a live old-generation challenge is tested against a concurrently registered same-root new generation; exact-head CI pending | Verify Rust Core Tests #47632086135 and Contract Validation #47632086122 complete successfully on this exact head; obtain independent security review; retain sequential-only and in-memory-store limits |
-| fix/protocol-v21-fail-stop-contract | Current head SHA not resolved in this inventory pass | PR #195 | Pending exact-head source review; branch newly reconciled into coding-review register | Inspect protocol v2.1 fail-stop states, partial-frame/error handling, shutdown/timeout behavior, state cleanup and adversarial tests |
-| fix/v21-raw-json-parser-integration | Current head SHA not resolved in this inventory pass | PR #196 | Pending exact-head source review; branch newly reconciled into coding-review register | Inspect bounded parser integration, duplicate-key rejection, raw-byte/member/depth limits, fail-closed behavior and exact-head CI |
+| fix/protocol-v21-fail-stop-contract | `7293cbf8f31137babd39ba4d9be76e8d406d1e28` | PR #195 | Scoped fail-stop contract/test review completed; no blocking defect in scoped diff; standalone Rust matrix cancelled (not green); descendant PR #196 combined stack passes Rust 9/9 and Contract Validation | Preserve explicit raw-parser prerequisite on this branch; independent security review and stack ancestry review remain pending |
+| fix/v21-raw-json-parser-integration | `11f7f41b2d69b128a8f09e5ed6d8f3fa3822c5f6` (reviewed source head `83b978698c2d791b14412a514d7b2e22233d1c60`) | PR #196 | Scoped parser source review completed; no blocking defect found; exact reviewed source head passed Rust Core Tests 9/9 and Contract Validation | Independent security review and PR #178/#192 ancestry/review gates remain pending; no parent PR merge/close/retarget implied |
 
 - Re-enumerated all live branch pages: 100 + 98 + 0 = **198 unique branch names**, zero duplicates. Compared the live names against the tracker before this update: 195 represented and three missing; the three missing branches are now added to this coding-review register.
 - The existing coding-review register/history continues to carry the other branch rows; do not interpret inventory membership as review completion. Any branch without an exact-current-head source and unique ancestry review remains pending in its existing row. Continue updating those rows as reviews occur; do not delete historical snapshots.
@@ -6603,3 +6603,30 @@ Review PR #17 / `security/canonical-action-digest-v1` at exact live head `ac55ef
 2. Proceed to PR #195 protocol v2.1 fail-stop contract review at its exact head; inspect parser prerequisite/stack relation with PR #196 and ensure claims do not overstate parser integration on the parent branch.
 3. Then review PR #196 bounded raw JSON parser integration, including duplicate escaped keys, object/total member ceilings, nesting, trailing input, and actual v2.1 subprocess coverage.
 4. Keep PRs draft/open until independent review and ancestry/stack gates are satisfied. Preserve `All branches reviewed: NO` until every live branch has exact-head source, ancestry, CI and security review evidence.
+
+
+## Execution update — 2026-12-06: PR #195 fail-stop contract and PR #196 parser integration reviews
+
+### PR #195 — protocol v2.1 fail-stop lifecycle
+- Reviewed exact branch head `7293cbf8f31137babd39ba4d9be76e8d406d1e28`, the full PR patch, current sidecar tests, the protocol design record and the v2.1 handler on its declared base.
+- No blocking defect found in the scoped PR #195 test/documentation changes. Tests cover unknown message type fail-stop, malformed JSON without correlated response, duplicate request ID termination and terminal shutdown with later queued frames ignored.
+- Confirmed PR #195 correctly labels raw duplicate-key/member-budget scanning as a prerequisite not delivered by this branch. Do not treat this branch in isolation as satisfying the complete parser-integrity contract.
+- Standalone Contract Validation #47625903393 passed. Standalone Rust Core Tests #47625903271 was cancelled on several platform jobs; it is not a full matrix pass. Its direct child PR #196 is based on this exact PR #195 head; combined descendant Rust Core Tests #47626880758 passed 9/9 configured Linux/macOS/Windows jobs and Contract Validation #47626880732 passed.
+- PR #195 compare: 4 ahead / 0 behind its declared base; mergeable=true. No independent review submissions or inline review threads. Review finding/scope recorded in PR discussion and the security design document.
+
+### PR #196 — bounded raw JSON parser integration
+- Reviewed exact source head `83b978698c2d791b14412a514d7b2e22233d1c60` in `authority_v2.rs`, `sidecar_stdio.rs` and the protocol design record. The later design-document-only PR head is `11f7f41b2d69b128a8f09e5ed6d8f3fa3822c5f6`.
+- No blocking source defect found in the scoped parser integration. Confirmed first-frame parsing before protocol-version dispatch/Value/DTO/request-ID use; subsequent v2.0 and v2.1 frame parsing before dispatch; decoded-key duplicate detection; local object and global frame member budgets; checked counter arithmetic; 128-level nesting; full input consumption; and the 12 MiB frame bound.
+- Confirmed tests for duplicate/escaped-equivalent keys, nested duplicates, sibling/array positive controls, nesting, trailing data, exact and over member limits, and v2.1 hello/envelope/action/over-budget subprocess cases.
+- Exact reviewed source head Rust Core Tests #47626880758 passed all 9/9 configured Linux/macOS/Windows jobs; Contract Validation #47626880732 passed. No TypeScript CI result is claimed for this Rust parser change.
+- PR #196 compare: 6 ahead / 0 behind its declared PR #195 base; mergeable=true. No independent review approval or inline thread. PR #178/#192 ancestry/review gates remain separate. Review scope and results recorded in PR discussion and the security design document.
+
+### Current repository review status
+- Live branch inventory remains **198 unique branches**, all 198 represented in the tracker; no missing names were found in the latest recheck.
+- **All branches reviewed: NO.** PR #194, #195 and #196 now have scoped source reviews, but #194's strengthened exact-head CI is still running, and PR #178/#192, earlier dependencies and unrelated branch families remain subject to source, ancestry, CI and independent security review.
+- All three PRs remain draft/open. No PR merged/closed, no branch deleted, and no privileged capability enabled.
+
+### Next task
+1. Verify PR #194 exact-head Rust Core Tests #47632086135 and Contract Validation #47632086122. The latter passed; the Rust matrix was still in progress at the latest check.
+2. Review PR #178 and PR #192 against their exact current heads and live parent ancestry, because PR #196 ports their parser/budget work into the v2.1 stack but does not close or resolve their independent review/merge blockers.
+3. Keep independent security acceptance and repository-wide branch review open; preserve `All branches reviewed: NO` until all 198 branch heads and ancestry/CI/security evidence are complete.
