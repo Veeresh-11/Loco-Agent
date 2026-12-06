@@ -51,7 +51,15 @@ fn is_valid_challenge_id(challenge_id: &str) -> bool {
 }
 
 static PROCESS_EPOCH: OnceLock<Result<String, String>> = OnceLock::new();
+
 static MONOTONIC_DEADLINES: OnceLock<Mutex<HashMap<String, Duration>>> = OnceLock::new();
+
+fn prune_expired_monotonic_deadlines(
+    deadlines: &mut HashMap<String, Duration>,
+    now: Duration,
+) {
+    deadlines.retain(|_, deadline| *deadline > now);
+}
 
 fn process_epoch() -> Result<&'static str, StoreError> {
     match PROCESS_EPOCH.get_or_init(|| generate_challenge_id().map_err(|error| error.to_string())) {
@@ -177,9 +185,10 @@ impl ApprovalStore {
             params![challenge.challenge_id, challenge.action_digest, challenge.expires_at_unix as i64, self.process_epoch],
         )?;
         tx.commit()?;
-        MONOTONIC_DEADLINES.get_or_init(|| Mutex::new(HashMap::new()))
-            .lock().map_err(|_| StoreError::Clock(ApprovalClockError::ClockStatePoisoned))?
-            .insert(challenge.challenge_id.clone(), monotonic_deadline);
+        let mut deadlines = MONOTONIC_DEADLINES.get_or_init(|| Mutex::new(HashMap::new()))
+            .lock().map_err(|_| StoreError::Clock(ApprovalClockError::ClockStatePoisoned))?;
+        prune_expired_monotonic_deadlines(&mut deadlines, monotonic_now);
+        deadlines.insert(challenge.challenge_id.clone(), monotonic_deadline);
         Ok(challenge)
     }
 
@@ -210,12 +219,18 @@ impl ApprovalStore {
         ).optional()?;
         let (digest, expires_at, consumed_at, challenge_epoch) = record.ok_or(StoreError::NotFound)?;
         if challenge_epoch != self.process_epoch { return Err(StoreError::AlreadyConsumedOrExpired); }
-        let monotonic_deadline = MONOTONIC_DEADLINES.get_or_init(|| Mutex::new(HashMap::new()))
-            .lock().map_err(|_| StoreError::Clock(ApprovalClockError::ClockStatePoisoned))?
-            .get(challenge_id).copied().ok_or(StoreError::AlreadyConsumedOrExpired)?;
-        if monotonic_now >= monotonic_deadline {
-            return Err(StoreError::AlreadyConsumedOrExpired);
-        }
+        let monotonic_deadline = {
+            let mut deadlines = MONOTONIC_DEADLINES.get_or_init(|| Mutex::new(HashMap::new()))
+                .lock().map_err(|_| StoreError::Clock(ApprovalClockError::ClockStatePoisoned))?;
+            match deadlines.get(challenge_id).copied() {
+                Some(deadline) if monotonic_now < deadline => deadline,
+                Some(_) => {
+                    deadlines.remove(challenge_id);
+                    return Err(StoreError::AlreadyConsumedOrExpired);
+                }
+                None => return Err(StoreError::AlreadyConsumedOrExpired),
+            }
+        };
         if consumed_at.is_some() || now_unix >= expires_at {
             return Err(StoreError::AlreadyConsumedOrExpired);
         }
@@ -326,6 +341,17 @@ mod tests {
             store.consume(&challenge.challenge_id, &action),
             Err(StoreError::AlreadyConsumedOrExpired)
         ));
+    }
+
+    #[test]
+    fn expired_monotonic_deadlines_are_pruned_before_new_issuance() {
+        let mut deadlines = HashMap::from([
+            ("expired".to_string(), Duration::from_secs(5)),
+            ("live".to_string(), Duration::from_secs(11)),
+        ]);
+        prune_expired_monotonic_deadlines(&mut deadlines, Duration::from_secs(5));
+        assert_eq!(deadlines.len(), 1);
+        assert_eq!(deadlines.get("live"), Some(&Duration::from_secs(11)));
     }
 
     #[test]
