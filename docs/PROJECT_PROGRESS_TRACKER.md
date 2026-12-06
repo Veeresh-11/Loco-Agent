@@ -6329,3 +6329,31 @@ Review PR #25 / `security/workspace-snapshot-contract-v1` at exact live head `b0
 - Live branch census: 195 unique branches; all 195 represented in tracker.
 - **All branches reviewed: NO.** PR #25 and earlier foundations plus other branch families remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #182 u64 input-domain remediation and branch-review refresh
+
+### PR #182 — canonical action digest v1
+- Re-fetched PR #182 and reviewed the exact implementation/test diff for the TypeScript, Python and Rust digest helpers, the shared fixture consumers, workflow wiring and digest contract. The prior finding was valid: TypeScript passed unchecked number/bigint values to DataView.setBigUint64, allowing modulo truncation and unsafe-number precision loss.
+- Implemented the numeric-domain remediation on branch test/canonical-action-digest-edge-vectors. TypeScript now accepts safe nonnegative integer numbers and bigint values in the full 0..2^64-1 range; it rejects negative/fractional/unsafe numbers and out-of-range bigints before encoding. The same validator applies to max_bytes and timeout_ms.
+- Python now accepts only int values in range and rejects bool, float, negative and greater-than-u64 values. Rust tests explicitly cover zero and u64::MAX; its public typed fields are Option<u64>, which cannot represent negative or out-of-range values.
+- Added TypeScript and Python boundary tests and Rust u64 endpoint tests. Updated contracts/action-digest-v1.md to specify language-specific accepted domains. The canonical v1 byte format, fixed vectors and production digest bytes are unchanged.
+- Relevant commits: TypeScript helper de215babf0a36d75cae685e96b5c6dc7f1c5b1a4; TypeScript boundary tests 3bf27ac224530aa88cc9811fbf90d2c6b63ba1a9 and import correction bf88ec4c6a715ecb1c650b5cc2a6fbdc8fe38a5f; Python helper d06960a943f3df2619618a84855f1611355a31fd; Python tests f3bc0828f5de466f6e6d106c106f2c7ee1ae2597; Rust tests cdb73bad186ac5f7155bd50f09fca63189998207; digest spec ef68e849cdb05f496b1e3b5e20eb5dd237fe8942; security design update e18d97c8847dd48f518e44597944760e64ca45af.
+- PR #182 current branch head after the security-doc update: e18d97c8847dd48f518e44597944760e64ca45af. Exact-head Contract Validation, TypeScript Node 20/22 and Rust Core Tests have not appeared for the implementation head bf88ec4c6a715ecb1c650b5cc2a6fbdc8fe38a5f; earlier green runs predate both the CI wiring and u64 remediation and do not validate this work.
+- Against live parent build/authority-native-artifact-matrix at d5133c1e58e54982173035c223a993d6eab8b09f, the branch is 24 ahead / 4 behind, diverged at merge base 012c6aafaf5aeb34d265565e6f3ec20352d2f7b3; GitHub reports mergeable=false. No independent approval or inline review threads are present.
+- Disposition: implementation and scoped code/documentation review recorded; validation and integration remain blocked. Keep PR #182 draft/open pending exact-head Contract Validation, TypeScript Node 20/22, Rust Core CI, parent ancestry reconciliation and independent security review. Digest remains an action-byte identifier, not approval, identity, authorization or filesystem proof.
+
+### Coding-review register and repository-wide branch status
+| Branch | Current head | PR association | Coding review status | Next review / exit gate |
+|---|---|---|---|---|
+| test/canonical-action-digest-edge-vectors | e18d97c8847dd48f518e44597944760e64ca45af (implementation/test head bf88ec4c6a715ecb1c650b5cc2a6fbdc8fe38a5f) | PR #182 | Scoped implementation and contract review updated; u64 finding remediated in code; exact-head CI and independent review pending | Run Contract Validation, TypeScript Node 20/22 and Rust Core CI on the updated branch; reconcile 24-ahead/4-behind parent history and obtain independent review |
+
+- Re-enumerated all live branch pages: 100 + 95 + 0 = 195; 195 unique names, zero duplicates. Compared all 195 live names against the complete canonical tracker text: 195 represented, zero missing.
+- The existing coding-review register/history continues to carry the other branch rows; do not interpret inventory membership as review completion. Any branch without an exact-current-head source and unique ancestry review remains pending in its existing row. Continue updating those rows as reviews occur; do not delete historical snapshots.
+- **All branches reviewed: NO.** This pass refreshed PR #182 only. The 195-branch census is complete, but full exact-head source review, unique-commit/ancestry review, CI applicability and independent review are not complete for every branch.
+- No PR merged or closed, no branch deleted, and no privileged write/patch/command capability enabled.
+
+### Next task
+1. Poll exact-head Contract Validation, TypeScript Node 20/22 and Rust Core CI for PR #182's implementation/test changes; inspect the jobs to ensure Python example and Jest fixture tests actually execute.
+2. Reconcile PR #182's divergent parent ancestry without force-merging; preserve the four parent-side commits and compare unique changes.
+3. Continue the next dependency-ordered branch in the existing coding-review register after the #182 validation/ancestry gates; keep independent security review as a separate acceptance gate.
