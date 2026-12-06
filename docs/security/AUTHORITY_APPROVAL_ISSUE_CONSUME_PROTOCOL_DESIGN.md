@@ -140,3 +140,18 @@ Required fix before handler integration:
 - A mismatch must be checked before the atomic consumed-state update. Failed action/snapshot/registration mismatches must not burn a valid challenge unless a separately documented policy deliberately changes this behavior.
 
 No implementation was changed in this documentation-only PR. The above are concrete source-alignment gates, not claims that the issue/consume handler already exists.
+
+
+## Current-head review confirmation — 2026-12-06
+
+Re-fetched the exact current PR #149 head `bd72f94cf00fea272e1df9987cf60849969e30e5` and checked this design against the current branch source for CapturedWorkspaceSnapshot, ApprovalStore, and the protocol v2 registration/capture handlers.
+
+The two implementation blockers remain confirmed:
+1. CapturedWorkspaceSnapshot::new stamps monotonic time at object construction after adapter acquisition. A slow file acquisition can therefore exceed the 30-second freshness budget and still appear fresh. All native adapters must capture the monotonic start before acquisition, pass it through new_at, and reject over-budget acquisition; add deterministic delayed-adapter coverage on Linux, macOS and Windows.
+2. The approval challenge table contains action/snapshot digests, expiry, consumed state and process epoch, but no registration identifier. It cannot bind a challenge to the live process-local workspace registration or invalidate it by registration on revoke, EOF/session termination or replacement. Add a Rust-owned registration ID, persist it with the challenge, check it at consume, and atomically invalidate challenges when the registration is revoked/ended/replaced.
+
+The protocol contract's separation of binding verification from future human authentication remains correct. Preserve explicit 2.1 negotiation, 2.0 compatibility, normalized unknown/expired/consumed errors, no caller-supplied snapshot metadata, mismatch-before-consume semantics, and no file bytes or privileged capabilities in responses.
+
+Current ancestry against live base fix/typescript-portable-path-c1-controls remains 2 ahead / 13 behind and diverged at 25c15b442f1afa2994caed2039b7735a5cff9bfa. This documentation-only update does not reconcile ancestry and does not require runtime CI. PR #149 remains draft/open; no independent approval is present.
+
+**Disposition:** design review complete; implementation must not proceed to issue/consume handler wiring until both prerequisites and their adversarial tests are implemented. No approval grant, write, patch, command or execution token is enabled.
