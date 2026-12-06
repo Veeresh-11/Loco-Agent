@@ -6921,7 +6921,7 @@ Compared both parser branches and the live parent from their common merge base 4
 ### Validation and integration
 - Exact current head `8af059bc871c73b3253c6e0a32086e584ce0d848`: no TypeScript CI or Contract Validation workflow runs were returned for pull_request or push events. Earlier TypeScript CI #47479024222 (Node 20/22, 47 tests each) predates the resource-budget changes and is not valid evidence for this source.
 - The branch's `.github/workflows/typescript-ci.yml` path filter includes `src/**/*.ts`; the source change is within scope. The connected GitHub actions did not expose a workflow-dispatch capability, so no manual rerun was initiated and no CI success is claimed.
-- Compare against live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`: 19 ahead / 26 behind, merge base `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`, diverged; GitHub reports `mergeable=false`. Require a git-enabled resolved-tree/unique-commit review before integration.
+- Compare against live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`: 20 ahead / 26 behind, merge base `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`, diverged; GitHub reports `mergeable=false`. Require a git-enabled resolved-tree/unique-commit review before integration.
 - Review submissions are author-associated COMMENT only; no independent approval or inline review threads. PR #177 remains open/non-draft.
 
 ### Repository-wide branch status
@@ -6931,6 +6931,6 @@ Compared both parser branches and the live parent from their common merge base 4
 
 ### Next execution order
 1. Obtain exact-head TypeScript CI (Node 20 and Node 22) for PR #177 current source `8af059bc871c73b3253c6e0a32086e584ce0d848`; do not reuse pre-budget run #47479024222.
-2. Reconcile PR #177's 19-ahead/26-behind divergence against the live parent using a git-enabled resolved-tree and unique-commit analysis; preserve all parent-side changes.
+2. Reconcile PR #177's 20-ahead/26-behind divergence against the live parent using a git-enabled resolved-tree and unique-commit analysis; preserve all parent-side changes.
 3. Resume PR #183's missing current-head Rust/Contract CI and 14/4 ancestry blocker; then continue the remaining branch families in the tracker order.
 4. Preserve independent security review, final secondary audit, and post-audit PR/branch cleanup as later gates. **All branches reviewed remains NO.**
