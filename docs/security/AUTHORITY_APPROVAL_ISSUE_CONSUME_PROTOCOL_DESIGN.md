@@ -131,3 +131,19 @@ The TypeScript client treats unexpected sidecar exit or missing response for an 
 Rust wire-level tests on this PR cover malformed known DTOs, unknown message types, malformed JSON, duplicate request IDs, and post-shutdown frames. **Important integration blocker:** the PR #151 base currently parses frames directly into `serde_json::Value`; it does not yet contain the strict raw-frame duplicate-key/member-budget parser from the separate PR #178/#192 stack. Therefore duplicate-key rejection is a required prerequisite, not evidence supplied by this PR. Integrate that parser into the v2.1 dispatch path and run its escaped-equivalent/nested/member-budget regressions on the combined stack before claiming the complete parser-integrity contract. TypeScript client tests cover unexpected child exit, in-flight rejection, capability clearing, strict response correlation and no automatic replay.
 
 This fail-stop decision is specific to v2.1 framing/parser/session-integrity failures. It does not convert valid operational denials into process-fatal failures and does not claim that the protocol is resilient to a malicious peer beyond its bounded input and fail-closed behavior.
+
+
+## Protocol v2.1 raw-frame parser integration — 2026-12-06
+
+Implemented on the v2.1 fail-stop lifecycle stack in branch `fix/v21-raw-json-parser-integration`, stacked on PR #195.
+
+- Ported the strict `DeserializeSeed`/`Visitor` raw JSON scanner into the shared authority dispatcher. The scanner validates UTF-8, rejects duplicate decoded object keys (including escaped-equivalent spellings), recursively visits nested objects and arrays, enforces the 128-level nesting ceiling, and requires full input consumption before constructing `serde_json::Value` or any protocol DTO.
+- Applied the scanner before protocol-version dispatch and to every subsequent frame. Both initial hello and follow-up frames in protocol 2.1 therefore fail-stop before request-ID extraction, DTO deserialization, or response generation when the parser rejects the frame. Protocol 2.0 uses the same shared pre-parser.
+- Integrated the resource limits from PR #192: at most 4,096 members in any one object and at most 16,384 object members total per frame. Checked arithmetic prevents counter overflow. Each object's duplicate-key set is local, so equal names in distinct sibling objects or separate array objects remain valid.
+- Added parser unit tests for ordinary and escaped-equivalent duplicate keys, nested duplicates, sibling/array positive controls, excessive nesting, trailing input, exact per-object and total-member boundaries, and limit-plus-one rejection.
+- Added actual v2.1 sidecar subprocess tests for duplicate and escaped-equivalent hello keys, duplicate follow-up envelope keys, duplicate nested action keys, and an over-budget hello rejected before DTO construction.
+- Parser errors retain their detailed cause in stderr diagnostics; no request-correlated response is emitted for rejected frames.
+
+### Validation and remaining gates
+
+Exact-head Rust Core Tests, Contract Validation and TypeScript CI are pending for this integration branch. Prior PR #192 runs are historical validation for its own parser-budget branch, not validation of this combined v2.1 stack. PR #178/#192 remain draft/open and diverged from their live parent ancestry; this integration branch does not merge or close either parent. Independent security review is still required. No approval, write, patch-apply or command capability is added by this parser integration.
