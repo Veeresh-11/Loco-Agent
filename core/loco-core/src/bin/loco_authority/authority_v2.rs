@@ -19,14 +19,124 @@ use loco_core::{
     snapshot_payload::{SnapshotCaptureRequest, MAX_SNAPSHOT_BYTES},
     workspace_registry::WorkspaceRegistry,
 };
-use serde::Deserialize;
+use serde::{
+    de::{self, DeserializeSeed, MapAccess, SeqAccess, Visitor},
+    Deserialize,
+};
 use serde_json::{json, Value};
 use std::{
+    cell::Cell,
+    collections::HashSet,
+    fmt,
     io::{self, BufRead, Read, Write},
     path::Path,
+    rc::Rc,
 };
 
 const MAX_FRAME_BYTES: usize = 12 * 1024 * 1024;
+const MAX_JSON_NESTING: usize = 128;
+// Bound transient duplicate-key tracking independently of the 12 MiB frame cap.
+const MAX_JSON_OBJECT_MEMBERS: usize = 4_096;
+const MAX_JSON_TOTAL_MEMBERS: usize = 16_384;
+
+/// Walk raw JSON before Value/DTO construction so duplicate members cannot be
+/// silently overwritten by serde_json::Value.
+struct DuplicateKeySeed {
+    depth: usize,
+    total_members: Rc<Cell<usize>>,
+}
+
+impl<'de> DeserializeSeed<'de> for DuplicateKeySeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        if self.depth > MAX_JSON_NESTING {
+            return Err(de::Error::custom("JSON nesting limit exceeded"));
+        }
+        deserializer.deserialize_any(DuplicateKeyVisitor {
+            depth: self.depth,
+            total_members: self.total_members,
+        })
+    }
+}
+
+struct DuplicateKeyVisitor {
+    depth: usize,
+    total_members: Rc<Cell<usize>>,
+}
+
+impl<'de> Visitor<'de> for DuplicateKeyVisitor {
+    type Value = ();
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a JSON value without duplicate object keys")
+    }
+
+    fn visit_bool<E>(self, _value: bool) -> Result<(), E> { Ok(()) }
+    fn visit_i64<E>(self, _value: i64) -> Result<(), E> { Ok(()) }
+    fn visit_u64<E>(self, _value: u64) -> Result<(), E> { Ok(()) }
+    fn visit_f64<E>(self, _value: f64) -> Result<(), E> { Ok(()) }
+    fn visit_str<E>(self, _value: &str) -> Result<(), E> { Ok(()) }
+    fn visit_string<E>(self, _value: String) -> Result<(), E> { Ok(()) }
+    fn visit_unit<E>(self) -> Result<(), E> { Ok(()) }
+
+    fn visit_seq<A>(self, mut sequence: A) -> Result<(), A::Error>
+    where
+        A: SeqAccess<'de>,
+    {
+        while sequence.next_element_seed(DuplicateKeySeed {
+            depth: self.depth + 1,
+            total_members: Rc::clone(&self.total_members),
+        })?.is_some() {}
+        Ok(())
+    }
+
+    fn visit_map<A>(self, mut object: A) -> Result<(), A::Error>
+    where
+        A: MapAccess<'de>,
+    {
+        let mut keys = HashSet::new();
+        let mut object_members = 0usize;
+        while let Some(key) = object.next_key::<String>()? {
+            object_members = object_members
+                .checked_add(1)
+                .ok_or_else(|| de::Error::custom("JSON object member limit exceeded"))?;
+            if object_members > MAX_JSON_OBJECT_MEMBERS {
+                return Err(de::Error::custom("JSON object member limit exceeded"));
+            }
+            let total = self.total_members.get()
+                .checked_add(1)
+                .ok_or_else(|| de::Error::custom("total JSON member limit exceeded"))?;
+            if total > MAX_JSON_TOTAL_MEMBERS {
+                return Err(de::Error::custom("total JSON member limit exceeded"));
+            }
+            self.total_members.set(total);
+            if !keys.insert(key) {
+                return Err(de::Error::custom("duplicate JSON object key"));
+            }
+            object.next_value_seed(DuplicateKeySeed {
+                depth: self.depth + 1,
+                total_members: Rc::clone(&self.total_members),
+            })?;
+        }
+        Ok(())
+    }
+}
+
+/// Validate raw bytes first, then materialize the ordinary JSON value. Keys
+/// are compared after JSON escape decoding, so equivalent spellings collide.
+fn parse_frame_value(frame: &[u8]) -> Result<Value, String> {
+    let text = std::str::from_utf8(frame).map_err(|_| "frame is not UTF-8".to_string())?;
+    let mut deserializer = serde_json::Deserializer::from_str(text);
+    DuplicateKeySeed { depth: 0, total_members: Rc::new(Cell::new(0)) }
+        .deserialize(&mut deserializer)
+        .map_err(|error| error.to_string())?;
+    deserializer.end().map_err(|error| error.to_string())?;
+    serde_json::from_str(text).map_err(|error| error.to_string())
+}
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -119,8 +229,8 @@ pub fn run<R: BufRead, W: Write>(
     reader: &mut R,
     writer: &mut W,
 ) -> Result<(), String> {
-    let first_text = std::str::from_utf8(&first_frame).map_err(|_| "frame is not UTF-8".to_string())?;
-    let first_value: Value = serde_json::from_str(first_text).map_err(|_| "frame is not valid JSON".to_string())?;
+    let first_value = parse_frame_value(&first_frame)
+        .map_err(|_| "frame is not valid JSON or contains duplicate keys".to_string())?;
     if first_value.get("protocolVersion").and_then(Value::as_str) == Some(AUTHORITY_PROTOCOL_V21) {
         return run_v21(first_frame, reader, writer);
     }
@@ -156,8 +266,8 @@ pub fn run<R: BufRead, W: Write>(
             Some(frame) => frame,
             None => return Ok(()), // EOF drops the registry and every retained root handle.
         };
-        let text = std::str::from_utf8(&frame).map_err(|_| "frame is not UTF-8".to_string())?;
-        let value: Value = serde_json::from_str(text).map_err(|_| "frame is not valid JSON".to_string())?;
+        let value = parse_frame_value(&frame)
+            .map_err(|_| "frame is not valid JSON or contains duplicate keys".to_string())?;
         let message_type = value.get("messageType").and_then(Value::as_str)
             .ok_or_else(|| "messageType is missing or invalid".to_string())?;
         let id = request_id(&value).unwrap_or("");
@@ -320,8 +430,8 @@ fn send_error_v21<W: Write>(
 }
 
 fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &mut W) -> Result<(), String> {
-    let text = std::str::from_utf8(&first_frame).map_err(|_| "frame is not UTF-8".to_string())?;
-    let value: Value = serde_json::from_str(text).map_err(|_| "frame is not valid JSON".to_string())?;
+    let value = parse_frame_value(&first_frame)
+        .map_err(|_| "frame is not valid JSON or contains duplicate keys".to_string())?;
     let hello: HelloRequestV21 = serde_json::from_value(value).map_err(|_| "invalid protocol v2.1 hello".to_string())?;
     hello.validate().map_err(|_| "unsupported protocol v2.1 handshake".to_string())?;
     let mut session = AuthorityProtocolV2Session::new();
@@ -340,8 +450,8 @@ fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &
         let frame = match read_frame(reader).map_err(|e| format!("invalid stdio frame: {e}"))? {
             Some(frame) => frame, None => return Ok(()),
         };
-        let text = std::str::from_utf8(&frame).map_err(|_| "frame is not UTF-8".to_string())?;
-        let value: Value = serde_json::from_str(text).map_err(|_| "frame is not valid JSON".to_string())?;
+        let value = parse_frame_value(&frame)
+            .map_err(|_| "frame is not valid JSON or contains duplicate keys".to_string())?;
         let message_type = value.get("messageType").and_then(Value::as_str)
             .ok_or_else(|| "messageType is missing or invalid".to_string())?;
         let id = request_id(&value).unwrap_or("");
@@ -441,5 +551,60 @@ fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &
             "hello" => return Err("duplicate or unexpected handshake".into()),
             _ => { let _ = id; return Err("unknown protocol v2.1 message type".into()); }
         }
+    }
+}
+
+
+#[cfg(test)]
+mod raw_frame_parser_tests {
+    use super::*;
+
+    fn object_with_members(count: usize) -> String {
+        let members = (0..count)
+            .map(|index| format!(r#""key{index}":0"#))
+            .collect::<Vec<_>>()
+            .join(",");
+        format!("{{{members}}}")
+    }
+
+    #[test]
+    fn rejects_duplicate_and_escaped_equivalent_keys_before_value_materialization() {
+        assert!(parse_frame_value(br#"{"requestId":"a","requestId":"b"}"#).is_err());
+        assert!(parse_frame_value(br#"{"requestId":"a","request\u0049d":"b"}"#).is_err());
+    }
+
+    #[test]
+    fn rejects_duplicate_keys_in_nested_objects_and_arrays() {
+        assert!(parse_frame_value(br#"{"outer":[{"path":"a","path":"b"}]}"#).is_err());
+    }
+
+    #[test]
+    fn accepts_same_key_in_distinct_sibling_objects_and_array_objects() {
+        assert!(parse_frame_value(br#"{"left":{"shared":1},"right":{"shared":2}}"#).is_ok());
+        assert!(parse_frame_value(br#"[{"shared":1},{"shared":2},{"nested":[{"shared":3}]}]"#).is_ok());
+    }
+
+    #[test]
+    fn enforces_nesting_limit_and_full_input_consumption() {
+        let nested = format!("{}0{}", "[".repeat(MAX_JSON_NESTING + 2), "]".repeat(MAX_JSON_NESTING + 2));
+        assert!(parse_frame_value(nested.as_bytes()).is_err());
+        assert!(parse_frame_value(br#"{"ok":true} trailing"#).is_err());
+    }
+
+    #[test]
+    fn accepts_exact_per_object_member_limit_and_rejects_limit_plus_one() {
+        assert!(parse_frame_value(object_with_members(MAX_JSON_OBJECT_MEMBERS).as_bytes()).is_ok());
+        assert!(parse_frame_value(object_with_members(MAX_JSON_OBJECT_MEMBERS + 1).as_bytes()).is_err());
+    }
+
+    #[test]
+    fn accepts_exact_total_member_limit_across_objects_and_rejects_plus_one() {
+        let child = object_with_members(MAX_JSON_OBJECT_MEMBERS);
+        let exact = format!("[{child},{child},{child},{}]",
+            object_with_members(MAX_JSON_TOTAL_MEMBERS - 3 * MAX_JSON_OBJECT_MEMBERS));
+        let over = format!("[{child},{child},{child},{}]",
+            object_with_members(MAX_JSON_TOTAL_MEMBERS - 3 * MAX_JSON_OBJECT_MEMBERS + 1));
+        assert!(parse_frame_value(exact.as_bytes()).is_ok());
+        assert!(parse_frame_value(over.as_bytes()).is_err());
     }
 }
