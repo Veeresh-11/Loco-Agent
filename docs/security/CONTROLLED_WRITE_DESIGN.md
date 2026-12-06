@@ -550,3 +550,12 @@ Reviewed the complete PR #178 patch at exact head `7b2eafd2dd845b502957d99d95bee
 ### Disposition
 
 Scoped current-head review completed; no blocking duplicate-key correctness defect confirmed. **Do not accept or merge.** Keep PR #178 draft/open pending member-budget hardening, sibling-object positive controls, exact-head Rust/Contract CI, reconciliation with the live parent, and independent security review. Protocol v2 remains read-only; no approval, write, patch-apply or command capability is enabled.
+
+
+## Descendant resource-hardening review update — PR #178 parser branch — 2026-12-06
+
+A further review identified that the original PR #178 raw-frame scanner has neither object-member nor array-element budgets. Its 12 MiB frame bound and 128-level nesting cap do not by themselves bound the transient `HashSet<String>` or the later `serde_json::Value` allocation for key-dense/array-dense input.
+
+The follow-up limits are implemented in child PR #192 (4,096 members per object, 16,384 total object members and 16,384 total array elements across nested arrays) and separately ported into the protocol v2.1 integration PR #196. Both descendants now include exact/over boundary tests. These changes are not present in PR #178's own current branch and must not be described as merged into it.
+
+PR #178 current head at this review is `c8635b95ce55343e0e03b06c174db0ea336de8a1`. Its compare against live parent `build/authority-native-artifact-matrix` is 6 ahead / 11 behind, diverged at `470594de78c4271734e57d9e2ff886ea05ae4bdf`; GitHub reports mergeable=false. No exact-head workflow run was returned for this PR head. Keep PR #178 draft/open pending resolved-tree ancestry reconciliation and independent security review; use the child PRs only as separate candidate implementations, not as proof the parent branch itself is resource-bounded.
