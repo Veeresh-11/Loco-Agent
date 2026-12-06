@@ -41,3 +41,24 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #27 snapshot payload validation — 2026-12-06
+
+Reviewed PR #27 at exact head 2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6. The two-file diff exports snapshot_payload and adds validate_snapshot_payload with five tests.
+
+### Source review
+- Validation first checks the WorkspaceSnapshot contract, then enforces the 10 MiB hard ceiling, exact equality between byte_length and bytes.len(), and SHA-256 equality between content_sha256 and the captured byte slice.
+- Missing file_identity is rejected through the existing contract validator. Invalid contract errors are preserved as InvalidContract; oversized payload, length mismatch and digest mismatch have distinct errors.
+- Tests cover valid payload, incorrect length, incorrect digest, oversized payload and missing identity.
+- No blocking defect found in the scoped validator.
+- Security boundary: this validates consistency between metadata and a supplied byte slice only. It does not acquire the file, bind an OS handle, authenticate caller-supplied identity, establish provenance, make bytes immutable or prevent TOCTOU races. Later adapter types and platform implementations remain separate.
+- The 10 MiB limit is a payload validation cap; it does not bound every upstream allocation if a caller has already materialized a larger Vec before invoking this validator. Acquisition adapters must enforce the bound while reading, as later Linux code does with metadata checks and limit+1 reads.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44245824211 and Rust Core Tests #44245824069 completed successfully.
+- PR #27 is 2 commits ahead / 0 behind parent PR #26 head 47b07b50526db530a96d7691fe05e934be932c94; merge base equals declared base. PR #26 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped payload-validation review complete; no blocking defect found. Keep PR #27 draft/open pending independent review and full ancestry review. Preserve the distinction between byte-payload consistency and secure filesystem acquisition. No privileged operation is enabled.
