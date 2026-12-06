@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `2e88d375bb0b89bcd3f71f931cbac276a02a19a8` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `2f0ed639ad3cd73d29c53f3533dd1c7a180e73ce` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -1454,7 +1454,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/shared-portable-path-validator` — `93b42540956ff531d99c3c7a8abddbff425d401b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-adapter-request-integration` — `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-bound-approval-store-v1` — `9730e5621b3219f5b84c3be992ed72fdd110f1f4` — scoped current-head source review recorded 2026-12-06; lock-wait clock-sampling defect fixed with two regression tests; exact-head CI and ancestry/independent-review gates pending.
-- `security/snapshot-capture-request` — `ae730c9c92e22d11780c77f095c9f4eec044bb3e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/snapshot-capture-request` — `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa` — scoped source review complete; latest commit is documentation-only. Exact source/doc-head Contract and Rust CI passed at `879a71e...`; PR #30 remains draft/open with independent review and GitHub mergeability pending.
 - `security/snapshot-capture-trust-boundary-audit` — `fb2068ed28b2295045c037fcab747ce551b92efc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-contract-builder` — `81a1593dff46d143948efe98da2ca59f2007b6f1` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-identity-captured-length` — `3394e0d515a109f3c920052a4f416b37e9ca410d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -5199,7 +5199,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/shared-portable-path-validator` | `93b42540956ff531d99c3c7a8abddbff425d401b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/snapshot-adapter-request-integration` | `8d474c910eae2227b6c0003aa32e1a177fd90a4e` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-bound-approval-store-v1` | `9730e5621b3219f5b84c3be992ed72fdd110f1f4` | Scoped source review complete at current head; fixed pre-transaction clock sampling in issue/consume and added two lock-wait regressions. Exact-head CI absent; PR #125 draft/open, not mergeable; base 24 ahead / 1 behind, ancestry reconciliation and independent security review pending; prototype/authenticator/storage gates remain open. |
-| `security/snapshot-capture-request` | `879a71ef368878664a8ae2732628966ea9837244` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
+| `security/snapshot-capture-request` | `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa` | Scoped source review complete: SnapshotCaptureRequest rejects common lexical traversal/absolute spellings and enforces 1–10 MiB cap. Contract #47622450780 and Rust Core Tests #47622450840 passed at source/doc head `879a71e...`; latest head is documentation-only follow-up. Declared base compare 2 ahead / 0 behind; GitHub PR metadata says mergeable=false; PR #30 draft/open, independent review pending. Descendant PR #31 carries broader portability checks. |
 | `security/snapshot-capture-trust-boundary-audit` | `fb2068ed28b2295045c037fcab747ce551b92efc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/snapshot-contract-builder` | `fcb4847e4046f2dd0503d00e7516220b0d2c807a` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-identity-captured-length` | `188a6879883a32a5ba366e13c0a7e82b24aa1557` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
@@ -7516,3 +7516,31 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 5. Keep PR #125 draft/open; do not merge, close or delete branches until CI, ancestry, independent review and inherited security gates are resolved.
 
 **Execution result:** PR #125 received a scoped source review. A real lock-wait freshness defect was fixed in issue/consume and two deterministic regression tests were added; the security design and trust-boundary documents, PR discussion and Coding Review row were updated. Current-head CI remains absent and ancestry is unresolved, so the PR remains draft/open and not accepted. Live branch/register reconciliation is 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
+
+
+## Continuation — PR #30 snapshot capture request source review refresh — 2026-12-06
+
+### Review execution: `security/snapshot-capture-request` / PR #30
+
+- Continued to the next pending snapshot-stack row after PR #125. Current live branch head after review documentation refresh: `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa`. The source commit under review remains `ae730c9c92e22d11780c77f095c9f4eec044bb3e`; commits after that source change only update review documentation.
+- Reviewed the complete PR #30 two-file delta: `core/loco-core/src/snapshot_payload.rs` and `docs/security/CONTROLLED_WRITE_DESIGN.md`. The constructor keeps path and byte limit private, rejects empty paths, leading slash, backslash, colon, NUL, empty components, dot and dot-dot components, and clamps max_bytes to 1 through 10 MiB.
+- Scoped result: no blocking defect in the initial lexical request abstraction. This is intentionally not filesystem confinement, trusted-root binding, secure acquisition, a held directory/file handle, read authorization or TOCTOU protection.
+- Confirmed descendant PR #31 adds the broader portable-component checks absent from PR #30 itself: control characters, trailing dot/space, ASCII Windows reserved device-name stems and superscript COM/LPT aliases. Keep the broader cross-platform lexical policy dependent on that descendant work; do not claim PR #30 alone covers those cases.
+- Exact-current-source/doc-head Contract Validation [#47622450780](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622450780) and Rust Core Tests [#47622450840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622450840) both succeeded on `879a71ef368878664a8ae2732628966ea9837244`. The later commit `09cc1b4...` only appends this review revalidation to `CONTROLLED_WRITE_DESIGN.md`; no source changed after the tested head.
+- Ancestry against PR #30's declared base SHA `700bdbd6422c07baa6d2849c38493d5f002f16e6`: 2 ahead / 0 behind, clean merge base. GitHub PR metadata currently reports `mergeable=false`; preserve that status rather than inferring merge permission from the compare alone. PR #30 remains draft/open; no independent review submission was found.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` with the exact-live-head CI and ancestry refresh. Posted PR follow-up comment [#7457530943](https://github.com/Veeresh-11/Loco-Agent/pull/30#issuecomment-7457530943).
+
+### Branch census and review coverage
+
+- Latest complete paginated census remains **200 live branches / 200 unique names**.
+- Latest Coding Review table remains **200 rows / 200 unique names; 0 missing / 0 stale**. The existing PR #30 branch row is refreshed to `09cc1b4...`; no branch was created or deleted.
+- **All branches reviewed: NO.** The census is complete, but many branches still require their own exact-head source review, inherited-finding disposition, applicable CI, ancestry and independent review.
+- No PR merged/closed and no branch deleted.
+
+### Next execution order
+
+1. Continue with `security/snapshot-capture-trust-boundary-audit`; re-fetch its current head and associated PR/base, then review its exact delta and inherited capture-boundary assumptions.
+2. Keep PR #30 and PR #31 draft/open pending independent review and explicit ancestry/stack reconciliation; retain PR #31's broader portability work as a separate required descendant.
+3. Continue the full Coding Review register and preserve **All branches reviewed: NO** until all live heads have evidence-backed review and disposition.
+
+**Execution result:** PR #30's lexical capture-request constructor received a scoped source review and exact source/doc-head Contract/Rust CI is green. The security design document, PR discussion and tracker were refreshed. The current documentation-only head has no new source changes; GitHub still reports the PR not mergeable and independent review is absent. Branch/register coverage remains 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
