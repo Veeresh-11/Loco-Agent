@@ -411,7 +411,7 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 
 - Fresh GitHub REST census: **193 unique branch heads** (page 1: 100; page 2: 93; page 3: empty).
 - Refreshed pull-request census: **189 PR records** across open and closed states. **187 branch heads** match at least one PR head; **6 branches** have no matching PR head in this census.
-- **All branches reviewed: NO.** This inventory is a branch/PR mapping, not a completed code review. Each branch still requires review against its exact current SHA, including unique diff, ancestry, CI and existing review state. PR association, historical review, or green CI does not count as current-head review.
+- **All branches reviewed: NO.** This inventory is a branch/PR mapping, not completed code review. Each branch still requires review against its exact current SHA, including unique diff, ancestry, CI and existing review state. PR association, historical review, or green CI does not count as current-head review.
 - Exact branch-head register (branch, current SHA, matching PR number(s); unmatched branches are explicitly marked):
 - `architecture/action-contracts` — `9ed6d8d4d5114d955c776cacf36edbd49334ebf0` — PR #10
 - `architecture/polyglot-foundation` — `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8` — PR #9
@@ -492,7 +492,7 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 - `investigate/macos-fcntl-nofirmlink` — `cdaf70e0fa835f8df61ae13148721f782bcbe779` — PR #102
 - `investigate/macos-firmlink-native-records` — `09d9e66718589ae1e10fc36d8adcf001cc74873d` — PR #75
 - `investigate/macos-stat-firmlink-flags` — `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` — PR #100
-- `main` — `11554475422b583f18dc92c9b89d8cd20041dccd` — no matching PR head
+- `main` — `88ec7dffe2b7d9d92f3bfd03709a14c9112b1f10` — no matching PR head
 - `security/action-approval-binding` — `28a0c286fd11a650ba6fd7bfa2a72385d9130b43` — PR #15
 - `security/approval-monotonic-deadlines` — `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602` — PR #86
 - `security/approval-snapshot-binding` — `94f73c4163f2e9e3fa520e780b00f77cf4d65309` — no matching PR head
@@ -606,8 +606,8 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 - `test/windows-sdk-abi-probe` — `e8ad9e7925d31c399d00e16d8d586fd27d176520` — PR #117
 - `test/windows-symlink-reparse-coverage` — `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` — PR #58
 - `test/windows-volume-mountpoint-coverage` — `9cdea67da8f5331254fec2141458a36c4c6a152b` — PR #60
-- Unmatched branches may be stacked bases, rebased/historical work, or unassociated branches; do not delete without ancestry and unique-delta review. Refresh this census before branch cleanup or final secondary audit.
-- Matching a PR head does not imply the PR is active, mergeable, reviewed or accepted.
+- Unmatched branches: `design/authority-approval-issue-consume-contract`, `feat/macos-bulk-firmlink-preflight-rebase`, `fix/typescript-sidecar-ci-scope`, `impl/authority-approval-protocol-v21-rebased`, `main`, `security/approval-snapshot-binding`. These may be stacked bases, rebased/historical work, or unassociated branches; do not delete without ancestry and unique-delta review.
+- Matching a PR head does not imply the PR is active, mergeable, reviewed or accepted. Refresh this census before branch cleanup or final secondary audit.
 
 ### PR #181 current-head scoped review — 2026-12-06
 
@@ -618,15 +618,23 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 - Review comment: [PR #181 scoped current-head review](https://github.com/Veeresh-11/Loco-Agent/pull/181#issuecomment-7451981318). No independent review approval is present. Keep PR #181 draft/open pending exact-head CI, ancestry reconciliation and independent security review.
 - Timestamp validation remains syntax/calendar validation only, not trusted time or chronology. The audit DTO/schema do not redact sensitive `details` values.
 
+### Current-head security review — PR #179 canonical proposal-ID parity (2026-12-06)
+
+- Reviewed PR #179 at exact current head `93804740750a37d364361691ff040afb49ab46cb`; six changed files cover shared proposal-ID vectors, security-decision schema, Rust policy crate, TypeScript sidecar client/tests and controlled-write design documentation.
+- Confirmed the shared grammar is 1–128 ASCII bytes from `[A-Za-z0-9._:-]`. Rust byte validation and TypeScript validation reject whitespace, Unicode, line separators, NUL/C0 controls, DEL and overlength values. The client snapshots the caller's JSON proposal synchronously before the first await, sends that immutable snapshot and compares the returned decision ID to the captured ID. The mutation-window regression covers the previously identified race.
+- **Follow-up contract gap recorded on PR:** `contracts/tests/test_security_decision_schema.py` does not consume the shared vectors or test invalid proposal IDs; it only validates the example, unknown-field rejection and approval-challenge digest format. In addition, Rust `evaluate()` returns a deny decision while preserving an invalid input ID, and `SecurityDecisionContract::from_evaluation()` copies that ID unchanged; a caller converting that denial can create a response that violates the newly tightened decision schema. Add schema-vector tests and make the producer conversion reject malformed IDs or otherwise prevent schema-invalid output. Review comment: [PR #179 current-head review](https://github.com/Veeresh-11/Loco-Agent/pull/179#issuecomment-7452020029).
+- Exact-head GitHub Actions lookup for `93804740750a37d364361691ff040afb49ab46cb` found no Rust Core Tests, TypeScript CI or Contract Validation. The only exact-head check is GitGuardian Security Checks, successful with no secrets detected. Earlier green runs at `f6d6b901...` predate the snapshot remediation and do not validate this head.
+- Compare with live parent `build/authority-native-artifact-matrix`: **16 ahead / 9 behind**, merge base `e5783e853dc47c5d0c51517485c11e4c81643b41`, live parent head `d5133c1e58e54982173035c223a993d6eab8b09f`; GitHub reports `mergeable=false`. The two existing review submissions are COMMENTED by the PR author; no independent approval is present.
+- PR #179 remains draft/open pending schema/producer regression, exact-head Rust + TypeScript + Contract CI, parent ancestry reconciliation and independent security review. This is a scoped source review, not independent security acceptance.
+
 ### Updated coding-review queue
 
-1. **PR #179** — canonical proposal-ID validation parity across Rust and TypeScript.
-2. PR #178 — duplicate JSON-key rejection in Rust authority frames.
-3. PR #177 — sidecar decision binding and duplicate JSON handling.
-4. PR #182 — canonical action digest edge vectors.
-5. PR #183 — required security-decision message.
-6. Continue remaining current-head branch reviews from the refreshed 193-branch inventory; prioritize unresolved native filesystem, approval and sidecar security boundaries.
-7. Obtain independent native/security and dependency reviews separately; complete parent-stack integration and secondary audit before any cleanup.
+1. **PR #178** — duplicate JSON-key rejection in Rust authority frames; recheck current exact head, parser implementation, handler-level tests and CI.
+2. PR #177 — sidecar decision binding and duplicate JSON handling.
+3. PR #182 — canonical action digest edge vectors.
+4. PR #183 — required security-decision message.
+5. Continue remaining current-head branch reviews from the refreshed 193-branch register; prioritize unresolved native filesystem, approval and sidecar security boundaries.
+6. Obtain independent native/security and dependency reviews separately; complete parent-stack integration and secondary audit before any cleanup.
 
 **Execution result:** PR #181 received a scoped current-head source/schema/workflow review and no new confirmed defect was found. Exact-head CI is absent, mergeability is false due to a 22-ahead/4-behind parent divergence, and independent review remains outstanding. The branch inventory has been refreshed from GitHub: 193 branches, 187 PR-head matches and 6 unmatched branches. **All branches reviewed: NO.** No PR was merged/closed, no branch was deleted, and no privileged capability was enabled.
 
