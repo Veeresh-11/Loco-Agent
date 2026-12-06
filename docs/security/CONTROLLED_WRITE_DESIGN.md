@@ -19,7 +19,7 @@ References:
 ### Windows — candidate approach, not yet selected
 
 - Windows reparse points include symbolic links and other filesystem redirection mechanisms; a safe path policy must inspect reparse-point attributes and handle behavior rather than just normalize strings.
-- Microsoft documents `FILE_FLAG_OPEN_REPARSE_POINT` / `FILE_FLAG_OPEN_REPARSE_POINT` behavior through `CreateFile`, allowing the caller to open the reparse point itself rather than following normal processing. This is a building block, not a complete traversal defense.
+- Microsoft documents `FILE_FLAG_OPEN_REPARSE_POINT` behavior through `CreateFile`, allowing the caller to open the reparse point itself rather than following normal processing. This is a building block, not a complete traversal defense.
 - `ReplaceFile` is a candidate replacement primitive and Microsoft documents preservation of original-file attributes such as creation time, ACLs, and encryption attributes. The desired metadata policy must be explicit; blindly preserving metadata may also preserve unwanted properties.
 - File identity, sharing modes, directory-handle traversal, and race behavior require additional research and dedicated Windows tests before a design decision.
 
@@ -41,3 +41,24 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #24 controlled workspace write design research — 2026-12-06
+
+Reviewed PR #24 at exact head d160b4b414e3162ccd4dfe064b839028e409d661. The two-commit diff adds documentation-only platform research notes to CONTROLLED_WRITE_DESIGN.md. No code or CI workflow is changed.
+
+### Design review
+- Linux research correctly identifies openat2 resolution controls and directory-fd-relative operations, while warning that no single flag is the complete workspace boundary. It correctly distinguishes atomic destination-name replacement from durable writes and race-free authorization.
+- Windows research correctly treats reparse-point handling as a building block, not a complete traversal defense; it also identifies file identity, sharing modes and handle-relative traversal as unresolved. Corrected a duplicated FILE_FLAG_OPEN_REPARSE_POINT phrase in the documentation.
+- macOS research identifies O_CREAT|O_EXCL and O_NOFOLLOW as candidate primitives but explicitly does not claim a complete directory-relative, atomic replacement, durability or TOCTOU strategy.
+- The document explicitly states the notes are initial research, not a finalized implementation decision, and avoids claiming identical guarantees across platforms.
+- No blocking defect found in the narrow research addition. The remaining design gates include handle-relative traversal, identity/provenance, atomic create/replace, flush/durability, filesystem support, error semantics, metadata/ACL policy, rollback and platform-specific race tests.
+- No write/apply code, authorization decision or filesystem mutation capability is added by this PR.
+
+### Validation and ancestry
+- No PR-event CI is expected for this docs-only change.
+- PR #24 is 2 commits ahead / 0 behind parent PR #23 head 0f150641e8eba9b1e5b5bf7605c3533cf952dcf3; merge base equals declared base. PR #23 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security/design review remains pending.
+
+### Disposition
+Scoped design review complete; no blocking defect found. Keep PR #24 draft/open pending independent review and full ancestry review. Treat all platform primitives as candidates only; do not enable workspace writes until the separate implementation, authorization, commit/durability and audit gates are satisfied.
