@@ -41,3 +41,22 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head follow-up — PR #31 Windows reserved-name superscript aliases — 2026-12-06
+
+Re-reviewed PR #31's portable path-component validator at prior source head 7bbfb77e4068038eade910115db67621704d65ef. The validator rejected ASCII COM1–COM9 and LPT1–LPT9 stems, including extensions, but omitted Windows-reserved ISO-8859-1 superscript aliases COM¹/²/³ and LPT¹/²/³. Microsoft documents these superscript forms as reserved names, including when followed by extensions: https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file.
+
+### Remediation committed
+- Added COM¹, COM², COM³, LPT¹, LPT² and LPT³ to the reserved device stem list.
+- Added regression cases for bare and extension-suffixed superscript aliases.
+- Fix commit: dc82390deda84e1c714a592e243ed2e9df8af6d1.
+- The existing behavior for ASCII reserved names, trailing dot/space, control characters and lexical traversal checks is unchanged.
+- This remains lexical portability validation only; it does not establish OS-level path confinement.
+
+### Validation status
+- Exact-head Contract Validation and Rust Core Tests were triggered for dc82390d... and are currently in progress. Do not mark this fix CI-green until both complete successfully.
+- PR #31 remains draft/open. Parent PR #30 ancestry remains 1 commit ahead / 0 behind at the previously reviewed parent; refresh current head/mergeability after the CI result.
+- No formal independent review approval is present.
+
+Disposition: concrete cross-platform reserved-name omission fixed in the PR branch; keep acceptance pending exact-head Contract/Rust CI and independent review.
