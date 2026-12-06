@@ -32,8 +32,31 @@ fn range_count(range: &str) -> Option<usize> {
     };
     // Parse the start as well as the count. Ignoring it would accept malformed
     // ranges such as "-bogus,1" even though this validator promises a strict envelope.
-    start.parse::<usize>().ok()?;
+    let start = start.parse::<usize>().ok()?;
+    if count > 0 && start == 0 {
+        return None;
+    }
     Some(count)
+}
+
+fn is_portable_path_component(component: &str) -> bool {
+    if component.is_empty()
+        || component == "."
+        || component == ".."
+        || component.ends_with(['.', ' '])
+        || component.chars().any(char::is_control)
+    {
+        return false;
+    }
+
+    let stem = component.split('.').next().unwrap_or("").to_ascii_uppercase();
+    !matches!(
+        stem.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL"
+            | "COM1" | "COM2" | "COM3" | "COM4" | "COM5" | "COM6" | "COM7" | "COM8" | "COM9"
+            | "LPT1" | "LPT2" | "LPT3" | "LPT4" | "LPT5" | "LPT6" | "LPT7" | "LPT8" | "LPT9"
+            | "COM¹" | "COM²" | "COM³" | "LPT¹" | "LPT²" | "LPT³"
+    )
 }
 
 pub fn validate_patch_proposal(
@@ -54,9 +77,12 @@ pub fn validate_patch_proposal(
     if patch.contains("GIT binary patch") || patch.contains("Binary files ") {
         return Err(PatchValidationError::BinaryPatchUnsupported);
     }
-    if relative_target.is_empty() || relative_target.starts_with('/')
-        || relative_target.contains('\\') || relative_target.contains(':')
-        || relative_target.split('/').any(|s| s.is_empty() || s == "." || s == "..") {
+    if relative_target.is_empty()
+        || relative_target.starts_with('/')
+        || relative_target.contains('\\')
+        || relative_target.contains(':')
+        || relative_target.split('/').any(|component| !is_portable_path_component(component))
+    {
         return Err(PatchValidationError::InvalidTargetHeader);
     }
 
@@ -176,6 +202,34 @@ mod tests {
         let p = PATCH.to_owned() + "diff --git a/other.rs b/other.rs\n--- a/other.rs\n+++ b/other.rs\n@@ -1 +1 @@\n-x\n+y\n";
         assert_eq!(validate_patch_proposal(&p, b"old\n", Some(&digest()), "src/lib.rs"), Err(PatchValidationError::MultiFilePatchUnsupported));
     }
+    #[test]
+    fn rejects_zero_start_with_nonzero_hunk_count() {
+        let p = PATCH.replace("@@ -1 +1 @@", "@@ -0 +1 @@");
+        assert_eq!(
+            validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
+            Err(PatchValidationError::InvalidUnifiedDiff)
+        );
+    }
+
+    #[test]
+    fn rejects_nonportable_target_components() {
+        for target in [
+            "src/CON.txt",
+            "src/COM1.rs",
+            "src/COM¹.txt",
+            "src/LPT³",
+            "src/trailing.",
+            "src/trailing ",
+            "src/control\\nchar",
+        ] {
+            assert_eq!(
+                validate_patch_proposal(PATCH, b"old\\n", Some(&digest()), target),
+                Err(PatchValidationError::InvalidTargetHeader),
+                "target: {target}"
+            );
+        }
+    }
+
     #[test]
     fn rejects_non_numeric_hunk_range_starts() {
         let p = PATCH.replace("@@ -1 +1 @@", "@@ -bogus +1 @@");
