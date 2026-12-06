@@ -711,3 +711,11 @@ PR #183 now contains a source-level correction for the cross-branch `expiresAt` 
 - No production call sites of `from_evaluation` were found outside the DTO module in the current Rust source tree; all in-module test calls supply expiry.
 
 This resolves the source-shape mismatch on PR #183's branch only. It is not yet integrated into the artifact-matrix foundation or PR #10. Exact-head Rust Core Tests and Contract Validation returned no runs for the current PR head, so compilation and schema execution remain unverified. PR #183 is now 20 ahead / 6 behind the current artifact-matrix parent, diverged and mergeable=false. Keep it draft/open pending exact-head CI, ancestry reconciliation and independent security review. No authorization or privileged operation is added.
+
+
+## Extended Windows device-namespace path regression cases — 2026-12-06
+
+- Added explicit negative test vectors for `\\\\?\\GLOBALROOT\\Device\\HarddiskVolume1\\Windows`, `\\\\.\\PhysicalDrive0`, and `\\??\\C:\\Windows` to the shared portable-relative-path rejection table and the Windows handle-relative component-validation rejection table.
+- The test vectors exercise the existing lexical boundary: the shared validator rejects backslashes, colons, rooted forms and invalid punctuation; Windows component validation delegates to that shared validator. No production validation behavior was changed.
+- These tests do not establish filesystem containment, volume identity, handle-relative race resistance or authorization. Those guarantees remain with the native acquisition boundary and its independent platform evidence.
+- Exact-head Rust Core Tests were not returned by GitHub for the new source head at the time of this update; no test pass is claimed.
