@@ -180,7 +180,7 @@ mod tests {
     fn rejects_non_numeric_hunk_range_starts() {
         let p = PATCH.replace("@@ -1 +1 @@", "@@ -bogus +1 @@");
         assert_eq!(
-            validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
+            validate_patch_proposal(&p, b"old\n", Some(&digest()), "src/lib.rs"),
             Err(PatchValidationError::InvalidUnifiedDiff)
         );
     }
@@ -189,7 +189,7 @@ mod tests {
     fn rejects_swapped_hunk_range_signs() {
         let p = PATCH.replace("@@ -1 +1 @@", "@@ +1 -1 @@");
         assert_eq!(
-            validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
+            validate_patch_proposal(&p, b"old\n", Some(&digest()), "src/lib.rs"),
             Err(PatchValidationError::InvalidUnifiedDiff)
         );
     }
@@ -198,16 +198,16 @@ mod tests {
     fn rejects_malformed_hunk_delimiters() {
         let p = PATCH.replace("@@ -1 +1 @@", "@@ -1 +1 @@ @@");
         assert_eq!(
-            validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
+            validate_patch_proposal(&p, b"old\n", Some(&digest()), "src/lib.rs"),
             Err(PatchValidationError::InvalidUnifiedDiff)
         );
     }
 
     #[test]
     fn rejects_unrecognized_backslash_hunk_metadata() {
-        let p = PATCH.replace("+new\\n", "+new\\n\\arbitrary metadata\\n");
+        let p = PATCH.replace("+new\n", "+new\n\\arbitrary metadata\n");
         assert_eq!(
-            validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
+            validate_patch_proposal(&p, b"old\n", Some(&digest()), "src/lib.rs"),
             Err(PatchValidationError::InvalidHunkCounts)
         );
     }
