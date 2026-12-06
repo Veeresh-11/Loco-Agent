@@ -5076,7 +5076,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/project-progress-tracker` | `52109c6310b7a7c36b1582c4dd5b82c27d78f083` | Tracker-only branch; no product code review. Self-row records immediately preceding tracker head. |
+| `docs/project-progress-tracker` | `c5d4fe4043a6fa6053c5c7192b7740a4ed4f984a` | Tracker-only branch; no product code review. Self-row records immediately preceding tracker head. |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5106,7 +5106,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `fix/security-decision-required-message` | `b38d38a63c0e0afdb1ecaae6643309556a2b2985` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/typescript-portable-path-c1-controls` | `7477b4146be22b75d39c5096d22256018710b4a0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `fix/typescript-sidecar-ci-scope` | `590ba5c5462223b21e85e6484357f7fbbed32e81` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `6b753f7ca3db625dd31aeed5e0ecebc2980bcefd` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
+| `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `01f5d1d8ae79f9bd481ead790fc0aa2d89b1ea5b` | Live head advanced; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/v2-relative-path-byte-limit` | `a877fa7e796a0ece1cf6d29406045afdf232f995` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/windows-ffi-abi-push-trigger` | `e167e1395b5feb541c81f341a64c3b02b04bf799` | Scoped workflow review; current head `e167e139`; nine-job Rust Core Tests passed; post-merge push-only trigger verification and independent review pending. |
 | `hardening-path-boundary-tests` | `392cd82af24d9bb34fcaf8a992cfbc8e4a8dea09` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5123,7 +5123,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `investigate/macos-fcntl-nofirmlink` | `cdaf70e0fa835f8df61ae13148721f782bcbe779` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `investigate/macos-firmlink-native-records` | `09d9e66718589ae1e10fc36d8adcf001cc74873d` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `investigate/macos-stat-firmlink-flags` | `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
-| `main` | `a9a77ea4d7c2323598684142037650d8b184e655` | Mainline baseline: full source/security and release-readiness review pending; main is not exempt from the final audit. |
+| `main` | `29b5c0f83a6d33ebe55ef94dd88b09562f7c3ea6` | Mainline baseline: full source/security and release-readiness review pending; main is not exempt from the final audit. |
 | `security/action-approval-binding` | `28a0c286fd11a650ba6fd7bfa2a72385d9130b43` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/approval-monotonic-deadlines` | `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/approval-snapshot-binding` | `94f73c4163f2e9e3fa520e780b00f77cf4d65309` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -6550,3 +6550,8 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 2. Rebase/reconcile PR #178 against the current parent and re-run all required CI; obtain independent security review.
 3. Continue the next pending exact-head branch from the 193-row Coding Review register, refreshing branch SHA, unique diff, PR threads, CI and ancestry before disposition.
 4. Keep **All branches reviewed: NO** until every live branch has evidence-backed review and final secondary-audit disposition.
+
+## Live branch census refresh — 2026-12-06
+- Re-fetched GitHub REST branch pages 1 and 2 and parsed the latest canonical Coding Review table: **193 live branches, 193 unique names; 193 unique register rows; 0 missing names; 0 stale names**.
+- Three head-SHA advances were reconciled in the table: tracker self-row (records the preceding tracker commit), `fix/typescript-sidecar-proposal-binding-and-json-duplicates`, and `main`. No branch-name omissions were found.
+- Name/SHA inventory completeness is not source-review completion. The table still contains pending exact-head reviews, inherited-finding dispositions, CI, ancestry and independent-review obligations. **All branches reviewed: NO.**
