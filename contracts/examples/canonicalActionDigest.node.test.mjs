@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { canonicalActionDigest } from "./canonicalActionDigest.ts";
+import { canonicalActionBytes, canonicalActionDigest } from "./canonicalActionDigest.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixture = JSON.parse(await readFile(join(here, "../fixtures/canonical-action-digest-v1-edge-cases.json"), "utf8"));
@@ -21,7 +21,7 @@ test("canonical action digest v1 shared edge-case vectors", async () => {
 });
 
 test("rejects unpaired UTF-16 surrogates before UTF-8 encoding", () => {
-  assert.throws(() => canonicalActionDigest({ type: "read_file", path: String.fromCharCode(0xd800) }), RangeError);
-  assert.throws(() => canonicalActionDigest({ type: "read_file", path: String.fromCharCode(0xdc00) }), RangeError);
-  assert.doesNotThrow(() => canonicalActionDigest({ type: "read_file", path: "😀" }));
+  assert.throws(() => canonicalActionBytes({ type: "read_file", path: String.fromCharCode(0xd800) }), RangeError);
+  assert.throws(() => canonicalActionBytes({ type: "read_file", path: String.fromCharCode(0xdc00) }), RangeError);
+  assert.doesNotThrow(() => canonicalActionBytes({ type: "read_file", path: "😀" }));
 });
