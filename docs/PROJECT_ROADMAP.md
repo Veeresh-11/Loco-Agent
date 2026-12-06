@@ -425,3 +425,26 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 4. After the full review queue, obtain independent native/security and dependency review, then perform the secondary audit and only then reconcile/merge/close/delete branches in dependency order.
 
 **Execution result:** PR #153's Cargo lock/locked-build work was verified as already reconciled in PR #187; PR #191 received a scoped code review with all 9 PR CI jobs passing and push-only trigger verification pending; PR #184 received a scoped source review with no current-head CI. The 193-branch census and per-branch PR-association inventory were added. No PR was merged/closed, no branch was deleted, no production behavior was changed, and privileged workspace writes, patch application, command execution, approval grants and execution tokens remain disabled.
+
+
+## Next coding review completed — PR #185 fixture teardown hardening (2026-12-06)
+
+- Reviewed PR #185 at exact head `ad5d077fc0b8827c55ea69a29dcb6a0da888e108`, including `.github/workflows/rust-core-tests.yml`, `scripts/mount-state-query.sh`, `scripts/test-mount-state-query.sh`, and the support/CI evidence documents.
+- Linux helper semantics: `mountpoint -q` status 0 means mounted; util-linux status 32 means confirmed not-mounted; other statuses propagate as errors. Cleanup rechecks after unmount and refuses to remove fixture paths unless the second query confirms unmounted.
+- macOS helper captures `mount` output through a checked command substitution; a failed query aborts before workspace or sparse-image deletion. Cleanup rechecks the mount table after detach.
+- Regression harness covers Linux statuses 0, 32, 1 and 127, and macOS successful mount output plus failure statuses 1 and 127. The Rust Core Tests workflow runs this harness on Linux.
+- Exact-head Rust Core Tests [#47526693077](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47526693077) passed all 9 jobs. Step-level evidence: query regression and Linux bind/tmpfs/distinct-filesystem fixture teardown passed on Ubuntu 22.04/24.04/26.04; APFS detach checks passed on macOS 15/26 arm64/Intel; NTFS cleanup passed on Windows Server 2022/2025.
+- Compare against declared base `test/macos-15-firmlink-matrix` is 9 ahead / 0 behind, merge base equals base; GitHub reports mergeable=true. Review comment #7451873613 records the scoped result.
+- No blocking defect found in this CI-fixture-only diff. The two earlier inline findings are outdated because the conditional query logic was replaced by the checked helper. They are not current code defects, though the threads remain marked unresolved/outdated in GitHub.
+- This is author-associated first-pass review, not independent native security approval. PR #185 remains draft/open pending independent review and integration; no production filesystem authorization behavior changed.
+
+### Updated coding-review queue
+1. PR #181 — audit-event Rust/schema parity and validation bounds.
+2. PR #179 — canonical proposal-ID validation parity across Rust and TypeScript.
+3. PR #178 — duplicate JSON-key rejection in Rust authority frames.
+4. PR #177 — sidecar decision binding and duplicate JSON handling.
+5. PR #182 — canonical action digest edge vectors.
+6. PR #183 — required security-decision message.
+7. Continue the 193-branch current-head review register; obtain independent reviews separately; perform secondary audit before cleanup.
+
+**Execution result:** PR #185 received an exact-head source/workflow review and its nine-job CI was verified green. Review result and next queue were added to this roadmap. No PR was merged/closed, no branch deleted, and no production capability was enabled.
