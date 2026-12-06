@@ -6347,7 +6347,7 @@ Review PR #25 / `security/workspace-snapshot-contract-v1` at exact live head `b0
 | Branch | Current head | PR association | Coding review status | Next review / exit gate |
 |---|---|---|---|---|
 | test/canonical-action-digest-edge-vectors | ece43af034c6a1d13c656d44987824715de4cb68 (latest fix commit; TypeScript prefix fix is its direct ancestor) | PR #182 | Scoped source review found and fixed malformed TypeScript NUL prefix and incorrectly escaped Python optional-marker test expectations; u64 input-domain fix remains; exact-head CI and independent review pending | Run Contract Validation, TypeScript Node 20/22 and Rust Core CI on exact head ece43af; reconcile 27-ahead/4-behind parent history and obtain independent review |
-| fix/approval-registration-generation-lifecycle | Current head SHA not resolved in this inventory pass | PR #194 | Pending exact-head source review; branch newly reconciled into coding-review register | Inspect generation binding, invalidation lifecycle, concurrency/restart behavior, challenge registration and exact-head CI |
+| fix/approval-registration-generation-lifecycle | `986869376713bebb748a95d693a01145d47529c5` | PR #194 | Scoped source review completed; found and corrected an integration-test isolation gap so a live old-generation challenge is tested against a concurrently registered same-root new generation; exact-head CI pending | Verify Rust Core Tests #47632086135 and Contract Validation #47632086122 complete successfully on this exact head; obtain independent security review; retain sequential-only and in-memory-store limits |
 | fix/protocol-v21-fail-stop-contract | Current head SHA not resolved in this inventory pass | PR #195 | Pending exact-head source review; branch newly reconciled into coding-review register | Inspect protocol v2.1 fail-stop states, partial-frame/error handling, shutdown/timeout behavior, state cleanup and adversarial tests |
 | fix/v21-raw-json-parser-integration | Current head SHA not resolved in this inventory pass | PR #196 | Pending exact-head source review; branch newly reconciled into coding-review register | Inspect bounded parser integration, duplicate-key rejection, raw-byte/member/depth limits, fail-closed behavior and exact-head CI |
 
@@ -6566,7 +6566,7 @@ Review PR #17 / `security/canonical-action-digest-v1` at exact live head `ac55ef
 ### Live branch census and coding-review register reconciliation
 - Live GitHub branch search returned 100 + 98 + 0 = **198 unique branches**, with no duplicates.
 - The tracker contained 195 of those names before this update. Added the three missing branch rows to the existing coding-review register: `fix/approval-registration-generation-lifecycle` (PR #194), `fix/protocol-v21-fail-stop-contract` (PR #195), and `fix/v21-raw-json-parser-integration` (PR #196).
-- Their PR associations are confirmed by GitHub head-branch searches. Their current head SHAs are not yet resolved in this pass; they are explicitly marked pending rather than inventing SHAs or granting review credit.
+- Their PR associations are confirmed by GitHub head-branch searches. PR #194's exact head is now resolved and its scoped source review is recorded below; PR #195 and #196 remain pending exact-head source review.
 - **All branches reviewed: NO.** All 198 live branch names are now represented in the tracker/register, but this is inventory coverage only. Full exact-head source review, unique-commit/ancestry analysis, CI applicability and independent security review remain incomplete across the repository.
 
 ### Next execution task
@@ -6574,3 +6574,32 @@ Review PR #17 / `security/canonical-action-digest-v1` at exact live head `ac55ef
 2. Reconcile PR #182's 27-ahead/4-behind parent divergence without force-merging or discarding the four parent-side commits.
 3. Continue the new register rows in dependency order: PR #194 approval registration-generation lifecycle, then PR #195 protocol v2.1 fail-stop contract, then PR #196 bounded raw JSON parser integration; resolve each exact branch head before source review.
 4. Preserve independent review, final security audit and branch/PR cleanup as later gates. No PR merged/closed, no branch deleted, and no privileged capability enabled in this pass.
+
+
+## Execution update — 2026-12-06: PR #194 registration-generation lifecycle review
+
+### Exact-head review
+- Reopened PR #194 and reviewed the full changed-file patch plus the current branch versions of `workspace_registry.rs`, `approval_store.rs`, `authority_v2.rs`, `sidecar_stdio.rs`, and `AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`.
+- Confirmed that each live workspace registration receives an independent Rust-minted 256-bit ID distinct from its wire handle; the ID is not accepted from IPC and only its SHA-256 digest is persisted as the challenge registration scope.
+- Confirmed issue and consume resolve the internal generation from the live registry; revoke deletes that generation's challenge rows before dropping the adapter; storage failure retains the adapter and returns a fail-closed error.
+- Confirmed EOF and graceful shutdown call transactional cleanup for registration-bound challenge rows and their monotonic deadlines. Existing store tests cover wrong-generation rejection, matching-generation success, cleanup scoping and injected SQLite delete failure/rollback.
+- **Review finding:** the original same-root re-registration subprocess test revoked the old registration before creating the new one. Since revoke itself deletes old challenges, the subsequent denial did not independently prove that the handler's generation binding rejected a still-live old challenge.
+- **Correction committed:** strengthened the test to create a second registration for the same root while the first registration remains live, reject the still-live old challenge on the new handle, then successfully consume that same challenge on the original handle. Only then does it revoke the old registration and check the old handle is unusable. This isolates generation binding from revoke cleanup.
+- Test commit: `e2ce3be2386494b91c2d107030674adecc5c97f3`. Security design record commit: `986869376713bebb748a95d693a01145d47529c5` (latest PR head at this update). The source design record documents the finding, regression change and remaining acceptance limits.
+
+### Validation and review gates
+- Previous head `d68ab7eba1309b0b71486e7dceae0c9cf77dbdc9` passed Rust Core Tests run #47624864727 (9/9 configured Linux/macOS/Windows jobs) and Contract Validation run #47624864770. The strengthened integration test was added after those runs, so those results do not validate the new regression.
+- Exact latest head `986869376713bebb748a95d693a01145d47529c5` now has Rust Core Tests run #47632086135 and Contract Validation run #47632086122 in **pending** state. Do not mark the new regression validated until both complete successfully; inspect the Rust matrix jobs and Contract Validation job results.
+- Parent compare is clean: 17 ahead / 0 behind, merge base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`; GitHub reports mergeable=true. PR remains draft/open.
+- No independent review submissions or inline review threads are present. Concurrent registry/store revoke-consume atomicity is not claimed because the current stdio handler is sequential. Durable-store lifecycle semantics, authenticated human approval, authorization and privileged execution remain separate gates.
+- A scoped review/finding/fix comment was added to PR #194. No merge, close or branch deletion was performed.
+
+### Branch inventory / review status
+- Rechecked all live branch pages: 100 + 98 + 0 = **198 unique branches**. Compared the names against the current tracker: **198 represented, 0 missing**.
+- **All branches reviewed: NO.** The three branches are inventoried; PR #194 now has a scoped source review, while PR #195 and #196 still need their own current-head reviews. Repository-wide unique-commit/ancestry analysis, CI applicability and independent security review also remain incomplete.
+
+### Next task
+1. Verify exact-head Rust Core Tests #47632086135 and Contract Validation #47632086122 for PR #194; record terminal results and job matrix.
+2. Proceed to PR #195 protocol v2.1 fail-stop contract review at its exact head; inspect parser prerequisite/stack relation with PR #196 and ensure claims do not overstate parser integration on the parent branch.
+3. Then review PR #196 bounded raw JSON parser integration, including duplicate escaped keys, object/total member ceilings, nesting, trailing input, and actual v2.1 subprocess coverage.
+4. Keep PRs draft/open until independent review and ancestry/stack gates are satisfied. Preserve `All branches reviewed: NO` until every live branch has exact-head source, ancestry, CI and security review evidence.
