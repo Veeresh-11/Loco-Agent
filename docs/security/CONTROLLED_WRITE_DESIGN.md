@@ -41,3 +41,30 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #34 initial Linux openat2 snapshot adapter — 2026-12-06
+
+Reviewed PR #34 at exact head aed9b690a930168f70a2c9be9bc8ed3f71a524f6. The four-file diff adds rustix 1.1.6 with fs support, exports the Linux-only adapter, adds its implementation/tests, and adds acquisition/file-type errors.
+
+### Source review
+- Root construction canonicalizes the requested directory, opens it once, verifies the retained handle is a directory, and stores the File handle for subsequent captures. Captures use openat2 relative to that retained root descriptor rather than concatenating a path and reopening it.
+- openat2 uses RDONLY | CLOEXEC and BENEATH | NO_SYMLINKS | NO_MAGICLINKS. Path/syscall errors are normalized to AcquisitionFailed; no path-based fallback exists. The opened descriptor is checked for regular-file type before reading.
+- The request/global byte ceiling is enforced; metadata larger than the limit is rejected before read, and the read is bounded to limit+1 so growth beyond the limit is rejected. Captured bytes are passed to build_snapshot_contract, which derives byte_length and SHA-256 from those bytes and validates the resulting payload.
+- The implementation is correctly Linux-gated and uses the pinned rustix API. No path-based fallback or privileged write behavior is introduced.
+
+### Confirmed limitations / descendant fixes
+- **FIFO open could block before file-type validation:** this head uses RDONLY | CLOEXEC without NONBLOCK. A FIFO with no writer may block inside openat2 before metadata.is_file() can reject it. Descendant PR #38 adds OFlags::NONBLOCK; PR #39 adds a no-writer FIFO regression. Treat that descendant fix as required before accepting this adapter chain.
+- **Identity length could be stale under concurrent mutation:** this head formats file_identity with pre-read metadata.len(), while the contract byte_length/digest use bytes actually captured. Descendant PR #36 changes the identity to bytes.len().
+- **Concurrent mutation is not detected:** this head has no post-read metadata comparison. Descendant PR #40 adds a best-effort before/after descriptor metadata comparison, but it remains non-atomic. The captured-byte digest validates the bytes actually read, not that they represent an atomic point-in-time file snapshot.
+- **Mount/bind-mount crossing is not prevented by the flags in this head:** BENEATH/NO_SYMLINKS/NO_MAGICLINKS do not by themselves establish a no-cross-mount boundary. This branch does not set RESOLVE_NO_XDEV. Do not claim nested mount/bind-mount isolation from this implementation; retain the mounted-folder policy and platform-specific tests as a separate acceptance gate.
+- File identity is metadata-based (device/inode/length), not a cryptographic identity or provenance proof. Hard-link rejection is added in descendant PR #37 and still has explicit policy/race limits.
+- No blocking defect was found in the core root-relative path construction and bounded regular-file acquisition, but the FIFO issue above is a concrete blocker in this branch's own code.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44247982601 and Rust Core Tests #44247982493 completed successfully. This validates compilation/tests on the configured matrix, not the missing FIFO/mount/concurrent-mutation guarantees.
+- PR #34 is one commit ahead / zero behind parent PR #33 head fa98375916c77e4ac99dc71f65b38a4aac2e3e20; merge base equals declared base. PR #33 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent Linux/native security review remains pending.
+
+### Disposition
+Scoped source review complete with a concrete FIFO blocking defect on this historical branch, remediated by descendant PR #38 and regression-tested in #39. Keep PR #34 draft/open and do not accept it standalone. The whole adapter chain remains subject to the stale-identity, best-effort mutation, mount-boundary and independent-review gates. No privileged operation is enabled.
