@@ -41,3 +41,23 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #42 atomic replacement snapshot stress test — 2026-12-06
+
+Reviewed PR #42 at exact head 12354f7e0cbc2a941f93fe3987f9276625b6712d. Its one-file diff adds a Linux snapshot-adapter test that writes two complete payload variants to a replacement path and atomically renames each over target.txt while the test thread attempts captures.
+
+### Findings
+- Each successful capture is checked against exactly one of the two complete payloads, its declared byte length is compared with the returned bytes, and validate_snapshot_payload verifies the snapshot digest/contract. These are useful integrity assertions for successful captures.
+- Acquisition failures are ignored under contention, and this PR has no assertion that any capture succeeds. PR #43 adds a successful_captures > 0 assertion to close that all-fail test-oracle gap.
+- **Remaining synchronization gap inherited by PR #43:** the shared-start Barrier only releases the writer and reader together. It does not prove a capture invocation (or a successful capture) overlaps the writer's 100 rename operations. The writer may complete before the reader is scheduled; then captures can inspect only the final stable file. PR #43's success counter does not solve this overlap gap.
+- No production snapshot defect is established by this test review. The issue is that the test name/description overstates the race condition it guarantees to exercise.
+- Required correction: deterministic phase coordination or a test-only seam that holds a capture in flight while the writer performs a replacement, then asserts the overlap and complete-payload result. A sleep, longer loop or start barrier alone is not deterministic.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44249633300 and Rust Core Tests #44249633226 passed. Rust Core Tests passed macOS, Windows and Ubuntu. The Ubuntu job #134616847501 reports the stress test passed and the suite result was 90 passed, 0 failed, 0 ignored. Passing CI does not prove that writer/capture overlap occurred.
+- PR #42 is one commit ahead / zero behind its declared parent PR #41 head 1c57f24a236ef945076060dd440d7841abdf360c; merge base equals declared base. PR #41 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; this does not close the test-oracle gap or constitute independent security approval.
+
+### Disposition
+Keep PR #42 open/draft pending deterministic overlap proof and independent review. PR #43 improves the no-success case but inherits the same overlap gap. No production adapter behavior changed and no privileged capability is enabled.
