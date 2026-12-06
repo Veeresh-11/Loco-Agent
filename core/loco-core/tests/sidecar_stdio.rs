@@ -450,6 +450,16 @@ fn protocol_v21_re_registration_does_not_rebind_old_challenge_to_new_workspace_h
     assert_ne!(old_handle, new_handle);
     line.clear();
 
+    // Issue a fresh challenge under the same filesystem root but a distinct
+    // registration. The old challenge must not be accepted for this generation.
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"issueBindingChallenge","requestId":"replace-issue-new",
+        "workspaceHandle":new_handle,"action":action,"ttlSeconds":60
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    let new_challenge = serde_json::from_str::<Value>(&line).unwrap()["challengeId"].as_str().unwrap().to_string();
+    line.clear();
+
     writeln!(stdin, "{}", json!({
         "protocolVersion":"2.1","messageType":"consumeBindingChallenge","requestId":"replace-consume-old-on-new",
         "workspaceHandle":new_handle,"challengeId":old_challenge,"action":action
@@ -458,6 +468,16 @@ fn protocol_v21_re_registration_does_not_rebind_old_challenge_to_new_workspace_h
     let denied = serde_json::from_str::<Value>(&line).unwrap();
     assert_eq!(denied["messageType"], "error");
     assert_eq!(denied["error"]["code"], "BINDING_CHALLENGE_EXPIRED_OR_CONSUMED");
+    line.clear();
+
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"consumeBindingChallenge","requestId":"replace-consume-new-on-new",
+        "workspaceHandle":new_handle,"challengeId":new_challenge,"action":action
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    let accepted = serde_json::from_str::<Value>(&line).unwrap();
+    assert_eq!(accepted["messageType"], "bindingVerified");
+    assert_eq!(accepted["bindingVerified"], true);
     line.clear();
 
     writeln!(stdin, "{}", json!({
