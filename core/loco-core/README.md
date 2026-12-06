@@ -50,3 +50,12 @@ Important limitations:
 - This is not yet connected to action execution.
 
 This provides a binding-validation prototype, not a complete approval system.
+
+
+### Current-head review note — 2026-12-06
+
+A scoped review of the approval-binding prototype found that the original digest decoder sliced an attacker-controlled UTF-8 string at fixed byte offsets. A malformed 64-byte digest with a multibyte character crossing a slice boundary could panic the verifier instead of returning a validation error. The decoder now parses ASCII hex nibbles from bytes and returns `InvalidDigestFormat` for non-ASCII input; a regression test covers the panic-shaped input.
+
+Fix commit: `3d24b780d34a9d10f22619117d1f3731f17c5762`.
+
+This correction only hardens malformed digest parsing. It does not resolve the documented prototype limitations: challenges remain unauthenticated, replay/one-time consumption is not enforced, time is caller-supplied, challenge identifiers/payload bounds are not fully governed here, and Rust serde JSON is not a cross-language canonical encoding. Do not use this module as production approval authorization or connect it to execution based on this review.
