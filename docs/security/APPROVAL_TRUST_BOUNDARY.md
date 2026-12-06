@@ -301,3 +301,31 @@ Code head: `774fb6b0393e59646dfa139e21b26e14e2d4ff6e`.
 - Contract Validation [#47544058940](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47544058940) passed.
 
 **Scope limitation:** this proves cross-process epoch rotation invalidates the previous process's challenge and stale handle. It does not implement an OS-level exclusive process lock or prevent a second process from opening the store and superseding the first. Single-authority ownership/supervision, crash recovery and stale-client lifecycle enforcement remain separate blockers. Do not interpret this test as production single-instance enforcement or authenticated approval.
+
+
+## Current-head review — reconciled approval SQLite bounds stack PR #190 (2026-12-06)
+
+Reviewed PR #190 branch `integration/approval-sqlite-bounds-reconciled` at exact current head `6b5b39cb38c1f29650fe762f2448e6568f2b7349`, including the complete current `approval_store.rs`, Windows junction-race test, PR diff, and exact-head workflow results.
+
+### Source findings
+- Both `issue()` and `consume()` acquire an SQLite `IMMEDIATE` transaction and validate the active process epoch before sampling wall and monotonic clocks. The configured five-second busy wait therefore does not consume TTL or make the cleanup cutoff stale.
+- The database-transaction → deadline-cache-mutex lock order is consistent. Issuance inserts the in-memory deadline before commit and removes it if commit fails.
+- The two-connection busy-handler handshake tests deterministically signal lock wait before advancing injected clocks. Tests cover expiry after consume lock wait, TTL beginning after issue lock wait, and clock-failure rollback.
+- Persistent retention remains capped at 4,096 rows with cleanup batches of at most 256; the in-memory deadline cache remains capped at 1,024 entries.
+- `max_page_count` applies a page-aware 16 MiB main-database ceiling. `journal_size_limit=1 MiB` and `wal_autocheckpoint=128` are checkpoint/retention controls, **not** a hard instantaneous aggregate database/WAL/SHM quota. Pinned readers may delay WAL reset/truncation.
+- The Windows junction-race test counts only raw OS error 32 (sharing violation) as a blocked rename; unexpected OS errors and failed junction cleanup/restoration still fail. It requires both successful competing replacements and blocked mutations.
+- The subprocess restart regression reopens the same file-backed store in a child test process, rotates the process epoch, rejects the parent's challenge, and makes the old parent handle fail as stale. This demonstrates epoch invalidation across processes, **not** exclusive single-authority ownership or prevention of a second process superseding the first.
+
+### Exact-head validation
+- Rust Core Tests [#47544189608](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47544189608): all three configured OS jobs (Ubuntu, Windows, macOS) passed.
+- Contract Validation [#47544189533](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47544189533): validation job passed.
+- These runs are associated with the exact current PR head `6b5b39cb38c1f29650fe762f2448e6568f2b7349`; no failure was reported.
+
+### Ancestry and disposition
+- PR #189 is 2 commits ahead / 0 behind its declared current base `security/bound-approval-challenge-cache`; merge base equals base.
+- PR #190 is 8 commits ahead / 0 behind PR #189; merge base equals base. This is a linear candidate stack, not an integration into `main`.
+- No formal review submissions or inline review threads are present on PR #190. This is a scoped author-associated source review, **not independent security approval**.
+- Remaining blockers: independent security review; authenticated platform user presence and IPC peer identity; private per-user storage ACL/DACL; same-user tamper/rollback defense; hard aggregate DB/WAL/SHM quota or an explicitly accepted operational limit; backup/recovery and audit retention; OS-level single-authority ownership/supervision; target freshness and atomic approval-to-filesystem-commit coupling.
+- Keep PRs #189/#190 draft/open and prototype-only. Do not enable production approval, writes, patch apply/restore or command execution.
+
+**Disposition:** PR #190's post-lock expiry, bounded retention and tested restart-epoch changes are source-reviewed and exact-head Rust/Contract CI green. This does not close the listed storage, authentication, ownership, recovery, independent-review or filesystem-commit gates.
