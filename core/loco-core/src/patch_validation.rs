@@ -94,6 +94,9 @@ pub fn validate_patch_proposal(
     let mut parts = ranges.split_whitespace();
     let old_range = parts.next().ok_or(PatchValidationError::InvalidUnifiedDiff)?;
     let new_range = parts.next().ok_or(PatchValidationError::InvalidUnifiedDiff)?;
+    if !old_range.starts_with('-') || !new_range.starts_with('+') {
+        return Err(PatchValidationError::InvalidUnifiedDiff);
+    }
     if parts.next().is_some() {
         return Err(PatchValidationError::InvalidUnifiedDiff);
     }
@@ -176,6 +179,15 @@ mod tests {
     #[test]
     fn rejects_non_numeric_hunk_range_starts() {
         let p = PATCH.replace("@@ -1 +1 @@", "@@ -bogus +1 @@");
+        assert_eq!(
+            validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
+            Err(PatchValidationError::InvalidUnifiedDiff)
+        );
+    }
+
+    #[test]
+    fn rejects_swapped_hunk_range_signs() {
+        let p = PATCH.replace("@@ -1 +1 @@", "@@ +1 -1 @@");
         assert_eq!(
             validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
             Err(PatchValidationError::InvalidUnifiedDiff)
