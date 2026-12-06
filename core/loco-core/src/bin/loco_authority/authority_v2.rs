@@ -38,12 +38,14 @@ const MAX_JSON_NESTING: usize = 128;
 // Bound transient duplicate-key tracking independently of the 12 MiB frame cap.
 const MAX_JSON_OBJECT_MEMBERS: usize = 4_096;
 const MAX_JSON_TOTAL_MEMBERS: usize = 16_384;
+const MAX_JSON_TOTAL_ARRAY_ELEMENTS: usize = 16_384;
 
 /// Walk raw JSON before Value/DTO construction so duplicate members cannot be
 /// silently overwritten by serde_json::Value.
 struct DuplicateKeySeed {
     depth: usize,
     total_members: Rc<Cell<usize>>,
+    total_array_elements: Rc<Cell<usize>>,
 }
 
 impl<'de> DeserializeSeed<'de> for DuplicateKeySeed {
@@ -59,6 +61,7 @@ impl<'de> DeserializeSeed<'de> for DuplicateKeySeed {
         deserializer.deserialize_any(DuplicateKeyVisitor {
             depth: self.depth,
             total_members: self.total_members,
+            total_array_elements: self.total_array_elements,
         })
     }
 }
@@ -66,6 +69,7 @@ impl<'de> DeserializeSeed<'de> for DuplicateKeySeed {
 struct DuplicateKeyVisitor {
     depth: usize,
     total_members: Rc<Cell<usize>>,
+    total_array_elements: Rc<Cell<usize>>,
 }
 
 impl<'de> Visitor<'de> for DuplicateKeyVisitor {
@@ -87,10 +91,23 @@ impl<'de> Visitor<'de> for DuplicateKeyVisitor {
     where
         A: SeqAccess<'de>,
     {
-        while sequence.next_element_seed(DuplicateKeySeed {
-            depth: self.depth + 1,
-            total_members: Rc::clone(&self.total_members),
-        })?.is_some() {}
+        loop {
+            let next = sequence.next_element_seed(DuplicateKeySeed {
+                depth: self.depth + 1,
+                total_members: Rc::clone(&self.total_members),
+                total_array_elements: Rc::clone(&self.total_array_elements),
+            })?;
+            if next.is_none() {
+                break;
+            }
+            let total = self.total_array_elements.get()
+                .checked_add(1)
+                .ok_or_else(|| de::Error::custom("total JSON array element limit exceeded"))?;
+            if total > MAX_JSON_TOTAL_ARRAY_ELEMENTS {
+                return Err(de::Error::custom("total JSON array element limit exceeded"));
+            }
+            self.total_array_elements.set(total);
+        }
         Ok(())
     }
 
@@ -120,6 +137,7 @@ impl<'de> Visitor<'de> for DuplicateKeyVisitor {
             object.next_value_seed(DuplicateKeySeed {
                 depth: self.depth + 1,
                 total_members: Rc::clone(&self.total_members),
+                total_array_elements: Rc::clone(&self.total_array_elements),
             })?;
         }
         Ok(())
@@ -131,7 +149,11 @@ impl<'de> Visitor<'de> for DuplicateKeyVisitor {
 fn parse_frame_value(frame: &[u8]) -> Result<Value, String> {
     let text = std::str::from_utf8(frame).map_err(|_| "frame is not UTF-8".to_string())?;
     let mut deserializer = serde_json::Deserializer::from_str(text);
-    DuplicateKeySeed { depth: 0, total_members: Rc::new(Cell::new(0)) }
+    DuplicateKeySeed {
+        depth: 0,
+        total_members: Rc::new(Cell::new(0)),
+        total_array_elements: Rc::new(Cell::new(0)),
+    }
         .deserialize(&mut deserializer)
         .map_err(|error| error.to_string())?;
     deserializer.end().map_err(|error| error.to_string())?;
@@ -605,4 +627,26 @@ mod raw_frame_parser_tests {
         assert!(parse_frame_value(exact.as_bytes()).is_ok());
         assert!(parse_frame_value(over.as_bytes()).is_err());
     }
+
+    fn array_with_elements(count: usize) -> String {
+        format!("[{}]", std::iter::repeat("null").take(count).collect::<Vec<_>>().join(","))
+    }
+
+    #[test]
+    fn duplicate_scanner_accepts_exact_total_array_element_limit_across_nested_arrays() {
+        // The outer array contributes two elements; each inner array contributes 8,191.
+        let first = array_with_elements(8_191);
+        let second = array_with_elements(8_191);
+        let frame = format!("[{first},{second}]");
+        assert!(parse_frame_value(frame.as_bytes()).is_ok());
+    }
+
+    #[test]
+    fn duplicate_scanner_rejects_total_array_element_limit_plus_one_across_nested_arrays() {
+        let first = array_with_elements(8_192);
+        let second = array_with_elements(8_191);
+        let frame = format!("[{first},{second}]");
+        assert!(parse_frame_value(frame.as_bytes()).is_err());
+    }
+
 }
