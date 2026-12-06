@@ -16,8 +16,10 @@ use serde::{
 };
 use serde_json::{json, Value};
 use std::{
+    cell::Cell,
     collections::HashSet,
     fmt,
+    rc::Rc,
     io::{self, BufRead, Read, Write},
     path::Path,
 };
@@ -25,11 +27,15 @@ use std::{
 const MAX_FRAME_BYTES: usize = 12 * 1024 * 1024;
 
 const MAX_JSON_NESTING: usize = 128;
+// Bound transient duplicate-key tracking independently of the 12 MiB frame cap.
+const MAX_JSON_OBJECT_MEMBERS: usize = 4_096;
+const MAX_JSON_TOTAL_MEMBERS: usize = 16_384;
 
 /// Walk raw JSON before Value/DTO construction so duplicate members cannot be
 /// silently overwritten by serde_json::Value.
 struct DuplicateKeySeed {
     depth: usize,
+    total_members: Rc<Cell<usize>>,
 }
 
 impl<'de> DeserializeSeed<'de> for DuplicateKeySeed {
@@ -42,12 +48,16 @@ impl<'de> DeserializeSeed<'de> for DuplicateKeySeed {
         if self.depth > MAX_JSON_NESTING {
             return Err(de::Error::custom("JSON nesting limit exceeded"));
         }
-        deserializer.deserialize_any(DuplicateKeyVisitor { depth: self.depth })
+        deserializer.deserialize_any(DuplicateKeyVisitor {
+            depth: self.depth,
+            total_members: self.total_members,
+        })
     }
 }
 
 struct DuplicateKeyVisitor {
     depth: usize,
+    total_members: Rc<Cell<usize>>,
 }
 
 impl<'de> Visitor<'de> for DuplicateKeyVisitor {
@@ -69,7 +79,10 @@ impl<'de> Visitor<'de> for DuplicateKeyVisitor {
     where
         A: SeqAccess<'de>,
     {
-        while sequence.next_element_seed(DuplicateKeySeed { depth: self.depth + 1 })?.is_some() {}
+        while sequence.next_element_seed(DuplicateKeySeed {
+            depth: self.depth + 1,
+            total_members: Rc::clone(&self.total_members),
+        })?.is_some() {}
         Ok(())
     }
 
@@ -78,11 +91,28 @@ impl<'de> Visitor<'de> for DuplicateKeyVisitor {
         A: MapAccess<'de>,
     {
         let mut keys = HashSet::new();
+        let mut object_members = 0usize;
         while let Some(key) = object.next_key::<String>()? {
+            object_members = object_members
+                .checked_add(1)
+                .ok_or_else(|| de::Error::custom("JSON object member limit exceeded"))?;
+            if object_members > MAX_JSON_OBJECT_MEMBERS {
+                return Err(de::Error::custom("JSON object member limit exceeded"));
+            }
+            let total = self.total_members.get()
+                .checked_add(1)
+                .ok_or_else(|| de::Error::custom("total JSON member limit exceeded"))?;
+            if total > MAX_JSON_TOTAL_MEMBERS {
+                return Err(de::Error::custom("total JSON member limit exceeded"));
+            }
+            self.total_members.set(total);
             if !keys.insert(key) {
                 return Err(de::Error::custom("duplicate JSON object key"));
             }
-            object.next_value_seed(DuplicateKeySeed { depth: self.depth + 1 })?;
+            object.next_value_seed(DuplicateKeySeed {
+                depth: self.depth + 1,
+                total_members: Rc::clone(&self.total_members),
+            })?;
         }
         Ok(())
     }
@@ -93,7 +123,7 @@ impl<'de> Visitor<'de> for DuplicateKeyVisitor {
 fn parse_frame_value(frame: &[u8]) -> Result<Value, String> {
     let text = std::str::from_utf8(frame).map_err(|_| "frame is not UTF-8".to_string())?;
     let mut deserializer = serde_json::Deserializer::from_str(text);
-    DuplicateKeySeed { depth: 0 }
+    DuplicateKeySeed { depth: 0, total_members: Rc::new(Cell::new(0)) }
         .deserialize(&mut deserializer)
         .map_err(|error| error.to_string())?;
     deserializer.end().map_err(|error| error.to_string())?;
@@ -398,5 +428,55 @@ mod duplicate_key_handler_tests {
     fn duplicate_scanner_rejects_excessive_nesting() {
         let nested = format!("{}0{}", "[".repeat(MAX_JSON_NESTING + 2), "]".repeat(MAX_JSON_NESTING + 2));
         assert!(parse_frame_value(nested.as_bytes()).is_err());
+    }
+
+    fn object_with_members(count: usize) -> String {
+        let members = (0..count)
+            .map(|index| format!(r#""key{index}":0"#))
+            .collect::<Vec<_>>()
+            .join(",");
+        format!("{{{members}}}")
+    }
+
+    #[test]
+    fn duplicate_scanner_accepts_exact_per_object_member_limit() {
+        let frame = object_with_members(MAX_JSON_OBJECT_MEMBERS);
+        assert!(parse_frame_value(frame.as_bytes()).is_ok());
+    }
+
+    #[test]
+    fn duplicate_scanner_rejects_per_object_member_limit_plus_one() {
+        let frame = object_with_members(MAX_JSON_OBJECT_MEMBERS + 1);
+        assert!(parse_frame_value(frame.as_bytes()).is_err());
+    }
+
+    #[test]
+    fn duplicate_scanner_accepts_exact_total_member_limit_across_objects() {
+        let child = object_with_members(MAX_JSON_OBJECT_MEMBERS);
+        let frame = format!("[{child},{child},{child},{}]", object_with_members(
+            MAX_JSON_TOTAL_MEMBERS - 3 * MAX_JSON_OBJECT_MEMBERS
+        ));
+        assert!(parse_frame_value(frame.as_bytes()).is_ok());
+    }
+
+    #[test]
+    fn duplicate_scanner_rejects_total_member_limit_plus_one_across_objects() {
+        let child = object_with_members(MAX_JSON_OBJECT_MEMBERS);
+        let frame = format!("[{child},{child},{child},{}]", object_with_members(
+            MAX_JSON_TOTAL_MEMBERS - 3 * MAX_JSON_OBJECT_MEMBERS + 1
+        ));
+        assert!(parse_frame_value(frame.as_bytes()).is_err());
+    }
+
+    #[test]
+    fn duplicate_scanner_allows_same_key_in_distinct_sibling_objects() {
+        let frame = br#"{"left":{"shared":1},"right":{"shared":2}}"#;
+        assert!(parse_frame_value(frame).is_ok());
+    }
+
+    #[test]
+    fn duplicate_scanner_allows_same_key_in_separate_array_objects() {
+        let frame = br#"[{"shared":1},{"shared":2},{"nested":[{"shared":3}]}]"#;
+        assert!(parse_frame_value(frame).is_ok());
     }
 }
