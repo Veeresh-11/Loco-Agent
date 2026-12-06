@@ -5102,7 +5102,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `fix/native-filesystem-fixture-cleanup` | `ad5d077fc0b8827c55ea69a29dcb6a0da888e108` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/retrieval-evaluation-dedup` | `c9de1650dc383dceaf9288d119ba077b585067fc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `fix/rust-authority-duplicate-json-key-rejection` | `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
+| `fix/rust-authority-duplicate-json-key-rejection` | `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0` | Scoped exact-head parser review complete; no blocking duplicate-key correctness defect; member-count budget and sibling-object positive controls pending; no exact-head CI; 5 ahead / 11 behind live parent, diverged, mergeable=false; independent review pending |
 | `fix/security-decision-required-message` | `b38d38a63c0e0afdb1ecaae6643309556a2b2985` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/typescript-portable-path-c1-controls` | `7477b4146be22b75d39c5096d22256018710b4a0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `fix/typescript-sidecar-ci-scope` | `590ba5c5462223b21e85e6484357f7fbbed32e81` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -6527,7 +6527,6 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 2. Complete the #191 push-only workflow-trigger verification after merge/integration to its intended protected branch.
 3. Resume exact-head review of the next pending Windows/native branch and update its separate security document as well as the Coding Review register.
 4. Continue the 193-branch review backlog; preserve **All branches reviewed: NO** until every live head has an evidence-based review and disposition.
-| `fix/rust-authority-duplicate-json-key-rejection` | `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0` | Scoped exact-head parser review complete; no blocking duplicate-key correctness defect; member-count budget and sibling-object positive controls pending; no exact-head CI; 5 ahead / 11 behind live parent, diverged, mergeable=false; independent review pending |
 
 ## Continuation — PR #178 duplicate-key parser current-head review — 2026-12-06
 
