@@ -169,3 +169,24 @@ SQLite references: [PRAGMA max_page_count and journal_size_limit](https://www.sq
 The Linux, macOS and Windows native snapshot adapters now sample the Rust process-monotonic clock at entry to the capture method, before opening or traversing the selected workspace path. They pass that timestamp to CapturedWorkspaceSnapshot::new_at after bounded acquisition and payload validation. The existing 30-second approval snapshot-age check therefore includes adapter open/read/validation latency instead of starting when the completed byte buffer is wrapped.
 
 This change corrects the late-timestamp gap only. It does not establish atomic filesystem snapshot semantics, registration/session identity, authenticated user presence, approval authorization, or write/command authority. Approval challenges are still not bound to a Rust-owned workspace-registration ID; revoke, EOF/session termination and same-root re-registration invalidation remain unimplemented. Exact-head cross-platform CI and independent security review are pending. No privileged operation is enabled.
+
+
+## Current-head source review — PR #193 pre-acquisition snapshot freshness — 2026-12-06
+
+Reviewed PR #193 at exact head `8371341ef006d70c11a9baa7e093c34730bbc65c`. The complete unique diff changes only the Linux, macOS and Windows native snapshot adapters plus this trust-boundary record.
+
+### Findings
+- All three adapters sample `process_monotonic_now()` as the first operation in `capture()`, before path parsing/open/traversal/read/metadata/payload work, then pass the same timestamp to `CapturedWorkspaceSnapshot::new_at`.
+- `process_monotonic_now()` is based on a process-wide `OnceLock<Instant>`, so the timestamp and the production `SystemApprovalClock::monotonic_now()` use the same monotonic origin.
+- `ensure_snapshot_fresh()` uses checked subtraction and fails closed if the capture timestamp is later than the current clock; it rejects age strictly greater than the 30-second maximum. Exact 30-second age remains accepted by the existing contract.
+- No production-code defect was confirmed in this scoped review.
+- **Test coverage gap:** PR #193 changes no test files. Existing approval-store tests cover the 30-second freshness boundary using synthetic timestamps, but there is no adapter regression proving that a deliberately delayed native acquisition consumes the freshness budget on Linux/macOS/Windows, nor a test proving the adapters pass their pre-acquisition timestamp through after a failed/slow acquisition. Add a deterministic clock/acquisition seam or an equivalent controlled regression before treating this timing property as fully regression-protected. This is a test gap, not a confirmed runtime defect.
+
+### Validation and ancestry
+- Contract Validation [#47619694278](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47619694278): passed on exact PR head.
+- Rust Core Tests [#47619694293](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47619694293): all nine configured Linux/Windows/macOS jobs passed on exact PR head.
+- PR #193 is 4 commits ahead / 0 behind its declared parent `fix/typescript-portable-path-c1-controls` at `7477b4146be22b75d39c5096d22256018710b4a0`; merge base equals the declared base. This confirms linear declared-base ancestry only, not integration into main.
+- No formal review submissions or inline review threads were present. The review is a scoped first-pass review, not independent security approval.
+
+### Disposition
+The pre-acquisition timestamp implementation is source-reviewed and exact-head Rust/Contract CI green. Keep PR #193 draft/open pending the deterministic adapter-latency regression, independent security review, and completion of the workspace-registration/session identity binding. This does not establish atomic snapshot semantics, authenticated user presence, or write/command authority. No privileged operation is enabled.
