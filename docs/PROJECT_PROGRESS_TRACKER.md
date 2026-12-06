@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `614194d2427ba64c1c057bfe6dc904bc1ad8ab66` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `8c7b4ea6072c1cad06c665ffa7a49b954a715514` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -5203,7 +5203,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/snapshot-capture-trust-boundary-audit` | `a969d583b2cbd831c1ca44c312d4cd14a399f8c3` | Scoped documentation/security-boundary audit review complete; corrected duplicate acceptance numbering and refreshed findings against PR #125 current head. PR #127 docs-only, no CI/status; 2 ahead / 5 behind current parent, draft/open, not mergeable; F-1–F-4 and integration/authentication gates remain open. |
 | `security/snapshot-contract-builder` | `e72f9efe6edcb0c0c5b981ed994896355b506ae5` | Scoped source review complete: builder caps input at 10 MiB, derives digest/length from supplied bytes, sets regular-file contract and validates it. Exact-head Contract #47622623935 and Rust Core Tests #47622623930 passed at `fcb4847...`; latest head is documentation-only. Declared base 2 ahead / 0 behind; GitHub metadata says mergeable=false; PR #28 draft/open, independent review pending. Caller identity and non-atomic acquisition remain explicit limitations. |
 | `security/snapshot-identity-captured-length` | `7a0e9c90d009c36fa76dfb345ba1e1ad267bcfda` | Scoped source review complete: Linux identity uses captured `bytes.len()` rather than pre-read metadata length; exact-head Contract #47621962165 and Rust Core Tests #47621962255 passed at `188a687...`; latest head is documentation-only. Declared base 2 ahead / 0 behind; GitHub metadata says mergeable=false; PR #36 draft/open. Inherited post-read mutation detection gap remains open; independent review pending. |
-| `security/snapshot-mutation-detection` | `4273342bc1d4df70acd81b2b7384d14431ea9247` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
+| `security/snapshot-mutation-detection` | `72311f33204c9059c166547505c9cab12b39c867` | Scoped source review complete: Linux adapter rejects nlink!=1 and compares descriptor dev/ino/len/nlink/mtime+ns/ctime+ns before/after bounded read. Exact-head Contract #47621728976 and Rust #47621728997 passed at `4273342...`; latest head documentation-only. Declared base 3 ahead / 0 behind; GitHub metadata says mergeable=false; PR #40 draft/open. Best-effort/non-atomic limitation and independent review remain open. |
 | `security/snapshot-mutation-detection-tests` | `cc65add2c8c72990281c015666368f8a2cbaaefa` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-payload-validation` | `f87d95a60345e7d10baefdd50ec0acb161bbbeeb` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-rename-race-assert-success` | `458a4030b8e9f41ae8b352093608c77d3dfbf6ca` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
@@ -7629,3 +7629,32 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 3. Do not merge/close/delete branches before CI, ancestry, independent review and native snapshot-integrity gates are resolved.
 
 **Execution result:** PR #36's captured-length identity change received a scoped review with no blocking defect in its narrow scope. Exact-head Contract/Rust CI passed; the security design doc, PR discussion and tracker now record the inherited post-read mutation-detection gap. PR #36 remains draft/open and GitHub reports not mergeable. Branch inventory remains 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
+
+
+## Continuation — PR #40 Linux snapshot mutation detection review refresh — 2026-12-06
+
+### Review execution: `security/snapshot-mutation-detection` / PR #40
+
+- Reviewed the unique Linux adapter change in `core/loco-core/src/linux_snapshot_adapter.rs` and its security documentation. Current branch head after documentation correction: `72311f33204c9059c166547505c9cab12b39c867`.
+- Confirmed the adapter uses `openat2` relative to a retained root with `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`, requires a regular file, rejects an initial hard-link count other than one, enforces the request/global byte limit, reads at most limit+1 bytes, and compares descriptor metadata before/after the read: device, inode, length, link count, mtime seconds/nanoseconds and ctime seconds/nanoseconds.
+- The `(&mut file).take(...)` read keeps the descriptor available for the post-read metadata query. No blocking defect found in the scoped mutation-detection change.
+- Explicit limitation: metadata comparison is best-effort, not atomic. Same-length in-place writes may not be detected if filesystem timestamp behavior/granularity hides the change; the digest authenticates only the returned byte buffer, not a single atomic filesystem version. This must not be promoted as proof of immutable capture.
+- Exact-head Contract Validation [#47621728976](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621728976) and Rust Core Tests [#47621728997](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621728997) both passed on source/doc head `4273342bc1d4df70acd81b2b7384d14431ea9247`. The subsequent `72311f33204c9059c166547505c9cab12b39c867` commit only updates review documentation.
+- Correct ancestry against declared base `security/fifo-snapshot-rejection-test` at `4e50bc372ba1c3ea27a525737da2712fe09e4118` is 3 ahead / 0 behind, clean merge base. Earlier doc note saying 2 ahead was corrected. GitHub PR metadata reports `mergeable=false`; PR #40 remains draft/open, no independent review.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` and posted PR follow-up [#7457585796](https://github.com/Veeresh-11/Loco-Agent/pull/40#issuecomment-7457585796).
+
+### Branch census and review coverage
+
+- Latest complete paginated census remains **200 live branches / 200 unique names**; Coding Review register remains **200 unique rows**, 0 missing and 0 stale.
+- Updated the existing `security/snapshot-mutation-detection` row to exact current head `72311f33204c9059c166547505c9cab12b39c867`; no branch was created or deleted.
+- **All branches reviewed: NO.** Remaining live branches still need their own evidence-backed source review and disposition.
+- No PR merged/closed and no branch deleted.
+
+### Next execution order
+
+1. Review `security/snapshot-mutation-detection-tests` / PR #41 for the testable metadata predicate and regression quality.
+2. Continue remaining snapshot-integrity branches and the full Coding Review register.
+3. Keep **All branches reviewed: NO** until every live head has exact-delta review, inherited-finding disposition, applicable CI and ancestry evidence.
+4. Do not merge/close/delete PR #40 or its stack before independent review and the non-atomic capture limitation are addressed or explicitly accepted by the security owner.
+
+**Execution result:** PR #40's metadata mutation check received a scoped source review; no blocking defect found in its stated best-effort scope. Exact-head Contract/Rust CI passed. The security doc, PR discussion and tracker were updated, including correction of the ancestry count and explicit non-atomic limitations. PR #40 remains draft/open and GitHub reports not mergeable. Branch inventory remains 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
