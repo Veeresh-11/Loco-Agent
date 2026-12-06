@@ -156,3 +156,27 @@ Exact-head Rust Core Tests, Contract Validation and TypeScript CI are pending fo
 - No TypeScript CI run was returned for this Rust dispatcher, Rust test and security-documentation change; TypeScript validation is not claimed.
 - The earlier integration blocker in section 9 is now implemented on this descendant branch: the common pre-dispatch parser applies to the first hello and all subsequent v2.1 frames before Value/DTO construction, and its member/depth/frame limits and actual sidecar tests are recorded above. Treat the earlier wording as historical state on the pre-integration #151/#195 base, not the state of PR #196.
 - PR #196 remains draft/open. Its own source and exact-head CI gates are satisfied, but independent security review and parent-stack ancestry reconciliation remain outstanding. PR #178 is 6 ahead / 11 behind live parent `build/authority-native-artifact-matrix` and diverged; PR #192 is 3 ahead / 0 behind PR #178. No merge/close or branch cleanup is authorized by this validation result.
+
+
+## Scoped review results — PR #195 fail-stop contract and PR #196 parser integration — 2026-12-06
+
+### PR #195 fail-stop lifecycle review
+
+Reviewed PR #195 exact head `7293cbf8f31137babd39ba4d9be76e8d406d1e28`, including its subprocess tests and fail-stop contract. No blocking defect was found in the scoped test/documentation changes. The tests exercise unknown message type, malformed JSON without correlated response, duplicate request ID rejection, and terminal shutdown with queued later frames ignored. Valid operational denials remain distinguished from process-fatal framing/parser/session-integrity failures.
+
+PR #195 explicitly documents that its own base does not yet reject duplicate raw JSON keys before Value construction. That is a real integration prerequisite and is not satisfied by PR #195 alone. Its standalone Contract Validation #47625903393 passed; standalone Rust Core Tests #47625903271 was cancelled on several matrix jobs and is not a complete matrix pass. The direct child PR #196 is based on this exact PR #195 head and its combined exact-head Rust Core Tests #47626880758 passed all 9/9 configured Linux/macOS/Windows jobs, with Contract Validation #47626880732 passed. This descendant evidence covers the combined stack, while the standalone PR #195 cancellation remains recorded. PR #195 is 4 ahead / 0 behind its declared base; no independent review submission or inline thread exists.
+
+### PR #196 bounded raw JSON parser review
+
+Reviewed PR #196 exact head `83b978698c2d791b14412a514d7b2e22233d1c60`, including `authority_v2.rs`, `sidecar_stdio.rs` and this design record. No blocking source defect was found in the scoped parser integration.
+
+- The first frame is scanned before protocol-version dispatch, Value materialization, request-ID extraction or DTO construction.
+- Subsequent frames in both protocol v2.0 and v2.1 use the same strict scanner; v2.1 follow-up frames are checked before dispatch/correlation.
+- Duplicate keys are compared after JSON escape decoding, including nested object/array locations. Equal keys in sibling objects remain valid.
+- Checked counters enforce 4,096 members per object and 16,384 total members per frame; the scanner also enforces 128 nesting levels and full input consumption.
+- The frame reader enforces the 12 MiB bound and rejects blank or unterminated frames.
+- Unit and subprocess coverage includes duplicate/escaped-equivalent keys, nested duplicates, sibling/array positive controls, nesting, trailing input, exact and over member limits, duplicate hello/envelope/action keys and over-budget v2.1 hello.
+
+Exact PR #196 head Rust Core Tests #47626880758 passed all 9/9 configured Linux/macOS/Windows jobs; Contract Validation #47626880732 passed. No TypeScript CI result is claimed for this Rust-only parser integration. PR #196 is 6 ahead / 0 behind its declared PR #195 base and GitHub reports mergeable=true. No independent review approval or inline thread is present. PR #178 and #192 ancestry/review gates remain separate; no merge, close or retarget is implied.
+
+Both scoped reviews and their limitations were recorded in the corresponding PR discussions. These reviews do not constitute independent security acceptance, authenticated human approval or authorization to enable privileged operations.
