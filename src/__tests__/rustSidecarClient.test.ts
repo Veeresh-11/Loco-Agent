@@ -13,13 +13,28 @@ class FakeChild extends EventEmitter {
   mode: 'normal' | 'wrong-id' | 'wrong-proposal-id' | 'duplicate-envelope-key' | 'duplicate-escaped-envelope-key' | 'duplicate-decision-key' | 'excessive-nesting' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation'];
   workspaceHandle = 'a'.repeat(64);
+  lastHelloRequest?: Record<string, any>;
+  lastEvaluationProposal?: Record<string, any>;
+
+  releaseHello(): void {
+    if (!this.lastHelloRequest) throw new Error('No stalled hello request to release.');
+    this.mode = 'normal';
+    this.stdout.write(Buffer.from(JSON.stringify({
+      protocolVersion: '2.0', messageType: 'hello', requestId: this.lastHelloRequest.requestId,
+      server: { name: 'loco-rust-authority', version: '0.1.0', capabilities: this.capabilities }
+    }) + '\\n'));
+  }
 
   constructor() {
     super();
     this.stdin.on('data', (chunk: Buffer) => {
       const request = JSON.parse(chunk.toString('utf8').trim());
-      if ((this.mode === 'stall-evaluate' && request.messageType === 'evaluate') ||
-          (this.mode === 'stall-hello' && request.messageType === 'hello')) return;
+      if (request.messageType === 'hello' && this.mode === 'stall-hello') {
+        this.lastHelloRequest = request;
+        return;
+      }
+      if (request.messageType === 'evaluate') this.lastEvaluationProposal = request.proposal;
+      if (this.mode === 'stall-evaluate' && request.messageType === 'evaluate') return;
       const protocolVersion = this.mode === 'legacy' ? '1.0' : '2.0';
       let response: Record<string, unknown>;
       if (request.messageType === 'hello') {
@@ -109,6 +124,37 @@ describe('RustSidecarClient protocol v2', () => {
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
       .rejects.toThrow(/invalid UTF-8 or JSON frame/i);
     expect(child.killed).toBe(true);
+  });
+
+  it('sends the immutable proposal snapshot captured before a cold-start handshake', async () => {
+    child.mode = 'stall-hello';
+    const proposal = {
+      contractVersion: '1.0',
+      proposalId: 'p-1',
+      action: { kind: 'write', path: 'original.txt' }
+    };
+    const pending = client.evaluate(proposal);
+    await new Promise(resolve => setImmediate(resolve));
+    proposal.proposalId = 'p-2';
+    proposal.action.path = 'mutated.txt';
+    child.releaseHello();
+
+    await expect(pending).resolves.toMatchObject({ proposalId: 'p-1' });
+    expect(child.lastEvaluationProposal).toEqual({
+      contractVersion: '1.0',
+      proposalId: 'p-1',
+      action: { kind: 'write', path: 'original.txt' }
+    });
+  });
+
+  it('rejects cyclic and non-JSON proposal values before starting the sidecar', async () => {
+    const cyclic: Record<string, unknown> = { proposalId: 'p-1' };
+    cyclic.self = cyclic;
+    await expect(client.evaluate(cyclic)).rejects.toThrow(/cyclic/i);
+    await expect(client.evaluate({ proposalId: 'p-1', invalid: undefined }))
+      .rejects.toThrow(/JSON values/i);
+    expect(child.lastHelloRequest).toBeUndefined();
+    expect(child.killed).toBe(false);
   });
 
   it('requires a v2 handshake and correlates a policy decision', async () => {
