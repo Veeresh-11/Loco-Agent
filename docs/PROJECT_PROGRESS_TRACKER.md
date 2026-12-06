@@ -5797,3 +5797,7 @@ After exact-head CI for PR #104 completes, continue with the next pending depend
 - **All branches reviewed: NO.**
 - The canonical tracker remains on `docs/tracker-mainline-reconciliation`; it is not present at `main` under this path. Live `main` tip observed during this pass: `370e1152cbfc24f487058d22045fff9f42fab89c`. Do not imply this tracker update is already merged into main.
 - No PRs merged or closed; no branches deleted; no privileged operation enabled. Secondary audit and cleanup remain deferred until implementation and security acceptance gates are complete.
+
+
+### Branch register reconciliation follow-up — 2026-12-06
+The branch census has 195 live unique names, but this pass did not yet rewrite the historical branch table into a single normalized 195-row register or prove a complete set-difference against every historical row. The four new PR-associated rows explicitly identified above must be appended with their current head SHA and status; the fifth apparent new name is already present in the historical register. Until a full name-set comparison is completed, the register reconciliation status is **in progress** (not zero-missing/zero-stale). Every new row remains pending exact-head review unless specifically reviewed above. **All branches reviewed: NO.**
