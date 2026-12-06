@@ -272,7 +272,7 @@ jobs:
         if: always() && runner.os == 'Windows'
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Continue'
+          $ErrorActionPreference = 'Stop'
           $workspace = Join-Path $env:RUNNER_TEMP 'loco-windows-workspace'
           $mountpoint = (Join-Path $workspace 'mounted') + '\'
           $vhd = Join-Path $env:RUNNER_TEMP 'loco-ntfs-mount-test.vhdx'
@@ -293,9 +293,18 @@ jobs:
           if ($LASTEXITCODE -eq 0 -and $remainingMount) {
             throw 'secondary NTFS volume mountpoint remains; refusing to delete its directory'
           }
-          if (Test-Path $workspace) { Remove-Item -Recurse -Force $workspace }
-          if (Test-Path $vhd) { Remove-Item -Force $vhd }
-          exit 0
+          if (Test-Path $workspace) {
+            Remove-Item -Recurse -Force $workspace
+            if (Test-Path $workspace) { throw 'workspace fixture directory remains after cleanup' }
+          }
+          if (Test-Path $vhd) {
+            Remove-Item -Force $vhd
+            if (Test-Path $vhd) { throw 'secondary NTFS VHDX file remains after cleanup' }
+          }
+          if (Test-Path $scriptPath) {
+            Remove-Item -Force $scriptPath
+            if (Test-Path $scriptPath) { throw 'DiskPart detach script remains after cleanup' }
+          }
       - name: Verify real Linux bind mount boundary
         if: runner.os == 'Linux'
         run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_real_bind_mount_crossing
