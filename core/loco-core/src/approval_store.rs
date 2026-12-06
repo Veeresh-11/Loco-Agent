@@ -956,24 +956,28 @@ mod tests {
     }
 
     #[test]
-    fn session_cleanup_invalidates_all_registration_bound_challenges() {
+    fn session_cleanup_invalidates_registration_bound_challenges_only() {
         let (mut store, _) = test_store_at(100);
         let action = sample_action();
         let snapshot = sample_snapshot_at(Duration::from_millis(0));
         let registration_id = "d".repeat(64);
-        let challenge = store.issue_for_registration(
+        let registration_challenge = store.issue_for_registration(
             &action, &snapshot, &registration_id, 30,
         ).unwrap();
+        let legacy_challenge = store.issue(&action, &snapshot, 30).unwrap();
 
         store.invalidate_all_registrations().unwrap();
 
         assert!(matches!(
             store.consume_for_registration(
-                &challenge.challenge_id, &action, &snapshot, &registration_id,
+                &registration_challenge.challenge_id, &action, &snapshot, &registration_id,
             ),
             Err(StoreError::NotFound)
                 | Err(StoreError::AlreadyConsumedOrExpired)
         ));
+        // Session cleanup is scoped: it must not silently delete unrelated
+        // unscoped prototype challenges in the same store.
+        store.consume(&legacy_challenge.challenge_id, &action, &snapshot).unwrap();
     }
 
     #[test]
