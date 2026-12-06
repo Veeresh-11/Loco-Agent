@@ -251,6 +251,17 @@ impl ApprovalStore {
             return Err(StoreError::InvalidChallenge);
         }
         let challenge_id = generate_challenge_id().map_err(StoreError::Entropy)?;
+        let digest = action_digest(action).map_err(|_| StoreError::InvalidChallenge)?;
+        let snapshot_digest = canonical_snapshot_binding_digest(snapshot.snapshot());
+
+        // Acquire SQLite's write reservation before sampling time. A busy wait
+        // must not consume the challenge TTL or make the cleanup cutoff stale.
+        // Keep the database-transaction -> deadline-cache-mutex lock order.
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
+
+        // Clock and snapshot checks happen after lock acquisition. A capture that
+        // became stale while waiting is rejected instead of receiving a fresh TTL.
         let now = self.clock.now_unix_seconds().map_err(StoreError::Clock)?;
         let monotonic_now = self.clock.monotonic_now().map_err(StoreError::Clock)?;
         ensure_snapshot_fresh(snapshot, monotonic_now)?;
@@ -260,19 +271,13 @@ impl ApprovalStore {
         if expires_at_unix > i64::MAX as u64 {
             return Err(StoreError::InvalidChallenge);
         }
-        let digest = action_digest(action).map_err(|_| StoreError::InvalidChallenge)?;
-        let snapshot_digest = canonical_snapshot_binding_digest(snapshot.snapshot());
+        prune_persistent_challenges(&tx, now, &self.process_epoch)?;
         let challenge = ApprovalChallenge {
             challenge_id,
             action_digest: digest,
             snapshot_digest,
             expires_at_unix,
         };
-        // Always acquire SQLite's write reservation before the shared deadline
-        // mutex. consume follows the same lock order, preventing lock inversion.
-        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
-        prune_persistent_challenges(&tx, now, &self.process_epoch)?;
         if persistent_capacity_reached(&tx)? {
             // Commit bounded cleanup even when admission is denied, allowing
             // subsequent requests to make progress through old rows.
@@ -306,17 +311,17 @@ impl ApprovalStore {
         if !is_valid_challenge_id(challenge_id) {
             return Err(StoreError::InvalidChallenge);
         }
+        // Acquire the write reservation before sampling time or reading state.
+        // SQLite busy waits must not let a challenge pass using stale timestamps.
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
+
         let now_unix = self.clock.now_unix_seconds().map_err(StoreError::Clock)?;
         let monotonic_now = self.clock.monotonic_now().map_err(StoreError::Clock)?;
         ensure_snapshot_fresh(snapshot, monotonic_now)?;
         if now_unix > i64::MAX as u64 {
             return Err(StoreError::InvalidChallenge);
         }
-
-        // Acquire the write reservation before reading challenge state. This
-        // serializes concurrent consumers across independent SQLite connections.
-        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
         let record: Option<(String, String, u64, Option<u64>, String)> = tx.query_row(
             "SELECT action_digest, snapshot_digest, expires_at, consumed_at, process_epoch FROM approval_challenges WHERE challenge_id=?1",
             params![challenge_id],
