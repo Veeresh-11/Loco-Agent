@@ -2852,7 +2852,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/brace-expansion-node20-candidate` | Pending — branch-level source review not yet completed |
 | `security/canonical-action-digest-v1` | Pending — branch-level source review not yet completed |
 | `security/controlled-write-design` | PR #24 exact head `d160b4b414e3162ccd4dfe064b839028e409d661` scoped design review complete. Linux openat2/dir-fd/rename durability, Windows reparse/ReplaceFile, macOS O_EXCL/O_NOFOLLOW research reviewed; explicitly candidate-only, not implementation. Corrected duplicated FILE_FLAG_OPEN_REPARSE_POINT wording. Handle traversal, identity/provenance, atomic commit, flush/durability, rollback, ACL/audit and platform race tests remain open. Docs-only/no CI expected. Two commits ahead/0 behind PR #23, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `943ea8f04a806416e693facd647d5278b7cd098d`. Independent design/security review pending |
-| `security/cross-language-contract-verification` | Pending — branch-level source review not yet completed |
+| `security/cross-language-contract-verification` | PR #18 current head `5ef4882985f94fcbeaf683cf0115bbf027626227`; code head `d784371de96739cb6e88c2bee12c84fcf4576cd5`. Reviewed Rust/TS/Python/workflow. Fixed Option serialization/schema mismatch: skip_serializing_if for five Rust Option fields, schema null unions, Rust omission + Python explicit-null regressions. Original Contract #44242772515 + Rust #44242772489 passed on earlier head `18706772...`; current exact-head runs/status absent. Date-time checker registration/impossible createdAt date test remains pending. 13 commits ahead/0 behind PR #17, mergeable=true. Evidence in contracts/README.md at `5ef4882985f94fcbeaf683cf0115bbf027626227`. Keep draft pending exact-head CI, format-checker assertion and independent review |
 | `security/fifo-snapshot-rejection-test` | PR #39 exact head `4e50bc372ba1c3ea27a525737da2712fe09e4118` scoped review complete. libc::mkfifo test creates no-writer FIFO and requires InvalidFileType; production adapter's inherited OFlags::NONBLOCK is applied before metadata inspection. Contract #44248944561 + Rust #44248944508 passed (Ubuntu/macOS/Windows); Ubuntu test passed, suite 87/0/0. Non-blocking test hardening: missing per-test timeout/subprocess guard could hang CI if NONBLOCK regresses. One commit ahead/0 behind PR #38, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `c2463a09fca71234328affc363bb8f08130a09a7`. Keep draft; independent review/ancestry pending |
 | `security/glob-minimatch-node20-candidate` | Pending — branch-level source review not yet completed |
 | `security/invalidate-approval-challenges-on-restart` | Pending — branch-level source review not yet completed |
@@ -3604,7 +3604,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/brace-expansion-node20-candidate` — reconcile current head/review record
 - `security/canonical-action-digest-v1` — reconcile current head/review record
 - `security/controlled-write-design` — scoped design review complete; implementation, transaction, durability and independent-review gates remain open
-- `security/cross-language-contract-verification` — reconcile current head/review record
+- `security/cross-language-contract-verification` — Option null/omission parity fixed; exact-head Contract/Rust CI pending; createdAt format checker assertion pending; independent review pending
 - `security/fifo-snapshot-rejection-test` — scoped review complete; current FIFO rejection and CI green; explicit timeout guard is non-blocking hardening; independent review pending
 - `security/glob-minimatch-node20-candidate` — reconcile current head/review record
 - `security/invalidate-approval-challenges-on-restart` — reconcile current head/review record
@@ -6500,4 +6500,25 @@ Review PR #18 / `security/cross-language-contract-verification` at exact live he
 ### Repository-wide status
 - Live branch census: 195 unique branch names; all 195 represented in tracker.
 - **All branches reviewed: NO.** PR #23 has scoped source review and pending current-head CI; many other branches still require current-head review, ancestry, CI and independent security approval.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #18 cross-language contract verification review and fix
+
+- Re-fetched PR #18 at current code head `d784371de96739cb6e88c2bee12c84fcf4576cd5`; current PR head after documentation update is `5ef4882985f94fcbeaf683cf0115bbf027626227`.
+- Re-reviewed camelCase Rust action fields, ActionProposal createdAt/reason, TypeScript Node 24 digest vectors, Python schema tests, and Contract Validation workflow. Confirmed digest parser now checks ASCII before UTF-8 byte slicing.
+- Found a concrete mismatch: Rust Option fields serialized None as JSON null while JSON Schema treated those optional properties as non-nullable. Fixed by adding skip_serializing_if=Option::is_none to max_bytes, expected_target_sha256, working_directory, timeout_ms and reason; aligned schema to accept explicit null on deserialization; added Rust omission and Python null-parity tests for read_file/propose_patch/run_command.
+- Existing exact-head Contract Validation #44242772515 and Rust Core Tests #44242772489 passed on earlier head `18706772...`, before this follow-up. No PR/push workflow runs or combined status checks found for current code head `d784371...`; current changes remain unvalidated by CI.
+- Additional follow-up: FormatChecker is constructed, but this workflow does not pin/assert the date-time checker or test impossible createdAt dates. Add checker-registration and invalid-calendar regression before relying on timestamp format enforcement.
+- Security-decision DTO remains a separate contract with strictness/validation/request-binding gaps documented in PR #19.
+- PR #18 is 13 commits ahead / 0 behind parent PR #17 head `ac55ef066da67ac41bc67237b2533c5b99f3f15b`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent review pending.
+- Updated `contracts/README.md` at commit `5ef4882985f94fcbeaf683cf0115bbf027626227`, updated coding-review row/queue and posted findings on PR #18.
+- Disposition: keep PR #18 draft/open pending fresh exact-head Contract/Rust CI, createdAt format-checker assertion and independent review. Digest/schema validity is not user approval or authorization.
+
+### Next dependency-order task
+Review PR #17 / `security/canonical-action-digest-v1` at exact live head `ac55ef066da67ac41bc67237b2533c5b99f3f15b`. Inspect the normative v1 byte encoding, variant tags, optional markers, length/number representation, Unicode UTF-8 semantics and Rust/Python/TypeScript parity; verify exact-head Rust/Contract/TypeScript CI and compare with PR #16. Update digest spec/security evidence and coding-review register. Preserve v1 immutability and the rule that digest equality is not approval or authorization.
+
+### Repository-wide status
+- Live branch census: 195 unique names; all 195 represented in tracker.
+- **All branches reviewed: NO.** PR #17 and earlier contract/digest foundations plus other branch families remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
