@@ -680,3 +680,20 @@ Refreshed PR #183 at live head b38d38a63c0e0afdb1ecaae6643309556a2b2985. Compare
 - One author-associated COMMENT review exists; no independent approval or inline review threads are present.
 
 Disposition: current-head scoped review refreshed; the required-message correction is source-reviewed and its prior source-head CI is green. Keep PR #183 draft/open pending explicit message length/empty-value contract decision, parent ancestry/mergeability reconciliation and independent security review. No authorization or privileged capability is added.
+
+
+## Security-decision message length parity — 2026-12-06
+
+### Contract decision
+- The published JSON Schema already makes `message` required and sets `maxLength: 2000`, but does not set `minLength`. The contract therefore requires the field to be a string, permits an empty string, and caps it at 2,000 Unicode scalar values. No non-empty prose requirement is inferred.
+- JSON Schema `maxLength` is a character/code-point bound, not a UTF-8 byte bound. Rust `str::chars().count()` counts Unicode scalar values and is used to match that schema behavior. Multi-byte UTF-8 text and supplementary-plane characters count as one scalar per Unicode character.
+
+### Implementation and tests
+- Rust `SecurityDecisionContract` now uses a validating custom deserializer. Inbound messages over 2,000 Unicode scalar values are rejected before the DTO is returned; `validate()` exposes the same constraint for outbound DTOs, and serialization callers are required to validate before emitting.
+- Python schema tests cover empty, one-character, exactly 2,000 and 2,001 scalar messages, including multibyte CJK and supplementary-plane emoji.
+- Rust tests cover missing field, empty and one-scalar values, exact/over 2,000 multibyte boundaries, supplementary-plane counting and outbound validation.
+- JSON Schema documents the same rule while retaining `maxLength: 2000` and intentionally omitting `minLength`.
+
+### Security boundary and status
+- This is wire-format length validation only. It does not authenticate the decision, bind it to a request/proposal, validate timestamp trust, prove user presence, grant authorization, or enable write/patch/command operations.
+- Exact-current-head CI and independent review are pending. The PR remains draft/open; parent ancestry is diverged and GitHub reports it non-mergeable. Do not merge until exact-head CI, ancestry reconciliation and independent review are complete.
