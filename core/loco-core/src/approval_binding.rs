@@ -35,12 +35,26 @@ pub fn action_digest(action: &ProposedAction) -> Result<String, serde_json::Erro
     Ok(digest.iter().map(|b| format!("{:02x}", b)).collect())
 }
 
+fn decode_hex_nibble(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
 fn decode_hex_digest(hex: &str) -> Result<[u8; 32], ApprovalError> {
-    if hex.len() != 64 { return Err(ApprovalError::InvalidDigestFormat); }
+    let bytes = hex.as_bytes();
+    if bytes.len() != 64 {
+        return Err(ApprovalError::InvalidDigestFormat);
+    }
+
     let mut out = [0u8; 32];
-    for i in 0..32 {
-        let pair = &hex[i*2..i*2+2];
-        out[i] = u8::from_str_radix(pair, 16).map_err(|_| ApprovalError::InvalidDigestFormat)?;
+    for (index, pair) in bytes.chunks_exact(2).enumerate() {
+        let high = decode_hex_nibble(pair[0]).ok_or(ApprovalError::InvalidDigestFormat)?;
+        let low = decode_hex_nibble(pair[1]).ok_or(ApprovalError::InvalidDigestFormat)?;
+        out[index] = (high << 4) | low;
     }
     Ok(out)
 }
@@ -136,5 +150,24 @@ mod tests {
         let action = sample();
         let challenge = ApprovalChallenge { challenge_id: "ch".into(), action_digest: "nope".into(), expires_at_unix: 500 };
         assert_eq!(verify_approval_binding(&challenge, &action, 499), Err(ApprovalError::InvalidDigestFormat));
+    }
+
+    #[test]
+    fn non_ascii_digest_is_rejected_without_panicking() {
+        let action = sample();
+        // 64 UTF-8 bytes, with a multibyte character crossing the first
+        // two-byte hex-pair boundary. Parsing must reject bytes, not slice
+        // the attacker-controlled string at unchecked UTF-8 boundaries.
+        let malformed = format!("aé{}", "a".repeat(61));
+        assert_eq!(malformed.len(), 64);
+        let challenge = ApprovalChallenge {
+            challenge_id: "ch".into(),
+            action_digest: malformed,
+            expires_at_unix: 500,
+        };
+        assert_eq!(
+            verify_approval_binding(&challenge, &action, 499),
+            Err(ApprovalError::InvalidDigestFormat)
+        );
     }
 }
