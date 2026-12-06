@@ -78,3 +78,18 @@ Reviewed PR #177 at current head `fe4116d47ea80f5faa685c0fffde6c4df143cebd`; rev
 TypeScript CI [#47479024222](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47479024222) passed Node 20 and 22, three suites and 47 tests each on the code head. A non-blocking resource-hardening recommendation is to cap per-object or total visited keys to limit transient Set memory amplification from a key-dense 12 MiB frame; coordinate with PR #178's Rust parser budget recommendation.
 
 The live parent is `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #177 is 9 ahead / 26 behind, diverged at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`, and GitHub reports `mergeable=false`. Keep open pending ancestry reconciliation and independent review.
+
+
+## Follow-up hardening — TypeScript sidecar JSON resource budgets — 2026-12-06
+
+A cross-language resource review found that the TypeScript raw-frame duplicate-key scanner enforced the 128-level nesting and 12 MiB frame bounds but did not cap object member counts or array element counts. The scanner retained every decoded key in a per-object `Set<string>`, then performed a second `JSON.parse` that materializes arrays/objects. A key-dense or array-dense frame could therefore amplify transient memory use.
+
+Added limits aligned with the Rust authority parser:
+- 4,096 members per object.
+- 16,384 total object members per frame.
+- 16,384 total array elements per frame, shared across nested arrays.
+- Existing 128-level nesting and 12 MiB frame bounds remain.
+
+Added FakeChild response tests that prove exact per-object and array-element limits are accepted, exact total object-member limit across nested objects is accepted, and limit-plus-one for per-object members, total members and nested array elements is rejected before JSON materialization. The array tests deliberately distribute elements across nested arrays to prove the counter is frame-wide, not per-array.
+
+Implementation commit: `3de297a754f74c056f12dd5f11c8935485eacab5`; tests and boundary refinement commits: `00a0666e31ef2ca60af4f7c0f3d47d5584967096` and `65034bb0605246af6993e5e6983ee7994e7f0cd4`. Exact-head TypeScript CI is pending; prior PR #177 Node 20/22 success predates these resource-budget changes and does not validate them. PR #177 remains open/non-draft and diverged 17 ahead / 26 behind its live parent at this check. Keep it unmerged pending exact-head CI, ancestry reconciliation and independent review.
