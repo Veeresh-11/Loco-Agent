@@ -2878,7 +2878,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/persistent-approval-retention` | PR #89 exact head `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`; review #6202254240. Persistent rows capped 4096; cleanup max 256 consumed/expired/old-epoch rows per issuance in IMMEDIATE transaction; cache cap 1024; transaction→cache lock order; commit failure removes cache. Rust #45326697672 and Contract #45326697669 passed. Blocking: issue()/consume() sample wall/monotonic clocks before IMMEDIATE lock; five-second busy wait can make expiry/cleanup stale. Descendant #90 moves samples post-lock and adds synchronized lock-wait tests; #90 macOS CI still cancelled/incomplete. 4 ahead / 0 behind base `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`, mergeable=true. Keep draft/open; not independently accepted |
 | `security/platform-authenticator-review` | Pending — branch-level source review not yet completed |
 | `security/portable-invalid-character-tests` | Pending — branch-level source review not yet completed |
-| `security/portable-snapshot-path-hardening` | Pending — branch-level source review not yet completed |
+| `security/portable-snapshot-path-hardening` | PR #31 current docs head `2c44f51dbd8e4e5f1db8552c4e3ff79d6ec9da28`; code fix `dc82390deda84e1c714a592e243ed2e9df8af6d1`. Review found Windows superscript reserved aliases COM¹/²/³ and LPT¹/²/³ omitted; fixed six aliases and added bare/extension regressions. Contract/Rust CI on code fix was in progress at last poll; acceptance pending green. Existing ASCII, trailing dot/space, control-char and lexical checks preserved. Evidence in CONTROLLED_WRITE_DESIGN.md at `2c44f51dbd8e4e5f1db8552c4e3ff79d6ec9da28`. Keep draft; exact-head CI and independent review pending |
 | `security/random-approval-challenge-nonce` | Pending — branch-level source review not yet completed |
 | `security/reject-hardlinked-snapshot-targets` | PR #37 exact head `4ff60bd3c0b4691aa8d3df27a5ff928819875045` scoped review complete. Descriptor nlink != 1 rejects multi-link regular files as HardLinkNotAllowed; outside-created/in-workspace hard-link regression present. Strict policy can reject legitimate internal hard links; point-in-time nlink is not atomic provenance proof against concurrent link creation. Descendant #40 adds post-read nlink compare, still best-effort. Contract #44248731131 + Rust #44248731102 passed. One commit ahead/0 behind PR #36, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `8d5b5ef91b59704655b05632caf062d31dc9fa67`. Independent review/policy acceptance/ancestry pending |
 | `security/remove-unused-uuid` | Pending — branch-level source review not yet completed |
@@ -3630,7 +3630,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/persistent-approval-retention` — reconcile current head/review record
 - `security/platform-authenticator-review` — reconcile current head/review record
 - `security/portable-invalid-character-tests` — reconcile current head/review record
-- `security/portable-snapshot-path-hardening` — reconcile current head/review record
+- `security/portable-snapshot-path-hardening` — scoped review identified and fixed superscript Windows device aliases; exact-head Contract/Rust CI pending; independent review pending
 - `security/random-approval-challenge-nonce` — reconcile current head/review record
 - `security/reject-hardlinked-snapshot-targets` — scoped review complete; strict hard-link policy tradeoff and non-atomic race limitation recorded; exact-head CI green; independent review pending
 - `security/remove-unused-uuid` — reconcile current head/review record
@@ -6211,4 +6211,23 @@ Review PR #31 / `security/portable-snapshot-path-hardening` at exact live head `
 ### Repository-wide status
 - Live branch inventory remains 195 unique names; all 195 represented in tracker.
 - **All branches reviewed: NO.** Many platform, policy and integration branches remain pending exact-head source/ancestry review and independent security assessment.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #31 portable Windows path hardening review and fix
+
+- Re-fetched PR #31 at source head `7bbfb77e4068038eade910115db67621704d65ef`; reviewed the component validator, existing path tests and parent PR #30.
+- Confirmed the existing validator handles ASCII reserved device stems, extension forms, control characters, trailing dot/space and lexical traversal. Found a concrete omission: Windows also reserves COM¹/COM²/COM³ and LPT¹/LPT²/LPT³, including extension forms. Microsoft Learn documents these superscript aliases and extension behavior.
+- Fixed the omission on the existing PR branch in commit `dc82390deda84e1c714a592e243ed2e9df8af6d1`: added all six superscript aliases and tests for bare/extension forms. The code fix preserves existing ASCII behavior.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` with the finding/remediation at `2c44f51dbd8e4e5f1db8552c4e3ff79d6ec9da28`; the current PR head is docs-only after the code fix.
+- Exact-head Contract Validation and Rust Core Tests were observed in progress on code head `dc82390d...`; no green result is claimed yet. Re-poll and update this status only after both complete.
+- PR #31 is one commit ahead / 0 behind PR #30 head `ae730c9c92e22d11780c77f095c9f4eec044bb3e` at the previously checked base; refresh current mergeability after CI. No independent security review approval is present.
+- Disposition: source omission fixed; keep PR #31 draft/open pending exact-head Contract/Rust CI and independent review. Lexical path validation remains distinct from OS filesystem confinement.
+
+### Next dependency-order task
+After #31 CI is green, review PR #30 / `security/snapshot-capture-request` at exact live head `ae730c9c92e22d11780c77f095c9f4eec044bb3e`: inspect request construction, path lexical validation and byte-cap boundaries, compare with PR #29, verify exact-head Rust/Contract CI, and update the snapshot security evidence/register.
+
+### Repository-wide status
+- Live branch census: 195 unique branches; all 195 names represented in tracker.
+- **All branches reviewed: NO.** PR #31 now has a concrete code fix, but exact-head CI/independent review remain pending and many other branch rows remain unreviewed.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
