@@ -286,3 +286,12 @@ The Windows VHDX teardown used `$ErrorActionPreference = 'Continue'`, then perfo
 - Live compare against `security/windows-native-root-prototype`: **29 ahead / 18 behind**, status `diverged`, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; GitHub still reports non-mergeable. The count increased from the last recorded 28/18. Connector metadata does not expose a conflict-resolved local tree; a git-enabled graph and resolved-tree audit remains mandatory.
 - Scoped source/workflow re-review found no new blocking defect in the sentinel guard, bounded capture path or cleanup assertions. This is not independent approval. Native Windows SDK/FFI/ABI/NTSTATUS/IOSB/`OBJ_DONT_REPARSE` contract review and atomic-snapshot limitation remain open.
 - Disposition: keep PR #53 draft/open and unaccepted. Exact-current-head Rust/Contract validation, Windows VHDX log inspection, resolved-tree ancestry audit and independent native review remain blockers. No rebase, merge, cherry-pick, force update or branch deletion was performed.
+
+
+## Windows VHDX fixture teardown hardening — 2026-12-06
+
+A current-head workflow review found that teardown detached the VHDX with DiskPart and then unconditionally invoked `mountvol <mountpoint> /D`. The same sequence failed in the PR #131 Windows Server 2022/2025 logs after DiskPart had already detached the VHDX. The PR #53 script also did not explicitly inspect the `mountvol /D` exit status and used a residual query that treated any output as a remaining mount.
+
+The workflow follow-up conditionally invokes `mountvol /D` only when a post-DiskPart `mountvol /L` query positively reports a volume association. It then repeats the query and refuses workspace deletion if a volume association remains. It sets `$PSNativeCommandUseErrorActionPreference = $false` so an expected nonzero native query result for an already-unmounted path can be handled through explicit `$LASTEXITCODE` inspection. DiskPart detach errors, a failed explicit `/D`, a positively reported residual mount, and failed post-delete absence checks remain fatal.
+
+This is workflow-only fixture cleanup hardening; it does not change adapter behavior or the trust boundary. Exact-head Rust Core Tests must execute both real secondary-volume tests and pass teardown on Windows Server 2022 and 2025; Contract Validation must also pass. No current-head CI success is claimed until those runs finish.
