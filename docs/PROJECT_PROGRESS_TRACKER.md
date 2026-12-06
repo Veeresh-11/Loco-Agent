@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `5d607c306a9bc56812d6554fc8751f1bf7d13c37` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `faa4a516173e491dc239e12226aac9aef9c708e9` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4570,7 +4570,7 @@ Every branch below remains pending unless the dated review register explicitly r
 |---|---|---|
 | `architecture/action-contracts` | `c0dc08949f75d055f48c2b68cf2e67d490123136` | PR #10 current-head scoped schema review recorded 2026-12-06; known `message` required-field/2,000-scalar mismatch is addressed on separate PR #183 but not integrated; path regex remains lexical filter only; exact Draft 2020-12 FormatChecker and TS/Python/Rust same-tree validation absent; 16 ahead / 2 behind `architecture/polyglot-foundation`, diverged at `e5baf884`; no independent approval; draft/open. |
 | `architecture/polyglot-foundation` | `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8` | Scoped documentation review complete; independent review/architecture decision pending |
-| `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Workflow-slice remediation CI green; full 83-path branch ledger remains open |
+| `build/authority-native-artifact-matrix` | `4db7885bca697275c601e82c81f414f3e3e98437` | Current-head review updated 2026-12-06: contract ancestry graph mapped; PR #10/#183 resolved-tree blockers and Windows portable-path controls documented. Full 83-path branch ledger remains open; docs-only head has no new CI claim. |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Scoped exact-head review complete; PR #2 closed unmerged; integration/supersession pending |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Scoped finding confirmed; parent exact-head CI fails until child checkout fix is incorporated |
 | `ci/lock-authority-cargo-dependencies` | `823fd21c1ca59579c847720b91e5fa4c00fc6f5f` | Scoped source review complete; stack diverged; reconcile and rerun exact-head CI pending; live head advanced; exact-head delta review pending |
@@ -4587,7 +4587,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
-| `docs/project-progress-tracker` | `5d607c306a9bc56812d6554fc8751f1bf7d13c37` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `faa4a516173e491dc239e12226aac9aef9c708e9` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/tracker-mainline-reconciliation` | `37fe133f6900dc90be72830e608dc3ee1eda24c6` |  Live head advanced from 318c8ae5e5 to b1b2ebd8035fbed2e966db971c4fc5a751af5613; pending exact-head unique-delta review, CI and ancestry refresh | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `feat/macos-bulk-firmlink-preflight` | `d4b5674c0f520fc0264fa8ca858ef038d7796820` | Live head advanced from 54fb2fe35a to d4b5674c0f520fc0264fa8ca858ef038d7796820; pending exact-head unique-delta review, CI and ancestry refresh |
@@ -5058,7 +5058,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 |---|---|---|
 | `architecture/action-contracts` | `c0dc08949f75d055f48c2b68cf2e67d490123136` | PR #10 current-head scoped schema review recorded 2026-12-06; known `message` required-field/2,000-scalar mismatch is addressed on separate PR #183 but not integrated; path regex remains lexical filter only; exact Draft 2020-12 FormatChecker and TS/Python/Rust same-tree validation absent; 16 ahead / 2 behind `architecture/polyglot-foundation`, diverged at `e5baf884`; no independent approval; draft/open. |
 | `architecture/polyglot-foundation` | `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
-| `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Pending full 83-path unique-delta code review; child PR reviews do not complete the parent branch ledger. |
+| `build/authority-native-artifact-matrix` | `4db7885bca697275c601e82c81f414f3e3e98437` | Pending full 83-path unique-delta code review; child PR reviews do not complete the parent branch ledger. |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `ci/lock-authority-cargo-dependencies` | `823fd21c1ca59579c847720b91e5fa4c00fc6f5f` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
@@ -5088,7 +5088,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/project-progress-tracker` | `5d607c306a9bc56812d6554fc8751f1bf7d13c37` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `faa4a516173e491dc239e12226aac9aef9c708e9` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -7041,3 +7041,53 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 4. Continue exact-live-head review from the 198-row Coding Review register. Keep **All branches reviewed: NO** until every current branch has an evidence-backed review and disposition; defer secondary audit/branch cleanup until implementation orders 0–9 are complete.
 
 **Execution result:** PR #183's message-required and Unicode-scalar parity implementation received a current source review and its security design document was updated. No new blocking source defect was confirmed, but exact-head CI, independent approval and ancestry reconciliation remain outstanding. PR #10's schema mismatch is still not integrated. Branch inventory/register remains 198/198; **All branches reviewed remains NO**.
+
+
+
+## Continuation — contract ancestry resolution and Windows path-boundary review — 2026-12-06
+
+### Ordered task executed: resolve PR #10 / PR #183 branch-history relationship
+
+Refreshed live branch/PR metadata and compared the exact current refs. The ancestry result is more specific than the prior generic divergence warning:
+
+- `architecture/polyglot-foundation` head: `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8`.
+- `build/authority-native-artifact-matrix` head before this documentation-only review: `d5133c1e58e54982173035c223a993d6eab8b09f`; its current head after the design-document update is `4db7885bca697275c601e82c81f414f3e3e98437`.
+- Those parent branches share merge base `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`. Artifact-matrix is 517 ahead / 2 behind architecture. The architecture-only delta is an 11-line change to `docs/security/POLYGLOT_THREAT_MODEL.md`.
+- PR #10 head `c0dc08949f75d055f48c2b68cf2e67d490123136` is 16 ahead / 2 behind its declared architecture parent, diverged at `e5baf884...`. Its actual first six contract commits end at `a9fc23f1906fd002ad99fe0e51579052d76fe57c`.
+- Artifact-matrix and PR #10 share the later merge base `a9fc23f...`. From that point, artifact-matrix has 511 unique commits and PR #10 has 10 unique commits. The ten PR #10 commits are `4443d310`, `6c574624`, `13e2a4a3`, `c5db47b2`, `1ff77898`, `5fc0cfe6`, `507537df`, `9fbe6310`, `9ed6d8d4`, and `c0dc0894`. Their relevant delta covers the stricter action path lexical filter, expiry/challenge semantics, audit detail bounds and contract docs/example. The read-file and patch examples are identical in both trees.
+- PR #183 head `9aa97094458bfcd89d1f6d68eea6263311136693` shares merge base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3` with the artifact-matrix branch. It is 17 ahead / 4 behind the parent at `d5133c1...`; its unique delta modifies the security-decision schema, Python tests, Rust DTO and security design document. The four parent-only commits must remain in the resolved history.
+- PR #10 and PR #183 are not direct descendants. The safe foundation is the current artifact-matrix tree because it carries the Rust implementation, consumer tests and current CI stack used by PR #183. The integration must preserve the architecture-only threat-model update, bring in PR #10's ten unique commits, then apply PR #183's message/length changes to the combined security-decision contract. No cherry-pick, retarget, rebase or merge was executed in this planning pass.
+
+### Newly identified cross-branch blocker: `expiresAt` schema/DTO mismatch
+
+- PR #10's security-decision schema requires `expiresAt` for every decision and its contract README documents that every decision expires.
+- The artifact-matrix Rust `SecurityDecisionContract`, including PR #183's current implementation, still has `expires_at: Option<String>`. Its `optional_wire_fields_are_omitted_when_absent` test explicitly serializes a decision without `expiresAt`.
+- Therefore, integrating only PR #183's required-`message` and 2,000 Unicode-scalar fixes into PR #10 would still permit Rust to emit a decision rejected by the resolved schema.
+- Posted the cross-branch finding on PR #10: [comment #7456783099](https://github.com/Veeresh-11/Loco-Agent/pull/10#issuecomment-7456783099). Before integration acceptance, align Rust DTOs, constructors, callers and tests with the already documented expiry requirement (or deliberately revise schema/docs if that requirement is withdrawn). No silent mismatch.
+
+### Next Coding Review part executed: Rust Windows portable path / ADS / device namespace boundary
+
+Reviewed the current artifact-matrix source:
+- `portable_path.rs` blob `251415ac450c7f43bd1c0c1c525e9867aea26f1a`: rejects colon, backslash, NUL, rooted paths, dot segments, trailing dot/space, invalid punctuation and DOS device-name stems, including superscript COM/LPT variants. Existing tests include ADS `file:stream`, `CON.txt`, `com².log`, and backslash forms.
+- `windows_root_handle.rs` blob `d0c2a52fc4ffab7375f8dfb57a530d8e1ae3211f`: each component passes through the shared portable validator; the trusted root parser accepts only a volume-GUID root and tests reject DOS/mounted-folder and UNC roots. Component tests reject `file:stream`, `CON.txt`, slash/backslash and trailing-dot forms.
+- `patch_validation.rs` blob `2612e797112b8b7a60ae6ab520fe18ce1491c26d` has a separate narrow target-header lexical filter rejecting colon/backslash/rooted/dot-segment forms.
+- `path_validation.rs` blob `e17faa6418160679c419328c7b7eb86afdeb1659` is a legacy canonicalization helper; it does not call the portable-path validator and explicitly is not race-free authorization. It must not be treated as the Windows ADS/device namespace boundary.
+- **Review result:** no blocking bypass was confirmed in the reviewed Windows handle-relative component-validation path. Current generic checks reject the extended device namespace/ADS syntax, but exact extended spellings are not all explicit in the regression table. Add explicit test cases for `\\\\?\\GLOBALROOT\\Device\\...`, `\\\\.\\PhysicalDrive0`, and `\\??\\C:\\...` in a test-only follow-up. This is regression hardening, not a claim that current code accepts these paths.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` on `build/authority-native-artifact-matrix`; documentation commit `4db7885bca697275c601e82c81f414f3e3e98437`. No source code changed and no new CI result is claimed.
+
+### Branch census and Coding Review register
+
+- Re-fetched both branch API pages: 100 + 98 = **198 live branches**. The existing Coding Review register contains **198 unique branch rows**, with **0 missing** and **0 stale** branch names.
+- The only live-head differences before this tracker update were the artifact-matrix branch (advanced by the design-document review) and the tracker self-row. Updated all existing artifact-matrix rows to `4db7885...`; refreshed tracker self-rows to the immediately preceding tracker head `faa4a516...`.
+- **All branches reviewed: NO.** Complete 198/198 inventory is not completion of source review, exact-head CI, ancestry or independent security acceptance. Many existing rows remain pending in the Coding Review register.
+- PR #10 and PR #183 remain draft/open. No branch was rebased/force-updated, no PR merged or closed, no branch deleted, and no privileged approval/write/patch/command capability enabled.
+
+### Next execution order
+
+1. Resolve the `expiresAt` parity blocker by making the Rust DTO, constructors, callers and tests require caller-supplied expiry consistent with PR #10's schema; retain message requiredness and 2,000 Unicode-scalar enforcement from PR #183.
+2. Build the combined contract tree on the latest artifact-matrix foundation, preserving the two architecture-parent-only docs commits, PR #10's ten unique contract commits and PR #183's four-file message/length delta. Keep the current PRs open until the resolved tree exists and its exact diff is reviewed.
+3. Run Draft 2020-12 schema validation with `FormatChecker`, Python schema tests, Rust DTO tests and TypeScript consumer contract tests against the same combined tree. Then run exact-head Rust Core Tests and Contract Validation.
+4. Add explicit extended Windows device namespace spellings to the existing portable-path and Windows component regression tables; do not treat lexical rejection as filesystem containment or race resistance.
+5. Continue exact-live-head review of the 198-row Coding Review register. Keep **All branches reviewed: NO** until every live branch has evidence-backed review and disposition; defer secondary audit/cleanup until implementation orders 0–9 are complete.
+
+**Execution result:** The PR #10 / PR #183 ancestry was mapped to a common contract base and a safe integration order was documented. A second concrete contract mismatch (`expiresAt` optional in Rust but required by PR #10 schema) was found and reported. The Windows portable-path boundary was reviewed; no current bypass was confirmed, with explicit namespace regression cases recommended. Tracker and security design document were updated. The combined implementation and exact-head CI remain pending; **All branches reviewed: NO**.
