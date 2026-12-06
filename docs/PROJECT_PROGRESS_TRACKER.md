@@ -5109,7 +5109,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `fix/audit-event-contract-parity` | `9870073f71f7fea3ac7383c7f309a6eabad73fab` |  Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `fix/authority-action-pin-validation-checkout` | `bc774e6ccbc6bb9861e922486feb72972d80af18` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/canonical-proposal-id-validation` | `93804740750a37d364361691ff040afb49ab46cb` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
-| `fix/linux-snapshot-exact-read-length` | `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
+| `fix/linux-snapshot-exact-read-length` | `6ab216edf9dcffc9bbe9bce7aaa09c37fa5a90ba` | Exact-live-head source review complete: code head `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6`, source blob `618be90fd003c1c7c89d306330ff089e784148e2`. Checked conversion + exact captured-byte/initial-metadata length gate is correctly placed after bounded read and before post-read metadata/snapshot construction; helper tests cover zero/exact/short/over-length. Exact-head Rust Core Tests #47486604976 passed Ubuntu/macOS/Windows and Contract Validation #47486605136 passed. No blocking source defect; reader-level short-read injection is a useful test enhancement. PR #62 remains draft/open, no independent approval; GitHub now reports mergeable=false. Against live PR #61 head `e7dab6d...`: 10 ahead/22 behind, diverged at `8ece642...`; stack reconciliation required. F-01 mount policy and atomic-snapshot limitation remain open. |
 | `fix/macos-diagnostic-probe-record-bounds` | `14471ad8bdf5b0b4c84c6134398d621bb1e9fb08` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/macos-diagnostic-probe-record-bounds-v2` | `8e27b53a034ff23e897b294ff888eef5a9330894` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/native-filesystem-fixture-cleanup` | `ad5d077fc0b8827c55ea69a29dcb6a0da888e108` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
@@ -7777,3 +7777,45 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 5. Do not merge/close PRs or delete branches until implementation roadmap tasks and the final secondary audit are complete.
 
 **Execution result:** The deterministic replacement-overlap regression and parent PR #42 source review are recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md` (commit `4f66f31bec7994becd21b213da75b5136cedd69c`) and this tracker update. The test-oracle gap is addressed in the PR #43 child branch, but exact-head CI and stack reconciliation remain pending. A final Rust ownership sanity check found and corrected the moved replacement-fixture value by cloning it into the writer thread; the final code head is `f63d7ee33a45a0f2d811b48e19e09ed8268bbcee`. **All branches reviewed remains NO.**
+
+
+## Continuation — PR #43 CI status refresh and PR #62 exact-live-head Linux read review — 2026-12-06
+
+### PR #43 follow-up CI check
+
+- Rechecked current PR #43 head `4f66f31bec7994becd21b213da75b5136cedd69c` and the underlying test code commit `f63d7ee33a45a0f2d811b48e19e09ed8268bbcee`.
+- GitHub Actions returned no push, pull-request or default-event workflow runs for either commit. Rust Core Tests and Contract Validation therefore remain **unverified/pending** for the deterministic replacement test. No pass is inferred from earlier commits.
+- PR #43 remains open/draft and GitHub reports `mergeable=false`. No PR was retargeted, merged or closed.
+
+### Next Coding Review executed: PR #62 / `fix/linux-snapshot-exact-read-length`
+
+- Reviewed current code head `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6`; Linux adapter source blob `618be90fd003c1c7c89d306330ff089e784148e2`. The current PR branch head after review-document commits is `6ab216edf9dcffc9bbe9bce7aaa09c37fa5a90ba`.
+- The checked `usize` → `u64` conversion fails closed on conversion failure. The capture path bounds the initial file size, performs a bounded read, rejects over-limit bytes, then requires captured length to equal initial opened-handle metadata length before post-read metadata comparison and contract construction.
+- Existing tests cover empty/exact/short/over-length predicate values. They test the helper directly rather than injecting a real short-read I/O result; a reader-level truncation test is a useful follow-up. The check does not make reads atomic.
+- Exact code-head Rust Core Tests [#47486604976](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486604976) passed Ubuntu, macOS and Windows. Contract Validation [#47486605136](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486605136) passed.
+- PR #62 has no inline review threads and only an author-associated COMMENTED review; independent approval remains outstanding. It remains draft/open. GitHub currently reports `mergeable=false`.
+- PR #62's recorded base is `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`; the live PR #61 head is `e7dab6d7f39916b17253d79323fd498fbff9149e`. Comparing current PR #62 branch head `6ab216edf9dcffc9bbe9bce7aaa09c37fa5a90ba` to the live base gives 10 ahead / 22 behind, diverged at merge base `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`. Do not accept the stack based solely on the earlier compare against the stale base.
+- F-01 Linux mount/bind-mount policy remains open because descendant `openat2` resolution still omits `RESOLVE_NO_XDEV`; do not add that flag without a documented bind-mount compatibility decision and real privileged mount tests.
+
+### Documents updated
+
+- `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` updated on PR #62 branch (final documentation commit `6ab216edf9dcffc9bbe9bce7aaa09c37fa5a90ba`).
+- `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` updated on PR #62 branch (commit `c41ea5c402f674e6f8b48724b1c2c8eb5ea91f5d`).
+- This tracker updated to record the current branch head, exact source blob, CI run IDs, review scope, residual test gap, and live ancestry divergence.
+
+### Branch census and review completion
+
+- Fresh complete branch census: **200 live branches / 200 unique names** (100 + 100 + 0).
+- Existing Coding Review register: **200 unique branch names**, with zero missing and zero stale names against the live inventory. Historical duplicate rows remain in the long-running tracker.
+- **All branches reviewed: NO.** Name coverage does not equal exact-live-head source review. Outstanding branches still require unique-delta review, inherited-finding disposition, applicable CI, ancestry and independent review as relevant.
+- No PR was merged or closed, no branch deleted, and no privileged capability enabled.
+
+### Next execution order
+
+1. Reconcile PR #62's 10-ahead/22-behind divergence with live PR #61 before further stack acceptance; preserve both review documents and inspect unique commits before any rebase/retarget.
+2. Obtain a valid exact-head CI trigger/result for PR #43's deterministic test. Keep CI pending until both Rust Core Tests and Contract Validation run successfully.
+3. Add a reader-level short-read/truncation test for PR #62 if it can be introduced without weakening the deterministic predicate coverage.
+4. Continue the next pending branch in the Coding Review register. Keep **All branches reviewed: NO** until every live branch has a dated evidence-backed current-head disposition.
+5. Keep all related PRs draft/open and defer merges/branch cleanup until roadmap implementation and the final secondary audit are complete.
+
+**Execution result:** PR #62's exact-live-head source review is complete and exact-head CI is green on Ubuntu/macOS/Windows plus Contract Validation. The current stack is still not merge-ready due 10/22 ancestry divergence, unresolved F-01, and missing independent approval. PR #43's exact-head CI remains pending because no workflow runs exist for its current head. **All branches reviewed: NO.**
