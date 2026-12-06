@@ -78,3 +78,7 @@ Each language must test the three vectors above and at least these boundaries:
 
 Any change to prefix, tags, field order, integer encoding, optional markers, or string encoding requires a new digest version (e.g. v2). Never silently change v1. Contract versioning and digest-format versioning are related but independent.
 
+
+### Unicode scalar input validity
+
+All string fields must contain well-formed Unicode scalar values before UTF-8 encoding. TypeScript must reject unpaired UTF-16 high or low surrogates rather than allowing `TextEncoder` to replace them with U+FFFD. Python UTF-8 encoding rejects surrogate code points, and Rust `str` cannot represent invalid UTF-8. Valid supplementary-plane characters such as emoji remain accepted and encode as their ordinary UTF-8 byte sequence.
