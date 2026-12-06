@@ -1,5 +1,5 @@
 /** Canonical LOCO action digest v1 helper. See contracts/action-digest-v1.md */
-const PREFIX = new TextEncoder().encode("LOCO-ACTION-DIGEST-V1\0");
+const PREFIX = new TextEncoder().encode("LOCO-ACTION-DIGEST-V1\\0");
 const encoder = new TextEncoder();
 
 function join(...parts: Uint8Array[]): Uint8Array {
@@ -9,9 +9,23 @@ function join(...parts: Uint8Array[]): Uint8Array {
   for (const part of parts) { out.set(part, offset); offset += part.length; }
   return out;
 }
+
+/** Accept safe JS numbers or bigint for the complete unsigned 64-bit domain. */
 function u64(value: number | bigint): Uint8Array {
+  let integer: bigint;
+  if (typeof value === "number") {
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new RangeError("u64 number must be a safe nonnegative integer; use bigint for larger values");
+    }
+    integer = BigInt(value);
+  } else {
+    integer = value;
+  }
+  if (integer < 0n || integer > 0xffffffffffffffffn) {
+    throw new RangeError("u64 out of range");
+  }
   const out = new Uint8Array(8);
-  new DataView(out.buffer).setBigUint64(0, BigInt(value), false);
+  new DataView(out.buffer).setBigUint64(0, integer, false);
   return out;
 }
 function stringBytes(value: string): Uint8Array {
@@ -21,14 +35,14 @@ function stringBytes(value: string): Uint8Array {
 function optionalString(value?: string | null): Uint8Array {
   return value == null ? Uint8Array.of(0) : join(Uint8Array.of(1), stringBytes(value));
 }
-function optionalU64(value?: number | null): Uint8Array {
+function optionalU64(value?: number | bigint | null): Uint8Array {
   return value == null ? Uint8Array.of(0) : join(Uint8Array.of(1), u64(value));
 }
 
 export type CanonicalAction =
-  | { type: "read_file"; path: string; max_bytes?: number | null }
+  | { type: "read_file"; path: string; max_bytes?: number | bigint | null }
   | { type: "propose_patch"; path: string; patch: string; expected_target_sha256?: string | null }
-  | { type: "run_command"; executable: string; args: string[]; working_directory?: string | null; timeout_ms?: number | null };
+  | { type: "run_command"; executable: string; args: string[]; working_directory?: string | null; timeout_ms?: number | bigint | null };
 
 export function canonicalActionBytes(action: CanonicalAction): Uint8Array {
   let body: Uint8Array;
