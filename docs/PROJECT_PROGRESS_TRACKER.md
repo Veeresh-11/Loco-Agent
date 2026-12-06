@@ -7254,3 +7254,39 @@ The cross-branch blocker identified in the previous continuation was implemented
 - Exact-head Rust Core Tests #47646845100 passed 9/9 platform jobs.
 - Exact-head Authority Native Artifact Builds [#47646845025](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47646845025) completed successfully, including all four native target builds and `Package VSIX with native authority artifacts`.
 - All required CI/build workflows are green on candidate head `5120d7de0354537ae329b0b4645160fdb18e9d9d`. PR #197 remains draft/open and mergeable=true, but it is not accepted for merge: the v1 expiry DTO is not wired into the current v2 runtime, no decision TTL/freshness policy is defined, and independent security review remains outstanding.
+
+
+
+## Continuation — current-head contract integration review and register refresh — 2026-12-06
+
+### Coding review completed: PR #197 / `integration/security-decision-contract-resolved`
+
+- Reviewed all 14 changed files at exact candidate head `5120d7de0354537ae329b0b4645160fdb18e9d9d`: contract README and three schemas, approval-required example, three Python schema tests, Rust security-decision DTO, TypeScript sidecar client and tests, architecture protocol note, controlled-write design, and polyglot threat model.
+- Review comment posted on [PR #197](https://github.com/Veeresh-11/Loco-Agent/pull/197) (comment #7457170598). This is an author-associated scoped review, **not independent approval**.
+- No blocking new defect was confirmed in the scoped review. Review notes:
+  1. The documented runtime gap is real and must remain a blocker: Rust protocol v2 still emits the five-field `SecurityDecision`, and TypeScript still consumes that shape; the v1 expiry/challenge DTO is not active in the v2 handler.
+  2. The TypeScript Unicode-scalar counter correctly counts valid surrogate pairs and rejects malformed pairs; add an explicit lone-low-surrogate and mixed BMP/supplementary boundary vector in a follow-up.
+  3. The action path regex is a lexical prefilter only. Platform-specific ADS/device namespace rejection, filesystem containment and race resistance remain native Rust responsibilities.
+  4. JSON Schema timestamp format/requiredness does not prove timestamp authenticity, temporal ordering or replay protection.
+- Exact-head CI was re-fetched and confirmed on `5120d7de0354537ae329b0b4645160fdb18e9d9d`: Contract Validation #47646845152 success; TypeScript CI #47646845186 success on Node 20/22; Rust Core Tests #47646845100 success 9/9; Authority Native Artifact Builds #47646845025 success including all four target builds and VSIX packaging.
+- Before this scoped review, PR #197 had no submitted reviews or inline threads. The review comment is not a GitHub APPROVE review. PR #197 remains draft/open; no merge, closure, or branch deletion.
+
+### PR #51 / Windows root-gate checkpoint
+
+- Rechecked PR #51: design-only, draft/open, current design states handle-bound NTFS allowlisting and selected-mounted-folder-root rejection. These resolve the prior specification ambiguities only; no workflow run exists for its current head and descendant PR #52 carries the implementation evidence. Keep separate from implementation acceptance.
+
+### Branch census / Coding Review register status
+
+- Current tracker snapshot still records 199 live branch names and 199 register rows, with 0 missing and 0 stale names at the last full paginated census. A fresh branch-name search in this pass confirmed the first 100 names; the paginated remainder was not independently re-enumerated in this review, so retain 199 as the latest complete census rather than claiming a new complete census.
+- **All branches reviewed: NO.** Register coverage is not full exact-head source review, ancestry/unique-commit review, CI applicability, or independent security approval. Pending branches remain pending in the existing Coding Review register.
+- No PRs merged/closed and no branches deleted. No approval, workspace write, patch-apply or command-execution capability enabled.
+
+### Next execution order
+
+1. Define the versioned runtime decision freshness contract: choose an authority-owned clock source and failure semantics, define a documented TTL policy, enforce `issuedAt < expiresAt`, challenge expiry no later than decision expiry, request/proposal correlation, action digest binding and replay handling. Do not infer a decision TTL from the separate 300-second approval-challenge maximum.
+2. Implement that contract together in the Rust protocol-v2 handler and TypeScript consumer; add cross-language vectors, missing/expired/malformed timestamp tests, stale/replayed request tests and clock-failure fail-closed tests.
+3. Add lone-low-surrogate and mixed Unicode scalar boundary vectors to the TypeScript message validator test suite.
+4. Reconcile PR #183's missing exact-head CI separately; PR #197's CI does not retroactively validate PR #183.
+5. Continue exact-live-head reviews in the 199-row Coding Review register. Keep **All branches reviewed: NO** until every live branch has an evidence-backed source/ancestry/CI/review disposition. Keep secondary repository-wide PR/branch audit and cleanup after delivery orders 0–9.
+
+**Execution result:** PR #197 received a 14-file scoped review; exact-head Contract Validation, TypeScript CI, 9/9 Rust Core Tests, and native artifact/VSIX workflow are confirmed green. No new blocker beyond the already documented runtime-expiry/freshness integration gap was established. The required freshness implementation remains the next task. Branch review remains incomplete; **All branches reviewed: NO**.
