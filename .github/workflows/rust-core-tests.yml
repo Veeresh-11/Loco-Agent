@@ -273,6 +273,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
+          # mountvol /L returns a nonzero status when the directory has no mount association.
+          # Treat that expected native status as data and inspect $LASTEXITCODE explicitly.
+          $PSNativeCommandUseErrorActionPreference = $false
           $workspace = Join-Path $env:RUNNER_TEMP 'loco-windows-workspace'
           $mountpoint = (Join-Path $workspace 'mounted') + '\'
           $vhd = Join-Path $env:RUNNER_TEMP 'loco-ntfs-mount-test.vhdx'
