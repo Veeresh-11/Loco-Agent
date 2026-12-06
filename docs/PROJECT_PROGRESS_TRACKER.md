@@ -6714,3 +6714,35 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 3. Add deterministic tests for revoke-before-consume, same-root re-register, stale handle, EOF/shutdown and concurrent revoke/consume; run exact-head Rust Core Tests and Contract Validation on supported platforms.
 4. Re-run exact-head workflows for PR #193, obtain independent security review, and reconcile the PR #149 design branch with its live base before any integration.
 5. Continue the remaining Coding Review queue and retain **All branches reviewed: NO** until every live branch has an evidence-backed current-head disposition.
+
+## Continuation — exact-head freshness validation and approval lifecycle review — 2026-12-06
+
+### PR #193 — pre-acquisition snapshot freshness
+- Rechecked live PR #193: current head `013a10912977e646099fca3133e8a3328958c0e4`.
+- Exact-head Contract Validation [#47620945813](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47620945813): **passed**.
+- Exact-head Rust Core Tests [#47620945793](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47620945793): **passed all nine configured jobs**.
+- Source review of the four-file diff: each Linux/macOS/Windows adapter samples `process_monotonic_now()` at the first operation in `capture()` and passes that same timestamp to `CapturedWorkspaceSnapshot::new_at`. No production-code defect confirmed in this scoped review.
+- Test gap remains: the PR changes no test files; there is no deterministic delayed-adapter regression proving that acquisition latency consumes the freshness budget on each platform. Existing synthetic timestamp boundary tests do not alone prove native adapters wire the pre-acquisition sample correctly.
+- No formal review submissions or inline review threads found. Keep PR #193 draft/open pending that regression and independent security review.
+
+### Approval lifecycle / protocol v2.1 cross-check — PRs #150/#151
+- Reviewed the current PR #150 patch and stacked PR #151 handler implementation, including `workspace_registry.rs`, `approval_store.rs`, `authority_protocol_v2.rs`, `authority_protocol_v21.rs`, `authority_protocol_v2_session.rs`, `bin/loco_authority/authority_v2.rs`, and `tests/sidecar_stdio.rs`.
+- Correction to the previous tracker wording: PR #151 **does** instantiate an in-memory `ApprovalStore`, issue and consume registration-scoped challenges, and call `revoke_registration` after a successful workspace revoke in the v2.1 handler. This support exists only in the v2.1 handler; v2.0 remains unchanged for compatibility.
+- PR #150 scopes challenges by SHA-256 of the opaque wire workspace handle. The registry maps handle → adapter and exposes no separate registration-generation identifier. This does not satisfy the design requirement for an independently Rust-owned registration identity.
+- **Confirmed lifecycle gap:** in `run_v21`, EOF returns `Ok(())` directly from the frame loop. The approval store is dropped with the function, but no explicit transaction invalidates pending registration-bound challenges on EOF. Shutdown drops registry and store, but there is no single atomic session-wide invalidation operation. Same-root re-registration is not represented as a first-class operation and no test asserts invalidation by registration generation.
+- **Confirmed ordering risk in revoke:** handler removes the registry adapter first, then calls `approvals.revoke_registration`. If the store operation fails, the workspace is already revoked while pending challenges remain stored until expiry/process-epoch rotation. Future capture fails because the adapter is gone, but registry/store invalidation is not atomic.
+- Existing tests cover matching/wrong handle, legacy-consumer bypass, atomic scope insertion, explicit revoke invalidation, stale capture, replay, and a subprocess revocation/re-registration scenario. They do not establish generation semantics, EOF invalidation within the store lifetime, store-failure atomicity, or concurrent revoke/consume.
+- PR #151's claims should be narrowed until same-root re-registration and lifecycle failure paths are explicitly tested. Its older exact-head CI in the PR description is not validation of newer source successors unless the run commit matches the live head. No independent review is present on PR #149.
+  
+### Repository branch inventory refresh
+- The branch-page response in this check was incomplete/truncated for a reliable deduplicated count. Preserve the last fully verified tracker count of **195 branches**; mark a fresh census pending rather than inventing a number.
+- **All branches reviewed: NO.** Inventory coverage, exact-head source review and independent security acceptance are separate states.
+
+### Next execution order
+1. Add deterministic delayed-adapter freshness regression coverage for PR #193 (or a focused descendant), using a controlled monotonic clock so tests do not sleep; assert the pre-acquisition sample is the timestamp retained by snapshots on Linux/macOS/Windows.
+2. Correct approval lifecycle design/implementation: create a Rust-owned registration-generation ID at registration; bind each challenge to that generation; maintain active generation state; define atomic revoke ordering; explicitly invalidate pending challenges on revoke, shutdown and EOF; define same-root re-registration as a new generation; add failure and replay tests.
+3. Re-run exact-head Rust Core Tests, Contract Validation and TypeScript CI for integrated #150/#151 descendants; reconcile live branch ancestry before promotion.
+4. Update PR #151 claims to match evidence and retain the prototype-only boundary. Obtain independent review.
+5. Refresh the complete paginated branch census and every coding-review row by exact head SHA; keep **All branches reviewed: NO** until every branch has an evidence-backed source/ancestry/CI/acceptance disposition.
+
+**Execution result:** PR #193 exact-head Rust 9/9 and Contract Validation are green. Scoped review confirms source behavior and records the deterministic test gap. PR #150/#151 review corrected an earlier overstatement: v2.1 issue/consume and explicit revoke hooks exist, but stable registration generation, EOF invalidation and atomic registry/store revocation remain incomplete. No PR was merged or closed, no branch deleted, and privileged approval/write/patch/command capability remains disabled.
