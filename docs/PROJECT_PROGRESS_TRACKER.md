@@ -6527,3 +6527,26 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 2. Complete the #191 push-only workflow-trigger verification after merge/integration to its intended protected branch.
 3. Resume exact-head review of the next pending Windows/native branch and update its separate security document as well as the Coding Review register.
 4. Continue the 193-branch review backlog; preserve **All branches reviewed: NO** until every live head has an evidence-based review and disposition.
+| `fix/rust-authority-duplicate-json-key-rejection` | `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0` | Scoped exact-head parser review complete; no blocking duplicate-key correctness defect; member-count budget and sibling-object positive controls pending; no exact-head CI; 5 ahead / 11 behind live parent, diverged, mergeable=false; independent review pending |
+
+## Continuation — PR #178 duplicate-key parser current-head review — 2026-12-06
+
+### Coding Review register reconciliation
+- Re-fetched both GitHub REST branch pages: **193 live branches, 193 unique names**. No branch was missing from the live inventory snapshot; the 193-row Coding Review register remains a review queue, not evidence of completed review.
+- Updated the existing Coding Review row for `fix/rust-authority-duplicate-json-key-rejection` to exact head `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0` and recorded the current scoped review, missing exact-head CI, resource-hardening follow-ups, live-parent divergence and independent-review requirement.
+- **All branches reviewed: NO.** The 193 current branch heads have not all received complete source, ancestry, CI and independent-review disposition. Do not close/delete branches before the final secondary audit.
+
+### PR #178 — Rust protocol v2 duplicate JSON-key parser
+- Reviewed exact current head `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0`; changed files are `core/loco-core/src/bin/loco_authority/authority_v2.rs` and `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- No blocking duplicate-key correctness defect was confirmed: the raw-frame visitor scans before Value/DTO construction, compares decoded keys, traverses nested arrays/objects, caps nesting at 128, rejects trailing input and is used for hello plus subsequent frames. Existing handler regressions cover duplicate hello/envelope/nested proposal keys, escaped-equivalent keys and excessive nesting.
+- Two hardening items remain: add a per-object (preferably total) member/key budget with exact-boundary tests, and add positive controls proving identical key names in distinct sibling objects / separate objects inside arrays are accepted.
+- No exact-head Rust Core Tests, Contract Validation or native-artifact workflow runs were returned for `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0`. Earlier green runs #47385982026, #47385982025 and #47385981932 are on older parser code head `b1b6f5a973b90238ae04536e543389eb19b99fe2`; they are not current-head evidence.
+- Declared base compare is 5 ahead / 0 behind. Live parent `build/authority-native-artifact-matrix` is `d5133c1e58e54982173035c223a993d6eab8b09f`; PR #178 is 5 ahead / 11 behind, diverged at merge base `470594de78c4271734e57d9e2ff886ea05ae4bdf`, and GitHub reports `mergeable=false`. Existing review submissions are author-associated COMMENTs; no independent approval or inline threads are present.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` on the PR branch with the exact-head review and disposition (commit `c8635b95ce55343e0e03b06c174db0ea336de8a1`).
+- **Disposition:** scoped review complete; keep PR #178 draft/open. Do not merge until member-budget hardening, sibling-object positive controls, exact-head CI, live-parent ancestry reconciliation and independent security review pass. Protocol v2 remains read-only; no privileged write capability is enabled.
+
+### Next execution order
+1. Implement the bounded object-member/total-member guard and sibling-object positive controls on a dedicated follow-up branch/PR; run Rust Core Tests and Contract Validation at the exact head.
+2. Rebase/reconcile PR #178 against the current parent and re-run all required CI; obtain independent security review.
+3. Continue the next pending exact-head branch from the 193-row Coding Review register, refreshing branch SHA, unique diff, PR threads, CI and ancestry before disposition.
+4. Keep **All branches reviewed: NO** until every live branch has evidence-backed review and final secondary-audit disposition.
