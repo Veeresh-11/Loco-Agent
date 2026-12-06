@@ -1242,3 +1242,58 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 6. Obtain independent native/security and dependency reviews separately; reconcile parent stacks and complete secondary audit before cleanup.
 
 **Execution result:** PR #177 mutation-race fix committed and regression added, but exact-head TypeScript CI is not yet present; remediation is implemented, not validated/approved. PR #178 reviewed; resource-budget and positive-scope tests remain the next code task. Branch census refreshed; **all branches reviewed: NO**. No PR was merged/closed, no branch deleted, and no production capability was enabled.
+
+
+## Execution update — 2026-12-06 (PR #178 member-budget hardening and current branch census)
+
+### Default-branch source of truth
+- Revalidated repository default branch: `main`.
+- `docs/PROJECT_PROGRESS_TRACKER.md` is **not present on main**. It remains on the open/draft tracker proposal branch associated with PR #148. The maintained default-branch roadmap/status record is this file: `docs/PROJECT_ROADMAP.md`. Continue updating this mainline roadmap until the tracker PR is properly reconciled and merged; do not cite the branch-only tracker as canonical on main.
+- Current main head observed during this check: `29b5c0f83a6d33ebe55ef94dd88b09562f7c3ea6`.
+
+### PR #178 — Rust duplicate-key parser resource budget
+- Current PR head: `c8635b95ce55343e0e03b06c174db0ea336de8a1`, branch `fix/rust-authority-json-member-budgets`.
+- The exact current source was re-fetched and reviewed. It now defines:
+  - `MAX_JSON_OBJECT_MEMBERS = 4_096`;
+  - `MAX_JSON_TOTAL_MEMBERS = 16_384`;
+  - a per-object count local to each `visit_map`;
+  - a shared `Rc<Cell<usize>>` total-member counter propagated through nested objects and arrays;
+  - checked arithmetic and fail-closed errors before accepting member counts beyond either limit.
+- Regression tests now cover exact per-object and total-member boundaries, each limit plus one, repeated names in distinct sibling objects, and repeated names in separate objects within arrays. Duplicate detection remains scoped to an individual JSON object.
+- The pre-existing raw-frame scan still runs before `serde_json::Value` construction, decodes keys before comparison, checks nesting depth (128), rejects trailing content, and covers initial hello plus subsequent frames.
+- **Implementation status: present in current branch source. Validation status: pending.** The exact-current-head workflow lookup returned no PR/push runs. Earlier Rust/Contract/Native Artifact runs #47385982026, #47385982025 and #47385981932 were on earlier code head `b1b6f5a973b90238ae04536e543389eb19b99fe2`; they are not exact-head evidence for the member-budget changes.
+- Integration remains blocked: declared base SHA `470594de78c4271734e57d9e2ff886ea05ae4bdf`; live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`. Current compare is 9 ahead / 11 behind, diverged, merge base `470594de78c4271734e57d9e2ff886ea05ae4bdf`; GitHub reports mergeable=false. No independent review approval is present; recorded reviews are author-associated COMMENTs.
+- **Disposition:** member-budget and positive-control remediation implemented, but not validated or accepted. Keep PR #178 draft/open pending exact-head Rust Core Tests and Contract Validation, parent-stack reconciliation, independent security review, and final security audit.
+
+### PR #182 — canonical action digest shared vectors: scoped next review
+- Reviewed current PR metadata and complete patch. The PR adds a shared JSON fixture with normative SHA-256 vectors, consumed by TypeScript Jest, Node 24 contract test, Python unittest and Rust tests. It covers UTF-8 byte-length behavior, absent vs present-empty optional values, empty vs one-empty argument, argument order, field changes and action variants.
+- The initial workflow gap was explicitly addressed in PR #182: Contract Validation invokes the Python test, Jest roots include `contracts/examples`, and TypeScript path filters include `contracts/examples/**` and `contracts/fixtures/**`.
+- A scoped source concern remains for follow-up: the fixture currently declares `read_file_variant` and `run_command_variant` with different action types but identical canonical payload fields/encoding in this vector pair (both hash to the same value in the fixture). The fixture's own `distinctPairs` includes this pair, so equal digests would correctly fail the intended assertion; re-check whether its stored expected values were recalculated and whether the type-specific tags are included by all language implementations. Do not accept until cross-language exact vector parity has run.
+- Latest exact head observed in PR metadata: `6f15b760e88f10650844a82dbdabe1afe9f8a8fe`; exact-head CI lookup has no run for this documentation successor. Earlier code-head results #47479092819 (Contract), #47479092891 (Rust 9/9), and #47479092923 (Native Artifact Builds) were reported for `fb93608d8282e620b51f78aa9fde7b9e3e3b19f9`; later workflow wiring head `9d31db13430df34207bbb298932af3dd8f496b32` had only GitGuardian success at its last recorded check. Fresh exact-head Contract Validation and TypeScript Node 20/22 remain required.
+- PR #182 remains draft/open; branch ancestry is diverged against live parent `build/authority-native-artifact-matrix` (16 ahead / 4 behind from its declared base comparison; mergeable=false). Keep pending exact-head tests, ancestry reconciliation and independent security review.
+
+### Refreshed repository inventory — 2026-12-06
+- Re-fetched branches across pages 1–2: **194 branches** (100 + 94).
+- Re-fetched all-state PR records across three pages: **190 PR records**. The three-page result includes 190 records (100 + 90); open PRs across two pages: **70 open**.
+- **185 branch heads** match an exact PR head SHA. Nine branches do not have an exact PR-head match:
+  1. `ci/native-filesystem-platform-matrix` — `480ac803f27096606724b09a6cb49918a32ca53e`; PR #113 is closed at a stale head.
+  2. `design/authority-approval-issue-consume-contract` — `25c15b442f1afa2994caed2039b7735a5cff9bfa`; no exact PR head match.
+  3. `feat/macos-bulk-firmlink-preflight-rebase` — `bf2d918a761f8b2ef5f93316674f293a63046e80`; no exact PR head match.
+  4. `fix/typescript-sidecar-ci-scope` — `590ba5c5462223b21e85e6484357f7fbbed32e81`; no exact PR head match.
+  5. `impl/authority-approval-protocol-v21-rebased` — `8f5bdc351896962d052058353cdf33acf88e1aa5`; no exact PR head match.
+  6. `main` — `29b5c0f83a6d33ebe55ef94dd88b09562f7c3ea6`; expected baseline, not a feature branch.
+  7. `security/approval-snapshot-binding` — `94f73c4163f2e9e3fa520e780b00f77cf4d65309`; no exact PR head match.
+  8. `test/linux-tmpfs-workspace-root` — `27e565bd3da80b797766ad2cb27aad648e7416b3`; PR #118 is closed at a stale head.
+  9. `test/windows-sdk-abi-probe` — `e8ad9e7925d31c399d00e16d8d586fd27d176520`; PR #117 is closed at a stale head.
+- Branch/PR head matching is inventory only, not a code review. Existing exact-SHA review evidence applies only to the SHA it identifies.
+- **All branches reviewed: NO.** Continue the exact-head review queue; do not delete unmatched branches until their unique commits, PR history, dependencies and preservation status have been checked. Do not create a PR for `main`.
+
+### Updated next execution queue
+1. **PR #178:** run exact-head Rust Core Tests and Contract Validation; verify member-budget tests; reconcile its 9-ahead/11-behind parent divergence; request independent review.
+2. **PR #177:** exact-head TypeScript Node 20/22 compile/Jest/lint for proposal snapshot remediation at `01f5d1d8ae79f9bd481ead790fc0aa2d89b1ea5b`; then reconcile 26-commit parent divergence and obtain independent review.
+3. **PR #182:** execute Python/Jest/Node 24/Rust shared-vector tests on exact current head; inspect distinct action-variant pair and enforce the normative tag/variant encoding consistently.
+4. **PR #183:** decide and document empty/message-length/Unicode semantics; align schema/Rust and shared boundary tests if bounded/non-empty is required; rerun relevant exact-head checks.
+5. Review the nine unmatched/stale-head branches listed above, prioritizing approval snapshot binding, issue/consume contract, protocol v2.1 rebase and sidecar CI scope.
+6. Continue independent native/security/dependency review, reconcile stacked ancestry, and run the full secondary audit before merging or cleanup.
+
+**Execution result:** PR #178 member-count budget and positive controls are implemented at current head but exact-head CI is not yet verified; integration remains diverged and independent review is pending. Branch census refreshed to 194; 185 exact branch-head/PR-head matches and nine unmatched/stale-head entries. **All branches reviewed: NO.** No PR was merged or closed, no branch was deleted, and no privileged write, patch, command, approval grant or execution-token capability was enabled.
