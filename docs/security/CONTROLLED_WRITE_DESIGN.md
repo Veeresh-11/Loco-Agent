@@ -41,3 +41,22 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #43 snapshot replacement stress success assertion — 2026-12-06
+
+Reviewed PR #43 at exact head 8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca. Its one-file diff adds a successful_captures counter and requires at least one successful capture after the 100-iteration capture loop.
+
+### Result and finding
+- The added assertion closes one narrow hole in parent PR #42: the stress test can no longer pass if every capture attempt fails under contention.
+- Remaining test-coverage gap: the shared Barrier only releases the writer and reader at approximately the same start point. It does not prove the capture loop executes while the writer is still replacing the target. The writer can complete all 100 write/rename iterations before the reader is scheduled; the reader can then capture the final stable file, increment successful_captures and satisfy the new assertion. Therefore the test still does not establish that a successful capture occurred during active replacement.
+- This is a test-oracle gap, not evidence of a production snapshot defect. The payload assertions still reject bytes other than the two complete known payloads, verify byte_length, and call validate_snapshot_payload for each successful capture.
+- Recommended correction: introduce deterministic phase coordination (ideally a test-only capture seam around descriptor acquisition/read) so the test can prove the writer is actively replacing the path while a capture is in flight, then assert at least one successful capture in that overlap window. A longer loop, sleep or shared-start barrier alone is not sufficient proof.
+
+### Exact-head validation and ancestry
+- Exact PR head 8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca has Contract Validation #44249713422 and Rust Core Tests #44249713472 completed successfully. The Linux job #134617113898 reports the stress test passed; macOS and Windows matrix jobs also passed. Green CI proves the test passes, not that its synchronization guarantees actual overlap.
+- PR #43 is one commit ahead / zero behind its declared parent PR #42 head 12354f7e0cbc2a941f93fe3987f9276625b6712d; merge base equals declared base. Parent PR #42 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports PR #43 mergeable=true, but this does not close the test-coverage finding or constitute independent security approval.
+
+### Disposition
+Keep PR #43 open/draft pending deterministic overlap proof and independent review. Do not treat successful_captures > 0 as proof of capture-during-replacement. No production adapter behavior changed and no privileged capability is enabled.
