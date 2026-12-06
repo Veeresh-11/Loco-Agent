@@ -2853,7 +2853,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/canonical-action-digest-v1` | Pending — branch-level source review not yet completed |
 | `security/controlled-write-design` | Pending — branch-level source review not yet completed |
 | `security/cross-language-contract-verification` | Pending — branch-level source review not yet completed |
-| `security/fifo-snapshot-rejection-test` | Pending — branch-level source review not yet completed |
+| `security/fifo-snapshot-rejection-test` | PR #39 exact head `4e50bc372ba1c3ea27a525737da2712fe09e4118` scoped review complete. libc::mkfifo test creates no-writer FIFO and requires InvalidFileType; production adapter's inherited OFlags::NONBLOCK is applied before metadata inspection. Contract #44248944561 + Rust #44248944508 passed (Ubuntu/macOS/Windows); Ubuntu test passed, suite 87/0/0. Non-blocking test hardening: missing per-test timeout/subprocess guard could hang CI if NONBLOCK regresses. One commit ahead/0 behind PR #38, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `c2463a09fca71234328affc363bb8f08130a09a7`. Keep draft; independent review/ancestry pending |
 | `security/glob-minimatch-node20-candidate` | Pending — branch-level source review not yet completed |
 | `security/invalidate-approval-challenges-on-restart` | Pending — branch-level source review not yet completed |
 | `security/isolate-vsce-node22-toolchain` | Pending — branch-level source review not yet completed |
@@ -3605,7 +3605,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/canonical-action-digest-v1` — reconcile current head/review record
 - `security/controlled-write-design` — reconcile current head/review record
 - `security/cross-language-contract-verification` — reconcile current head/review record
-- `security/fifo-snapshot-rejection-test` — reconcile current head/review record
+- `security/fifo-snapshot-rejection-test` — scoped review complete; current FIFO rejection and CI green; explicit timeout guard is non-blocking hardening; independent review pending
 - `security/glob-minimatch-node20-candidate` — reconcile current head/review record
 - `security/invalidate-approval-challenges-on-restart` — reconcile current head/review record
 - `security/isolate-vsce-node22-toolchain` — reconcile current head/review record
@@ -6053,4 +6053,24 @@ Review PR #39 / `security/fifo-snapshot-rejection-test` at exact live head `4e50
 ### Repository-wide status
 - Live branch census: 195 unique branch names; all 195 names represented in tracker; zero missing.
 - **All branches reviewed: NO.** The snapshot branch chain is a small subset; many other branch rows remain pending exact-head review, ancestry and independent security assessment.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #39 Linux FIFO nonblocking regression review
+
+- Re-fetched PR #39 at exact head `4e50bc372ba1c3ea27a525737da2712fe09e4118`; the two changed files are the crate manifest (libc dev-dependency) and Linux snapshot adapter FIFO test.
+- Confirmed the production adapter uses OFlags::RDONLY | CLOEXEC | NONBLOCK before metadata inspection and rejects non-regular targets as InvalidFileType. The test creates a FIFO with libc::mkfifo, provides no writer, captures it and requires InvalidFileType.
+- Exact-head Contract Validation #44248944561 and Rust Core Tests #44248944508 passed; Ubuntu/macOS/Windows jobs completed successfully. Ubuntu job #134614610718 shows fifo_target_is_rejected_without_blocking passed; suite result 87 passed / 0 failed / 0 ignored.
+- Non-blocking test-harness hardening: if O_NONBLOCK is removed, this in-process test may block indefinitely because it has no explicit per-test timeout or subprocess guard. Current CI confirms present behavior completes, but this should be improved so a regression fails promptly rather than relying on the workflow timeout.
+- No production defect found in this PR's test/dependency delta. The O_NONBLOCK production behavior is inherited from PR #38.
+- PR #39 is 1 commit ahead / 0 behind parent PR #38 head `c5c851a902f9514c8505492fc60edc2afefba7a5`; merge base equals base. No formal review submissions or inline threads; GitHub reports mergeable=true. Independent security review remains pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `c2463a09fca71234328affc363bb8f08130a09a7`, updated the coding-review row/queue, and posted findings on PR #39.
+- Disposition: scoped review complete; keep PR #39 draft/open pending independent review and full ancestry review.
+
+### Next dependency-order task
+Review parent PR #38 / `security/nonblocking-snapshot-open` at exact live head `c5c851a902f9514c8505492fc60edc2afefba7a5`. Inspect the production O_NONBLOCK open flag, openat2 path constraints, error mapping and interaction with FIFO/special-file metadata checks; compare with PR #37, verify exact-head Rust/Contract CI and update the Linux snapshot security document/register.
+
+### Repository-wide status
+- Live branch census remains 195 unique names; all 195 names represented in the tracker.
+- **All branches reviewed: NO.** This snapshot chain review does not complete the remaining branch inventory. Preserve pending branches and independent security gates.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
