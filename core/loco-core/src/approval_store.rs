@@ -18,6 +18,9 @@ pub const MAX_APPROVAL_TTL_SECONDS: u64 = 300;
 pub const MAX_OUTSTANDING_APPROVAL_CHALLENGES: usize = 1024;
 pub const MAX_PERSISTED_APPROVAL_CHALLENGES: u64 = 4096;
 pub const APPROVAL_RETENTION_BATCH_SIZE: u64 = 256;
+pub const MAX_APPROVAL_DATABASE_BYTES: u64 = 16 * 1024 * 1024;
+pub const MAX_APPROVAL_WAL_BYTES: u64 = 1024 * 1024;
+pub const APPROVAL_WAL_AUTOCHECKPOINT_PAGES: u32 = 128;
 
 #[derive(Debug)]
 pub enum StoreError {
@@ -28,6 +31,7 @@ pub enum StoreError {
     InvalidChallenge,
     CapacityExceeded,
     PersistentCapacityExceeded,
+    StorageLimitExceeded,
     Binding(ApprovalError),
     Clock(ApprovalClockError),
     AlreadyConsumedOrExpired,
@@ -100,6 +104,27 @@ fn persistent_capacity_reached(tx: &rusqlite::Transaction<'_>) -> Result<bool, S
     Ok(persisted_challenge_count(tx)? >= MAX_PERSISTED_APPROVAL_CHALLENGES)
 }
 
+/// Apply SQLite page and journal bounds to one connection. The database
+/// page ceiling is hard; the WAL journal limit is enforced when SQLite can
+/// reset/truncate the WAL after checkpointing (long-lived readers can delay it).
+fn configure_storage_limits(conn: &Connection) -> Result<(), StoreError> {
+    let page_size: u64 = conn.pragma_query_value(None, "page_size", |row| row.get(0))?;
+    if page_size == 0 {
+        return Err(StoreError::StorageLimitExceeded);
+    }
+    let max_pages = (MAX_APPROVAL_DATABASE_BYTES / page_size).max(1);
+    conn.pragma_update(None, "max_page_count", max_pages)?;
+    conn.pragma_update(None, "journal_size_limit", MAX_APPROVAL_WAL_BYTES)?;
+    conn.pragma_update(None, "wal_autocheckpoint", APPROVAL_WAL_AUTOCHECKPOINT_PAGES)?;
+
+    let page_count: u64 = conn.pragma_query_value(None, "page_count", |row| row.get(0))?;
+    let configured_max: u64 = conn.pragma_query_value(None, "max_page_count", |row| row.get(0))?;
+    if page_count > max_pages || configured_max > max_pages {
+        return Err(StoreError::StorageLimitExceeded);
+    }
+    Ok(())
+}
+
 pub struct ApprovalStore {
     conn: Connection,
     clock: Arc<dyn ApprovalClock>,
@@ -127,9 +152,10 @@ impl ApprovalStore {
         process_epoch: String,
     ) -> Result<Self, StoreError> {
         conn.busy_timeout(Duration::from_secs(5))?;
+        conn.execute_batch("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;")?;
+        configure_storage_limits(&conn)?;
         conn.execute_batch(
-            "PRAGMA journal_mode = WAL;
-             PRAGMA foreign_keys = ON;
+            "PRAGMA foreign_keys = ON;
              CREATE TABLE IF NOT EXISTS approval_challenges (
                 challenge_id TEXT PRIMARY KEY,
                 action_digest TEXT NOT NULL,
@@ -196,6 +222,16 @@ impl ApprovalStore {
             return Err(StoreError::InvalidChallenge);
         }
         let challenge_id = generate_challenge_id().map_err(StoreError::Entropy)?;
+        let digest = action_digest(action).map_err(|_| StoreError::InvalidChallenge)?;
+
+        // Acquire SQLite's write reservation before sampling time. A busy wait
+        // must not consume the challenge TTL or make the cleanup cutoff stale.
+        // Keep the database-transaction -> deadline-cache-mutex lock order.
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
+
+        // Clock failures return before any row/cache mutation; dropping tx rolls
+        // back the write transaction.
         let now = self.clock.now_unix_seconds().map_err(StoreError::Clock)?;
         let monotonic_now = self.clock.monotonic_now().map_err(StoreError::Clock)?;
         let monotonic_deadline = monotonic_now.checked_add(Duration::from_secs(ttl_seconds)).ok_or(StoreError::InvalidChallenge)?;
@@ -203,17 +239,12 @@ impl ApprovalStore {
         if expires_at_unix > i64::MAX as u64 {
             return Err(StoreError::InvalidChallenge);
         }
-        let digest = action_digest(action).map_err(|_| StoreError::InvalidChallenge)?;
+        prune_persistent_challenges(&tx, now, &self.process_epoch)?;
         let challenge = ApprovalChallenge {
             challenge_id,
             action_digest: digest,
             expires_at_unix,
         };
-        // Always acquire SQLite's write reservation before the shared deadline
-        // mutex. consume follows the same lock order, preventing lock inversion.
-        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
-        prune_persistent_challenges(&tx, now, &self.process_epoch)?;
         if persistent_capacity_reached(&tx)? {
             // Commit bounded cleanup even when admission is denied, allowing
             // subsequent requests to make progress through old rows.
@@ -246,16 +277,16 @@ impl ApprovalStore {
         if !is_valid_challenge_id(challenge_id) {
             return Err(StoreError::InvalidChallenge);
         }
+        // Acquire the write reservation before sampling time or reading state.
+        // SQLite busy waits must not let a challenge pass using stale timestamps.
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
+
         let now_unix = self.clock.now_unix_seconds().map_err(StoreError::Clock)?;
         let monotonic_now = self.clock.monotonic_now().map_err(StoreError::Clock)?;
         if now_unix > i64::MAX as u64 {
             return Err(StoreError::InvalidChallenge);
         }
-
-        // Acquire the write reservation before reading challenge state. This
-        // serializes concurrent consumers across independent SQLite connections.
-        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
         let record: Option<(String, u64, Option<u64>, String)> = tx.query_row(
             "SELECT action_digest, expires_at, consumed_at, process_epoch FROM approval_challenges WHERE challenge_id=?1",
             params![challenge_id],
@@ -337,6 +368,54 @@ mod tests {
         }
     }
 
+    fn test_store_pair_at(now: u64) -> (tempfile::TempDir, ApprovalStore, ApprovalStore, Arc<TestClock>) {
+        let directory = tempfile::tempdir().unwrap();
+        let database = directory.path().join("approval-lock-wait.sqlite");
+        let clock = Arc::new(TestClock::new(now));
+        let epoch = "shared-test-process-epoch".to_string();
+        let first = ApprovalStore::initialize_with_epoch(
+            Connection::open(&database).unwrap(),
+            clock.clone(),
+            epoch.clone(),
+        ).unwrap();
+        let second = ApprovalStore::initialize_with_epoch(
+            Connection::open(&database).unwrap(),
+            clock.clone(),
+            epoch,
+        ).unwrap();
+        (directory, first, second, clock)
+    }
+
+    struct TestBusyHook {
+        entered: std::sync::mpsc::Sender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+        notified: bool,
+    }
+
+    static TEST_BUSY_HOOK: OnceLock<Mutex<Option<TestBusyHook>>> = OnceLock::new();
+    static TEST_BUSY_HOOK_LOCK: Mutex<()> = Mutex::new(());
+
+    fn test_busy_handler(_retry_count: i32) -> bool {
+        let hook = TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None));
+        let mut guard = hook.lock().unwrap();
+        let Some(state) = guard.as_mut() else { return false; };
+        if !state.notified {
+            state.notified = true;
+            let _ = state.entered.send(());
+        }
+        state.release.recv().is_ok()
+    }
+
+    fn install_lock_wait_handshake(
+        store: &ApprovalStore,
+        entered: std::sync::mpsc::Sender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+    ) {
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() =
+            Some(TestBusyHook { entered, release, notified: false });
+        store.conn.busy_handler(Some(test_busy_handler)).unwrap();
+    }
+
     fn sample_action() -> ProposedAction {
         ProposedAction::RunCommand {
             executable: "echo".into(), args: vec!["hello".into()],
@@ -379,6 +458,134 @@ mod tests {
             store.consume(&challenge.challenge_id, &action),
             Err(StoreError::AlreadyConsumedOrExpired)
         ));
+    }
+
+    #[test]
+    fn consume_rechecks_expiry_after_waiting_for_immediate_transaction() {
+        use std::sync::mpsc;
+        use std::time::Duration as StdDuration;
+
+        let _busy_guard = TEST_BUSY_HOOK_LOCK.lock().unwrap();
+        let (_directory, mut issuer, mut consumer, clock) = test_store_pair_at(100);
+        let action = sample_action();
+        let challenge = issuer.issue(&action, 10).unwrap();
+
+        let blocker = issuer.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        install_lock_wait_handshake(&consumer, entered_tx, release_rx);
+
+        let challenge_id = challenge.challenge_id.clone();
+        let worker = std::thread::spawn(move || consumer.consume(&challenge_id, &action));
+        entered_rx.recv_timeout(StdDuration::from_secs(5))
+            .expect("consumer must signal that SQLite is waiting for the write lock");
+
+        clock.set(110);
+        clock.advance_monotonic(10_000);
+        drop(blocker);
+        release_tx.send(()).unwrap();
+
+        assert!(matches!(
+            worker.join().unwrap(),
+            Err(StoreError::AlreadyConsumedOrExpired)
+        ));
+        assert!(!issuer.is_consumed(&challenge.challenge_id).unwrap());
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() = None;
+    }
+
+    #[test]
+    fn issue_starts_wall_and_monotonic_ttl_after_lock_wait() {
+        use std::sync::mpsc;
+        use std::time::Duration as StdDuration;
+
+        let _busy_guard = TEST_BUSY_HOOK_LOCK.lock().unwrap();
+        let (_directory, mut blocker_store, mut issuer, clock) = test_store_pair_at(100);
+        let blocker = blocker_store.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        install_lock_wait_handshake(&issuer, entered_tx, release_rx);
+
+        let action = sample_action();
+        let worker = std::thread::spawn(move || {
+            let result = issuer.issue(&action, 10);
+            (issuer, result)
+        });
+        entered_rx.recv_timeout(StdDuration::from_secs(5))
+            .expect("issuer must signal that SQLite is waiting for the write lock");
+
+        clock.set(150);
+        clock.advance_monotonic(50_000);
+        drop(blocker);
+        release_tx.send(()).unwrap();
+
+        let (mut issuer, challenge) = {
+            let (issuer, result) = worker.join().unwrap();
+            (issuer, result.unwrap())
+        };
+        assert_eq!(challenge.expires_at_unix, 160);
+        clock.set(159);
+        clock.advance_monotonic(9_999);
+        assert!(issuer.consume(&challenge.challenge_id, &sample_action()).is_ok());
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() = None;
+    }
+
+    #[test]
+    fn issue_clock_failure_rolls_back_without_persisting_a_challenge() {
+        let (mut store, clock) = test_store_at(100);
+        clock.fail_with(ApprovalClockError::ClockMovedBackward);
+        assert!(matches!(
+            store.issue(&sample_action(), 10),
+            Err(StoreError::Clock(ApprovalClockError::ClockMovedBackward))
+        ));
+        let count: u64 = store.conn.query_row(
+            "SELECT COUNT(*) FROM approval_challenges", [], |row| row.get(0),
+        ).unwrap();
+        assert_eq!(count, 0);
+    }
+
+    #[test]
+    fn file_store_configures_database_and_wal_limits() {
+        let directory = tempfile::tempdir().unwrap();
+        let database = directory.path().join("bounded.sqlite");
+        let store = ApprovalStore::open(&database).unwrap();
+        let page_size: u64 = store.conn.pragma_query_value(None, "page_size", |row| row.get(0)).unwrap();
+        let max_pages: u64 = store.conn.pragma_query_value(None, "max_page_count", |row| row.get(0)).unwrap();
+        let journal_limit: u64 = store.conn.pragma_query_value(None, "journal_size_limit", |row| row.get(0)).unwrap();
+        let autocheckpoint: u32 = store.conn.pragma_query_value(None, "wal_autocheckpoint", |row| row.get(0)).unwrap();
+        assert!(max_pages * page_size <= MAX_APPROVAL_DATABASE_BYTES);
+        assert!(max_pages * page_size + page_size > MAX_APPROVAL_DATABASE_BYTES);
+        assert_eq!(journal_limit, MAX_APPROVAL_WAL_BYTES);
+        assert_eq!(autocheckpoint, APPROVAL_WAL_AUTOCHECKPOINT_PAGES);
+    }
+
+    #[test]
+    fn oversized_existing_database_fails_initialization_closed() {
+        let directory = tempfile::tempdir().unwrap();
+        let database = directory.path().join("oversized.sqlite");
+        {
+            let conn = Connection::open(&database).unwrap();
+            conn.execute("CREATE TABLE oversized(payload BLOB NOT NULL)", []).unwrap();
+            let payload = vec![0x33u8; (MAX_APPROVAL_DATABASE_BYTES + 1024 * 1024) as usize];
+            conn.execute("INSERT INTO oversized(payload) VALUES (?1)", params![payload]).unwrap();
+        }
+        let result = ApprovalStore::open(&database);
+        assert!(matches!(result, Err(StoreError::StorageLimitExceeded)));
+    }
+
+    #[test]
+    fn database_page_limit_rejects_growth_past_configured_ceiling() {
+        let directory = tempfile::tempdir().unwrap();
+        let database = directory.path().join("page-limit.sqlite");
+        let store = ApprovalStore::open(&database).unwrap();
+        let result = store.conn.execute(
+            "CREATE TABLE storage_pressure(payload BLOB NOT NULL)", [],
+        );
+        assert!(result.is_ok());
+        let payload = vec![0x5au8; (MAX_APPROVAL_DATABASE_BYTES + 1024 * 1024) as usize];
+        let insert = store.conn.execute(
+            "INSERT INTO storage_pressure(payload) VALUES (?1)", params![payload],
+        );
+        assert!(insert.is_err(), "SQLite must reject writes beyond max_page_count");
     }
 
     #[test]
@@ -585,4 +792,62 @@ mod tests {
         assert_ne!(first_succeeded, second_succeeded, "exactly one consumer must succeed");
         assert!(issuer.is_consumed(&challenge.challenge_id).unwrap());
     }
+
+    #[test]
+    fn subprocess_restart_invalidates_previous_process_challenge() {
+        const DATABASE_ENV: &str = "LOCO_APPROVAL_RESTART_TEST_DATABASE";
+        const CHALLENGE_ENV: &str = "LOCO_APPROVAL_RESTART_TEST_CHALLENGE";
+
+        // Child-process mode: public open() creates a fresh process epoch and
+        // must reject the challenge issued by the parent process.
+        if let Ok(database) = std::env::var(DATABASE_ENV) {
+            let challenge_id = std::env::var(CHALLENGE_ENV)
+                .expect("parent must supply the challenge ID");
+            let mut store = ApprovalStore::open(database).unwrap();
+            assert!(matches!(
+                store.consume(&challenge_id, &sample_action()),
+                Err(StoreError::AlreadyConsumedOrExpired)
+            ));
+            return;
+        }
+
+        let directory = tempfile::tempdir().unwrap();
+        let database = directory.path().join("approval-process-restart.sqlite");
+        let mut parent_store = ApprovalStore::open(&database).unwrap();
+        let challenge = parent_store.issue(&sample_action(), 60).unwrap();
+
+        // Re-execute this exact test in a separate test-harness process. This
+        // exercises the public process_epoch() OnceLock path rather than
+        // simulating a restart by injecting two epoch strings in one process.
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("--exact")
+            .arg("approval_store::tests::subprocess_restart_invalidates_previous_process_challenge")
+            .arg("--nocapture")
+            .env(DATABASE_ENV, &database)
+            .env(CHALLENGE_ENV, &challenge.challenge_id)
+            .output()
+            .unwrap();
+
+        assert!(
+            output.status.success(),
+            "child process failed; stdout: {}; stderr: {}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let child_stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(
+            child_stdout.contains("1 passed"),
+            "child process did not execute exactly one test; stdout: {}; stderr: {}",
+            child_stdout,
+            String::from_utf8_lossy(&output.stderr)
+        );
+
+        // The child rotated the persisted epoch. The parent's old store handle
+        // must now fail closed rather than continuing as the active authority.
+        assert!(matches!(
+            parent_store.consume(&challenge.challenge_id, &sample_action()),
+            Err(StoreError::StaleRuntime)
+        ));
+    }
+
 }
