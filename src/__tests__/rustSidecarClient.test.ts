@@ -13,8 +13,8 @@ class FakeChild extends EventEmitter {
   mode: 'normal' | 'wrong-id' | 'wrong-proposal-id' | 'duplicate-envelope-key' | 'duplicate-escaped-envelope-key' | 'duplicate-decision-key' | 'excessive-nesting' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation'];
   workspaceHandle = 'a'.repeat(64);
-  lastHelloRequest?: Record<string, any>;
-  lastEvaluationProposal?: Record<string, any>;
+  lastHelloRequest?: Record<string, unknown>;
+  lastEvaluationProposal?: unknown;
 
   releaseHello(): void {
     if (!this.lastHelloRequest) throw new Error('No stalled hello request to release.');
