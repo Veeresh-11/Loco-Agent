@@ -5088,7 +5088,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/project-progress-tracker` | `52cced03ab98632d49fd4918da9e2f498a09ef5c` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `9ab968fc683f5e3bf5a00e7670433449b285ae2a` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5143,7 +5143,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `investigate/macos-stat-firmlink-flags` | `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `main` | `370e1152cbfc24f487058d22045fff9f42fab89c` |  Mainline baseline: full source/security and release-readiness review pending; main is not exempt from the final audit. | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/action-approval-binding` | `73c59fe3141f568ae48144793e10a76f671541ba` | PR #15 scoped review and source fix complete. Original attacker-controlled UTF-8 digest slice panic fixed with byte-oriented ASCII hex parsing; tests cover malformed non-ASCII no-panic, mixed-case ASCII hex, and 63/65-byte lengths. Exact source/test head `e4693e15c8a2b799b5e0f8e1cc54f004e5046bcd`; Rust Core Tests #47648769807 passed Ubuntu, macOS and Windows. README follow-up makes current live branch head `73c59fe3141f568ae48144793e10a76f671541ba`; no source changes after tested head. Compare 10 ahead / 0 behind declared base, clean common base; PR #15 remains draft/open, mergeable=true. No independent security approval. Prototype blockers: no challenge authentication, replay/one-time consumption, authority-owned clock, explicit challenge bounds or cross-language canonical encoding. |
-| `security/approval-monotonic-deadlines` | `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/approval-monotonic-deadlines` | `9a7c4f38ccb8bf5c067d741e386fcf87d6eb52bc` | PR #86 scoped review found unbounded retention of expired entries in process-global `MONOTONIC_DEADLINES`; expired unconsumed challenges were never removed. Fixed by pruning expired entries before insertion and removing the accessed expired entry; regression test added. Source fix `9d48fdfa369f91714eb3c289daf350443f031717`; security note updated, live branch head `9a7c4f38ccb8bf5c067d741e386fcf87d6eb52bc`. No exact-head workflow run returned yet. Compare 13 ahead / 1 behind declared base, diverged at `4763e74c...`; GitHub mergeable=false. Hard cap for simultaneously live deadlines remains unimplemented; independent security review pending. Draft/open. |
 | `security/approval-snapshot-binding` | `94f73c4163f2e9e3fa520e780b00f77cf4d65309` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/approval-store-concurrent-consumption` | `d2aa4476c85337b64376b4b9eafae101c3173e0c` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `security/approval-store-input-bounds` | `a92416b43e1a4755c20ea3b264130848770c10c6` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
@@ -7418,3 +7418,34 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 - Review comment: [#7457276406](https://github.com/Veeresh-11/Loco-Agent/pull/15#issuecomment-7457276406); final CI follow-up: [#7457316205](https://github.com/Veeresh-11/Loco-Agent/pull/15#issuecomment-7457316205).
 
 **Final execution result:** The next pending branch review (PR #15) found a concrete panic/denial-of-service condition in digest parsing. The decoder was hardened, regression tests were added, and the exact source/test-head Rust matrix passed on all three operating systems. Documentation, PR discussion and the Coding Review row were updated. The approval-binding feature remains a non-production prototype because authentication, replay consumption, trusted time, explicit bounds and cross-language canonicalization remain unresolved. The PR stays draft/open. The live branch inventory remains 200/200 with zero missing/stale register entries. **All branches reviewed: NO.** No PR merged/closed and no branch deleted.
+
+
+## Continuation — PR #86 monotonic deadline retention review — 2026-12-06
+
+### PR #86 — approval monotonic deadline map
+
+- Continued to the next pending Coding Review entry, `security/approval-monotonic-deadlines`, PR [#86](https://github.com/Veeresh-11/Loco-Agent/pull/86).
+- Reviewed the complete current three-file delta: `approval_clock.rs`, `approval_store.rs`, and `APPROVAL_TRUST_BOUNDARY.md`; also checked inherited PR #85 process-epoch behavior, tests, current base and CI evidence.
+- Found a resource-retention defect: the process-global `MONOTONIC_DEADLINES` map removed entries only after successful consumption. Expired challenges that were never consumed remained in memory indefinitely, so repeated issue/abandon cycles caused unbounded retained map entries despite the 300-second maximum TTL.
+- Fixed the issue on the branch: prune all expired deadlines before inserting a newly issued challenge; remove a particular expired entry when consume observes it has expired. Added a regression test proving expired entries are pruned while live entries remain.
+- Source fix commit: `9d48fdfa369f91714eb3c289daf350443f031717`. Updated the security trust-boundary document; latest branch head is `9a7c4f38ccb8bf5c067d741e386fcf87d6eb52bc`.
+- Posted the scoped finding/fix and acceptance blockers to [PR #86](https://github.com/Veeresh-11/Loco-Agent/pull/86#issuecomment-7457335467).
+- Exact-head workflow lookup returned no Rust Core Tests or Contract Validation runs for source commit `9d48fdfa...`. Previous PR #86 workflow results predate the fix and are not validation evidence.
+- Current compare with declared base `security/invalidate-approval-challenges-on-restart`: 13 ahead / 1 behind, diverged at `4763e74c1e5c761e5e064d46340587188d0b3523`. GitHub reports mergeable=false; ancestry must be reconciled before merge. PR #86 remains draft/open.
+- Remaining resource concern: pruning bounds retention duration but does not impose a hard cap on simultaneously live entries or issuance rate. A reviewed outstanding-challenge count/resource policy is still needed. The store remains a prototype and is not authenticated user approval.
+
+### Branch census and review coverage
+
+- Re-enumerated all live branch pages: **200 unique live branches**. The full Coding Review register still contains **200 unique rows**, with **0 missing** and **0 stale** names.
+- Updated the existing `security/approval-monotonic-deadlines` row to the latest branch head and recorded the scoped finding/fix, CI gap and ancestry blocker.
+- **All branches reviewed: NO.** Two additional scoped reviews were completed in this continuation (PR #15 and PR #86), but the remaining register branches still need their own evidence-backed review and disposition.
+- No PR merged/closed and no branch deleted.
+
+### Next execution order
+
+1. Obtain exact-head Rust Core Tests and Contract Validation for PR #86's current source fix. If the workflows are not triggered, diagnose the Actions trigger/permission path; do not transfer older run results.
+2. Resolve PR #86's 13-ahead / 1-behind ancestry divergence and add a reviewed cap for outstanding live monotonic deadlines before acceptance.
+3. Continue to the next pending approval branch in the Coding Review register: `security/approval-snapshot-binding`; inspect exact live delta, inherited snapshot-binding findings, CI and ancestry.
+4. Continue the full 200-row Coding Review register. Keep **All branches reviewed: NO** until every live branch has source, ancestry, CI applicability and review disposition evidence.
+
+**Execution result:** PR #86 received a scoped review and an unbounded expired-deadline retention defect was fixed with regression coverage. The trust-boundary document, PR discussion and tracker were updated. Exact-head CI is not yet available, branch ancestry remains diverged and the active-deadline count remains uncapped; PR #86 stays draft/open. Inventory is 200/200 with zero missing/stale rows. **All branches reviewed remains NO.**
