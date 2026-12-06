@@ -5908,3 +5908,46 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 - Latest paginated live census: **192 branches**. Canonical Coding Review register: **192 rows**, 0 missing, 0 stale.
 - Updated PR #59 and #70 rows to their current review-document heads and actual validation state.
 - **All branches reviewed: NO.** Several Windows native branches still require exact-head code review, CI, ancestry reconciliation and independent native approval; the broader cross-platform/security review queue remains open.
+
+
+
+## Continuation execution — Windows native review reconciliation — 2026-12-06
+
+### PR #51 — trusted Windows root acquisition design gate
+- Re-fetched the live PR at head `25fad5b61eea19113c4e2f11b216765024cf07ad`. The current design states that filesystem admission is bound to the retained volume-GUID root handle using `GetVolumeInformationByHandleW`, with an exact NTFS-only allowlist and fail-closed behavior. It explicitly rejects a selected workspace that is itself a mounted-folder root unless the resolver preserves and traverses the containing-volume mount-point component.
+- The specification-level findings are resolved, but this is documentation only. It does not implement the resolver or prove native behavior. No exact-head workflow, formal review submission or inline thread was returned. PR #51 remains draft/open; independent Windows-native review and downstream implementation evidence remain required.
+
+### PR #52 — trusted root and relative-directory prototype
+- Current source-equivalent head: `a011062146f225b095d70f371c58d6fb30e47db4`; current documentation head: `e00dcde4605837d44be0ef7ea7a904792aac9b30`; later PR metadata head `63f999c9143a9b4b817415a49ce67bec3554081e` includes a documentation-only update according to the PR description.
+- Exact validation for the source-equivalent implementation: Rust Core Tests [#47474130173](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474130173) passed Ubuntu, Windows and macOS; Contract Validation [#47474130265](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47474130265) passed. A later documentation-head run pair [#47489414759](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47489414759) and [#47489414752](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47489414752) also passed according to the PR's evidence. The Windows job exercised the secondary NTFS VHDX fixture, selected-mounted-root rejection and cleanup.
+- Scoped source review confirms handle-bound NTFS admission, component-relative `NtCreateFile`, reparse and identity checks, and retained directory handles. Residual gates: manual `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK` and `NtCreateFile` FFI/ABI and status semantics require independent Windows-native review; the code is not a file snapshot adapter. Hosted-runner evidence must not be generalized beyond the tested Windows x64/NTFS environment.
+- No independent approving review exists. PR #52 remains draft/open and is not accepted for production capture.
+
+### PR #53 — bounded Windows file snapshot adapter
+- Current PR head: `baf9ccd3b3f7b7abf4c8de14e10cdf00fd66e2d3`; base is `security/windows-native-root-prototype`; GitHub reports `mergeable=false`.
+- Current patch includes handle-relative directory and final-file opens, NTFS admission, x64 gating/layout assertions, reparse/type/hard-link checks, request/global byte bounds, limit+1 reads, exact-length validation, before/after metadata checks and snapshot digest construction.
+- A previous scoped review found the missing reserved `FILE_ID_INFO` sentinel guard. It was ported in commit `1442e44634b86fe18b3bf020e14acfb6a093b877`, rejecting all-zero and all-`0xFF` IDs without adding the legacy file-index fallback. However, no exact-head Rust Core Tests or Contract Validation run was returned for the current PR head. Prior CI on #52 or earlier #53 heads does not validate this tree.
+- The PR has a materially divergent history relative to its live base (prior recorded comparison 23 ahead / 17 behind); a git-enabled resolved-tree/ancestry audit is required. Independent Windows-native FFI/ABI/NTSTATUS/IOSB/OBJ_DONT_REPARSE review remains required. Metadata comparison is best-effort mutation detection, not atomic snapshot semantics.
+- PR #53 remains draft/open and non-mergeable. Do not merge, rebase, cherry-pick or force-update without inspecting the complete graph and resulting tree.
+
+### Follow-up Windows race and mountpoint branches
+- PR #57 (`test/windows-intermediate-reparse-race`): deterministic junction attack-window coordination is present. Exact-head Rust Core Tests [#47470314309](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314309) and Contract Validation [#47470314314](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470314314) passed. Windows job logs recorded the junction rejection and race tests passing. Current head is `83361a5232c890b5872a388b800973b47d5c41a2`; mergeability/ancestry must be reconciled before integration. No independent approval.
+- PR #59 (`test/windows-final-file-mutation-race`): deterministic partial-write window and writer-failure barrier hardening are present in code commits `ff5eae1e825fb3967543745065adc1324a7a0e0d` and `9236a014cb1552c2b5db68e8577c7cbd10f3552b`. No exact-head Rust matrix or Contract Validation result was returned for current head `82cc125df6de30c6ca3694578d541f81e5115c3b`. Previous green runs predate this test. Branch is diverged/non-mergeable; retain pending exact-head CI and ancestry audit.
+- PR #60 (`test/windows-volume-mountpoint-coverage`): its reviewed test proves lexical rejection of a normal DOS path, extended drive path and UNC path; it does not exercise a real selected mounted-folder root through the host resolver. Exact-head Rust Core Tests [#47554115422](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47554115422) and Contract Validation [#47554115347](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47554115347) passed. A privileged Windows resolver/adapter integration test remains required. PR remains draft/open.
+- PR #70 (`test/windows-real-volume-mountpoint`): prior successful attempt #3 and the Windows VHDX fixture/test/teardown are documented in the preceding entry. The freshly fetched run data returned Contract Validation #47553923034 success but Rust Core Tests #47553923039 cancelled; retain the successful attempt-3 evidence recorded above, but do not mark a newer retry complete without checking its final Windows cleanup steps.
+- PR #184 (`test/windows-obj-dont-reparse-runtime-probe`): strengthened positive controls require unflagged final/intermediate junction opens to succeed (including reading the outside sentinel) and flagged opens to return exactly `STATUS_REPARSE_POINT_ENCOUNTERED` with no handle. Prior exact source-head Rust/Contract workflows #47475335390/#47475335404 passed on Windows Server 2022/2025 x64/NTFS; later documentation-only heads do not change the probe. The latest current PR head needs a delta/ancestry check and independent Windows-native API review. Keep draft/open.
+- PR #185 mount-fixture teardown changes make mount-query errors fail closed and check Linux/macOS cleanup state. No claim of current-head acceptance is made from this pass; its diff needs the corresponding exact-head workflows and platform job log review.
+
+### Current branch census and review status
+- Live branch enumeration returned 192 names: 100 on the first page and 92 on the second page; no further page was returned.
+- The open-PR search returned 100 results, so it is a bounded result set rather than a complete PR census. Do not repeat the older 145/155/164 open-PR counts as current without a complete paginated REST inventory.
+- **All branches reviewed: NO.** Enumeration is complete for this branch-search snapshot, but branch-by-branch exact-head review is not. A reviewed PR does not automatically review every branch or a branch's later head. Branches with stale review SHAs, incomplete CI or divergent ancestry remain pending in the Coding Review register.
+- No PRs were merged or closed and no branches were deleted in this execution. Production Windows workspace capture, writes, patch application and command execution remain disabled.
+
+### Next execution queue
+1. Resolve PR #53 exact-head Rust/Contract CI and inspect the Windows VHDX setup, selected-root/cross-volume tests and cleanup; audit its divergent ancestry in a git-enabled checkout before any integration.
+2. Obtain independent Windows-native FFI/ABI/NTSTATUS/IOSB/OBJ_DONT_REPARSE review for #52/#53/#184; author-side review is not approval.
+3. Finish PR #59 exact-head CI and review PR #60's missing selected-mounted-root resolver test.
+4. Reconcile current base/head ancestry and exact current SHAs for PRs #57/#59/#60/#70/#184/#185 before considering any stack merge.
+5. Continue the Coding Review register in dependency order; keep `All branches reviewed: NO` until every current branch head has a recorded review and disposition.
+
