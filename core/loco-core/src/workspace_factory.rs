@@ -254,6 +254,20 @@ mod windows_tests {
     }
 
     #[test]
+    #[ignore = "requires the real secondary NTFS VHDX mount fixture prepared by CI"]
+    fn factory_rejects_selected_secondary_volume_mountpoint_root() {
+        let workspace = std::env::var("LOCO_WINDOWS_MOUNT_WORKSPACE")
+            .expect("Windows CI must prepare the secondary NTFS mount workspace");
+        let selected_mount_root = Path::new(&workspace).join("mounted");
+        assert!(selected_mount_root.is_dir(), "selected secondary-volume mount root must exist");
+
+        assert_eq!(
+            create_workspace_adapter(&selected_mount_root, "mounted-root-factory-test").err(),
+            Some(WorkspaceFactoryError::InvalidSelection),
+            "the factory must reject a selected path that is itself the secondary volume mount root; it must not substitute the target volume GUID and silently omit the mount boundary"
+        );
+    }
+    #[test]
     fn windows_path_normalization_rejects_unc_and_traversal() {
         assert!(normalize_windows_drive_path(r"\\server\share\repo").is_none());
         assert!(normalize_windows_drive_path(r"C:\work\..\outside").is_none());

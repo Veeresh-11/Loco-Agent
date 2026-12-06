@@ -265,6 +265,9 @@ jobs:
       - name: Verify real Windows volume mount boundary
         if: runner.os == 'Windows'
         run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_real_secondary_ntfs_volume_mountpoint
+      - name: Verify selected mounted-root rejection through workspace factory
+        if: runner.os == 'Windows'
+        run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored factory_rejects_selected_secondary_volume_mountpoint_root
       - name: Detach real NTFS volume mountpoint fixture
         if: always() && runner.os == 'Windows'
         shell: pwsh
