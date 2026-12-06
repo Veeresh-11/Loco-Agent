@@ -104,3 +104,30 @@ Never log paths, contents, challenge IDs, handles or raw storage errors. Do not 
 7. Keep privileged operations disabled and obtain independent security review.
 
 **Acceptance criterion:** a 2.1 client can issue and consume a short-lived, single-use binding challenge tied to an exact action and fresh Rust-owned capture; revocation/restart invalidates it; no human-approval claim or privileged operation is enabled.
+
+
+## 9. Protocol v2.1 malformed-frame and session-failure lifecycle
+
+**Decision: v2.1 uses fail-stop semantics for framing, parser-integrity and session-integrity failures.** The handler must not attempt to recover and continue processing after any of the following:
+
+- Invalid frame length, blank frame, missing frame delimiter or other framing failure.
+- Invalid UTF-8 or malformed JSON.
+- Duplicate JSON object keys, including escaped-equivalent keys, or parser resource-limit violations.
+- Missing/invalid `messageType`, unknown message type, duplicate/unexpected hello, or malformed/unknown fields in a known request DTO.
+- Invalid request identifiers, duplicate request IDs, invalid handshake/session sequencing, or any request received after terminal shutdown.
+
+These failures terminate the sidecar process/session without emitting a request-correlated error envelope. The request identifier is not trusted until the complete frame has passed bounded framing, UTF-8, JSON duplicate-key and DTO validation. In particular, do not reflect a partially parsed or attacker-controlled request ID in a response.
+
+**Recoverable request-scoped failures remain typed v2.1 error envelopes.** Examples include invalid workspace selection, denied capture, unsupported binding action, invalid TTL, missing/revoked workspace handle, expired/consumed challenge, binding mismatch, and bounded store-capacity/storage failures. These are emitted only after a complete known DTO has passed structural validation and its request ID has been accepted by the session state machine. A valid typed error does not close the session; a later valid request may proceed.
+
+**Shutdown is terminal.** A valid shutdown request receives its correlated acknowledgement, releases process-local workspace and approval state, and ends the process. Any bytes queued after shutdown are not processed and receive no response. EOF likewise ends the session and releases process-local state.
+
+### Required client lifecycle
+
+The TypeScript client treats unexpected sidecar exit or missing response for an in-flight request as failure of the entire active session: reject the pending operation, clear negotiated capabilities and handles, and do not replay the operation automatically. A new session requires a new process and handshake. This is not a recoverable request-level error.
+
+### Contract verification
+
+Rust wire-level tests cover malformed known DTOs, unknown message types, malformed JSON, duplicate request IDs, and post-shutdown frames. Existing bounded-frame, duplicate-key, nested-key and parser-budget tests remain part of the same fatal-parser boundary. TypeScript client tests cover unexpected child exit, in-flight rejection, capability clearing, strict response correlation and no automatic replay.
+
+This fail-stop decision is specific to v2.1 framing/parser/session-integrity failures. It does not convert valid operational denials into process-fatal failures and does not claim that the protocol is resilient to a malicious peer beyond its bounded input and fail-closed behavior.
