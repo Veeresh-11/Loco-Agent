@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `2f0ed639ad3cd73d29c53f3533dd1c7a180e73ce` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `d6701cbe8e2ed5152bf9d747fbad2906d4815cea` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -1455,7 +1455,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/snapshot-adapter-request-integration` — `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-bound-approval-store-v1` — `9730e5621b3219f5b84c3be992ed72fdd110f1f4` — scoped current-head source review recorded 2026-12-06; lock-wait clock-sampling defect fixed with two regression tests; exact-head CI and ancestry/independent-review gates pending.
 - `security/snapshot-capture-request` — `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa` — scoped source review complete; latest commit is documentation-only. Exact source/doc-head Contract and Rust CI passed at `879a71e...`; PR #30 remains draft/open with independent review and GitHub mergeability pending.
-- `security/snapshot-capture-trust-boundary-audit` — `fb2068ed28b2295045c037fcab747ce551b92efc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/snapshot-capture-trust-boundary-audit` — `a969d583b2cbd831c1ca44c312d4cd14a399f8c3` — scoped documentation audit re-reviewed; post-lock clock fix in PR #125 recorded; remaining F-1–F-4 and integration gates remain open; PR #127 docs-only, ancestry diverged, no CI.
 - `security/snapshot-contract-builder` — `81a1593dff46d143948efe98da2ca59f2007b6f1` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-identity-captured-length` — `3394e0d515a109f3c920052a4f416b37e9ca410d` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-mutation-detection` — `450f2968af7294a8d8f2e8a92cd2779aede630db` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -5200,7 +5200,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/snapshot-adapter-request-integration` | `8d474c910eae2227b6c0003aa32e1a177fd90a4e` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-bound-approval-store-v1` | `9730e5621b3219f5b84c3be992ed72fdd110f1f4` | Scoped source review complete at current head; fixed pre-transaction clock sampling in issue/consume and added two lock-wait regressions. Exact-head CI absent; PR #125 draft/open, not mergeable; base 24 ahead / 1 behind, ancestry reconciliation and independent security review pending; prototype/authenticator/storage gates remain open. |
 | `security/snapshot-capture-request` | `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa` | Scoped source review complete: SnapshotCaptureRequest rejects common lexical traversal/absolute spellings and enforces 1–10 MiB cap. Contract #47622450780 and Rust Core Tests #47622450840 passed at source/doc head `879a71e...`; latest head is documentation-only follow-up. Declared base compare 2 ahead / 0 behind; GitHub PR metadata says mergeable=false; PR #30 draft/open, independent review pending. Descendant PR #31 carries broader portability checks. |
-| `security/snapshot-capture-trust-boundary-audit` | `fb2068ed28b2295045c037fcab747ce551b92efc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-capture-trust-boundary-audit` | `a969d583b2cbd831c1ca44c312d4cd14a399f8c3` | Scoped documentation/security-boundary audit review complete; corrected duplicate acceptance numbering and refreshed findings against PR #125 current head. PR #127 docs-only, no CI/status; 2 ahead / 5 behind current parent, draft/open, not mergeable; F-1–F-4 and integration/authentication gates remain open. |
 | `security/snapshot-contract-builder` | `fcb4847e4046f2dd0503d00e7516220b0d2c807a` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-identity-captured-length` | `188a6879883a32a5ba366e13c0a7e82b24aa1557` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-mutation-detection` | `4273342bc1d4df70acd81b2b7384d14431ea9247` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
@@ -7544,3 +7544,33 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 3. Continue the full Coding Review register and preserve **All branches reviewed: NO** until all live heads have evidence-backed review and disposition.
 
 **Execution result:** PR #30's lexical capture-request constructor received a scoped source review and exact source/doc-head Contract/Rust CI is green. The security design document, PR discussion and tracker were refreshed. The current documentation-only head has no new source changes; GitHub still reports the PR not mergeable and independent review is absent. Branch/register coverage remains 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
+
+
+## Continuation — PR #127 snapshot capture trust-boundary audit refresh — 2026-12-06
+
+### Review execution: `security/snapshot-capture-trust-boundary-audit` / PR #127
+
+- Reviewed the exact documentation-only delta `docs/security/SNAPSHOT_CAPTURE_TRUST_BOUNDARY_AUDIT.md` at original head `fb2068ed28b2295045c037fcab747ce551b92efc`; updated audit head is `a969d583b2cbd831c1ca44c312d4cd14a399f8c3`.
+- Rechecked the claims against PR #125's updated source head `9730e5621b3219f5b84c3be992ed72fdd110f1f4` and inspected constructor call sites in Linux, macOS and Windows adapters, `snapshot_payload.rs`, `approval_store.rs`, and crate-level capability description.
+- Confirmed the audit's three-property distinction remains correct: payload consistency and monotonic freshness do not establish trusted native acquisition. Confirmed concrete adapters call `CapturedWorkspaceSnapshot::new` after adapter-local read/metadata checks; constructors remain `pub(crate)`, so the type does not encode adapter provenance. No production sidecar integration into the snapshot-bound approval store was found in the inspected current crate path; crate documentation still states it is proposal evaluation only.
+- Updated the audit to record PR #125's new post-lock clock correction and two lock-wait regressions. This resolves the stale-clock-during-SQLite-wait defect but does not resolve audit findings: F-1 constructor provenance, F-2 clock-origin authority for custom clocks, F-3 immediate live target revalidation, and F-4 clone/reuse and recapture tests.
+- Corrected the duplicated numbering in the acceptance checklist. No runtime source or tests changed in PR #127.
+- Posted scoped PR follow-up [#7457548343](https://github.com/Veeresh-11/Loco-Agent/pull/127#issuecomment-7457548343).
+- PR #127's declared base was old PR #125 head `13e286f...`; current comparison is 2 ahead / 5 behind with merge base `13e286f...`. GitHub reports draft/open and not mergeable. No exact-head workflow runs or commit statuses were returned for `fb2068e...`; the new `a969d58...` commit is documentation-only and does not gain CI by inheritance.
+- Disposition: scoped audit review complete and updated; no claim of independent security approval. Keep PR #127 draft/open pending deliberate stack reconciliation and all F-1–F-4/integration/security gates.
+
+### Branch census and review coverage
+
+- Latest complete paginated census remains **200 live branches / 200 unique names**; latest Coding Review table remains **200 unique rows**, with 0 missing and 0 stale names.
+- Updated the existing `security/snapshot-capture-trust-boundary-audit` row to exact current head `a969d583b2cbd831c1ca44c312d4cd14a399f8c3`. No branch was created or deleted.
+- **All branches reviewed: NO.** Inventory is complete, but the remaining live branch rows still require evidence-backed source review and disposition.
+- No PR merged/closed and no branch deleted.
+
+### Next execution order
+
+1. Continue the snapshot stack with `security/snapshot-contract-builder`; re-fetch exact head, associated PR/base, unique source delta and inherited validation assumptions.
+2. Reconcile PR #127's 2-ahead / 5-behind divergence with current PR #125 before integration.
+3. Continue the full Coding Review register; keep **All branches reviewed: NO** until every live branch has a scoped review and disposition.
+4. Do not merge, close or delete branches before ancestry, CI applicability, independent security review and stack dependencies are resolved.
+
+**Execution result:** PR #127's trust-boundary audit was re-reviewed against the updated PR #125 implementation, corrected for numbering, and amended to record the post-lock clock fix while retaining the unresolved provenance, clock-origin, immediate-revalidation and clone/reuse gates. The audit document, PR discussion and tracker were updated. PR #127 remains draft/open, docs-only, not mergeable, and without exact-head CI. Branch inventory remains 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
