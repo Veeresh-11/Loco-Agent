@@ -2896,7 +2896,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/snapshot-capture-request` | Pending — branch-level source review not yet completed |
 | `security/snapshot-capture-trust-boundary-audit` | Pending — branch-level source review not yet completed |
 | `security/snapshot-contract-builder` | Pending — branch-level source review not yet completed |
-| `security/snapshot-identity-captured-length` | Pending — branch-level source review not yet completed |
+| `security/snapshot-identity-captured-length` | PR #36 exact head `3394e0d515a109f3c920052a4f416b37e9ca410d` scoped review complete. file_identity now uses bytes.len() after bounded read, aligning identity metadata with contract byte_length/digest from captured payload; device/inode remain descriptor-derived. No blocking defect; not immutability/atomicity/provenance proof. Contract #44248665711 + Rust #44248665753 passed. One commit ahead/0 behind PR #35, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `188a6879883a32a5ba366e13c0a7e82b24aa1557`. Independent review/full ancestry pending |
 | `security/snapshot-mutation-detection` | PR #40 exact head `450f2968af7294a8d8f2e8a92cd2779aede630db` scoped source review complete. openat2 BENEATH/NO_SYMLINKS/NO_MAGICLINKS, regular-file/single-link checks, bounded read and before/after descriptor metadata dev/ino/len/nlink/mtime+ns/ctime+ns reviewed; no blocking defect. Metadata remains best-effort/non-atomic; captured-byte digest authoritative. Contract #44249187613 + Rust #44249187547 passed (Ubuntu/macOS/Windows). Two commits ahead/0 behind PR #39, merge base equal, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `4273342bc1d4df70acd81b2b7384d14431ea9247`. Independent review/full ancestry pending |
 | `security/snapshot-mutation-detection-tests` | PR #41 exact head `1c57f24a236ef945076060dd440d7841abdf360c` scoped review complete. Extracted metadata_matches preserves dev/ino/len/nlink/mtime+ns/ctime+ns checks; tests cover changed length and unchanged metadata. No blocking defect; non-blocking coverage gap: timestamp-only/same-length mutation branches not independently exercised. Contract #44249401474 + Rust #44249401424 passed (Ubuntu/macOS/Windows); Ubuntu suite 89/0/0. One commit ahead/0 behind PR #40, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `cc65add2c8c72990281c015666368f8a2cbaaefa`. Keep draft; independent review and full ancestry pending |
 | `security/snapshot-payload-validation` | Pending — branch-level source review not yet completed |
@@ -3648,7 +3648,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/snapshot-capture-request` — reconcile current head/review record
 - `security/snapshot-capture-trust-boundary-audit` — reconcile current head/review record
 - `security/snapshot-contract-builder` — reconcile current head/review record
-- `security/snapshot-identity-captured-length` — reconcile current head/review record
+- `security/snapshot-identity-captured-length` — scoped review complete; captured-length consistency verified; atomicity/provenance limitations retained; exact-head CI green; independent review pending
 - `security/snapshot-mutation-detection` — scoped source review complete; best-effort metadata limitation retained; exact-head CI green; independent review pending
 - `security/snapshot-mutation-detection-tests` — scoped review complete; metadata helper/tests reviewed; non-blocking timestamp-only coverage gap; exact-head CI green; independent review pending
 - `security/snapshot-payload-validation` — reconcile current head/review record
@@ -6112,4 +6112,23 @@ Review PR #36 / `security/snapshot-identity-captured-length` at exact live head 
 ### Repository-wide status
 - Live branch census: 195 unique names; all 195 names represented in tracker; zero missing.
 - **All branches reviewed: NO.** The reviewed Linux snapshot branches are only a subset of the 195-branch inventory. Keep all remaining branches represented as pending until exact-head source/ancestry review and independent approval are complete.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #36 captured-length identity review
+
+- Re-fetched PR #36 at exact head `3394e0d515a109f3c920052a4f416b37e9ca410d`; the one-line change uses bytes.len() after bounded read in the Linux adapter's file_identity string instead of pre-read metadata.len().
+- Confirmed snapshot contract byte_length and content_sha256 are already derived from the captured byte buffer. The identity string now describes that same captured payload length while retaining descriptor-derived device/inode.
+- No blocking defect found in the narrow consistency correction. This does not prove file immutability during capture, atomic snapshot semantics or inode provenance; those remain separate concerns.
+- Exact-head Contract Validation #44248665711 and Rust Core Tests #44248665753 completed successfully.
+- PR #36 is 1 commit ahead / 0 behind parent PR #35 head `10a0762ab93f9f6f9491b21e48429cf28efde0f2`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent review remains pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `188a6879883a32a5ba366e13c0a7e82b24aa1557`, updated the coding-review row/queue and posted findings on PR #36.
+- Disposition: scoped review complete; keep PR #36 draft/open pending independent review and full ancestry review.
+
+### Next dependency-order task
+Review PR #35 / `security/linux-snapshot-adversarial-tests` at exact live head `10a0762ab93f9f6f9491b21e48429cf28efde0f2`. Inspect exact-limit/one-byte-over tests, directory and intermediate-symlink rejection, missing-target fail-closed behavior, test fixture coverage and inherited PR #34 implementation; verify exact-head Rust/Contract CI and update the security document/register. Preserve the distinction between lexical/path-adversarial tests and race/atomicity guarantees.
+
+### Repository-wide status
+- Live branch inventory remains 195 unique branch names, all represented in the tracker.
+- **All branches reviewed: NO.** The Linux snapshot sequence has been reviewed through PR #36, but PR #35 and many other branches remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
