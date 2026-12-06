@@ -6744,3 +6744,16 @@ Review PR #17 / `security/canonical-action-digest-v1` at exact live head `ac55ef
 1. Resolve PR #178/#192's divergent ancestry using a git-enabled resolved-tree comparison, preserving all parent-side commits and identifying unique changes before any rebase/merge decision.
 2. Verify exact-head TypeScript CI for PR #177's new member/array budgets; if no run is triggered, determine the supported CI trigger path and do not claim success without an actual run.
 3. Continue the next branch family in the coding-review register after this parser stack; maintain All branches reviewed: NO until every live branch is fully reviewed.
+
+
+## Execution update — 2026-12-06: PR #178/#192 path-level ancestry overlap review
+
+Compared both parser branches and the live parent from their common merge base 470594de78c4271734e57d9e2ff886ea05ae4bdf using GitHub commit comparisons.
+
+- Live parent build/authority-native-artifact-matrix has 11 commits after the merge base and changes two paths: .github/workflows/authority-native-artifact-builds.yml and docs/security/CONTROLLED_WRITE_DESIGN.md.
+- PR #178 current head f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee has 7 commits after the merge base and changes core/loco-core/src/bin/loco_authority/authority_v2.rs plus docs/security/CONTROLLED_WRITE_DESIGN.md.
+- PR #192 current head 0bfa35054424d78a8663392815c73df83fea1541 has 12 commits after the merge base and changes the same Rust parser source plus docs/security/CONTROLLED_WRITE_DESIGN.md.
+- The only path-level overlap between the live parent's delta and either parser branch delta is docs/security/CONTROLLED_WRITE_DESIGN.md. The parser source file is not changed by the live parent delta, so no source-file overlap was reported by the compare endpoint. This is useful preliminary evidence, not a resolved-tree merge/conflict proof.
+- PR #178 compare remains 7 ahead / 11 behind and GitHub mergeable=false. PR #192 compare remains 11 ahead / 11 behind; its immediate PR metadata may say mergeable=true, but the full parent ancestry is still diverged. Do not merge either based on that field.
+- The shared security document contains independent parent-side review/acceptance material and parser-branch-specific review records. It must be reconciled without dropping either side. A git-enabled resolved-tree review is still required before rebase/merge; this environment has not produced a local merge result.
+- All branches reviewed: NO. Parser code reviews and CI are scoped; independent review, complete resolved ancestry and unrelated branch reviews remain outstanding.
