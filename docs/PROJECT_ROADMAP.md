@@ -1171,3 +1171,28 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 6. Obtain independent native/security and dependency reviews separately; reconcile parent stacks and complete secondary audit before cleanup.
 
 **Execution result:** PR #183's current-head required-field correction reviewed; no blocker in that narrow change. Follow-up empty/length/Unicode parity issue recorded. Current-head CI, mergeability and independent-review gates remain open. Branch census refreshed; **all branches reviewed: NO**. No PR was merged/closed and no branch deleted.
+
+
+## Follow-up review execution — PR #177 proposal snapshot race (2026-12-06)
+
+- Refetched live PR #177 and reviewed exact current head `6b753f7ca3db625dd31aeed5e0ecebc2980bcefd`, including `src/core/rustSidecarClient.ts`, `src/__tests__/rustSidecarClient.test.ts`, `package.json`, and `.github/workflows/typescript-ci.yml`.
+- **Blocking follow-up remains unfixed:** `evaluate()` validates and captures only the scalar proposal ID, then passes the caller-owned mutable proposal object into `request()`. `request()` awaits `ensureStarted()` (which can spawn and handshake) before `exchange()` serializes the object. A caller can mutate decision-relevant proposal fields during cold startup; unchanged proposal ID means the response correlation check will not detect altered contents.
+- Required remediation recorded in PR comment #7452193999: synchronously capture a complete JSON wire snapshot before the first await; derive the expected proposal ID from that exact snapshot; send that snapshot; deterministically reject cyclic/non-JSON values; add a cold-start regression that holds the fake hello handshake, mutates proposal ID and a nested field, then proves only the original snapshot is sent and correlated. Include warm-start coverage if it represents a distinct window.
+- Existing test suite does not include this mutation-window regression.
+- Exact current head has no PR/push workflow runs; only GitGuardian check succeeds. TypeScript CI #47479024222 passed Node 20/22, 3 suites and 47 tests each on earlier code head `088b6e68c83c45b71c4c708843ece2182094c0fb`; the current head is later documentation-only, and the new regression remains untested.
+- Declared base comparison: 10 ahead / 0 behind. Live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`: 10 ahead / 26 behind; diverged at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`; GitHub reports mergeable=false. PR remains open/non-draft. Two author-associated COMMENT reviews, no independent approval or inline review threads. Do not merge before fix, exact-head CI, ancestry reconciliation and independent security review.
+- This is a scoped follow-up review; no approval was granted. No code changes were made in this review session.
+
+### Branch census revalidation
+- Re-enumerated both branch pages and all-state PR pages: still **193 branches**, **189 PR records**, **184 exact current branch-head/PR-head matches**, and the same **9 unmatched/stale-head branches** listed in the 2026-12-06 census above. No inventory delta.
+- **All branches reviewed: NO.** The unmatched branches remain in the existing coding-review ledger; branch/PR matching is not itself a code review.
+
+### Updated coding-review queue
+1. **PR #177 required remediation** — synchronously snapshot full proposal before first await; add cold-start mutation-window regression (and warm-start coverage if distinct); run TypeScript CI on exact updated head. This is the immediate blocker.
+2. PR #178 follow-up — bound JSON object-member accounting; add positive sibling-scope and array-object tests; run Rust Core Tests and Contract Validation on exact updated head.
+3. PR #182 follow-up — define/enforce TypeScript u64 input domain with Python/Rust parity; validate Python/Jest CI on exact current head.
+4. PR #183 follow-up — decide normative empty/message length semantics; align Rust/schema and shared tests if bounded/non-empty is required; rerun Contract Validation and Rust Core Tests on exact current head.
+5. Review the nine unmatched/stale-head branches listed in the census, prioritizing approval, sidecar and native filesystem boundaries.
+6. Obtain independent native/security and dependency reviews separately; reconcile parent stacks and complete secondary audit before cleanup.
+
+**Execution result:** PR #177 follow-up reviewed at exact current head; proposal mutation window is confirmed still present and recorded as blocking. Branch census unchanged. **All branches reviewed: NO.** No PR was merged/closed, no branch deleted, and no production capability was enabled.
