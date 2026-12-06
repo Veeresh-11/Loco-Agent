@@ -45,6 +45,7 @@ pub struct SecurityDecisionContract {
     pub reason_code: String,
     pub message: String,
     pub issued_at: String,
+    /// Required caller-supplied expiry; consumers still enforce trusted-time semantics.
     pub expires_at: String,
     pub approval_challenge: Option<ApprovalChallengeContract>,
 }
@@ -293,7 +294,7 @@ mod tests {
             &evaluated(),
             "request-42".into(),
             "2026-11-18T08:01:00Z".into(),
-            None,
+            "2026-11-18T08:02:00Z".into(),
             None,
         );
         wire.message = "😀".repeat(MAX_SECURITY_DECISION_MESSAGE_CHARS + 1);
