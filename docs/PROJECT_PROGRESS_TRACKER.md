@@ -2901,7 +2901,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/snapshot-mutation-detection-tests` | Pending — branch-level source review not yet completed |
 | `security/snapshot-payload-validation` | Pending — branch-level source review not yet completed |
 | `security/snapshot-rename-race-assert-success` | PR #43 exact head `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca` scoped review completed. Added successful-capture counter, but shared-start Barrier does not prove successful capture overlaps writer activity; writer may finish 100 renames before reader runs. Test-oracle gap, not production defect. Contract #44249713422 + Rust #44249713472 passed; Linux stress test passes but does not prove overlap. One commit ahead/0 behind PR #42, merge base equal; mergeable=true. Finding in CONTROLLED_WRITE_DESIGN.md at `458a4030b8e9f41ae8b352093608c77d3dfbf6ca`. Keep draft pending deterministic overlap proof and independent review |
-| `security/snapshot-rename-race-tests` | Pending — branch-level source review not yet completed |
+| `security/snapshot-rename-race-tests` | PR #42 exact head `12354f7e0cbc2a941f93fe3987f9276625b6712d` scoped review complete. Successful payloads validated against A/B complete buffers, byte length and snapshot contract; but all captures may fail and shared-start Barrier does not prove overlap with 100 writer renames. PR #43 adds success count but inherits overlap gap. Contract #44249633300 + Rust #44249633226 passed (Ubuntu/macOS/Windows); Linux stress test passed but does not prove overlap. One commit ahead/0 behind PR #41, merge base equal; mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `461fde34878570099e4d1016b59ae29b50475c24`. Keep draft pending deterministic overlap proof and independent review |
 | `security/sqlite-storage-bounds` | PR #90 exact head `61330e6564e6067a56bfd0ff582dffefc72d6c9d`; review #6202247020. issue()/consume() acquire IMMEDIATE transaction + epoch check before wall/monotonic samples; post-lock expiry/cleanup, deterministic two-connection busy-handler lock-wait tests, transaction→cache lock order, rollback/cache cleanup. DB page ceiling 16MiB; WAL 1MiB retention target; autocheckpoint 128 pages. Contract #47366482266 passed; Rust #47366482273 overall failure because macOS job cancelled (Ubuntu/Windows passed); exact-head macOS rerun required. 7 ahead / 0 behind base `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`, mergeable=true. No ACL/private dir/aggregate quota/custom VFS/backup or authenticator; prototype only. Keep draft/open |
 | `security/strict-unified-diff-validation` | Pending — branch-level source review not yet completed |
 | `security/typescript-eslint-v7-remediation` | Pending — branch-level source review not yet completed |
@@ -3653,7 +3653,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/snapshot-mutation-detection-tests` — reconcile current head/review record
 - `security/snapshot-payload-validation` — reconcile current head/review record
 - `security/snapshot-rename-race-assert-success` — scoped review complete; deterministic capture/writer overlap proof pending; exact-head Contract/Rust CI green; independent review pending
-- `security/snapshot-rename-race-tests` — reconcile current head/review record
+- `security/snapshot-rename-race-tests` — scoped review complete; no-success and deterministic-overlap test-oracle gaps; exact-head CI green; independent review pending
 - `security/sqlite-storage-bounds` — reconcile current head/review record
 - `security/strict-unified-diff-validation` — reconcile current head/review record
 - `security/typescript-eslint-v7-remediation` — reconcile current head/review record
@@ -5991,4 +5991,25 @@ Review parent PR #42 / `security/snapshot-rename-race-tests` at its exact curren
 ### Repository-wide status
 - Live branch census: 195 unique branches; 195 names represented in tracker; zero missing.
 - **All branches reviewed: NO.** PR #43 is one scoped branch review; the parent PR #42 and many other branch rows remain pending. Continue recording exact head, unique diff/ancestry, CI and review status for each.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #42 parent snapshot replacement stress review
+
+- Re-fetched PR #42 at exact head `12354f7e0cbc2a941f93fe3987f9276625b6712d`; the one-file diff adds a Linux snapshot-adapter stress test. Compare against declared parent PR #41 head `1c57f24a236ef945076060dd440d7841abdf360c`: 1 ahead / 0 behind, merge base equal to base.
+- Reviewed the full test: writer creates complete A/B payloads in temporary sibling files and atomically renames each over target.txt; reader attempts 100 captures. Every successful capture must equal one complete known payload, match byte_length and pass validate_snapshot_payload.
+- Finding 1: PR #42 permits every capture to fail and does not assert any successful capture. PR #43 adds a success counter to close this specific all-fail gap.
+- Finding 2: PR #42 and PR #43 share the same start Barrier, which does not prove capture/writer overlap. The writer can finish all 100 renames before the reader is scheduled; any subsequent successful capture of the stable final file satisfies PR #43's counter. The current stress test therefore does not guarantee its named during-replacement condition.
+- This is a test-oracle/synchronization gap, not evidence of a production snapshot defect. Require deterministic phase coordination or a test-only capture seam that proves a capture is in flight while the writer replaces the path. Do not rely on sleeps, larger loops or a shared-start barrier alone.
+- Exact-head Contract Validation #44249633300 and Rust Core Tests #44249633226 passed; macOS, Windows and Ubuntu jobs passed. Ubuntu job #134616847501 reports the stress test passed and 90 tests passed/0 failed. Green CI confirms execution but does not prove overlap semantics.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; PR #41 remains open/draft. No independent security approval.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `461fde34878570099e4d1016b59ae29b50475c24`, updated the existing coding-review row and pending queue, and posted the finding on PR #42.
+- Disposition: keep PR #42 draft/open pending deterministic overlap proof and independent review. PR #43's success assertion is an improvement but inherits the overlap gap.
+
+### Next dependency-order task
+Review PR #41 / `security/snapshot-mutation-detection-tests` at exact live head `1c57f24a236ef945076060dd440d7841abdf360c`. Inspect metadata comparison helper semantics and tests, ensure the tests demonstrate mutation detection rather than only length change, compare with PR #40, verify exact-head CI and update the snapshot security evidence/register. Keep #42/#43 blocked on deterministic overlap proof.
+
+### Repository-wide status
+- Live branch inventory remains 195 unique names; all 195 names are represented in the tracker.
+- **All branches reviewed: NO.** PRs #41–#43 are a small subset of the outstanding branch review backlog; preserve all pending branch rows.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
