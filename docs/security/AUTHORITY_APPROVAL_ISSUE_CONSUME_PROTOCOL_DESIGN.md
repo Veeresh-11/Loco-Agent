@@ -104,3 +104,23 @@ Never log paths, contents, challenge IDs, handles or raw storage errors. Do not 
 7. Keep privileged operations disabled and obtain independent security review.
 
 **Acceptance criterion:** a 2.1 client can issue and consume a short-lived, single-use binding challenge tied to an exact action and fresh Rust-owned capture; revocation/restart invalidates it; no human-approval claim or privileged operation is enabled.
+
+## Implementation update — Rust registration-generation lifecycle — 2026-12-06
+
+The v2.1 implementation now maintains a separate Rust-minted 256-bit registration-generation ID for each live workspace registration. The ID is distinct from the wire workspaceHandle, remains internal to the Rust registry, is never accepted from IPC, and is hashed before being persisted as the challenge registration scope.
+
+- WorkspaceRegistry stores { registration_id, adapter } per opaque handle and exposes the generation only to the Rust handler for a live handle.
+- ApprovalStore issue_for_registration, consume_for_registration, and revoke_registration now receive the internal generation ID rather than the wire handle.
+- Explicit revoke invalidates the generation's challenges before dropping the adapter. If store invalidation fails, the adapter remains registered and the handler returns a fail-closed error.
+- EOF and graceful shutdown invoke a transactional session cleanup that deletes all registration-bound challenge rows and clears their in-process monotonic deadlines.
+- New unit coverage verifies registration IDs are independent from handles and from one another, and that session cleanup invalidates outstanding registration-bound challenges.
+
+### Remaining acceptance limits
+
+- The v2.1 store is currently in-memory at the sidecar handler. This update does not claim durable-store cleanup, authenticated user approval, or cross-process registration identity.
+- The stdio handler is sequential. Atomic concurrent registry-revoke / challenge-consume behavior is not claimed; concurrent request processing requires an explicit synchronization design and deterministic tests.
+- A storage failure is fail-closed with respect to the adapter: the adapter is retained and revoke reports failure. Fault-injection coverage for SQLite failures is still required.
+- The EOF cleanup call is explicit and checked, but a failing cleanup currently returns a process error; process teardown then destroys the in-memory store. Persistent-store recovery semantics remain a separate gate.
+- Same-root re-registration naturally receives a new generation because each registration mints a fresh internal ID. Dedicated end-to-end same-root lifecycle tests and independent review remain required.
+
+**Status:** implementation submitted in draft PR #194; exact-head Rust and Contract Validation runs are pending. bindingVerified remains a binding result only, not human approval, authorization or an execution grant.
