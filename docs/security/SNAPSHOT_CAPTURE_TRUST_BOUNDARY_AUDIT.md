@@ -63,14 +63,36 @@ The snapshot digest binds workspace ID, relative path, file kind, byte length, c
 1. Restrict `CapturedWorkspaceSnapshot` construction to a private acquisition module or sealed adapter-issued capability; keep test constructors behind test-only visibility.
 2. Integrate the concrete platform adapter into the Rust authority request path and make `ApprovalStore::issue/consume` reachable only through that trusted capture path. Today, the inspected `.issue()` / `.consume()` references are test-only; the production sidecar remains proposal-evaluation only.
 3. Ensure no caller-supplied DTO, path-only helper, TypeScript, or Python layer can bypass capture.
-3. Unify the monotonic clock origin used for capture stamps and store comparisons; make fake-clock injection test-only or share a single injected clock source.
-4. Add tests for clone/reuse not refreshing age, fresh recapture, clock-origin mismatch, and capture completion time.
-5. Demonstrate the concrete platform adapter returns this exact type only after bounded handle-relative acquisition, stable identity checks, and post-read mutation checks.
-6. Maintain the current fail-closed behavior for unsupported actions and do not enable writes or command execution.
-7. Resolve the existing native-platform release gates (including the macOS firmlink signal discrepancy and Windows `OBJ_DONT_REPARSE` contract caveat), then obtain independent security review of the complete integrated call path, native acquisition matrix and platform API assumptions.
+4. Unify the monotonic clock origin used for capture stamps and store comparisons; make fake-clock injection test-only or share a single injected clock source.
+5. Add tests for clone/reuse not refreshing age, fresh recapture, clock-origin mismatch, and capture completion time.
+6. Demonstrate the concrete platform adapter returns this exact type only after bounded handle-relative acquisition, stable identity checks, and post-read mutation checks.
+7. Maintain the current fail-closed behavior for unsupported actions and do not enable writes or command execution.
+8. Resolve the existing native-platform release gates (including the macOS firmlink signal discrepancy and Windows `OBJ_DONT_REPARSE` contract caveat), then obtain independent security review of the complete integrated call path, native acquisition matrix and platform API assumptions.
 
 ## Merge and release decision
 
 Do not merge PR #124/#125 into the default branch or promote the approval store as a production authorization boundary based only on the existing green unit/contract CI. The current PR #125 validation supports the digest/store prototype on its tested CI jobs; it does not replace source-level call-site evidence, end-to-end acquisition integration, a platform authenticator, same-user malware analysis, SQLite ACL protection, or independent review.
 
 No production writes or command execution should be enabled.
+
+
+## Review refresh against updated PR #125 — 2026-12-06
+
+This audit branch was originally based on PR #125 head `13e286f29d110e96fe80e2c87a3f75954ba20da3`. PR #125 has since been updated to `9730e5621b3219f5b84c3be992ed72fdd110f1f4` with a source correction for SQLite lock-wait freshness: `ApprovalStore::issue` and `consume` now acquire the IMMEDIATE transaction and verify the active process epoch before sampling wall/monotonic time. Two deterministic two-connection tests cover expiry during consume lock wait and post-lock issuance TTL. This closes the lock-wait stale-clock issue in the parent implementation; it does not resolve the remaining findings in this audit.
+
+### Revalidated findings
+
+- **F-1 remains open:** `CapturedWorkspaceSnapshot::new/new_at` are crate-private, not restricted to a dedicated acquisition module. The concrete Linux/macOS/Windows adapters call `new` after their local capture checks, but any future module in the crate can still construct the type. A sealed adapter-issued provenance capability remains required before treating the timestamp as trusted provenance.
+- **F-2 remains a design/API gate:** production `SystemApprovalClock` and capture stamping share `process_monotonic_now()`; the store's injected `ApprovalClock` interface still permits a different epoch in custom implementations. The new lock-wait tests use a matching fake clock and do not prove production type-level epoch identity. Unify the capture and store clock authority or make non-system injection test-only.
+- **F-3 remains open:** the snapshot digest compares captured metadata; it does not itself reacquire or revalidate the live target at the instant of a future operation. No production operation path is enabled.
+- **F-4 remains open:** clone preserves the original capture timestamp, but explicit clone/reuse and fresh-recapture regression tests are still required.
+- Rechecked adapter construction call sites in `linux_snapshot_adapter.rs`, `macos_snapshot_adapter.rs` and `windows_root_handle.rs`; all three call `CapturedWorkspaceSnapshot::new` after their adapter-local read/metadata checks. The current `approval_store.rs` issue/consume call references outside the public method declarations are test helpers/tests; `lib.rs` continues to describe the crate as proposal evaluation only, not a filesystem executor or authorization capability.
+
+### Current ancestry and validation
+
+- PR #127 remains documentation-only; no runtime source or test changed in this branch.
+- PR #127 declared base was PR #125's old head `13e286f...`. Current PR #125 head is `9730e562...`; compare is 2 ahead / 5 behind with merge base `13e286f...`. GitHub reports PR #127 draft/open and not mergeable. Do not merge or rebase without reconciling the stack.
+- No workflow runs or status checks were returned for this documentation-only branch head `fb2068ed28b2295045c037fcab747ce551b92efc`. The parent PR #125's historical green CI does not validate this documentation branch or the parent's newer source changes.
+- Corrected the duplicated item number in the acceptance list. No source defect is introduced or fixed by this documentation-only audit.
+
+**Disposition:** the audit remains valid with one additional parent fix recorded: post-lock clock sampling is now corrected in PR #125. F-1 through F-4, native acquisition/authority integration, platform authenticator, same-user tamper protection, IPC identity, independent security review and native-platform release gates remain unresolved. Keep PR #127 draft/open; no production write or command execution is enabled.
