@@ -357,3 +357,30 @@ This checkpoint is synchronized with the detailed tracker on branch `docs/projec
 
 ### Next review task
 Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependencies` at recorded head `33ca68877f087fded146f814c33dc56ded80a550`; inspect the current head and its unique delta before recording review status. Continue the secondary branch audit and final dependency-order integration only after security findings and independent review are complete.
+
+
+## Repository review continuation — 2026-12-06 (current branch census and Cargo lock review)
+
+### Canonical tracker and repository state
+- Reconfirmed the repository default branch is `main`. The current canonical status document is `docs/PROJECT_ROADMAP.md` on `main`; `docs/PROJECT_PROGRESS_TRACKER.md` remains on the historical open/draft PR #148 branch and is not the live default-branch tracker. Use this roadmap for current status until PR #148's unique material and README changes are reconciled.
+- Refreshed the GitHub branch listing: **193 unique branches** (100 on page 1 and 93 on page 2). This replaces the prior 180-branch census.
+- **All branches reviewed: NO.** The existing detailed register last accounted for 46 product branches reviewed, 133 product branches pending, and one tracker branch at the 180-branch census. The six additional branches must be enumerated into the pending queue and reviewed at their exact current SHAs; the full 193-head audit has not been completed. Branch enumeration, PR coverage, and green CI are not equivalent to current-head code review.
+- The canonical branch listing has no extra page beyond page 2 for this snapshot. The 193 count is a point-in-time census and must be refreshed before any branch deletion or final cleanup.
+
+### Next ordered branch review — PR #153 Cargo lockfile
+- Reviewed PR #153 branch `ci/lock-authority-cargo-dependencies` at current head `823fd21c1ca59579c847720b91e5fa4c00fc6f5f`; PR remains open/draft.
+- Scoped diff: adds `core/loco-core/Cargo.lock` (Cargo lockfile format v4, 59 package records with registry checksums and target-specific dependencies), and changes the native release executable build to `cargo build --locked` using Rust 1.100.0 inherited from its base.
+- No concrete lockfile placement/checksum defect was identified. The lockfile is adjacent to `core/loco-core/Cargo.toml`; the manifest-path build resolves it. Scope limitation: the `--locked` flag is applied to this release build command only; this does not prove every Cargo command elsewhere in CI uses locked resolution.
+- Historical exact-head CI cited on PR #153 passed: Contract Validation #45595708190; Rust Core Tests #45595708243 (nine configured targets); Authority Native Artifact Builds #45595708957 (four native targets, VSIX packaging and archive-member checks). PR-event trusted-main attestation was skipped as expected. These runs validate the historical code head, not the now-current reconciled stack.
+- **Blocking ancestry/action-validator finding:** current compare of `ci/pin-rust-toolchain-version` to `ci/lock-authority-cargo-dependencies` is diverged **7 ahead / 1 behind**, merge base `d2a574aaf3446a092c2106a082cbf166ea6c963a`. PR #153 still carries the older line-oriented action-reference validator and does not include the current YAML-aware recursive validator and fixtures present in PR #187. Therefore its old CI cannot be treated as validation of the current action-validator stack. Do not merge #153 as-is.
+- Required next work: create a clean descendant of current PR #187, port only the Cargo.lock and `cargo build --locked` change, preserve immutable action SHAs, YAML-aware validation, `persist-credentials: false`, and the Rust 1.100.0 pin; then rerun exact-head Contract Validation, all four native builds, VSIX packaging/archive checks, and the nine-target Rust Core Tests. Keep PR #153 open/draft until reconciled and independently reviewed.
+- This is an implementation-author first-pass review, not independent security approval. Trusted-main attestations, verifier/consumer validation, pinned runner/SDK inputs and full build hermeticity remain separate gates.
+
+### Updated execution queue
+1. Reconcile Cargo lockfile work onto the current YAML-aware action-validator/compiler-pin stack (new clean descendant of #187); require exact-head CI before accepting.
+2. Review the remaining current-head branches in dependency order, prioritizing unreviewed code-bearing security branches over documentation-only branches. Add the six net-new branches to the existing pending inventory after mapping their PRs and unique commit deltas.
+3. Obtain independent native/security and dependency review; self-review and CI are not substitutes.
+4. Keep privileged sidecar launch, workspace writes, patch application, command execution, approval grants and execution tokens disabled until their independent acceptance gates pass.
+5. After implementation and reviews finish, perform the planned secondary audit across all open PRs and 193+ branch heads; only then merge in dependency order, close superseded PRs and delete branches whose unique work is proven preserved.
+
+**Execution result:** The branch census and PR #153 review were completed and recorded. No source files or production dependencies were changed; no PRs were merged or closed; no branches were deleted; no privileged capabilities were enabled.
