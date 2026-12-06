@@ -7686,3 +7686,30 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 4. Do not merge/close/delete PR #41 before independent review, ancestry reconciliation and the documented non-atomic capture limitations are accepted.
 
 **Execution result:** PR #41's metadata predicate extraction and tests received a scoped review. Exact-head Contract Validation and Rust Core Tests passed; the security document, PR discussion and tracker were updated. Coverage is limited to changed-length and unchanged metadata, while timestamp-only/same-length cases remain unproven. PR #41 remains draft/open and GitHub reports not mergeable. Branch inventory remains 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
+
+
+## Continuation — PR #27 snapshot payload validation current-head review — 2026-12-06
+
+### Review execution: `security/snapshot-payload-validation` / PR #27
+
+- Re-fetched PR #27 from GitHub and reviewed its live three-file diff: export of `snapshot_payload`, the `validate_snapshot_payload` implementation and five focused tests, plus the scoped security-review note.
+- Current review scope covers the payload validator only: contract validation first; 10 MiB ceiling; exact byte-length equality; SHA-256 equality; and rejection of missing identity through the existing contract validator. Tests cover valid bytes, length mismatch, digest mismatch, oversized payload and missing identity.
+- No blocking defect was confirmed in this narrow validator. Important inherited limitations remain: it validates a supplied byte slice, does not acquire the file, authenticate `file_identity`, bind an OS handle, prove byte provenance, or make acquisition atomic. The size check is applied after the caller has already provided the slice, so the acquisition layer must independently enforce bounded reads before allocation.
+- GitHub currently reports PR #27 open/draft and `mergeable=false`; no formal review submissions or inline review threads were present at this check. This is a first-pass source review, not independent security approval.
+- The last recorded review document note references head `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`. I could not complete exact-current-head CI/ancestry verification through the available GitHub calls in this pass; historical workflow results must not be reused as exact-head evidence. Keep CI and ancestry status pending until re-fetched by exact live SHA.
+
+### Branch census and review coverage
+
+- The latest complete register recorded **200 branches / 200 unique names**, but this session did not complete a fresh full paginated branch census or refresh every SHA. Treat 200 as the latest tracker snapshot, not a verified current count.
+- The existing Coding Review row for `security/snapshot-payload-validation` remains represented. Its prior recorded SHA is `f87d95a60345e7d10baefdd50ec0acb161bbbeeb`; refresh this row to the exact live branch SHA before final acceptance.
+- **All branches reviewed: NO.** Name inventory, scoped PR review and complete branch-head/source/ancestry/CI dispositions are separate requirements. Keep all remaining rows pending until their exact current heads have evidence-backed dispositions.
+- No PR was merged or closed and no branch was deleted.
+
+### Next execution order
+
+1. Re-fetch the exact live head SHA for `security/snapshot-payload-validation`, refresh the Coding Review row and verify exact-head Contract Validation/Rust Core Tests plus declared-base ancestry.
+2. Continue to the next pending snapshot/authority contract branch in the existing register, prioritizing current dependencies and inherited findings.
+3. Keep **All branches reviewed: NO** until every live branch has exact-head source review, inherited-finding disposition, CI applicability and ancestry/review status.
+4. Keep PRs draft and defer the secondary repository-wide audit and cleanup until implementation orders 0–9 are complete.
+
+**Execution result:** PR #27 received a scoped current-diff review; no blocking defect was confirmed in the payload validator itself. The trust limitation (caller-provided bytes/identity; no secure acquisition or atomicity guarantee) remains explicit. Current exact-head CI and ancestry were not verified in this pass, and no independent review exists. **All branches reviewed remains NO.**
