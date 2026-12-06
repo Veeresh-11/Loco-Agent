@@ -550,3 +550,45 @@ Reviewed the complete PR #178 patch at exact head `7b2eafd2dd845b502957d99d95bee
 ### Disposition
 
 Scoped current-head review completed; no blocking duplicate-key correctness defect confirmed. **Do not accept or merge.** Keep PR #178 draft/open pending member-budget hardening, sibling-object positive controls, exact-head Rust/Contract CI, reconciliation with the live parent, and independent security review. Protocol v2 remains read-only; no approval, write, patch-apply or command capability is enabled.
+
+## Follow-up implementation — bounded duplicate-key parser member tracking — 2026-12-06
+
+Branch: `fix/rust-authority-json-member-budgets`, based on PR #178's documentation-updated head `c8635b95ce55343e0e03b06c174db0ea336de8a1`.
+
+The raw-frame duplicate-key visitor now enforces two independent limits before retaining another decoded object key:
+- `MAX_JSON_OBJECT_MEMBERS = 4,096` per JSON object.
+- `MAX_JSON_TOTAL_MEMBERS = 16,384` across one frame, shared by recursive visitors through a process-local `Rc<Cell<usize>>` budget.
+
+Both counters use checked arithmetic and fail closed with a deserialization error when the next member would exceed the configured limit. The existing 12 MiB frame and 128-level nesting limits remain. Duplicate-key detection remains scoped to each individual object; the total counter is only a resource budget, not a global duplicate-key set.
+
+Added six regressions:
+1. Exact per-object limit accepted.
+2. Per-object limit plus one rejected.
+3. Exact total-member limit distributed across separate objects accepted.
+4. Total-member limit plus one across separate objects rejected.
+5. Identical key names in distinct sibling objects accepted.
+6. Identical key names in separate objects within arrays accepted.
+
+These are implementation/test additions only; no protocol DTO, wire response, or privileged capability is changed. Validation is pending on the exact branch head. Keep PR #178 draft/open until this child change is reviewed, exact-head CI passes, the branch ancestry is reconciled, and independent security approval is obtained.
+
+### Exact-code-head CI result — PR #192 — 2026-12-06
+
+Exact implementation code head: `b35c3180d1c1805450ab57c9de2dd59c36a137fe`. The subsequent commit `ed5c899c55e21958c369af22fcf77f181ae5d213` changed only this design document; parser source and tests were unchanged.
+
+- Rust Core Tests [#47618061815](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061815): **9/9 platform jobs passed** (Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15, macOS 15 Intel, macOS 26, macOS 26 Intel).
+- Contract Validation [#47618061807](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061807): **passed**.
+- Authority Native Artifact Builds [#47618061834](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061834): **5/5 jobs passed**, including four native targets and VSIX packaging.
+- No failing jobs were reported. These results validate the implementation code head `b35c3180d1c1805450ab57c9de2dd59c36a137fe`; do not describe the later docs-only head as a separately tested code revision.
+
+The implementation and exact-code-head CI gates are complete. PR #192 remains draft pending independent security review and reconciliation of the stacked parent PR #178 with the live parent ancestry. No privileged operation is enabled.
+
+
+## Follow-up hardening — total JSON array-element budget — 2026-12-06
+
+A subsequent resource review found that the per-object and total object-member budgets did not constrain array elements. A 12 MiB frame can contain a very large array of small primitive values; the validation visitor traverses such an array without allocating a Value tree, but the subsequent `serde_json::Value` materialization can allocate a large `Vec<Value>`. This left an input-amplification path despite the object-member limits.
+
+Added `MAX_JSON_TOTAL_ARRAY_ELEMENTS = 16,384` per frame, shared across nested arrays through the same visitor state. The counter uses checked arithmetic and fails closed when the next array element exceeds the limit. The existing 4,096 per-object member limit, 16,384 total object-member limit, 128-level nesting ceiling and 12 MiB frame limit remain unchanged.
+
+Added nested-array exact-boundary tests: 16,384 total elements across an outer array and two inner arrays are accepted; 16,385 are rejected. This ensures the budget is shared across nested arrays rather than applied independently to each array.
+
+Implementation commit: `ca35beaf5ca31972c13d1b06c74f2d1c34c9db19`. Exact-head Rust Core Tests and Contract Validation are pending; do not claim this follow-up validated until both complete successfully. This change bounds array-node count before the second Value-materialization pass; it does not change protocol DTOs or enable privileged operations.
