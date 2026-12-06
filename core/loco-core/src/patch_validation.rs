@@ -26,11 +26,14 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
 
 fn range_count(range: &str) -> Option<usize> {
     let raw = range.strip_prefix(['-', '+'])?;
-    if let Some((_, count)) = raw.split_once(',') {
-        count.parse().ok()
-    } else {
-        Some(1)
-    }
+    let (start, count) = match raw.split_once(',') {
+        Some((start, count)) => (start, count.parse::<usize>().ok()?),
+        None => (raw, 1),
+    };
+    // Parse the start as well as the count. Ignoring it would accept malformed
+    // ranges such as "-bogus,1" even though this validator promises a strict envelope.
+    start.parse::<usize>().ok()?;
+    Some(count)
 }
 
 pub fn validate_patch_proposal(
@@ -80,11 +83,20 @@ pub fn validate_patch_proposal(
 
     let hunk_idx = lines.iter().position(|l| l.starts_with("@@"))
         .ok_or(PatchValidationError::InvalidUnifiedDiff)?;
-    let ranges = lines[hunk_idx].split("@@").nth(1)
+    let hunk_header = lines[hunk_idx];
+    let range_and_context = hunk_header.strip_prefix("@@ ")
         .ok_or(PatchValidationError::InvalidUnifiedDiff)?;
-    let mut parts = ranges.trim().split_whitespace();
+    let (ranges, section_context) = range_and_context.split_once(" @@")
+        .ok_or(PatchValidationError::InvalidUnifiedDiff)?;
+    if section_context.contains("@@") {
+        return Err(PatchValidationError::InvalidUnifiedDiff);
+    }
+    let mut parts = ranges.split_whitespace();
     let old_range = parts.next().ok_or(PatchValidationError::InvalidUnifiedDiff)?;
     let new_range = parts.next().ok_or(PatchValidationError::InvalidUnifiedDiff)?;
+    if parts.next().is_some() {
+        return Err(PatchValidationError::InvalidUnifiedDiff);
+    }
     let expected_old = range_count(old_range).ok_or(PatchValidationError::InvalidUnifiedDiff)?;
     let expected_new = range_count(new_range).ok_or(PatchValidationError::InvalidUnifiedDiff)?;
 
@@ -96,7 +108,7 @@ pub fn validate_patch_proposal(
         if line.starts_with(' ') { actual_old += 1; actual_new += 1; }
         else if line.starts_with('-') { actual_old += 1; }
         else if line.starts_with('+') { actual_new += 1; }
-        else if line.starts_with("\\") { continue; }
+        else if *line == "\\ No newline at end of file" { continue; }
         else { return Err(PatchValidationError::InvalidHunkCounts); }
     }
     if actual_old != expected_old || actual_new != expected_new {
@@ -161,6 +173,33 @@ mod tests {
         let p = PATCH.to_owned() + "diff --git a/other.rs b/other.rs\n--- a/other.rs\n+++ b/other.rs\n@@ -1 +1 @@\n-x\n+y\n";
         assert_eq!(validate_patch_proposal(&p, b"old\n", Some(&digest()), "src/lib.rs"), Err(PatchValidationError::MultiFilePatchUnsupported));
     }
+    #[test]
+    fn rejects_non_numeric_hunk_range_starts() {
+        let p = PATCH.replace("@@ -1 +1 @@", "@@ -bogus +1 @@");
+        assert_eq!(
+            validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
+            Err(PatchValidationError::InvalidUnifiedDiff)
+        );
+    }
+
+    #[test]
+    fn rejects_malformed_hunk_delimiters() {
+        let p = PATCH.replace("@@ -1 +1 @@", "@@ -1 +1 @@ @@");
+        assert_eq!(
+            validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
+            Err(PatchValidationError::InvalidUnifiedDiff)
+        );
+    }
+
+    #[test]
+    fn rejects_unrecognized_backslash_hunk_metadata() {
+        let p = PATCH.replace("+new\\n", "+new\\n\\arbitrary metadata\\n");
+        assert_eq!(
+            validate_patch_proposal(&p, b"old\\n", Some(&digest()), "src/lib.rs"),
+            Err(PatchValidationError::InvalidHunkCounts)
+        );
+    }
+
     #[test]
     fn rejects_invalid_hunk_line() {
         let p = PATCH.replace("-old\n+new", "?old\n?new");
