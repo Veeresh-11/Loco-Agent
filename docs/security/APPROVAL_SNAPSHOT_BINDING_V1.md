@@ -106,3 +106,26 @@ PR #125 implements this prototype contract in Rust:
 Rust Core Tests [run #45367727222](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45367727222) passed Ubuntu, Windows, and macOS. Contract Validation [run #45367727547](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45367727547) passed.
 
 This is still a prototype. The store does not authenticate a human, protect SQLite against same-user tampering, or invoke a platform authenticator. A future privileged operation must reacquire and compare the target/workspace snapshot immediately before use. No production write or command path is enabled.
+
+
+## Current-head code review — PR #125 lock-wait freshness correction (2026-12-06)
+
+Reviewed PR #125 at its original exact head `13e286f29d110e96fe80e2c87a3f75954ba20da3`, including the complete snapshot-binding/store delta, canonical encoding, payload validation, migration, retention and capacity logic, tests, workflow evidence and declared base.
+
+The review found an inherited freshness defect in `ApprovalStore::issue` and `consume`: both sampled wall-clock and monotonic time before acquiring SQLite's IMMEDIATE write transaction. A busy wait could therefore consume the challenge TTL or allow a consume operation to evaluate expiry against stale timestamps. This is the same lock-wait class already corrected in the later PR #90 approval-store source, but PR #125 had not incorporated that correction.
+
+The branch was corrected by acquiring the IMMEDIATE transaction and checking the active process epoch before sampling clocks. Snapshot age and action/snapshot binding are checked after the lock is obtained; issue TTL, monotonic deadline and persistent cleanup cutoff are therefore based on post-lock time. Consume likewise samples time only after it owns the write reservation and has verified the active epoch.
+
+Added deterministic two-connection SQLite busy-handler regressions:
+- `consume_rechecks_expiry_after_waiting_for_immediate_transaction` holds the write lock, advances wall and monotonic clocks to the challenge deadline, then releases the waiter; consume must reject and leave the row unconsumed.
+- `issue_starts_wall_and_monotonic_ttl_after_lock_wait` holds the write lock, advances both clocks while a fresh snapshot remains within the 30-second capture-age bound, and verifies the challenge expiry is computed from the post-lock clock sample.
+
+Source/test commits: `77d64a623ab92fcc4086b1233ac04e07057562c9` (post-lock clock sampling), `70ac523aab9373efbb2714c1fa548be002a94cfb` (two-connection regression tests), and `78da567156c5c1e7feeacf213efe184bda7b0438` (test capture fix).
+
+The original PR #125 exact-head Contract Validation #45368316728 and Rust Core Tests #45368316957 passed on `13e286f...`; these predate the correction and do not validate the current head. New exact-head CI is required.
+
+Ancestry remains unresolved: PR #125 declares `design/approval-snapshot-binding-v1` as base; current compare is 19 ahead / 1 behind with merge base `c990d4e086f0572a7d168ed9627875903aabda27`, and GitHub reports the PR not mergeable. The current base branch has advanced since the feature branch forked. The branch also predates the latest PR #90 store changes and has a divergent relationship to `security/sqlite-storage-bounds`; do not force-rebase or merge until the stack owner reconciles the intended dependency order.
+
+No other blocking defect was identified in the reviewed unique snapshot-binding delta. The canonical digest covers contract version, workspace, path, file kind, byte length, content digest and file identity; action/path/precondition checks fail closed; RunCommand remains unsupported; legacy action-only rows remain unusable; and persistent/in-memory capacities and database/WAL controls are explicitly bounded with the documented WAL caveat.
+
+This remains a prototype, not authenticated human approval. Same-user SQLite tampering, platform authenticator/user presence, IPC peer identity, target revalidation immediately before any future operation, independent security review and release gates remain open. No production write or command execution is enabled.
