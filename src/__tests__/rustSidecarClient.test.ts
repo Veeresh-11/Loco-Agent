@@ -22,7 +22,7 @@ class FakeChild extends EventEmitter {
     this.stdout.write(Buffer.from(JSON.stringify({
       protocolVersion: '2.0', messageType: 'hello', requestId: this.lastHelloRequest.requestId,
       server: { name: 'loco-rust-authority', version: '0.1.0', capabilities: this.capabilities }
-    }) + '\\n'));
+    }) + '\n'));
   }
 
   constructor() {
