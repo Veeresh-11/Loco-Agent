@@ -78,3 +78,33 @@ Before merging any adapter:
 - run adversarial tests in Windows, Linux and macOS CI;
 - document any guarantees that are platform-dependent;
 - keep all file writes disabled.
+
+
+## Current-head research review and descendant reconciliation — 2026-12-06
+
+Reviewed PR #26 at exact head 47b07b50526db530a96d7691fe05e934be932c94. This is research/design only and does not add dependencies, filesystem access or write operations.
+
+### Research review
+- The threat model correctly requires a trusted workspace-root capability, handle-relative resolution, opened-handle metadata, regular-file checks, bounded reads, captured-byte digest and explicit unsupported/error outcomes. It correctly states canonicalized path strings and lexical validation alone are not security boundaries.
+- The alternatives are appropriately separated: cap-std requires current dependency/advisory/fallback review; rustix is platform-specific and not a Windows adapter; direct platform adapters add maintenance/review cost; std::fs path operations alone are not a security boundary.
+- The API proposal keeps workspace-root capability creation host-owned and separates snapshot evidence from authorization. No library is selected by this research PR.
+- The implementation/test matrix is directionally complete for path traversal, symlink/reparse, replacement, special files, growth/truncation, identity/digest, unsupported kernels and platform-specific fallback. These remain acceptance tests, not evidence that the prototype already satisfies them.
+- No blocking defect found in the research document. The advisory statement about cap-std is explicitly unverified and remains a research gate, not a factual claim that every version is vulnerable.
+
+### Descendant implementation reconciliation
+- PRs #27–#29 implemented payload consistency and a typed capture boundary, but neither proves secure acquisition or trusted identity.
+- PRs #30–#32 add lexical request validation and pass the typed request through the adapter trait; this is still not a filesystem capability.
+- PR #34 implements a Linux openat2 prototype; its initial FIFO blocking issue is fixed by #38/#39, stale identity length by #36, hard-link policy by #37, and best-effort post-read metadata comparison by #40.
+- Mount/bind-mount isolation remains unresolved because the current Linux adapter does not use RESOLVE_NO_XDEV. The rename stress tests #42/#43 still lack deterministic proof that a successful capture overlaps active replacement.
+- Windows and macOS adapter work is separate and cannot inherit Linux guarantees. The current Windows test work has documented SDK/OBJ_DONT_REPARSE contract limitations.
+
+### Open design gates
+1. Verify the current cap-std advisory status, affected versions, fallback/manual resolution code and dependency tree before any adoption.
+2. Decide the mount-crossing/RESOLVE_NO_XDEV policy and test supported workspace layouts.
+3. Add deterministic rename/capture overlap proof; retain best-effort metadata caveats.
+4. Complete platform-specific Windows/macOS root-handle, reparse/symlink, identity, sharing, replacement and durability design.
+5. Require independent security review, integrated exact-head CI and ancestry reconciliation before production acceptance.
+6. Keep writes, patch application and command execution disabled until their separate authorization and commit protocols are reviewed.
+
+### Disposition
+The research document is reviewed and remains a design gate only. No dependency is approved and no platform implementation is certified by PR #26. Keep draft/open pending independent review and the open design gates. No privileged operation is enabled.
