@@ -2880,7 +2880,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/portable-invalid-character-tests` | Pending — branch-level source review not yet completed |
 | `security/portable-snapshot-path-hardening` | Pending — branch-level source review not yet completed |
 | `security/random-approval-challenge-nonce` | Pending — branch-level source review not yet completed |
-| `security/reject-hardlinked-snapshot-targets` | Pending — branch-level source review not yet completed |
+| `security/reject-hardlinked-snapshot-targets` | PR #37 exact head `4ff60bd3c0b4691aa8d3df27a5ff928819875045` scoped review complete. Descriptor nlink != 1 rejects multi-link regular files as HardLinkNotAllowed; outside-created/in-workspace hard-link regression present. Strict policy can reject legitimate internal hard links; point-in-time nlink is not atomic provenance proof against concurrent link creation. Descendant #40 adds post-read nlink compare, still best-effort. Contract #44248731131 + Rust #44248731102 passed. One commit ahead/0 behind PR #36, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `8d5b5ef91b59704655b05632caf062d31dc9fa67`. Independent review/policy acceptance/ancestry pending |
 | `security/remove-unused-uuid` | Pending — branch-level source review not yet completed |
 | `security/rust-audit-event-dto` | Pending — branch-level source review not yet completed |
 | `security/rust-core-policy-prototype` | Pending — branch-level source review not yet completed |
@@ -3632,7 +3632,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/portable-invalid-character-tests` — reconcile current head/review record
 - `security/portable-snapshot-path-hardening` — reconcile current head/review record
 - `security/random-approval-challenge-nonce` — reconcile current head/review record
-- `security/reject-hardlinked-snapshot-targets` — reconcile current head/review record
+- `security/reject-hardlinked-snapshot-targets` — scoped review complete; strict hard-link policy tradeoff and non-atomic race limitation recorded; exact-head CI green; independent review pending
 - `security/remove-unused-uuid` — reconcile current head/review record
 - `security/rust-audit-event-dto` — reconcile current head/review record
 - `security/rust-core-policy-prototype` — reconcile current head/review record
@@ -6092,4 +6092,24 @@ Review PR #37 / `security/reject-hardlinked-snapshot-targets` at exact live head
 ### Repository-wide status
 - Live branch inventory: 195 unique names; 195 names represented in tracker; zero missing.
 - **All branches reviewed: NO.** Continue reviewing remaining branches at their current heads and preserve unresolved ancestry/independent-review gates.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #37 Linux hard-link provenance guard review
+
+- Re-fetched PR #37 at exact head `4ff60bd3c0b4691aa8d3df27a5ff928819875045`; the two changed files add the HardLinkNotAllowed error and an nlink-based guard/test.
+- Confirmed the adapter checks descriptor-derived metadata after open and rejects regular files with nlink != 1 before reading. The regression creates a file outside the workspace, hard-links it into the workspace and expects HardLinkNotAllowed.
+- The strict policy can reject legitimate internal hard links; this is an intentional compatibility tradeoff requiring explicit policy acceptance. The link-count check is a point-in-time observation, not atomic proof against concurrent hard-link creation after the check. Descendant PR #40 adds a post-read metadata comparison including nlink, but remains best-effort/non-atomic.
+- No blocking defect found in this scoped change. No write or privileged capability is added.
+- Exact-head Contract Validation #44248731131 and Rust Core Tests #44248731102 passed; Ubuntu/macOS/Windows matrix jobs succeeded. The hard-link test is Linux-targeted.
+- PR #37 is 1 commit ahead / 0 behind parent PR #36 head `3394e0d515a109f3c920052a4f416b37e9ca410d`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent security review and policy acceptance remain pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `8d5b5ef91b59704655b05632caf062d31dc9fa67`, updated the existing coding-review row/queue and posted scoped findings on PR #37.
+- Disposition: keep PR #37 draft/open pending explicit acceptance of strict hard-link policy, independent review and full ancestry review.
+
+### Next dependency-order task
+Review PR #36 / `security/snapshot-identity-captured-length` at exact live head `3394e0d515a109f3c920052a4f416b37e9ca410d`. Inspect the snapshot identity contract construction, captured-byte length versus pre-read metadata, digest consistency and serialization/tests; compare with PR #35, verify exact-head Rust/Contract CI and update the security design/register. Preserve the distinction between byte identity and immutable snapshot/provenance proof.
+
+### Repository-wide status
+- Live branch census: 195 unique names; all 195 names represented in tracker; zero missing.
+- **All branches reviewed: NO.** The reviewed Linux snapshot branches are only a subset of the 195-branch inventory. Keep all remaining branches represented as pending until exact-head source/ancestry review and independent approval are complete.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
