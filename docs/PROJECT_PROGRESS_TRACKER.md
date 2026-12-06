@@ -5144,7 +5144,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `main` | `370e1152cbfc24f487058d22045fff9f42fab89c` |  Mainline baseline: full source/security and release-readiness review pending; main is not exempt from the final audit. | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/action-approval-binding` | `73c59fe3141f568ae48144793e10a76f671541ba` | PR #15 scoped review and source fix complete. Original attacker-controlled UTF-8 digest slice panic fixed with byte-oriented ASCII hex parsing; tests cover malformed non-ASCII no-panic, mixed-case ASCII hex, and 63/65-byte lengths. Exact source/test head `e4693e15c8a2b799b5e0f8e1cc54f004e5046bcd`; Rust Core Tests #47648769807 passed Ubuntu, macOS and Windows. README follow-up makes current live branch head `73c59fe3141f568ae48144793e10a76f671541ba`; no source changes after tested head. Compare 10 ahead / 0 behind declared base, clean common base; PR #15 remains draft/open, mergeable=true. No independent security approval. Prototype blockers: no challenge authentication, replay/one-time consumption, authority-owned clock, explicit challenge bounds or cross-language canonical encoding. |
 | `security/approval-monotonic-deadlines` | `9a7c4f38ccb8bf5c067d741e386fcf87d6eb52bc` | PR #86 scoped review found unbounded retention of expired entries in process-global `MONOTONIC_DEADLINES`; expired unconsumed challenges were never removed. Fixed by pruning expired entries before insertion and removing the accessed expired entry; regression test added. Source fix `9d48fdfa369f91714eb3c289daf350443f031717`; security note updated, live branch head `9a7c4f38ccb8bf5c067d741e386fcf87d6eb52bc`. No exact-head workflow run returned yet. Compare 13 ahead / 1 behind declared base, diverged at `4763e74c...`; GitHub mergeable=false. Hard cap for simultaneously live deadlines remains unimplemented; independent security review pending. Draft/open. |
-| `security/approval-snapshot-binding` | `94f73c4163f2e9e3fa520e780b00f77cf4d65309` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/approval-snapshot-binding` | `809294f0f7616df2c1f5fa5f436d74f76a49217e` | Scoped exact-head review complete 2026-12-06: one-commit unique delta changes snapshot file-kind match to borrow `&snapshot.file_kind`, avoiding moving a non-Copy enum field from a borrowed `WorkspaceSnapshot`. Existing repeat-digest test provides compile/use-after-call regression. No new defect in this delta. Parent `c2af7f4962251b1106d51f4f929da7f9dc5cb540`; 1 ahead / 0 behind, clean base. No associated PR; exact-head CI/status absent. Inherited adapter trust, write-boundary freshness, authenticated approval and writer atomicity remain open. Review note recorded in `docs/security/APPROVAL_TRUST_BOUNDARY.md`; live docs-updated branch head `${head}`. |
 | `security/approval-store-concurrent-consumption` | `d2aa4476c85337b64376b4b9eafae101c3173e0c` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `security/approval-store-input-bounds` | `a92416b43e1a4755c20ea3b264130848770c10c6` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `security/audit-event-contract-validation` | `9acfc09f1da6cab86cce9a9701a8be24a7a79426` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
@@ -7449,3 +7449,34 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 4. Continue the full 200-row Coding Review register. Keep **All branches reviewed: NO** until every live branch has source, ancestry, CI applicability and review disposition evidence.
 
 **Execution result:** PR #86 received a scoped review and an unbounded expired-deadline retention defect was fixed with regression coverage. The trust-boundary document, PR discussion and tracker were updated. Exact-head CI is not yet available, branch ancestry remains diverged and the active-deadline count remains uncapped; PR #86 stays draft/open. Inventory is 200/200 with zero missing/stale rows. **All branches reviewed remains NO.**
+
+
+## Continuation — PR #86 follow-up and snapshot-binding branch review — 2026-12-06
+
+### Review execution: `security/approval-snapshot-binding`
+
+- Followed the next explicit approval-branch item in the previous execution order.
+- Live source head before review documentation: `94f73c4163f2e9e3fa520e780b00f77cf4d65309`.
+- The branch has no associated open or closed PR returned by GitHub search. Its only unique source commit is one file / one line: `snapshot.file_kind` is matched by reference as `&snapshot.file_kind` in `snapshot_binding_digest`.
+- Reviewed `approval_binding.rs`, `workspace_snapshot.rs`, the crate manifest, and Rust Core Tests workflow. `SnapshotFileKind` is a non-`Copy` enum and `WorkspaceSnapshot` is borrowed by the digest function. Borrowing the enum field is the correct ownership behavior; the previous by-value expression risks moving from borrowed data. Contract validation rejects non-regular file kinds before encoding. The existing `action_and_snapshot_digests_are_stable` test invokes digesting repeatedly on the same snapshot, providing a compile-time/use-after-call regression.
+- Scoped result: no additional defect found in the branch's one-line unique delta. This is not a review/approval of all inherited snapshot-adapter or approval-protocol assumptions.
+- Ancestry: parent `c2af7f4962251b1106d51f4f929da7f9dc5cb540`; 1 ahead / 0 behind, clean common base.
+- Exact-head workflow lookup and combined commit status returned no Rust Core Tests, Contract Validation, or commit statuses. CI is unverified; no prior branch's result is transferred.
+- Updated `docs/security/APPROVAL_TRUST_BOUNDARY.md` with the scoped review and inherited limitations. Documentation commit: `809294f0f7616df2c1f5fa5f436d74f76a49217e`. Current live branch head after the documentation update: `809294f0f7616df2c1f5fa5f436d74f76a49217e`.
+- No PR was created because there is no verified intended base branch for this detached one-commit fix; comparison to related active branches showed substantial divergence. Do not create a PR against an arbitrary branch or merge this branch until its stack/base ownership is identified.
+
+### Branch census and review coverage
+
+- Previous full live census: 200 branches, 200 unique Coding Review register rows, zero missing and zero stale names. This review updates an existing register entry; no branch was created or deleted.
+- Updated the `security/approval-snapshot-binding` row to its current live head and recorded the exact scope, result, ancestry and CI absence.
+- **All branches reviewed: NO.** The register remains a complete inventory, not evidence that every branch has had a source review. Many branches still require exact-head review, ancestry reconciliation, CI applicability and independent security disposition.
+- No PR merged/closed and no branch deleted.
+
+### Next execution order
+
+1. Continue the approval stack with `security/snapshot-bound-approval-store-v1`; first establish its intended parent/PR base, then review its exact unique delta and inherited snapshot-binding findings.
+2. Reconcile PR #86's ancestry divergence, exact-head CI and outstanding-deadline resource cap before acceptance.
+3. Continue all remaining pending rows in the 200-branch Coding Review register. Keep **All branches reviewed: NO** until every current live head has evidence-backed review and disposition.
+4. Do not consolidate or delete branches until the stack's base relationships, accepted source heads and independent reviews are established.
+
+**Execution result:** The snapshot-binding branch's one-line ownership correction received a scoped exact-head review; no new defect was found in that delta. The trust-boundary document and tracker were updated. CI is absent, there is no associated PR, and inherited snapshot acquisition/approval/write-boundary gates remain open. **All branches reviewed remains NO.**
