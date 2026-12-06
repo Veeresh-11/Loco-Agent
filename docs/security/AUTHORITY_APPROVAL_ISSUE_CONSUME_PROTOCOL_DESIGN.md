@@ -112,7 +112,7 @@ Never log paths, contents, challenge IDs, handles or raw storage errors. Do not 
 
 - Invalid frame length, blank frame, missing frame delimiter or other framing failure.
 - Invalid UTF-8 or malformed JSON.
-- Duplicate JSON object keys, including escaped-equivalent keys, or parser resource-limit violations.
+- Duplicate JSON object keys, including escaped-equivalent keys, or parser resource-limit violations. These must be rejected by the strict raw-frame parser before DTO construction.
 - Missing/invalid `messageType`, unknown message type, duplicate/unexpected hello, or malformed/unknown fields in a known request DTO.
 - Invalid request identifiers, duplicate request IDs, invalid handshake/session sequencing, or any request received after terminal shutdown.
 
@@ -128,6 +128,6 @@ The TypeScript client treats unexpected sidecar exit or missing response for an 
 
 ### Contract verification
 
-Rust wire-level tests cover malformed known DTOs, unknown message types, malformed JSON, duplicate request IDs, and post-shutdown frames. Existing bounded-frame, duplicate-key, nested-key and parser-budget tests remain part of the same fatal-parser boundary. TypeScript client tests cover unexpected child exit, in-flight rejection, capability clearing, strict response correlation and no automatic replay.
+Rust wire-level tests on this PR cover malformed known DTOs, unknown message types, malformed JSON, duplicate request IDs, and post-shutdown frames. **Important integration blocker:** the PR #151 base currently parses frames directly into `serde_json::Value`; it does not yet contain the strict raw-frame duplicate-key/member-budget parser from the separate PR #178/#192 stack. Therefore duplicate-key rejection is a required prerequisite, not evidence supplied by this PR. Integrate that parser into the v2.1 dispatch path and run its escaped-equivalent/nested/member-budget regressions on the combined stack before claiming the complete parser-integrity contract. TypeScript client tests cover unexpected child exit, in-flight rejection, capability clearing, strict response correlation and no automatic replay.
 
 This fail-stop decision is specific to v2.1 framing/parser/session-integrity failures. It does not convert valid operational denials into process-fatal failures and does not claim that the protocol is resilient to a malicious peer beyond its bounded input and fail-closed behavior.
