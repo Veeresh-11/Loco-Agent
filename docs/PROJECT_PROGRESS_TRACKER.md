@@ -2919,7 +2919,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/windows-superscript-device-names` | PR #48 scoped review completed against Microsoft reserved-name list; all six COM¹–COM³/LPT¹–LPT³ forms and extension cases covered; code-head Rust matrix + Contract Validation passed; latest docs-only head has no fresh workflow run observed; full ancestry and independent review pending |
 | `security/workspace-snapshot-adapter-contract` | PR #29 exact head `700bdbd6422c07baa6d2849c38493d5f002f16e6` scoped type/trait review complete. CapturedWorkspaceSnapshot stores private metadata/bytes and validates contract, global cap, exact byte length and SHA-256 before construction; accessors read-only. Trait documents root-relative secure acquisition but is not itself secure. No blocking defect; raw path/limit later replaced by SnapshotCaptureRequest in #32. Contract #44246312995 + Rust #44246313012 passed. One commit ahead/0 behind PR #28, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `56688b3a72a53b8fe1e394d2c94d06ae6767f098`. Independent review/full ancestry pending |
 | `security/workspace-snapshot-adapter-research` | PR #26 exact head `47b07b50526db530a96d7691fe05e934be932c94` scoped design review complete. Correctly separates root capability, handle-relative resolution, metadata/type, bounds, captured-byte digest and authorization; compares cap-std/rustix/direct adapters/std::fs without selecting dependency. Descendant review reconciled: FIFO #38/#39; captured length #36; hardlink #37; best-effort metadata #40; RESOLVE_NO_XDEV/mount policy unresolved; rename overlap #42/#43 not deterministic; Windows/macOS separate. Docs-only; no CI expected. One commit ahead/0 behind PR #25, mergeable=true. Evidence in WORKSPACE_SNAPSHOT_ADAPTER_RESEARCH.md at `995642104207e7f67b1ceba1ac654430cb87c170`. Independent review/design gates pending |
-| `security/workspace-snapshot-contract-v1` | Pending — branch-level source review not yet completed |
+| `security/workspace-snapshot-contract-v1` | PR #25 exact head `b073397fc0438d5913a71682aeb466104333c22e` scoped DTO review complete. Version/workspace/path/file-kind/lowercase SHA-256/identity validation, same_binding, serialization/tests reviewed. **Caveat 1:** same_binding does not validate either input; identical invalid contracts can compare true unless caller validates first. **Caveat 2:** WorkspaceSnapshot.validate_contract path policy is weaker than descendant SnapshotCaptureRequest; controls/trailing dot-space/Windows reserved names incl. superscript COM/LPT aliases are not rejected. Require explicit same_binding validation precondition and portable path-policy parity. Contract #44245349643 + Rust #44245349405 passed. Five commits ahead/0 behind PR #24, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `28bd2ed3d63fbc0b83e8b18bebf503d972b58709`. Independent review and caveat resolution pending |
 | `test/authority-artifact-verification-contract` | Pending — branch-level source review not yet completed |
 | `test/authority-v2-adversarial-handler` | Pending — branch-level source review not yet completed |
 | `test/linux-bind-mounted-workspace-root` | Pending — branch-level source review not yet completed |
@@ -3671,7 +3671,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/windows-superscript-device-names` — reconcile current head/review record
 - `security/workspace-snapshot-adapter-contract` — scoped type/trait review complete; payload validation distinct from secure acquisition; exact-head CI green; independent review pending
 - `security/workspace-snapshot-adapter-research` — scoped research review complete; no dependency selected; mount/race/platform/independent-review gates remain open
-- `security/workspace-snapshot-contract-v1` — reconcile current head/review record
+- `security/workspace-snapshot-contract-v1` — scoped DTO review complete; same_binding validation precondition and portable path-policy parity remain pending; exact-head CI green; independent review pending
 - `test/authority-artifact-verification-contract` — reconcile current head/review record
 - `test/authority-v2-adversarial-handler` — reconcile current head/review record
 - `test/canonical-action-digest-edge-vectors` — scoped review refreshed 2026-12-06; TypeScript u64 input-domain mismatch and exact-head Contract/TypeScript/Rust CI remain pending; parent ancestry diverged
@@ -6357,3 +6357,24 @@ Review PR #25 / `security/workspace-snapshot-contract-v1` at exact live head `b0
 1. Poll exact-head Contract Validation, TypeScript Node 20/22 and Rust Core CI for PR #182's implementation/test changes; inspect the jobs to ensure Python example and Jest fixture tests actually execute.
 2. Reconcile PR #182's divergent parent ancestry without force-merging; preserve the four parent-side commits and compare unique changes.
 3. Continue the next dependency-ordered branch in the existing coding-review register after the #182 validation/ancestry gates; keep independent security review as a separate acceptance gate.
+
+
+## Execution update — 2026-12-06: PR #25 versioned workspace snapshot contract review
+
+- Re-fetched PR #25 at exact head `b073397fc0438d5913a71682aeb466104333c22e`; the two-file diff adds the WorkspaceSnapshot DTO/module export.
+- Confirmed fields and validation for contract version, nonblank workspace ID, relative path shape, regular-file kind, lowercase 64-character SHA-256 and nonblank opaque identity. Tests cover valid contract, invalid version/path/kind/digest/identity, binding field changes and camelCase serialization.
+- Review caveat 1: same_binding compares fields but does not call validate_contract on either operand. Two identical invalid snapshots (e.g. unsupported version or malformed digest with non-empty identity) can compare true. Callers must validate both first or helper should fail closed on invalid inputs.
+- Review caveat 2: WorkspaceSnapshot.validate_contract does not reject control characters, trailing dot/space or Windows reserved device names; descendant PR #31 hardens SnapshotCaptureRequest but not this contract validator. Ensure both layers share a compatible portable path policy, including Windows superscript COM/LPT aliases.
+- Contract validation remains metadata-only; it does not prove secure acquisition, authentic identity or current filesystem state.
+- Exact-head Rust Core Tests #44245349405 and Contract Validation #44245349643 passed.
+- PR #25 is 5 commits ahead / 0 behind parent PR #24 head `d160b4b414e3162ccd4dfe064b839028e409d661`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent security review pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `28bd2ed3d63fbc0b83e8b18bebf503d972b58709`, updated coding-review row/queue and posted findings on PR #25.
+- Disposition: keep PR #25 draft/open pending same_binding validation semantics, portable path-policy parity, independent review and full ancestry review.
+
+### Next dependency-order task
+Review PR #24 / `security/controlled-write-design` at exact live head `d160b4b414e3162ccd4dfe064b839028e409d661`. Inspect the controlled-write threat model, authority separation, approval binding, filesystem transaction/commit protocol, rollback/durability, user-presence and audit requirements; compare with PR #23 and update the design evidence/register. Do not treat the design document as implementation or enable writes.
+
+### Repository-wide status
+- Live branch census: 195 unique names; all 195 represented in tracker.
+- **All branches reviewed: NO.** PR #24 and earlier security foundations plus many unrelated branches remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
