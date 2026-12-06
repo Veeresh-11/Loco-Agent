@@ -60,3 +60,30 @@ Reviewed PR #43 at exact head 8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca. Its one-
 
 ### Disposition
 Keep PR #43 open/draft pending deterministic overlap proof and independent review. Do not treat successful_captures > 0 as proof of capture-during-replacement. No production adapter behavior changed and no privileged capability is enabled.
+
+
+## Exact-head follow-up — PR #43 deterministic replacement overlap and PR #42 parent review — 2026-12-06
+
+### PR #43 — \`security/snapshot-rename-race-assert-success\`
+
+Reviewed the updated source at commit \`c25f1da7958d7c9d6831aa76506053a089dacbf8\` (source blob \`8a5515f7d135762615422e754f70abfb8e564823\`).
+
+- Added a private \`capture_with_after_open\` seam. The production \`WorkspaceSnapshotAdapter::capture\` delegates through it with a no-op callback; the callback is not public and does not alter production sequencing.
+- Added \`capture_fails_closed_when_path_is_replaced_during_in_flight_read\`. Two channels explicitly sequence the test: the capture opens the descriptor and records initial metadata, signals the writer, blocks before the bounded read, and resumes only after the writer atomically renames the replacement over the target.
+- The test asserts the target path contains the replacement, the in-flight capture returns \`AcquisitionFailed\` when the opened inode's metadata changes (including link count), and a subsequent capture of the stable replacement succeeds with the expected byte length and validated digest. This establishes an actual rename during an in-flight capture rather than merely concurrent thread starts.
+- The original stress test and its \`successful_captures > 0\` assertion remain as supplementary coverage. The deterministic test specifically proves fail-closed behavior for the coordinated rename window; it does not prove all possible filesystem races or convert the metadata check into an atomic snapshot primitive.
+- GitHub reports PR #43 open/draft and \`mergeable=false\`. No formal review submissions or inline threads were present.
+- Exact-head workflow lookup for \`c25f1da7958d7c9d6831aa76506053a089dacbf8\` returned no push or pull-request workflow runs. Earlier green runs on prior commits do not validate this changed source. Rust Core Tests and Contract Validation are therefore **pending on the new head**.
+- Against PR #43's declared base \`12354f7e0cbc2a941f93fe3987f9276625b6712d\`, the branch is 4 ahead / 0 behind with that commit as merge base. Against PR #42's live tip \`461fde34878570099e4d1016b59ae29b50475c24\`, it is 4 ahead / 1 behind; the parent has a later documentation-only commit. The stack is not yet reconciled and GitHub reports not mergeable.
+
+### PR #42 — \`security/snapshot-rename-race-tests\` parent review refresh
+
+Reviewed the current PR #42 diff and live branch head \`461fde34878570099e4d1016b59ae29b50475c24\`; the current source blob is \`35ddc5706d40c581d2360e85327df820cdf7b8d5\`.
+
+- The source test still uses a shared-start \`Barrier\`, loops writer renames and reader captures, and validates any successful payload's complete bytes, byte length and digest. It still permits all capture attempts to fail and does not deterministically establish that a capture is in flight during a rename.
+- PR #43's success counter closes the all-fail gap; its new channel-coordinated test now addresses the actual overlap/fail-closed oracle gap on the child branch. Do not mark the parent test independently fixed by child-only code.
+- PR #42's previously recorded Contract Validation #44249633300 and Rust Core Tests #44249633226 ran on source commit \`12354f7e0cbc2a941f93fe3987f9276625b6712d\`; the current PR head is a later documentation descendant, and no workflow runs were found for current head \`461fde34878570099e4d1016b59ae29b50475c24\`. Do not claim current-head CI.
+- Compare PR #42 current head against PR #41's live head \`a99de41cb20fc3ff0b9478476649d2d36d11deef\`: 2 ahead / 2 behind, common ancestor \`1c57f24a236ef945076060dd440d7841abdf360c\`. GitHub reports PR #42 open/draft and \`mergeable=false\`; no formal review submissions or inline threads were present.
+- Disposition: scoped source review complete; test-oracle gap is addressed by the deterministic child-branch test, but parent PR #42 remains a distinct stacked branch with ancestry/mergeability and exact-head CI outstanding. Keep both PRs draft/open pending CI, stack reconciliation and independent review.
+
+No production privileged capability was enabled. Metadata comparison remains best-effort and non-atomic.
