@@ -172,13 +172,14 @@ mod tests {
         let mut stress_successes = 0usize;
         start.wait();
 
-        for _ in 0..100 {
+        for i in 0..100 {
             replacement_ready.wait();
             match adapter.capture(&request) {
                 Ok(captured) => {
                     let bytes = captured.bytes();
-                    if bytes != first.as_slice() && bytes != second.as_slice() {
-                        deterministic_failures.push("capture returned a partial or mixed payload");
+                    let expected = if i % 2 == 0 { second.as_slice() } else { first.as_slice() };
+                    if bytes != expected {
+                        deterministic_failures.push("capture did not observe the replacement for this iteration");
                     }
                     if captured.snapshot().byte_length != bytes.len() as u64
                         || crate::snapshot_payload::validate_snapshot_payload(captured.snapshot(), bytes).is_err()
