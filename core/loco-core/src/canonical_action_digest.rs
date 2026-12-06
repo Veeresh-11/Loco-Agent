@@ -134,6 +134,17 @@ mod tests {
     }
 
     #[test]
+    fn optional_u64_accepts_zero_and_maximum_without_truncation() {
+        let mut zero = Vec::new();
+        put_optional_u64(&mut zero, Some(0));
+        assert_eq!(zero, [vec![1], 0u64.to_be_bytes().to_vec()].concat());
+
+        let mut maximum = Vec::new();
+        put_optional_u64(&mut maximum, Some(u64::MAX));
+        assert_eq!(maximum, [vec![1], u64::MAX.to_be_bytes().to_vec()].concat());
+    }
+
+    #[test]
     fn read_file_encoding_has_prefix_and_variant_tag() {
         let action = ProposedAction::ReadFile { path: "a".into(), max_bytes: None };
         let bytes = canonical_action_bytes(&action);
