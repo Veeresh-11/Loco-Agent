@@ -5849,3 +5849,36 @@ The branch census has 195 live unique names, but this pass did not yet rewrite t
 - PR #190: current docs-only head refresh complete; source review remains applicable from `6b5b39c...`; independent security review and prototype limitations remain; draft/open.
 - Live branch inventory: **195/195 names represented after this update; 0 missing, 0 duplicate**. This is not proof all branches have been reviewed.
 - **All branches reviewed: NO.** No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #191 and PR #189 coding reviews
+
+### PR #191 — Windows ABI workflow trigger branch reviewed
+- Corrected the previous branch-register note: `fix/windows-ffi-abi-push-trigger` **does** have an associated PR, PR #191. The earlier "no matching PR head" statement was incorrect because the first search missed the branch-qualified PR result.
+- Current PR #191 head: `e167e1395b5feb541c81f341a64c3b02b04bf799`; workflow source correction commit: `ad11446e141bba4ce6c4c86376629756fe46c1c3`.
+- Reviewed the workflow diff and confirmed `scripts/windows-*.c` remains in `pull_request.paths` and is now also in `push.paths` scoped to `main`. This is CI-trigger-only; no native ABI, filesystem or authority code changes.
+- Rust Core Tests pull-request run [#47603965534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47603965534) passed at the PR head. No push-event run exists because the workflow's push filter is restricted to main; the push-only trigger verification remains pending until an authorized main integration followed by a push that changes only a Windows C probe.
+- PR #191 is 2 commits ahead / 0 behind declared base `test/macos-15-firmlink-matrix` at `fac19f4c2aaef0bfd5e570dd3b93ff741760db61`; merge base equals base. No formal reviews or inline threads were present.
+- Updated `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` at commit `219219c61bf2caf056d83c3782f4f494361170d5`. Scoped review found no defect; keep #191 draft/open pending the push-only verification and independent review. This does not resolve the separate OBJ_DONT_REPARSE contract caveat.
+
+### PR #189 — standalone approval-retention reconciliation review
+- Reviewed exact head `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5`, including the complete `approval_store.rs` delta and trust-boundary record.
+- The 4,096 persisted-row cap, 256-row cleanup batch, 1,024-entry monotonic deadline cache, SQLite IMMEDIATE transaction → deadline mutex ordering, and cache-entry rollback on transaction commit failure are present.
+- **Blocking inherited defect confirmed:** both `issue()` and `consume()` sample wall and monotonic clocks before acquiring the IMMEDIATE transaction. SQLite lock wait can make expiry/cleanup decisions stale. PR #190 is the required descendant remediation and moves clock sampling after transaction acquisition with deterministic two-connection tests.
+- No exact-head workflow runs were returned for #189 head `a28e8d...`; its PR body also states exact-head Rust Core Tests and Contract Validation are pending. Descendant #190 green runs are not a substitute for #189 exact-head validation.
+- PR #189 is 2 ahead / 0 behind its declared base `security/bound-approval-challenge-cache` at `12fe399c5c59cda18a5bb41ee26c28c130970e4b`; merge base equals base. No formal reviews or inline threads were present.
+- Updated `docs/security/APPROVAL_TRUST_BOUNDARY.md` on the PR #189 branch at commit `fb7a24d0696b27d4643e4a227b77fdb1d29d2fc8`. Keep #189 draft/open and do not merge independently of #190, exact-head CI and independent security review.
+
+### Coding-review register and repository-wide status
+- Current live branch census remains **195 unique branches** (100 + 95 + 0). All 195 names are now represented somewhere in the canonical tracker after the two missing names were added. This is branch-name inventory coverage only; the tracker preserves repeated historical snapshots.
+- Coding-review status for the newly reconciled branches:
+  - `fix/windows-ffi-abi-push-trigger` / PR #191: scoped review complete; push-only workflow verification and independent review pending.
+  - `integration/approval-retention-reconciled` / PR #189: scoped source review complete; pre-lock clock defect and exact-head CI remain blocking.
+  - `fix/snapshot-pre-acquisition-freshness` / PR #193: scoped review complete; adapter-latency regression and independent review pending.
+  - `fix/rust-authority-json-member-budgets` / PR #192: scoped review and exact-code-head CI complete; parent ancestry and independent review pending.
+  - `integration/approval-sqlite-bounds-reconciled` / PR #190: source review evidence applies from code head `6b5b39c...`; later `63f2fe2...` is documentation-only and exact-head Rust/Contract CI passed.
+- **All branches reviewed: NO.** The 195-name inventory is complete, but most branches still need exact-current-head source review, unique-commit/ancestry review, CI applicability and independent review. Do not infer full branch review from a PR-specific scoped review.
+- No PRs merged/closed, no branches deleted, and no privileged operation enabled.
+
+### Next task
+Continue with the next pending dependency-order branch in the coding-review register after PR #189/#190: refresh PR #181 (`fix/audit-event-contract-parity`) at its live head, inspect Rust audit-event validation and JSON Schema required/bounded fields, timestamp/detail constraints, serialization and shared fixtures, verify exact-head Contract/Rust/Native CI, and update the relevant security contract plus tracker. Keep the #189/#190 approval stack draft pending the separately recorded blockers.
