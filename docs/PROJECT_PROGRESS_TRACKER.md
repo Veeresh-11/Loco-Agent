@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `1eb24c1825cab0074edf636e3794ad932a7419f5` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `614194d2427ba64c1c057bfe6dc904bc1ad8ab66` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -5202,7 +5202,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/snapshot-capture-request` | `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa` | Scoped source review complete: SnapshotCaptureRequest rejects common lexical traversal/absolute spellings and enforces 1–10 MiB cap. Contract #47622450780 and Rust Core Tests #47622450840 passed at source/doc head `879a71e...`; latest head is documentation-only follow-up. Declared base compare 2 ahead / 0 behind; GitHub PR metadata says mergeable=false; PR #30 draft/open, independent review pending. Descendant PR #31 carries broader portability checks. |
 | `security/snapshot-capture-trust-boundary-audit` | `a969d583b2cbd831c1ca44c312d4cd14a399f8c3` | Scoped documentation/security-boundary audit review complete; corrected duplicate acceptance numbering and refreshed findings against PR #125 current head. PR #127 docs-only, no CI/status; 2 ahead / 5 behind current parent, draft/open, not mergeable; F-1–F-4 and integration/authentication gates remain open. |
 | `security/snapshot-contract-builder` | `e72f9efe6edcb0c0c5b981ed994896355b506ae5` | Scoped source review complete: builder caps input at 10 MiB, derives digest/length from supplied bytes, sets regular-file contract and validates it. Exact-head Contract #47622623935 and Rust Core Tests #47622623930 passed at `fcb4847...`; latest head is documentation-only. Declared base 2 ahead / 0 behind; GitHub metadata says mergeable=false; PR #28 draft/open, independent review pending. Caller identity and non-atomic acquisition remain explicit limitations. |
-| `security/snapshot-identity-captured-length` | `188a6879883a32a5ba366e13c0a7e82b24aa1557` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
+| `security/snapshot-identity-captured-length` | `7a0e9c90d009c36fa76dfb345ba1e1ad267bcfda` | Scoped source review complete: Linux identity uses captured `bytes.len()` rather than pre-read metadata length; exact-head Contract #47621962165 and Rust Core Tests #47621962255 passed at `188a687...`; latest head is documentation-only. Declared base 2 ahead / 0 behind; GitHub metadata says mergeable=false; PR #36 draft/open. Inherited post-read mutation detection gap remains open; independent review pending. |
 | `security/snapshot-mutation-detection` | `4273342bc1d4df70acd81b2b7384d14431ea9247` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-mutation-detection-tests` | `cc65add2c8c72990281c015666368f8a2cbaaefa` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-payload-validation` | `f87d95a60345e7d10baefdd50ec0acb161bbbeeb` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
@@ -7601,3 +7601,31 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 3. Do not merge/close/delete branches before ancestry, exact-head CI applicability, independent review and downstream security gates are reconciled.
 
 **Execution result:** PR #28 received a scoped builder review with no blocking defect in the helper. Exact-head Contract Validation and Rust Core Tests passed on the source/doc head; the latest branch commit is documentation-only. The security document, PR discussion and tracker were updated. PR #28 remains draft/open with GitHub reporting not mergeable and independent review pending. Branch inventory remains 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
+
+
+## Continuation — PR #36 captured-length snapshot identity review refresh — 2026-12-06
+
+### Review execution: `security/snapshot-identity-captured-length` / PR #36
+
+- Reviewed the complete PR #36 two-file delta: one line in `core/loco-core/src/linux_snapshot_adapter.rs` plus the security review record in `docs/security/CONTROLLED_WRITE_DESIGN.md`. Current branch head after this review update: `7a0e9c90d009c36fa76dfb345ba1e1ad267bcfda`.
+- The source change replaces pre-read `metadata.len()` with post-read `bytes.len()` in the adapter's opaque identity string. This aligns that string with the byte buffer actually returned and with the builder's separately derived byte_length/content SHA-256. Device and inode remain descriptor-derived.
+- Scoped result: no blocking defect in the one-line consistency correction. It does not prove file immutability, atomic capture, inode provenance or authorization.
+- Inherited issue recorded: current Linux adapter takes metadata before the read, reads bytes, then creates the contract without a second post-read metadata comparison. Concurrent in-place mutation during the read is therefore not ruled out by PR #36. The returned digest/length are self-consistent for the byte buffer but do not prove it was an atomic view of the file. This remains a separate snapshot mutation-detection workstream and is not fixed by PR #36.
+- Exact-current-head Contract Validation [#47621962165](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621962165) and Rust Core Tests [#47621962255](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621962255) both passed on `188a6879883a32a5ba366e13c0a7e82b24aa1557`. The later `7a0e9c90d009c36fa76dfb345ba1e1ad267bcfda` commit is documentation-only; no source changed after the tested head.
+- Ancestry against declared base SHA `10a0762ab93f9f6f9491b21e48429cf28efde0f2`: 2 ahead / 0 behind, clean common base. GitHub PR metadata currently reports `mergeable=false`; PR #36 remains draft/open with no independent review.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` and posted PR follow-up [#7457572946](https://github.com/Veeresh-11/Loco-Agent/pull/36#issuecomment-7457572946).
+
+### Branch census and review coverage
+
+- Latest complete paginated census remains **200 live branches / 200 unique names**; latest Coding Review table remains **200 unique rows**, 0 missing and 0 stale.
+- Updated the existing `security/snapshot-identity-captured-length` row to exact current head `7a0e9c90d009c36fa76dfb345ba1e1ad267bcfda`; no branch was created or deleted.
+- **All branches reviewed: NO.** Many remaining branches still need their own exact-head source review and disposition.
+- No PR merged/closed and no branch deleted.
+
+### Next execution order
+
+1. Continue with `security/snapshot-mutation-detection`; inspect its live head, tests and associated PR to address the inherited post-read mutation gap.
+2. Continue the full Coding Review register and preserve **All branches reviewed: NO** until all live branches have evidence-backed review and disposition.
+3. Do not merge/close/delete branches before CI, ancestry, independent review and native snapshot-integrity gates are resolved.
+
+**Execution result:** PR #36's captured-length identity change received a scoped review with no blocking defect in its narrow scope. Exact-head Contract/Rust CI passed; the security design doc, PR discussion and tracker now record the inherited post-read mutation-detection gap. PR #36 remains draft/open and GitHub reports not mergeable. Branch inventory remains 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
