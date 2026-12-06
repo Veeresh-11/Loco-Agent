@@ -231,3 +231,37 @@ PR #53 remains draft/open and non-mergeable. Branch ancestry reconciliation and 
 - Added deterministic regression `file_id_validation_rejects_reserved_sentinel_values` covering all-zero rejection, all-ones rejection and ordinary-ID acceptance. The legacy file-index fallback remains disabled.
 - This ports the source-level remediation only. No exact-head Rust Core Tests (Ubuntu/Windows/macOS) or Contract Validation pass is claimed until Actions reports success for code head `1442e446...`; the Windows job must execute this regression.
 - PR #53 remains draft/open and non-mergeable. The 23-ahead/17-behind ancestry against the live #52 base, resolved-tree review and independent Windows SDK/FFI/NTSTATUS/`OBJ_DONT_REPARSE` review remain outstanding.
+
+
+## Current-head coding review — PR #53 bounded Windows snapshot adapter — 2026-12-06
+
+Reviewed the current source tree on `security/windows-bounded-file-snapshot` before the workflow-only remediation below.
+
+### Source review result
+
+- Confirmed the adapter traverses intermediate components with retained directory handles and opens the final component using handle-relative `NtCreateFile`, `FILE_NON_DIRECTORY_FILE`, `OBJ_DONT_REPARSE`, and read-only access.
+- Final-file sharing is `FILE_SHARE_READ` only, so the acquisition fails rather than sharing a handle with a concurrent writer or deleter that is incompatible with the requested access/share modes.
+- Opened-handle metadata rejects reparse points and directories; the capture path rejects hard links, enforces the lower of request/global byte limits, reads at most limit + 1, checks exact byte length, compares file identity/attributes/size/link count/creation and last-write times before and after, and validates the shared snapshot payload/digest.
+- The `FILE_ID_INFO` sentinel guard is present: all-zero and all-`0xFF` IDs fail with `InvalidFileIdentity`; ordinary 128-bit IDs are accepted. No legacy file-index fallback was introduced.
+- The NTFS allowlist is checked against the retained root handle using `GetVolumeInformationByHandleW`; query/format/unsupported filesystem errors fail closed.
+- These controls provide bounded read-only capture and best-effort mutation detection, not an atomic snapshot of the entire workspace.
+
+### Finding — workflow cleanup could report success after failed file deletion
+
+The Windows VHDX teardown used `$ErrorActionPreference = 'Continue'`, then performed best-effort `Remove-Item` calls and ended with `exit 0`. This could mask failure to remove the workspace fixture or VHDX after successful detach. The same cleanup weakness had already been identified and corrected in the related real-volume fixture work; it was not yet ported to this branch.
+
+### Remediation executed
+
+- Updated `.github/workflows/rust-core-tests.yml` on the PR #53 branch at commit `6c1e290fd2573e8287a0356e3c39444d460ccb2e`.
+- After removing the workspace directory, VHDX and DiskPart detach script, the workflow now checks each path is absent and throws an explicit error if it remains.
+- Removed the unconditional final `exit 0`, so cleanup failures are not overwritten by a successful exit.
+- This is workflow cleanup hardening only; no production adapter behavior or security capability changed.
+
+### Exact-head validation and residual gates
+
+- Current PR head after the workflow change: `6c1e290fd2573e8287a0356e3c39444d460ccb2e`.
+- Exact-head Rust Core Tests and Contract Validation were not yet returned by the workflow lookup at the time of this update. The cleanup change is **submitted, not CI-validated**. Inspect the Windows job's fixture creation, both explicitly invoked VHDX tests, detach, residual-mount check and post-delete absence checks when Actions reports completion.
+- The live branch comparison against `security/windows-native-root-prototype` is diverged **26 ahead / 18 behind**, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; GitHub reports `mergeable=false`. A git-enabled checkout is required to inspect the complete graph and resolved tree. Do not rebase, merge, cherry-pick, force-update or retarget from connector metadata alone.
+- Independent Windows-native SDK/FFI review remains mandatory for the manually declared `NtCreateFile` ABI, `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, NTSTATUS/IOSB semantics, `OBJ_DONT_REPARSE`, handle ownership and supported Windows builds. Compile-time layout assertions and author-side review are not independent certification.
+- No independent approving review was found. PR #53 remains draft/open and unaccepted; no Windows production capture/write/approval/command capability is enabled.
+
