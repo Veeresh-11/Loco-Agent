@@ -220,3 +220,15 @@ The cleanup now invokes mountvol.exe with Start-Process, redirects stdout/stderr
 ### mountvol argument preservation correction — 2026-12-06
 
 Rust Core Tests #47607319212 reached the residual-mount guard on Windows Server 2022: DiskPart detached successfully, the first mountvol query reported an association, the /D process returned success, but the second query still reported the association. The cleanup correctly refused to delete the workspace. The prior Start-Process implementation built a joined argument string and manually quoted a mountpoint ending in a backslash; this can be ambiguous under Windows command-line quoting rules and is the likely reason /D did not act on the intended path. The helper now uses .NET ProcessStartInfo.ArgumentList to pass each argument as a distinct argument without manual quoting. It logs query/detach exit codes and captured output, checks /D success, and still refuses deletion if the second query reports any Volume{ association. Exact-head Windows CI is pending; no cleanup pass is claimed.
+
+
+### Exact-head Windows cleanup validation completed — 2026-12-06
+
+The ProcessStartInfo.ArgumentList correction at tested head 5eb884a8029b9d1a99c0289f011e482054ca62a9 passed exact-head validation:
+
+- Rust Core Tests [run #47607488492](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47607488492): all nine matrix jobs passed (Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15/26 arm64/Intel).
+- Contract Validation [run #47607488432](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47607488432): passed.
+- Both Windows jobs passed the real secondary NTFS fixture setup, selected-mounted-root factory rejection test, existing cross-volume boundary test (included in the test sequence), and teardown step. The teardown reached the final cleanup assertions and succeeded on both Windows Server generations.
+- The factory-level selected-mounted-root test therefore has positive exact-head proof on both hosted Windows versions, and the fixture no longer fails during teardown on this run.
+
+Scope remains bounded to the hosted Windows Server 2022/2025 x64 NTFS runners and the tested workflow. This does not replace independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review or a git-enabled resolved-tree ancestry audit. PR #131 remains draft/open; do not merge or enable capabilities based solely on these CI results.
