@@ -72,10 +72,6 @@ impl LinuxWorkspaceSnapshotAdapter {
             ResolveFlags::BENEATH | ResolveFlags::NO_SYMLINKS | ResolveFlags::NO_MAGICLINKS,
         ).map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
 
-        // The descriptor is now pinned to the opened inode. Test coordination
-        // here deterministically places an atomic rename inside this capture.
-        after_open();
-
         let mut file = File::from(fd);
         let metadata = file.metadata().map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
         if !metadata.is_file() { return Err(SnapshotPayloadError::InvalidFileType); }
@@ -85,6 +81,11 @@ impl LinuxWorkspaceSnapshotAdapter {
         if metadata.nlink() != 1 { return Err(SnapshotPayloadError::HardLinkNotAllowed); }
         let limit = MAX_SNAPSHOT_BYTES.min(request.max_bytes());
         if metadata.len() > limit as u64 { return Err(SnapshotPayloadError::LimitExceeded); }
+
+        // The descriptor and its initial provenance metadata are now captured.
+        // Test coordination places the atomic rename before the bounded read,
+        // while this capture invocation is still in flight.
+        after_open();
 
         let mut bytes = Vec::with_capacity(metadata.len() as usize);
         (&mut file).take(limit as u64 + 1).read_to_end(&mut bytes)
@@ -142,7 +143,7 @@ mod tests {
 
 
     #[test]
-    fn capture_keeps_open_descriptor_across_coordinated_atomic_replacement() {
+    fn capture_fails_closed_when_path_is_replaced_during_in_flight_read() {
         use std::sync::mpsc;
         use std::thread;
 
@@ -160,28 +161,33 @@ mod tests {
         let writer_target = target.clone();
 
         let writer = thread::spawn(move || {
-            descriptor_opened_rx.recv().expect("capture must open target descriptor first");
+            descriptor_opened_rx.recv().expect("capture must open and inspect target first");
             std::fs::write(&replacement, &second).unwrap();
             std::fs::rename(&replacement, &writer_target).unwrap();
             replacement_done_tx.send(()).unwrap();
         });
 
-        // The callback runs after openat2 succeeds and blocks the read until
-        // the writer has atomically replaced the path. This proves the rename
-        // occurs while this capture invocation is in flight, not merely after
-        // two threads pass a shared start barrier.
-        let captured = adapter.capture_with_after_open(&request, || {
+        // The callback runs after descriptor acquisition and initial metadata
+        // validation, then blocks the read until the writer atomically replaces
+        // the path. This proves replacement occurs during this capture call.
+        let capture_result = adapter.capture_with_after_open(&request, || {
             descriptor_opened_tx.send(()).unwrap();
             replacement_done_rx.recv().expect("writer must finish replacement");
-        }).unwrap();
+        });
         writer.join().unwrap();
 
         assert_eq!(std::fs::read(&target).unwrap(), second);
-        assert_eq!(captured.bytes(), first.as_slice(),
-            "capture must read the complete inode opened before the rename");
-        assert_eq!(captured.snapshot().byte_length, first.len() as u64);
+        assert!(matches!(
+            capture_result,
+            Err(SnapshotPayloadError::AcquisitionFailed)
+        ), "capture must fail closed when descriptor metadata changes during replacement");
+
+        // A subsequent capture of the stable replacement must still succeed.
+        let stable_capture = adapter.capture(&request).unwrap();
+        assert_eq!(stable_capture.bytes(), vec![b'B'; 8192].as_slice());
+        assert_eq!(stable_capture.snapshot().byte_length, second.len() as u64);
         assert_eq!(
-            crate::snapshot_payload::validate_snapshot_payload(captured.snapshot(), captured.bytes()),
+            crate::snapshot_payload::validate_snapshot_payload(stable_capture.snapshot(), stable_capture.bytes()),
             Ok(())
         );
     }
