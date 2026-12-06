@@ -147,3 +147,12 @@ Implemented on the v2.1 fail-stop lifecycle stack in branch `fix/v21-raw-json-pa
 ### Validation and remaining gates
 
 Exact-head Rust Core Tests, Contract Validation and TypeScript CI are pending for this integration branch. Prior PR #192 runs are historical validation for its own parser-budget branch, not validation of this combined v2.1 stack. PR #178/#192 remain draft/open and diverged from their live parent ancestry; this integration branch does not merge or close either parent. Independent security review is still required. No approval, write, patch-apply or command capability is added by this parser integration.
+
+
+### Validation refresh — 2026-12-06 (supersedes the pending-validation note above)
+
+- Exact PR #196 head `01e67d7940e61c2eaf4998812109e9fe94393063` passed Rust Core Tests [run #47626242562](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47626242562), all 9/9 configured platform jobs: Ubuntu 22.04, Ubuntu 24.04, Ubuntu 26.04, macOS 15, macOS 15 Intel, macOS 26, macOS 26 Intel, Windows 2022 and Windows 2025.
+- Exact-head Contract Validation [run #47626242604](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47626242604) passed.
+- No TypeScript CI run was returned for this Rust dispatcher, Rust test and security-documentation change; TypeScript validation is not claimed.
+- The earlier integration blocker in section 9 is now implemented on this descendant branch: the common pre-dispatch parser applies to the first hello and all subsequent v2.1 frames before Value/DTO construction, and its member/depth/frame limits and actual sidecar tests are recorded above. Treat the earlier wording as historical state on the pre-integration #151/#195 base, not the state of PR #196.
+- PR #196 remains draft/open. Its own source and exact-head CI gates are satisfied, but independent security review and parent-stack ancestry reconciliation remain outstanding. PR #178 is 6 ahead / 11 behind live parent `build/authority-native-artifact-matrix` and diverged; PR #192 is 3 ahead / 0 behind PR #178. No merge/close or branch cleanup is authorized by this validation result.
