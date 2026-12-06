@@ -523,6 +523,8 @@ impl crate::snapshot_payload::WorkspaceSnapshotAdapter for WindowsWorkspaceSnaps
         &self,
         request: &crate::snapshot_payload::SnapshotCaptureRequest,
     ) -> Result<crate::snapshot_payload::CapturedWorkspaceSnapshot, crate::snapshot_payload::SnapshotPayloadError> {
+        // Start the freshness budget before any filesystem acquisition work.
+        let capture_started_at = crate::approval_clock::process_monotonic_now();
         use crate::snapshot_payload::{build_snapshot_contract, CapturedWorkspaceSnapshot, SnapshotPayloadError, MAX_SNAPSHOT_BYTES};
 
         let components: Vec<&str> = request.relative_path().split('/').collect();
@@ -584,7 +586,7 @@ impl crate::snapshot_payload::WorkspaceSnapshotAdapter for WindowsWorkspaceSnaps
             &identity,
             &bytes,
         )?;
-        CapturedWorkspaceSnapshot::new(snapshot, bytes)
+        CapturedWorkspaceSnapshot::new_at(snapshot, bytes, capture_started_at)
     }
 }
 
