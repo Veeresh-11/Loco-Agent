@@ -30,3 +30,14 @@ The original PR-head Rust Core Tests run #44250104415 and Contract Validation #4
 - The ASCII device-name set is not the whole Windows naming surface: superscript device digits are covered by the separate security/windows-superscript-device-names branch/PR #48 and must be reviewed in that dependency chain.
 - No claim is made here that lexical path checks prevent filesystem races or substitute for native adapter containment.
 - PR #45 remains draft/open pending exact-head CI and independent security review.
+
+## Follow-up review — deterministic replacement expectation — 2026-12-06
+
+A further test-quality gap was found in the deterministic Linux replacement/capture phase. The test previously accepted either the A payload or the B payload on every iteration. That proved each capture was internally consistent, but it could also pass if the adapter repeatedly observed a stale prior inode instead of the exact file installed by the just-completed rename.
+
+Corrected the reader loop to derive the expected payload from the iteration parity used by the writer (even iterations install B; odd iterations install A) and record a failure unless that exact generation is captured. The metadata/payload consistency check and concurrent stress phase remain. This strengthens the regression's claim from "one of the complete payloads" to "the exact replacement published before this capture".
+
+- Source commit: `6f6208f98a54dd6cdd6876980fcf8fd7600f31ca`.
+- Current branch head: `6f6208f98a54dd6cdd6876980fcf8fd7600f31ca` at review time.
+- Previous exact-head CI runs #47471336406 / #47471336315 and #47471492740 / #47471492782 predate this source change and do not validate it. No new run was returned for this head at the time of this update.
+- PR #45 remains draft/open. Its base branch has advanced to `cc65add2c8c72990281c015666368f8a2cbaaefa`; the branch is 7 commits ahead / 1 behind that live base and diverged at `1c57f24a236ef945076060dd440d7841abdf360c`. Independent review remains absent.
