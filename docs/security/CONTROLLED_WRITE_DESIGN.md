@@ -581,3 +581,14 @@ Exact implementation code head: `b35c3180d1c1805450ab57c9de2dd59c36a137fe`. The 
 - No failing jobs were reported. These results validate the implementation code head `b35c3180d1c1805450ab57c9de2dd59c36a137fe`; do not describe the later docs-only head as a separately tested code revision.
 
 The implementation and exact-code-head CI gates are complete. PR #192 remains draft pending independent security review and reconciliation of the stacked parent PR #178 with the live parent ancestry. No privileged operation is enabled.
+
+
+## Follow-up hardening — total JSON array-element budget — 2026-12-06
+
+A subsequent resource review found that the per-object and total object-member budgets did not constrain array elements. A 12 MiB frame can contain a very large array of small primitive values; the validation visitor traverses such an array without allocating a Value tree, but the subsequent `serde_json::Value` materialization can allocate a large `Vec<Value>`. This left an input-amplification path despite the object-member limits.
+
+Added `MAX_JSON_TOTAL_ARRAY_ELEMENTS = 16,384` per frame, shared across nested arrays through the same visitor state. The counter uses checked arithmetic and fails closed when the next array element exceeds the limit. The existing 4,096 per-object member limit, 16,384 total object-member limit, 128-level nesting ceiling and 12 MiB frame limit remain unchanged.
+
+Added nested-array exact-boundary tests: 16,384 total elements across an outer array and two inner arrays are accepted; 16,385 are rejected. This ensures the budget is shared across nested arrays rather than applied independently to each array.
+
+Implementation commit: `ca35beaf5ca31972c13d1b06c74f2d1c34c9db19`. Exact-head Rust Core Tests and Contract Validation are pending; do not claim this follow-up validated until both complete successfully. This change bounds array-node count before the second Value-materialization pass; it does not change protocol DTOs or enable privileged operations.
