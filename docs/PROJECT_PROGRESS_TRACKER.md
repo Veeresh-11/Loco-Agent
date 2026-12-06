@@ -2860,7 +2860,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/linux-intermediate-directory-race-tests` | Pending — branch-level source review not yet completed |
 | `security/linux-no-mount-crossing` | Pending — branch-level source review not yet completed |
 | `security/linux-openat2-acquisition-design` | Pending — branch-level source review not yet completed |
-| `security/linux-openat2-snapshot-adapter` | Pending — branch-level source review not yet completed |
+| `security/linux-openat2-snapshot-adapter` | PR #34 exact head `aed9b690a930168f70a2c9be9bc8ed3f71a524f6` scoped source review complete. Retained canonical root handle; openat2 BENEATH/NO_SYMLINKS/NO_MAGICLINKS; regular-file check; limit+1 bounded read; captured-byte digest; no path fallback. **Concrete blocker:** lacks O_NONBLOCK so FIFO may block before metadata check; descendant #38 fixes and #39 tests. Stale pre-read identity length fixed by #36; no post-read mutation detection until #40 (best-effort); no RESOLVE_NO_XDEV/mount boundary. Contract #44247982601 + Rust #44247982493 passed. One commit ahead/0 behind PR #33, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `42d76f27538fa0610b4762d0fbc15ccb945a3b83`. Keep draft; descendant gates and independent review pending |
 | `security/linux-root-handle-acquisition` | Pending — branch-level source review not yet completed |
 | `security/linux-snapshot-adversarial-tests` | PR #35 exact head `10a0762ab93f9f6f9491b21e48429cf28efde0f2` scoped test review complete. Exact request limit accepted/one byte over rejected; directory InvalidFileType; intermediate symlink to outside fails closed; missing target AcquisitionFailed/no fallback. Symlink assertion accepts any error under normalized resolution-failure contract. Test-only; no race/concurrent-content claim. Contract #44248598286 + Rust #44248598319 passed. One commit ahead/0 behind PR #34, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `114b769dc50875ce9cf798a16145bbe8cf27a818`. Independent review/full ancestry pending |
 | `security/macos-apfs-filesystem-admission` | PR #68 scoped exact-head source review `b15e48ec836b7713e90d461f00d2010544265d44`; fstatfs on retained descriptor, APFS-only fail-closed admission; Rust #45184396095 and Contract #45184396003 passed; security-note update created new head requiring exact-head CI; firmlink/mount-boundary and independent review pending |
@@ -3612,7 +3612,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/linux-intermediate-directory-race-tests` — reconcile current head/review record
 - `security/linux-no-mount-crossing` — reconcile current head/review record
 - `security/linux-openat2-acquisition-design` — reconcile current head/review record
-- `security/linux-openat2-snapshot-adapter` — reconcile current head/review record
+- `security/linux-openat2-snapshot-adapter` — scoped review complete; FIFO blocking defect remediated by #38/#39; stale identity by #36; best-effort mutation #40; mount boundary unresolved; independent review pending
 - `security/linux-root-handle-acquisition` — reconcile current head/review record
 - `security/linux-snapshot-adversarial-tests` — scoped test review complete; exact-head CI green; no race/atomicity claim; independent review pending
 - `security/macos-apfs-filesystem-admission` — reconcile current head/review record
@@ -6151,4 +6151,24 @@ Review PR #34 / `security/linux-openat2-snapshot-adapter` at exact live head `ae
 ### Repository-wide status
 - Live branch census: 195 unique branches; all 195 names represented in the tracker.
 - **All branches reviewed: NO.** PRs #34–#43 are a small dependency chain; many other branches still need exact-head review, ancestry, CI and independent review.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #34 initial Linux openat2 adapter review
+
+- Re-fetched PR #34 at exact head `aed9b690a930168f70a2c9be9bc8ed3f71a524f6`; four changed files add rustix 1.1.6, Linux-gated module export, LinuxWorkspaceSnapshotAdapter and acquisition/file-type errors.
+- Confirmed root canonicalization/open-once/retained directory handle, root-relative openat2, BENEATH/NO_SYMLINKS/NO_MAGICLINKS, regular-file validation, request/global size cap, limit+1 bounded read, digest/contract from captured bytes and fail-closed syscall/path errors without fallback.
+- Concrete blocker on this historical source head: open flags are RDONLY|CLOEXEC without NONBLOCK. A no-writer FIFO can block inside openat2 before metadata.is_file() rejects it. Descendant PR #38 adds OFlags::NONBLOCK; PR #39 adds a no-writer FIFO regression. Do not accept PR #34 standalone.
+- Other limitations: file_identity uses pre-read metadata.len() until descendant PR #36; no post-read metadata comparison until #40 (which remains best-effort/non-atomic); no RESOLVE_NO_XDEV, so this head does not establish nested mount/bind-mount isolation; device/inode identity is metadata-based, not cryptographic provenance.
+- Exact-head Contract Validation #44247982601 and Rust Core Tests #44247982493 passed. These runs do not establish FIFO/mount/concurrent-mutation guarantees.
+- PR #34 is 1 commit ahead / 0 behind parent PR #33 head `fa98375916c77e4ac99dc71f65b38a4aac2e3e20`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent Linux/native security review pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `42d76f27538fa0610b4762d0fbc15ccb945a3b83`, updated coding-review row/queue and posted findings on PR #34.
+- Disposition: keep PR #34 draft/open; require descendant FIFO fix/test and preserve identity/mutation/mount-boundary gates. No privileged operation enabled.
+
+### Next dependency-order task
+Review PR #33 / `security/linux-openat2-acquisition-design` at exact live head `fa98375916c77e4ac99dc71f65b38a4aac2e3e20`. Inspect the design's threat model, openat2 resolution requirements, unsupported-kernel behavior, mount boundaries, hard-link provenance, mutation/race limitations and acceptance gates; compare with PR #32, verify applicable docs/contract CI and update the Linux snapshot design register. Do not treat design documentation as implementation or platform validation.
+
+### Repository-wide status
+- Live branch census: 195 unique branches; all 195 names represented in tracker; zero missing.
+- **All branches reviewed: NO.** The Linux snapshot adapter chain has scoped reviews through PR #34; other platform, protocol, workflow and integration branches remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
