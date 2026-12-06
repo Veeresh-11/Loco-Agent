@@ -4577,7 +4577,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
-| `docs/project-progress-tracker` | `9886c7da2bbb13f6567a7b719a9b16c431d0e5f4` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
+| `docs/project-progress-tracker` | `f09c0691f93b1e5f016e116f4bc171b61e8b15bf` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/tracker-mainline-reconciliation` | `b1b2ebd8035fbed2e966db971c4fc5a751af5613` | Live head advanced from 318c8ae5e5 to b1b2ebd8035fbed2e966db971c4fc5a751af5613; pending exact-head unique-delta review, CI and ancestry refresh |
 | `feat/macos-bulk-firmlink-preflight` | `d4b5674c0f520fc0264fa8ca858ef038d7796820` | Live head advanced from 54fb2fe35a to d4b5674c0f520fc0264fa8ca858ef038d7796820; pending exact-head unique-delta review, CI and ancestry refresh |
@@ -4611,7 +4611,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `security/platform-authenticator-review` | `a53dc3190b7ef6c00243d997e432355f164e04aa` | Pending: refresh exact-head review |
 | `security/random-approval-challenge-nonce` | `f4cc7426cf7e7f2be06f87cb9249a00ccbd95a0f` | Scoped nonce-generation review complete at code head `a893009...`; inherited pre-lock expiry race remains blocking; independent review and stack acceptance pending |
 | `security/typescript-operation-regression-gate` | `c259f411f233d8ccdc915eb3feb94c8841daab3b` | Pending: exact-head review after scanner fixture additions; CI acceptance pending |
-| `security/windows-bounded-file-snapshot` | `84f695987ed2945313336cf00d7e7bf5d4653649` | Current-head scoped source review refreshed; FILE_ID_INFO sentinel guard confirmed; VHDX cleanup masking fixed in workflow commit `6c1e290...`; exact-head Rust/Contract runs still absent; live base diverged 28 ahead / 18 behind, mergeable=false; resolved-tree and independent Windows SDK/FFI review pending |
+| `security/windows-bounded-file-snapshot` | `5827c6a8aa96d5d71ce6cf936a80308b95d635eb` | Current-head security status refreshed; sentinel guard and VHDX cleanup hardening documented; exact-head Rust/Contract runs absent; live base diverged 28 ahead / 18 behind, mergeable=false; resolved-tree and independent Windows SDK/FFI review pending |
 | `security/windows-ffi-x64-abi` | `ec043f92a77f97f13397ae68798a2f0a2d8a1878` | Scoped source review complete at code head `87d97215e4a054f803ceeaef55d9bb32669566ee`; exact-head Rust Core Tests #47484483920 and Contract Validation #47484483916 passed; documentation review record is current branch head `ec043f92...`; independent Windows SDK/FFI review remains pending |
 | `security/windows-file-id-info` | `20f4a792a407835d07bc76b093b4c3406e4d7598` | Sentinel remediation implemented at code head `d7e2dee41873e0b80e58ec0638e939564b0a2884`; deterministic all-zero/all-ones/valid-ID tests added; exact-head Actions lookup has no runs/statuses yet; review record is current docs head `20f4a792...`; independent native review and NTFS/secondary-volume gates pending |
 | `security/windows-native-root-prototype` | `63f999c9143a9b4b817415a49ce67bec3554081e` | Current-head refresh complete: no source delta since reviewed code head `a011062...`; exact-head Rust Core Tests #47489414759 passed Ubuntu/Windows/macOS including VHDX setup, selected-mounted-root test and cleanup; Contract Validation #47489414752 passed; 29 ahead / 0 behind live base; independent Windows FFI/ABI/IOSB review pending |
@@ -6058,4 +6058,11 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 3. PR #60 privileged two-volume selected-mounted-root test through the actual product resolver/adapter; lexical test alone is insufficient.
 4. Continue independent Windows-native SDK/FFI/ABI/NTSTATUS/IOSB/`OBJ_DONT_REPARSE` review for #52/#53/#184 and update the relevant security records.
 5. Continue the existing Coding Review queue, refreshing each branch head and evidence; retain **All branches reviewed: NO** until every branch is actually reviewed.
+
+
+
+### PR #53 security-document status refresh — 2026-12-06
+- Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` on `security/windows-bounded-file-snapshot` at commit `5827c6a8aa96d5d71ce6cf936a80308b95d635eb`.
+- Recorded the current 28-ahead/18-behind live-base divergence, current `mergeable=false`, absent exact-head Rust/Contract runs, and the outstanding VHDX validation, resolved-tree and independent Windows FFI gates.
+- Updated the PR #53 row in the existing Coding Review register to the latest security-document commit. The current branch census remains 192 live branches / 192 unique register rows, with 0 missing and 0 stale branch names. **All branches reviewed: NO.**
 
