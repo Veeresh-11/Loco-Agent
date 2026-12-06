@@ -436,6 +436,54 @@ mod tests {
         (store, clock)
     }
 
+    fn test_store_pair_at(
+        now: u64,
+    ) -> (tempfile::TempDir, ApprovalStore, ApprovalStore, Arc<TestClock>) {
+        let directory = tempfile::tempdir().unwrap();
+        let database = directory.path().join("lock-wait.sqlite");
+        let clock = Arc::new(TestClock::new(now));
+        let first = ApprovalStore::initialize(
+            Connection::open(&database).unwrap(),
+            clock.clone(),
+        ).unwrap();
+        let second = ApprovalStore::initialize(
+            Connection::open(&database).unwrap(),
+            clock.clone(),
+        ).unwrap();
+        (directory, first, second, clock)
+    }
+
+    struct TestBusyHook {
+        entered: std::sync::mpsc::Sender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+        notified: bool,
+    }
+
+    static TEST_BUSY_HOOK: OnceLock<Mutex<Option<TestBusyHook>>> = OnceLock::new();
+    static TEST_BUSY_HOOK_LOCK: Mutex<()> = Mutex::new(());
+
+    fn test_busy_handler(_retry_count: i32) -> bool {
+        let hook = TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None));
+        let mut guard = hook.lock().unwrap();
+        let Some(state) = guard.as_mut() else { return false; };
+        if !state.notified {
+            state.notified = true;
+            let _ = state.entered.send(());
+            let _ = state.release.recv();
+        }
+        true
+    }
+
+    fn install_lock_wait_handshake(
+        store: &ApprovalStore,
+        entered: std::sync::mpsc::Sender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+    ) {
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() =
+            Some(TestBusyHook { entered, release, notified: false });
+        store.conn.busy_handler(Some(test_busy_handler)).unwrap();
+    }
+
     #[test]
     fn store_issues_and_consumes_using_its_own_clock() {
         let (mut store, clock) = test_store_at(100);
@@ -463,6 +511,74 @@ mod tests {
             consume(&mut store,&challenge.challenge_id, &action),
             Err(StoreError::AlreadyConsumedOrExpired)
         ));
+    }
+
+    #[test]
+    fn consume_rechecks_expiry_after_waiting_for_immediate_transaction() {
+        use std::sync::mpsc;
+        use std::time::Duration as StdDuration;
+
+        let _busy_guard = TEST_BUSY_HOOK_LOCK.lock().unwrap();
+        let (_directory, mut issuer, mut consumer, clock) = test_store_pair_at(100);
+        let action = sample_action();
+        let challenge = issue(&mut issuer, &action, 10).unwrap();
+
+        let blocker = issuer.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        install_lock_wait_handshake(&consumer, entered_tx, release_rx);
+
+        let challenge_id = challenge.challenge_id.clone();
+        let worker = std::thread::spawn(move || consume(&mut consumer, &challenge_id, &action));
+        entered_rx.recv_timeout(StdDuration::from_secs(5))
+            .expect("consumer must signal that SQLite is waiting for the write lock");
+
+        clock.set(110);
+        clock.advance_monotonic(10_000);
+        drop(blocker);
+        release_tx.send(()).unwrap();
+
+        assert!(matches!(
+            worker.join().unwrap(),
+            Err(StoreError::AlreadyConsumedOrExpired)
+        ));
+        assert!(!issuer.is_consumed(&challenge.challenge_id).unwrap());
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() = None;
+    }
+
+    #[test]
+    fn issue_starts_wall_and_monotonic_ttl_after_lock_wait() {
+        use std::sync::mpsc;
+        use std::time::Duration as StdDuration;
+
+        let _busy_guard = TEST_BUSY_HOOK_LOCK.lock().unwrap();
+        let (_directory, mut blocker_store, mut issuer, clock) = test_store_pair_at(100);
+        let blocker = blocker_store.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        install_lock_wait_handshake(&issuer, entered_tx, release_rx);
+
+        let action = sample_action();
+        let snapshot = sample_snapshot_at(Duration::ZERO);
+        let worker = std::thread::spawn(move || {
+            let result = issuer.issue(&action, &snapshot, 10);
+            (issuer, result)
+        });
+        entered_rx.recv_timeout(StdDuration::from_secs(5))
+            .expect("issuer must signal that SQLite is waiting for the write lock");
+
+        clock.set(105);
+        clock.advance_monotonic(5_000);
+        drop(blocker);
+        release_tx.send(()).unwrap();
+
+        let (mut issuer, challenge) = worker.join().unwrap();
+        let challenge = challenge.unwrap();
+        assert_eq!(challenge.expires_at_unix, 115);
+        clock.set(114);
+        clock.advance_monotonic(9_999);
+        assert!(consume(&mut issuer, &challenge.challenge_id, &action).is_ok());
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() = None;
     }
 
     #[test]
