@@ -2898,7 +2898,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/snapshot-contract-builder` | Pending — branch-level source review not yet completed |
 | `security/snapshot-identity-captured-length` | Pending — branch-level source review not yet completed |
 | `security/snapshot-mutation-detection` | Pending — branch-level source review not yet completed |
-| `security/snapshot-mutation-detection-tests` | Pending — branch-level source review not yet completed |
+| `security/snapshot-mutation-detection-tests` | PR #41 exact head `1c57f24a236ef945076060dd440d7841abdf360c` scoped review complete. Extracted metadata_matches preserves dev/ino/len/nlink/mtime+ns/ctime+ns checks; tests cover changed length and unchanged metadata. No blocking defect; non-blocking coverage gap: timestamp-only/same-length mutation branches not independently exercised. Contract #44249401474 + Rust #44249401424 passed (Ubuntu/macOS/Windows); Ubuntu suite 89/0/0. One commit ahead/0 behind PR #40, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `cc65add2c8c72990281c015666368f8a2cbaaefa`. Keep draft; independent review and full ancestry pending |
 | `security/snapshot-payload-validation` | Pending — branch-level source review not yet completed |
 | `security/snapshot-rename-race-assert-success` | PR #43 exact head `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca` scoped review completed. Added successful-capture counter, but shared-start Barrier does not prove successful capture overlaps writer activity; writer may finish 100 renames before reader runs. Test-oracle gap, not production defect. Contract #44249713422 + Rust #44249713472 passed; Linux stress test passes but does not prove overlap. One commit ahead/0 behind PR #42, merge base equal; mergeable=true. Finding in CONTROLLED_WRITE_DESIGN.md at `458a4030b8e9f41ae8b352093608c77d3dfbf6ca`. Keep draft pending deterministic overlap proof and independent review |
 | `security/snapshot-rename-race-tests` | PR #42 exact head `12354f7e0cbc2a941f93fe3987f9276625b6712d` scoped review complete. Successful payloads validated against A/B complete buffers, byte length and snapshot contract; but all captures may fail and shared-start Barrier does not prove overlap with 100 writer renames. PR #43 adds success count but inherits overlap gap. Contract #44249633300 + Rust #44249633226 passed (Ubuntu/macOS/Windows); Linux stress test passed but does not prove overlap. One commit ahead/0 behind PR #41, merge base equal; mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `461fde34878570099e4d1016b59ae29b50475c24`. Keep draft pending deterministic overlap proof and independent review |
@@ -3650,7 +3650,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/snapshot-contract-builder` — reconcile current head/review record
 - `security/snapshot-identity-captured-length` — reconcile current head/review record
 - `security/snapshot-mutation-detection` — reconcile current head/review record
-- `security/snapshot-mutation-detection-tests` — reconcile current head/review record
+- `security/snapshot-mutation-detection-tests` — scoped review complete; metadata helper/tests reviewed; non-blocking timestamp-only coverage gap; exact-head CI green; independent review pending
 - `security/snapshot-payload-validation` — reconcile current head/review record
 - `security/snapshot-rename-race-assert-success` — scoped review complete; deterministic capture/writer overlap proof pending; exact-head Contract/Rust CI green; independent review pending
 - `security/snapshot-rename-race-tests` — scoped review complete; no-success and deterministic-overlap test-oracle gaps; exact-head CI green; independent review pending
@@ -6012,4 +6012,25 @@ Review PR #41 / `security/snapshot-mutation-detection-tests` at exact live head 
 ### Repository-wide status
 - Live branch inventory remains 195 unique names; all 195 names are represented in the tracker.
 - **All branches reviewed: NO.** PRs #41–#43 are a small subset of the outstanding branch review backlog; preserve all pending branch rows.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #41 Linux metadata comparison helper review
+
+- Re-fetched PR #41 at exact head `1c57f24a236ef945076060dd440d7841abdf360c`; its one-file diff extracts the before/after metadata predicate into `metadata_matches` and adds changed/unchanged unit tests.
+- Confirmed the helper compares device, inode, length, link count, mtime seconds/nanoseconds and ctime seconds/nanoseconds. The production capture path calls it after the bounded descriptor read and returns AcquisitionFailed on mismatch. No behavior change beyond extraction is intended.
+- The changed-content test deterministically changes file length; the unchanged-file test compares metadata without mutation. No blocking defect found in the narrow refactor.
+- Non-blocking test coverage limitation: the mutation regression does not independently exercise timestamp-only or same-length in-place mutation changes. The predicate includes timestamp fields, but the test only proves the length-mismatch path. A follow-up may test same-length mutation with explicit filesystem timestamp-resolution assumptions or a metadata test seam.
+- Metadata comparison remains best-effort and must not be described as an atomic snapshot guarantee. Captured-byte digest/contract validation remains the content-integrity check for the bytes actually read.
+- Exact-head Contract Validation #44249401474 and Rust Core Tests #44249401424 passed. Ubuntu, macOS and Windows jobs completed successfully. Ubuntu job #134616096635 reports both metadata tests passed and the suite result 89 passed / 0 failed / 0 ignored.
+- PR #41 is 1 commit ahead / 0 behind parent PR #40 head `450f2968af7294a8d8f2e8a92cd2779aede630db`; merge base equals base. PR #40 remains open/draft. No formal reviews or inline threads; GitHub reports mergeable=true. Independent security review remains pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `cc65add2c8c72990281c015666368f8a2cbaaefa`, updated the coding-review row and pending queue, and posted scoped findings on PR #41.
+- Disposition: scoped source review complete; keep PR #41 draft/open pending independent review and full ancestry review.
+
+### Next dependency-order task
+Review parent PR #40 / `security/snapshot-mutation-detection` at exact live head `450f2968af7294a8d8f2e8a92cd2779aede630db`. Re-read the production before/after descriptor metadata checks, bounded read, error/fail-closed behavior and inherited PR #39 FIFO guarantees; inspect exact-head Rust/Contract CI and ancestry; update the snapshot security design and coding-review register. Keep the #41–#43 stress-test findings separate from the production mutation-detection implementation.
+
+### Repository-wide status
+- Live branch inventory: 195 unique names; 195 names represented in tracker; zero missing.
+- **All branches reviewed: NO.** Branches #40–#43 are a scoped subset; many code-bearing and documentation branches remain pending exact-head/ancestry review and independent security approval.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
