@@ -732,3 +732,16 @@ Reviewed the complete four-file PR #183 diff at source head `6ea7b0eb318f6dbf4a4
 - One author-associated COMMENT review exists; no independent approval or inline review threads are present. Scoped review comment: [#7456730708](https://github.com/Veeresh-11/Loco-Agent/pull/183#issuecomment-7456730708).
 
 Disposition: source review complete for this exact code head; CI, ancestry reconciliation and independent security review remain pending. PR #183 stays draft/open. No authentication or privileged capability is added.
+
+
+## Required decision expiry parity — PR #183 follow-up — 2026-12-06
+
+The resolved v1 security-decision contract retains PR #10's documented rule that every decision requires `expiresAt`. This supersedes earlier notes in this document that described `expiresAt` as optional.
+
+- The schema now requires both `message` and `expiresAt`; it retains the 2,000 Unicode-scalar message ceiling and the conditional approval-challenge rules from PR #10.
+- Rust `SecurityDecisionContract.expires_at` and its deserialization wire DTO are now non-optional `String` fields. The constructor requires a caller-supplied expiry. The custom serializer always emits `expiresAt`; the optional `approvalChallenge` field remains omitted when absent.
+- Rust regression coverage now rejects inbound wire values missing `expiresAt` and verifies outbound serialization always includes it. Python schema tests cover required expiry, challenge-required for `approval_required`, and challenge-forbidden for `deny` / `allow`.
+- A source-tree scan found no production call sites of `SecurityDecisionContract::from_evaluation` outside this module's tests, so no external in-repository constructor callers required migration in this branch. Re-scan downstream consumers during resolved-tree integration.
+- This aligns field presence and challenge shape only. It does not authenticate timestamps, prove `issuedAt < expiresAt`, ensure a challenge expires no later than its enclosing decision, or grant authorization. Callers/consumers must continue enforcing trusted time and expiry semantics.
+
+The source/schema/test update is committed together as a single branch commit. Exact-head Rust Core Tests and Contract Validation must pass before this parity item is accepted; no prior CI result is carried forward.

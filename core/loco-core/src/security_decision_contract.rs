@@ -45,7 +45,7 @@ pub struct SecurityDecisionContract {
     pub reason_code: String,
     pub message: String,
     pub issued_at: String,
-    pub expires_at: Option<String>,
+    pub expires_at: String,
     pub approval_challenge: Option<ApprovalChallengeContract>,
 }
 
@@ -62,7 +62,7 @@ struct SecurityDecisionContractWire {
     reason_code: String,
     message: String,
     issued_at: String,
-    expires_at: Option<String>,
+    expires_at: String,
     approval_challenge: Option<ApprovalChallengeContract>,
 }
 
@@ -76,8 +76,7 @@ struct SecurityDecisionContractRef<'a> {
     reason_code: &'a str,
     message: &'a str,
     issued_at: &'a str,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    expires_at: Option<&'a str>,
+    expires_at: &'a str,
     #[serde(skip_serializing_if = "Option::is_none")]
     approval_challenge: Option<&'a ApprovalChallengeContract>,
 }
@@ -96,7 +95,7 @@ impl Serialize for SecurityDecisionContract {
             reason_code: &self.reason_code,
             message: &self.message,
             issued_at: &self.issued_at,
-            expires_at: self.expires_at.as_deref(),
+            expires_at: &self.expires_at,
             approval_challenge: self.approval_challenge.as_ref(),
         }
         .serialize(serializer)
@@ -145,7 +144,7 @@ impl SecurityDecisionContract {
         evaluated: &SecurityDecision,
         request_id: String,
         issued_at: String,
-        expires_at: Option<String>,
+        expires_at: String,
         approval_challenge: Option<ApprovalChallengeContract>,
     ) -> Self {
         Self {
@@ -191,7 +190,8 @@ mod tests {
             "decision": "deny",
             "reasonCode": "POLICY_DENIED",
             "message": message,
-            "issuedAt": "2026-11-18T08:01:00Z"
+            "issuedAt": "2026-11-18T08:01:00Z",
+            "expiresAt": "2026-11-18T08:02:00Z"
         })
     }
 
@@ -201,7 +201,7 @@ mod tests {
             &evaluated(),
             "request-42".into(),
             "2026-11-18T08:01:00Z".into(),
-            Some("2026-11-18T08:02:00Z".into()),
+            "2026-11-18T08:02:00Z".into(),
             Some(ApprovalChallengeContract {
                 challenge_id: "challenge-42".into(),
                 action_digest: "a".repeat(64),
@@ -220,17 +220,24 @@ mod tests {
     }
 
     #[test]
-    fn optional_wire_fields_are_omitted_when_absent() {
+    fn required_expiry_is_serialized_and_optional_challenge_is_omitted() {
         let wire = SecurityDecisionContract::from_evaluation(
             &evaluated(),
             "request-42".into(),
             "2026-11-18T08:01:00Z".into(),
-            None,
+            "2026-11-18T08:02:00Z".into(),
             None,
         );
         let json = serde_json::to_value(wire).unwrap();
-        assert!(json.get("expiresAt").is_none());
+        assert_eq!(json["expiresAt"], "2026-11-18T08:02:00Z");
         assert!(json.get("approvalChallenge").is_none());
+    }
+
+    #[test]
+    fn missing_required_expiry_is_rejected_during_deserialization() {
+        let mut json = wire_json("explanation");
+        json.as_object_mut().unwrap().remove("expiresAt");
+        assert!(serde_json::from_value::<SecurityDecisionContract>(json).is_err());
     }
 
     #[test]
@@ -273,7 +280,7 @@ mod tests {
             &evaluated(),
             "request-42".into(),
             "2026-11-18T08:01:00Z".into(),
-            None,
+            "2026-11-18T08:02:00Z".into(),
             None,
         );
         wire.message = "😀".repeat(MAX_SECURITY_DECISION_MESSAGE_CHARS + 1);

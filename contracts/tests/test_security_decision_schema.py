@@ -46,3 +46,22 @@ def test_message_length_uses_unicode_scalar_count():
     for message in ("界" * 2001, "😀" * 2001):
         candidate = {**example, "message": message}
         assert list(VALIDATOR.iter_errors(candidate))
+
+
+def test_expires_at_is_required():
+    example = json.loads((ROOT / "examples" / "security-decision.json").read_text(encoding="utf-8"))
+    del example["expiresAt"]
+    assert list(VALIDATOR.iter_errors(example))
+
+
+def test_approval_required_requires_challenge():
+    example = json.loads((ROOT / "examples" / "security-decision.json").read_text(encoding="utf-8"))
+    del example["approvalChallenge"]
+    assert list(VALIDATOR.iter_errors(example))
+
+
+def test_deny_and_allow_forbid_approval_challenge():
+    example = json.loads((ROOT / "examples" / "security-decision.json").read_text(encoding="utf-8"))
+    for decision in ("deny", "allow"):
+        candidate = {**example, "decision": decision}
+        assert list(VALIDATOR.iter_errors(candidate))
