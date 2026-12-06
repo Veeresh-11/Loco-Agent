@@ -41,3 +41,11 @@ These schemas define the first proposed cross-component message shapes for the T
 ## Examples
 
 See `examples/action-proposal.read-file.json`, `examples/action-proposal.patch.json`, and `examples/security-decision.approval-required.json`.
+
+## Scoped review checkpoint — 2026-12-06
+
+The current review confirms that the path pattern is only an early syntactic filter. It rejects rooted paths, drive prefixes, dot segments, repeated separators and trailing separators, but it does not reject every platform-specific path form (for example, a colon in a non-leading path segment). Rust must reject Windows alternate data streams/device namespaces as appropriate and validate the actual filesystem object at the point of use; schema acceptance is never authorization.
+
+The security-decision schema on this branch currently does not require `message`, while the Rust `SecurityDecisionContract` DTO defines `message: String` as non-optional. This wire-shape mismatch must be corrected in this stack before integration. A later fix exists on a separate branch/PR, but it is not present in this branch's current schema.
+
+The examples parse as JSON and targeted path-pattern checks were run during review. Full Draft 2020-12 schema validation with format assertion and TypeScript/Python/Rust consumer contract tests have not been run on this exact head. Keep the contract PR draft until those validations, parent-stack reconciliation and independent review are complete.
