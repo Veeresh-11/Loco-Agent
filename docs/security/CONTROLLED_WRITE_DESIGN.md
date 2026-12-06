@@ -41,3 +41,24 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #29 validated snapshot adapter boundary — 2026-12-06
+
+Reviewed PR #29 at exact head 700bdbd6422c07baa6d2849c38493d5f002f16e6. The one-file diff adds CapturedWorkspaceSnapshot and WorkspaceSnapshotAdapter to snapshot_payload.rs.
+
+### Source review
+- CapturedWorkspaceSnapshot keeps WorkspaceSnapshot and the byte vector private. Its constructor calls validate_snapshot_payload before returning; read-only accessors expose references to metadata and bytes.
+- validate_snapshot_payload checks contract validity, the global byte ceiling, exact byte_length equality and SHA-256 equality. This prevents callers from constructing this wrapper with internally inconsistent metadata and payload bytes.
+- WorkspaceSnapshotAdapter defines a capture boundary and returns the validated wrapper. Its documentation correctly requires platform-safe root-relative acquisition and adapter-derived identity while explicitly saying the trait alone is not secure.
+- No blocking defect found in the narrow type/trait addition.
+- The trait's raw path/limit arguments are later replaced by SnapshotCaptureRequest in PR #32. The wrapper itself is not an authorization token, a write capability, a trusted root handle, an immutable filesystem snapshot or proof of provenance. The builder's file_identity remains caller-supplied and must come from a separately reviewed adapter.
+- No production filesystem acquisition is implemented in this PR.
+
+### Validation and ancestry
+- Exact-head Rust Core Tests #44246313012 and Contract Validation #44246312995 completed successfully.
+- PR #29 is one commit ahead / zero behind parent PR #28 head 81a1593dff46d143948efe98da2ca59f2007b6f1; merge base equals declared base. PR #28 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped type/trait review complete; no blocking defect found. Keep PR #29 draft/open pending independent review and full ancestry review. Preserve the separation between payload consistency validation and secure OS acquisition/authorization. No privileged operation is enabled.
