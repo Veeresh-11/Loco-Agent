@@ -135,3 +135,18 @@ Reviewed the live PR #62 branch `fix/linux-snapshot-exact-read-length` at commit
 ### Disposition
 
 Scoped exact-live-head source review complete; no blocking defect found in the 16-line Linux exact-length code delta. Exact-head CI is green on all three Rust platform jobs plus contract validation. Keep PR #62 draft/open pending stack ancestry reconciliation, the stronger optional reader-level short-read test, F-01 mount policy, broader platform gates, and independent security review. This is not an atomic snapshot guarantee and does not approve the snapshot stack for merge.
+
+
+
+## PR #62 reader-level short-read regression — 2026-12-06
+
+The Linux exact-length check now exercises the bounded-read operation itself, not only the pure length predicate.
+
+- Added private generic helper `read_bounded_exact<R: Read>`, used by the production capture path for the bounded read, over-limit rejection, and exact comparison with the initial opened-handle length.
+- Added a deterministic `Cursor` reader test where the initial metadata length is six bytes but the reader reaches EOF after five. The helper returns `AcquisitionFailed`; exact-length input succeeds; an over-limit read returns `LimitExceeded`.
+- The production adapter still uses the retained file handle and preserves the same ordering: initial metadata/type/hard-link/size gates, bounded read, exact-length check, post-read metadata comparison, then snapshot contract construction.
+- Source commit: `908c049ae17fa28a0f540b03abfc49763fe4dfa8`; source blob: `893481974ba161ccebac648b740ee8f88ff43ea8`.
+- Exact-head push and pull-request workflow lookups returned no runs for this commit. Rust Core Tests and Contract Validation are therefore **pending/unverified** for this added test. Earlier green runs validate the prior code head only and are not transferable.
+- This test simulates a read ending at EOF before the length observed initially; it does not prove every concurrent truncate/extend/race behavior or an atomic snapshot guarantee. F-01 Linux mount/bind-mount policy remains unresolved.
+
+**Disposition:** the reader-level regression is implemented and the previous predicate-only coverage remains. Keep PR #62 draft/open pending exact-head CI, independent review, live-base stack reconciliation, and the broader native filesystem/authorization gates.
