@@ -124,3 +124,18 @@ The v2.1 implementation now maintains a separate Rust-minted 256-bit registratio
 - Same-root re-registration naturally receives a new generation because each registration mints a fresh internal ID. The protocol integration test now issues a challenge under the replacement registration, rejects the old registration's challenge against it, and successfully consumes the new challenge. Independent review remains required.
 
 **Status:** implementation and both lifecycle regression follow-ups are submitted in draft PR #194. The exact latest validation head before this documentation-only status refresh was `adca3053909c0c3b05e52c1591e1df55698442a7`: Rust Core Tests [#47624693946](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47624693946) passed all nine Linux/Windows/macOS jobs, and Contract Validation [#47624693955](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47624693955) passed. This update only records those completed results; concurrent revoke/consume synchronization, persistent-store lifecycle semantics and independent security review remain open. `bindingVerified` remains a binding result only, not human approval, authorization or an execution grant.
+
+
+## Independent scoped review follow-up — registration-generation regression isolation — 2026-12-06
+
+A review of the same-root re-registration integration test found that its original sequence revoked the first registration before creating the second. Because revoke already deletes all challenges for the first generation, the test's rejection of the old challenge against the new handle did not independently demonstrate generation binding at the protocol handler boundary; it could pass solely because explicit revocation had removed the challenge.
+
+- Updated `protocol_v21_re_registration_does_not_rebind_old_challenge_to_new_workspace_handle` to register the same filesystem root a second time while the original registration remains live.
+- The test now attempts to consume the first generation's still-live challenge using the second handle and expects the generic `BINDING_CHALLENGE_EXPIRED_OR_CONSUMED` denial.
+- It then consumes that same challenge successfully using the original handle, proving the challenge was not removed by revoke and is scoped to the original generation.
+- Only after that proof does the test explicitly revoke the original registration and verify its handle is no longer usable. The new registration remains usable and consumes its own challenge.
+- Existing ApprovalStore unit coverage independently tests rejection with a different registration ID and successful consumption with the matching ID.
+
+The regression improvement is committed in PR #194 at head `e2ce3be2386494b91c2d107030674adecc5c97f3`. The immediately preceding head `d68ab7eba1309b0b71486e7dceae0c9cf77dbdc9` passed Rust Core Tests run #47624864727 (all 9/9 configured Linux/macOS/Windows jobs) and Contract Validation run #47624864770. Those runs predate the integration-test strengthening and are not evidence for the new test. Exact-head Rust Core Tests and Contract Validation must pass on `e2ce3be...` before this follow-up is considered validated.
+
+PR #194 remains draft/open, mergeable against its declared base with a clean 16-ahead/0-behind comparison at this check. No independent review submission or inline review thread is present. The stdio handler is sequential; concurrent revoke/consume atomicity is not claimed. Durable-store lifecycle, authenticated human approval, authorization and privileged execution remain separate gates.
