@@ -697,3 +697,10 @@ Disposition: current-head scoped review refreshed; the required-message correcti
 ### Security boundary and status
 - This is wire-format length validation only. It does not authenticate the decision, bind it to a request/proposal, validate timestamp trust, prove user presence, grant authorization, or enable write/patch/command operations.
 - Exact-current-head CI and independent review are pending. The PR remains draft/open; parent ancestry is diverged and GitHub reports it non-mergeable. Do not merge until exact-head CI, ancestry reconciliation and independent review are complete.
+
+
+### Outbound serialization enforcement — 2026-12-06 follow-up
+- Tightened the Rust DTO boundary after reviewing the public serialization path: a public `validate()` method alone would leave callers able to serialize a mutated over-limit DTO without invoking it.
+- Replaced derived `Serialize` on `SecurityDecisionContract` with a custom implementation that calls `validate()` before emitting the unchanged camelCase wire shape. Added a regression asserting serialization rejects a 2,001-scalar message.
+- The inbound custom deserializer and outbound serializer now enforce the same 2,000 Unicode-scalar ceiling. The validation remains limited to message length and is not authentication, request binding, or authorization.
+- Exact-current-head Rust/Contract CI has not yet run for this follow-up commit. Do not treat prior green workflow runs on older source heads as validation of this implementation.
