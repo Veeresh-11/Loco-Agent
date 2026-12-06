@@ -36,6 +36,31 @@ fn captured_length_matches(expected: u64, actual: usize) -> bool {
     u64::try_from(actual).map(|length| length == expected).unwrap_or(false)
 }
 
+// Keep the bounded read and exact-length check together so short-read behavior
+// can be exercised with a deterministic reader in unit tests.
+fn read_bounded_exact<R: Read>(
+    reader: R,
+    expected_len: u64,
+    limit: usize,
+) -> Result<Vec<u8>, SnapshotPayloadError> {
+    if expected_len > limit as u64 {
+        return Err(SnapshotPayloadError::LimitExceeded);
+    }
+
+    let mut bytes = Vec::with_capacity(expected_len as usize);
+    reader
+        .take(limit as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+    if bytes.len() > limit {
+        return Err(SnapshotPayloadError::LimitExceeded);
+    }
+    if !captured_length_matches(expected_len, bytes.len()) {
+        return Err(SnapshotPayloadError::AcquisitionFailed);
+    }
+    Ok(bytes)
+}
+
 fn same_directory_identity(expected: &std::fs::Metadata, opened: &std::fs::Metadata) -> bool {
     use std::os::unix::fs::MetadataExt;
     expected.is_dir()
@@ -109,13 +134,7 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
         let limit = MAX_SNAPSHOT_BYTES.min(request.max_bytes());
         if metadata.len() > limit as u64 { return Err(SnapshotPayloadError::LimitExceeded); }
 
-        let mut bytes = Vec::with_capacity(metadata.len() as usize);
-        (&mut file).take(limit as u64 + 1).read_to_end(&mut bytes)
-            .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
-        if bytes.len() > limit { return Err(SnapshotPayloadError::LimitExceeded); }
-        if !captured_length_matches(metadata.len(), bytes.len()) {
-            return Err(SnapshotPayloadError::AcquisitionFailed);
-        }
+        let bytes = read_bounded_exact(&mut file, metadata.len(), limit)?;
 
         // Best-effort mutation detection: compare handle metadata before/after
         // the bounded read. The captured-byte digest remains authoritative;
@@ -143,6 +162,20 @@ mod tests {
         assert!(captured_length_matches(17, 17));
         assert!(!captured_length_matches(17, 16), "short reads must fail closed");
         assert!(!captured_length_matches(16, 17), "unexpected extra bytes must fail closed");
+    }
+
+    #[test]
+    fn bounded_reader_fails_closed_when_eof_precedes_initial_file_length() {
+        use std::io::Cursor;
+
+        let short = read_bounded_exact(Cursor::new(b"short"), 6, 16);
+        assert!(matches!(short, Err(SnapshotPayloadError::AcquisitionFailed)));
+
+        let exact = read_bounded_exact(Cursor::new(b"exact"), 5, 16).unwrap();
+        assert_eq!(exact, b"exact");
+
+        let over_limit = read_bounded_exact(Cursor::new(b"12345"), 4, 4);
+        assert!(matches!(over_limit, Err(SnapshotPayloadError::LimitExceeded)));
     }
 
     #[test]
