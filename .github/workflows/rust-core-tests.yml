@@ -293,37 +293,40 @@ jobs:
           }
           function Invoke-MountVol {
             param([string[]]$Arguments)
-            $stdoutPath = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString() + '.mountvol.out')
-            $stderrPath = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString() + '.mountvol.err')
-            try {
-              $mountvolPath = Join-Path $env:SystemRoot 'System32\mountvol.exe'
-              $quotedArguments = @()
-              foreach ($argument in $Arguments) {
-                if ($argument -eq $mountpoint) {
-                  $quotedArguments += ('"' + $argument + '"')
-                } else {
-                  $quotedArguments += $argument
-                }
-              }
-              $process = Start-Process -FilePath $mountvolPath -ArgumentList $quotedArguments -NoNewWindow -Wait -PassThru -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
-              $output = if (Test-Path $stdoutPath) { Get-Content -Raw $stdoutPath } else { '' }
-              $errorOutput = if (Test-Path $stderrPath) { Get-Content -Raw $stderrPath } else { '' }
-              return [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output; Error = $errorOutput }
+            $mountvolPath = Join-Path $env:SystemRoot 'System32\mountvol.exe'
+            $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+            $startInfo.FileName = $mountvolPath
+            $startInfo.UseShellExecute = $false
+            $startInfo.RedirectStandardOutput = $true
+            $startInfo.RedirectStandardError = $true
+            foreach ($argument in $Arguments) {
+              $startInfo.ArgumentList.Add($argument)
             }
-            finally {
-              Remove-Item -Force -ErrorAction SilentlyContinue $stdoutPath, $stderrPath
-            }
+            $process = [System.Diagnostics.Process]::new()
+            $process.StartInfo = $startInfo
+            [void]$process.Start()
+            $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+            $stderrTask = $process.StandardError.ReadToEndAsync()
+            $process.WaitForExit()
+            $output = $stdoutTask.GetAwaiter().GetResult()
+            $errorOutput = $stderrTask.GetAwaiter().GetResult()
+            $result = [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output; Error = $errorOutput }
+            $process.Dispose()
+            return $result
           }
           $mountInfo = Invoke-MountVol -Arguments @($mountpoint, '/L')
+          Write-Host "mountvol /L after DiskPart: exit=$($mountInfo.ExitCode); output=$($mountInfo.Output); error=$($mountInfo.Error)"
           if ($mountInfo.Output -like '*Volume{*') {
             $detachMount = Invoke-MountVol -Arguments @($mountpoint, '/D')
+            Write-Host "mountvol /D: exit=$($detachMount.ExitCode); output=$($detachMount.Output); error=$($detachMount.Error)"
             if ($detachMount.ExitCode -ne 0) {
               throw "mountvol /D failed with exit code $($detachMount.ExitCode): $($detachMount.Error)"
             }
           }
           $remainingMount = Invoke-MountVol -Arguments @($mountpoint, '/L')
+          Write-Host "mountvol /L after cleanup: exit=$($remainingMount.ExitCode); output=$($remainingMount.Output); error=$($remainingMount.Error)"
           if ($remainingMount.Output -like '*Volume{*') {
-            throw 'secondary NTFS volume mountpoint remains; refusing to delete its directory'
+            throw "secondary NTFS volume mountpoint remains; refusing to delete its directory: $($remainingMount.Output)"
           }
           if (Test-Path $workspace) {
             Remove-Item -Recurse -Force $workspace
