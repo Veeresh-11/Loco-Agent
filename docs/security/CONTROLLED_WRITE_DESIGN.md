@@ -550,3 +550,23 @@ Reviewed the complete PR #178 patch at exact head `7b2eafd2dd845b502957d99d95bee
 ### Disposition
 
 Scoped current-head review completed; no blocking duplicate-key correctness defect confirmed. **Do not accept or merge.** Keep PR #178 draft/open pending member-budget hardening, sibling-object positive controls, exact-head Rust/Contract CI, reconciliation with the live parent, and independent security review. Protocol v2 remains read-only; no approval, write, patch-apply or command capability is enabled.
+
+## Follow-up implementation — bounded duplicate-key parser member tracking — 2026-12-06
+
+Branch: `fix/rust-authority-json-member-budgets`, based on PR #178's documentation-updated head `c8635b95ce55343e0e03b06c174db0ea336de8a1`.
+
+The raw-frame duplicate-key visitor now enforces two independent limits before retaining another decoded object key:
+- `MAX_JSON_OBJECT_MEMBERS = 4,096` per JSON object.
+- `MAX_JSON_TOTAL_MEMBERS = 16,384` across one frame, shared by recursive visitors through a process-local `Rc<Cell<usize>>` budget.
+
+Both counters use checked arithmetic and fail closed with a deserialization error when the next member would exceed the configured limit. The existing 12 MiB frame and 128-level nesting limits remain. Duplicate-key detection remains scoped to each individual object; the total counter is only a resource budget, not a global duplicate-key set.
+
+Added six regressions:
+1. Exact per-object limit accepted.
+2. Per-object limit plus one rejected.
+3. Exact total-member limit distributed across separate objects accepted.
+4. Total-member limit plus one across separate objects rejected.
+5. Identical key names in distinct sibling objects accepted.
+6. Identical key names in separate objects within arrays accepted.
+
+These are implementation/test additions only; no protocol DTO, wire response, or privileged capability is changed. Validation is pending on the exact branch head. Keep PR #178 draft/open until this child change is reviewed, exact-head CI passes, the branch ancestry is reconciled, and independent security approval is obtained.
