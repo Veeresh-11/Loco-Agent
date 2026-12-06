@@ -67,13 +67,16 @@ export class RustSidecarClient implements vscodeDisposable {
   }
 
   async evaluate(proposal: JsonObject, signal?: AbortSignal): Promise<SidecarDecision> {
-    if (typeof proposal.proposalId !== 'string' || !isValidProposalId(proposal.proposalId)) {
+    // Snapshot and validate the complete JSON wire payload synchronously, before
+    // request()/startup can yield control to the caller or sidecar lifecycle.
+    const proposalSnapshot = snapshotJsonObject(proposal);
+    if (typeof proposalSnapshot.proposalId !== 'string' || !isValidProposalId(proposalSnapshot.proposalId)) {
       throw new Error('Proposal identifier is invalid.');
     }
-    const expectedProposalId = proposal.proposalId;
+    const expectedProposalId = proposalSnapshot.proposalId;
     const response = await this.request({
       messageType: 'evaluate',
-      proposal
+      proposal: proposalSnapshot
     }, signal);
     if (response.messageType === 'error') throw protocolError(response);
     if (response.messageType !== 'decision' || !isObject(response.decision) ||
@@ -464,6 +467,61 @@ function parseJsonRejectingDuplicateKeys(text: string): unknown {
   if (index !== text.length) throw new Error('Unexpected trailing JSON content.');
   // Native parsing remains responsible for full JSON grammar and value construction.
   return JSON.parse(text) as unknown;
+}
+
+function snapshotJsonObject(value: JsonObject): JsonObject {
+  const ancestors = new Set<object>();
+  const validate = (item: unknown): void => {
+    if (item === null || typeof item === 'string' || typeof item === 'boolean') return;
+    if (typeof item === 'number') {
+      if (!Number.isFinite(item)) throw new Error('Proposal must contain only JSON values.');
+      return;
+    }
+    if (typeof item !== 'object') throw new Error('Proposal must contain only JSON values.');
+    if (ancestors.has(item)) throw new Error('Proposal must not contain cyclic values.');
+    ancestors.add(item);
+    try {
+      if (Array.isArray(item)) {
+        for (let index = 0; index < item.length; index += 1) {
+          if (!Object.prototype.hasOwnProperty.call(item, index)) {
+            throw new Error('Proposal must not contain sparse arrays.');
+          }
+          validate(item[index]);
+        }
+        if (Object.keys(item).length !== item.length) {
+          throw new Error('Proposal arrays must not contain extra properties.');
+        }
+      } else {
+        const prototype = Object.getPrototypeOf(item);
+        if (prototype !== Object.prototype && prototype !== null) {
+          throw new Error('Proposal objects must be plain JSON objects.');
+        }
+        if (Object.getOwnPropertySymbols(item).length !== 0) {
+          throw new Error('Proposal objects must not contain symbol keys.');
+        }
+        for (const key of Object.keys(item)) {
+          const descriptor = Object.getOwnPropertyDescriptor(item, key);
+          if (!descriptor || !('value' in descriptor) || !descriptor.enumerable) {
+            throw new Error('Proposal objects must contain enumerable data properties only.');
+          }
+          validate(descriptor.value);
+        }
+      }
+    } finally {
+      ancestors.delete(item);
+    }
+  };
+  try {
+    validate(value);
+    const serialized = JSON.stringify(value);
+    if (typeof serialized !== 'string') throw new Error('Proposal is not JSON serializable.');
+    const snapshot: unknown = JSON.parse(serialized);
+    if (!isObject(snapshot)) throw new Error('Proposal must be a JSON object.');
+    return snapshot;
+  } catch (error) {
+    if (error instanceof Error && /Proposal/.test(error.message)) throw error;
+    throw new Error('Proposal must contain only valid JSON values.');
+  }
 }
 
 function protocolError(response: JsonObject): Error {
