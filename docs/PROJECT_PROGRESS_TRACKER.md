@@ -5088,7 +5088,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/project-progress-tracker` | `68bf231f7987637f6e69b9a002c776cbe41c8128` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `e8c7beca6472ef7cdb09831c05590f7f50f48476` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5142,7 +5142,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `investigate/macos-firmlink-native-records` | `09d9e66718589ae1e10fc36d8adcf001cc74873d` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `investigate/macos-stat-firmlink-flags` | `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `main` | `370e1152cbfc24f487058d22045fff9f42fab89c` |  Mainline baseline: full source/security and release-readiness review pending; main is not exempt from the final audit. | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
-| `security/action-approval-binding` | `28a0c286fd11a650ba6fd7bfa2a72385d9130b43` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/action-approval-binding` | `603cb97848d77960ad70074fc200f3c3a0d4adb0` | PR #15 scoped review found an attacker-controlled 64-byte UTF-8 digest could panic the original fixed-offset string-slicing decoder. Fixed with byte-oriented ASCII hex parsing and regression tests for malformed non-ASCII input and mixed-case ASCII hex. Source/test head `b0840bbc8e4f9082ee202ee55112c8ee5558c90e`; README review note advanced live branch to docs head `603cb97848d77960ad70074fc200f3c3a0d4adb0`. Rust Core Tests #47648662483 running on source/test head across Ubuntu, Windows and macOS; Ubuntu passed, macOS/Windows still running at tracker update. Branch compare 7 ahead / 0 behind declared base, clean common base; PR #15 draft/open. Prototype blockers remain: no authenticated challenge, one-time replay store, authority-owned clock, challenge bounds or cross-language canonical digest. |
 | `security/approval-monotonic-deadlines` | `b1a4e14ed48bd54a4bd0a3dd6f9b232d52ce6602` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/approval-snapshot-binding` | `94f73c4163f2e9e3fa520e780b00f77cf4d65309` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/approval-store-concurrent-consumption` | `d2aa4476c85337b64376b4b9eafae101c3173e0c` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
@@ -7365,3 +7365,37 @@ The cross-branch blocker identified in the previous continuation was implemented
 5. Complete implementation orders 0–9, then schedule the secondary repository-wide PR/branch audit. Only after that audit should superseded PRs be closed and branches cleaned up.
 
 **Execution result:** Full live branch enumeration completed: 200/200 names reconciled into the Coding Review register. PR #45 exact-head Contract Validation and Rust Core Tests passed; PR #48 received a scoped two-file review with no blocking defect and exact-source-head Contract/Rust workflows green. **All branches reviewed remains NO** because the majority of the 200 register rows still require their own evidence-backed review and disposition. No PR merged/closed and no branch deleted.
+
+
+## Continuation — PR #15 approval-binding review and malformed digest hardening — 2026-12-06
+
+### PR #15 — current review result
+
+- Selected the next pending row in the Coding Review register: `security/action-approval-binding`, PR [#15](https://github.com/Veeresh-11/Loco-Agent/pull/15).
+- Re-fetched the live branch and reviewed the complete four-file unique delta: Cargo dependencies, crate README, new `approval_binding.rs`, and module export. The branch is based on `ci/rust-core-tests`; compare currently reports 7 ahead / 0 behind with a clean common base.
+- Found a concrete malformed-input denial-of-service: the original digest decoder sliced an attacker-controlled UTF-8 `String` at fixed byte offsets. A 64-byte value with a multibyte character crossing a pair boundary could panic instead of returning `InvalidDigestFormat`.
+- Fixed the decoder to parse ASCII hex nibbles from bytes, avoiding UTF-8 boundary slicing. Added regression coverage proving the malformed non-ASCII value returns `InvalidDigestFormat` without panicking, plus a mixed-case ASCII hex acceptance test.
+- Source/test commits: `3d24b780d34a9d10f22619117d1f3731f17c5762` (safe byte decoder and malformed UTF-8 regression), `b0840bbc8e4f9082ee202ee55112c8ee5558c90e` (mixed-case regression).
+- Updated `core/loco-core/README.md` with the finding, fix and test status. Latest branch head at tracker update: `603cb97848d77960ad70074fc200f3c3a0d4adb0` (documentation follow-up; source/test head remains `b0840bbc...`).
+- Posted the scoped review and fix details to [PR #15](https://github.com/Veeresh-11/Loco-Agent/pull/15#issuecomment-7457276406).
+- Exact source/test-head Rust Core Tests [#47648662483](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47648662483): Ubuntu job passed; macOS and Windows were still in progress at this tracker update. Earlier run #44242027715 predates the fix and is not used as validation.
+- PR #15 remains draft/open. No merge or close action taken.
+
+### Remaining security limitations — not solved by this patch
+
+The existing prototype still lacks authenticated challenge integrity (signature/MAC), unique challenge issuance, one-time consumption/replay protection, an authority-owned trusted clock, explicit bounds for challenge identifiers/payloads, and a cross-language canonical action encoding. The README already documents these as limitations. This scoped fix does not make the prototype suitable for production authorization or execution.
+
+### Branch census and review coverage
+
+- The latest complete census remains **200 live branches / 200 unique Coding Review rows**, with 0 missing and 0 stale names from the previous complete three-page enumeration. This pass updates the existing PR #15 branch row to its latest live head; no new branch was created.
+- **All branches reviewed: NO.** The PR #15 review is one additional scoped branch review. The remaining register rows still require their own exact-head source review, inherited-finding disposition, CI, ancestry and independent review as applicable.
+- No PR merged/closed and no branch deleted.
+
+### Next execution order
+
+1. Finish and record all three jobs for PR #15 run #47648662483. If any job fails, fix it and rerun against the resulting source/test head.
+2. Continue to the next pending approval branch in the Coding Review register: `security/approval-monotonic-deadlines`; inspect its exact live delta, inherited time/replay findings, tests, CI and ancestry before changing its status.
+3. Keep PR #15 draft until the documented authentication, trusted-clock, replay-consumption, bounds and canonicalization gaps are either addressed in the appropriate downstream work or explicitly accepted as a non-production prototype.
+4. Continue the remaining 200-row Coding Review register. Keep **All branches reviewed: NO** until every live branch has evidence-backed review and disposition.
+
+**Execution result:** PR #15's digest decoder panic flaw was fixed and regression-tested in source. Ubuntu passed on the current source/test head; macOS and Windows CI remained in progress at the time of this update. Review evidence and pending status were recorded in the Coding Review register and crate README. **All branches reviewed remains NO.**
