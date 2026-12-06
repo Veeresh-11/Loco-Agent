@@ -76,7 +76,7 @@ Reviewed the updated source at commit \`f63d7ee33a45a0f2d811b48e19e09ed8268bbcee
 - The original stress test and its \`successful_captures > 0\` assertion remain as supplementary coverage. The deterministic test specifically proves fail-closed behavior for the coordinated rename window; it does not prove all possible filesystem races or convert the metadata check into an atomic snapshot primitive.
 - GitHub reports PR #43 open/draft and \`mergeable=false\`. No formal review submissions or inline threads were present.
 - Exact-head workflow lookup for \`f63d7ee33a45a0f2d811b48e19e09ed8268bbcee\` returned no push or pull-request workflow runs. Earlier green runs on prior commits do not validate this changed source. Rust Core Tests and Contract Validation are therefore **pending on the new head**.
-- Against PR #43's declared base \`12354f7e0cbc2a941f93fe3987f9276625b6712d\`, the branch is 4 ahead / 0 behind with that commit as merge base. Against PR #42's live tip \`461fde34878570099e4d1016b59ae29b50475c24\`, it is 4 ahead / 1 behind; the parent has a later documentation-only commit. The stack is not yet reconciled and GitHub reports not mergeable.
+- Against PR #43's declared base \`12354f7e0cbc2a941f93fe3987f9276625b6712d\`, the branch is 7 ahead / 0 behind with that commit as merge base. Against PR #42's live tip \`461fde34878570099e4d1016b59ae29b50475c24\`, it is 7 ahead / 1 behind; the parent has a later documentation-only commit. The stack is not yet reconciled and GitHub reports not mergeable.
 
 ### PR #42 — \`security/snapshot-rename-race-tests\` parent review refresh
 
