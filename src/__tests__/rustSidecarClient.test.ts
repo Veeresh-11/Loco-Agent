@@ -257,6 +257,7 @@ describe('RustSidecarClient protocol v2', () => {
     child.mode = 'exact-object-and-array-budgets';
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
       .resolves.toMatchObject({ proposalId: 'p-1' });
+    await client.shutdown();
 
     child = new FakeChild();
     client = new RustSidecarClient({
