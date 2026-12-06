@@ -174,3 +174,15 @@ Exact-head CI is terminal and green:
 - Contract Validation [#45837716481](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45837716481): passed.
 
 **Disposition:** the original conversion finding is remediated at source level and exact-head CI is green. PR #131 is still open/draft and is not accepted. No independent review submission or inline review thread exists at this checkpoint. An independent security review has been requested in [PR comment](https://github.com/Veeresh-11/Loco-Agent/pull/131#issuecomment-7194690989). The reviewer should specifically assess the Windows path/volume correspondence, extended-length and mount boundaries, UNC fail-closed behavior, root-volume rejection, and x86_64-only support. macOS firmlink and Windows `OBJ_DONT_REPARSE` contract blockers remain separate. No writes, patch execution, command execution, or production authority activation are authorized.
+
+
+## Windows selected-mounted-root factory integration test — 2026-12-06
+
+The Windows workspace-factory follow-up now adds an ignored, CI-fixture-backed integration test, `factory_rejects_selected_secondary_volume_mountpoint_root`, in `core/loco-core/src/workspace_factory.rs`.
+
+- The test reads the `LOCO_WINDOWS_MOUNT_WORKSPACE` path established by the existing Windows CI VHDX fixture, selects its `mounted` child (the actual secondary NTFS volume mount root), verifies that the selected directory exists, and calls the public `create_workspace_adapter` factory.
+- The expected result is `WorkspaceFactoryError::InvalidSelection`. The factory must not treat the mounted target's volume-GUID root as the trusted root and thereby omit the selected mount-boundary context. This test asserts the existing fail-closed policy that a selected root which is itself a mount-point root is rejected; it does not authorize traversing or capturing across the mount.
+- The workflow now explicitly invokes this ignored test after the existing real secondary-volume boundary test. The Windows teardown step now uses stop-on-error behavior and verifies removal of the mount, workspace directory, VHDX file and DiskPart detach script after cleanup.
+- Code/workflow commits: `66c7872fc3290fb970a07c316d5a2c46ca559541` (test and invocation), followed by `8a315cd6f72fec938a9eac3df97fec102fd0bc1b` (verified teardown assertions). PR #131 remains draft/open.
+- Exact-head Rust Core Tests and Contract Validation lookup for `8a315cd6f72fec938a9eac3df97fec102fd0bc1b` returned no runs. The test has been committed but **has not yet been executed on Windows CI**; no test pass is claimed. The earlier nine-job PR #131 validation at `9dbb817...` predates this test and is not applicable to it.
+- Acceptance still requires exact-head Rust Core Tests, inspection of the Windows job showing this test executed and passed, and verification that detach/mount/workspace/VHDX/script cleanup assertions passed. Independent Windows-native review and the `NtCreateFile` / `OBJ_DONT_REPARSE` contract caveat remain separate blockers.
