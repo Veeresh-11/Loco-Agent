@@ -113,12 +113,12 @@ Rust does not automatically provide sandboxing. A Rust process can still contain
 - Security review of privileged interfaces before release.
 
 
-## Follow-up control design — local storage and IPC
+## Scoped PR #9 architecture/threat-model review — 2026-12-05
 
-The detailed platform design and limitations are recorded in [LOCAL_STORAGE_AND_IPC_SECURITY_BOUNDARY.md](LOCAL_STORAGE_AND_IPC_SECURITY_BOUNDARY.md).
+Reviewed PR #9 at head `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`, including all three changed documents: `POLYGLOT_ARCHITECTURE.md`, `POLYGLOT_MIGRATION_ROADMAP.md`, and this threat model.
 
-- Approval DB/WAL settings are not an aggregate storage quota. A hard cap requires an OS/filesystem quota or dedicated bounded volume; application file-size checks are raceable.
-- Keep the approval store in a private per-user directory with verified restrictive ACLs/permissions, handle-based directory validation where supported, fail-closed recovery, and consistent SQLite backup semantics.
-- Prefer a parent-spawned sidecar over a discoverable local listener. Otherwise use native local IPC and verify kernel peer credentials (Linux SO_PEERCRED; macOS getpeereid and separately reviewed peer PID/XPC options; Windows named-pipe DACL, remote-client rejection, and token identity).
-- Peer UID/PID/session identity does not prove executable integrity, benign same-user code, or human approval. Treat all IPC payloads as untrusted and apply bounded framing, timeouts, request correlation, and resource limits.
-- No production IPC transport, aggregate quota, or storage ACL implementation is selected by this documentation checkpoint.
+The documents consistently establish the intended trust boundary: TypeScript owns presentation/integration, Python produces untrusted proposals, and Rust is the authoritative policy/authorization and privileged-operation gate. The threat model explicitly covers prompt injection, workspace escape, stale/tampered approval, execution bypass, provider compromise, IPC spoofing/resource exhaustion, secret leakage, unsafe mutation, supply-chain risk, local-service misconfiguration, and policy downgrade/fail-open behavior. The roadmap stages migration behind contracts, adversarial tests, platform validation, rollback and packaging gates. No implementation or security-certification claim is made.
+
+No blocking contradiction or actionable defect was established in this documentation-only scoped review. Residual design work is correctly left open: Python runtime packaging, detailed IPC authentication/process ownership, contract compatibility policy, integration acceptance criteria, and independent security review before privileged implementation. These are roadmap/decision gates, not evidence that the proposed architecture is already implemented.
+
+No formal independent review submissions or inline review threads were found. No workflow runs were returned for exact PR head `e5baf884...`; the change is documentation-only. Follow-up current-head check (2026-12-05): PR #9 head is `c68f4ee63da774220e373772a613cf2bfe46d3f0`, base `main` is `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`, compare is 4 ahead / 0 behind, and GitHub reports mergeable=true. The newer head adds only this review-note documentation; the three architecture documents reviewed above are unchanged. No exact-head Actions runs are present. Keep PR #9 draft/open until an independent review and explicit architecture decision; mergeability and a scoped author review are not approval.

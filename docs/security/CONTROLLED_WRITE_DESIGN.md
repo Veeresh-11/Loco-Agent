@@ -719,3 +719,16 @@ This resolves the source-shape mismatch on PR #183's branch only. It is not yet 
 - The test vectors exercise the existing lexical boundary: the shared validator rejects backslashes, colons, rooted forms and invalid punctuation; Windows component validation delegates to that shared validator. No production validation behavior was changed.
 - These tests do not establish filesystem containment, volume identity, handle-relative race resistance or authorization. Those guarantees remain with the native acquisition boundary and its independent platform evidence.
 - Exact-head Rust Core Tests were not returned by GitHub for the new source head at the time of this update; no test pass is claimed.
+
+
+## Resolved contract-stack integration candidate — 2026-12-06
+
+This note records the proposed resolved tree that combines the current artifact-matrix foundation with PR #10's action-proposal/audit-event/schema documentation changes, PR #10's approval-required example, PR #183's required-message/required-expiry security-decision schema and Rust DTO parity, and the architecture-parent-only threat-model update.
+
+- Security-decision wire shape requires `message` and `expiresAt`; `approval_required` requires `approvalChallenge`; `deny` and `allow` forbid it.
+- The Rust DTO, inbound wire representation, serializer and evaluation constructor use required expiry; serialization always emits `expiresAt`.
+- Action-proposal path regex remains an early lexical filter only. Rust's portable/native path boundary remains responsible for platform-specific names, ADS/device namespaces, containment and race-resistant acquisition.
+- Audit details remain scalar-only and bounded by property count, key length/grammar and string value length.
+- Added schema regression tests for action-proposal rooted/traversal paths, audit key/value bounds and the approval-required example. These are test assertions only; no runtime authorization behavior is added.
+- Timestamp authenticity, trusted-time ordering/freshness, request/proposal binding, replay resistance and action authorization remain consumer/security-core responsibilities. Required field presence does not prove temporal validity.
+- This candidate tree is not accepted until exact-head Draft 2020-12/FormatChecker, Python, Rust and TypeScript contract tests pass and downstream consumer semantics are reviewed.
