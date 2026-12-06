@@ -93,3 +93,20 @@ Added limits aligned with the Rust authority parser:
 Added FakeChild response tests that prove exact per-object and array-element limits are accepted, exact total object-member limit across nested objects is accepted, and limit-plus-one for per-object members, total members and nested array elements is rejected before JSON materialization. The array tests deliberately distribute elements across nested arrays to prove the counter is frame-wide, not per-array.
 
 Implementation commit: `3de297a754f74c056f12dd5f11c8935485eacab5`; tests and boundary refinement commits: `00a0666e31ef2ca60af4f7c0f3d47d5584967096` and `65034bb0605246af6993e5e6983ee7994e7f0cd4`. Exact-head TypeScript CI is pending; prior PR #177 Node 20/22 success predates these resource-budget changes and does not validate them. PR #177 remains open/non-draft and diverged 17 ahead / 26 behind its live parent at this check. Keep it unmerged pending exact-head CI, ancestry reconciliation and independent review.
+
+
+## Exact-current-head source review — PR #177 TypeScript raw-frame resource budgets — 2026-12-06
+
+Reviewed PR #177 at current head `8af059bc871c73b3253c6e0a32086e584ce0d848`, including the current `src/core/rustSidecarClient.ts`, FakeChild tests, TypeScript CI workflow and current review discussion.
+
+### Source review result
+- Confirmed `evaluate()` deep-snapshots and validates the JSON-only proposal synchronously before the first asynchronous transport/startup yield. The expected proposal ID is taken from that same immutable snapshot and the snapshot is the value sent to the sidecar; this closes the previously recorded caller-mutation window.
+- Confirmed raw UTF-8 frame decoding is fatal and duplicate-key scanning runs before `JSON.parse`. The scanner compares decoded key strings, rejects duplicate keys at every object depth, enforces 128-level nesting, 4,096 members per object, 16,384 total object members and 16,384 total array elements per frame, then requires full input consumption before native JSON materialization.
+- Confirmed object/array counters are frame-wide, array budget is shared across nested arrays, and boundary tests cover exact acceptance and limit-plus-one rejection. Proposal-ID validation uses an explicit ASCII allowlist; response proposal ID and request ID are correlated before accepting a decision.
+- No new blocking source defect was confirmed in this scoped current-head review. This is not a review of the full sidecar lifecycle, filesystem containment, Rust authority implementation, or overall product authorization model.
+
+### CI and integration gates
+- The latest code head `8af059bc871c73b3253c6e0a32086e584ce0d848` has no TypeScript CI or Contract Validation runs returned for either pull_request or push events. Earlier TypeScript CI #47479024222 passed Node 20/22 (47 tests each) before the object-member and array-element budgets were added; it does not validate this current code.
+- The TypeScript workflow is configured for pull_request changes under `src/**/*.ts`, so the current source change is in its declared path filter. A supported workflow dispatch capability was not available through the connected GitHub actions; do not claim a rerun or green status.
+- Against live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`, PR #177 is 19 ahead / 26 behind, diverged at merge base `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`; GitHub reports `mergeable=false`. A git-enabled resolved-tree/unique-commit review is still required.
+- Formal review list contains only author-associated COMMENT reviews; no independent approval or inline review threads are present. Keep PR #177 open/non-draft pending exact-head TypeScript CI, ancestry reconciliation and independent security review.
