@@ -45,9 +45,7 @@ pub struct SecurityDecisionContract {
     pub reason_code: String,
     pub message: String,
     pub issued_at: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub expires_at: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
     pub approval_challenge: Option<ApprovalChallengeContract>,
 }
 
