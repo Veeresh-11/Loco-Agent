@@ -6784,3 +6784,31 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 5. Continue the existing Coding Review queue by exact live branch heads, beginning with the remaining active approval/native-filesystem dependency branches. Keep **All branches reviewed: NO** until every branch has a dated, evidence-backed disposition.
 
 **Execution result:** PR #194 now includes deterministic SQLite revoke-failure rollback coverage and stronger same-root registration-generation protocol coverage. The design document and PR description were updated. Rust Core Tests and Contract Validation both passed on the source/test head `adca3053909c0c3b05e52c1591e1df55698442a7`. The current PR head `d68ab7eba1309b0b71486e7dceae0c9cf77dbdc9` adds only the security design document's validation-result note; no workflows were triggered for that docs-only path. PR #151's next source review confirmed a remaining fail-stop malformed/unknown-message contract issue and no independent reviewer. Branch census: 196 unique; all branches reviewed remains NO.
+
+
+## Continuation — PR #151 protocol v2.1 error/lifecycle contract review — 2026-12-06
+
+### Current-head scoped review
+- Reopened the canonical tracker on `docs/project-progress-tracker` and verified the current PR #151 and child PR #194 metadata and diffs.
+- PR #151 current head: `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`, base `impl/authority-approval-registration-binding` at `387ea67fc6bae0d8352e566890f0b7b195c6dbcf`. Live compare is 15 ahead / 0 behind, linear to its declared parent.
+- PR #194 current head: `d68ab7eba1309b0b71486e7dceae0c9cf77dbdc9`, base PR #151 at `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`. Live compare is 15 ahead / 0 behind, linear to its declared parent.
+- Re-read the v2.1 handler loop and child changes. The earlier review finding remains: malformed JSON, missing/invalid message type, typed DTO deserialization/validation failures and invalid session sequencing propagate `Err`; unknown message type also returns `Err`. The extracted request ID is not used to emit a correlated error response in these cases. PR #194's EOF challenge invalidation and SQLite revoke-failure rollback changes do not alter the malformed/unknown-frame behavior.
+- **Finding:** a single malformed/unsupported operation may terminate the whole v2.1 sidecar session and discard its in-memory registry/approval state. This may be a valid fail-stop policy, but it is not stated as a protocol guarantee and the tests do not distinguish/document request-scoped from session-fatal failure classes. Keep as an open protocol-lifecycle acceptance finding, not as a new regression introduced by #194.
+- Posted scoped review comment [#7454069774](https://github.com/Veeresh-11/Loco-Agent/pull/151#issuecomment-7454069774), requesting either correlated typed errors for safely recoverable request-level failures or an explicit fail-stop contract with client cleanup/restart tests. The review also calls for distinct treatment of invalid framing/UTF-8/JSON, duplicate keys, unknown types, malformed known DTOs, duplicate request IDs and post-shutdown operations.
+- PR #151 has one earlier author-associated COMMENT review and no inline review threads. This is not independent approval. PR #194 remains with no independent review recorded in its latest tracker snapshot; do not claim independent security review.
+- Exact historical validation for PR #151 head `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` recorded in its PR description: Rust Core Tests #45849013440 (9/9), Contract Validation #45849013673, TypeScript CI #45849013451 (Node 20/22) passed. Do not treat these old runs as new validation for a code change; the present review made no source changes.
+- PR #194 latest code/test head `adca3053909c0c3b05e52c1591e1df55698442a7` was recorded as passing Rust Core Tests #47624693946 (9/9) and Contract Validation #47624693955; current PR head `d68ab7eba1309b0b71486e7dceae0c9cf77dbdc9` is a documentation-only successor. No new workflows are asserted here.
+
+### Branch census and review status
+- Refreshed both branch pages: 100 + 96 = **196 live branch names**, with no third page returned. This matches the last 196-name tracker census. The API search provides names only in this connector; the prior tracker holds the current review register and head evidence.
+- **All branches reviewed: NO.** The 196-name inventory is not a complete code/ancestry/CI/independent-review result. Preserve all branches without a dated review matching their current SHA as pending in the existing Coding Review register. Do not infer review completion from branch enumeration, PR metadata, green historical CI or an author-associated COMMENT.
+- No PR merged/closed; no branch deleted; no privileged runtime capability enabled.
+
+### Next execution order
+1. Resolve the #151 v2.1 error/lifecycle contract finding: choose recoverable typed request errors or explicitly documented fail-stop semantics and add corresponding Rust + TypeScript lifecycle tests.
+2. Obtain independent security review for #194 and the approval lifecycle stack; current author-associated review/comments do not satisfy this gate.
+3. Keep sequential-handler semantics explicit; do not claim concurrent revoke/consume atomicity until a synchronization design and tests exist.
+4. Define persistent-store/restart semantics separately from the current in-memory v2.1 handler store.
+5. Continue the existing Coding Review register at exact live branch heads; retain **All branches reviewed: NO** until all current branch heads have evidence-backed dispositions.
+
+**Execution result:** The next protocol review was completed and posted to PR #151. The malformed/unknown v2.1 request fail-stop behavior remains an explicit blocker requiring a contract decision and tests. PR #151/#194 remain draft/open; no merges, closures, branch deletions or privileged enablement occurred. Branch inventory remains 196 names and full branch review is incomplete.
