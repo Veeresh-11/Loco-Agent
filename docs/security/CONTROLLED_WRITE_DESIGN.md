@@ -61,3 +61,14 @@ Reviewed PR #40 at exact head 450f2968af7294a8d8f2e8a92cd2779aede630db. The two-
 
 ### Disposition
 Scoped production-source review complete; no blocking defect found. Keep PR #40 draft/open pending independent security review and full ancestry review. Preserve the explicit best-effort/non-atomic limitation. The later PR #41 adds unit tests for the metadata predicate; PRs #42/#43 add stress tests but their deterministic overlap proof remains outstanding. No privileged operation is enabled.
+
+
+## PR #40 exact-live-head review correction — 2026-12-06
+
+Revalidated PR #40 at live head `4273342bc1d4df70acd81b2b7384d14431ea9247`. Exact-head Contract Validation [#47621728976](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621728976) and Rust Core Tests [#47621728997](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621728997) both passed on this exact SHA.
+
+The compare against the declared base `security/fifo-snapshot-rejection-test` at `4e50bc372ba1c3ea27a525737da2712fe09e4118` is **3 ahead / 0 behind**, not 2 ahead / 0 behind as stated in the earlier review paragraph. The merge base equals the declared base. GitHub PR metadata nevertheless currently reports `mergeable=false`; PR #40 remains draft/open and has no independent review submission.
+
+Reconfirmed the source also rejects a pre-existing hard-link count other than one before reading, then compares device, inode, length, link count, mtime and ctime (including nanoseconds) after the bounded read. The earlier review's description of the one-line length change from PR #36 remains separate from this mutation-detection change.
+
+The before/after metadata predicate is best-effort, not atomic. Same-length writes can escape detection if the filesystem does not expose a changed timestamp at the observed granularity, and a race can still occur around the observations. Captured-byte SHA-256 describes the bytes actually returned; it does not prove those bytes were one atomic filesystem version. No blocking defect was found in the scoped PR #40 change.
