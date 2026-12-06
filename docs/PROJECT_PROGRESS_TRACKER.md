@@ -5044,7 +5044,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 
 | Branch | Current live head SHA | Review status |
 |---|---|---|
-| `architecture/action-contracts` | `9ed6d8d4d5114d955c776cacf36edbd49334ebf0` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
+| `architecture/action-contracts` | `c0dc08949f75d055f48c2b68cf2e67d490123136` | PR #10 scoped seven-file contract review complete at code head 9ed6d8d4; README review checkpoint added (docs-only head c0dc089); required-message schema/DTO mismatch remains, Windows ADS semantics must be enforced in Rust; no exact-head CI; 16 ahead / 2 behind live parent, diverged; parent PR #9 not integration-ready; independent review pending |
 | `architecture/polyglot-foundation` | `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `build/authority-native-artifact-matrix` | `d5133c1e58e54982173035c223a993d6eab8b09f` | Pending full 83-path unique-delta code review; child PR reviews do not complete the parent branch ledger. |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
@@ -5103,7 +5103,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/retrieval-evaluation-dedup` | `c9de1650dc383dceaf9288d119ba077b585067fc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `fix/rust-authority-duplicate-json-key-rejection` | `c8635b95ce55343e0e03b06c174db0ea336de8a1` | Scoped parser review complete; member-budget and sibling-object controls implemented in stacked child PR #192; parent remains 6 ahead / 11 behind live parent, diverged, mergeable=false; exact-head CI and independent security review pending |
-| `fix/rust-authority-json-member-budgets` | `ed5c899c55e21958c369af22fcf77f181ae5d213` | PR #192 draft; scoped patch review complete; Contract Validation #47618061807 passed; Rust Core Tests #47618061815: 7/9 jobs passed, 2 macOS jobs running; Native Builds #47618061834: 2/4 passed, 2 running; 2 commits ahead / 0 behind stacked parent; independent security review pending |
+| `fix/rust-authority-json-member-budgets` | `2ba44091eeae2ecd15e608e44f8ff6e9d2d4054f` | PR #192 draft; parser code head b35c3180 validated: Rust Core Tests #47618061815 9/9 passed, Contract Validation #47618061807 passed, Native Builds #47618061834 5/5 passed; docs-only head 2ba4409; 3 commits ahead / 0 behind stacked parent; independent security review and parent PR #178 ancestry reconciliation pending |
 | `fix/security-decision-required-message` | `b38d38a63c0e0afdb1ecaae6643309556a2b2985` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `fix/typescript-portable-path-c1-controls` | `7477b4146be22b75d39c5096d22256018710b4a0` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `fix/typescript-sidecar-ci-scope` | `590ba5c5462223b21e85e6484357f7fbbed32e81` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -6592,3 +6592,27 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 - Rust Core Tests #47618061815: **7/9 jobs passed** (Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 26 and macOS 15 Intel); macOS 15 and macOS 26 Intel remained in progress. No failed jobs reported.
 - Authority Native Artifact Builds #47618061834: **2/4 target builds passed** (aarch64-apple-darwin and x86_64-unknown-linux-gnu); x86_64-apple-darwin and x86_64-pc-windows-msvc remained in progress. No failed jobs reported.
 - Full CI is not complete. Keep PR #192 draft and hold integration pending the remaining jobs and independent review.
+
+## Continuation — next pending branch review: PR #10 contracts — 2026-12-06
+
+### Scoped review completed
+- Reviewed all seven files in PR #10 `architecture/action-contracts` at code head `9ed6d8d4d5114d955c776cacf36edbd49334ebf0`: README, action-proposal schema, audit-event schema, security-decision schema and all three examples.
+- All three examples parse as JSON. Targeted ECMAScript-regex checks confirmed acceptance of ordinary slash/backslash relative paths and rejection of rooted paths, drive prefixes, dot segments, repeated separators and trailing separators.
+- The schema's action/decision envelopes deny unknown properties. Audit details are bounded to 32 properties, 64-character constrained keys and 256-character string values. Security decisions require `expiresAt`, require an approval challenge only for `approval_required`, and forbid it for `deny`/`allow`.
+- **Inherited wire-shape finding:** the branch schema does not require `message`, while the Rust `SecurityDecisionContract` DTO has non-optional `message: String`. PR #183 contains a separate correction, but is based on a divergent branch and is not part of PR #10's branch. Carry this correction into the contract stack before integration.
+- **Platform path limitation:** the schema accepts `foo:bar`; colon can represent a Windows alternate data stream. The README correctly limits the regex to an early syntactic filter. Rust must explicitly validate platform-specific path forms (including ADS/device namespaces) at filesystem use; schema acceptance is not authorization.
+- No exact-head workflow runs were returned. Full Draft 2020-12 schema validation with format assertion and TypeScript/Python/Rust consumer tests remain outstanding.
+- Added the scoped review checkpoint to `contracts/README.md` and posted the review findings on [PR #10](https://github.com/Veeresh-11/Loco-Agent/pull/10). Documentation-only branch head is now `c0dc08949f75d055f48c2b68cf2e67d490123136`.
+- PR #10 is 16 ahead / 2 behind current `architecture/polyglot-foundation` at `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8`, diverged at old merge base `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`. Parent PR #9 remains open/draft and is 5 ahead / 61 behind live `main`; do not merge the stack. PR #10 remains draft; no independent approval is present.
+- **Disposition:** scoped source review complete; no broad authorization is implied. Keep PR #10 draft pending message-field parity, full schema/consumer validation, ancestry reconciliation and independent review.
+
+### PR #192 final exact-code-head CI result
+- Rust Core Tests [#47618061815](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061815): **9/9 platform jobs passed**.
+- Contract Validation [#47618061807](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061807): **passed**.
+- Authority Native Artifact Builds [#47618061834](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061834): **5/5 jobs passed**, including four native targets and VSIX packaging.
+- These runs validate parser implementation code head `b35c3180d1c1805450ab57c9de2dd59c36a137fe`; the PR head later advanced documentation-only to `2ba44091eeae2ecd15e608e44f8ff6e9d2d4054f`. PR #192 remains draft, 3 commits ahead / 0 behind its stacked parent and mergeable=true. Do not merge until independent review and parent PR #178 live-ancestry reconciliation are complete.
+
+### Branch census / review completion
+- The live census remains **194 unique branches** and the Coding Review register contains **194 unique rows**. No missing or stale branch names were found in the latest verified snapshot.
+- **All branches reviewed: NO.** Name/HEAD reconciliation is complete for this snapshot; source review, inherited-finding, CI, ancestry and independent-approval work remains open across the register.
+- Next: complete independent review and parent-stack reconciliation for PRs #178/#192; then continue with the next pending branch in the Coding Review table, not by treating branch-name presence as review completion.
