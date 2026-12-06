@@ -6422,3 +6422,13 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 
 - Following the cleanup correction commit `0ba0a77cc3a1514bbf982c88bbbaa8166dd5c5d8` and security-document commit `065e957cd7ec111b04581d651937c1d63a6c9a49`, exact-head reruns have appeared: Rust Core Tests [#47606328845](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47606328845) is queued; Contract Validation [#47606328860](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47606328860) is in progress.
 - Previous run #47606128322 proves the new selected-mounted-root factory test passed on both Windows runners, but both jobs failed in teardown. The corrected workflow is not accepted until the new Windows steps and full matrix complete successfully. Current PR #131 is draft/open and GitHub currently reports mergeable=true; no merge is authorized.
+
+
+## Windows cleanup query follow-up — PR #131 — 2026-12-06
+
+- Exact-head Rust Core Tests [#47606328845](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47606328845) completed **failure** on Windows Server 2022 and 2025; the other seven matrix jobs passed. Both Windows jobs passed fixture preparation, the real NTFS mount-boundary test, and `factory_rejects_selected_secondary_volume_mountpoint_root`. Each failed in `Detach real NTFS volume mountpoint fixture` after DiskPart reported successful VHDX detach.
+- Job logs show the revised script did not reach either residual-mount check or filesystem cleanup. The last visible executed command was the first `mountvol <mountpoint> /L` query. This disproves the earlier narrow hypothesis that the failure was necessarily the `mountvol /D` call; the likely remaining issue is PowerShell native-command nonzero-status handling for a query of an already-unmounted path. This remains a hypothesis, not a confirmed runner/runtime guarantee.
+- Workflow follow-up explicitly sets `$PSNativeCommandUseErrorActionPreference = $false` and keeps explicit `$LASTEXITCODE` checks, allowing expected query status to be handled as data while preserving the fail-closed check for any reported residual volume association. Security design records the log evidence and hypothesis.
+- Exact-head validation for this follow-up is pending. Do not mark the fixture cleanup or PR #131 accepted until both Windows cleanup steps pass, all nine Rust matrix jobs pass, and Contract Validation passes at the resulting head.
+- Branch census remains 193 live names / 193 Coding Review rows from the prior refresh; this does not equal completed review. **All branches reviewed: NO.**
+- Next: inspect the new exact-head Rust/Contract runs and both Windows cleanup logs; if green, proceed to the next pending branch review and refresh that branch's SHA before reviewing its unique delta.
