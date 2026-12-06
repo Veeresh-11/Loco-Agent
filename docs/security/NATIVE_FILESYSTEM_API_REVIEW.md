@@ -130,7 +130,7 @@ Reviewed the live PR #62 branch `fix/linux-snapshot-exact-read-length` at commit
 
 - Exact code head `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6`: Rust Core Tests [#47486604976](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486604976) passed Ubuntu, macOS and Windows; Contract Validation [#47486605136](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486605136) passed.
 - No inline review threads were present. The only review submission is a COMMENTED scoped review from the branch author; it is not independent approval.
-- PR #62 remains open/draft. GitHub currently reports mergeable=true. Against its recorded base commit `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`, the branch is 7 ahead / 0 behind. The live PR #61 head has advanced to `e7dab6d7f39916b17253d79323fd498fbff9149e`; comparing against that current base gives 7 ahead / 22 behind, diverged, with merge base `8ece642a250a38dee91cef1b2b73c9c53c6c0a44`. Reconcile the stack against the live base before acceptance; do not infer merge safety from the GitHub mergeable flag alone.
+- PR #62 remains open/draft. GitHub currently reports mergeable=true. Against its recorded base commit `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`, the branch is 7 ahead / 0 behind. The live PR #61 head has advanced to `e7dab6d7f39916b17253d79323fd498fbff9149e`; comparing against that current base gives 7 ahead / 22 behind, diverged, with merge base `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`. Reconcile the stack against the live base before acceptance; do not infer merge safety from the GitHub mergeable flag alone.
 
 ### Disposition
 
