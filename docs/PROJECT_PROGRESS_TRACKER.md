@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `d6701cbe8e2ed5152bf9d747fbad2906d4815cea` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `1eb24c1825cab0074edf636e3794ad932a7419f5` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -5201,7 +5201,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/snapshot-bound-approval-store-v1` | `9730e5621b3219f5b84c3be992ed72fdd110f1f4` | Scoped source review complete at current head; fixed pre-transaction clock sampling in issue/consume and added two lock-wait regressions. Exact-head CI absent; PR #125 draft/open, not mergeable; base 24 ahead / 1 behind, ancestry reconciliation and independent security review pending; prototype/authenticator/storage gates remain open. |
 | `security/snapshot-capture-request` | `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa` | Scoped source review complete: SnapshotCaptureRequest rejects common lexical traversal/absolute spellings and enforces 1–10 MiB cap. Contract #47622450780 and Rust Core Tests #47622450840 passed at source/doc head `879a71e...`; latest head is documentation-only follow-up. Declared base compare 2 ahead / 0 behind; GitHub PR metadata says mergeable=false; PR #30 draft/open, independent review pending. Descendant PR #31 carries broader portability checks. |
 | `security/snapshot-capture-trust-boundary-audit` | `a969d583b2cbd831c1ca44c312d4cd14a399f8c3` | Scoped documentation/security-boundary audit review complete; corrected duplicate acceptance numbering and refreshed findings against PR #125 current head. PR #127 docs-only, no CI/status; 2 ahead / 5 behind current parent, draft/open, not mergeable; F-1–F-4 and integration/authentication gates remain open. |
-| `security/snapshot-contract-builder` | `fcb4847e4046f2dd0503d00e7516220b0d2c807a` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
+| `security/snapshot-contract-builder` | `e72f9efe6edcb0c0c5b981ed994896355b506ae5` | Scoped source review complete: builder caps input at 10 MiB, derives digest/length from supplied bytes, sets regular-file contract and validates it. Exact-head Contract #47622623935 and Rust Core Tests #47622623930 passed at `fcb4847...`; latest head is documentation-only. Declared base 2 ahead / 0 behind; GitHub metadata says mergeable=false; PR #28 draft/open, independent review pending. Caller identity and non-atomic acquisition remain explicit limitations. |
 | `security/snapshot-identity-captured-length` | `188a6879883a32a5ba366e13c0a7e82b24aa1557` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-mutation-detection` | `4273342bc1d4df70acd81b2b7384d14431ea9247` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-mutation-detection-tests` | `cc65add2c8c72990281c015666368f8a2cbaaefa` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
@@ -7574,3 +7574,30 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 4. Do not merge, close or delete branches before ancestry, CI applicability, independent security review and stack dependencies are resolved.
 
 **Execution result:** PR #127's trust-boundary audit was re-reviewed against the updated PR #125 implementation, corrected for numbering, and amended to record the post-lock clock fix while retaining the unresolved provenance, clock-origin, immediate-revalidation and clone/reuse gates. The audit document, PR discussion and tracker were updated. PR #127 remains draft/open, docs-only, not mergeable, and without exact-head CI. Branch inventory remains 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
+
+
+## Continuation — PR #28 snapshot contract builder source review refresh — 2026-12-06
+
+### Review execution: `security/snapshot-contract-builder` / PR #28
+
+- Reviewed the complete two-file PR #28 delta: `core/loco-core/src/snapshot_payload.rs` and `docs/security/CONTROLLED_WRITE_DESIGN.md`. Source commit was `81a1593dff46d143948efe98da2ca59f2007b6f1`; the branch's current head after documentation refresh is `e72f9efe6edcb0c0c5b981ed994896355b506ae5`.
+- Confirmed `build_snapshot_contract` rejects byte buffers larger than 10 MiB, computes SHA-256 and byte length from the supplied byte slice, sets the file kind to regular file, populates version/workspace/path/identity fields, and calls `WorkspaceSnapshot::validate_contract` before returning. Existing tests cover successful construction, empty identity, invalid path, and payload consistency.
+- Scoped result: no blocking defect found in this helper. Its explicit boundary remains important: it does not acquire bytes, bind a file handle, authenticate the supplied workspace ID or file identity, prove an atomic filesystem snapshot, or authorize access. The digest and length describe the bytes passed by the caller only.
+- Exact-current-head Contract Validation [#47622623935](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622623935) and Rust Core Tests [#47622623930](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622623930) both passed on source/doc head `fcb4847e4046f2dd0503d00e7516220b0d2c807a`. The subsequent `e72f9efe6edcb0c0c5b981ed994896355b506ae5` commit is documentation-only; no source changed after the tested head.
+- Ancestry against PR #28 declared base SHA `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`: 2 ahead / 0 behind, clean common base. GitHub PR metadata currently reports `mergeable=false`; do not treat clean compare as merge permission. PR #28 remains draft/open, with no independent review submission.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` and posted PR follow-up [#7457561013](https://github.com/Veeresh-11/Loco-Agent/pull/28#issuecomment-7457561013).
+
+### Branch census and review coverage
+
+- Latest complete paginated census remains **200 live branches / 200 unique names**; latest Coding Review table remains **200 unique rows**, 0 missing and 0 stale names.
+- Updated the existing `security/snapshot-contract-builder` Coding Review row to exact current head `e72f9efe6edcb0c0c5b981ed994896355b506ae5`; no branch was created or deleted.
+- **All branches reviewed: NO.** Inventory completeness does not mean every live branch has had its own source review and disposition.
+- No PR merged/closed and no branch deleted.
+
+### Next execution order
+
+1. Continue with `security/snapshot-identity-captured-length`; re-fetch the live head and associated PR/base before reviewing the unique delta.
+2. Continue the remaining Coding Review register and preserve **All branches reviewed: NO** until all live heads have evidence-backed review and disposition.
+3. Do not merge/close/delete branches before ancestry, exact-head CI applicability, independent review and downstream security gates are reconciled.
+
+**Execution result:** PR #28 received a scoped builder review with no blocking defect in the helper. Exact-head Contract Validation and Rust Core Tests passed on the source/doc head; the latest branch commit is documentation-only. The security document, PR discussion and tracker were updated. PR #28 remains draft/open with GitHub reporting not mergeable and independent review pending. Branch inventory remains 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
