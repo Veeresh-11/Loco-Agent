@@ -113,14 +113,14 @@ The v2.1 implementation now maintains a separate Rust-minted 256-bit registratio
 - ApprovalStore issue_for_registration, consume_for_registration, and revoke_registration now receive the internal generation ID rather than the wire handle.
 - Explicit revoke invalidates the generation's challenges before dropping the adapter. If store invalidation fails, the adapter remains registered and the handler returns a fail-closed error.
 - EOF and graceful shutdown invoke a transactional session cleanup that deletes all registration-bound challenge rows and clears their in-process monotonic deadlines.
-- New unit coverage verifies registration IDs are independent from handles and from one another, and that session cleanup invalidates outstanding registration-bound challenges.
+- New unit coverage verifies registration IDs are independent from handles and from one another, session cleanup invalidates outstanding registration-bound challenges, and an injected SQLite revoke failure rolls back without losing the challenge/deadline. Protocol integration coverage exercises same-root re-registration with old-generation rejection and new-generation success, plus EOF cleanup.
 
 ### Remaining acceptance limits
 
 - The v2.1 store is currently in-memory at the sidecar handler. This update does not claim durable-store cleanup, authenticated user approval, or cross-process registration identity.
 - The stdio handler is sequential. Atomic concurrent registry-revoke / challenge-consume behavior is not claimed; concurrent request processing requires an explicit synchronization design and deterministic tests.
-- A storage failure is fail-closed with respect to the adapter: the adapter is retained and revoke reports failure. Fault-injection coverage for SQLite failures is still required.
+- A storage failure is fail-closed with respect to the adapter: the adapter is retained and revoke reports failure. A deterministic SQLite trigger test now injects a DELETE failure, asserts transaction rollback, and confirms the challenge row and monotonic deadline remain usable after the trigger is removed.
 - The EOF cleanup call is explicit and checked, but a failing cleanup currently returns a process error; process teardown then destroys the in-memory store. Persistent-store recovery semantics remain a separate gate.
-- Same-root re-registration naturally receives a new generation because each registration mints a fresh internal ID. Dedicated end-to-end same-root lifecycle tests and independent review remain required.
+- Same-root re-registration naturally receives a new generation because each registration mints a fresh internal ID. The protocol integration test now issues a challenge under the replacement registration, rejects the old registration's challenge against it, and successfully consumes the new challenge. Independent review remains required.
 
-**Status:** implementation submitted in draft PR #194; exact-head Rust and Contract Validation runs are pending. bindingVerified remains a binding result only, not human approval, authorization or an execution grant.
+**Status:** implementation and the two lifecycle regression follow-ups are submitted in draft PR #194 at head `d5ec93d880ef496a321c1d5dd9906d81fadf5aca`; exact-head Rust Core Tests run [#47624623400](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47624623400) and Contract Validation run [#47624623455](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47624623455) are running. Concurrent revoke/consume synchronization, persistent-store lifecycle semantics and independent security review remain open. `bindingVerified` remains a binding result only, not human approval, authorization or an execution grant.
