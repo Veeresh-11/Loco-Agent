@@ -37,12 +37,13 @@ class DigestVectors(unittest.TestCase):
                 self.assertNotEqual(digests[pair["left"]], digests[pair["right"]])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_rejects_unpaired_surrogates_like_utf8_consumers(self):
-        for invalid in ("\\ud800", "\\udc00"):
+        for invalid in ("\ud800", "\udc00"):
             with self.subTest(value=repr(invalid)):
                 with self.assertRaises(UnicodeEncodeError):
                     canonical_action_digest({"type": "read_file", "path": invalid})
         self.assertEqual(len(canonical_action_digest({"type": "read_file", "path": "😀"})), 64)
+
+
+if __name__ == "__main__":
+    unittest.main()
