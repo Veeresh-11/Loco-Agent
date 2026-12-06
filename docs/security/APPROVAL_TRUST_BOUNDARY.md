@@ -143,3 +143,15 @@ This is a single-active-authority design: opening a second authority against the
 The follow-on approval-store change keeps a process-local monotonic deadline for each challenge issued by the current authority. Issuance records both the existing Unix expiry (for the persisted record and diagnostics) and a deadline derived from a monotonic elapsed-time source. Consumption requires both checks to pass. The monotonic deadline is held only in memory; a challenge without a matching in-memory deadline is rejected. The process epoch from PR #85 continues to invalidate all challenges across restart, so no monotonic clock value is persisted or compared across processes.
 
 This narrows reliance on wall-clock time during a process lifetime, but does not make the wall clock trusted against reboot/OS-level manipulation, does not protect SQLite against same-user tampering, and does not authenticate user approval. The challenge store remains a prototype and cannot authorize production writes or commands.
+
+
+## Current-head review — expired monotonic deadline retention — 2026-12-06
+
+Scoped review found that the process-global in-memory deadline map retained every issued challenge until successful consumption. Expired challenges that were never consumed were never removed, allowing repeated issuance/abandonment to grow the map indefinitely despite the 300-second maximum TTL.
+
+The store now prunes all expired monotonic deadlines before inserting a new challenge and removes a particular expired entry when consumption observes its deadline has elapsed. A regression test verifies that expired entries are pruned while live deadlines remain.
+
+- Fix commit: `9d48fdfa369f91714eb3c289daf350443f031717`.
+- Exact-head Rust Core Tests and Contract Validation have not yet been returned for this source commit; prior workflow runs predate the fix.
+- TTL pruning bounds retention time but does not impose a hard cap on the number of simultaneously live challenges. A reviewed outstanding-challenge/resource limit remains necessary.
+- The branch is 12 ahead / 1 behind its declared base and diverged at `4763e74c1e5c761e5e064d46340587188d0b3523`; ancestry reconciliation and independent review remain pending.
