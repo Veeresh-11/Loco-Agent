@@ -305,3 +305,10 @@ Re-reviewed the Linux exact-read change at current PR #62 code head `ce6accc4ca8
 Exact-head Rust Core Tests [#47486604976](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486604976) passed Ubuntu, macOS and Windows; Contract Validation [#47486605136](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486605136) passed. The tests exercise the length predicate directly rather than injecting an actual short-read I/O result; reader-level truncation coverage remains a useful follow-up.
 
 The PR remains open/draft. GitHub reports mergeable=true, but current PR #61 base head `e7dab6d7f39916b17253d79323fd498fbff9149e` is 22 commits ahead of PR #62's recorded base; compare is 7 ahead / 22 behind, diverged at merge base `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`. Reconcile ancestry before acceptance. F-01 Linux mount/bind-mount policy, Windows/macOS native gates and independent review remain open. Exact-length validation is not an atomic snapshot guarantee.
+
+
+### PR #62 reader-level short-read regression — 2026-12-06
+
+The Linux capture path now calls a shared private `read_bounded_exact<R: Read>` helper for the bounded read and exact-length check. Its deterministic reader test supplies five bytes while declaring an initial length of six and requires `AcquisitionFailed`; exact input succeeds and over-limit input remains `LimitExceeded`. This upgrades the prior predicate-only short-length coverage to exercise the actual bounded-read helper used by production.
+
+Source commit `908c049ae17fa28a0f540b03abfc49763fe4dfa8` (source blob `893481974ba161ccebac648b740ee8f88ff43ea8`). Exact-head Rust Core Tests and Contract Validation were not returned for this commit; both remain pending/unverified. The test is a deterministic EOF-short-read simulation, not a proof of atomic snapshots or every filesystem race. PR #62 remains draft/open and non-mergeable; its 10-ahead/22-behind divergence with live PR #61 remains unresolved. F-01, independent review and broader platform gates remain open.
