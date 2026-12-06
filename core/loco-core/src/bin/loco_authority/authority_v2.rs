@@ -230,7 +230,7 @@ pub fn run<R: BufRead, W: Write>(
     writer: &mut W,
 ) -> Result<(), String> {
     let first_value = parse_frame_value(&first_frame)
-        .map_err(|_| "frame is not valid JSON or contains duplicate keys".to_string())?;
+        .map_err(|error| format!("frame is not valid JSON or contains duplicate keys: {error}"))?;
     if first_value.get("protocolVersion").and_then(Value::as_str) == Some(AUTHORITY_PROTOCOL_V21) {
         return run_v21(first_frame, reader, writer);
     }
@@ -267,7 +267,7 @@ pub fn run<R: BufRead, W: Write>(
             None => return Ok(()), // EOF drops the registry and every retained root handle.
         };
         let value = parse_frame_value(&frame)
-            .map_err(|_| "frame is not valid JSON or contains duplicate keys".to_string())?;
+            .map_err(|error| format!("frame is not valid JSON or contains duplicate keys: {error}"))?;
         let message_type = value.get("messageType").and_then(Value::as_str)
             .ok_or_else(|| "messageType is missing or invalid".to_string())?;
         let id = request_id(&value).unwrap_or("");
@@ -431,7 +431,7 @@ fn send_error_v21<W: Write>(
 
 fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &mut W) -> Result<(), String> {
     let value = parse_frame_value(&first_frame)
-        .map_err(|_| "frame is not valid JSON or contains duplicate keys".to_string())?;
+        .map_err(|error| format!("frame is not valid JSON or contains duplicate keys: {error}"))?;
     let hello: HelloRequestV21 = serde_json::from_value(value).map_err(|_| "invalid protocol v2.1 hello".to_string())?;
     hello.validate().map_err(|_| "unsupported protocol v2.1 handshake".to_string())?;
     let mut session = AuthorityProtocolV2Session::new();
@@ -451,7 +451,7 @@ fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &
             Some(frame) => frame, None => return Ok(()),
         };
         let value = parse_frame_value(&frame)
-            .map_err(|_| "frame is not valid JSON or contains duplicate keys".to_string())?;
+            .map_err(|error| format!("frame is not valid JSON or contains duplicate keys: {error}"))?;
         let message_type = value.get("messageType").and_then(Value::as_str)
             .ok_or_else(|| "messageType is missing or invalid".to_string())?;
         let id = request_id(&value).unwrap_or("");
