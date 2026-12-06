@@ -6522,3 +6522,26 @@ Review PR #17 / `security/canonical-action-digest-v1` at exact live head `ac55ef
 - Live branch census: 195 unique names; all 195 represented in tracker.
 - **All branches reviewed: NO.** PR #17 and earlier contract/digest foundations plus other branch families remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #17 canonical action digest v1 review
+
+- Re-fetched PR #17 at exact current head `ac55ef066da67ac41bc67237b2533c5b99f3f15b`. The eight-file diff adds the normative v1 binary encoding specification, TypeScript/Python/Rust implementations and tests, and switches Rust approval binding from serde-JSON hashing to the canonical digest helper.
+- Reviewed the v1 encoding contract: SHA-256 over the fixed `LOCO-ACTION-DIGEST-V1\0` prefix, action variant tags 0x01/0x02/0x03, UTF-8 byte-length-prefixed strings, big-endian u64 fields, explicit absent/present option markers, strict field order and argument count/order. The encoding is internally consistent across the three implementations for the normative vectors; Unicode byte-length and option/argument-boundary tests are present.
+- **Input-domain finding:** the original TypeScript `u64(number | bigint)` path converted numbers directly using `BigInt(value)` then `DataView.setBigUint64` without rejecting unsafe, negative or out-of-range input. The latter can be truncated modulo 2^64; an unsafe number may already have lost precision. This is an API input-validation mismatch, not a reason to change the normative v1 byte encoding.
+- Found descendant PR #182, which already implements the right remediation: accept safe nonnegative JS numbers and bigint across the full u64 range; reject negative/fractional/unsafe numbers and out-of-range bigints; align Python rejection of bool/float/out-of-range integers; add boundary tests and a shared fixture consumed by TS, Node 24, Python and Rust. The v1 prefix/tags/order/encoding remain unchanged. Do not duplicate this implementation in #17.
+- Exact-head workflow evidence is incomplete: PR #17 head `ac55ef066da67ac41bc67237b2533c5b99f3f15b` has no workflow run returned by the current-head lookup. A historical Rust Core Tests run #44242449994 passed Ubuntu, Windows and macOS, but it is not tied to the current head; no current-head Contract Validation or TypeScript run was verified.
+- PR #17 is draft/open, GitHub reports mergeable=true, and there are no formal review submissions or inline review threads. No independent security approval is present. Its declared parent PR #16 live head is `4b8b7fe42c7ce2ab7398951dd77006d6772d0995`; comparison of PR #17's current head against its earlier recorded PR #21 base is not an ancestry acceptance check. Preserve stack ordering and reconcile the current declared parent chain before merging.
+- Updated the PR #17 review discussion with this scoped finding and the descendant remediation reference. Disposition: source review recorded; do not mark digest milestone accepted until PR #182's latest code receives exact-head Contract Validation, TypeScript Node 20/22 and Rust Core CI; current parent divergence is reconciled; and independent security review is obtained.
+- Security boundary: digest equality is a canonical identifier of action bytes only. It is not user approval, identity authentication, authorization, a trusted timestamp, or proof of filesystem containment. No production execution integration or privileged capability is enabled.
+
+### Next dependency-order task
+1. Complete PR #182 current-head validation for the u64 input-domain and shared-vector test-wiring changes: Contract Validation, TypeScript CI on Node 20/22 and Rust Core Tests. Verify that Python example tests and Jest tests are actually collected by their workflows; earlier green runs predate the latest workflow and numeric-domain changes.
+2. Reconcile PR #182 against its live parent branch `build/authority-native-artifact-matrix` (current parent head observed as `d5133c1e58e54982173035c223a993d6eab8b09f`); current GitHub metadata reports mergeable=false and a 24-ahead/4-behind divergence at the recorded check. Rebuild the branch on the correct dependency chain without discarding required changes.
+3. Keep PR #17 and #182 draft/open pending independent review and exact-head validation. Then continue earlier approval/digest foundations in dependency order; do not treat digest correctness as approval or authorization.
+
+### Repository-wide status
+- Latest live branch census retrieved: 100 branches on page 1 plus 98 on page 2 = **198 branch names**.
+- The existing Coding Review register already contains the 198 live names, including `test/canonical-action-digest-edge-vectors`; no branch name needed to be added in this pass.
+- **All branches reviewed: NO.** A census/register entry is not a source review. Many branches still require review against their exact current head, unique commits, parent ancestry, CI, review discussions and security impact.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
