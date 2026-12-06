@@ -300,3 +300,8 @@ This is workflow-only fixture cleanup hardening; it does not change adapter beha
 ### Native mountvol invocation follow-up — 2026-12-06
 
 The PR #131 exact-head rerun showed that PowerShell exited at the first mountvol /L query on both Windows Server 2022 and 2025 even after disabling native-command error preference. This branch now uses Start-Process to invoke mountvol.exe, redirects stdout/stderr to temporary files, waits for process completion, and inspects process output/exit status as data. It detects any reported Volume{ association, conditionally invokes /D and checks its exit code, repeats the query, and fails closed if a residual association remains. Temporary output files are removed in a finally block. The mountpoint argument remains a single trailing-backslash path. This is workflow-only; exact-head Windows validation is pending.
+
+
+### mountvol argument preservation correction — 2026-12-06
+
+The related PR #131 Windows run #47607319212 reached the residual-mount guard after DiskPart detach: the first mountvol query reported the association, /D returned success, but the second query still reported it. The previous Start-Process helper joined/quoted a trailing-backslash mountpoint argument manually. This branch now uses .NET ProcessStartInfo.ArgumentList to pass the mountpoint and switch as distinct arguments, logs captured exit/output, and retains the fail-closed second query. Exact-head Windows CI is pending.
