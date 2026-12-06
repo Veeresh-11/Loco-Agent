@@ -730,3 +730,28 @@ Re-fetched PR #182 at current head 6f15b760e88f10650844a82dbdabe1afe9f8a8fe. The
 
 ### Disposition
 The enumerated digest vectors and shared-consumer wiring have been scoped-reviewed, but cross-language numeric-domain parity is not complete and exact-head workflow validation for the Python/Jest wiring is still missing. Keep PR #182 draft/open pending the TypeScript u64 input-domain remediation, matching boundary tests, fresh exact-head Contract/TypeScript/Rust CI, parent ancestry reconciliation and independent review. The digest remains a canonical action-byte identifier only, not an approval signature, identity assertion or authorization decision.
+
+
+## u64 input-domain remediation — PR #182 (2026-12-06)
+
+### Implementation
+- Fixed the TypeScript canonical digest helper to validate unsigned 64-bit values before DataView.setBigUint64. Safe nonnegative integer number values are accepted; bigint supports the full inclusive u64 domain. Negative, fractional, unsafe-number, negative-bigint and greater-than-u64 values throw RangeError.
+- Applied the same validation to both max_bytes and timeout_ms; the public action type now permits number | bigint | null for those fields.
+- Hardened Python _optional_u64 to accept only real int values in range, explicitly rejecting bool, floats, negative values and values above u64.
+- Added TypeScript boundary coverage for zero, u64::MAX via bigint, negative and unsafe numbers, 2^64, out-of-range bigints and command timeout. Added Python coverage for zero, u64::MAX, negative, 2^64, bool and float. Added Rust encoding coverage for zero and u64::MAX; Rust action fields are typed Option<u64>, so negative/out-of-range values are not representable through the typed API.
+- Updated contracts/action-digest-v1.md with the language-specific input-domain rules. The normative v1 prefix, tags, field order, big-endian encoding and digest bytes are unchanged.
+
+### Commits
+- TypeScript helper: de215babf0a36d75cae685e96b5c6dc7f1c5b1a4
+- TypeScript boundary tests: 3bf27ac224530aa88cc9811fbf90d2c6b63ba1a9 and import correction bf88ec4c6a715ecb1c650b5cc2a6fbdc8fe38a5f
+- Python helper: d06960a943f3df2619618a84855f1611355a31fd
+- Python boundary tests: f3bc0828f5de466f6e6d106c106f2c7ee1ae2597
+- Rust boundary test: cdb73bad186ac5f7155bd50f09fca63189998207
+- Digest contract: ef68e849cdb05f496b1e3b5e20eb5dd237fe8942
+
+### Validation and disposition
+- Current PR #182 head after the changes: bf88ec4c6a715ecb1c650b5cc2a6fbdc8fe38a5f.
+- No Contract Validation, TypeScript CI or Rust Core Tests workflow run is yet returned for this exact head. Earlier green runs predate the Python/Jest wiring and numeric-domain changes; they are not evidence for this revision.
+- Current PR compare against live parent build/authority-native-artifact-matrix (d5133c1e58e54982173035c223a993d6eab8b09f) is 24 ahead / 4 behind, diverged at 012c6aafaf5aeb34d265565e6f3ec20352d2f7b3; GitHub reports mergeable=false.
+- No independent approval or inline review threads are present. Keep PR #182 draft/open pending exact-head Contract Validation, TypeScript Node 20/22 and Rust Core CI, parent ancestry reconciliation, and independent security review.
+- Digest remains a canonical identifier of action bytes only, not an approval signature, identity assertion, authorization decision or filesystem acquisition proof. No privileged capability is enabled.
