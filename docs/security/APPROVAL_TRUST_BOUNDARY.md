@@ -194,3 +194,19 @@ Re-reviewed PR #88 at live head `5d079655e852fc4144845cc5cf1f63260d347904`. Its 
 - Exact-head Rust Core Tests #47508077732 passed all three platform jobs: Ubuntu Linux bind/distinct-filesystem fixtures, macOS nested APFS/firmlink metadata fixtures, and Windows NTFS mountpoint fixture. Contract Validation #47508077733 passed schema validation, TypeScript digest vectors and Rust core tests. These runs validate the PR #88 head, but green CI does not close the two source findings above.
 - One author-associated COMMENTED review submission exists at prior head `f5ea3a...`; no inline review threads. No independent security approval is established.
 - PR #88 remains draft/open. GitHub reports mergeable=true against its declared base, but the branch still contains the lock-order and stale-clock defects. **Disposition: exact-head refresh complete; do not accept or merge PR #88 independently.** Keep it dependent on the corrected PR #89/#90 descendants, reconciled ancestry, their exact-head cross-platform CI, and independent security review. Approval remains prototype-only; no production writes or commands.
+
+
+## Standalone exact-head review — PR #189 retention reconciliation — 2026-12-06
+
+Re-reviewed PR #189 at exact head a28e8d2172774c1deb6d1ab559626a8c85c6c0d5, including the complete unique diff in approval_store.rs and this trust-boundary document.
+
+- Persistent challenge rows are capped at 4,096; each issue() attempt deletes at most 256 consumed, expired, or prior-process-epoch rows before checking persistent capacity.
+- The deadline map remains capped at 1,024. The SQLite IMMEDIATE transaction is acquired before the deadline-cache mutex, matching the consume() lock order and avoiding the earlier lock inversion. A newly inserted cache entry is removed if the transaction commit fails.
+- The persistent row count and cleanup are serialized in the SQLite write transaction. The helper-level tests cover one bounded deletion batch and the 4,096-row boundary.
+- **Blocking inherited freshness defect remains:** issue() samples wall and monotonic time before acquiring the IMMEDIATE transaction; consume() also samples both clocks before the transaction. A busy wait can therefore make expiry and cleanup decisions using stale pre-lock time. PR #190 is the descendant that moves both samples after lock acquisition and adds deterministic two-connection busy-handler tests. Do not accept PR #189 independently of that remediation.
+- The current PR #189 body states exact-head Rust Core Tests and Contract Validation are pending. No workflow runs were returned for exact head a28e8d2172774c1deb6d1ab559626a8c85c6c0d5; descendant PR #190 passing CI is not a substitute for #189 exact-head validation.
+- No formal review submissions or inline threads were present. This is a scoped first-pass review, not independent security approval.
+- PR #189 is 2 commits ahead / 0 behind its declared base security/bound-approval-challenge-cache at 12fe399c5c59cda18a5bb41ee26c28c130970e4b; merge base equals the declared base.
+
+### Disposition
+The bounded retention and lock-order changes are source-reviewed, but PR #189 remains blocked by pre-lock time sampling, missing exact-head CI, and independent security review. Keep draft/open. PR #190's post-lock fix is the required descendant reconciliation; do not merge PR #189 alone. Database ACL/private storage, same-user tampering/rollback, aggregate WAL/SHM limits, process ownership and authenticated user presence remain unresolved. No production approval or privileged operation is enabled.
