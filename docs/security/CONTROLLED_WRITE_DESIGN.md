@@ -41,3 +41,22 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #32 validated snapshot request adapter interface — 2026-12-06
+
+Reviewed PR #32 at exact head 35c56b8b3104dad6a7cb8f5e1ebe22f08603f826. The one-file diff changes WorkspaceSnapshotAdapter::capture from separate relative_path/max_bytes arguments to a borrowed SnapshotCaptureRequest.
+
+### Source review
+- SnapshotCaptureRequest keeps its path and max_bytes fields private and is constructed through the validated constructor. The adapter trait now receives the same validated request object rather than unconstrained raw arguments, reducing accidental bypass of lexical request checks.
+- The request constructor rejects empty/absolute/traversal/ambiguous separators, backslashes, colons, NUL, control characters, trailing dot/space components and Windows reserved device-name stems; max_bytes must be nonzero and at most the global 10 MiB cap.
+- No production filesystem acquisition or root binding is introduced by this interface change. SnapshotCaptureRequest is a validated lexical request, not a workspace capability, authorization token, descriptor or proof of containment.
+- No blocking defect found in the narrow trait signature change. The implementation must still independently enforce root-relative handle-based acquisition and filesystem policy.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44246960281 and Rust Core Tests #44246959513 completed successfully.
+- PR #32 is one commit ahead / zero behind declared parent PR #31 head 7bbfb77e4068038eade910115db67621704d65ef; merge base equals base. PR #31 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped interface review complete; no blocking defect found. Keep PR #32 draft/open pending independent review and full ancestry review. Preserve the distinction between lexical validation and filesystem confinement. No privileged capability is introduced.
