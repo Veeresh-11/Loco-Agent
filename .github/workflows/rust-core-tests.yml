@@ -272,7 +272,7 @@ jobs:
         if: always() && runner.os == 'Windows'
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Stop'
+          $ErrorActionPreference = 'Continue'
           $workspace = Join-Path $env:RUNNER_TEMP 'loco-windows-workspace'
           $mountpoint = (Join-Path $workspace 'mounted') + '\'
           $vhd = Join-Path $env:RUNNER_TEMP 'loco-ntfs-mount-test.vhdx'
@@ -288,9 +288,15 @@ jobs:
             $detachOutput | Write-Host
             if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX' }
           }
-          & mountvol $mountpoint /D
-          $remainingMount = & mountvol $mountpoint /L 2>$null
-          if ($LASTEXITCODE -eq 0 -and $remainingMount) {
+          $mountInfo = & mountvol $mountpoint /L 2>&1
+          $mountQueryExit = $LASTEXITCODE
+          if ($mountQueryExit -eq 0 -and ($mountInfo -match 'Volume\{')) {
+            & mountvol $mountpoint /D 2>&1 | Write-Host
+            if ($LASTEXITCODE -ne 0) { throw 'mountvol failed to detach the remaining mount-point association' }
+          }
+          $remainingMount = & mountvol $mountpoint /L 2>&1
+          $remainingMountExit = $LASTEXITCODE
+          if ($remainingMountExit -eq 0 -and ($remainingMount -match 'Volume\{')) {
             throw 'secondary NTFS volume mountpoint remains; refusing to delete its directory'
           }
           if (Test-Path $workspace) {
