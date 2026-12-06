@@ -2862,7 +2862,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/linux-openat2-acquisition-design` | Pending — branch-level source review not yet completed |
 | `security/linux-openat2-snapshot-adapter` | Pending — branch-level source review not yet completed |
 | `security/linux-root-handle-acquisition` | Pending — branch-level source review not yet completed |
-| `security/linux-snapshot-adversarial-tests` | Pending — branch-level source review not yet completed |
+| `security/linux-snapshot-adversarial-tests` | PR #35 exact head `10a0762ab93f9f6f9491b21e48429cf28efde0f2` scoped test review complete. Exact request limit accepted/one byte over rejected; directory InvalidFileType; intermediate symlink to outside fails closed; missing target AcquisitionFailed/no fallback. Symlink assertion accepts any error under normalized resolution-failure contract. Test-only; no race/concurrent-content claim. Contract #44248598286 + Rust #44248598319 passed. One commit ahead/0 behind PR #34, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `114b769dc50875ce9cf798a16145bbe8cf27a818`. Independent review/full ancestry pending |
 | `security/macos-apfs-filesystem-admission` | PR #68 scoped exact-head source review `b15e48ec836b7713e90d461f00d2010544265d44`; fstatfs on retained descriptor, APFS-only fail-closed admission; Rust #45184396095 and Contract #45184396003 passed; security-note update created new head requiring exact-head CI; firmlink/mount-boundary and independent review pending |
 | `security/macos-firmlink-volume-identity` | Pending — branch-level source review not yet completed |
 | `security/macos-handle-snapshot-adapter` | Pending — branch-level source review not yet completed |
@@ -3614,7 +3614,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/linux-openat2-acquisition-design` — reconcile current head/review record
 - `security/linux-openat2-snapshot-adapter` — reconcile current head/review record
 - `security/linux-root-handle-acquisition` — reconcile current head/review record
-- `security/linux-snapshot-adversarial-tests` — reconcile current head/review record
+- `security/linux-snapshot-adversarial-tests` — scoped test review complete; exact-head CI green; no race/atomicity claim; independent review pending
 - `security/macos-apfs-filesystem-admission` — reconcile current head/review record
 - `security/macos-firmlink-volume-identity` — reconcile current head/review record
 - `security/macos-handle-snapshot-adapter` — reconcile current head/review record
@@ -6131,4 +6131,24 @@ Review PR #35 / `security/linux-snapshot-adversarial-tests` at exact live head `
 ### Repository-wide status
 - Live branch inventory remains 195 unique branch names, all represented in the tracker.
 - **All branches reviewed: NO.** The Linux snapshot sequence has been reviewed through PR #36, but PR #35 and many other branches remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #35 Linux snapshot adversarial test review
+
+- Re-fetched PR #35 at exact head `10a0762ab93f9f6f9491b21e48429cf28efde0f2`; the one-file diff adds three Linux adapter tests and no production code.
+- Confirmed exact four-byte request limit succeeds and five-byte file returns LimitExceeded; directory target returns InvalidFileType; intermediate symlink to an outside directory fails closed; missing target returns exactly AcquisitionFailed with no fallback.
+- The intermediate-symlink assertion accepts any error. This proves fail-closed behavior under the adapter's normalized resolution-error contract, but does not distinguish the exact underlying openat2 error. No blocking defect found.
+- The PR explicitly does not claim race/concurrent-content consistency. Keep this distinct from later best-effort metadata and rename-stress tests.
+- Exact-head Contract Validation #44248598286 and Rust Core Tests #44248598319 completed successfully.
+- PR #35 is one commit ahead / 0 behind parent PR #34 head `aed9b690a930168f70a2c9be9bc8ed3f71a524f6`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent security review pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `114b769dc50875ce9cf798a16145bbe8cf27a818`, updated the coding-review row/queue and posted findings on PR #35.
+- Disposition: scoped test review complete; keep PR #35 draft/open pending independent review and full ancestry review. No production capability enabled.
+
+### Next dependency-order task
+Review PR #34 / `security/linux-openat2-snapshot-adapter` at exact live head `aed9b690a930168f70a2c9be9bc8ed3f71a524f6`. Review the initial Linux openat2 adapter implementation and workspace-root lifetime, BENEATH/NO_SYMLINKS/NO_MAGICLINKS constraints, regular-file validation, size cap/read bound, error handling and no-fallback behavior; compare with PR #33 design and exact-head CI. Update Linux snapshot security evidence and coding-review register. Keep platform-specific and concurrency limitations explicit.
+
+### Repository-wide status
+- Live branch census: 195 unique branches; all 195 names represented in the tracker.
+- **All branches reviewed: NO.** PRs #34–#43 are a small dependency chain; many other branches still need exact-head review, ancestry, CI and independent review.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
