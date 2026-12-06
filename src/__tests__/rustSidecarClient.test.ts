@@ -83,7 +83,7 @@ class FakeChild extends EventEmitter {
         };
         if (this.mode === 'exact-object-and-array-budgets') {
           serialized = serialized.replace(',"decision":', ',"probe":' + objectWithMembers(4096) +
-            ',"arrayProbe":' + arrayWithElements(16384) + ',"decision":');
+            ',"arrayProbe":[' + [8191, 8191].map(arrayWithElements).join(',') + '],"decision":');
         } else if (this.mode === 'exact-total-member-budget') {
           injectProbe('[' + [4096, 4096, 4096, 4086].map(objectWithMembers).join(',') + ']');
         } else if (this.mode === 'object-member-limit-plus-one') {
@@ -91,7 +91,7 @@ class FakeChild extends EventEmitter {
         } else if (this.mode === 'total-member-limit-plus-one') {
           injectProbe('[' + [4096, 4096, 4096, 4087].map(objectWithMembers).join(',') + ']');
         } else {
-          injectProbe(arrayWithElements(16385));
+          injectProbe('[' + [8192, 8191].map(arrayWithElements).join(',') + ']');
         }
       }
       const frame = this.mode === 'oversized' && request.messageType === 'evaluate'
