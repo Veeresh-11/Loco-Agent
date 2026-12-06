@@ -699,3 +699,15 @@ Reviewed the artifact-matrix source at the recorded blobs:
 Existing tests cover ADS syntax (`file:stream`), reserved device names (`CON.txt`, `com².log`), backslash rejection, and DOS/UNC trusted-root rejection. The exact extended namespace spellings (`\\\\?\\GLOBALROOT\\Device\\...`, `\\\\.\\PhysicalDrive0`, and `\\??\\C:\\...`) are not named explicitly in the current regression list. Add explicit table-driven examples to `portable_path.rs` and the Windows component test so future refactors cannot weaken the generic backslash/colon rejection unnoticed. This is a regression-hardening recommendation, not a claim that the current validator accepts those forms.
 
 No source code changed and no CI result is claimed in this review. This prototype remains read-only and does not enable writes, patch application or command execution.
+
+
+### PR #183 required-expiry parity implementation update — 2026-12-06
+
+PR #183 now contains a source-level correction for the cross-branch `expiresAt` mismatch described above, at current head `ffcffcc328240f31fb8a5315df027b0a10a0a3e0`:
+
+- Its schema combines PR #10's required expiry and challenge conditionals with PR #183's required message and Unicode-scalar length limit.
+- Its Rust DTO, inbound wire type, serialization reference and constructor now require a String expiry; the serializer always emits `expiresAt`.
+- Python tests cover missing expiry and the challenge required/forbidden branches. Rust tests reject missing expiry and verify outbound presence.
+- No production call sites of `from_evaluation` were found outside the DTO module in the current Rust source tree; all in-module test calls supply expiry.
+
+This resolves the source-shape mismatch on PR #183's branch only. It is not yet integrated into the artifact-matrix foundation or PR #10. Exact-head Rust Core Tests and Contract Validation returned no runs for the current PR head, so compilation and schema execution remain unverified. PR #183 is now 20 ahead / 6 behind the current artifact-matrix parent, diverged and mergeable=false. Keep it draft/open pending exact-head CI, ancestry reconciliation and independent security review. No authorization or privileged operation is added.
