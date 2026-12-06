@@ -411,7 +411,7 @@ impl ApprovalStore {
         snapshot: &CapturedWorkspaceSnapshot,
         registration_id: &str,
     ) -> Result<(), StoreError> {
-        let registration_digest = digest_workspace_registration(workspace_handle)?;
+        let registration_digest = digest_workspace_registration(registration_id)?;
         self.consume_inner(challenge_id, action, snapshot, Some(&registration_digest))
     }
 
