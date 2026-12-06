@@ -12,7 +12,11 @@
     "proposalId": { "type": "string", "minLength": 1, "maxLength": 128 },
     "decision": { "enum": ["deny", "approval_required", "allow"] },
     "reasonCode": { "type": "string", "pattern": "^[A-Z0-9_]{1,64}$" },
-    "message": { "type": "string", "maxLength": 2000 },
+    "message": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Required explanation field; empty is permitted. Maximum length is 2,000 Unicode scalar values."
+    },
     "issuedAt": { "type": "string", "format": "date-time" },
     "expiresAt": { "type": "string", "format": "date-time" },
     "approvalChallenge": {
