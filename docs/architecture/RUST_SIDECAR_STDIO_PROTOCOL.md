@@ -131,3 +131,16 @@ This checkpoint is transport code only. It is not yet wired into the production 
 
 
 The TypeScript client now accepts an optional `AbortSignal` for evaluation. Cancellation during handshake or evaluation rejects the operation and terminates the child; the request is never replayed. Tests also cover unexpected child exit. This does not yet provide transparent automatic restart: a later caller may retry within the client's bounded three-start lifetime budget.
+
+
+## Security-decision v1 expiry parity and current v2 runtime gap — 2026-12-06
+
+The required-expiry schema/DTO candidate is not yet the payload emitted by the current protocol-v2 sidecar. This distinction is a release gate, not a claim that runtime expiry enforcement has been completed.
+
+- `core/loco-core/src/bin/loco_authority/authority_v2.rs` currently calls `evaluate(&request.proposal, PolicyConfig::default())` and serializes the returned `SecurityDecision` directly. That struct currently contains only `contractVersion`, `proposalId`, `decision`, `reasonCode`, and `message`; it has no `requestId`, `issuedAt`, `expiresAt`, or `approvalChallenge`.
+- The v1 `SecurityDecisionContract` DTO is not imported or constructed by the v2 handler. The v1 JSON Schema and DTO changes therefore do not change the live v2 response shape.
+- `src/core/rustSidecarClient.ts` declares the same five-field `SidecarDecision`. It does not validate expiry or challenge fields. Its current `decision.message.length` check counts UTF-16 code units, which is not the same as the v1 schema/Rust 2,000-Unicode-scalar contract for supplementary-plane characters.
+- `SystemApprovalClock` exists for approval operations, but the v2 evaluate handler does not use it to issue decision timestamps or choose an expiry. Its wall-clock guard is process-local and cannot by itself establish cross-restart trusted time. No decision TTL policy is defined here.
+- Do not derive authority timestamps from proposal `createdAt` or other client-supplied fields. Do not add a client-only expiry check while the Rust sidecar emits no expiry.
+
+Before the v1 decision contract is treated as a runtime freshness boundary, a separate versioned protocol change must define the trusted issuance clock, decision TTL, `issuedAt < expiresAt`, challenge expiry no later than decision expiry, request/proposal correlation, replay handling, and fail-closed behavior on clock failure. Then the Rust handler must construct and emit the versioned DTO from authority-owned metadata, and the TypeScript parent must validate the complete shape and scalar-count message bound. Rust/TypeScript cross-language vectors and exact-head CI must cover the new wire shape. Until then, this branch provides schema/DTO parity only; the current v2 sidecar remains a policy-evaluation prototype and `allow` is not an execution capability.
