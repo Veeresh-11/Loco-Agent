@@ -6497,3 +6497,33 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 - The Windows Server 2022/2025 runtime probe evidence remains empirical and bounded to those builds, x64 and NTFS; it does not resolve the published contract discrepancy or prove universal behavior. Keep the adapter experimental/test-only and fail-closed; no production capability promotion.
 - Updated PR #53 security note at d9a0692ef8733891a7ad584c6cabf9459a32d8cc and posted PR comment #7451418468. PR #53 remains draft/open. Exact-head Rust/Contract CI for current branch remains absent; older green runs are stale. Live compare is 37 ahead / 18 behind and diverged; resolved-tree ancestry audit remains pending.
 - Branch inventory refresh: 193 live branch records across two pages. **All branches reviewed: NO.**
+
+## Continuation — approval-store reconciliation review and Windows probe-trigger review — 2026-12-06
+
+### PR #190 — approval-store reconciliation (first-pass review)
+- Reviewed PR #190 at exact head `6b5b39cb38c1f29650fe762f2448e6568f2b7349` against base `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5`. GitHub compare reports **8 ahead / 0 behind**, with the base as merge base. The PR is open, draft and mergeable; no formal review submissions or inline review threads were returned.
+- Reviewed all three changed paths: `approval_store.rs`, `windows_root_handle.rs`, and `APPROVAL_TRUST_BOUNDARY.md`.
+- Source review confirms both `issue()` and `consume()` acquire the SQLite IMMEDIATE transaction and validate the active process epoch before sampling wall and monotonic clocks. The deterministic two-connection busy-handler tests signal actual lock wait before advancing the test clock; issuance begins its TTL after lock wait, consumption rejects an expired challenge after lock wait, and clock failure rolls the transaction back without persisting a challenge.
+- Storage constraints are accurately scoped: page-size-aware `max_page_count` is the hard 16 MiB main-database page ceiling. `journal_size_limit=1 MiB` and `wal_autocheckpoint=128` are checkpoint/retention controls, not a hard instantaneous aggregate DB/WAL/SHM quota. A pinned reader can delay WAL reset. Do not describe the WAL target as a hard bound.
+- Windows junction-race test now distinguishes expected raw Windows error 32 (sharing violation) from unexpected errors; successful rename paths require junction removal and directory restoration. The test requires both successful replacements and at least one blocked rename.
+- Exact-head CI verified on this commit:
+  - Rust Core Tests [#47544189608](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47544189608): all 9 jobs passed (Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 arm64/Intel and macOS 26 arm64/Intel). Native Linux bind/distinct-filesystem, Windows NTFS volume-boundary and macOS nested APFS steps ran on their applicable runners and passed.
+  - Contract Validation [#47544189533](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47544189533): schema/examples, TypeScript digest vectors and Rust core tests passed.
+- No new blocking source defect was confirmed in this scoped first pass. This is author-associated first-pass review, not independent security approval. Keep #190 draft/open. Remaining gates include exclusive single-authority lifecycle (the subprocess test proves epoch rotation, not exclusive process ownership), authenticated user presence, IPC peer identity, private storage ACL/DACL, same-user tamper/rollback resistance, aggregate WAL/SHM quota policy, backup/recovery, audit retention and atomic approval-to-filesystem-commit coupling. Controlled writes, patch apply/restore and commands remain disabled.
+
+### PR #191 — Windows C probe push-path trigger review
+- Reviewed exact head `e167e1395b5feb541c81f341a64c3b02b04bf799`, two commits ahead / 0 behind base `fac19f4c2aaef0bfd5e570dd3b93ff741760db61`. The PR changes only `.github/workflows/rust-core-tests.yml` and `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md`.
+- Confirmed the correction adds `scripts/windows-*.c` to the `push.paths` filter for `main`, matching the existing pull-request filter; permissions remain `contents: read`. The change only affects CI event selection, not production Rust/C behavior.
+- Rust Core Tests [#47603965534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47603965534) passed all 9 matrix jobs, including both Windows SDK/runtime probe legs. This proves PR-event CI for the current head, not the push-event path filter itself.
+- The post-merge test remains required: after integration to the intended base/main path, push a change that modifies only a `scripts/windows-*.c` file and confirm Rust Core Tests is triggered. Until that event occurs, push-only trigger behavior remains unverified. PR #191 is open/draft and has no review submissions or inline threads. Do not merge solely on PR CI.
+  
+### Live branch census and review coverage
+- Re-fetched both GitHub REST branch pages: **193 live branches, 193 unique names**. The existing Coding Review register is the current-head backlog, not completed source review.
+- Updated the existing register rows for `integration/approval-sqlite-bounds-reconciled` (PR #190) and `fix/windows-ffi-abi-push-trigger` (PR #191) to their exact current heads and scoped review/CI results. Rows retain their independent-review, acceptance and push-event limitations.
+- **All branches reviewed: NO.** The census is complete for this snapshot; line-by-line source/ancestry/CI review of every branch is not. Unreviewed, stale-head, diverged and independent-review-pending branches remain in the backlog. No PR was merged or closed, and no branch was deleted.
+
+### Next execution order
+1. Continue the approval security workstream: independent review of #188–#190 and close the single-authority, storage-integrity, authentication and recovery gates before any privileged operation.
+2. Complete the #191 push-only workflow-trigger verification after merge/integration to its intended protected branch.
+3. Resume exact-head review of the next pending Windows/native branch and update its separate security document as well as the Coding Review register.
+4. Continue the 193-branch review backlog; preserve **All branches reviewed: NO** until every live head has an evidence-based review and disposition.
