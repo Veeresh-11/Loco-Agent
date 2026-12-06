@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `f7a1103c162a99eb79d80b96095ea963ed0f6f71` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `2e88d375bb0b89bcd3f71f931cbac276a02a19a8` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -1453,7 +1453,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `security/semver-safe-transitive-audit-remediation` — `c14f500eef2c05d62ea975a010c9ff05d87214f1` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/shared-portable-path-validator` — `93b42540956ff531d99c3c7a8abddbff425d401b` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-adapter-request-integration` — `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
-- `security/snapshot-bound-approval-store-v1` — `13e286f29d110e96fe80e2c87a3f75954ba20da3` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
+- `security/snapshot-bound-approval-store-v1` — `9730e5621b3219f5b84c3be992ed72fdd110f1f4` — scoped current-head source review recorded 2026-12-06; lock-wait clock-sampling defect fixed with two regression tests; exact-head CI and ancestry/independent-review gates pending.
 - `security/snapshot-capture-request` — `ae730c9c92e22d11780c77f095c9f4eec044bb3e` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-capture-trust-boundary-audit` — `fb2068ed28b2295045c037fcab747ce551b92efc` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `security/snapshot-contract-builder` — `81a1593dff46d143948efe98da2ca59f2007b6f1` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
@@ -5198,7 +5198,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/semver-safe-transitive-audit-remediation` | `c14f500eef2c05d62ea975a010c9ff05d87214f1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/shared-portable-path-validator` | `93b42540956ff531d99c3c7a8abddbff425d401b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/snapshot-adapter-request-integration` | `8d474c910eae2227b6c0003aa32e1a177fd90a4e` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
-| `security/snapshot-bound-approval-store-v1` | `13e286f29d110e96fe80e2c87a3f75954ba20da3` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/snapshot-bound-approval-store-v1` | `9730e5621b3219f5b84c3be992ed72fdd110f1f4` | Scoped source review complete at current head; fixed pre-transaction clock sampling in issue/consume and added two lock-wait regressions. Exact-head CI absent; PR #125 draft/open, not mergeable; base 24 ahead / 1 behind, ancestry reconciliation and independent security review pending; prototype/authenticator/storage gates remain open. |
 | `security/snapshot-capture-request` | `879a71ef368878664a8ae2732628966ea9837244` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/snapshot-capture-trust-boundary-audit` | `fb2068ed28b2295045c037fcab747ce551b92efc` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/snapshot-contract-builder` | `fcb4847e4046f2dd0503d00e7516220b0d2c807a` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
@@ -7480,3 +7480,39 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 4. Do not consolidate or delete branches until the stack's base relationships, accepted source heads and independent reviews are established.
 
 **Execution result:** The snapshot-binding branch's one-line ownership correction received a scoped exact-head review; no new defect was found in that delta. The trust-boundary document and tracker were updated. CI is absent, there is no associated PR, and inherited snapshot acquisition/approval/write-boundary gates remain open. **All branches reviewed remains NO.**
+
+
+## Continuation — PR #125 snapshot-bound approval store review and lock-wait correction — 2026-12-06
+
+### Review execution: `security/snapshot-bound-approval-store-v1` / PR #125
+
+- Followed the next item in the approval-stack execution order. Live head before changes: `13e286f29d110e96fe80e2c87a3f75954ba20da3`; current head after source, tests and security-document updates: `9730e5621b3219f5b84c3be992ed72fdd110f1f4`.
+- Reviewed the PR #125 eight-file delta and relevant inherited code: `approval_binding.rs`, `approval_clock.rs`, `approval_store.rs`, `canonical_snapshot_digest.rs`, `snapshot_payload.rs`, crate exports, snapshot-binding design and approval trust-boundary docs. Reviewed the exact PR base, commit ancestry, CI run metadata and the newer PR #90 approval-store implementation.
+- Confirmed the canonical snapshot digest is domain-separated and length-prefixed, and binds contract version, workspace ID, relative path, file kind, byte length, content digest and adapter-derived file identity. Action binding requires exact ReadFile path; ProposePatch requires exact path and a present target digest matching captured content; RunCommand is rejected. Legacy action-only rows remain unusable after migration. The in-memory challenge registry and persistent row count are capped; SQLite main DB page cap and WAL retention/checkpoint limitations are documented.
+- Found an inherited lock-wait freshness defect: `issue()` and `consume()` sampled wall-clock and monotonic time before obtaining SQLite's IMMEDIATE write transaction. A busy wait could shorten the newly issued TTL or permit a consume check against stale time.
+- Fixed the source so both paths obtain the IMMEDIATE write reservation and verify active process epoch before sampling clocks. Issue now checks snapshot age and action/snapshot binding after lock acquisition and derives the TTL, monotonic deadline and cleanup cutoff from the post-lock sample. Consume samples time and validates snapshot freshness after lock acquisition.
+- Added two deterministic two-connection SQLite busy-handler tests:
+  - `consume_rechecks_expiry_after_waiting_for_immediate_transaction` advances both clocks to expiry while consume waits, then asserts rejection and that the challenge remains unconsumed.
+  - `issue_starts_wall_and_monotonic_ttl_after_lock_wait` advances clocks during issue lock wait while the snapshot remains fresh, then verifies expiry begins from the post-lock sample.
+- Source/test commits: `77d64a623ab92fcc4086b1233ac04e07057562c9`, `70ac523aab9373efbb2714c1fa548be002a94cfb`, `78da567156c5c1e7feeacf213efe184bda7b0438`. Security docs updated in commits `7fd86a58f1260b06603a462d91925ea00759009c` and `9730e5621b3219f5b84c3be992ed72fdd110f1f4`.
+- Posted scoped PR review comment [#7457505972](https://github.com/Veeresh-11/Loco-Agent/pull/125#issuecomment-7457505972).
+- Exact-head validation is **not available**. The historical Contract Validation #45368316728 and Rust Core Tests #45368316957 passed at original head `13e286f...` only; they predate the new code and tests. Current-head workflow lookup, branch Actions-run inventory and combined status show no run/status for `9730e562...`. Do not transfer the historical green results to this head.
+- Ancestry: PR #125 declares `design/approval-snapshot-binding-v1`; current compare is 24 ahead / 1 behind, merge base `c990d4e086f0572a7d168ed9627875903aabda27`; GitHub reports PR #125 draft/open and not mergeable. The branch also diverges from the newer PR #90 `security/sqlite-storage-bounds` branch (current comparison: 8 ahead / 20 behind from its perspective). The lock-wait correction is carried locally, but dependency-stack reconciliation remains required before integration.
+- Scoped disposition: no additional blocking defect found in the reviewed snapshot-binding-specific code after the lock-wait correction. This does not close inherited platform snapshot acquisition, target revalidation, same-user SQLite tampering, authenticator/user-presence, IPC identity, or production authorization gates. No production write or command execution is enabled. No independent security approval is recorded.
+
+### Branch census and review coverage
+
+- Re-enumerated the live branch search using all pages: **200 live branches / 200 unique names**.
+- Reconciled against the latest Coding Review table: **200 rows / 200 unique names; 0 missing and 0 stale branches**. Updated the existing PR #125 row to exact current head `9730e5621b3219f5b84c3be992ed72fdd110f1f4`; no branch was created or deleted.
+- **All branches reviewed: NO.** This is an inventory-complete register, not a claim that every branch has had source review. Many live heads still require exact-delta review, inherited-finding disposition, applicable CI, ancestry and independent review.
+- No PR merged/closed and no branch deleted.
+
+### Next execution order
+
+1. Continue the snapshot workstream with `security/snapshot-capture-request`; re-fetch its live head and associated PR/base before source review.
+2. Obtain exact-current-head Contract Validation and Rust Core Tests for PR #125; if no run is created, diagnose the workflow trigger/permission path. Do not treat the original 2026-11-24 green runs as current evidence.
+3. Reconcile PR #125's 24-ahead / 1-behind design-base divergence and its divergent relationship to PR #90 before any integration decision.
+4. Continue the remaining Coding Review register; keep **All branches reviewed: NO** until every live branch has evidence-backed source review and disposition.
+5. Keep PR #125 draft/open; do not merge, close or delete branches until CI, ancestry, independent review and inherited security gates are resolved.
+
+**Execution result:** PR #125 received a scoped source review. A real lock-wait freshness defect was fixed in issue/consume and two deterministic regression tests were added; the security design and trust-boundary documents, PR discussion and Coding Review row were updated. Current-head CI remains absent and ancestry is unresolved, so the PR remains draft/open and not accepted. Live branch/register reconciliation is 200/200 with zero missing/stale entries. **All branches reviewed remains NO.**
