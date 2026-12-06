@@ -3,7 +3,7 @@
 //! Policy evaluation remains pure and does not invent timestamps or request IDs.
 //! Callers must supply those metadata values from their own trusted context.
 
-use serde::{de::Error as _, Deserialize, Deserializer, Serialize};
+use serde::{de::Error as _, ser::Error as _, Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::{DecisionKind, SecurityDecision};
 
@@ -36,8 +36,7 @@ pub struct ApprovalChallengeContract {
     pub expires_at: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SecurityDecisionContract {
     pub contract_version: String,
     pub request_id: String,
@@ -67,6 +66,43 @@ struct SecurityDecisionContractWire {
     issued_at: String,
     expires_at: Option<String>,
     approval_challenge: Option<ApprovalChallengeContract>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SecurityDecisionContractRef<'a> {
+    contract_version: &'a str,
+    request_id: &'a str,
+    proposal_id: &'a str,
+    decision: &'a ContractDecision,
+    reason_code: &'a str,
+    message: &'a str,
+    issued_at: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    expires_at: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    approval_challenge: Option<&'a ApprovalChallengeContract>,
+}
+
+impl Serialize for SecurityDecisionContract {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        self.validate().map_err(S::Error::custom)?;
+        SecurityDecisionContractRef {
+            contract_version: &self.contract_version,
+            request_id: &self.request_id,
+            proposal_id: &self.proposal_id,
+            decision: &self.decision,
+            reason_code: &self.reason_code,
+            message: &self.message,
+            issued_at: &self.issued_at,
+            expires_at: self.expires_at.as_deref(),
+            approval_challenge: self.approval_challenge.as_ref(),
+        }
+        .serialize(serializer)
+    }
 }
 
 impl<'de> Deserialize<'de> for SecurityDecisionContract {
@@ -231,6 +267,19 @@ mod tests {
         let message = "😀".repeat(MAX_SECURITY_DECISION_MESSAGE_CHARS);
         assert_eq!(message.chars().count(), MAX_SECURITY_DECISION_MESSAGE_CHARS);
         assert!(serde_json::from_value::<SecurityDecisionContract>(wire_json(&message)).is_ok());
+    }
+
+    #[test]
+    fn serialization_rejects_message_over_unicode_scalar_limit() {
+        let mut wire = SecurityDecisionContract::from_evaluation(
+            &evaluated(),
+            "request-42".into(),
+            "2026-11-18T08:01:00Z".into(),
+            None,
+            None,
+        );
+        wire.message = "😀".repeat(MAX_SECURITY_DECISION_MESSAGE_CHARS + 1);
+        assert!(serde_json::to_value(wire).is_err());
     }
 
     #[test]
