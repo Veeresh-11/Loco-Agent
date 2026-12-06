@@ -4577,7 +4577,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
-| `docs/project-progress-tracker` | `d0268b782258131f9b6e887a96cff2950a115a93` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
+| `docs/project-progress-tracker` | `fe4d6bd36ec9d945b5daa35beb3c05998b599c37` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/tracker-mainline-reconciliation` | `b1b2ebd8035fbed2e966db971c4fc5a751af5613` | Live head advanced from 318c8ae5e5 to b1b2ebd8035fbed2e966db971c4fc5a751af5613; pending exact-head unique-delta review, CI and ancestry refresh |
 | `feat/macos-bulk-firmlink-preflight` | `d4b5674c0f520fc0264fa8ca858ef038d7796820` | Live head advanced from 54fb2fe35a to d4b5674c0f520fc0264fa8ca858ef038d7796820; pending exact-head unique-delta review, CI and ancestry refresh |
@@ -4636,6 +4636,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `test/windows-real-volume-mountpoint` | `cefa258e8255bd79d4ce0fdf583fb70db097c210` | Cleanup masking finding remediated at workflow `9f0fbc8...`; Contract Validation #47553923034 passed; Rust Core Tests #47553923039 attempt 3 passed Ubuntu/macOS/Windows; Windows dedicated secondary-volume test passed and detach, residual-mount, workspace-delete and VHDX-delete checks all passed; independent native review pending |
 | `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Pending: refresh exact-head review |
 | `test/windows-volume-mountpoint-coverage` | `5d8f119d55e82bcf56b37432e783157ea67cef20` | Current-head review refreshed at code head `1eabf593...`; exact-head Rust #47554115422 passed Ubuntu/Windows/macOS, Contract #47554115347 passed; Windows log confirms lexical test and 103 passing tests; real selected-mounted-root product resolver/adapter test remains pending; live base diverged 6 ahead / 4 behind, mergeable=false; independent review pending |
+| `fix/windows-ffi-abi-push-trigger` | `e167e1395b5feb541c81f341a64c3b02b04bf799` | New focused PR #191; adds `scripts/windows-*.c` to main push path filter; exact-head Rust Core Tests #47603965534 queued; 2 ahead / 0 behind base, mergeable=true; push-only trigger verification pending |
 
 ### Next execution order
 1. Trigger exact-head Rust Core Tests and Contract Validation for PR #53 code head `eb13f2b...`; inspect Windows VHDX setup, both mount tests, and teardown. Treat the test finding as fixed in source but not accepted until these checks pass.
@@ -6099,4 +6100,35 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 3. Return to PR #53/#59 exact-head CI and ancestry gates; neither is complete.
 4. Continue the remaining pending entries in the existing Coding Review table and refresh every row against the live branch head.
 5. Keep **All branches reviewed: NO** until all 192 current branch heads have actual code review and evidence-based dispositions.
+
+
+
+## Continuation execution — Windows ABI probe push-trigger fix — 2026-12-06
+
+### Task executed
+- Followed the workflow gap found during the retained PR #117 review: the Windows C probe glob was present in `pull_request.paths` but absent from `push.paths` for `main`.
+- Created focused branch `fix/windows-ffi-abi-push-trigger` from `test/macos-15-firmlink-matrix`.
+- Updated `.github/workflows/rust-core-tests.yml` to add `scripts/windows-*.c` to the main push path filter; the pull-request filter remains unchanged.
+- Recorded the remediation and validation requirements in `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md`.
+- Workflow commit: `ad11446e141bba4ce6c4c86376629756fe46c1c3`; documentation commit/current PR head: `e167e1395b5feb541c81f341a64c3b02b04bf799`.
+- Opened draft PR [#191](https://github.com/Veeresh-11/Loco-Agent/pull/191) against `test/macos-15-firmlink-matrix`. It is 2 ahead / 0 behind, GitHub reports mergeable=true. No merge performed.
+
+### Validation and disposition
+- Exact-head Rust Core Tests run [#47603965534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47603965534) was queued at the time of this tracker update. Do not mark CI green until all jobs complete.
+- A post-merge push-only trigger test is still required; PR CI proves pull-request triggering, not the `push` event path filter.
+- Scope is workflow trigger configuration and documentation only; no production filesystem or authorization behavior changed.
+- PR #191 remains draft/open pending CI and push-trigger verification.
+
+### Coding Review register and branch census
+- Added `fix/windows-ffi-abi-push-trigger` to the existing Coding Review table at its current head `e167e1395b5feb541c81f341a64c3b02b04bf799`.
+- Re-fetched both branch pages after branch creation: **193 live branches**. The register now contains **193 unique rows**, with **0 missing branch names** and **0 stale branch names**.
+- Branch inventory completeness does not mean every branch has a completed code review. Existing pending/stale-head/CI/independent-review entries remain outstanding. **All branches reviewed: NO.**
+- No branches deleted and no PRs merged/closed by this continuation.
+
+### Next execution order
+1. Poll PR #191 exact-head Rust Core Tests #47603965534; inspect Windows runner steps and all matrix results.
+2. After integration to `main`, verify that a push changing only a `scripts/windows-*.c` path triggers Rust Core Tests; do not claim this before an actual push-event test.
+3. Resume PR #53/#59 exact-head CI and ancestry gates.
+4. Continue the independent Windows native contract review and the remaining current-head branch backlog in the existing Coding Review register.
+5. Keep **All branches reviewed: NO** until every live branch has actual current-head review and evidence-based disposition.
 
