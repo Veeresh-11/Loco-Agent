@@ -8,7 +8,7 @@
 
 The versioned registration/capture protocol is already implemented in the open draft chain: #132 design, #133 strict DTOs, #135 Rust session and handlers, #136 TypeScript client, #137 adversarial handler tests, and #138 path parity. Exact-head CI was green for the DTO, Rust handler/session, TypeScript client, adversarial Rust/contract tests, and TypeScript parity commits. These PRs remain unmerged and require dependency-order review.
 
-The Rust `ApprovalStore` already exposes `issue(action, captured_snapshot, ttl)` and `consume(challenge_id, action, fresh_snapshot)`. It binds canonical action and snapshot digests, checks freshness/expiry, enforces single-use consumption and process-epoch invalidation. It is not wired into the v2 handler.
+The Rust `ApprovalStore` exposes unscoped prototype issue/consume APIs and registration-bound issue/consume/revoke APIs. Protocol v2.1 wires the registration-bound APIs through the Rust workspace registry; protocol v2.0 remains unchanged and does not expose approval challenge operations. The store binds canonical action and snapshot digests, checks freshness/expiry, enforces single-use consumption and process-epoch invalidation.
 
 The v2 capture handler intentionally discards captured bytes and trusted metadata, returning only a capture acknowledgement and byte length. TypeScript must not provide snapshot metadata back to Rust.
 
@@ -37,7 +37,7 @@ Keep existing protocol 2.0 unchanged for current clients. Add a strictly version
 - complete `action` DTO (no lossy conversion)
 - `ttlSeconds` bounded to 1–300
 
-Rust resolves the handle, accepts only file-scoped ReadFile/ProposePatch, derives the capture path/limit from the action, captures through the retained native adapter, and calls `ApprovalStore::issue`. It rejects RunCommand. It accepts no caller-supplied digest, file identity, byte length, timestamp, expiry, or serialized snapshot.
+Rust resolves the handle, accepts only file-scoped ReadFile/ProposePatch, derives the capture path/limit from the action, captures through the retained native adapter, and calls the registration-bound `ApprovalStore::issue_for_registration` using a Rust-owned generation ID resolved from the live registry. It rejects RunCommand. It accepts no caller-supplied digest, file identity, byte length, timestamp, expiry, or serialized snapshot.
 
 Response `bindingChallengeIssued` returns opaque `challengeId`, `actionDigest`, `snapshotDigest`, and `expiresAtUnix` for display/correlation only. No file bytes or trusted identity leave Rust.
 
@@ -50,7 +50,7 @@ Response `bindingChallengeIssued` returns opaque `challengeId`, `actionDigest`, 
 - `challengeId`
 - complete `action` DTO again
 
-Rust resolves the live handle, recaptures the exact action path through the native adapter immediately before `ApprovalStore::consume`, and lets the store check expiry, epoch, action digest, snapshot binding, freshness and single use. Unknown/expired/consumed challenge IDs must not be distinguishable to the caller.
+Rust resolves the live handle, recaptures the exact action path through the native adapter immediately before `ApprovalStore::consume`, and lets the store check registration generation, expiry, epoch, action digest, snapshot binding, freshness and single use. Unknown/expired/consumed challenge IDs must not be distinguishable to the caller.
 
 Response `bindingVerified: true` confirms only the binding check. It grants no file read, write, patch, command or execution authority.
 
