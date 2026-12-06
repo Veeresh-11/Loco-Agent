@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `fc69a936f6635c93ffab072761901a13d3349953` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `beb05f9146a5c0593e2994dc7500c8e38d6c67fd` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -5135,6 +5135,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `impl/typescript-authority-protocol-v2-client` | `328ad3d338f7da9cf31ec3aa72be531ad4a2e615` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `integration/approval-retention-reconciled` | `fb7a24d0696b27d4643e4a227b77fdb1d29d2fc8` |  Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `integration/approval-sqlite-bounds-reconciled` | `63f2fe2ecf424bb23951cbdd0cca677991a61c7c` |  Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
+| `integration/security-decision-contract-resolved` | `5120d7de0354537ae329b0b4645160fdb18e9d9d` | PR #197 draft, 4-parent resolved tree preserving artifact-matrix, architecture, PR #10 and PR #183 histories; scoped schema/DTO/test review and TypeScript Unicode-scalar message fix complete. Exact-head Contract #47646845152 and TypeScript #47646845186 in progress; Rust #47646845100 queued; artifact builds #47646845025 pending. Downstream blocker: v1 required-expiry DTO is not wired to v2 sidecar; no authority-issued timestamp/TTL or TS expiry validation yet. Runtime freshness and independent security review pending. |
 | `integration/snapshot-approval-native-stack` | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `investigate/macos-apfs-volume-identity` | `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `investigate/macos-fcntl-nofirmlink` | `cdaf70e0fa835f8df61ae13148721f782bcbe779` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
@@ -7180,3 +7181,50 @@ The cross-branch blocker identified in the previous continuation was implemented
 - Contract Validation run [#47646073192](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47646073192) also passed on the same exact head.
 - Updated PR #45's body with the final exact-head CI evidence. PR remains draft/open, GitHub mergeable=true, but independent security review and base-ancestry reconciliation remain outstanding.
 - PR #183 remains without exact-head Rust Core Tests or Contract Validation runs at head `582fc90c20916801d9de7c2f6d2d1c8b0defd339`; do not transfer PR #45 or PR #140 results to it.
+
+
+## Continuation — resolved contract candidate and downstream consumer review — 2026-12-06
+
+### PR #197 — four-parent contract integration candidate created
+
+- Created branch `integration/security-decision-contract-resolved` and draft PR [#197](https://github.com/Veeresh-11/Loco-Agent/pull/197), based on `build/authority-native-artifact-matrix`.
+- The resolved merge commit preserves four histories as parents: artifact-matrix foundation `ed974bb...`, current architecture parent `1f0567f...`, PR #10 `c0dc089...`, and PR #183 `582fc90...`. This retains the architecture-only threat-model update, PR #10's ten unique contract commits and PR #183's required-message/expiry work without rewriting or closing the original branches.
+- The candidate integrates PR #10's action-proposal lexical filter, audit-event detail bounds, contract README and approval-required example; PR #183's required `message`, required `expiresAt`, conditional challenge rules, Python schema tests and Rust DTO/constructor/serializer; and the artifact-matrix base.
+- Added Python regressions for rooted/drive/traversal/repeated/trailing action paths, audit key grammar/length and string-value limits, and the approval-required example.
+- Corrected the TypeScript sidecar client's message bound to count Unicode scalar values and reject unpaired UTF-16 surrogates. Added tests for 2,000 and 2,001 supplementary-plane scalars and a lone surrogate. Source commit `74d5a8f...`; tests `c3ff0b8...` and `137d9eb...`.
+- A documentation merge was corrected before acceptance: the integration threat-model file now retains the artifact-matrix local-storage/IPC controls and appends the architecture-parent review note, rather than replacing the artifact content.
+
+### Downstream TypeScript/Rust consumer review — runtime expiry gap
+
+- Inspected the actual v2 sidecar path: `authority_v2.rs` calls `evaluate(...)` and serializes the five-field `SecurityDecision` directly. It does not construct the v1 `SecurityDecisionContract` DTO and emits no `requestId`, `issuedAt`, `expiresAt` or `approvalChallenge`.
+- The TypeScript `SidecarDecision` interface matches that five-field v2 response and performs no expiry/challenge validation. Its prior `.length` message bound counted UTF-16 code units; that specific scalar-count mismatch is now corrected in PR #197.
+- `SystemApprovalClock` is available for approval operations but is not used by the v2 evaluate handler to issue decision timestamps or choose a TTL. No trusted decision-TTL policy is defined. Do not derive authority time from proposal `createdAt`, and do not add client-only expiry validation while Rust emits no expiry.
+- Updated `docs/architecture/RUST_SIDECAR_STDIO_PROTOCOL.md` on the integration branch to record this exact boundary. PR #197 body now states that it achieves schema/DTO and TypeScript message-length parity only; runtime freshness remains an acceptance blocker pending a separate versioned protocol design (authority-owned clock, TTL, ordering, challenge expiry, correlation/replay and clock-failure semantics).
+- This is not a runtime expiry fix. The current v2 sidecar remains a policy-evaluation prototype; `allow` is not an execution capability.
+
+### PR #197 exact-head CI status
+
+- Latest candidate head: `5120d7de0354537ae329b0b4645160fdb18e9d9d`; GitHub reports mergeable=true and PR remains draft/open.
+- Exact-head workflows currently returned:
+  - Contract Validation #47646845152 — in progress.
+  - TypeScript CI #47646845186 — in progress.
+  - Rust Core Tests #47646845100 — queued.
+  - Authority Native Artifact Builds #47646845025 — pending.
+- Earlier Contract Validation success #47646702344 was associated with the immediately prior source/doc head and does not replace the current-head run. No pass is claimed for the latest head.
+- Independent security review remains pending. PR #10 and PR #183 remain open/draft; no original branch was rewritten or deleted.
+
+### Branch census and Coding Review register
+
+- Re-fetched both live branch API pages after creating the integration branch: **199 live branches** (100 + 99). Added `integration/security-decision-contract-resolved` to the existing Coding Review register at exact head `5120d7d...`.
+- The register now has **199 unique branch rows**, **0 missing** and **0 stale** names. The integration branch has scoped review evidence, but exact-head CI and independent review are pending; other pending branch rows remain pending.
+- **All branches reviewed: NO.** Inventory coverage is not full code review, ancestry audit, CI applicability or independent security acceptance.
+
+### Next execution order
+
+1. Poll PR #197 exact-head Contract Validation #47646845152, TypeScript CI #47646845186, Rust Core Tests #47646845100 and Authority Native Artifact Builds #47646845025; fix any failures and record only results tied to the final head.
+2. Design the versioned runtime decision response: authority-owned timestamp source, TTL, `issuedAt < expiresAt`, challenge expiry no later than decision expiry, request/proposal correlation, replay semantics and fail-closed clock errors. Do not invent a TTL or treat wall-clock text as authenticated.
+3. Wire the approved runtime DTO into the Rust v2 handler and update the TypeScript consumer to require/validate the same shape; add cross-language vectors and freshness tests. Keep privileged operations disabled.
+4. Reconcile PR #183's missing exact-head CI separately; PR #197 runs do not retroactively create PR #183 workflow evidence.
+5. Continue exact-live-head review across the 199-row register. Keep **All branches reviewed: NO** until every live branch has evidence-backed review and disposition.
+
+**Execution result:** PR #197's four-parent resolved candidate was created and its source/docs/tests updated. Downstream review found the v1 expiry contract is not yet wired into the current v2 sidecar, so runtime freshness remains blocked and is explicitly documented. TypeScript Unicode-scalar message parity was fixed and regression-tested. Exact-head PR #197 workflows are still running/queued. Branch inventory and Coding Review register are now 199/199; **All branches reviewed remains NO**.
