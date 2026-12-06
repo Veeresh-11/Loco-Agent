@@ -61,3 +61,12 @@ Reviewed PR #41 at exact head 1c57f24a236ef945076060dd440d7841abdf360c. The one-
 
 ### Disposition
 Scoped source review complete; no blocking defect found. Keep PR #41 open/draft pending independent review and full branch ancestry review. Preserve the best-effort/non-atomic metadata limitation. No production privilege is added.
+
+
+## PR #41 exact-live-head revalidation — 2026-12-06
+
+Re-fetched PR #41 at current head `cc65add2c8c72990281c015666368f8a2cbaaefa`. Exact-current-head Contract Validation [#47621672736](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621672736) and Rust Core Tests [#47621672742](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621672742) both completed successfully on this exact SHA.
+
+Compare against PR #41's declared base SHA `450f2968af7294a8d8f2e8a92cd2779aede630db`: 2 ahead / 0 behind with a clean common base. The current PR #40 branch has a documentation-only descendant, so comparing PR #41 to that newer head shows divergence; the declared base remains the correct ancestry reference. GitHub PR metadata currently reports `mergeable=false`; PR #41 remains draft/open, with no independent review submission.
+
+The test refactor preserves the production metadata predicate and adds deterministic unchanged-file and changed-length tests. The mutation test exercises the length mismatch, not each timestamp-only comparison or a same-length write. This is a coverage limitation, not a defect in the refactor; the production predicate still compares device/inode/length/link count and mtime/ctime at second and nanosecond precision. Metadata checks remain best-effort and do not provide an atomic snapshot.
