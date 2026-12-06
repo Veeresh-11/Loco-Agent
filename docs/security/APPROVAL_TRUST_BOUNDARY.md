@@ -145,13 +145,40 @@ The follow-on approval-store change keeps a process-local monotonic deadline for
 This narrows reliance on wall-clock time during a process lifetime, but does not make the wall clock trusted against reboot/OS-level manipulation, does not protect SQLite against same-user tampering, and does not authenticate user approval. The challenge store remains a prototype and cannot authorize production writes or commands.
 
 
+## Persistent challenge retention and capacity — 2026-11-24
 
-## Current-head source review — PR #88 bounded approval challenge cache (2026-12-05)
+The approval-store follow-up adds bounded persistent cleanup during challenge issuance. Each issuance uses an SQLite immediate write transaction to serialize cleanup, total-row accounting, and insertion across connections. A cleanup pass deletes at most 256 rows that are consumed, wall-clock-expired, or belong to a prior process epoch. The store caps the total persisted challenge-row count at 4,096; if the ceiling remains reached after one bounded cleanup pass, issuance fails closed with a persistent-capacity error. Later issuance attempts can continue draining stale rows in bounded batches.
 
-Reviewed PR #88 at exact head f5ea3aab794ecf752a4c107cfeb325d262fc1e92; review comment #6202261430. The monotonic deadline map is capped at 1,024 and prunes expired entries before admission; exact-head Rust Core Tests #45326385333 and Contract Validation #45326385313 passed.
+The in-memory monotonic deadline registry remains separately capped at 1,024 outstanding entries and prunes expired deadlines. The issuance lock order is SQLite write transaction followed by the shared deadline mutex, matching consumption's database-before-cache ordering to avoid lock inversion. A cache entry is inserted before transaction commit and removed if commit fails, so another connection cannot observe a committed row before its in-process deadline is available.
 
-Blocking lock inversion: issue takes deadline-cache mutex then SQLite transaction, while consume takes SQLite IMMEDIATE transaction then deadline-cache mutex. The five-second busy timeout can break the cycle but cause spurious failures. Both paths also sample wall/monotonic clocks before the SQLite lock, allowing stale expiry after lock wait. Descendant #89 fixes lock ordering; #90 fixes post-lock clock sampling and adds deterministic wait tests. Keep #88 draft/open pending descendant fixes and independent review.
+These are row-count and per-operation cleanup bounds, not a byte-level SQLite/WAL quota or a full audit-retention policy. SQLite page reuse/checkpoint behavior, filesystem quota, database ACLs, same-user tampering, and audit-log retention remain separate work. The challenge store is still a prototype and cannot authorize production writes or commands.
 
+
+
+## Current-head source review — PR #89 persistent approval retention (2026-12-05)
+
+Reviewed PR #89 at exact head 5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9; review comment #6202254240. The 4,096-row persistent cap, 256-row bounded cleanup, IMMEDIATE transaction serialization, 1,024-entry monotonic cache cap and transaction→cache lock order are present. Rust Core Tests #45326697672 and Contract Validation #45326697669 passed.
+
+Blocking inherited issue: issue() and consume() sample wall/monotonic clocks before acquiring the SQLite IMMEDIATE transaction. A five-second busy wait can make expiry/cleanup checks stale. Descendant PR #90 moves both samples after lock acquisition and adds deterministic busy-handler synchronization tests; its macOS CI job is cancelled, so full validation remains incomplete. Keep PR #89 draft/open and do not accept independently of #90 and independent security review.
+
+
+## Exact-head review refresh — PR #89 persistent approval retention (2026-12-05)
+
+Re-fetched the live PR #89 source and compared its current branch head `b44fd8e83133d5b90fcd4fbcf87068a43554b3f7` with its declared base head `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`. The branch contains five commits after its merge base and is one commit behind the newly advanced live PR #88 branch head `5d079655e852fc4144845cc5cf1f63260d347904`; do not describe it as cleanly based on the current PR #88 head. PR #89 remains draft/open.
+
+Current source re-verification:
+- `MAX_PERSISTED_APPROVAL_CHALLENGES = 4096` and `APPROVAL_RETENTION_BATCH_SIZE = 256`.
+- `prune_persistent_challenges` deletes at most one batch of consumed, wall-clock-expired, or prior-process-epoch rows; persistent count and admission happen inside an IMMEDIATE transaction.
+- In-memory deadlines remain capped at 1,024. Both issue and consume acquire the SQLite transaction before the deadline mutex, and issue removes the cache entry if commit fails.
+- Tests verify a single bounded deletion batch and the row-count helper boundary. The test does not exercise the complete public `issue()` capacity-rejection path.
+
+**Blocking inherited freshness defect remains in the current head.** In `issue()`, both `now_unix_seconds()` and `monotonic_now()` are sampled before `transaction_with_behavior(IMMEDIATE)`. In `consume()`, both clocks are likewise sampled before acquiring the IMMEDIATE transaction. With the configured five-second busy timeout, lock contention can outlast the challenge lifetime; the operation then evaluates expiry and cleanup using stale pre-lock values. The existing tests do not establish expiry during lock wait. The current-head review submission at the earlier head `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9` correctly identified this, and this refreshed source still contains it.
+
+Exact-head workflow runs for current source head `b44fd8e83133d5b90fcd4fbcf87068a43554b3f7`: Rust Core Tests run #47507940914 and Contract Validation run #47507940918 both completed successfully. These green runs do not resolve the stale-clock defect. PR #89's only review submission is author-associated COMMENTED feedback; no independent approval or inline threads exist. GitHub currently reports mergeable=false; keep draft/open and unmerged.
+
+PR #90 is the proposed descendant remediation: sample both clocks only after acquiring the SQLite write reservation and add deterministic two-connection busy-handler synchronization tests. Treat #90 as a separate exact-head review/validation gate; do not infer its fix is present in #89. The 4,096-row/256-row limits are row/work bounds, not a hard byte-level SQLite/WAL quota. Database ACLs, same-user tamper/rollback defense, WAL/SHM growth and audit retention remain unresolved.
+
+**Disposition:** scoped retention/capacity implementation review refreshed at `b44fd8e83133d5b90fcd4fbcf87068a43554b3f7`; inherited stale-clock issue remains blocking; independent review, current-base ancestry reconciliation and full acceptance remain pending.
 
 ## PR #88 exact-head review refresh — 2026-12-05
 
@@ -167,3 +194,19 @@ Re-reviewed PR #88 at live head `5d079655e852fc4144845cc5cf1f63260d347904`. Its 
 - Exact-head Rust Core Tests #47508077732 passed all three platform jobs: Ubuntu Linux bind/distinct-filesystem fixtures, macOS nested APFS/firmlink metadata fixtures, and Windows NTFS mountpoint fixture. Contract Validation #47508077733 passed schema validation, TypeScript digest vectors and Rust core tests. These runs validate the PR #88 head, but green CI does not close the two source findings above.
 - One author-associated COMMENTED review submission exists at prior head `f5ea3a...`; no inline review threads. No independent security approval is established.
 - PR #88 remains draft/open. GitHub reports mergeable=true against its declared base, but the branch still contains the lock-order and stale-clock defects. **Disposition: exact-head refresh complete; do not accept or merge PR #88 independently.** Keep it dependent on the corrected PR #89/#90 descendants, reconciled ancestry, their exact-head cross-platform CI, and independent security review. Approval remains prototype-only; no production writes or commands.
+
+
+## Standalone exact-head review — PR #189 retention reconciliation — 2026-12-06
+
+Re-reviewed PR #189 at exact head a28e8d2172774c1deb6d1ab559626a8c85c6c0d5, including the complete unique diff in approval_store.rs and this trust-boundary document.
+
+- Persistent challenge rows are capped at 4,096; each issue() attempt deletes at most 256 consumed, expired, or prior-process-epoch rows before checking persistent capacity.
+- The deadline map remains capped at 1,024. The SQLite IMMEDIATE transaction is acquired before the deadline-cache mutex, matching the consume() lock order and avoiding the earlier lock inversion. A newly inserted cache entry is removed if the transaction commit fails.
+- The persistent row count and cleanup are serialized in the SQLite write transaction. The helper-level tests cover one bounded deletion batch and the 4,096-row boundary.
+- **Blocking inherited freshness defect remains:** issue() samples wall and monotonic time before acquiring the IMMEDIATE transaction; consume() also samples both clocks before the transaction. A busy wait can therefore make expiry and cleanup decisions using stale pre-lock time. PR #190 is the descendant that moves both samples after lock acquisition and adds deterministic two-connection busy-handler tests. Do not accept PR #189 independently of that remediation.
+- The current PR #189 body states exact-head Rust Core Tests and Contract Validation are pending. No workflow runs were returned for exact head a28e8d2172774c1deb6d1ab559626a8c85c6c0d5; descendant PR #190 passing CI is not a substitute for #189 exact-head validation.
+- No formal review submissions or inline threads were present. This is a scoped first-pass review, not independent security approval.
+- PR #189 is 2 commits ahead / 0 behind its declared base security/bound-approval-challenge-cache at 12fe399c5c59cda18a5bb41ee26c28c130970e4b; merge base equals the declared base.
+
+### Disposition
+The bounded retention and lock-order changes are source-reviewed, but PR #189 remains blocked by pre-lock time sampling, missing exact-head CI, and independent security review. Keep draft/open. PR #190's post-lock fix is the required descendant reconciliation; do not merge PR #189 alone. Database ACL/private storage, same-user tampering/rollback, aggregate WAL/SHM limits, process ownership and authenticated user presence remain unresolved. No production approval or privileged operation is enabled.
