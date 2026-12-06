@@ -6817,3 +6817,9 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Continue with the unresolved security-decision contract parity item on PR #183 / `fix/security-decision-required-message`: decide whether `message` is presence/type-only or must be non-empty and bounded; if bounded, align Rust validation with JSON Schema's 2,000-character limit, explicitly define Unicode scalar-count semantics, and add 0/1/2,000/2,001 plus multibyte boundary tests. Preserve the distinction between wire validation and authenticated authorization.
 2. In parallel acceptance tracking, obtain exact-head CI and ancestry reconciliation for PR #180; do not treat the current scoped review as merge approval.
 3. Keep **All branches reviewed: NO** until every live branch's exact current head and unique ancestry have evidence and the independent review gates are complete.
+
+
+### PR #180 documentation-head follow-up
+- The review evidence commit `aa9b9718dcfe947cb4f60c6b9c5b656f9bbf3888` is now the current PR #180 head; it changes `docs/security/CONTROLLED_WRITE_DESIGN.md` only. The reviewed implementation/test head remains `a877fa7e796a0ece1cf6d29406045afdf232f995`, with source blob `5fb7b5a8ca3d9b175d63872838b351783edbc9cd` unchanged.
+- Posted PR comment recording this docs-only successor. No workflow runs are associated with the docs commit; no exact-head code/test CI is claimed.
+- Current PR state remains open/draft and mergeable=false. Keep exact-head CI and ancestry/independent review gates open.
