@@ -675,3 +675,27 @@ Validation status: the pre-adjustment exact-head run #47392050946 passed all fiv
 ### Status
 
 This is an ancestry and resolved-tree planning review, not a merged implementation. No branch was rebased, retargeted, force-updated or merged. PR #10 and PR #183 remain draft/open. Exact-head CI on PR #183's custom serializer implementation is still absent; no combined-tree CI is claimed. Independent security review remains required. No privileged authorization, write, patch or command capability is added.
+
+
+
+## Rust Windows path-boundary follow-up review — 2026-12-06
+
+Reviewed the artifact-matrix source at the recorded blobs:
+- `core/loco-core/src/portable_path.rs` — `251415ac450c7f43bd1c0c1c525e9867aea26f1a`
+- `core/loco-core/src/windows_root_handle.rs` — `d0c2a52fc4ffab7375f8dfb57a530d8e1ae3211f`
+- `core/loco-core/src/path_validation.rs` — `e17faa6418160679c419328c7b7eb86afdeb1659`
+- `core/loco-core/src/patch_validation.rs` — `2612e797112b8b7a60ae6ab520fe18ce1491c26d`
+
+### Findings
+
+- The shared portable-path validator rejects colon anywhere in the path, backslashes, NUL, leading slash, empty/dot/dot-dot components, trailing dot/space, control characters, Windows-invalid punctuation and the documented DOS device-name stems (including superscript COM/LPT variants). This rejects alternate-data-stream forms such as `file:stream` and prevents a backslash-prefixed Win32/NT device namespace string from being interpreted as a portable workspace-relative path.
+- The Windows handle-relative adapter's `validate_component` delegates every path component to this shared validator after rejecting empty, dot, dot-dot and multi-component values. Its tests explicitly reject `file:stream`, `CON.txt`, trailing-dot names, slash and backslash components. Its trusted-root parser accepts only a volume-GUID root and has negative tests for DOS/mounted-folder and UNC roots.
+- The patch-envelope validator independently rejects colon, backslash, leading slash and empty/dot/dot-dot target segments. This is a narrow patch-header filter, not filesystem authorization.
+- The older `path_validation.rs` helper only uses host `Path` components and canonicalization; it does not invoke the shared portable-path validator and explicitly disclaims race-free authorization. Do not treat it as the Windows device/ADS boundary or as a substitute for handle-relative acquisition.
+- **No blocking bypass was confirmed in the reviewed Windows component-validation path.** The portable-path check is lexical only; it does not itself prove containment, object identity or race resistance. The Windows adapter's retained-handle traversal and volume identity checks remain separate controls.
+
+### Test-coverage follow-up
+
+Existing tests cover ADS syntax (`file:stream`), reserved device names (`CON.txt`, `com².log`), backslash rejection, and DOS/UNC trusted-root rejection. The exact extended namespace spellings (`\\\\?\\GLOBALROOT\\Device\\...`, `\\\\.\\PhysicalDrive0`, and `\\??\\C:\\...`) are not named explicitly in the current regression list. Add explicit table-driven examples to `portable_path.rs` and the Windows component test so future refactors cannot weaken the generic backslash/colon rejection unnoticed. This is a regression-hardening recommendation, not a claim that the current validator accepts those forms.
+
+No source code changed and no CI result is claimed in this review. This prototype remains read-only and does not enable writes, patch application or command execution.
