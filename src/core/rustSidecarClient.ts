@@ -398,9 +398,14 @@ interface vscodeDisposable { dispose(): void; }
 
 /** Parse a protocol frame only after rejecting duplicate keys at every object depth. */
 const MAX_JSON_NESTING = 128;
+const MAX_JSON_OBJECT_MEMBERS = 4_096;
+const MAX_JSON_TOTAL_MEMBERS = 16_384;
+const MAX_JSON_TOTAL_ARRAY_ELEMENTS = 16_384;
 
 function parseJsonRejectingDuplicateKeys(text: string): unknown {
   let index = 0;
+  let totalMembers = 0;
+  let totalArrayElements = 0;
   const skipWhitespace = () => {
     while (index < text.length && (text[index] === ' ' || text[index] === '\n' ||
       text[index] === '\r' || text[index] === '\t')) index += 1;
@@ -429,9 +434,15 @@ function parseJsonRejectingDuplicateKeys(text: string): unknown {
       skipWhitespace();
       if (text[index] === '}') { index += 1; return; }
       const keys = new Set<string>();
+      let objectMembers = 0;
       while (index < text.length) {
         skipWhitespace();
         const key = parseString();
+        objectMembers += 1;
+        totalMembers += 1;
+        if (objectMembers > MAX_JSON_OBJECT_MEMBERS || totalMembers > MAX_JSON_TOTAL_MEMBERS) {
+          throw new Error('JSON object member limit exceeded.');
+        }
         if (keys.has(key)) throw new Error('Duplicate JSON object key.');
         keys.add(key);
         skipWhitespace();
@@ -449,6 +460,10 @@ function parseJsonRejectingDuplicateKeys(text: string): unknown {
       skipWhitespace();
       if (text[index] === ']') { index += 1; return; }
       while (index < text.length) {
+        totalArrayElements += 1;
+        if (totalArrayElements > MAX_JSON_TOTAL_ARRAY_ELEMENTS) {
+          throw new Error('JSON array element limit exceeded.');
+        }
         parseValue(depth + 1);
         skipWhitespace();
         const delimiter = text[index++];
