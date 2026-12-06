@@ -4577,7 +4577,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
-| `docs/project-progress-tracker` | `fe4d6bd36ec9d945b5daa35beb3c05998b599c37` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
+| `docs/project-progress-tracker` | `258af3b594b8fe8aa11e8f026f5975c00bf4e42b` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/tracker-mainline-reconciliation` | `b1b2ebd8035fbed2e966db971c4fc5a751af5613` | Live head advanced from 318c8ae5e5 to b1b2ebd8035fbed2e966db971c4fc5a751af5613; pending exact-head unique-delta review, CI and ancestry refresh |
 | `feat/macos-bulk-firmlink-preflight` | `d4b5674c0f520fc0264fa8ca858ef038d7796820` | Live head advanced from 54fb2fe35a to d4b5674c0f520fc0264fa8ca858ef038d7796820; pending exact-head unique-delta review, CI and ancestry refresh |
@@ -4636,7 +4636,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `test/windows-real-volume-mountpoint` | `cefa258e8255bd79d4ce0fdf583fb70db097c210` | Cleanup masking finding remediated at workflow `9f0fbc8...`; Contract Validation #47553923034 passed; Rust Core Tests #47553923039 attempt 3 passed Ubuntu/macOS/Windows; Windows dedicated secondary-volume test passed and detach, residual-mount, workspace-delete and VHDX-delete checks all passed; independent native review pending |
 | `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Pending: refresh exact-head review |
 | `test/windows-volume-mountpoint-coverage` | `5d8f119d55e82bcf56b37432e783157ea67cef20` | Current-head review refreshed at code head `1eabf593...`; exact-head Rust #47554115422 passed Ubuntu/Windows/macOS, Contract #47554115347 passed; Windows log confirms lexical test and 103 passing tests; real selected-mounted-root product resolver/adapter test remains pending; live base diverged 6 ahead / 4 behind, mergeable=false; independent review pending |
-| `fix/windows-ffi-abi-push-trigger` | `e167e1395b5feb541c81f341a64c3b02b04bf799` | New focused PR #191; adds `scripts/windows-*.c` to main push path filter; exact-head Rust Core Tests #47603965534 queued; 2 ahead / 0 behind base, mergeable=true; push-only trigger verification pending |
+| `fix/windows-ffi-abi-push-trigger` | `e167e1395b5feb541c81f341a64c3b02b04bf799` | New focused PR #191; adds `scripts/windows-*.c` to main push path filter; exact-head Rust Core Tests #47603965534 in progress across nine matrix jobs; 2 ahead / 0 behind base, mergeable=true; push-only trigger verification pending |
 
 ### Next execution order
 1. Trigger exact-head Rust Core Tests and Contract Validation for PR #53 code head `eb13f2b...`; inspect Windows VHDX setup, both mount tests, and teardown. Treat the test finding as fixed in source but not accepted until these checks pass.
@@ -6114,7 +6114,7 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 - Opened draft PR [#191](https://github.com/Veeresh-11/Loco-Agent/pull/191) against `test/macos-15-firmlink-matrix`. It is 2 ahead / 0 behind, GitHub reports mergeable=true. No merge performed.
 
 ### Validation and disposition
-- Exact-head Rust Core Tests run [#47603965534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47603965534) was queued at the time of this tracker update. Do not mark CI green until all jobs complete.
+- Exact-head Rust Core Tests run [#47603965534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47603965534) is in progress across nine matrix jobs at this tracker refresh. Do not mark CI green until all jobs complete.
 - A post-merge push-only trigger test is still required; PR CI proves pull-request triggering, not the `push` event path filter.
 - Scope is workflow trigger configuration and documentation only; no production filesystem or authorization behavior changed.
 - PR #191 remains draft/open pending CI and push-trigger verification.
