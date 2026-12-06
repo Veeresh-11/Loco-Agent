@@ -153,6 +153,12 @@ mod tests {
     }
 
     #[test]
+    fn hex_digest_decoder_rejects_wrong_byte_lengths() {
+        assert_eq!(decode_hex_digest(&"a".repeat(63)), Err(ApprovalError::InvalidDigestFormat));
+        assert_eq!(decode_hex_digest(&"a".repeat(65)), Err(ApprovalError::InvalidDigestFormat));
+    }
+
+    #[test]
     fn hex_digest_decoder_accepts_ascii_upper_and_lowercase() {
         assert_eq!(decode_hex_digest(&"Aa".repeat(32)), Ok([0xaa; 32]));
     }
