@@ -570,3 +570,14 @@ Added six regressions:
 6. Identical key names in separate objects within arrays accepted.
 
 These are implementation/test additions only; no protocol DTO, wire response, or privileged capability is changed. Validation is pending on the exact branch head. Keep PR #178 draft/open until this child change is reviewed, exact-head CI passes, the branch ancestry is reconciled, and independent security approval is obtained.
+
+### Exact-code-head CI result — PR #192 — 2026-12-06
+
+Exact implementation code head: `b35c3180d1c1805450ab57c9de2dd59c36a137fe`. The subsequent commit `ed5c899c55e21958c369af22fcf77f181ae5d213` changed only this design document; parser source and tests were unchanged.
+
+- Rust Core Tests [#47618061815](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061815): **9/9 platform jobs passed** (Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15, macOS 15 Intel, macOS 26, macOS 26 Intel).
+- Contract Validation [#47618061807](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061807): **passed**.
+- Authority Native Artifact Builds [#47618061834](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47618061834): **5/5 jobs passed**, including four native targets and VSIX packaging.
+- No failing jobs were reported. These results validate the implementation code head `b35c3180d1c1805450ab57c9de2dd59c36a137fe`; do not describe the later docs-only head as a separately tested code revision.
+
+The implementation and exact-code-head CI gates are complete. PR #192 remains draft pending independent security review and reconciliation of the stacked parent PR #178 with the live parent ancestry. No privileged operation is enabled.
