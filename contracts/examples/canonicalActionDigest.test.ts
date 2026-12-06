@@ -40,7 +40,6 @@ describe("Canonical action digest v1 u64 input domain", () => {
   test("applies the same validation to command timeout", () => {
     expect(() => canonicalActionBytes({ type: "run_command", executable: "x", args: [], timeout_ms: -1 })).toThrow(RangeError);
   });
-});
   test("rejects unpaired UTF-16 surrogates before UTF-8 encoding", () => {
     expect(() => canonicalActionBytes(read(String.fromCharCode(0xd800)))).toThrow(RangeError);
     expect(() => canonicalActionBytes(read(String.fromCharCode(0xdc00)))).toThrow(RangeError);
