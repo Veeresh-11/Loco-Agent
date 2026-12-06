@@ -981,6 +981,41 @@ mod tests {
     }
 
     #[test]
+    fn revoke_storage_failure_rolls_back_and_preserves_challenge_deadline() {
+        let (mut store, _) = test_store_at(100);
+        let action = sample_action();
+        let snapshot = sample_snapshot_at(Duration::from_millis(0));
+        let registration_id = "e".repeat(64);
+        let challenge = store.issue_for_registration(
+            &action, &snapshot, &registration_id, 30,
+        ).unwrap();
+
+        // A SQLite trigger injects a deterministic write failure after the
+        // revoke transaction begins. The failed transaction must roll back,
+        // leaving both the persisted row and its monotonic deadline usable.
+        store.conn.execute_batch(
+            "CREATE TRIGGER fail_registration_challenge_delete
+             BEFORE DELETE ON approval_challenges
+             WHEN OLD.registration_digest != ''
+             BEGIN SELECT RAISE(ABORT, 'injected revoke failure'); END;"
+        ).unwrap();
+
+        assert!(matches!(
+            store.revoke_registration(&registration_id),
+            Err(StoreError::Sql(_))
+        ));
+
+        store.conn.execute_batch(
+            "DROP TRIGGER fail_registration_challenge_delete;"
+        ).unwrap();
+
+        store.consume_for_registration(
+            &challenge.challenge_id, &action, &snapshot, &registration_id,
+        ).unwrap();
+    }
+
+
+    #[test]
     fn reopening_store_invalidates_prior_process_challenges_and_stale_handles() {
         let directory = tempfile::tempdir().unwrap();
         let database = directory.path().join("restart.sqlite");
