@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `00a0138fcf5b3a007472e9059c55f38939d526a9` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `10f9d764b85b1a69588a9d3b4c440ab2cc55aef0` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -6385,7 +6385,7 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 - Commits: test/workflow `66c7872fc3290fb970a07c316d5a2c46ca559541`; teardown `8a315cd6f72fec938a9eac3df97fec102fd0bc1b`; security design update `a0b762d25f1b88c76895003ea65fe55112335549`. PR #131 remains draft/open. PR #60 discussion comment #7451163390 links the implementation and clarifies that its lexical test is not the product-factory integration proof.
 
 ### Validation and limitations
-- Re-fetched PR #131 at head `a0b762d25f1b88c76895003ea65fe55112335549`. Compare against `security/rust-workspace-registry-v1`: 16 ahead / 0 behind, merge base equals declared base. GitHub reports `mergeable=false`.
+- Re-fetched PR #131 at head `a0b762d25f1b88c76895003ea65fe55112335549`. Compare against `security/rust-workspace-registry-v1`: 16 ahead / 0 behind, merge base equals declared base. GitHub currently reports `mergeable=true` (refreshed after the commits; this is metadata only and does not establish security acceptance).
 - Exact-head Rust Core Tests and Contract Validation lookup returned no runs for this code/workflow head. The integration test is implemented but **not yet executed**. Previous PR #131 green runs at `9dbb817...` predate this test and do not validate it.
 - The security design document explicitly records the test, expected fail-closed result, cleanup assertions, missing exact-head CI, and remaining independent native review gates.
 - This test exercises selected-root rejection through the product factory. It does not authorize crossing the mounted volume, does not enable capture from the target volume, and does not resolve the universal Windows `NtCreateFile` / `OBJ_DONT_REPARSE` contract caveat.
