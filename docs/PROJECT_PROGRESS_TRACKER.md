@@ -2893,7 +2893,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/shared-portable-path-validator` | Pending — branch-level source review not yet completed |
 | `security/snapshot-adapter-request-integration` | PR #32 exact head `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826` scoped interface review complete. Adapter trait now receives &SnapshotCaptureRequest with private fields/validated constructor, avoiding raw path/limit arguments. Lexical validation only; not filesystem confinement, root capability or authorization. Contract #44246960281 + Rust #44246959513 passed. One commit ahead/0 behind PR #31, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `8d474c910eae2227b6c0003aa32e1a177fd90a4e`. Independent review/full ancestry pending |
 | `security/snapshot-bound-approval-store-v1` | Pending — branch-level source review not yet completed |
-| `security/snapshot-capture-request` | Pending — branch-level source review not yet completed |
+| `security/snapshot-capture-request` | PR #30 exact head `ae730c9c92e22d11780c77f095c9f4eec044bb3e` scoped review complete. Private fields/fallible constructor reject empty/absolute/drive/backslash/colon/NUL/repeated-separator/dot/dot-dot paths; max_bytes 1..10 MiB. No blocking defect in initial lexical abstraction. Control chars/trailing dot-space/Windows reserved-name gaps fixed in descendant #31 (including superscript aliases). Not filesystem confinement/root capability. Contract #44246578682 + Rust #44246578657 passed. One commit ahead/0 behind PR #29, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `879a71ef368878664a8ae2732628966ea9837244`. Independent review/full ancestry pending |
 | `security/snapshot-capture-trust-boundary-audit` | Pending — branch-level source review not yet completed |
 | `security/snapshot-contract-builder` | Pending — branch-level source review not yet completed |
 | `security/snapshot-identity-captured-length` | PR #36 exact head `3394e0d515a109f3c920052a4f416b37e9ca410d` scoped review complete. file_identity now uses bytes.len() after bounded read, aligning identity metadata with contract byte_length/digest from captured payload; device/inode remain descriptor-derived. No blocking defect; not immutability/atomicity/provenance proof. Contract #44248665711 + Rust #44248665753 passed. One commit ahead/0 behind PR #35, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `188a6879883a32a5ba366e13c0a7e82b24aa1557`. Independent review/full ancestry pending |
@@ -3645,7 +3645,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/shared-portable-path-validator` — reconcile current head/review record
 - `security/snapshot-adapter-request-integration` — scoped interface review complete; lexical-only boundary recorded; exact-head CI green; independent review pending
 - `security/snapshot-bound-approval-store-v1` — reconcile current head/review record
-- `security/snapshot-capture-request` — reconcile current head/review record
+- `security/snapshot-capture-request` — scoped review complete; lexical-only boundary explicit; portability gaps addressed in descendant #31; exact-head CI green; independent review pending
 - `security/snapshot-capture-trust-boundary-audit` — reconcile current head/review record
 - `security/snapshot-contract-builder` — reconcile current head/review record
 - `security/snapshot-identity-captured-length` — scoped review complete; captured-length consistency verified; atomicity/provenance limitations retained; exact-head CI green; independent review pending
@@ -6230,4 +6230,23 @@ After #31 CI is green, review PR #30 / `security/snapshot-capture-request` at ex
 ### Repository-wide status
 - Live branch census: 195 unique branches; all 195 names represented in tracker.
 - **All branches reviewed: NO.** PR #31 now has a concrete code fix, but exact-head CI/independent review remain pending and many other branch rows remain unreviewed.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #30 snapshot capture request review
+
+- Re-fetched PR #30 at exact head `ae730c9c92e22d11780c77f095c9f4eec044bb3e`; one-file diff adds SnapshotCaptureRequest, private path/limit fields, constructor validation and accessors.
+- Confirmed rejection of empty/absolute/drive/backslash/colon/NUL/repeated-separator/dot/dot-dot paths and max_bytes range 1..10 MiB. No blocking defect found in the initial lexical request abstraction.
+- Historical portability gaps (control chars, trailing dot/space, Windows reserved names) are addressed in descendant PR #31; its follow-up now adds superscript COM/LPT aliases. This type remains lexical validation only, not filesystem confinement, root capability, authorization or race resistance.
+- Exact-head Contract Validation #44246578682 and Rust Core Tests #44246578657 passed.
+- PR #30 is one commit ahead / 0 behind parent PR #29 head `700bdbd6422c07baa6d2849c38493d5f002f16e6`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent review pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `879a71ef368878664a8ae2732628966ea9837244`, updated coding-review row/queue and posted findings on PR #30.
+- Disposition: scoped review complete; keep PR #30 draft/open pending independent review and full ancestry review.
+
+### Next dependency-order task
+Review PR #29 / `security/workspace-snapshot-adapter-contract` at exact live head `700bdbd6422c07baa6d2849c38493d5f002f16e6`. Inspect CapturedWorkspaceSnapshot validation boundary, trait contract, builder responsibilities and byte/digest consistency; compare with PR #28 and exact-head CI; update snapshot security evidence/register. Ensure the type is not misrepresented as an authorization or secure-acquisition capability.
+
+### Repository-wide status
+- Live branch census remains 195 unique names; all 195 represented in tracker.
+- **All branches reviewed: NO.** The snapshot dependency chain has reviews through PR #30; PR #29 and many other branches remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
