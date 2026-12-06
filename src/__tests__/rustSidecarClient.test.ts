@@ -96,7 +96,7 @@ describe('RustSidecarClient protocol v2', () => {
   });
 
   it('rejects unpaired UTF-16 surrogates in decision messages', async () => {
-    child.decisionMessage = '\\uD800';
+    child.decisionMessage = '\uD800';
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
       .rejects.toThrow(/Invalid sidecar decision payload/i);
   });
