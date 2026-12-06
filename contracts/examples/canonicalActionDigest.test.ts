@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { canonicalActionDigest, type CanonicalAction } from "./canonicalActionDigest";
+import { canonicalActionBytes, canonicalActionDigest, type CanonicalAction } from "./canonicalActionDigest";
 
 type DigestFixture = {
   vectors: { name: string; action: CanonicalAction; sha256: string }[];
