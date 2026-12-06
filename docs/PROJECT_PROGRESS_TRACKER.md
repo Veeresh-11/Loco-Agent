@@ -4577,7 +4577,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
-| `docs/project-progress-tracker` | `7a1cf7062825e0bb307a9523379bcf23972f2dce` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
+| `docs/project-progress-tracker` | `9886c7da2bbb13f6567a7b719a9b16c431d0e5f4` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/tracker-mainline-reconciliation` | `b1b2ebd8035fbed2e966db971c4fc5a751af5613` | Live head advanced from 318c8ae5e5 to b1b2ebd8035fbed2e966db971c4fc5a751af5613; pending exact-head unique-delta review, CI and ancestry refresh |
 | `feat/macos-bulk-firmlink-preflight` | `d4b5674c0f520fc0264fa8ca858ef038d7796820` | Live head advanced from 54fb2fe35a to d4b5674c0f520fc0264fa8ca858ef038d7796820; pending exact-head unique-delta review, CI and ancestry refresh |
@@ -5154,7 +5154,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `test/macos-bulk-record-parser-hardening-v2` | `3c059e741ce5b1b6c122af66320d17ff77e45c49` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `test/macos-firmlink-extended-bulk-evidence` | `bee16c6261bbe614010d407626f3b8b8292bd586` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/macos-openat-resolve-beneath-firmlink` | `9786b155d7716fdf9699fd86fc593f4b90307d2e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `test/windows-final-file-mutation-race` | `82cc125df6de30c6ca3694578d541f81e5115c3b` | Scoped review found shared-start race did not guarantee overlap; deterministic in-progress half-write capture phase added at code `ff5eae1...`, barrier failure-path hardened at `9236a0...`; docs updated; GitGuardian passed but exact-head Rust/Contract runs absent; ancestry 3 ahead / 4 behind, GitHub mergeable=false; independent native review pending |
+| `test/windows-final-file-mutation-race` | `b49abf31b683320efeaf931debe63cb2278dc755` | Current-head scoped review refreshed; deterministic held half-write phase and barrier error-path verified; exact-head Rust/Contract CI absent; base diverged 7 ahead / 4 behind, mergeable=false; independent Windows-native review pending |
 | `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/windows-sdk-abi-probe` | `34392a1594160fa616944d6e8aca5e64dd640471` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 
@@ -6026,4 +6026,36 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 3. Finish PR #59 exact-head CI and continue the remaining Windows-native FFI/ABI/NTSTATUS/IOSB/`OBJ_DONT_REPARSE` independent review for #52/#53/#184.
 4. Continue the existing Coding Review register in dependency order; refresh live SHAs and evidence after each review.
 5. Do not merge or enable production filesystem writes/approval/command execution until all applicable gates are satisfied.
+
+
+
+## Continuation execution — PR #59 deterministic final-file mutation review refresh — 2026-12-06
+
+### Task executed
+- After refreshing PR #60's current-head lexical root-admission review, continued the next queued Windows test review: PR #59 deterministic final-file mutation race.
+- Current PR #59 head reviewed: `82cc125df6de30c6ca3694578d541f81e5115c3b`; current review-document commit: `b49abf31b683320efeaf931debe63cb2278dc755`.
+- Inspected the exact source test, PR history/comments, workflow lookup and live base comparison.
+
+### Review result
+- Confirmed deterministic in-progress write phase: writer truncates and writes only the first half of the replacement payload, flushes and retains the write handle while the reader attempts capture. Writer release occurs only after the capture attempt returns.
+- Confirmed setup is retained as `io::Result<File>` and both barriers are reached before propagating setup/write errors, avoiding the earlier pre-barrier failure path that could strand the reader.
+- Confirmed the test requires fail-closed `AcquisitionFailed` during the held write phase, checks the writer completes the full known replacement, restores original bytes and runs the stress loop that rejects partial/unexpected successful captures and validates the shared digest.
+- This is test-only; no production adapter behavior changed. No additional blocking defect was confirmed in this scoped review.
+- Exact-head Rust Core Tests and Contract Validation lookup returned no runs for `82cc125...`. Earlier green runs predate the deterministic half-write and barrier changes and cannot be used as validation. Exact-head CI, including Windows test execution, remains pending.
+- Compare against `test/windows-symlink-reparse-coverage`: **7 ahead / 4 behind**, status `diverged`, merge base `0f955a203aef37535c35e3d328a570f1e41fc6cd`; GitHub reports `mergeable=false`. Require git-enabled ancestry/conflict/resolved-tree audit before integration.
+- No formal review submissions or inline threads were found. Independent Windows-native API/FFI review remains pending. PR #59 remains draft/open.
+
+### Updated branch review status
+- Updated the existing Coding Review row for `test/windows-final-file-mutation-race` to documentation head `b49abf31b683320efeaf931debe63cb2278dc755`, with exact-head CI absent and current ancestry 7/4.
+- PR #60's Coding Review row records the current review document `5d8f119d55e82bcf56b37432e783157ea67cef20`, exact-head Rust/Contract success, Windows lexical test execution and the remaining real product-resolver integration gate.
+- PR #53's row now reflects the live 28/18 divergence and absent exact-head CI.
+- Branch inventory remains 192 live names and 192 unique Coding Review rows; 0 missing and 0 stale names in the latest census. **All branches reviewed: NO.** Name/SHA inventory completeness does not equal source review, exact-head validation, ancestry reconciliation or independent acceptance.
+- No PR merged/closed and no branch deleted.
+
+### Next execution queue
+1. PR #53 exact-head CI and resolved-tree ancestry audit; still blocked by absent runs and 28/18 divergence.
+2. PR #59 exact-head Rust/Contract CI and Windows test log review; then reconcile 7/4 ancestry.
+3. PR #60 privileged two-volume selected-mounted-root test through the actual product resolver/adapter; lexical test alone is insufficient.
+4. Continue independent Windows-native SDK/FFI/ABI/NTSTATUS/IOSB/`OBJ_DONT_REPARSE` review for #52/#53/#184 and update the relevant security records.
+5. Continue the existing Coding Review queue, refreshing each branch head and evidence; retain **All branches reviewed: NO** until every branch is actually reviewed.
 
