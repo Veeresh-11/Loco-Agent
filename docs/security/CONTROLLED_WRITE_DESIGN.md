@@ -41,3 +41,24 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #35 Linux snapshot adversarial tests — 2026-12-06
+
+Reviewed PR #35 at exact head 10a0762ab93f9f6f9491b21e48429cf28efde0f2. The one-file diff adds three Linux adapter tests and does not change production code.
+
+### Test review
+- Exact request limit: a four-byte file is accepted with a four-byte request; a five-byte file is rejected with LimitExceeded. This covers the exact and one-byte-over boundary.
+- Directory target: a real directory is opened through the adapter and must return InvalidFileType.
+- Intermediate symlink: a symlink directory points to an outside temporary directory containing target.txt; capture of linked-dir/target.txt must fail. The assertion accepts any error, so it proves fail-closed rejection but does not distinguish the precise openat2 resolution error. This is acceptable for the current adapter contract because resolution failures are intentionally normalized to AcquisitionFailed.
+- Missing target: capture of missing.txt must return exactly AcquisitionFailed, confirming no path-based fallback is used.
+- The PR body explicitly scopes these as adversarial path/limit tests and does not claim concurrent-content or race-condition coverage. Preserve that limitation; later PRs address best-effort mutation metadata and stress testing separately.
+- No blocking defect found in this test-only diff.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44248598286 and Rust Core Tests #44248598319 completed successfully.
+- PR #35 is one commit ahead / zero behind parent PR #34 head aed9b690a930168f70a2c9be9bc8ed3f71a524f6; merge base equals declared base. PR #34 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped adversarial-test review complete; no blocking defect found. Keep PR #35 draft/open pending independent review and full ancestry review. Do not interpret these tests as concurrent mutation or atomic snapshot proof. No privileged operation is enabled.
