@@ -2851,7 +2851,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/bounded-filesystem-ops` | Pending — branch-level source review not yet completed |
 | `security/brace-expansion-node20-candidate` | Pending — branch-level source review not yet completed |
 | `security/canonical-action-digest-v1` | Pending — branch-level source review not yet completed |
-| `security/controlled-write-design` | Pending — branch-level source review not yet completed |
+| `security/controlled-write-design` | PR #24 exact head `d160b4b414e3162ccd4dfe064b839028e409d661` scoped design review complete. Linux openat2/dir-fd/rename durability, Windows reparse/ReplaceFile, macOS O_EXCL/O_NOFOLLOW research reviewed; explicitly candidate-only, not implementation. Corrected duplicated FILE_FLAG_OPEN_REPARSE_POINT wording. Handle traversal, identity/provenance, atomic commit, flush/durability, rollback, ACL/audit and platform race tests remain open. Docs-only/no CI expected. Two commits ahead/0 behind PR #23, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `943ea8f04a806416e693facd647d5278b7cd098d`. Independent design/security review pending |
 | `security/cross-language-contract-verification` | Pending — branch-level source review not yet completed |
 | `security/fifo-snapshot-rejection-test` | PR #39 exact head `4e50bc372ba1c3ea27a525737da2712fe09e4118` scoped review complete. libc::mkfifo test creates no-writer FIFO and requires InvalidFileType; production adapter's inherited OFlags::NONBLOCK is applied before metadata inspection. Contract #44248944561 + Rust #44248944508 passed (Ubuntu/macOS/Windows); Ubuntu test passed, suite 87/0/0. Non-blocking test hardening: missing per-test timeout/subprocess guard could hang CI if NONBLOCK regresses. One commit ahead/0 behind PR #38, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `c2463a09fca71234328affc363bb8f08130a09a7`. Keep draft; independent review/ancestry pending |
 | `security/glob-minimatch-node20-candidate` | Pending — branch-level source review not yet completed |
@@ -3603,7 +3603,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/bounded-filesystem-ops` — reconcile current head/review record
 - `security/brace-expansion-node20-candidate` — reconcile current head/review record
 - `security/canonical-action-digest-v1` — reconcile current head/review record
-- `security/controlled-write-design` — reconcile current head/review record
+- `security/controlled-write-design` — scoped design review complete; implementation, transaction, durability and independent-review gates remain open
 - `security/cross-language-contract-verification` — reconcile current head/review record
 - `security/fifo-snapshot-rejection-test` — scoped review complete; current FIFO rejection and CI green; explicit timeout guard is non-blocking hardening; independent review pending
 - `security/glob-minimatch-node20-candidate` — reconcile current head/review record
@@ -6377,4 +6377,24 @@ Review PR #24 / `security/controlled-write-design` at exact live head `d160b4b41
 ### Repository-wide status
 - Live branch census: 195 unique names; all 195 represented in tracker.
 - **All branches reviewed: NO.** PR #24 and earlier security foundations plus many unrelated branches remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #24 controlled workspace write design review
+
+- Re-fetched PR #24 at exact head `d160b4b414e3162ccd4dfe064b839028e409d661`; documentation-only platform research addition to CONTROLLED_WRITE_DESIGN.md.
+- Reviewed Linux openat2/directory-fd/rename durability caveats; Windows reparse-point/ReplaceFile candidates; and macOS O_CREAT|O_EXCL/O_NOFOLLOW candidates. The document correctly labels them initial research, not finalized design or implementation, and avoids cross-platform guarantee claims.
+- Corrected duplicated FILE_FLAG_OPEN_REPARSE_POINT wording.
+- No blocking defect found in this narrow research addition. Remaining gates: handle-relative traversal, identity/provenance, atomic create/replace, flush/durability, filesystem support, error/rollback semantics, ACL/metadata policy, audit, user-presence and platform-specific race tests.
+- No code, write/apply capability or CI workflow changed; no PR-event CI expected.
+- PR #24 is 2 commits ahead / 0 behind parent PR #23 head `0f150641e8eba9b1e5b5bf7605c3533cf952dcf3`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent design/security review pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `943ea8f04a806416e693facd647d5278b7cd098d`, updated coding-review row/queue and posted findings on PR #24.
+- Disposition: keep PR #24 draft/open pending independent review and the separate implementation/authorization/transaction/durability gates. No writes enabled.
+
+### Next dependency-order task
+Review PR #23 / `security/strict-unified-diff-validation` at exact live head `0f150641e8eba9b1e5b5bf7605c3533cf952dcf3`. Inspect patch envelope parsing, one-file/one-hunk constraints, old/new line-count semantics, context/add/delete validation, malformed/trailing content and test coverage; compare with PR #22, verify exact-head Rust/Contract CI and update patch validation security evidence/register. Preserve the rule that validation is not patch application or write authorization.
+
+### Repository-wide status
+- Live branch census: 195 unique names; all 195 represented in tracker.
+- **All branches reviewed: NO.** PR #23 and earlier security foundations plus other branch families remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
