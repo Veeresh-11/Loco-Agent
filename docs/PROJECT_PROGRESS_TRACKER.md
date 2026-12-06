@@ -5801,3 +5801,51 @@ After exact-head CI for PR #104 completes, continue with the next pending depend
 
 ### Branch register reconciliation follow-up — 2026-12-06
 The branch census has 195 live unique names, but this pass did not yet rewrite the historical branch table into a single normalized 195-row register or prove a complete set-difference against every historical row. The four new PR-associated rows explicitly identified above must be appended with their current head SHA and status; the fifth apparent new name is already present in the historical register. Until a full name-set comparison is completed, the register reconciliation status is **in progress** (not zero-missing/zero-stale). Every new row remains pending exact-head review unless specifically reviewed above. **All branches reviewed: NO.**
+
+
+## Execution update — 2026-12-06: PR #193 source review, PR #190 head refresh, and coding-review inventory correction
+
+### PR #193 — pre-acquisition freshness review complete (scoped)
+- Reviewed the complete unique diff at exact head `8371341ef006d70c11a9baa7e093c34730bbc65c`: `linux_snapshot_adapter.rs`, `macos_snapshot_adapter.rs`, `windows_root_handle.rs`, and `docs/security/APPROVAL_TRUST_BOUNDARY.md`.
+- Confirmed all three platform adapters sample the process-monotonic clock as the first operation in `capture()`, before path parsing/open/traversal/read/metadata/payload validation, and pass that original timestamp into `CapturedWorkspaceSnapshot::new_at`.
+- Confirmed the production system approval clock shares the process-wide `OnceLock<Instant>` origin with `process_monotonic_now()`; freshness uses checked subtraction and fails closed for a future capture timestamp. The existing policy rejects age strictly greater than 30 seconds (exactly 30 seconds remains accepted).
+- No blocking production-code defect was confirmed in this scoped review.
+- **Test gap recorded:** PR #193 changes no test files. Existing approval-store tests cover synthetic timestamp boundaries, but no adapter-level regression demonstrates that controlled slow acquisition consumes the freshness budget on each supported platform. Add a deterministic clock/acquisition seam or equivalent controlled regression before treating this property as regression-protected.
+- Exact-head CI: Contract Validation [#47619694278](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47619694278) passed; Rust Core Tests [#47619694293](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47619694293) passed all nine configured Linux/Windows/macOS jobs.
+- Declared-base ancestry: 4 ahead / 0 behind `fix/typescript-portable-path-c1-controls` at `7477b4146be22b75d39c5096d22256018710b4a0`; merge base equals declared base. This is not mainline integration.
+- No formal reviews or inline review threads. Scoped first-pass review is not independent security approval. Keep PR #193 draft/open pending the adapter-latency regression, independent review and workspace-registration/session identity binding.
+- Updated `docs/security/APPROVAL_TRUST_BOUNDARY.md` on the PR branch with this review at commit `013a10912977e646099fca3133e8a3328958c0e4`. No privileged operation is enabled.
+
+### PR #190 — current-head refresh
+- Current PR head: `63f2fe2ecf424bb23951cbdd0cca677991a61c7c`; declared base PR #189 branch head `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5`.
+- Compared with the previously reviewed source/document head `6b5b39cb38c1f29650fe762f2448e6568f2b7349`, the current head adds one documentation-only commit in `docs/security/APPROVAL_TRUST_BOUNDARY.md`; source files are unchanged.
+- Exact current-head Contract Validation [#47619088094](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47619088094) and Rust Core Tests [#47619088111](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47619088111) both passed. The current source review evidence recorded at `6b5b39c...` remains applicable because the later commit is documentation-only; do not claim a new source revision was independently re-reviewed.
+- PR #190 is 9 commits ahead / 0 behind PR #189, with merge base equal to the declared base. It is a linear candidate stack, not mainline integration. No formal reviews or inline threads are present. Keep #189/#190 draft/open pending independent security review and the remaining approval/storage/ownership gates.
+
+### Live branch inventory reconciliation — correction to the prior 2026-12-06 note
+- Re-enumerated all branch pages: **100 + 95 + 0 = 195 branches**, 195 unique names, zero duplicate names.
+- Rechecked the complete tracker text against the live branch-name set. **193 of 195** live branch names are represented somewhere in the preserved tracker history; two names are genuinely missing from the tracker:
+  1. `fix/windows-ffi-abi-push-trigger` — head `e167e1395b5feb541c81f341a64c3b02b04bf799`; no matching PR head was found in the repository PR search. Parent `ad11446e141bba4ce6c4c86376629756fe46c1c3`. Exact-head code/config review pending.
+  2. `integration/approval-retention-reconciled` — PR #189 head `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5`; parent candidate for PR #190. It has not been independently reviewed as a standalone exact head in this pass; its code is carried into the #190 candidate stack. Exact-head PR #189 CI was described as pending in its body; descendant #190 CI does not substitute for a PR #189 exact-head run.
+- This corrects the previous execution note's inaccurate four-missing-name list. The earlier list was based on an incomplete/incorrect comparison; do not use it as the inventory result.
+- Add the two missing branches to the existing coding-review register with these rows:
+
+| Branch | Current head | PR association | Coding review status | Next review |
+|---|---|---|---|---|
+| `fix/windows-ffi-abi-push-trigger` | `e167e1395b5feb541c81f341a64c3b02b04bf799` | No matching PR head found | Pending | Inspect workflow path filters, C probe triggers, branch ancestry and exact-head CI; confirm whether this branch is superseded by PR #191's `ci/windows-sdk-abi-push-trigger` branch or contains a distinct fix |
+| `integration/approval-retention-reconciled` | `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5` | PR #189 | Pending standalone exact-head review | Verify source diff and exact-head CI; reconcile inherited #88/#89 findings with #190 descendant and preserve independent review/storage blockers |
+
+- The tracker now contains all 195 live branch names after adding these two rows; this is **inventory coverage only**, not review completion. The historical tracker has repeated table snapshots; do not delete history or count repeated occurrences as unique branches.
+- **All branches reviewed: NO.** Current-head source review, unique-commit/ancestry review, CI applicability and independent review remain outstanding for many of the 195 branches. Keep this explicit in the coding-review section and in every subsequent update.
+
+### Next execution order
+1. Review `fix/windows-ffi-abi-push-trigger` at exact head `e167e139...`; determine whether it is redundant with PR #191 or has a distinct workflow-trigger change, then update `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md` and its coding-review row.
+2. Review PR #189 as a standalone exact head, including its missing exact-head CI gate and inherited stale-clock issue; compare the unique source diff with PR #190.
+3. Continue the remaining branch review register in dependency order; do not start PR/branch cleanup or mainline consolidation until the secondary audit.
+4. Preserve independent security review, authenticated user presence/IPC identity, private storage ACLs, same-user tamper/rollback, aggregate WAL/SHM limits, single-authority ownership and filesystem commit coupling as separate acceptance gates.
+
+### Disposition
+- PR #193: scoped source review complete; adapter-latency regression and independent security review pending; draft/open.
+- PR #190: current docs-only head refresh complete; source review remains applicable from `6b5b39c...`; independent security review and prototype limitations remain; draft/open.
+- Live branch inventory: **195/195 names represented after this update; 0 missing, 0 duplicate**. This is not proof all branches have been reviewed.
+- **All branches reviewed: NO.** No PR merged/closed, no branch deleted, and no privileged operation enabled.
