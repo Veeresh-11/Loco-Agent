@@ -755,3 +755,18 @@ The enumerated digest vectors and shared-consumer wiring have been scoped-review
 - Current PR compare against live parent build/authority-native-artifact-matrix (d5133c1e58e54982173035c223a993d6eab8b09f) is 24 ahead / 4 behind, diverged at 012c6aafaf5aeb34d265565e6f3ec20352d2f7b3; GitHub reports mergeable=false.
 - No independent approval or inline review threads are present. Keep PR #182 draft/open pending exact-head Contract Validation, TypeScript Node 20/22 and Rust Core CI, parent ancestry reconciliation, and independent security review.
 - Digest remains a canonical identifier of action bytes only, not an approval signature, identity assertion, authorization decision or filesystem acquisition proof. No privileged capability is enabled.
+
+
+## PR #182 current-head review — reject malformed Unicode before canonical digest encoding — 2026-12-06
+
+A current-head source review found a cross-language input-domain mismatch. TypeScript `TextEncoder` replaces unpaired UTF-16 surrogates with U+FFFD, so the TypeScript digest helper silently accepted and transformed strings that Python's UTF-8 encoder rejects and Rust `str` cannot represent. That means a JavaScript caller could hash a value that is not the same valid Unicode scalar input accepted by the other implementations.
+
+### Remediation
+- Added an explicit UTF-16 well-formedness scan before TypeScript UTF-8 encoding. Unpaired high and low surrogates now throw `RangeError`; valid surrogate pairs continue to encode normally.
+- Added Jest and Node test-runner regressions for both malformed surrogate directions and a valid supplementary-plane emoji.
+- Added Python parity coverage confirming lone surrogate code points fail UTF-8 encoding, while a valid emoji remains accepted.
+- Updated `contracts/action-digest-v1.md` to require well-formed Unicode scalar strings before UTF-8 encoding.
+- Source fix commit: `7a2592b6dfb41f527613d10511b17774f59eb523`. Test and documentation commits follow on the same PR branch.
+
+### Scope and validation
+This aligns accepted string inputs; it does not alter the v1 encoding for valid strings or change the digest prefix, tags, field order, length encoding or optional markers. Exact-head CI remains pending; do not claim cross-language test success until the updated PR head passes TypeScript, Contract Validation and Rust Core Tests. PR #182 remains draft/open pending exact-head CI, ancestry reconciliation and independent review.
