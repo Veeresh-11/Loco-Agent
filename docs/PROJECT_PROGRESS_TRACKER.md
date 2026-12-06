@@ -2887,7 +2887,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/rust-owned-approval-clock` | Pending — branch-level source review not yet completed |
 | `security/rust-workspace-path-validation` | Pending — branch-level source review not yet completed |
 | `security/rust-workspace-registry-v1` | Pending — branch-level source review not yet completed |
-| `security/security-decision-contract-alignment` | Pending — branch-level source review not yet completed |
+| `security/security-decision-contract-alignment` | PR #19 exact head `0be5e964591139f3ac6e1fda324aff337975932c` scoped wire DTO review complete. Enum/field mapping and optional omission verified. **Parity gaps:** serde ignores unknown fields; no Rust validation for IDs/reason/message/timestamp/challenge/digest; Option accepts null while schema non-nullable. #183 only makes message required. Caller-supplied request/time/challenge not authenticated or action-bound. Contract #44243254657 + Rust #44243254684 passed. Five commits ahead/0 behind PR #18, mergeable=true. Evidence in contracts/README.md at `b68b459c170d10d15aaf67051e8d30a4d482050c`. Independent review/parity/binding pending |
 | `security/semver-safe-audit-remediation` | Pending — branch-level source review not yet completed |
 | `security/semver-safe-transitive-audit-remediation` | Pending — branch-level source review not yet completed |
 | `security/shared-portable-path-validator` | Pending — branch-level source review not yet completed |
@@ -3639,7 +3639,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/rust-owned-approval-clock` — reconcile current head/review record
 - `security/rust-workspace-path-validation` — reconcile current head/review record
 - `security/rust-workspace-registry-v1` — reconcile current head/review record
-- `security/security-decision-contract-alignment` — reconcile current head/review record
+- `security/security-decision-contract-alignment` — scoped DTO review complete; Rust/schema strictness/validation and request/challenge binding remain blockers; exact-head CI green; independent review pending
 - `security/semver-safe-audit-remediation` — reconcile current head/review record
 - `security/semver-safe-transitive-audit-remediation` — reconcile current head/review record
 - `security/shared-portable-path-validator` — reconcile current head/review record
@@ -6457,4 +6457,25 @@ Review PR #19 / `security/security-decision-contract-alignment` at exact live he
 ### Repository-wide status
 - Live branch inventory: 195 unique names; all 195 represented in tracker.
 - **All branches reviewed: NO.** PR #19 and earlier foundations plus other branch families remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #19 security-decision wire DTO review
+
+- Re-fetched PR #19 at exact head `0be5e964591139f3ac6e1fda324aff337975932c`; five-file diff adds Rust DTO, module export, example, Python schema tests and docs.
+- Confirmed enum mapping, camelCase serialization, caller-supplied request/time/expiry/challenge fields and omission of optional fields when None. Tests cover wire names/values and optional omission.
+- Confirmed documented boundary: request IDs/timestamps are caller-supplied and not authenticated/trusted; DTO does not sign decisions, authorize or integrate with executor.
+- Recorded Rust/schema parity gaps: serde ignores unknown fields; no Rust validate method checks request/proposal ID bounds, reasonCode, message length, timestamp formats, challenge ID/digest/expiry; Option accepts explicit null while schema fields are non-nullable. PR #183 makes message required but does not resolve other parity.
+- Binding/authority gap: from_evaluation does not bind challenge actionDigest to the evaluated proposal/action or authenticate caller/time. Consumer must correlate IDs, verify freshness/expiry and bind challenge to exact canonical action.
+- Exact-head Contract Validation #44243254657 and Rust Core Tests #44243254684 passed.
+- PR #19 is 5 commits ahead / 0 behind parent PR #18 head `18706772f4c78c917a0db7870da512c44c66fd9c`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent security review pending.
+- Updated `contracts/README.md` at commit `b68b459c170d10d15aaf67051e8d30a4d482050c`, updated coding-review row/queue and posted findings on PR #19.
+- Disposition: keep PR #19 draft/open pending strict Rust/schema parity, request/challenge binding and independent review.
+
+### Next dependency-order task
+Review PR #18 / `security/cross-language-contract-verification` at exact live head `18706772f4c78c917a0db7870da512c44c66fd9c`. Inspect Rust/TypeScript/Python contract fixtures, canonical digest cross-language behavior, unknown-field/format checks and the PR's documented security-decision DTO gaps; compare with PR #17 and exact-head Contract/Rust/TypeScript CI. Update the cross-language contract evidence and coding-review register.
+
+### Repository-wide status
+- Live branch inventory: 195 unique names; all represented in tracker.
+- **All branches reviewed: NO.** PR #18 and earlier contract foundations plus other branch families remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
