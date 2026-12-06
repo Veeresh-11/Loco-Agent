@@ -18,7 +18,15 @@ Strings are encoded as:
 - 8-byte unsigned length in big-endian order (length is UTF-8 byte count, not character count)
 - raw UTF-8 bytes, with no normalization or Unicode escaping
 
-Unsigned integers are encoded as 8-byte big-endian values.
+Unsigned integers are encoded as 8-byte big-endian values and must be in the inclusive range 0..2^64-1. Invalid values are rejected before encoding; they must never be truncated or wrapped.
+
+### Numeric input domain by implementation
+
+- **TypeScript:** `max_bytes` and `timeout_ms` accept either a nonnegative safe integer `number` or a `bigint` in the full u64 range. Use `bigint` for values above `Number.MAX_SAFE_INTEGER`. Reject negative numbers, fractional numbers, unsafe integer numbers, negative bigints and bigints greater than `2^64-1` with a range error.
+- **Python:** accept only `int` values in 0..2^64-1; reject `bool` (despite its `int` subclass relationship), floats, negative values and values above the u64 maximum.
+- **Rust:** the public action fields use `Option<u64>`, so negative and out-of-range values cannot be represented by the typed API. Deserialization/input conversion must reject values that do not fit `u64`.
+
+These rules constrain accepted input values only; the v1 canonical byte encoding is unchanged.
 
 Optional values use:
 - `0x00` for absent
