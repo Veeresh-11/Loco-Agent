@@ -60,3 +60,18 @@ Reviewed PR #36 at exact head 3394e0d515a109f3c920052a4f416b37e9ca410d. The one-
 
 ### Disposition
 Scoped source review complete; no blocking defect found. Keep PR #36 draft/open pending independent review and full ancestry review. Do not treat captured-length identity as atomic snapshot or provenance proof. No privileged operation is enabled.
+
+
+## PR #36 exact-live-head revalidation — 2026-12-06
+
+Re-fetched PR #36 at current head `188a6879883a32a5ba366e13c0a7e82b24aa1557`. Its source delta remains the single Linux identity-string change from pre-read `metadata.len()` to post-read `bytes.len()`; the current commit records the review in documentation.
+
+Exact-current-head Contract Validation [#47621962165](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621962165) and Rust Core Tests [#47621962255](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621962255) both completed successfully on `188a687...`.
+
+Compare against PR #36's declared base SHA `10a0762ab93f9f6f9491b21e48429cf28efde0f2`: 2 ahead / 0 behind with a clean common base. GitHub PR metadata currently reports `mergeable=false`; PR #36 remains draft/open and no independent review submission is present.
+
+### Inherited Linux capture limitation retained
+
+Re-inspection of `linux_snapshot_adapter.rs` shows the adapter obtains descriptor metadata before reading, reads the bounded byte buffer, then uses the earlier `metadata.dev()` / `metadata.ino()` together with `bytes.len()` to construct the identity. This PR's one-line correction makes the encoded length match the returned buffer, but the adapter does not take and compare a second descriptor metadata snapshot after the read in this source head. Therefore concurrent in-place mutation during the read is not ruled out by this change; digest/length consistency only describes the returned byte buffer. Treat post-read mutation detection as a separate inherited capture-integrity gate (tracked in the snapshot mutation-detection workstream), not as solved by captured-length identity.
+
+Scoped conclusion: the one-line change is internally consistent and has no blocking defect within its narrow intent. It does not establish atomic capture, immutable content, identity provenance or authorization.
