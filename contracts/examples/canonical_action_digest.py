@@ -15,8 +15,8 @@ def _optional_string(value: str | None) -> bytes:
 def _optional_u64(value: int | None) -> bytes:
     if value is None:
         return b"\x00"
-    if not (0 <= value <= 0xFFFFFFFFFFFFFFFF):
-        raise ValueError("u64 out of range")
+    if isinstance(value, bool) or not isinstance(value, int) or not (0 <= value <= 0xFFFFFFFFFFFFFFFF):
+        raise ValueError("u64 must be an integer in the range 0..2^64-1")
     return b"\x01" + struct.pack(">Q", value)
 
 def canonical_action_bytes(action: dict[str, Any]) -> bytes:
