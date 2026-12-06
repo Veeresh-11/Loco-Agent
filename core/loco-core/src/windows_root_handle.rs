@@ -713,7 +713,19 @@ mod tests {
 
     #[test]
     fn rejects_unsafe_or_multi_component_names() {
-        for component in ["", ".", "..", "a/b", r"a\b", "file:stream", "CON.txt", "name."] {
+        for component in [
+            "",
+            ".",
+            "..",
+            "a/b",
+            r"a\b",
+            "file:stream",
+            "CON.txt",
+            "name.",
+            r"\\?\GLOBALROOT\Device\HarddiskVolume1\Windows",
+            r"\\.\PhysicalDrive0",
+            r"\??\C:\Windows",
+        ] {
             assert_eq!(validate_component(component), Err(WindowsRootError::InvalidComponent));
         }
         assert_eq!(validate_component("src"), Ok(()));
