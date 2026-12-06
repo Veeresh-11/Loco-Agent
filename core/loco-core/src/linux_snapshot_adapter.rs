@@ -91,6 +91,8 @@ impl LinuxWorkspaceSnapshotAdapter {
 
 impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
     fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
+        // Start the freshness budget before any filesystem acquisition work.
+        let capture_started_at = crate::approval_clock::process_monotonic_now();
         let fd: OwnedFd = openat2(
             &self.root,
             request.relative_path(),
@@ -127,7 +129,7 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
 
         let identity = format!("dev:{}:ino:{}:captured_len:{}", metadata.dev(), metadata.ino(), bytes.len());
         let contract = build_snapshot_contract(&self.workspace_id, request.relative_path(), &identity, &bytes)?;
-        CapturedWorkspaceSnapshot::new(contract, bytes)
+        CapturedWorkspaceSnapshot::new_at(contract, bytes, capture_started_at)
     }
 }
 
