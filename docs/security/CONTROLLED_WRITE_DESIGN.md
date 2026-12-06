@@ -41,3 +41,25 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #25 versioned workspace snapshot contract — 2026-12-06
+
+Reviewed PR #25 at exact head b073397fc0438d5913a71682aeb466104333c22e. The two-file diff exports WorkspaceSnapshot and adds the versioned metadata DTO, contract validation, same_binding comparison and serialization/negative tests.
+
+### Source review
+- The DTO carries version, workspace ID, relative path, file kind, byte length, optional SHA-256 and optional opaque platform identity. Validation requires version 1, nonblank workspace ID, strict relative path form, RegularFile kind, lowercase 64-character SHA-256 and nonblank identity.
+- same_binding compares version, workspace, path, file kind, byte length, digest and identity presence/value. Missing identity always fails comparison.
+- Tests cover valid contract, unsupported version, traversal/ambiguous paths, non-regular kinds, digest requirements, workspace/path/content binding changes, missing/different identity and camelCase serialization.
+- No blocking defect found in the DTO's stated metadata-only scope.
+- **Fail-closed API caveat:** same_binding does not itself call validate_contract on either input. Two identical but invalid snapshots (for example, an unsupported version or malformed digest with a non-empty identity) can still compare as same_binding=true. Callers must validate both snapshots before using this as a security binding check, or the helper should be changed to return false for invalid inputs. The current comment documents missing-identity behavior but not this precondition.
+- **Path-policy parity gap:** validate_contract checks empty/absolute/backslash/colon/NUL/empty/dot/dot-dot components, but does not reject control characters, trailing dot/space or Windows reserved device names. Descendant PR #31 hardens SnapshotCaptureRequest, but this contract validator remains less strict; ensure both layers share a compatible portable path policy before relying on serialized snapshots across platforms. Windows also reserves superscript COM¹/²/³ and LPT¹/²/³ aliases, including extension forms (Microsoft file-naming rules).
+- The contract is metadata-only. It cannot prove a snapshot was securely acquired, that file_identity is authentic, or that the file remains current/unchanged.
+
+### Validation and ancestry
+- Exact-head Rust Core Tests #44245349405 and Contract Validation #44245349643 completed successfully.
+- PR #25 is 5 commits ahead / 0 behind parent PR #24 head d160b4b414e3162ccd4dfe064b839028e409d661; merge base equals declared base. PR #24 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped DTO/contract review complete. Keep PR #25 draft/open pending explicit validation precondition for same_binding, portable path-policy parity between WorkspaceSnapshot and SnapshotCaptureRequest, independent security review and full ancestry review. No authorization or filesystem capability is provided by this contract.
