@@ -2917,7 +2917,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/windows-root-handle-proof` | PR #51 scoped design review completed; two findings resolved at specification level: handle-bound NTFS-only filesystem query and explicit rejection of selected mounted-folder roots; implementation proof/tests remain outstanding; full ancestry pending |
 | `security/windows-snapshot-acquisition-design` | PR #44 race-test finding resolved; code head `32bd557a422103e84cd3ae38e79fa1973a831282` uses deterministic channel handshake and asserts fail-closed `AcquisitionFailed` after atomic replacement changes link metadata. First attempt `c05dba3b` failed 89/1 due incorrect success expectation; corrected code passed Rust Core Tests #47485169870 (Ubuntu/Windows/macOS; Ubuntu 90/0) and Contract Validation #47485169854 on tested docs-inclusive head `e721995a20c33aa115feef18558c5b6a6465b98d`. Latest docs-only head `94ce517b222be04dd331958f2135c7d681904dad`; compare 9 ahead / 0 behind, merge base equals base; GitHub reports mergeable=true at latest poll despite ahead-only compare; keep draft/open pending separate Windows implementation gates. Review thread #6200848125 resolved; design doc updated through `94ce517b` |
 | `security/windows-superscript-device-names` | PR #48 scoped review completed against Microsoft reserved-name list; all six COM¹–COM³/LPT¹–LPT³ forms and extension cases covered; code-head Rust matrix + Contract Validation passed; latest docs-only head has no fresh workflow run observed; full ancestry and independent review pending |
-| `security/workspace-snapshot-adapter-contract` | Pending — branch-level source review not yet completed |
+| `security/workspace-snapshot-adapter-contract` | PR #29 exact head `700bdbd6422c07baa6d2849c38493d5f002f16e6` scoped type/trait review complete. CapturedWorkspaceSnapshot stores private metadata/bytes and validates contract, global cap, exact byte length and SHA-256 before construction; accessors read-only. Trait documents root-relative secure acquisition but is not itself secure. No blocking defect; raw path/limit later replaced by SnapshotCaptureRequest in #32. Contract #44246312995 + Rust #44246313012 passed. One commit ahead/0 behind PR #28, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `56688b3a72a53b8fe1e394d2c94d06ae6767f098`. Independent review/full ancestry pending |
 | `security/workspace-snapshot-adapter-research` | Pending — branch-level source review not yet completed |
 | `security/workspace-snapshot-contract-v1` | Pending — branch-level source review not yet completed |
 | `test/authority-artifact-verification-contract` | Pending — branch-level source review not yet completed |
@@ -3669,7 +3669,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/windows-root-handle-proof` — reconcile current head/review record
 - `security/windows-snapshot-acquisition-design` — reconcile current head/review record
 - `security/windows-superscript-device-names` — reconcile current head/review record
-- `security/workspace-snapshot-adapter-contract` — reconcile current head/review record
+- `security/workspace-snapshot-adapter-contract` — scoped type/trait review complete; payload validation distinct from secure acquisition; exact-head CI green; independent review pending
 - `security/workspace-snapshot-adapter-research` — reconcile current head/review record
 - `security/workspace-snapshot-contract-v1` — reconcile current head/review record
 - `test/authority-artifact-verification-contract` — reconcile current head/review record
@@ -6249,4 +6249,23 @@ Review PR #29 / `security/workspace-snapshot-adapter-contract` at exact live hea
 ### Repository-wide status
 - Live branch census remains 195 unique names; all 195 represented in tracker.
 - **All branches reviewed: NO.** The snapshot dependency chain has reviews through PR #30; PR #29 and many other branches remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #29 validated snapshot adapter boundary review
+
+- Re-fetched PR #29 at exact head `700bdbd6422c07baa6d2849c38493d5f002f16e6`; one-file diff adds CapturedWorkspaceSnapshot and WorkspaceSnapshotAdapter.
+- Confirmed private metadata/byte storage, constructor validation of contract/global cap/byte_length/SHA-256, and read-only accessors. The trait documentation requires platform-safe root-relative acquisition and adapter-derived identity while explicitly disavowing self-sufficient security.
+- No blocking defect found in the narrow type/trait addition. The trait's raw path/limit arguments are later replaced by SnapshotCaptureRequest in PR #32. The wrapper is not an authorization token, write capability, trusted root handle, immutable filesystem snapshot or proof of provenance.
+- Exact-head Rust Core Tests #44246313012 and Contract Validation #44246312995 passed.
+- PR #29 is one commit ahead / 0 behind parent PR #28 head `81a1593dff46d143948efe98da2ca59f2007b6f1`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent review pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `56688b3a72a53b8fe1e394d2c94d06ae6767f098`, updated coding-review row/queue and posted findings on PR #29.
+- Disposition: scoped type/trait review complete; keep PR #29 draft/open pending independent review and ancestry.
+
+### Next dependency-order task
+Review PR #28 / `security/snapshot-contract-builder` at exact live head `81a1593dff46d143948efe98da2ca59f2007b6f1`. Inspect contract builder fields, identity validation, path semantics, byte-length/digest construction and 10 MiB cap; compare with PR #27 and exact-head Rust/Contract CI. Update the security design and coding-review register, preserving the caller-supplied identity caveat.
+
+### Repository-wide status
+- Live branch census: 195 unique branches; all 195 represented in tracker.
+- **All branches reviewed: NO.** PR #28 and earlier dependencies plus many unrelated branches remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
