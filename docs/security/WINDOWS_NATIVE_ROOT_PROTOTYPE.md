@@ -305,3 +305,46 @@ The PR #131 exact-head rerun showed that PowerShell exited at the first mountvol
 ### mountvol argument preservation correction — 2026-12-06
 
 The related PR #131 Windows run #47607319212 reached the residual-mount guard after DiskPart detach: the first mountvol query reported the association, /D returned success, but the second query still reported it. The previous Start-Process helper joined/quoted a trailing-backslash mountpoint argument manually. This branch now uses .NET ProcessStartInfo.ArgumentList to pass the mountpoint and switch as distinct arguments, logs captured exit/output, and retains the fail-closed second query. Exact-head Windows CI is pending.
+
+
+## Independent static Windows x64 FFI / SDK contract review — 2026-12-06
+
+### ABI and function-shape comparison
+
+Compared the current Rust declarations in core/loco-core/src/windows_root_handle.rs with the Microsoft Learn definitions for UNICODE_STRING, OBJECT_ATTRIBUTES, IO_STATUS_BLOCK, NtCreateFile, FILE_ID_INFO and GetVolumeInformationByHandleW.
+
+- UNICODE_STRING field order and types match (USHORT Length, USHORT MaximumLength, PWSTR Buffer); the x64 size/alignment/offset assertions are consistent with that definition.
+- OBJECT_ATTRIBUTES field order and types match (ULONG, HANDLE, PUNICODE_STRING, ULONG, PVOID, PVOID); x64 size 48, alignment 8 and offsets 0/8/16/24/32/40 are consistent.
+- IO_STATUS_BLOCK's union of NTSTATUS/PVOID followed by ULONG_PTR Information matches the documented shape; x64 size 16, alignment 8 and Information offset 8 are consistent.
+- NtCreateFile's 11 parameters, order, pointer/scalar widths and NTSTATUS return match the user-mode winternl.h declaration. The Rust i64 pointer represents LARGE_INTEGER storage; extern "system" is appropriate for the Windows ABI.
+- FILE_ID_INFO is ULONGLONG VolumeSerialNumber followed by 16-byte FILE_ID_128; the asserted 24-byte x64 layout and the use of GetFileInformationByHandleEx FileIdInfo class 18 match the Win32 definition.
+- GetVolumeInformationByHandleW's HANDLE, WCHAR buffer, DWORD lengths and optional DWORD output pointers match the Win32 signature.
+- The code's use of synchronous I/O includes SYNCHRONIZE, and its code relies on the NtCreateFile return NTSTATUS rather than treating IO_STATUS_BLOCK as a success substitute. Microsoft documents that when an NtOpenFile/NtCreateFile-family call does not return STATUS_PENDING, the function return status is authoritative.
+
+No concrete ABI layout or parameter-order defect was found in this scoped static comparison. Compile-time assertions remain useful guards, not an SDK-header compile or independent certification.
+
+### Blocking contract ambiguity — OBJ_DONT_REPARSE in user-mode NtCreateFile
+
+The official general OBJECT_ATTRIBUTES reference documents OBJ_DONT_REPARSE: no reparse points are followed during name parsing, and encountering one returns STATUS_REPARSE_POINT_ENCOUNTERED. The user-mode NtCreateFile reference separately describes its Attributes parameter as zero or OBJ_CASE_INSENSITIVE; it does not list OBJ_DONT_REPARSE. The two official pages therefore remain inconsistent for this exact user-mode call.
+
+A Microsoft Q&A moderator's 2026-10-20 answer reports that Windows SDK 10.0.26100.0 winternl.h includes OBJ_DONT_REPARSE in OBJ_VALID_ATTRIBUTES, but the moderator explicitly states that the answer cannot establish a supported contract and that the namespace scope and filesystem-directory RootDirectory case remain undocumented. The Q&A answer is useful evidence about the header, not an authoritative Windows product-team ruling.
+
+The current Windows Server 2022/2025 x64 NTFS tests empirically demonstrate the tested behavior, including final and intermediate junction positive controls and exact STATUS_REPARSE_POINT_ENCOUNTERED denial. They do not resolve the function-specific documentation discrepancy or establish the behavior's supported scope across all Windows versions, filesystems, redirectors or filter drivers.
+
+### Review disposition
+
+- No confirmed ABI/layout/signature defect in the scoped static review.
+- Keep the OBJ_DONT_REPARSE contract/scope discrepancy as a blocking acceptance gate for production claims. Do not claim a universal or fully documented user-mode NtCreateFile guarantee.
+- Retain the current fail-closed path design, post-open reparse checks and exact runtime probes; do not replace this caveat with a claim that post-open metadata alone proves no traversal occurred.
+- Require an authoritative Windows product-team/Support answer or an explicit accepted support-scope decision before promoting the Windows native adapter beyond its bounded experimental/test status.
+- PR #53 remains draft/open and unaccepted. Full resolved-tree ancestry review and exact-head Rust/Contract validation remain separate gates.
+
+### Microsoft references reviewed
+
+- NtCreateFile (winternl.h): https://learn.microsoft.com/windows/win32/api/winternl/nf-winternl-ntcreatefile
+- OBJECT_ATTRIBUTES (ntdef.h): https://learn.microsoft.com/en-us/windows/win32/api/ntdef/ns-ntdef-_object_attributes
+- UNICODE_STRING (ntdef.h): https://learn.microsoft.com/en-us/windows/win32/api/ntdef/ns-ntdef-_unicode_string
+- IO_STATUS_BLOCK (wdm.h): https://learn.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/ns-wdm-_io_status_block
+- FILE_ID_INFO (winbase.h): https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_info
+- GetVolumeInformationByHandleW: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationbyhandlew
+- Microsoft Q&A moderator discussion: https://learn.microsoft.com/en-us/answers/questions/6042974/is-obj-dont-reparse-supported-in-object-attributes
