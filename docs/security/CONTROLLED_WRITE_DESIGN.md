@@ -644,3 +644,34 @@ Validation status: the pre-adjustment exact-head run #47392050946 passed all fiv
 - Remediated in workflow commit `f89b843aae16f877174f009ac50f75dd502f6732`: both trigger filters now include `**/Cargo.toml`, `**/Cargo.lock`, `**/rust-toolchain*`, and `**/.cargo/**`, in addition to the existing source/package/workflow paths.
 - Remaining gates: actions still use mutable major-version tags and the Rust toolchain still floats on `stable`; these must be coordinated with immutable action pinning and a pinned compiler before trusted-main release use. The workflow builds and packages binaries but does not sign them, attest provenance, verify runtime integrity, or authorize launch. PR artifacts remain untrusted.
 - Validation: the successful run above is for the pre-remediation head. No exact-head workflow run is claimed for `f89b843...`; trigger-filter remediation remains CI-pending. PR #140 remains draft/open. Its declared base is `docs/protocol-v2-production-integration-gap`; no integration or merge is performed by this review.
+
+
+
+## Contract-stack ancestry and resolved-tree review — 2026-12-06
+
+### Commit graph findings
+
+- The live `architecture/polyglot-foundation` head is `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8`; live `build/authority-native-artifact-matrix` head is `d5133c1e58e54982173035c223a993d6eab8b09f`. They share merge base `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`. The artifact-matrix branch is 517 ahead / 2 behind the architecture branch; the reverse comparison is 2 ahead / 517 behind. The architecture-only delta is documentation in `docs/security/POLYGLOT_THREAT_MODEL.md` (11 added lines).
+- PR #10 head `c0dc08949f75d055f48c2b68cf2e67d490123136` is 16 ahead / 2 behind its declared architecture parent, diverged at `e5baf884...`. Its own commit chain starts at `e5baf884...`, not at the current architecture head. Its first six contract commits end at `a9fc23f1906fd002ad99fe0e51579052d76fe57c`.
+- The artifact-matrix branch and PR #10 head share the later merge base `a9fc23f...`. Relative to that base, artifact-matrix is 511 ahead and PR #10 is 10 ahead. The ten PR #10-only commits (in order) are `4443d310`, `6c574624`, `13e2a4a3`, `c5db47b2`, `1ff77898`, `5fc0cfe6`, `507537df`, `9fbe6310`, `9ed6d8d4`, and `c0dc0894`. They update the proposal path lexical filter, expiry/challenge schema semantics, audit metadata bounds, and contract documentation/example. The read-file and patch examples are byte-identical to the artifact-matrix tree.
+- PR #183 head `9aa97094458bfcd89d1f6d68eea6263311136693` shares merge base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3` with artifact-matrix. It is 17 ahead / 4 behind the live artifact-matrix parent; its unique delta modifies the security-decision schema, Python schema tests, Rust DTO and this design document. The four parent-only commits must be preserved.
+- PR #10 and PR #183 are not direct descendants of one another. From PR #10 head to PR #183 head, the compare is diverged: PR #183 is 524 ahead / PR #10 is 10 ahead from common ancestor `a9fc23f...`. Do not retarget one branch or cherry-pick a partial patch without preserving both histories and checking the combined tree.
+
+### Proposed integration order (not yet executed)
+
+1. Use the current artifact-matrix head as the integration foundation because it contains the Rust implementation, consumer tests and current CI workflow stack on which PR #183 was built.
+2. Preserve the two architecture-parent-only commits, including the 11-line threat-model update, in the integration ancestry/tree.
+3. Apply PR #10's ten unique contract commits in order, retaining its stricter action-proposal path filter, expiry/challenge conditions and audit-event detail limits. Preserve its approval-required example; its two action proposal examples are already identical in the foundation tree.
+4. Apply PR #183's required-message and 2,000 Unicode-scalar corrections to the resulting security-decision schema and Rust/Python consumer contract. Do not replace PR #10's stronger expiry conditions with the older artifact-matrix schema or PR #183's pre-expiry schema.
+5. Validate the exact resolved tree with Draft 2020-12 schema checks using `FormatChecker`, Python schema tests, Rust DTO tests and TypeScript consumer contract tests. Add Rust runtime path adversarial cases for Windows ADS/device namespace handling; the schema regex remains only an early lexical filter.
+
+### Additional integration blocker — expiry required by schema, optional in Rust
+
+- PR #10's current `security-decision.schema.json` requires `expiresAt` for every decision and documents that every decision expires.
+- The artifact-matrix Rust `SecurityDecisionContract`, including the current PR #183 implementation, still represents `expires_at` as `Option<String>`. Its `optional_wire_fields_are_omitted_when_absent` test explicitly verifies serialization without `expiresAt`.
+- Therefore, simply applying PR #183's message/length fix to PR #10's schema would leave a second wire-shape mismatch: Rust can emit a response that the resolved schema rejects.
+- Before integration acceptance, either make expiry mandatory in Rust DTOs/constructors/callers and reject missing expiry on inbound and outbound paths (the documented PR #10 contract), or deliberately revise the schema and normative documentation together if expiry is no longer required. Do not silently retain the mismatch. Review finding posted to PR #10 in comment [#7456783099](https://github.com/Veeresh-11/Loco-Agent/pull/10#issuecomment-7456783099).
+
+### Status
+
+This is an ancestry and resolved-tree planning review, not a merged implementation. No branch was rebased, retargeted, force-updated or merged. PR #10 and PR #183 remain draft/open. Exact-head CI on PR #183's custom serializer implementation is still absent; no combined-tree CI is claimed. Independent security review remains required. No privileged authorization, write, patch or command capability is added.
