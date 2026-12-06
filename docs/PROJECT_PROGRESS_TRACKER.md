@@ -2897,7 +2897,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/snapshot-capture-trust-boundary-audit` | Pending — branch-level source review not yet completed |
 | `security/snapshot-contract-builder` | Pending — branch-level source review not yet completed |
 | `security/snapshot-identity-captured-length` | Pending — branch-level source review not yet completed |
-| `security/snapshot-mutation-detection` | Pending — branch-level source review not yet completed |
+| `security/snapshot-mutation-detection` | PR #40 exact head `450f2968af7294a8d8f2e8a92cd2779aede630db` scoped source review complete. openat2 BENEATH/NO_SYMLINKS/NO_MAGICLINKS, regular-file/single-link checks, bounded read and before/after descriptor metadata dev/ino/len/nlink/mtime+ns/ctime+ns reviewed; no blocking defect. Metadata remains best-effort/non-atomic; captured-byte digest authoritative. Contract #44249187613 + Rust #44249187547 passed (Ubuntu/macOS/Windows). Two commits ahead/0 behind PR #39, merge base equal, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `4273342bc1d4df70acd81b2b7384d14431ea9247`. Independent review/full ancestry pending |
 | `security/snapshot-mutation-detection-tests` | PR #41 exact head `1c57f24a236ef945076060dd440d7841abdf360c` scoped review complete. Extracted metadata_matches preserves dev/ino/len/nlink/mtime+ns/ctime+ns checks; tests cover changed length and unchanged metadata. No blocking defect; non-blocking coverage gap: timestamp-only/same-length mutation branches not independently exercised. Contract #44249401474 + Rust #44249401424 passed (Ubuntu/macOS/Windows); Ubuntu suite 89/0/0. One commit ahead/0 behind PR #40, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `cc65add2c8c72990281c015666368f8a2cbaaefa`. Keep draft; independent review and full ancestry pending |
 | `security/snapshot-payload-validation` | Pending — branch-level source review not yet completed |
 | `security/snapshot-rename-race-assert-success` | PR #43 exact head `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca` scoped review completed. Added successful-capture counter, but shared-start Barrier does not prove successful capture overlaps writer activity; writer may finish 100 renames before reader runs. Test-oracle gap, not production defect. Contract #44249713422 + Rust #44249713472 passed; Linux stress test passes but does not prove overlap. One commit ahead/0 behind PR #42, merge base equal; mergeable=true. Finding in CONTROLLED_WRITE_DESIGN.md at `458a4030b8e9f41ae8b352093608c77d3dfbf6ca`. Keep draft pending deterministic overlap proof and independent review |
@@ -3649,7 +3649,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/snapshot-capture-trust-boundary-audit` — reconcile current head/review record
 - `security/snapshot-contract-builder` — reconcile current head/review record
 - `security/snapshot-identity-captured-length` — reconcile current head/review record
-- `security/snapshot-mutation-detection` — reconcile current head/review record
+- `security/snapshot-mutation-detection` — scoped source review complete; best-effort metadata limitation retained; exact-head CI green; independent review pending
 - `security/snapshot-mutation-detection-tests` — scoped review complete; metadata helper/tests reviewed; non-blocking timestamp-only coverage gap; exact-head CI green; independent review pending
 - `security/snapshot-payload-validation` — reconcile current head/review record
 - `security/snapshot-rename-race-assert-success` — scoped review complete; deterministic capture/writer overlap proof pending; exact-head Contract/Rust CI green; independent review pending
@@ -6033,4 +6033,24 @@ Review parent PR #40 / `security/snapshot-mutation-detection` at exact live head
 ### Repository-wide status
 - Live branch inventory: 195 unique names; 195 names represented in tracker; zero missing.
 - **All branches reviewed: NO.** Branches #40–#43 are a scoped subset; many code-bearing and documentation branches remain pending exact-head/ancestry review and independent security approval.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #40 Linux snapshot mutation detection review
+
+- Re-fetched PR #40 at exact head `450f2968af7294a8d8f2e8a92cd2779aede630db`; its two-commit unique change modifies only `core/loco-core/src/linux_snapshot_adapter.rs`.
+- Re-read the complete capture path. It uses openat2 relative to the retained root with BENEATH/NO_SYMLINKS/NO_MAGICLINKS, requires a regular file, rejects multi-link files, enforces request/global byte limits, reads at most limit+1, and obtains metadata again from the same opened descriptor after the read.
+- The before/after comparison checks dev, ino, len, nlink, mtime seconds/nanoseconds and ctime seconds/nanoseconds. The File is borrowed mutably during read so it remains available for post-read metadata. No blocking defect found in this scoped implementation.
+- Security limit remains explicit: this metadata comparison is best-effort and not an atomic snapshot guarantee. It cannot be promoted into proof against every same-length in-place mutation or filesystem timestamp-resolution behavior. The digest remains authoritative for the bytes actually captured; no write/fallback capability is added.
+- Exact-head Contract Validation #44249187613 and Rust Core Tests #44249187547 passed; Ubuntu, macOS and Windows matrix jobs succeeded.
+- PR #40 is 2 commits ahead / 0 behind parent PR #39 head `4e50bc372ba1c3ea27a525737da2712fe09e4118`; merge base equals declared base. PR #39 remains open/draft. No formal reviews or inline threads; GitHub reports mergeable=true. Independent security review remains pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `4273342bc1d4df70acd81b2b7384d14431ea9247`, updated the existing coding-review row/queue, and posted scoped findings on PR #40.
+- Disposition: scoped source review complete; keep PR #40 draft/open pending independent review and full ancestry review. Retain best-effort/non-atomic caveat.
+
+### Next dependency-order task
+Review PR #39 / `security/fifo-snapshot-rejection-test` at exact live head `4e50bc372ba1c3ea27a525737da2712fe09e4118`. Inspect FIFO creation/cleanup, O_NONBLOCK behavior, file-type rejection and the possibility of blocking before/after open; verify exact-head Rust/Contract CI and compare with PR #38. Update the Linux snapshot security evidence and coding-review register. Keep the metadata and rename-race limitations distinct.
+
+### Repository-wide status
+- Live branch census: 195 unique branch names; all 195 names represented in tracker; zero missing.
+- **All branches reviewed: NO.** The snapshot branch chain is a small subset; many other branch rows remain pending exact-head review, ancestry and independent security assessment.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
