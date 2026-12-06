@@ -5088,7 +5088,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/project-progress-tracker` | `fc69a936f6635c93ffab072761901a13d3349953` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `68bf231f7987637f6e69b9a002c776cbe41c8128` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -5218,11 +5218,11 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/windows-file-id-info` | `20f4a792a407835d07bc76b093b4c3406e4d7598` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `security/windows-native-root-prototype` | `63f999c9143a9b4b817415a49ce67bec3554081e` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `security/windows-ntfs-allowlist` | `31f5db7455da188ef00997a4c37280049e01e826` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
-| `security/windows-path-validation-cases` | `bcd3fc27c00bf2adc60cf4c6c2f323930750c5d9` | Scoped source review performed; deterministic replacement test strengthened to require the exact just-installed A/B generation; Contract Validation #47646073192 passed and Rust Core Tests #47646073308 is running. 9 ahead / 1 behind live base, diverged; PR #45 draft/open, independent review pending. |
+| `security/windows-path-validation-cases` | `bcd3fc27c00bf2adc60cf4c6c2f323930750c5d9` | PR #45 scoped current-head source review complete. Deterministic replacement capture asserts the exact installed generation. Exact-head Contract Validation #47646073192 passed; Rust Core Tests #47646073308 passed all Ubuntu/macOS/Windows jobs. Compare 9 ahead / 1 behind live base, diverged; draft/open, independent security review and ancestry reconciliation pending. |
 | `security/windows-root-handle-acquisition-gate` | `a4479cdf55f4d1147c38e23d1cfdfade132e9519` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `security/windows-root-handle-proof` | `25fad5b61eea19113c4e2f11b216765024cf07ad` | Current-head design review complete: root acquisition spec covers handle-bound NTFS and selected-mounted-root rejection; fixed malformed Markdown adversarial-matrix row; no implementation code in this branch; ancestry 11 ahead / 3 behind live Linux-root base; PR #51 remains design-only, implementation proof and independent Windows review pending |
 | `security/windows-snapshot-acquisition-design` | `94ce517b222be04dd331958f2135c7d681904dad` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
-| `security/windows-superscript-device-names` | `556b740df65b51841acb44c5cfe6bf7fd7f7744f` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
+| `security/windows-superscript-device-names` | `2339ed37f53022e183706cd8759414080ac709f6` | PR #48 scoped two-file review complete at source head `556b740...`: all six COM/LPT superscript reserved names and extension matching verified; no blocking defect. Exact-source-head Contract Validation #47472183168 and Rust Core Tests #47472183234 passed. Review recorded in `docs/security/WINDOWS_SUPERSCRIPT_DEVICE_NAMES.md`; documentation-only follow-up is current branch head. Clean ancestry 4 ahead / 0 behind declared base; draft/open, independent review pending. |
 | `security/workspace-snapshot-adapter-contract` | `56688b3a72a53b8fe1e394d2c94d06ae6767f098` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/workspace-snapshot-adapter-research` | `995642104207e7f67b1ceba1ac654430cb87c170` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/workspace-snapshot-contract-v1` | `28bd2ed3d63fbc0b83e8b18bebf503d972b58709` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
@@ -5255,6 +5255,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `test/windows-sdk-abi-probe` | `e8ad9e7925d31c399d00e16d8d586fd27d176520` | Current retained-head scoped review complete; PR #117 merged; exact nine-job Rust run #45358492846 passed, including MSVC ABI probe, both Windows 121-test suites and real NTFS mount fixture/teardown; no C-probe defect found; push path filter omits `scripts/windows-*.c` (follow-up); branch 0 ahead / 27 behind declared base; independent native security approval still pending |
 | `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `test/windows-volume-mountpoint-coverage` | `9cdea67da8f5331254fec2141458a36c4c6a152b` | Lexical root-admission test reviewed; current head `9cdea67`; real selected-mounted-root factory test passed on both Windows runners in PR #131 run #47606128322; teardown failed and was corrected, awaiting rerun. |
+| `design/runtime-security-decision-freshness-v1` | `b2e719784470fc9c6c9876306cb0f3f195fe95c5` | PR #198 design-only branch; scoped document review only, no runtime implementation. Awaiting policy-owner decisions on time trust model/TTL and independent security review; 1 commit ahead / 0 behind PR #197 candidate; draft/open. |
 
 
 ## Follow-up execution — exact-count privileged-operation baseline and full branch queue reconciliation (2026-12-05)
@@ -7323,3 +7324,44 @@ The cross-branch blocker identified in the previous continuation was implemented
 5. Keep secondary audit, PR consolidation and branch cleanup scheduled after implementation orders 0–9 are complete.
 
 **Execution result:** A scoped PR #197 code review and current-head CI verification were completed earlier in this continuation. The next planned runtime freshness task has been advanced to a design-only draft PR #198 with a clean one-file diff. Runtime implementation remains blocked on the explicit time-trust/TTL policy decision and independent review. Branch-review completion remains **NO**.
+
+
+## Continuation — current branch census, PR #45 completion, and PR #48 coding review — 2026-12-06
+
+### Live branch inventory and Coding Review register
+
+- Re-enumerated the complete live branch list through all three GitHub pages: **200 unique live branches**.
+- The current full Coding Review register had 199 rows. Added the previously missing live branch `design/runtime-security-decision-freshness-v1`; the refreshed register now has **200 unique rows, 0 missing, 0 stale** names.
+- Refreshed the current rows for `security/windows-path-validation-cases`, `security/windows-superscript-device-names`, and the tracker self-row. PR #48's branch head advanced only because its security note now records this review; the source code head remains `556b740df65b51841acb44c5cfe6bf7fd7f7744f`.
+- **All branches reviewed: NO.** All 200 live branch names are now represented, but many rows remain pending exact-live-head source review, inherited-finding disposition, exact-head CI, ancestry/unique-commit reconciliation and independent security review. A complete inventory is not a completed code review.
+
+### PR #45 — Windows portable snapshot path validation
+
+- Re-fetched the exact current source head `bcd3fc27c00bf2adc60cf4c6c2f323930750c5d9`.
+- Re-reviewed the deterministic atomic replacement/capture test, portable path rejection tests and security note. The deterministic phase now requires the exact A/B payload generation installed immediately before each capture; it no longer accepts a stale prior inode merely because the payload is internally consistent.
+- Exact-head Contract Validation [#47646073192](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47646073192) passed.
+- Exact-head Rust Core Tests [#47646073308](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47646073308) passed all three platform jobs: Ubuntu, macOS and Windows.
+- Current base compare: 9 ahead / 1 behind, diverged at `1c57f24a236ef945076060dd440d7841abdf360c`. GitHub reports mergeable=true, but PR #45 remains draft/open; independent review and ancestry reconciliation remain pending.
+
+### PR #48 — superscript Windows device-name validation
+
+- Reviewed the exact source head `556b740df65b51841acb44c5cfe6bf7fd7f7744f`, both changed files, validator and regression tests.
+- No blocking defect was found in the unique delta. The validator includes COM¹/²/³ and LPT¹/²/³, retains the ASCII reserved-name list, matches the stem before an extension and preserves the superscript code points while uppercasing the ASCII prefix.
+- Exact-source-head Contract Validation [#47472183168](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47472183168) passed; Rust Core Tests [#47472183234](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47472183234) passed.
+- Compare with declared base `security/portable-invalid-character-tests`: 4 ahead / 0 behind, clean merge base, two-file code/docs delta. PR #48 remains draft/open pending independent security review.
+- Posted scoped review comment [#7457233315](https://github.com/Veeresh-11/Loco-Agent/pull/48#issuecomment-7457233315) and appended the exact-head review evidence to `docs/security/WINDOWS_SUPERSCRIPT_DEVICE_NAMES.md`. The documentation-only commit advanced the branch to `2339ed37f53022e183706cd8759414080ac709f6`; CI evidence above applies to the unchanged source head, not a claim of a new run on the docs-only commit.
+
+### PR #198 — runtime freshness design
+
+- Kept PR #198 draft/open. It remains design-only and blocked on policy decisions for the clock trust model, decision TTL, challenge/decision consumption, restart/recovery and clock-skew semantics. No runtime timestamp or expiry behavior was implemented.
+- Added its live branch to the Coding Review register as a design-only scoped review; this does not count as a completed runtime code review.
+
+### Next execution order
+
+1. Continue from the updated 200-row Coding Review register with the next pending security branch; inspect exact current source delta, inherited findings, exact-head workflows and ancestry before marking a row reviewed.
+2. Keep PR #45 and PR #48 draft until independent security review and ancestry disposition are complete. Do not merge based solely on green tests.
+3. Resolve PR #198 policy decisions with the owner/reviewer before runtime freshness implementation. Do not invent a TTL or treat a process-local clock as persistent rollback-resistant time.
+4. Continue the unresolved protocol-v2 freshness integration and PR #183 exact-head CI issue separately.
+5. Complete implementation orders 0–9, then schedule the secondary repository-wide PR/branch audit. Only after that audit should superseded PRs be closed and branches cleaned up.
+
+**Execution result:** Full live branch enumeration completed: 200/200 names reconciled into the Coding Review register. PR #45 exact-head Contract Validation and Rust Core Tests passed; PR #48 received a scoped two-file review with no blocking defect and exact-source-head Contract/Rust workflows green. **All branches reviewed remains NO** because the majority of the 200 register rows still require their own evidence-backed review and disposition. No PR merged/closed and no branch deleted.
