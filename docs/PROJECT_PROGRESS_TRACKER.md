@@ -2873,7 +2873,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/npm-audit-report` | Pending — branch-level source review not yet completed |
 | `security/npm-lockfile-reconciliation` | Pending — branch-level source review not yet completed |
 | `security/npm-semver-remediation` | Pending — branch-level source review not yet completed |
-| `security/patch-proposal-validation` | Pending — branch-level source review not yet completed |
+| `security/patch-proposal-validation` | PR #22 exact head `37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7` scoped prototype review complete. 1MB cap, expected SHA-256 syntax/target-byte binding, binary rejection, basic relative target and header binding reviewed. Initial version did not enforce single file/hunk or hunk counts/content; descendant #23 adds strict checks. /dev/null create/delete headers allowed. Validation only; no apply/write/auth/race protection. Contract #44243970759 + Rust #44243970870 passed. Four commits ahead/0 behind PR #21, mergeable=true. Evidence in core/loco-core/README.md at `a646eaaaa349a34e7742c4dff287f580aa4067e5`. Independent review/full ancestry pending |
 | `security/persistent-approval-replay-store` | Pending — branch-level source review not yet completed |
 | `security/persistent-approval-retention` | PR #89 exact head `5e2e28b1a09a1a421bb62bba64ee5f084b32f1f9`; review #6202254240. Persistent rows capped 4096; cleanup max 256 consumed/expired/old-epoch rows per issuance in IMMEDIATE transaction; cache cap 1024; transaction→cache lock order; commit failure removes cache. Rust #45326697672 and Contract #45326697669 passed. Blocking: issue()/consume() sample wall/monotonic clocks before IMMEDIATE lock; five-second busy wait can make expiry/cleanup stale. Descendant #90 moves samples post-lock and adds synchronized lock-wait tests; #90 macOS CI still cancelled/incomplete. 4 ahead / 0 behind base `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`, mergeable=true. Keep draft/open; not independently accepted |
 | `security/platform-authenticator-review` | Pending — branch-level source review not yet completed |
@@ -3625,7 +3625,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/npm-audit-report` — reconcile current head/review record
 - `security/npm-lockfile-reconciliation` — reconcile current head/review record
 - `security/npm-semver-remediation` — reconcile current head/review record
-- `security/patch-proposal-validation` — reconcile current head/review record
+- `security/patch-proposal-validation` — scoped prototype review complete; strict envelope follow-up #23 reviewed separately; exact-head CI green; independent review pending
 - `security/persistent-approval-replay-store` — reconcile current head/review record
 - `security/persistent-approval-retention` — reconcile current head/review record
 - `security/platform-authenticator-review` — reconcile current head/review record
@@ -6397,4 +6397,24 @@ Review PR #23 / `security/strict-unified-diff-validation` at exact live head `0f
 ### Repository-wide status
 - Live branch census: 195 unique names; all 195 represented in tracker.
 - **All branches reviewed: NO.** PR #23 and earlier security foundations plus other branch families remain pending.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #22 bounded patch proposal validator review
+
+- Re-fetched PR #22 at exact head `37ea33ffe9be17b1fdbd2bd3f4095556e376a0d7`; three-file diff adds the validator module/export and README scope note.
+- Confirmed 1 MB patch cap, required 64-character hex expected digest, comparison against supplied target bytes, binary patch rejection, basic relative-target lexical checks and diff/unified header binding.
+- Initial validator only required the presence of file/hunk headers; it did not enforce single-file/single-hunk shape or hunk line-count/content consistency. Descendant PR #23 adds these strict checks and regression tests. The initial prototype permits /dev/null create/delete header forms (but not both).
+- No blocking defect found within the initial prototype's limited scope. It does not apply patches, write, authorize or prevent filesystem races.
+- Exact-head Contract Validation #44243970759 and Rust Core Tests #44243970870 passed.
+- PR #22 is 4 commits ahead / 0 behind parent PR #21 head `3848db1aa6989d36ec32e7b98a2ebce1ecdc2416`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent review pending.
+- Updated `core/loco-core/README.md` at commit `a646eaaaa349a34e7742c4dff287f580aa4067e5`, updated coding-review row/queue and posted findings on PR #22.
+- Disposition: keep PR #22 draft/open pending independent review and ancestry.
+
+### Next dependency-order task
+Review PR #21 / `security/rust-audit-event-dto` at exact live head `3848db1aa6989d36ec32e7b98a2ebce1ecdc2416`. Inspect AuditEvent DTO field types/enums, validation limits, serde wire shape, secret-redaction caveat, timestamp semantics and tests; compare with PR #20 and exact-head Rust/Contract CI. Update the audit security evidence and coding-review register; do not treat DTO validation as redaction or authorization.
+
+### Repository-wide status
+- Live branch census: 195 unique names; all 195 represented in tracker.
+- **All branches reviewed: NO.** PR #21 and earlier security foundations plus other branch families remain pending.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
