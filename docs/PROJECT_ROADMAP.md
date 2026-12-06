@@ -1135,3 +1135,39 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 6. Obtain independent native/security and dependency reviews separately; reconcile parent stacks and complete secondary audit before cleanup.
 
 **Execution result:** PR #182 exact-current-head source, fixture, tests, CI wiring and ancestry were reviewed. No blocker in the vector set; a TypeScript u64-domain hardening follow-up and missing exact-head CI remain. Branch inventory refreshed. **All branches reviewed: NO.** No PR was merged/closed, no branch deleted, and no production capability was enabled.
+
+
+## Current-head review and branch census refresh — 2026-12-06
+
+### PR #183 — required security-decision message
+- Reviewed exact current head `b38d38a63c0e0afdb1ecaae6643309556a2b2985` across all four changed files: JSON Schema, Python schema test, Rust `SecurityDecisionContract` DTO/test, and controlled-write design note.
+- No blocker in the narrow required-field change: schema now requires `message`; Python schema validation and Rust serde both reject omission; optional `expiresAt` and `approvalChallenge` remain optional.
+- The repository tree at this head contains no TypeScript security-decision validator/client, so no TS parity claim is made. Verified schema ↔ Python validator test ↔ Rust DTO only.
+- Follow-up parity gap: schema allows `message` up to 2,000 characters; Rust accepts an unrestricted `String`; both accept empty. No explicit empty, whitespace-only, Unicode whitespace, 2,000/2,001, or non-BMP length-boundary tests. Decide whether non-empty bounded text is normative; if yes, align Rust/schema, define Unicode scalar-value vs UTF-8-byte length semantics, and add shared boundary vectors. If no, document presence/string-type-only semantics. This is outside the narrow required-field correction and is not a blocker to that correction.
+- Exact current head has only GitGuardian Security Checks success, run #145700099805; no exact-head Contract Validation or Rust Core Tests run. Earlier Contract Validation #47474190868, Rust Core Tests #47474190863 (9/9 jobs), and Authority Native Artifact Builds #47474190938 ran on code head `311fd2d879d7afe32ce09261ab428b6be1bf223f`; subsequent commits are documentation-only, so these results remain relevant to unchanged source/tests but are not exact-current-head runs.
+- Declared base comparison: 7 ahead / 0 behind. Live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`: 7 ahead / 4 behind; merge base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; GitHub reports mergeable=false/dirty. No independent review approval or inline review thread. Scoped review comment #7452178105. Keep PR #183 draft/open; no merge.
+- This is an author-associated scoped review, not independent security acceptance; the change does not authenticate decisions or authorize privileged operations.
+
+### Refreshed branch census
+- Refetched both pages of branches and all-state PR records on 2026-12-06: **193 branches**, **189 PR records**, **184 exact branch-head/PR-head matches**, **9 branches without an exact current PR-head match**. Matching is inventory only; it does not establish code review. Prior review evidence applies only to the exact SHA recorded by that review.
+- **All branches reviewed: NO.** The nine unmatched/stale-head branches are:
+  1. `ci/native-filesystem-platform-matrix` — current SHA `480ac803f27096606724b09a6cb49918a32ca53e`; PR #113 is closed at stale SHA `6411f55e71497e7484ca368a38f3781106ba024a`.
+  2. `design/authority-approval-issue-consume-contract` — SHA `25c15b442f1afa2994caed2039b7735a5cff9bfa`; no PR head match.
+  3. `feat/macos-bulk-firmlink-preflight-rebase` — SHA `bf2d918a761f8b2ef5f93316674f293a63046e80`; no PR head match.
+  4. `fix/typescript-sidecar-ci-scope` — SHA `590ba5c5462223b21e85e6484357f7fbbed32e81`; no PR head match.
+  5. `impl/authority-approval-protocol-v21-rebased` — SHA `8f5bdc351896962d052058353cdf33acf88e1aa5`; no PR head match.
+  6. `main` — SHA `c98d26655656cd516a83500c0dfc76cce395e835`; no PR head match (mainline baseline, not a feature PR).
+  7. `security/approval-snapshot-binding` — SHA `94f73c4163f2e9e3fa520e780b00f77cf4d65309`; no PR head match.
+  8. `test/linux-tmpfs-workspace-root` — current SHA `27e565bd3da80b797766ad2cb27aad648e7416b3`; PR #118 is closed at stale SHA `10474957bcd2d804757e7f7bd526c433a8a1b5c2`.
+  9. `test/windows-sdk-abi-probe` — current SHA `e8ad9e7925d31c399d00e16d8d586fd27d176520`; PR #117 is closed at stale SHA `34392a1594160fa616944d6e8aca5e64dd640471`.
+- Add the nine branches above to the outstanding coding-review ledger. Prioritize `security/approval-snapshot-binding`, `design/authority-approval-issue-consume-contract`, `impl/authority-approval-protocol-v21-rebased`, and `fix/typescript-sidecar-ci-scope`; then review the macOS firmlink rebase and native CI branch, followed by the Linux tmpfs and Windows SDK stale-head deltas. Review only the exact current SHA and compare with the appropriate parent/base before proposing any PR or cleanup. Do not create duplicate PRs for `main`.
+
+### Updated coding-review queue
+1. PR #177 follow-up — synchronously snapshot the complete proposal before the first await; add cold-start mutation-window regression; run TypeScript CI on exact updated head.
+2. PR #178 follow-up — bound JSON object-member accounting; add positive sibling-scope and array-object tests; run Rust Core Tests and Contract Validation on exact updated head.
+3. PR #182 follow-up — define/enforce TypeScript u64 input domain with Python/Rust parity; validate Python/Jest CI on exact current head.
+4. PR #183 follow-up — decide normative empty/message length semantics; align Rust/schema and shared tests if bounded/non-empty is required; rerun Contract Validation and Rust Core Tests on exact current head.
+5. Review unmatched/stale-head branches listed above, prioritizing approval, sidecar and native filesystem boundaries.
+6. Obtain independent native/security and dependency reviews separately; reconcile parent stacks and complete secondary audit before cleanup.
+
+**Execution result:** PR #183's current-head required-field correction reviewed; no blocker in that narrow change. Follow-up empty/length/Unicode parity issue recorded. Current-head CI, mergeability and independent-review gates remain open. Branch census refreshed; **all branches reviewed: NO**. No PR was merged/closed and no branch deleted.
