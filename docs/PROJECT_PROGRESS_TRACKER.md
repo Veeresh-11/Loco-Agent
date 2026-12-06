@@ -4577,7 +4577,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | Scoped protocol/schema review complete; exact-head Contract Validation #47492746655 green; live base diverged 10/4; live head advanced; exact-head delta review pending |
 | `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | Scoped exact-head documentation review complete; RAG stat/read correction verified against source; transitive audit, static regression gate, retained-handle bounded reads and independent review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
-| `docs/project-progress-tracker` | `859da8830aba983fb6850550b1759d68b4d2da11` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
+| `docs/project-progress-tracker` | `cae5803b7b47c5140e2afac636d4dcb09ae40e5f` | Tracker self-row records the immediately preceding tracker commit; refresh after each tracker update |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/tracker-mainline-reconciliation` | `b1b2ebd8035fbed2e966db971c4fc5a751af5613` | Live head advanced from 318c8ae5e5 to b1b2ebd8035fbed2e966db971c4fc5a751af5613; pending exact-head unique-delta review, CI and ancestry refresh |
 | `feat/macos-bulk-firmlink-preflight` | `d4b5674c0f520fc0264fa8ca858ef038d7796820` | Live head advanced from 54fb2fe35a to d4b5674c0f520fc0264fa8ca858ef038d7796820; pending exact-head unique-delta review, CI and ancestry refresh |
@@ -4635,7 +4635,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `test/windows-preexisting-share-conflict` | `94cf0ee88fb34b211b6ba373a0dd78dae854e880` | Pending: refresh exact-head review |
 | `test/windows-real-volume-mountpoint` | `cefa258e8255bd79d4ce0fdf583fb70db097c210` | Cleanup masking finding remediated at workflow `9f0fbc8...`; Contract Validation #47553923034 passed; Rust Core Tests #47553923039 attempt 3 passed Ubuntu/macOS/Windows; Windows dedicated secondary-volume test passed and detach, residual-mount, workspace-delete and VHDX-delete checks all passed; independent native review pending |
 | `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Pending: refresh exact-head review |
-| `test/windows-volume-mountpoint-coverage` | `5d8f119d55e82bcf56b37432e783157ea67cef20` | Current-head review refreshed at code head `1eabf593...`; exact-head Rust #47554115422 passed Ubuntu/Windows/macOS, Contract #47554115347 passed; Windows log confirms lexical test and 103 passing tests; real selected-mounted-root product resolver/adapter test remains pending; live base diverged 6 ahead / 4 behind, mergeable=false; independent review pending |
+| `test/windows-volume-mountpoint-coverage` | `9cdea67da8f5331254fec2141458a36c4c6a152b` | Current-head product-path review: lexical root test passed exact source-head Rust #47554115422 / Contract #47554115347; inspected `workspace_fs.rs` (not wired, path-based TOCTOU) and contract-only `workspace_snapshot.rs`; no product path-to-volume resolver/adapter wiring exists; real selected-mounted-root integration remains blocked on implementing resolver and privileged two-volume test; live base diverged 7 ahead / 6 behind, mergeable=false; independent review pending |
 | `fix/windows-ffi-abi-push-trigger` | `e167e1395b5feb541c81f341a64c3b02b04bf799` | Focused PR #191; adds `scripts/windows-*.c` to main push path filter; exact-head Rust Core Tests #47603965534 passed all 9/9 matrix jobs including Windows 2022/2025; 2 ahead / 0 behind base, mergeable=true; push-only trigger verification pending |
 
 ### Next execution order
@@ -6167,4 +6167,31 @@ Poll exact-head PR #70 runs #47553923039 and #47553923034; once complete, inspec
 4. Continue independent Windows-native API/FFI/ABI/NTSTATUS/IOSB/`OBJ_DONT_REPARSE` review.
 5. Merge PR #191 only after the required review/merge process; then run a push-only Windows C probe change to prove the new `push.paths` trigger.
 6. Continue the remaining Coding Review backlog and retain **All branches reviewed: NO** until all live branch heads have actual review and evidence-based dispositions.
+
+
+
+## Continuation execution — PR #60 product resolver integration gap — 2026-12-06
+
+### Review completed
+- Re-fetched PR #60 current head `5d8f119d55e82bcf56b37432e783157ea67cef20`; refreshed its roadmap record to `9cdea67da8f5331254fec2141458a36c4c6a152b`.
+- Exact source-head Rust Core Tests #47554115422 passed Ubuntu/Windows/macOS; Contract Validation #47554115347 passed. Windows job `145780297322` ran the lexical root-admission test and reported 103 passed, 0 failed. No second-volume VHDX fixture is provisioned in this PR's workflow.
+- Current live compare against `test/windows-final-file-mutation-race` is 7 ahead / 6 behind, diverged, merge base `f2e5c0a27ec6cad8a1039a7e4477615d61720718`; GitHub reports non-mergeable. This supersedes the older 6/4 row.
+- Inspected `core/loco-core/src/workspace_fs.rs`, `workspace_snapshot.rs`, `lib.rs`, and `windows_root_handle.rs`. `workspace_fs.rs` explicitly says it is not wired into agent execution and documents TOCTOU risk; its read path validates, then uses path-based metadata and open. `workspace_snapshot.rs` is contract-only. The Windows native snapshot adapter accepts an explicit volume-GUID root and relative path; no product path-to-volume resolver/adapter wiring was found in the inspected modules.
+- This clarifies the acceptance gap: a real product-path test cannot be added until the product resolver exists. Define selected-mounted-root policy, implement a handle-safe resolver that preserves mount-point components, pass only a verified volume-GUID root and relative components to the adapter, and test that exact resolver/adapter path on a privileged two-volume Windows VM. Do not confuse lexical tests or junction tests with real mounted-volume traversal.
+- No production code changed. PR #60 remains draft/open; no merge, rebase or branch deletion performed.
+
+### Branch register and status reconciliation
+- Updated the existing Coding Review row for `test/windows-volume-mountpoint-coverage` to its latest review-document head and current 7/6 ancestry status.
+- PR #191's Rust Core Tests #47603965534 is now confirmed **9/9 successful**, including Windows Server 2022 and 2025. This supersedes the earlier in-progress note in the prior continuation section. PR #191 remains draft/open; the push-only trigger test is still pending until a main-branch push changes only a `scripts/windows-*.c` file.
+- Re-fetched both branch pages: **193 live branches**; the existing Coding Review table has **193 unique rows**, **0 missing names**, **0 stale names**. The only expected SHA mismatch is the tracker self-row, which records the immediately preceding tracker commit.
+- **All branches reviewed: NO.** Inventory completeness does not equal source review. Exact-head CI, ancestry, independent review and product integration gaps remain on the recorded rows.
+- No PR merged/closed, no branches deleted, and no privileged production capability enabled.
+
+### Next execution order
+1. Implement and review the product path-to-volume resolver design before claiming the PR #60 selected-mounted-root integration requirement is testable.
+2. Obtain exact-head Rust/Contract CI for PR #53 and PR #59; inspect Windows fixture/test/cleanup logs.
+3. Complete git-enabled ancestry/resolved-tree audits for #53, #59 and #60.
+4. Complete independent Windows-native API/FFI/ABI/NTSTATUS/IOSB/`OBJ_DONT_REPARSE` review.
+5. After PR #191 is approved/merged, verify the push-only path filter with a dedicated Windows C-only push.
+6. Continue the remaining Coding Review backlog; retain **All branches reviewed: NO** until all 193 current heads have evidence-based review dispositions.
 
