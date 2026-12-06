@@ -265,3 +265,30 @@ The runtime evidence is limited to Windows Server 2022 build 20348 and Windows S
 - Current comparison against `test/macos-15-firmlink-matrix` is 9 ahead / 1 behind, merge base `5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0`. GitHub reports `mergeable=false`. Although the merge base equals the declared base, the base has one newer commit; a git-enabled resolved-tree/ancestry audit and fresh mergeability check are required before integration.
 - Review submissions contain one owner-authored `COMMENTED` review and no inline threads; no independent approval is present. Runtime evidence remains bounded to Windows Server 2022 build 20348 and Windows Server 2025 build 26100, x64/NTFS. It does not resolve the documented user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` support-scope ambiguity or establish a universal Windows contract.
 - Disposition: scoped source review complete for the unchanged probe code; current docs-only head has no new CI; PR #184 remains draft/open and unaccepted pending independent Windows-native review, ancestry reconciliation and mergeability refresh. No merge/close/branch deletion or capability promotion.
+
+
+## Exact-current-head review refresh — PR #184 OBJ_DONT_REPARSE runtime probe — 2026-12-06
+
+Refreshed PR #184 at current head b755cda86acdd74b870f55391904fe3fe1d1487b. This is a documentation-only successor: the native source blob is 4c29d756a2009878d2be523a7331e7215f1f1c52 and remains unchanged from the reviewed/tested probe implementation. The latest head commit changes only this audit document.
+
+### Source review result
+- Re-read the full native test and helper. The fixture creates a real NTFS mount-point junction using cmd.exe mklink /J, writes an outside sentinel, and independently confirms ordinary Win32 path resolution reaches that sentinel before interpreting native NTSTATUS values.
+- Ordinary directory and file opens with OBJ_DONT_REPARSE are required to succeed.
+- Unflagged handle-relative final-junction open is required to succeed and return a handle.
+- Unflagged intermediate-junction open is required to succeed, return a handle and read exactly the outside sentinel.
+- Flagged final and intermediate opens are required to return exactly STATUS_REPARSE_POINT_ENCOUNTERED (0xC000050B) and no handle. This rejects unrelated negative NTSTATUS outcomes as false positives.
+- No blocking defect was found in this scoped test-only change. Production path acquisition/authorization code is not changed by this PR.
+
+### Exact-head CI evidence and runtime observations
+- Rust Core Tests #47471470006 passed all nine jobs; Contract Validation #47471470022 passed on code/docs head 23809e8bcf66ebcd8a3e6a15fc6187f05d308b8e. The PR's earlier code head c77f1f5fa64e0982dce4bb1f59155a9fd0a4b0ea also had Contract Validation #47470908516 and Rust Core Tests #47470908527 pass.
+- Inspected both Windows jobs from Rust run #47471470006. Windows Server 2022 job #145520790931 and Windows Server 2025 job #145520790965 both passed the SDK ABI check, real NTFS volume mountpoint fixture, core tests, raw OBJ_DONT_REPARSE status probe, real volume-boundary verification and detach/cleanup.
+- Both raw status logs report ordinary directory=0x00000000, ordinary file=0x00000000, final junction unflagged=0x00000000, final junction flagged=0xC000050B, intermediate junction unflagged=0x00000000, intermediate junction flagged=0xC000050B. Both Windows jobs report 124 passed, 0 failed, 1 ignored in the main core test step.
+- Current documentation-only head b755cda... has no associated PR workflow runs. The code-head results remain applicable because the native source is unchanged; do not claim fresh CI on b755cda itself.
+
+### Ancestry and disposition
+- Declared base branch test/macos-15-firmlink-matrix currently points to fac19f4c2aaef0bfd5e570dd3b93ff741760db61; the PR declared base SHA remains 5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0.
+- Compare against the live base branch is 10 ahead / 1 behind, with merge base equal to the historical declared base. GitHub reports mergeable=false. The one-behind state must be reconciled and resolved-tree/ancestry reviewed before integration.
+- One owner-authored COMMENT review is present; no inline threads or independent approval exist.
+- Runtime evidence is limited to Windows Server 2022 build 20348 and Windows Server 2025 build 26100, x64/NTFS. It is not a universal user-mode NtCreateFile contract and does not resolve the documented SDK/API support-scope caveat.
+
+Disposition: scoped source review complete for unchanged probe code; exact code/docs-head Rust/Contract evidence is green and Windows raw statuses match the intended control behavior. Keep PR #184 draft/open pending live-parent ancestry reconciliation, mergeability refresh and independent Windows/native security review. No merge, close, branch deletion or capability promotion.
