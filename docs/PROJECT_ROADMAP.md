@@ -1196,3 +1196,49 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 6. Obtain independent native/security and dependency reviews separately; reconcile parent stacks and complete secondary audit before cleanup.
 
 **Execution result:** PR #177 follow-up reviewed at exact current head; proposal mutation window is confirmed still present and recorded as blocking. Branch census unchanged. **All branches reviewed: NO.** No PR was merged/closed, no branch deleted, and no production capability was enabled.
+
+
+## Execution update — PR #177 proposal snapshot remediation and PR #178 follow-up review (2026-12-06)
+
+### PR #177 — proposal snapshot race remediation implemented
+- Implemented on branch `fix/typescript-sidecar-proposal-binding-and-json-duplicates`; final exact head: `01f5d1d8ae79f9bd481ead790fc0aa2d89b1ea5b`.
+- `RustSidecarClient.evaluate()` now validates and snapshots the entire JSON-only proposal synchronously before entering the async request/startup path. The expected proposal ID is read from that same snapshot and only the snapshot is transmitted.
+- Snapshot validation rejects cyclic and unsupported non-JSON values, non-finite numbers, sparse arrays, accessor properties, non-plain objects and other unsupported inputs before starting the sidecar.
+- Added cold-start regression coverage: hold the fake hello handshake, invoke evaluation, mutate both proposal ID and a nested decision-relevant path, release the handshake, then assert that the original snapshot was transmitted and the returned decision is correlated to the original proposal ID.
+- Added cyclic/non-JSON rejection coverage. Corrected the fake handshake to emit a real newline-delimited frame; fake request capture uses strict `unknown` typing.
+- Re-fetched the final source and test files at exact head `01f5d1d8ae79f9bd481ead790fc0aa2d89b1ea5b`; verified the snapshot helper/call site, regression and handshake delimiter are present.
+- PR comment #7452477480 records the implementation and validation limits.
+- **Validation remains pending:** exact-head PR/push workflow lookup returned no runs; only GitGuardian Security Checks passed (13 commits scanned, no secrets detected). TypeScript compile, Jest and lint have not yet been demonstrated on this exact head. Earlier TypeScript CI #47479024222 is on older code head `088b6e68c83c45b71c4c708843ece2182094c0fb` and does not validate the new regression.
+- Declared base comparison: 13 ahead / 0 behind. Live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`: 13 ahead / 26 behind, merge base `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`; GitHub reports mergeable=false. PR #177 remains open/non-draft. Existing review submissions are author-associated COMMENTs; no independent approval or inline threads. Keep open pending exact-head TypeScript CI, ancestry reconciliation and independent security review.
+- **Disposition:** mutation-race remediation implemented; do not mark fully validated or merge until the remaining gates pass.
+
+### PR #178 — next scoped review completed
+- Re-fetched exact current head `7b2eafd2dd845b502957d99d95bee4caa0cdbfd0`; reviewed the complete changed Rust authority parser and design-document patch.
+- No new blocking duplicate-key correctness defect found. The custom `DeserializeSeed`/`Visitor` scans before `serde_json::Value`/DTO construction, compares decoded keys, traverses nested objects and arrays, enforces depth 128, requires full input consumption, and is used for both initial hello and subsequent frames. Existing tests cover duplicate hello/envelope/nested action keys, escaped-equivalent keys and excessive nesting.
+- **Remaining hardening:** the 12 MiB frame cap and nesting limit do not bound per-object member count; a key-dense object can amplify transient `HashSet<String>` allocations. Add a conservative per-object member budget with exact-boundary tests. Add positive sibling-object and array-object controls to prove duplicate-key scope is per object. Review comment #7452481910 records this.
+- No PR/push workflow runs were returned for exact current head. Earlier Rust Core Tests #47385982026 (9/9), Contract Validation #47385982025 and Authority Native Artifact Builds #47385981932 passed on earlier parser code head `b1b6f5a973b90238ae04536e543389eb19b99fe2`; do not represent those as exact-current-head runs.
+- Declared base comparison: 5 ahead / 0 behind. Live parent `d5133c1e58e54982173035c223a993d6eab8b09f`: 5 ahead / 11 behind, merge base `470594de78c4271734e57d9e2ff886ea05ae4bdf`; mergeable=false. Existing reviews are author-associated COMMENTs; no independent approval or inline threads. Keep PR #178 draft/open pending resource budget, exact-head Rust/Contract CI, ancestry reconciliation and independent review.
+
+### Refreshed branch census
+- Re-enumerated both pages of branches and all-state PRs after the PR #177 commits: **193 branches**, **189 PR records**, **184 exact current branch-head/PR-head matches**, and **9 branches without an exact current PR-head match**. PR #177's branch now matches its updated PR head. Matching remains inventory only, not code review.
+- The nine unmatched/stale-head branches remain:
+  1. `ci/native-filesystem-platform-matrix` — `480ac803f27096606724b09a6cb49918a32ca53e`; PR #113 closed at stale SHA `6411f55e71497e7484ca368a38f3781106ba024a`.
+  2. `design/authority-approval-issue-consume-contract` — `25c15b442f1afa2994caed2039b7735a5cff9bfa`; no PR head match.
+  3. `feat/macos-bulk-firmlink-preflight-rebase` — `bf2d918a761f8b2ef5f93316674f293a63046e80`; no PR head match.
+  4. `fix/typescript-sidecar-ci-scope` — `590ba5c5462223b21e85e6484357f7fbbed32e81`; no PR head match.
+  5. `impl/authority-approval-protocol-v21-rebased` — `8f5bdc351896962d052058353cdf33acf88e1aa5`; no PR head match.
+  6. `main` — `b571545cc81b832b2ad7b75649d922ecf35edb29`; no PR head match (mainline baseline, not a feature PR).
+  7. `security/approval-snapshot-binding` — `94f73c4163f2e9e3fa520e780b00f77cf4d65309`; no PR head match.
+  8. `test/linux-tmpfs-workspace-root` — `27e565bd3da80b797766ad2cb27aad648e7416b3`; PR #118 closed at stale SHA `10474957bcd2d804757e7f7bd526c433a8a1b5c2`.
+  9. `test/windows-sdk-abi-probe` — `e8ad9e7925d31c399d00e16d8d586fd27d176520`; PR #117 closed at stale SHA `34392a1594160fa616944d6e8aca5e64dd640471`.
+- **All branches reviewed: NO.** These nine branches remain explicitly in the coding-review ledger; review each exact SHA and compare its appropriate parent/base before proposing PRs or cleanup. Do not create a duplicate PR for `main`.
+
+### Updated coding-review queue
+1. **PR #178 resource-budget remediation** — add per-object member cap and exact-boundary tests; add positive sibling-scope and array-object duplicate-key controls; run Rust Core Tests and Contract Validation on the exact updated head.
+2. **PR #177 exact-head validation** — run TypeScript compile, Jest (Node 20/22) and lint on `01f5d1d8ae79f9bd481ead790fc0aa2d89b1ea5b`; then reconcile the 26-commit parent divergence and obtain independent security review.
+3. PR #182 — define/enforce TypeScript u64 input domain with Python/Rust parity; validate Python/Jest CI on exact current head.
+4. PR #183 — decide normative empty/message length semantics; align Rust/schema and shared tests if bounded/non-empty is required; rerun Contract Validation and Rust Core Tests on exact current head.
+5. Review the nine unmatched/stale-head branches above, prioritizing approval snapshot binding, authority issue-consume contract, protocol v2.1 rebased implementation and TypeScript sidecar CI scope.
+6. Obtain independent native/security and dependency reviews separately; reconcile parent stacks and complete secondary audit before cleanup.
+
+**Execution result:** PR #177 mutation-race fix committed and regression added, but exact-head TypeScript CI is not yet present; remediation is implemented, not validated/approved. PR #178 reviewed; resource-budget and positive-scope tests remain the next code task. Branch census refreshed; **all branches reviewed: NO**. No PR was merged/closed, no branch deleted, and no production capability was enabled.
