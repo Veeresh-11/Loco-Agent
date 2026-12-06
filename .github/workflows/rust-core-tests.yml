@@ -291,15 +291,38 @@ jobs:
             $detachOutput | Write-Host
             if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX' }
           }
-          $mountInfo = & mountvol $mountpoint /L 2>&1
-          $mountQueryExit = $LASTEXITCODE
-          if ($mountQueryExit -eq 0 -and ($mountInfo -match 'Volume\{')) {
-            & mountvol $mountpoint /D 2>&1 | Write-Host
-            if ($LASTEXITCODE -ne 0) { throw 'mountvol failed to detach the remaining mount-point association' }
+          function Invoke-MountVol {
+            param([string[]]$Arguments)
+            $stdoutPath = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString() + '.mountvol.out')
+            $stderrPath = Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString() + '.mountvol.err')
+            try {
+              $mountvolPath = Join-Path $env:SystemRoot 'System32\mountvol.exe'
+              $quotedArguments = @()
+              foreach ($argument in $Arguments) {
+                if ($argument -eq $mountpoint) {
+                  $quotedArguments += ('"' + $argument + '"')
+                } else {
+                  $quotedArguments += $argument
+                }
+              }
+              $process = Start-Process -FilePath $mountvolPath -ArgumentList $quotedArguments -NoNewWindow -Wait -PassThru -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
+              $output = if (Test-Path $stdoutPath) { Get-Content -Raw $stdoutPath } else { '' }
+              $errorOutput = if (Test-Path $stderrPath) { Get-Content -Raw $stderrPath } else { '' }
+              return [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output; Error = $errorOutput }
+            }
+            finally {
+              Remove-Item -Force -ErrorAction SilentlyContinue $stdoutPath, $stderrPath
+            }
           }
-          $remainingMount = & mountvol $mountpoint /L 2>&1
-          $remainingMountExit = $LASTEXITCODE
-          if ($remainingMountExit -eq 0 -and ($remainingMount -match 'Volume\{')) {
+          $mountInfo = Invoke-MountVol -Arguments @($mountpoint, '/L')
+          if ($mountInfo.Output -like '*Volume{*') {
+            $detachMount = Invoke-MountVol -Arguments @($mountpoint, '/D')
+            if ($detachMount.ExitCode -ne 0) {
+              throw "mountvol /D failed with exit code $($detachMount.ExitCode): $($detachMount.Error)"
+            }
+          }
+          $remainingMount = Invoke-MountVol -Arguments @($mountpoint, '/L')
+          if ($remainingMount.Output -like '*Volume{*') {
             throw 'secondary NTFS volume mountpoint remains; refusing to delete its directory'
           }
           if (Test-Path $workspace) {
