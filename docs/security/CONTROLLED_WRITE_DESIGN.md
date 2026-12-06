@@ -41,3 +41,23 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #30 snapshot capture request constructor — 2026-12-06
+
+Reviewed PR #30 at exact head ae730c9c92e22d11780c77f095c9f4eec044bb3e. The one-file diff introduces SnapshotCaptureRequest with private relative_path/max_bytes fields, a fallible constructor and read-only accessors.
+
+### Source review
+- The constructor rejects empty paths, leading slash, backslash, colon, NUL, empty components, "." and ".." components. This blocks common absolute, drive, UNC/backslash, repeated-separator and traversal spellings at the lexical API boundary.
+- max_bytes must be between 1 and MAX_SNAPSHOT_BYTES (10 MiB); fields are private so external callers must use the constructor rather than struct literals.
+- No blocking defect found in the initial lexical request abstraction.
+- Known portability gaps on this historical branch: control characters, trailing dot/space components and Windows reserved device-name stems were not rejected here. Descendant PR #31 adds those checks and regression tests; the current PR #31 follow-up further adds the Windows-reserved superscript COM/LPT aliases.
+- The type is only a validated lexical request. It does not bind a trusted root, hold a directory/file descriptor, authorize a read, prevent symlink/mount traversal or provide race resistance. PR #32 later changes the adapter trait to accept this request type but does not turn it into a capability.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44246578682 and Rust Core Tests #44246578657 completed successfully.
+- PR #30 is one commit ahead / zero behind parent PR #29 head 700bdbd6422c07baa6d2849c38493d5f002f16e6; merge base equals declared base. PR #29 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped source review complete; no blocking defect in the initial lexical constructor. Keep PR #30 draft/open pending independent review and full ancestry review. Treat descendant PR #31's portability additions as required before claiming the broader cross-platform lexical policy. Filesystem confinement and authorization remain separate.
