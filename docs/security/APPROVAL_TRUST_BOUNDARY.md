@@ -163,3 +163,12 @@ The connection also sets `PRAGMA journal_size_limit=1048576` (1 MiB) and `PRAGMA
 The configured main-database cap is a page-based ceiling, so the effective byte limit is rounded down to a whole page. This does not bound filesystem allocation metadata, WAL shared-memory sidecar size, temporary files, backup copies, or total application storage. A true hard quota for the complete database/WAL/SHM set requires an OS/filesystem quota or a dedicated storage boundary, and remains future work. No `journal_mode=OFF` or unsafe durability downgrade is used. The approval store remains a prototype and cannot authorize production writes or commands.
 
 SQLite references: [PRAGMA max_page_count and journal_size_limit](https://www.sqlite.org/pragma.html), [WAL checkpointing and checkpoint starvation](https://www.sqlite.org/wal.html), and [SQLite database page-count limits](https://www.sqlite.org/limits.html).
+
+
+## PR #125 current-head review follow-up — 2026-12-06
+
+PR #125's approval-store source initially sampled wall-clock and monotonic time before SQLite's IMMEDIATE transaction in both issue and consume. This left a lock-wait freshness gap already identified and fixed in the later approval-store branch. The snapshot-bound branch now acquires the write reservation and checks its active process epoch before reading either clock. Snapshot freshness and action binding are checked after the lock; challenge expiry/deadline and persistent cleanup cutoff are based on the post-lock sample.
+
+Two deterministic two-connection tests were added for consume expiry during lock wait and issuance TTL start after lock wait. See `APPROVAL_SNAPSHOT_BINDING_V1.md` for exact commit and test details. The pre-fix PR #125 CI runs do not validate these changes; exact current-head Contract Validation and Rust Core Tests remain required.
+
+The PR remains draft/open and not mergeable because its declared design base has advanced by one commit and its relationship to the newer PR #90 store branch is divergent. Do not merge or rebase blindly. Authenticator, same-user tamper, IPC identity, target freshness, independent review and production authorization gates remain unresolved.
