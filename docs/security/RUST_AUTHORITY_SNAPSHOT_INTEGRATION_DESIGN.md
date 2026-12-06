@@ -186,3 +186,14 @@ The Windows workspace-factory follow-up now adds an ignored, CI-fixture-backed i
 - Code/workflow commits: `66c7872fc3290fb970a07c316d5a2c46ca559541` (test and invocation), followed by `8a315cd6f72fec938a9eac3df97fec102fd0bc1b` (verified teardown assertions). PR #131 remains draft/open.
 - Exact-head Rust Core Tests and Contract Validation lookup for `8a315cd6f72fec938a9eac3df97fec102fd0bc1b` returned no runs. The test has been committed but **has not yet been executed on Windows CI**; no test pass is claimed. The earlier nine-job PR #131 validation at `9dbb817...` predates this test and is not applicable to it.
 - Acceptance still requires exact-head Rust Core Tests, inspection of the Windows job showing this test executed and passed, and verification that detach/mount/workspace/VHDX/script cleanup assertions passed. Independent Windows-native review and the `NtCreateFile` / `OBJ_DONT_REPARSE` contract caveat remain separate blockers.
+
+
+## First exact-head Windows integration run and teardown correction — 2026-12-06
+
+Rust Core Tests run [#47606128322](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47606128322) executed the new `factory_rejects_selected_secondary_volume_mountpoint_root` test successfully on both Windows Server 2022 and Windows Server 2025. Each Windows job also passed the existing real secondary-volume boundary test and the full core unit-test step. Contract Validation [#47606128400](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47606128400) passed. The Linux/macOS matrix jobs observed in this run passed their applicable tests.
+
+The overall Rust workflow failed on both Windows jobs during the fixture teardown step, after DiskPart had reported that the VHDX was successfully detached. The logs show the step exited immediately after the subsequent unconditional `mountvol <mountpoint> /D` call; they do not include a more specific PowerShell exception. The likely cause is that DiskPart had already removed the mount-point association, making the unconditional `mountvol /D` return a nonzero result. Treat this as a log-supported diagnosis, not a confirmed Windows API guarantee.
+
+Workflow correction committed at `0ba0a77cc3a1514bbf982c88bbbaa8166dd5c5d8`: cleanup now queries the mount association first, calls `mountvol /D` only if a volume association remains, then queries again and refuses workspace deletion if the mount remains. It still verifies workspace, VHDX and detach-script absence. This avoids treating an already-detached mount point as a cleanup failure while retaining fail-closed residual-mount checks.
+
+No exact-head workflow runs are visible yet for `0ba0a77...`. The integration test itself has passed on both Windows versions, but the overall acceptance gate remains **pending** until the corrected cleanup passes on both runners and the full Rust matrix is green. Do not close the fixture teardown gate based only on the earlier test pass.
