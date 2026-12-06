@@ -755,3 +755,12 @@ The source/schema/test update is committed together as a single branch commit. E
 - The PR description was updated to state the required-expiry contract and the exact-head CI/independent-review gates.
 - Exact-head workflow lookup for `3441ce5...` returned no Rust Core Tests or Contract Validation runs for push or pull_request. The source is updated, but compilation/schema test execution remains unverified. Do not mark the implementation green until exact-head workflows actually complete.
 - This is field-presence and shape parity only. It does not authenticate timestamps, enforce temporal ordering/freshness, or authorize actions. PR #183 remains draft/open and non-mergeable pending parent ancestry reconciliation and independent review.
+
+
+### Exact-head CI trigger diagnosis — 2026-12-06
+
+- The `Rust Core Tests` and `Contract Validation` workflow definitions are enabled (`state: active`) on the repository.
+- Their `pull_request` path filters include `core/loco-core/**`; Contract Validation also includes `contracts/**`. PR #183 changes both paths, so the configured path filters should match its diff.
+- GitHub's workflow-run lookup for PR #183 head `ffcffcc328240f31fb8a5315df027b0a10a0a3e0` returned no runs for either `pull_request` or `push`. This is not evidence of a passing check.
+- A separate Contents-API update on the artifact-matrix PR branch caused the matching PR workflows to appear, confirming the workflows and path filters can execute in this repository. Those runs belong to PR #140, not PR #183, and are not transferable validation.
+- The accessible integration cannot inspect repository-level Actions event/permission settings or dispatch a workflow. The precise reason PR #183's earlier Git-data ref updates did not produce a run is therefore unresolved. Keep exact-head CI pending until GitHub records runs against the PR #183 head.
