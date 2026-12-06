@@ -939,6 +939,27 @@ mod tests {
     }
 
     #[test]
+    fn session_cleanup_invalidates_all_registration_bound_challenges() {
+        let (mut store, _) = test_store_at(100);
+        let action = sample_action();
+        let snapshot = sample_snapshot_at(Duration::from_millis(0));
+        let registration_id = "d".repeat(64);
+        let challenge = store.issue_for_registration(
+            &action, &snapshot, &registration_id, 30,
+        ).unwrap();
+
+        store.invalidate_all_registrations().unwrap();
+
+        assert!(matches!(
+            store.consume_for_registration(
+                &challenge.challenge_id, &action, &snapshot, &registration_id,
+            ),
+            Err(StoreError::NotFound)
+                | Err(StoreError::AlreadyConsumedOrExpired)
+        ));
+    }
+
+    #[test]
     fn reopening_store_invalidates_prior_process_challenges_and_stale_handles() {
         let directory = tempfile::tempdir().unwrap();
         let database = directory.path().join("restart.sqlite");
