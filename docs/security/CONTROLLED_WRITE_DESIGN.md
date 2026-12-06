@@ -41,3 +41,23 @@ References:
 ### Research status and guardrails
 
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
+
+
+## Current-head review — PR #37 Linux hard-link provenance rejection — 2026-12-06
+
+Reviewed PR #37 at exact head 4ff60bd3c0b4691aa8d3df27a5ff928819875045. The two-file unique diff adds HardLinkNotAllowed to SnapshotPayloadError, rejects opened regular files when descriptor metadata reports nlink != 1, and adds an outside-created/in-workspace-hard-link regression.
+
+### Source review
+- The adapter obtains metadata from the opened descriptor, rejects non-regular files first, then checks nlink before reading. A regular inode with multiple directory links is rejected as HardLinkNotAllowed.
+- The regression creates an outside file, creates a hard link to it inside the workspace, opens the workspace adapter and requires the dedicated error. This exercises the intended external-alias case rather than relying on path-string checks.
+- The strict policy can reject legitimate internal hard links as well as external aliases. This is an intentional compatibility tradeoff documented by the PR; it should remain an explicit filesystem policy decision, not an implicit universal requirement.
+- The check is a point-in-time metadata observation, not an atomic provenance proof against a concurrent hard-link creation after the check. Descendant PR #40 adds a post-read metadata comparison (including nlink) but that remains best-effort and non-atomic. Do not describe nlink==1 as proof that no external alias can ever exist during the full capture.
+- No blocking defect found in the scoped change. No write or privileged capability is added.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44248731131 and Rust Core Tests #44248731102 completed successfully. Ubuntu/macOS/Windows jobs passed; the hard-link regression is Linux-targeted.
+- PR #37 is one commit ahead / zero behind parent PR #36 head 3394e0d515a109f3c920052a4f416b37e9ca410d; merge base equals declared base. PR #36 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped source/test review complete; no blocking defect found. Keep PR #37 draft/open pending explicit acceptance of the strict hard-link compatibility policy, independent review and full ancestry review. Preserve the race limitation: link-count checks are not atomic inode-provenance proof. No privileged operation is enabled.
