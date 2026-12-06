@@ -2869,7 +2869,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/msal-uuid-11-node20-candidate` | Pending — branch-level source review not yet completed |
 | `security/native-filesystem-api-review` | Pending — branch-level source review not yet completed |
 | `security/native-workspace-adapter-factory-v1` | Pending — branch-level source review not yet completed |
-| `security/nonblocking-snapshot-open` | Pending — branch-level source review not yet completed |
+| `security/nonblocking-snapshot-open` | PR #38 exact head `c5c851a902f9514c8505492fc60edc2afefba7a5` scoped source review complete. Added OFlags::NONBLOCK to openat2 before metadata inspection; BENEATH/NO_SYMLINKS/NO_MAGICLINKS unchanged. FIFO nonblocking semantics validated by descendant PR #39 test. Caveat: O_NONBLOCK is not a universal guarantee for every special device/filesystem. Contract #44248883329 + Rust #44248883301 passed. One commit ahead/0 behind PR #37, merge base equal, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `696269c5d081c0ea2828e97cf0079abf2674995d`. Independent review/full ancestry pending |
 | `security/npm-audit-report` | Pending — branch-level source review not yet completed |
 | `security/npm-lockfile-reconciliation` | Pending — branch-level source review not yet completed |
 | `security/npm-semver-remediation` | Pending — branch-level source review not yet completed |
@@ -3621,7 +3621,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/msal-uuid-11-node20-candidate` — reconcile current head/review record
 - `security/native-filesystem-api-review` — reconcile current head/review record
 - `security/native-workspace-adapter-factory-v1` — reconcile current head/review record
-- `security/nonblocking-snapshot-open` — reconcile current head/review record
+- `security/nonblocking-snapshot-open` — scoped source review complete; FIFO scope confirmed by descendant #39; exact-head CI green; independent review pending
 - `security/npm-audit-report` — reconcile current head/review record
 - `security/npm-lockfile-reconciliation` — reconcile current head/review record
 - `security/npm-semver-remediation` — reconcile current head/review record
@@ -6073,4 +6073,23 @@ Review parent PR #38 / `security/nonblocking-snapshot-open` at exact live head `
 ### Repository-wide status
 - Live branch census remains 195 unique names; all 195 names represented in the tracker.
 - **All branches reviewed: NO.** This snapshot chain review does not complete the remaining branch inventory. Preserve pending branches and independent security gates.
+- No PR merged/closed, no branch deleted, and no privileged operation enabled.
+
+
+## Execution update — 2026-12-06: PR #38 Linux nonblocking snapshot open review
+
+- Re-fetched PR #38 at exact head `c5c851a902f9514c8505492fc60edc2afefba7a5`; one-line production diff adds OFlags::NONBLOCK to openat2's existing RDONLY/CLOEXEC flags. BENEATH/NO_SYMLINKS/NO_MAGICLINKS remain unchanged.
+- Confirmed NONBLOCK is applied before descriptor metadata inspection, preventing the read-only FIFO open from waiting for a writer before the adapter can reject the non-regular file. Regular-file reads are unaffected on Linux.
+- Scope caveat: O_NONBLOCK is not a universal guarantee for every special device/filesystem object; keep the supported claim focused on FIFO semantics, which descendant PR #39 explicitly tests.
+- Exact-head Contract Validation #44248883329 and Rust Core Tests #44248883301 passed; Ubuntu/macOS/Windows jobs completed successfully. The direct no-writer FIFO regression is in PR #39, not this source head.
+- PR #38 is 1 commit ahead / 0 behind parent PR #37 head `4ff60bd3c0b4691aa8d3df27a5ff928819875045`; merge base equals base. No formal reviews or inline threads; GitHub reports mergeable=true. Independent review pending.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at commit `696269c5d081c0ea2828e97cf0079abf2674995d`, updated the coding-review row/queue and posted findings on PR #38.
+- Disposition: scoped source review complete; keep PR #38 draft/open pending independent review and full ancestry review. No privileged operation enabled.
+
+### Next dependency-order task
+Review PR #37 / `security/reject-hardlinked-snapshot-targets` at exact live head `4ff60bd3c0b4691aa8d3df27a5ff928819875045`. Inspect descriptor-derived link-count policy, outside-created hard-link fixture, cleanup, filesystem assumptions and error handling; compare with PR #36, verify exact-head Rust/Contract CI and update the snapshot security document/register. Preserve the documented strict-provenance policy tradeoff: legitimate internal hard links are rejected.
+
+### Repository-wide status
+- Live branch inventory: 195 unique names; 195 names represented in tracker; zero missing.
+- **All branches reviewed: NO.** Continue reviewing remaining branches at their current heads and preserve unresolved ancestry/independent-review gates.
 - No PR merged/closed, no branch deleted, and no privileged operation enabled.
