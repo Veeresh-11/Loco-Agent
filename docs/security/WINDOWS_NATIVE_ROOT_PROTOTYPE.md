@@ -265,3 +265,13 @@ The Windows VHDX teardown used `$ErrorActionPreference = 'Continue'`, then perfo
 - Independent Windows-native SDK/FFI review remains mandatory for the manually declared `NtCreateFile` ABI, `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, NTSTATUS/IOSB semantics, `OBJ_DONT_REPARSE`, handle ownership and supported Windows builds. Compile-time layout assertions and author-side review are not independent certification.
 - No independent approving review was found. PR #53 remains draft/open and unaccepted; no Windows production capture/write/approval/command capability is enabled.
 
+
+
+## PR #53 status refresh — 2026-12-06
+
+- Re-fetched current PR #53 head: `84f695987ed2945313336cf00d7e7bf5d4653649`; it remains draft/open and GitHub reports `mergeable=false`.
+- Exact-head Rust Core Tests and Contract Validation lookups returned no workflow runs for this head or the preceding workflow remediation commit `6c1e290fd2573e8287a0356e3c39444d460ccb2e`. The cleanup hardening described above remains submitted but unvalidated by exact-head CI.
+- Live comparison against `security/windows-native-root-prototype` is now **28 commits ahead / 18 behind**, status `diverged`, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. This supersedes the previously recorded 26-ahead/18-behind comparison. No git-enabled resolved-tree audit is available in this execution; do not merge, rebase, cherry-pick, force-update or retarget based on the compare summary alone.
+- The existing source-level review findings and remediation remain as recorded: bounded handle-relative read path; 128-bit `FILE_ID_INFO` sentinel rejection; read-only final-file open; cleanup checks that fail if the workspace, VHDX or detach script remains. Metadata comparisons remain best-effort mutation detection, not atomic snapshot semantics.
+- Independent Windows SDK/FFI/ABI/NTSTATUS/`IO_STATUS_BLOCK`/`OBJ_DONT_REPARSE` review remains pending. No formal independent approval is claimed.
+- Disposition: keep PR #53 draft/open and unaccepted. Exact-head Rust/Contract validation, Windows VHDX setup and both boundary-test logs, cleanup verification, full ancestry/resolved-tree audit and independent native review remain gates.
