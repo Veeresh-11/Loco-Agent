@@ -28,3 +28,19 @@ def test_invalid_contract_version_rejected():
     example = json.loads((ROOT / "examples" / "action-proposal.read-file.json").read_text(encoding="utf-8"))
     example["contractVersion"] = "2.0"
     assert list(VALIDATOR.iter_errors(example))
+
+
+def test_optional_proposal_fields_accept_explicit_null_like_rust_options():
+    examples = [
+        ("action-proposal.read-file.json", "maxBytes"),
+        ("action-proposal.patch.json", "expectedTargetSha256"),
+        ("action-proposal.run-command.json", "workingDirectory"),
+    ]
+    for filename, optional_field in examples:
+        data = json.loads((ROOT / "examples" / filename).read_text(encoding="utf-8"))
+        data["reason"] = None
+        data["action"][optional_field] = None
+        if optional_field == "workingDirectory":
+            data["action"]["timeoutMs"] = None
+        errors = list(VALIDATOR.iter_errors(data))
+        assert not errors, f"{filename}: " + "; ".join(e.message for e in errors)
