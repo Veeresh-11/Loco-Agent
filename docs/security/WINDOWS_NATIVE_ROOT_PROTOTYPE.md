@@ -295,3 +295,8 @@ A current-head workflow review found that teardown detached the VHDX with DiskPa
 The workflow follow-up conditionally invokes `mountvol /D` only when a post-DiskPart `mountvol /L` query positively reports a volume association. It then repeats the query and refuses workspace deletion if a volume association remains. It sets `$PSNativeCommandUseErrorActionPreference = $false` so an expected nonzero native query result for an already-unmounted path can be handled through explicit `$LASTEXITCODE` inspection. DiskPart detach errors, a failed explicit `/D`, a positively reported residual mount, and failed post-delete absence checks remain fatal.
 
 This is workflow-only fixture cleanup hardening; it does not change adapter behavior or the trust boundary. Exact-head Rust Core Tests must execute both real secondary-volume tests and pass teardown on Windows Server 2022 and 2025; Contract Validation must also pass. No current-head CI success is claimed until those runs finish.
+
+
+### Native mountvol invocation follow-up — 2026-12-06
+
+The PR #131 exact-head rerun showed that PowerShell exited at the first mountvol /L query on both Windows Server 2022 and 2025 even after disabling native-command error preference. This branch now uses Start-Process to invoke mountvol.exe, redirects stdout/stderr to temporary files, waits for process completion, and inspects process output/exit status as data. It detects any reported Volume{ association, conditionally invokes /D and checks its exit code, repeats the query, and fails closed if a residual association remains. Temporary output files are removed in a finally block. The mountpoint argument remains a single trailing-backslash path. This is workflow-only; exact-head Windows validation is pending.
