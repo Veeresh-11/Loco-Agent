@@ -66,14 +66,16 @@ Keep PR #43 open/draft pending deterministic overlap proof and independent revie
 
 ### PR #43 — \`security/snapshot-rename-race-assert-success\`
 
-Reviewed the updated source at commit \`c25f1da7958d7c9d6831aa76506053a089dacbf8\` (source blob \`8a5515f7d135762615422e754f70abfb8e564823\`).
+Reviewed the updated source at commit \`f63d7ee33a45a0f2d811b48e19e09ed8268bbcee\` (source blob \`0f932e371562fec149bd62521d4165947b0ae8d4\`).
 
 - Added a private \`capture_with_after_open\` seam. The production \`WorkspaceSnapshotAdapter::capture\` delegates through it with a no-op callback; the callback is not public and does not alter production sequencing.
 - Added \`capture_fails_closed_when_path_is_replaced_during_in_flight_read\`. Two channels explicitly sequence the test: the capture opens the descriptor and records initial metadata, signals the writer, blocks before the bounded read, and resumes only after the writer atomically renames the replacement over the target.
 - The test asserts the target path contains the replacement, the in-flight capture returns \`AcquisitionFailed\` when the opened inode's metadata changes (including link count), and a subsequent capture of the stable replacement succeeds with the expected byte length and validated digest. This establishes an actual rename during an in-flight capture rather than merely concurrent thread starts.
+
+- Follow-up source sanity check: the replacement fixture is cloned into the writer thread so the test can still assert against the expected payload after the thread joins; the code commit above includes this ownership correction.
 - The original stress test and its \`successful_captures > 0\` assertion remain as supplementary coverage. The deterministic test specifically proves fail-closed behavior for the coordinated rename window; it does not prove all possible filesystem races or convert the metadata check into an atomic snapshot primitive.
 - GitHub reports PR #43 open/draft and \`mergeable=false\`. No formal review submissions or inline threads were present.
-- Exact-head workflow lookup for \`c25f1da7958d7c9d6831aa76506053a089dacbf8\` returned no push or pull-request workflow runs. Earlier green runs on prior commits do not validate this changed source. Rust Core Tests and Contract Validation are therefore **pending on the new head**.
+- Exact-head workflow lookup for \`f63d7ee33a45a0f2d811b48e19e09ed8268bbcee\` returned no push or pull-request workflow runs. Earlier green runs on prior commits do not validate this changed source. Rust Core Tests and Contract Validation are therefore **pending on the new head**.
 - Against PR #43's declared base \`12354f7e0cbc2a941f93fe3987f9276625b6712d\`, the branch is 4 ahead / 0 behind with that commit as merge base. Against PR #42's live tip \`461fde34878570099e4d1016b59ae29b50475c24\`, it is 4 ahead / 1 behind; the parent has a later documentation-only commit. The stack is not yet reconciled and GitHub reports not mergeable.
 
 ### PR #42 — \`security/snapshot-rename-race-tests\` parent review refresh
