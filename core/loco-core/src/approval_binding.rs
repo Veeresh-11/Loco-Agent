@@ -153,6 +153,11 @@ mod tests {
     }
 
     #[test]
+    fn hex_digest_decoder_accepts_ascii_upper_and_lowercase() {
+        assert_eq!(decode_hex_digest(&"Aa".repeat(32)), Ok([0xaa; 32]));
+    }
+
+    #[test]
     fn non_ascii_digest_is_rejected_without_panicking() {
         let action = sample();
         // 64 UTF-8 bytes, with a multibyte character crossing the first
