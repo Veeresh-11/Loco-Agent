@@ -46,13 +46,13 @@ impl From<rusqlite::Error> for StoreError {
     fn from(value: rusqlite::Error) -> Self { Self::Sql(value) }
 }
 
-fn digest_workspace_registration(workspace_handle: &str) -> Result<String, StoreError> {
-    if workspace_handle.len() != 64
-        || !workspace_handle.bytes().all(|byte| byte.is_ascii_hexdigit())
+fn digest_workspace_registration(registration_id: &str) -> Result<String, StoreError> {
+    if registration_id.len() != 64
+        || !registration_id.bytes().all(|byte| byte.is_ascii_hexdigit())
     {
         return Err(StoreError::InvalidRegistration);
     }
-    let digest = Sha256::digest(workspace_handle.as_bytes());
+    let digest = Sha256::digest(registration_id.as_bytes());
     let mut encoded = String::with_capacity(64);
     for byte in digest {
         use std::fmt::Write as _;
@@ -349,17 +349,27 @@ impl ApprovalStore {
         &mut self,
         action: &ProposedAction,
         snapshot: &CapturedWorkspaceSnapshot,
-        workspace_handle: &str,
+        registration_id: &str,
         ttl_seconds: u64,
     ) -> Result<ApprovalChallenge, StoreError> {
-        let registration_digest = digest_workspace_registration(workspace_handle)?;
+        let registration_digest = digest_workspace_registration(registration_id)?;
         self.issue_inner(action, snapshot, ttl_seconds, Some(&registration_digest))
     }
 
     /// Revoke every outstanding challenge issued under this workspace registration.
     /// Consumed and unconsumed rows are removed; their in-memory deadlines are cleared.
-    pub fn revoke_registration(&mut self, workspace_handle: &str) -> Result<(), StoreError> {
-        let registration_digest = digest_workspace_registration(workspace_handle)?;
+    /// Invalidate every outstanding registration-bound challenge at session end.
+    /// The delete is one SQLite statement, so callers never observe a partial cleanup.
+    pub fn invalidate_all_registrations(&mut self) -> Result<(), StoreError> {
+        self.conn.execute(
+            "DELETE FROM approval_challenges WHERE registration_digest != ''",
+            [],
+        )?;
+        Ok(())
+    }
+
+    pub fn revoke_registration(&mut self, registration_id: &str) -> Result<(), StoreError> {
+        let registration_digest = digest_workspace_registration(registration_id)?;
         let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
         Self::ensure_active_epoch(&tx, &self.process_epoch)?;
         let challenge_ids = {
@@ -399,7 +409,7 @@ impl ApprovalStore {
         challenge_id: &str,
         action: &ProposedAction,
         snapshot: &CapturedWorkspaceSnapshot,
-        workspace_handle: &str,
+        registration_id: &str,
     ) -> Result<(), StoreError> {
         let registration_digest = digest_workspace_registration(workspace_handle)?;
         self.consume_inner(challenge_id, action, snapshot, Some(&registration_digest))
