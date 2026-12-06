@@ -6757,3 +6757,37 @@ Compared both parser branches and the live parent from their common merge base 4
 - PR #178 compare remains 7 ahead / 11 behind and GitHub mergeable=false. PR #192 compare remains 11 ahead / 11 behind; its immediate PR metadata may say mergeable=true, but the full parent ancestry is still diverged. Do not merge either based on that field.
 - The shared security document contains independent parent-side review/acceptance material and parser-branch-specific review records. It must be reconciled without dropping either side. A git-enabled resolved-tree review is still required before rebase/merge; this environment has not produced a local merge result.
 - All branches reviewed: NO. Parser code reviews and CI are scoped; independent review, complete resolved ancestry and unrelated branch reviews remain outstanding.
+
+
+## Execution update — 2026-12-06: TypeScript/Rust raw-frame parser parity and fresh branch census
+
+### PR #196 — v2.1 Rust parser integration
+- Re-fetched PR #196 current head `8d5b708fc705dda606571b08d8d978a5fd93d535`, base `fix/protocol-v21-fail-stop-contract` at `7293cbf8f31137babd39ba4d9be76e8d406d1e28`.
+- Reviewed the complete three-file diff: `authority_v2.rs`, `sidecar_stdio.rs`, and `AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`.
+- The parser pre-scans the first frame before protocol negotiation/DTO materialization and every subsequent v2/v2.1 frame before request-ID extraction/dispatch. It rejects duplicate decoded keys (including escaped-equivalent forms), caps depth at 128, members at 4,096/object and 16,384/frame, array elements at 16,384/frame, requires complete input consumption, and applies the 12 MiB frame bound.
+- Unit and subprocess tests cover duplicate/escaped/nested keys, sibling-object positive controls, nesting/trailing input, object-member limits, nested array exact/over limits, and actual v2.1 hello/follow-up/action rejection.
+- Exact-head workflow runs on current head: Contract Validation #47632877883 passed; Rust Core Tests #47632877886 passed. Prior detailed run #47632415389 also recorded 9/9 platform jobs, and #47632415376 passed contract validation.
+- Compare against declared parent is 10 ahead / 0 behind, merge base equal to parent. No submitted formal review approvals or inline review threads were present; only author-posted discussion comments. Keep draft pending independent security review and the broader stack integration gate.
+
+### PR #177 — TypeScript raw-frame parser resource budget review
+- Re-fetched current head `8af059bc871c73b3253c6e0a32086e584ce0d848`; the changed code is `src/core/rustSidecarClient.ts` plus FakeChild tests in `src/__tests__/rustSidecarClient.test.ts` and the security design note.
+- Confirmed the TypeScript scanner runs before `JSON.parse`, detects duplicate decoded keys, checks 128-level nesting and trailing content, and now enforces the same limits as Rust: 4,096 members/object, 16,384 total object members/frame, 16,384 total array elements/frame. Tests include exact-boundary and limit-plus-one object/array cases, including nested arrays.
+- No blocking defect was confirmed in this scoped current diff. Review comment #7455152129 records the result and blockers.
+- **Exact-head CI is not available:** the workflow lookup returned no runs for this current head. The previous Node 20/22 result #47479024222 predates the resource-budget commits and is not evidence for this revision. Do not mark PR #177 validated.
+- PR #177 remains non-draft/open and diverged from live parent `build/authority-native-artifact-matrix`: 19 ahead / 26 behind, merge base `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`; GitHub reports mergeable=false. Require exact-head TypeScript CI, full ancestry/tree reconciliation and independent review.
+
+### PR #178/#192 ancestry refresh
+- PR #178 current head `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee` remains 7 ahead / 11 behind the live parent from merge base `470594de78c4271734e57d9e2ff886ea05ae4bdf`, mergeable=false.
+- PR #192 current head `0bfa35054424d78a8663392815c73df83fea1541` is 6 ahead / 1 behind its declared PR #178 head `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee`, with merge base `c8635b95ce55343e0e03b06c174db0ea336de8a1`; GitHub reports mergeable=false. Its source and CI are green, but branch ancestry is not clean.
+- Prior path-level compare suggests the parser source file does not overlap with the live parent delta; the shared security design document does overlap. This remains preliminary and is not a resolved-tree merge/conflict proof. No rebase, merge or force push was attempted.
+
+### Fresh live inventory — 2026-12-06
+- GitHub branch REST pagination: page 1 = 100 branches, page 2 = 98 branches, page 3 = 0; **198 unique branches** in the checked live inventory.
+- Open pull request REST pagination: page 1 = 100, page 2 = 74; **174 open PRs** in the checked live inventory.
+- This is an inventory, not a source review. The tracker contains the 198-branch register; branches still need exact-current-SHA review and unique-commit/ancestry/CI/security classification.
+- **All branches reviewed: NO.** The work above is limited to PRs #177/#178/#192/#196 and related parser ancestry. Independent security review remains absent on the reviewed parser stack, and many unrelated branch families have not received a complete exact-head review.
+
+### Disposition and next action
+- PR #177, #178, #192 and #196 remain open; no merge or closure performed and no branch deleted.
+- No writes, patch application, command execution, approval grants or execution tokens were enabled.
+- Next: trigger/obtain exact-head Node 20/22 TypeScript CI for PR #177's current resource-budget head; reconcile PR #178/#192 shared-document ancestry with a resolved-tree comparison; then continue the next live unreviewed PR/branch family, updating this census and preserving **All branches reviewed: NO** until all current branch heads have evidence.
