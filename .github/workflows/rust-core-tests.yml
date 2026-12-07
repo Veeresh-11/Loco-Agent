@@ -53,16 +53,39 @@ jobs:
         if: always() && runner.os == 'macOS'
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           workspace="$RUNNER_TEMP/loco-apfs-workspace"
           mountpoint="$workspace/mounted"
           image="$RUNNER_TEMP/loco-apfs-mount-test.sparseimage"
-          if mount | grep -F " on $mountpoint (" >/dev/null; then
-            sudo hdiutil detach -force "$mountpoint"
+
+          mount_output="$(mount)"
+          if printf '%s\n' "$mount_output" | grep -F " on $mountpoint (" >/dev/null; then
+            if ! sudo hdiutil detach -force "$mountpoint"; then
+              echo "hdiutil detach failed; preserving the sparse image for diagnostics" >&2
+              mount || true
+              diskutil info "$mountpoint" || true
+              exit 1
+            fi
           fi
-          if ! mount | grep -F " on $mountpoint (" >/dev/null; then
-            rmdir "$mountpoint" 2>/dev/null
-            rmdir "$workspace" 2>/dev/null
+
+          mount_output="$(mount)"
+          if printf '%s\n' "$mount_output" | grep -F " on $mountpoint (" >/dev/null; then
+            echo "APFS volume remains mounted; preserving the sparse image and refusing cleanup" >&2
+            mount || true
+            diskutil info "$mountpoint" || true
+            exit 1
           fi
-          rm -f "$image"
-          exit 0
+
+          if [ -d "$mountpoint" ]; then
+            rmdir "$mountpoint"
+          fi
+          if [ -d "$workspace" ]; then
+            rmdir "$workspace"
+          fi
+          if [ -e "$image" ]; then
+            rm -f "$image"
+            if [ -e "$image" ]; then
+              echo "APFS sparse image remains after removal" >&2
+              exit 1
+            fi
+          fi
