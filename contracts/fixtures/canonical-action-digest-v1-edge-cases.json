@@ -121,15 +121,6 @@
         "path": "tool"
       },
       "sha256": "0558ffdf0d2263aab3573f1cf3be0798c7664288851bc547edca369acaabebd2"
-    },
-    {
-      "name": "run_command_variant",
-      "action": {
-        "type": "run_command",
-        "executable": "tool",
-        "args": []
-      },
-      "sha256": "24c155a2bb3b7c9bac9de39ec07e32af10635bd000a5bae7c1dd511480a03eea"
     }
   ],
   "distinctPairs": [
@@ -155,7 +146,15 @@
     },
     {
       "left": "read_file_variant",
-      "right": "run_command_variant"
+      "right": "optional_value_absent"
+    },
+    {
+      "left": "read_file_variant",
+      "right": "empty_argument_list"
+    },
+    {
+      "left": "optional_value_absent",
+      "right": "empty_argument_list"
     }
   ]
 }
