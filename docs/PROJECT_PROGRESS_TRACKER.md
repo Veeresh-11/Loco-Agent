@@ -3515,7 +3515,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - **All branches reviewed: NO.** Existing coding-review notes cover scoped PRs/branches only. Every branch must be reconciled to its current head SHA, unique commits and dependency ancestry; stale historical review entries do not count as review of a changed head.
 - The full 186-name live inventory is recorded below so the coding-review backlog can be reconciled without relying on old 169/179 snapshots. This is an inventory only: it does not assert that each listed branch is unreviewed, nor does it grant review credit. Mark a branch reviewed only when its current head and unique changes have been inspected and the result is recorded.
 
-#### Live branch inventory (186)
+#### Live branch inventory (200)
 - `architecture/action-contracts` — reconcile current head/review record
 - `architecture/polyglot-foundation` — reconcile current head/review record
 - `build/authority-native-artifact-matrix` — reconcile current head/review record
@@ -3701,7 +3701,21 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/windows-real-volume-mountpoint` — reconcile current head/review record
 - `test/windows-sdk-abi-probe` — reconcile current head/review record
 - `test/windows-symlink-reparse-coverage` — reconcile current head/review record
-- `test/windows-volume-mountpoint-coverage` — reconcile current head/review record
+- `ci/harden-rust-core-tests-workflow` — pending exact-head workflow source/security review and ancestry reconciliation
+- `ci/pin-rust-toolchain-version-reconciled` — pending exact-head workflow source/security review and ancestry reconciliation
+- `design/runtime-security-decision-freshness-v1` — pending exact-head contract/threat-model review and ancestry reconciliation
+- `design/rust-handle-relative-write-commit-v1` — pending exact-head authority/write-boundary review and ancestry reconciliation
+- `fix/approval-registration-generation-lifecycle` — pending exact-head state-machine/concurrency review and ancestry reconciliation
+- `fix/native-filesystem-fixture-cleanup` — pending exact-head fixture lifecycle/cleanup review and ancestry reconciliation
+- `fix/native-filesystem-fixture-teardown-verification` — pending exact-head fixture teardown verification review and ancestry reconciliation
+- `fix/protocol-v21-fail-stop-contract` — pending exact-head protocol fail-stop/negative-path review and ancestry reconciliation
+- `fix/rust-authority-json-member-budgets` — pending exact-head parser resource-budget/security review and ancestry reconciliation
+- `fix/snapshot-pre-acquisition-freshness` — pending exact-head snapshot freshness/TOCTOU review and ancestry reconciliation
+- `fix/v21-raw-json-parser-integration` — pending exact-head raw parser integration/duplicate-key review and ancestry reconciliation
+- `fix/windows-ffi-abi-push-trigger` — pending exact-head workflow trigger/SDK ABI validation review and ancestry reconciliation
+- `integration/approval-retention-reconciled` — pending exact-head approval retention/expiry integration review and ancestry reconciliation
+- `integration/approval-sqlite-bounds-reconciled` — pending exact-head SQLite bounds/locking integration review and ancestry reconciliation
+- `integration/security-decision-contract-resolved` — pending exact-head security-decision contract integration review and ancestry reconciliation
 
 ### Next task
 1. Poll #47473956225 and #47473956178 until both conclude; inspect Windows job steps and fixture cleanup specifically. If any failure occurs, fix on the PR branch and rerun against the resulting exact head.
@@ -7022,3 +7036,36 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Review the next pending exact-live-head Windows root/adapter source branch after PR #54 in the dependency-ordered native queue, beginning with PR #52's latest implementation delta and its FFI/IO_STATUS_BLOCK residuals (verify its exact current head and CI before conclusions).
 2. Keep PR #54 blocked until a deterministic already-open-directory rename-out test and defensible confinement guarantee exist or the adapter is explicitly disabled for security-sensitive use.
 3. Continue the complete branch review inventory and preserve the final secondary audit before any merge/closure/deletion activity.
+
+
+## Continuation execution — PR #52 Windows native root exact-head review and branch census refresh — 2026-12-07
+
+### PR #52 exact-head source review
+- Re-fetched PR #52 and reviewed its current five-file patch, complete 818-line `core/loco-core/src/windows_root_handle.rs`, workflow, current PR body and GitHub review history.
+- Reviewed source head `63f999c9143a9b4b817415a49ce67bec3554081e`; source blob `8d25d5e3d398f6f5179ed56a92f08df5a173e3b7`. No source code was changed by this review.
+- Confirmed handle-bound NTFS admission via `GetVolumeInformationByHandleW` on opened root/descendant handles, component-relative `NtCreateFile` opens against retained `RootDirectory` handles, `OBJ_DONT_REPARSE`, post-open reparse/type checks, volume identity checks and descendant handles without delete sharing.
+- Exact-head Rust Core Tests [#47553492167](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553492167) passed Ubuntu, macOS and Windows. Inspected Windows job steps: secondary NTFS VHDX preparation, core tests, selected-mounted-folder-root rejection test, and detach/cleanup all succeeded.
+- Exact-head Contract Validation [#47553492231](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47553492231) passed schema, TypeScript digest and Rust tests.
+- No new direct memory-safety defect was proven in this scoped review. The implementation remains a directory-root prototype, not a file snapshot adapter.
+
+### Findings and disposition
+1. **High assurance — ABI assertions/architecture gate:** the PR's own tree contains handwritten `UnicodeString`, `ObjectAttributes`, `IoStatusValue`, `IoStatusBlock` and `NtCreateFile` declarations without compile-time size/alignment/offset assertions or an architecture gate. A separate x64 ABI probe branch is not inherited by this PR. Pin the supported target (evidence currently supports x64 only) and integrate assertions or independently reviewed SDK-backed definitions.
+2. **Medium — IOSB output ignored:** `NtCreateFile` populates `io_status`, but the code does not inspect `IoStatusBlock.Status` or `Information`. Define the expected `FILE_OPEN` result and validate the IOSB/function-status relationship fail-closed. This is an unresolved native-contract gate, not a demonstrated exploit.
+3. **High assurance — independent native review:** current review history has only an author-associated COMMENT; no independent approval or inline review threads. Independent Windows-native ABI/FFI review remains mandatory.
+4. **Prototype boundary:** no final-file open/read, bounded content capture, digest or `WorkspaceSnapshotAdapter` payload. Keep Windows snapshot capture unavailable until downstream implementation and review.
+5. **Evidence boundary:** exact-head CI covers hosted Windows/NTFS VHDX and Ubuntu/macOS regression jobs only; no broader Windows-version, architecture or filesystem support is claimed.
+- Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` on PR #52 branch, commit `e211123ac9ec4146f2288a502393a7d0f6aeb36a`.
+- Posted PR review comment [#7481352933](https://github.com/Veeresh-11/Loco-Agent/pull/52#issuecomment-7481352933).
+- PR #52 remains open/draft; no merge, close, branch deletion or capability promotion.
+
+### Live branch census and coding-review register reconciliation
+- Re-enumerated both live GitHub branch-search pages: **200 unique live branches** (100 + 100; second-page cursor `MjAw` indicates the search is paginated and the 200 returned names are the current snapshot).
+- Compared the 200 live names against the tracker's last explicit inventory of 186: **15 live branch names were missing** and **1 old inventory name is stale** (`test/windows-volume-mountpoint-coverage`). Updated the existing inventory/register in place: title now 200, removed the stale branch row, and added all 15 missing branches with pending review scopes. Result: 200 live names represented, 0 missing, 0 stale in this snapshot.
+- Added pending review descriptions for workflow hardening, runtime freshness and handle-relative write design, approval lifecycle, native fixture cleanup, protocol v2.1 parser/resource-budget work, snapshot freshness, Windows ABI workflow, and approval/security-decision integration branches.
+- **All branches reviewed: NO.** The 200-name register is inventory coverage only. Many branches still require exact-current-head source review, unique-commit/ancestry analysis, applicable exact-head CI and independent security review. Do not mark a branch reviewed solely because it has a row or a historical PR review.
+- No PRs merged/closed and no branches deleted during this execution.
+
+### Next task
+1. Continue in dependency order with PR #53 / `security/windows-bounded-file-snapshot`: re-fetch exact live head and base, review the complete unique source diff, verify that the PR's own ancestry/tree includes the current NTFS-only trusted-root and architecture/ABI gates, inspect final-file open/read bounds, identity/digest construction, metadata mutation checks, mounted-folder behavior, exact-head Windows/Ubuntu/macOS CI, ancestry and review threads.
+2. Do not accept PR #53 while inherited root/FFI gates are absent or unresolved; keep snapshot capture disabled until independent Windows-native review and adversarial tests pass.
+3. Continue the 200-branch coding-review register; schedule the final secondary audit only after implementation and scoped reviews are complete. Preserve **All branches reviewed: NO** until every live branch has current-head source, ancestry, CI-applicability and independent-security evidence.
