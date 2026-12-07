@@ -40,3 +40,16 @@ The Linux `findmnt` filesystem type (`ext4`) is the specific mount type. The `st
 - Windows validation covers Windows Server 2022 build 20348 and Windows Server 2025 build 26100, both x64 with NTFS VHDX mountpoint fixtures. ReFS, FAT variants, network filesystems, other Windows builds, and other architectures remain untested here.
 - macOS evidence is limited to the exact OS builds and architectures listed above. The System/Data firmlink conclusions remain scoped as stated in [the macOS support matrix](MACOS_SNAPSHOT_SUPPORT_MATRIX.md); this document does not broaden those security claims.
 - Passing CI is not independent security review and does not authorize production enablement or merging the security stack.
+
+
+## PR #115 — explicit Ubuntu runner matrix review — 2026-12-07
+
+Reviewed the complete two-file PR #115 delta at exact head `bb4b23e9f8f74e81eb1d89fff7520f1ebc6c49ef`.
+
+- Workflow delta replaces `ubuntu-latest` with explicit `ubuntu-22.04`, `ubuntu-24.04`, and `ubuntu-26.04` matrix entries; Windows 2022/2025 and macOS 15/26 arm64/Intel legs are preserved. Top-level workflow permission remains `contents: read`; no write/deploy capability is introduced by this PR.
+- The CI evidence document records runner distribution/kernel/architecture/filesystem observations and appropriately narrows claims: Ubuntu 22.04 hosted runner used a 6.8 HWE kernel, not the 5.15 GA kernel; the ext4 loop mount proves a distinct filesystem fixture only, not broad kernel/filesystem support.
+- Exact-head Rust Core Tests [#45354964372](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45354964372) passed all nine matrix jobs. Each Ubuntu leg passed core tests, real bind-mount boundary, distinct ext4 loop-mount boundary and cleanup. Windows and macOS jobs passed their configured tests and platform-specific fixtures.
+- PR #115 is merged into `ci/native-filesystem-platform-matrix`. Compare confirms the child branch is 0 ahead / 2 behind that base, with no unique commits remaining. Against current main it is heavily diverged (414 ahead / 106 behind); the merged target branch is the continuing integration line, not main.
+- Existing review record is owner-authored COMMENTED only; no independent approval or inline threads. This scoped CI-matrix review found no new defect. It does not approve the underlying native filesystem security boundary.
+
+**Disposition:** completed and superseded by the merged nine-runner platform matrix. Keep branch retirement deferred until repository-wide secondary audit. Do not infer kernel 5.15 coverage or universal platform support from this run.
