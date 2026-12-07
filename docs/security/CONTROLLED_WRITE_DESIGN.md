@@ -800,3 +800,26 @@ The Rust DTO intentionally continues to treat `issuedAt`, `expiresAt`, and chall
 ### Validation and integration
 Exact-head Rust Core Tests and Contract Validation are pending for the new implementation head. PR #183 remains draft/open, diverged 21 ahead / 10 behind its declared parent, and non-mergeable. Independent security review and parent ancestry reconciliation remain required. No authentication or privileged operation is added.
 
+## Follow-up schema/Rust parity hardening — PR #183 — 2026-12-07
+
+A broader review after the decision/challenge conditional fix found additional JSON Schema constraints that the Rust DTO did not enforce. The schema has `additionalProperties: false` at both the top-level decision object and nested approval challenge, a fixed `contractVersion`, bounded non-empty request/proposal/challenge IDs, a restricted reason-code pattern, and a 64-character hexadecimal action digest.
+
+Implemented on the PR #183 branch:
+
+- Added Serde `deny_unknown_fields` to the inbound decision wire DTO and nested approval challenge DTO, matching the schema's closed-object rule.
+- Extended the shared `SecurityDecisionContract::validate()` path (used by both custom deserialization and serialization) to enforce contract version `1.0`, requestId/proposalId/challengeId lengths of 1–128 Unicode scalar values, reasonCode pattern `^[A-Z0-9_]{1,64}$`, and exactly 64 ASCII hexadecimal action-digest characters.
+- Retained required message and expiry fields, 2,000-Unicode-scalar message maximum, and the decision/challenge conditional: approval_required requires a challenge; deny/allow forbid one.
+- Added Rust inbound regressions for unknown top-level and nested properties, wrong contract version, empty/overlong identifiers, invalid reason code, and malformed challenge identifier/digest. Added outbound validation regressions for invalid scalar constraints.
+- No JSON Schema relaxation was made.
+
+### Timestamp syntax boundary
+
+The JSON Schema marks `issuedAt`, decision `expiresAt`, and approval-challenge `expiresAt` as `format: date-time`. Rust continues to store these as strings. Consumers must enable a JSON Schema format checker to obtain that syntax validation. This is deliberately not represented as trusted-time validation: the DTO does not establish clock trust, temporal ordering, freshness, or authorization.
+
+### Validation and integration status
+
+- Source commit: `8da99c0f94a499e60c41a1b148407b76ddd7069d`; test-fixture follow-up: `5ce692cca772335d5192d55c08a1d7dcf0b1c40b`.
+- Exact-head Rust Core Tests and Contract Validation are pending for the combined implementation. Prior CI runs on older PR #183 heads do not validate these changes.
+- PR #183 remains draft/open and diverged from its declared parent: 24 ahead / 10 behind the live artifact-matrix branch at the time of review. Do not merge until ancestry is reconciled.
+- No independent security approval is present. This is wire-schema parity only; no sender authentication, trusted-time semantics, request authorization, or privileged operation is introduced.
+
