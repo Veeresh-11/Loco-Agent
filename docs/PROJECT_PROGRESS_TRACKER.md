@@ -7720,3 +7720,10 @@ Scoped source review complete; exact-head hosted CI passed, but privileged mount
 2. Reconcile the Windows Rust compile failure from run #47826624703 against the exact checked-out merge-ref/source SHA; trigger a new Windows run against current PR #54 head `db003e4...` and inspect all jobs. Do not mark Windows CI green based on a mismatched run.
 3. Keep PR #53's exact-head CI and Git-enabled resolved-tree ancestry audit as separate blockers; source review applies to its unchanged implementation but does not authorize integration.
 4. Continue the nine newly registered branches in dependency order, then the remaining unreviewed branch rows. Preserve **All branches reviewed: NO** until every live branch has current-head source, ancestry, applicable CI and independent review evidence.
+
+
+### Post-documentation-commit head reconciliation — 2026-12-07
+- The security-document updates above advanced their respective PR heads (documentation-only successors):
+  - PR #53 current head is now `8fd3b07ef3f7abac5a21b04863a91e3ad4ca29d2`, one commit after reviewed metadata/source head `b05884bff25675f553fcdf9aa3be6e85598ee69b`; compare reports only `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` changed (8 additions / 9 deletions). No code source changed. No CI is attributed to this documentation commit.
+  - PR #54 current head is now `9c7c92a3d5625770efb1836c78af122dcf3b1371`, one commit after reviewed code head `db003e4e700daf03f1fddf68bed9ed767371f9b5`; compare reports only `docs/security/MACOS_SNAPSHOT_ADAPTER.md` changed (12 additions / 0 deletions). No code source changed. No CI is attributed to this documentation commit.
+- PR #53 and #54 remain open/draft. Re-review of their source is not required solely because these documentation-only commits were added, but exact-head CI and all existing security/ancestry blockers remain unchanged. Do not describe either documentation successor as CI-validated.
