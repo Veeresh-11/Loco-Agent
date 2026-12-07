@@ -142,3 +142,20 @@ This fail-stop decision is specific to v2.1 framing/parser/session-integrity fai
 - Exact-head CI: Rust Core Tests run [#47625903271](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47625903271) completed with mixed outcomes: Ubuntu 22.04 and Ubuntu 26.04 jobs succeeded, while Windows 2022/2025 and macOS 15/26 jobs were cancelled. Contract Validation [#47625903393](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47625903393) succeeded, including its Rust core test step and TypeScript digest vectors. Push-event lookup returned no runs. Thus the required native matrix is not green on this exact head; PR #196's successful child-stack matrix is not a substitute for PR #195's own exact-head result.
 - GitHub reports mergeable=true against the declared base; compare is 4 ahead / 0 behind with matching merge base. This proves ancestry to that base only, not integration to main. Formal review submissions and inline threads are empty; independent security approval remains outstanding.
 - Keep PR #195 draft/open. No production change, approval claim, privileged operation or merge readiness is established by this scoped review.
+
+
+## Exact PR-head review reconciliation — 2026-12-07
+
+GitHub's live PR metadata currently identifies PR #195 head as `d9ef8ce56c2127039af74a39af8621e83713c810` (draft/open, unmerged), based on `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`. This supersedes the prior section's reference to `7293cbf8f31137babd39ba4d9be76e8d406d1e28`; that SHA is not the current PR head returned by the live PR endpoint. The current PR changed-file list remains exactly `core/loco-core/tests/sidecar_stdio.rs` and this document.
+
+### Refreshed scoped review
+
+- Re-read all four tests in the current PR patch and the v2.1 dispatcher at the declared base. Unknown message type and malformed JSON terminate without a request-correlated error; reusing the hello request ID is rejected by the session request-ID state; valid shutdown emits one acknowledgement and returns before reading the queued later frame. No blocking defect was confirmed in these four additions.
+- The tests are narrowly valid for those cases, not exhaustive coverage of every documented fatal condition. Invalid UTF-8, malformed frame boundaries, duplicate hello, and all handshake/session transitions still require adjacent tests or explicit additional regressions.
+- Important integration blocker confirmed directly in the v2.1 dispatcher: frames are deserialized from raw UTF-8 into `serde_json::Value` before DTO dispatch. This PR does not itself reject duplicate JSON object keys or enforce parser member budgets. Its own PR description correctly leaves that protection to the strict raw-frame parser stack; do not claim complete parser-integrity coverage until the parser is integrated and combined-stack escaped-key, nesting, and member-budget tests pass.
+- Exact-current-head Rust Core Tests [#47769180135](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47769180135) and Contract Validation [#47769180145](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47769180145) both completed successfully on `d9ef8ce`. This supersedes the older mixed/cancelled matrix cited in the earlier review section. No push-event runs were returned. The green Rust/Contract workflows validate this exact PR head but do not replace independent review or parser-stack integration.
+- Declared-base comparison is 5 ahead / 0 behind, with merge base equal to the declared base. This is ancestry against the declared parent only, not proof of integration into `main`. GitHub reports mergeable=true. Formal review submissions and inline review threads are empty.
+
+### Disposition
+
+Scoped lifecycle review complete with no blocking defect confirmed in the four added tests. Keep PR #195 draft/open: independent security review, exhaustive fatal-path coverage, strict raw-frame parser integration, and parent-stack reconciliation remain open. No production handler/client changes are included in this PR; no approval claim, privileged operation, or merge readiness is established.
