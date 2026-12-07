@@ -39,4 +39,4 @@ jobs:
       - run: npm ci
       - run: npm run compile
       - run: npm test -- --runInBand
-      - run: npm run lint
+      - run: npm run lint:sidecar
