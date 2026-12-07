@@ -559,3 +559,15 @@ A further review identified that the original PR #178 raw-frame scanner has neit
 The follow-up limits are implemented in child PR #192 (4,096 members per object, 16,384 total object members and 16,384 total array elements across nested arrays) and separately ported into the protocol v2.1 integration PR #196. Both descendants now include exact/over boundary tests. These changes are not present in PR #178's own current branch and must not be described as merged into it.
 
 PR #178 current head at this review is `c8635b95ce55343e0e03b06c174db0ea336de8a1`. Its compare against live parent `build/authority-native-artifact-matrix` is 6 ahead / 11 behind, diverged at `470594de78c4271734e57d9e2ff886ea05ae4bdf`; GitHub reports mergeable=false. No exact-head workflow run was returned for this PR head. Keep PR #178 draft/open pending resolved-tree ancestry reconciliation and independent security review; use the child PRs only as separate candidate implementations, not as proof the parent branch itself is resource-bounded.
+
+
+## Current-head scoped review — PR #178 duplicate-key parser parent — 2026-12-07
+
+Reviewed PR #178 live head `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee` and its complete current two-file diff (Rust authority v2 handler and this design record).
+
+- No blocking duplicate-key correctness defect was confirmed in the scoped parser change. The raw-frame `DeserializeSeed`/`Visitor` scan runs before `serde_json::Value` and DTO construction, compares decoded object keys (including escaped-equivalent spellings), recursively visits nested arrays/objects, enforces 128-level nesting, rejects trailing input, and is applied to the initial hello and subsequent frames.
+- Handler tests cover duplicate hello keys, escaped-equivalent hello keys, duplicate follow-up envelope keys, nested proposal/action keys and excessive nesting.
+- **Do not treat PR #178 alone as fully resource bounded.** Its parser source does not include the descendant's 4,096 per-object member, 16,384 total object-member and 16,384 total array-element budgets. Those are present in PR #192's descendant implementation and must be preserved when reconciling the stack.
+- Exact-head Rust Core Tests, Contract Validation and Native Artifact workflow lookups for `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee` returned no runs. Older passing runs recorded for earlier parser code heads do not validate this current head. No exact-head green claim is made.
+- Current parent compare: PR #178 is 7 commits ahead / 17 behind live `build/authority-native-artifact-matrix`, diverged at merge base `470594de78c4271734e57d9e2ff886ea05ae4bdf`; GitHub reports `mergeable=false`. Its descendant PR #192 is also diverged from the current PR #178 head (7 ahead / 1 behind, merge base `c8635b95ce55343e0e03b06c174db0ea336de8a1`). Do not merge or rebase by assumption; first reconcile the intended parent history while preserving descendant hardening.
+- Formal review records are author-associated COMMENTs only; no independent approval or inline threads exist. Keep PR #178 draft/open pending parent-stack reconciliation, exact-head CI and independent security review.
