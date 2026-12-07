@@ -3620,7 +3620,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/macos-firmlink-volume-identity` — reconcile current head/review record
 - `security/macos-handle-snapshot-adapter` — PR #54 live head `db003e4e700daf03f1fddf68bed9ed767371f9b5` (one documentation-only successor to reviewed code head `89ec2cc3d6aec7ec2115c990af8b29c3682529d5`; source unchanged); same-volume rename-out-of-workspace race remains; exact Rust run `47815098674` failed Windows test compilation because two expect diagnostics format `Result<WindowsDirectoryHandle, _>` without `WindowsDirectoryHandle: Debug`; Ubuntu/macOS passed, Windows VHDX setup/cleanup passed but mount-boundary tests skipped; Contract Validation `47815098694` passed; against live PR #53 branch head `b05884bff25675f553fcdf9aa3be6e85598ee69b` previously compared 9 ahead/31 behind at merge base `4f5fa29eb301acaf6c982a80723d785c964ffd52`; no formal reviews; remain draft/unavailable for security-sensitive confinement
 - `security/msal-uuid-11-node20-candidate` — reconcile current head/review record
-- `security/native-filesystem-api-review` — reconcile current head/review record
+- `security/native-filesystem-api-review` — PR #61 live head `31a2619fdfe1b1abaf0b43ba9eab2b3f0997c06f` (docs-only successor to reviewed source/doc head `edd19cce5eb441900d6348f5ee1daa3072a24c4d`); reviewed native API claims against Linux/macOS/Windows source; confirmed F-01 Linux mount crossing, F-02 missing exact byte-count equality, F-03 Windows ABI gate, F-06 legacy identity, F-07 missing filesystem allowlist; added F-10 critical macOS retained-descriptor rename-out confinement finding; no exact-head CI, no formal reviews; compare with PR #60 head `2fd4b08019b35471916885ad223f7b2024c00c98`: 30 ahead / 1 behind, diverged at merge base 9cdea67da8f5331254fec2141458a36c4c6a152b; independent native review pending
 - `security/native-workspace-adapter-factory-v1` — reconcile current head/review record
 - `security/nonblocking-snapshot-open` — scoped source review complete; FIFO scope confirmed by descendant #39; exact-head CI green; independent review pending
 - `security/npm-audit-report` — reconcile current head/review record
@@ -7586,3 +7586,6 @@ Scoped test review complete; changes required before acceptance. Keep PR #57 dra
 
 
 - **PR #60 head reconciliation:** latest branch head `2fd4b08019b35471916885ad223f7b2024c00c98` is documentation-only; reviewed code remains at `9cdea67da8f5331254fec2141458a36c4c6a152b`. No CI is attributed to the documentation successor.
+
+
+- **PR #61 head reconciliation:** latest head `31a2619fdfe1b1abaf0b43ba9eab2b3f0997c06f` is documentation-only and adds F-10; no CI is attributed to it. The native API review now explicitly records the macOS retained-descriptor rename-out blocker in addition to the prior nine findings.
