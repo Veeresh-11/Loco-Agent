@@ -1302,3 +1302,44 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 ### Review-note correction — PR #182 variant vector (2026-12-06)
 
 The earlier execution note incorrectly described the `read_file_variant` / `run_command_variant` fixture digests as equal. Reinspection of `canonicalActionDigest.ts`, `canonical_action_digest.py`, and the fixture confirms separate variant tags (1/2/3) and distinct expected hashes. The variant vector is valid. The actual scoped follow-up is TypeScript u64 input-domain validation as described above; no fixture digest correction is required.
+
+## Execution update — 2026-12-07 (live reconciliation and PR #182 coding review)
+
+### Canonical status source and repository census
+- Confirmed repository default branch is `main`.
+- `docs/PROJECT_PROGRESS_TRACKER.md` is not present on `main`; it remains a proposal on the open/draft PR #148 branch. The maintained status source on the default branch is `docs/PROJECT_ROADMAP.md`. This file is therefore updated rather than writing to the branch-only tracker path.
+- Re-enumerated branches through the GitHub branch search. Page 1 returned 100 branches and page 2 returned 100 branches, with a continuation cursor still present; the inventory is **not complete** because the search has more pages. Do not repeat the previous 194 count as current, and do not mark all branches reviewed.
+- **All branches reviewed: NO.** Branch enumeration is only inventory. Exact current SHA, unique commits, PR association, parent/base comparison, review threads, workflow evidence and preservation disposition still need to be checked for every branch.
+- Live open PR search returned the first 100 results (pagination remains to be exhausted for a full count). This is not a complete PR census.
+
+### PR #177 — TypeScript proposal snapshot and raw-frame bounds
+- Current PR head observed: `caea58d0f64c3b8bf96b37c8a29f979535fe6d90`; base `build/authority-native-artifact-matrix`; GitHub reports `mergeable=false`.
+- Re-fetched current source confirms `evaluate()` synchronously snapshots and validates the full JSON proposal before entering the async request path; it derives the expected proposal ID from that same snapshot and sends only the snapshot.
+- The cold-start fake-handshake regression mutates both proposal ID and a nested action path after invocation and asserts the original payload is transmitted. Cyclic/non-JSON values are rejected before startup.
+- The raw TypeScript frame scanner rejects decoded duplicate keys before JSON.parse, caps nesting at 128, members per object at 4,096, total members at 16,384 and array elements at 16,384 per frame. Exact-boundary and limit-plus-one cases are included.
+- No PR/push workflow run was returned for the current exact head. Earlier TypeScript results predate the snapshot and resource-budget changes; they do not validate this head. Keep open pending exact-head Node 20/22 compile/Jest/lint, parent-stack reconciliation and independent review.
+
+### PR #178 — Rust duplicate-key parser resource budget
+- Current PR head observed: `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee`; GitHub reports `mergeable=false`.
+- The currently returned PR changed-file list includes `authority_v2.rs` and `CONTROLLED_WRITE_DESIGN.md`; the fetched current patch still shows the parser scan, but the latest code content and tests must be checked against this head before accepting the member-budget change.
+- No PR/push workflow run was returned for the exact current head. Previously cited Rust/Contract CI is on earlier parser code and does not prove the current member-budget implementation. Keep open pending exact-head Rust Core Tests, Contract Validation, exact source/test verification, ancestry reconciliation and independent review.
+
+### PR #182 — shared canonical action digest v1 vectors: coding review finding
+- Current head: `1683e9829def3b80d081a9c6d4a1d86c54aa1ade`; branch `test/canonical-action-digest-edge-vectors`; base `build/authority-native-artifact-matrix`.
+- Re-fetched the TypeScript, Python, Rust helpers, normative specification, Node test and shared fixture from the live PR branch.
+- Positive review findings: TypeScript accepts only nonnegative safe-integer numbers or in-range bigint for u64 values; Python rejects booleans/floats/out-of-range integers; Rust typed fields use u64. The TypeScript implementation rejects unpaired UTF-16 surrogates before TextEncoder replacement. The NUL-terminated v1 prefix, action tags, UTF-8 byte lengths, big-endian u64 encoding and option-presence markers match the written specification.
+- **Finding posted to PR #182 comment #7473463772:** the fixture's `empty_argument_list` and `run_command_variant` entries are the same action (`run_command`, executable `tool`, empty args, absent optional values) and have the same digest, but the fixture claims distinct action variants. The current distinct-pair list does not truly exercise comparable read/patch/run variants. Requested a genuinely distinct run-command fixture and explicit pairwise tag-difference comparisons, with the recomputed normative digest consumed across all four languages.
+- Current exact-head check runs contain only GitGuardian Security Checks (passed; 36 commits scanned). No TypeScript, Python Contract Validation or Rust workflow run is present for this head. Earlier workflow evidence predates later fixes and wiring and must not be attributed to this SHA.
+- Compare against declared parent branch: 36 commits ahead / 10 behind; GitHub reports `mergeable=false`. One author-associated COMMENT review exists; no independent approval or inline threads.
+- **Disposition:** keep draft/open pending fixture correction, exact-head cross-language CI, ancestry reconciliation and independent review. This scoped review is not independent approval.
+
+### Updated coding-review queue
+1. PR #182 — correct the misleading action-variant fixture and prove read_file/propose_patch/run_command tags differ with comparable fields; run TypeScript, Node, Python Contract Validation and Rust checks on exact head.
+2. PR #178 — verify the current head includes the 4,096 per-object and 16,384 total member budget plus positive sibling/array controls; run Rust Core Tests and Contract Validation on exact head.
+3. PR #177 — run TypeScript CI on exact current head `caea58d0f64c3b8bf96b37c8a29f979535fe6d90`; reconcile its divergent parent ancestry and obtain independent review.
+4. PR #183 — validate required message/expiry schema and Rust custom serializer/deserializer on exact current head; reconcile ancestry and obtain independent review.
+5. Continue the nine previously identified unmatched/stale-head branches and complete remaining branch-search pagination before publishing a final branch count.
+6. Independently review native filesystem and dependency workstreams; finish full all-branch/all-PR exact-head audit before merging, closing or deleting anything.
+
+**Execution result:** PR #182 scoped coding review completed; actionable fixture/coverage finding posted as comment #7473463772. PRs #177/#178 current source checked; exact-head CI and ancestry remain blockers. Branch pagination is incomplete; **All branches reviewed: NO.** No PR was merged/closed, no branch deleted, and no production write, patch, command, approval-grant or execution-token capability was enabled.
+
