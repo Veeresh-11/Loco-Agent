@@ -393,3 +393,9 @@ The current Windows Server 2022/2025 x64 NTFS tests empirically demonstrate the 
 - Exact-head Windows CI has not yet validated this fix. The previous #54 run's merge ref was generated with base parent 8fd3b07..., before this correction; re-trigger the dependent PR after the base branch advances and verify the new merge-ref tree contains this source.
 - PR #53 remains draft/open and non-mergeable pending exact-head CI, independent Windows-native review, OBJ_DONT_REPARSE contract decision, IOSB/NTSTATUS rationale and Git-enabled unique-commit/resolved-tree ancestry audit.
 
+
+
+## Merged-tree validation of Windows assertion fix — 2026-12-07
+
+The corrected Windows test source from commit `e78c1adda11b941a18b53d6fdb89bde6e3994751` (blob `5bddfddb65b5c981582c1677e4e1d56e8f1eba99`) was exercised as the base of PR #54's exact-head merged-tree run [#47859106129](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47859106129). The Windows job passed 102 tests with 2 ignored; the two selected-mounted-root/cross-volume assertions compiled and ran without the previous E0277 errors. This validates the corrected Windows source in the PR #54 merged tree, but is not a standalone exact-head PR #53 run. PR #53 still requires its own current-head Rust/Contract evidence and independent Windows-native/ancestry review.
+
