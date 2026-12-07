@@ -72,3 +72,8 @@ The current review reconciles the original validator defect with its descendant 
 **Security boundary:** this validator is controlled by the same PR that supplies the workflow, so it is a regression check, not an independent trust boundary. Full-SHA syntax does not audit pinned action source/bundled dependencies. The Rust toolchain action is SHA-pinned but still selects moving `stable`; explicit compiler version remains a separate gate in PR #152. Protected-main review/check enforcement, independent action-source review, trusted-main attestation validation and runtime provenance verification remain required.
 
 **Disposition:** the two observed defects in the parent validator (missing checkout and regex parser coverage) are corrected in the child and the child's exact-head CI is green. This is scoped implementation completion only; do not merge either branch until the stack is reconciled with compiler pinning and independent review. Preserve the earlier 2026-12-05 review record above as historical evidence.
+
+
+### Documentation-head refresh — 2026-12-07
+
+This addendum is a documentation-only successor commit `80ea2945adc6478fa912ab31c64534bc34745d54`. The workflow source remains unchanged from code head `bc774e6ccbc6bb9861e922486feb72972d80af18`; exact-head run #47486102461 validates that workflow source. The child branch is now 5 commits ahead / 0 behind PR #144's head. The docs-only commit did not trigger the native artifact workflow because its path filters do not include `docs/**`. Do not describe #47486102461 as a workflow execution on the documentation commit itself.
