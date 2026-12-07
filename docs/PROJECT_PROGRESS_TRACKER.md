@@ -7639,3 +7639,32 @@ Scoped source review complete; exact-head hosted CI passed, but privileged mount
 
 
 - **PR #68 head reconciliation:** latest head `ca263e55e8222b6ffd7cf6da810c5042ab586f3b` is documentation-only after source head `5c5ed8d73a749271b096d285ddcab7430eb15c12`; no CI is attributed to the documentation successor.
+
+
+## Execution update — 2026-12-07: PR #51 design-gate review and PR #53 current-head reconciliation
+
+### PR #51 — Windows trusted workspace-root acquisition design
+- Re-fetched PR #51 and reviewed its complete one-file design diff at current head `25fad5b61eea19113c4e2f11b216765024cf07ad`.
+- The earlier specification findings are resolved in the current document: filesystem admission is bound to the retained root handle through `GetVolumeInformationByHandleW` with an exact NTFS-only initial allowlist; query failure, invalid output and unsupported filesystems fail closed. A selected workspace that is itself a mounted-folder root is explicitly rejected; the resolver must preserve the containing-volume mount-point component or fail closed rather than substituting the target volume-GUID root.
+- The adversarial acceptance matrix includes the selected-mounted-root case separately from nested mount-point traversal. The specification remains design-only: it does not implement the resolver, adapter, snapshot read or runtime capability.
+- Declared-parent compare (`security/linux-root-handle-acquisition` → `security/windows-root-handle-proof`) is 5 ahead / 0 behind at merge base `03c07d372193a38c5e40d34bb00da791fb52897b`; the compare reports only the new design document. No workflow run is expected/claimed for this documentation-only design head.
+- PR #51 remains open/draft. Design review is scoped complete; implementation proof and independent Windows-native review remain separate gates.
+
+### PR #53 — Windows bounded snapshot adapter, current state
+- Re-fetched PR #53 metadata and current source head `b05884bff25675f553fcdf9aa3be6e85598ee69b`. It is open/draft and GitHub reports non-mergeable.
+- Compared its declared base `security/windows-native-root-prototype` with head `security/windows-bounded-file-snapshot`: **39 ahead / 20 behind**, diverged at merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. GitHub's file summary contains changes to `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/windows_root_handle.rs`, and `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`.
+- Current PR discussion contains the 2026-12-07 scoped source review of head `d9a0692ef8733891a7ad584c6cabf9459a32d8cc`, documenting the x64-only compile gate, native ABI assertions, handle-bound NTFS admission, 128-bit FILE_ID_INFO sentinel rejection, handle-relative final-file opens, reparse/type/hard-link rejection, 10 MiB bounds, exact-length and before/after metadata checks, and snapshot digest validation. That earlier review also records unresolved `OBJ_DONT_REPARSE` user-mode contract ambiguity, uninspected IOSB output, non-atomic snapshot limitations, and the need for independent native review.
+- The latest current head `b05884b...` is newer than the reviewed `d9a0692...` head. Exact-head workflow-run lookup for `b05884b...` returned no runs; prior CI must not be attributed to this later head. Formal review submissions and inline review threads are empty.
+- **Disposition:** current-head review is stale relative to the latest head; exact-head validation and git-enabled commit-graph/resolved-tree audit are unavailable. Keep #53 draft/open. Do not rebase, merge or force-update until the unique commits and resolved tree are inspected with a Git-enabled checkout, and exact-head Rust/Contract CI has passed. Preserve x64/NTFS/fail-closed scope; no production Windows capture acceptance is implied.
+
+### Branch census and code-review register
+- Refreshed live branch pagination: 100 + 100 = **200 unique branch names**, zero duplicates, no third page.
+- This is down from the prior tracker census of 201 / 198; the current complete 200-name list must be compared against the full register before claiming zero missing/stale rows. The register update for this pass is limited to the already-present `security/windows-root-handle-proof` and `security/windows-bounded-file-snapshot` entries; no unsupported claim of full register parity is made.
+- **All branches reviewed: NO.** Inventory enumeration does not equal current-head source, ancestry, exact-head CI and independent security review. Many live branches remain without that full evidence.
+- No PRs merged or closed; no branch deleted; no privileged capability enabled.
+
+### Next task
+1. Reconcile #53's 39-ahead/20-behind history against the current #52 branch with a Git-enabled resolved-tree audit, preserving every unique parent-side and child-side commit.
+2. Re-review the actual latest #53 source head `b05884b...` after reconciliation; trigger and inspect exact-head Rust Core Tests (including Windows Server 2022/2025 VHDX selected-root and nested mount-point tests plus teardown) and Contract Validation.
+3. Resolve or explicitly constrain the `NtCreateFile`/`OBJ_DONT_REPARSE` supported contract and document the IOSB handling rationale; keep independent Windows-native review mandatory.
+4. Refresh the full 200-branch register against live branch names and continue the next unreviewed code-bearing branch in dependency order. Preserve **All branches reviewed: NO** until every branch has current-head source, ancestry, CI and review evidence.
