@@ -3678,7 +3678,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/canonical-action-digest-edge-vectors` — scoped review refreshed 2026-12-06; TypeScript u64 input-domain mismatch and exact-head Contract/TypeScript/Rust CI remain pending; parent ancestry diverged
 - `test/linux-bind-mounted-workspace-root` — reconcile current head/review record
 - `test/linux-distinct-filesystem-mount-boundary` — reconcile current head/review record
-- `test/linux-real-bind-mount-boundary` — reconcile current head/review record
+- `test/linux-real-bind-mount-boundary` — PR #71 scoped source/test review complete; cleanup failure remediated in workflow commit `3f8225e99fe758516b008ac1cbd50e8b978db9e9`, security review note at `9bbe45a0e475c264db96c15cc04d4b978abd09d5`; exact implementation-head Rust/Contract CI passed on `dc5f514...`, but remediation-head CI pending; current branch head `9bbe45a0e475c264db96c15cc04d4b978abd09d5`; live parent divergence 4 ahead / 7 behind at merge base `f07175b81f7e6c0526f08c829adb18b6db22dc43`; independent review and resolved-tree ancestry audit pending
 - `test/linux-tmpfs-mount-boundary` — reconcile current head/review record
 - `test/linux-tmpfs-workspace-root` — reconcile current head/review record
 - `test/macos-15-firmlink-matrix` — reconcile current head/review record
@@ -7264,3 +7264,43 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Continue the Linux mount-boundary sequence with PR #71 / `test/linux-real-bind-mount-boundary`: refresh exact head/base, inspect privileged bind-mount fixture, explicit test execution, skip/fail semantics and cleanup; verify exact-head Rust/Contract CI and ancestry.
 2. Keep PR #69 cleanup CI pending and preserve the APFS firmlink/independent macOS review gates.
 3. Continue the 201-branch coding-review register; maintain **All branches reviewed: NO** until every branch has current-head source, ancestry, applicable CI and independent-review evidence.
+
+
+## Execution update — 2026-12-07: PR #71 Linux real bind-mount boundary review and cleanup hardening
+
+### Exact-head source and test review
+
+- Re-fetched PR #71. Implementation source head reviewed: `dc5f51419261011d4971076693457bcec7562e17`; after remediation and security-note commits, current PR branch head is `9bbe45a0e475c264db96c15cc04d4b978abd09d5`. PR remains open/draft.
+- Reviewed both original implementation files: `.github/workflows/rust-core-tests.yml` and `core/loco-core/src/linux_snapshot_adapter.rs`.
+- Confirmed the Linux snapshot path calls `openat2` with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV`. This is the key defense for a same-device bind mount, which ordinary `st_dev` comparison cannot distinguish.
+- The CI fixture creates an external sentinel directory, bind-mounts it below the workspace, checks the mount is active, and exports the workspace path. The explicitly invoked ignored test verifies workspace/mount `st_dev` equality, confirms the sentinel is visible through the mount, and requires capture to fail with `AcquisitionFailed`.
+- Exact implementation-head Rust Core Tests [#45187459253](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45187459253) passed Ubuntu/macOS/Windows; Contract Validation [#45187459247](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45187459247) passed. Inspected the Ubuntu job steps/logs: fixture setup succeeded; the explicitly invoked bind-mount test passed (1 passed); the original teardown step completed successfully.
+- **Blocking workflow finding:** original teardown used `set +e`, attempted `sudo umount`, then unconditionally exited zero. A failed unmount could leave the privileged mount attached while Actions marked cleanup successful. The original green run therefore does not prove cleanup failure is visible.
+
+### Remediation executed
+
+- Updated `.github/workflows/rust-core-tests.yml` on `test/linux-real-bind-mount-boundary` in commit `3f8225e99fe758516b008ac1cbd50e8b978db9e9`.
+- Cleanup now uses `set -euo pipefail`; on unmount failure it emits an Actions error and `findmnt`/mount diagnostics, preserves the workspace and external fixture directories, and exits nonzero. It rechecks mount absence before deleting either directory, then asserts both paths are absent. The unconditional `exit 0` was removed.
+- This is workflow-only; adapter runtime code and the dedicated test are unchanged.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on the PR branch in commit `9bbe45a0e475c264db96c15cc04d4b978abd09d5`. Posted PR review comment [#7482478750](https://github.com/Veeresh-11/Loco-Agent/pull/71#issuecomment-7482478750).
+- **Remediation-head CI is pending:** no Rust Core Tests, Contract Validation or commit status is visible yet for workflow commit `3f8225e...`. The green runs above validate only the earlier implementation head `dc5f514...`. Rerun and inspect the Ubuntu teardown before closing this finding.
+
+### Ancestry and review disposition
+
+- PR's declared base SHA remains `f07175b81f7e6c0526f08c829adb18b6db22dc43`; live parent branch `test/windows-real-volume-mountpoint` is `a28bf48072b2cd7ae5598c1f2a64c81d6cfa176f`. Current PR branch is 4 ahead / 7 behind, diverged at merge base `f07175b81f7e6c0526f08c829adb18b6db22dc43`; GitHub reports `mergeable=false`. A git-enabled unique-commit and resolved-tree audit is required before any history operation; preserve the parent-side Windows volume-mountpoint changes.
+- No formal review submissions or inline review threads exist. Independent Linux/native filesystem security review remains pending.
+- **Disposition: scoped source/test review complete; cleanup remediation committed; acceptance pending remediation-head CI, ancestry reconciliation and independent review.** Keep PR #71 draft/open. No merge, close, rebase, cherry-pick, force update or branch deletion.
+
+### Repository-wide branch status
+
+- Re-enumerated all live branch pages: 100 + 100 + 1 = **201 unique live branches**.
+- Compared with the tracker `Live branch inventory (201)`: **201 rows, 201 unique, zero missing, zero stale**.
+- Updated the existing `test/linux-real-bind-mount-boundary` coding-review inventory row with exact code/doc heads and remaining gates.
+- **All branches reviewed: NO.** Inventory coverage is complete, but current-head source review, unique ancestry review, applicable exact-head CI and independent security review remain incomplete for many branches. Continue the existing coding-review register; do not grant review credit from inventory presence alone.
+- No PRs merged/closed; no branches deleted.
+
+### Next task
+
+1. Continue with PR #72 / `test/linux-distinct-filesystem-mount-boundary`: refresh exact source/head/base; inspect the distinct-filesystem mount fixture, root/descendant device identity assertions, explicit native test invocation, permission/skip behavior and fail-visible cleanup; verify exact-head Rust/Contract CI and ancestry.
+2. Keep PR #71 remediation-head CI pending and obtain independent Linux/native filesystem review; perform a git-enabled resolved-tree audit for its 4-ahead/7-behind parent divergence.
+3. Continue all remaining rows in the 201-branch coding-review register; retain **All branches reviewed: NO** until every live branch meets current-head source, ancestry, CI-applicability and independent-review evidence.
