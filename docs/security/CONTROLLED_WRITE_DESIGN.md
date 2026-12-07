@@ -215,3 +215,14 @@ No production privileged capability was enabled. Metadata comparison remains bes
 - Exact-head workflow lookup for code commit `f63d7ee...` and current docs head `4f66f31...` returned no Rust Core Tests, Contract Validation or combined status. Prior green CI from earlier source heads does not validate this changed code. Exact-head CI is pending.
 - Declared base `12354f7e0cbc2a941f93fe3987f9276625b6712d`: current branch is 8 ahead / 0 behind with a clean common base. Against PR #42's live head `461fde34878570099e4d1016b59ae29b50475c24`, this branch is 8 ahead / 1 behind and diverged at `12354f7...`. Against PR #41's current head `3358b6d5c315efbb347ea62b62ea83945b399642`, it is 5 ahead / 3 behind, diverged at `1c57f24...`. GitHub reports PR #43 open/draft and mergeable=false.
 - No formal review submissions or inline threads exist. Keep PR #43 draft/open pending exact-head CI, resolved-tree stack reconciliation and independent security review. No production privileged capability is enabled.
+
+
+
+## PR #40–#43 resolved-stack exact-head CI completion — 2026-12-07
+
+- The reconciled branch head was `e40433d2546fa80a1d18315a475c609f538308fc`, a four-parent merge commit preserving the prior PR #43 head and the live PR #40, #41 and #42 heads. The resolved design document retains the distinct review sections from all four branches.
+- Exact-head Rust Core Tests [#47780672086](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47780672086) completed successfully on `e40433d...`; all three matrix jobs passed: Ubuntu, macOS and Windows.
+- Exact-head Contract Validation [#47780671992](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47780671992) completed successfully on the same SHA.
+- The deterministic replacement test is included in the tested tree. The test coordinates descriptor acquisition, path replacement before the bounded read, fail-closed detection for the in-flight capture, and a successful subsequent capture of the stable replacement. The original stress loop and successful-capture assertion are also retained.
+- Compare against live PR #42 base `461fde34878570099e4d1016b59ae29b50475c24`: 17 ahead / 0 behind, clean merge base. GitHub reports PR #43 mergeable=true and open/draft. This is stack reconciliation and CI evidence only; it is not a merge into main.
+- No independent review submissions or inline review threads exist. Independent security review remains mandatory. Metadata-based mutation detection remains best-effort/non-atomic and must not be represented as proof of an immutable snapshot. No write or command capability is enabled.
