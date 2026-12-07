@@ -9137,3 +9137,22 @@ Final status reconciliation (2026-12-07): PR #56 current head `0ca05b785b5d1d9bf
 - Review artifact: [MACOS_RETURNED_FLAGS_DIAGNOSTIC_REVIEW_2026-12-07.md](docs/security/reviews/MACOS_RETURNED_FLAGS_DIAGNOSTIC_REVIEW_2026-12-07.md).
 - Fresh branch inventory: 201 refs including `main` / 200 non-main; 201 unique register names; 0 missing / 0 stale. **All branches reviewed: NO.** Many live heads still lack complete evidence-backed review and disposition.
 - Next: reconcile PR #176's corrected diagnostic source into the appropriate current stack, preserving PR #106's evidence and PR #107's parser correction; rerun exact-head CI after reconciliation. Then continue pending macOS/Linux mount-boundary reviews. No PR merges/closures or branch deletions before the final secondary audit.
+
+
+## Continuation execution — PR #63 current-head Linux mount-boundary review — 2026-12-07
+
+- Re-fetched PR #63 `security/linux-no-mount-crossing` at exact head `cd4a8a16b70faad1d3c1f8341bbd78b3ff19c06a`. It is open/draft, targets `fix/linux-snapshot-exact-read-length` at `03a315d836b26aab043a26e849410664778defe9`, and GitHub reports mergeable=false.
+- The declared-base compare is 6 ahead / 0 behind with a clean merge base. This is only comparison against the PR's recorded base SHA; re-evaluate against the live PR #62 head before integration.
+- Reviewed the complete PR diff. The production `openat2` descendant resolution now includes `RESOLVE_NO_XDEV` together with `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`; workspace-root acquisition intentionally omits `NO_XDEV`. This implements the documented strict policy: selected root may itself be on a mount, but every descendant mount crossing, including same-device bind mounts, is denied. No path-based fallback was introduced.
+- The bind-mount regression attempts a real bind mount and returns early on EPERM/EACCES. Therefore a green test on an unprivileged hosted runner can represent a permission skip; test success alone does not prove the mount was established. No distinct-filesystem mount fixture is present. A privileged Linux VM must execute both fixtures and surface an explicit mounted/skipped outcome before native mount-boundary validation is accepted.
+- Exact-current-head Rust Core Tests / Contract Validation lookups returned no runs for `cd4a8a16...` for either pull_request or push events. No exact-head CI pass is claimed. Earlier runs in PR history are not evidence for this SHA.
+- No formal review submissions or inline review threads are recorded on PR #63. This scoped review is not independent Linux security approval.
+- Scoped code conclusion: no production bypass was confirmed in the reviewed flag placement. The remaining issue is validation observability and incomplete privileged mount coverage, not an established escape. Preserve the no-XDEV fail-closed policy until native evidence and compatibility review complete.
+- **Disposition:** scoped source review recorded; validation/acceptance incomplete. Keep PR #63 draft/open. Do not merge, rebase or close it until CI, privileged bind/distinct-filesystem tests, live-parent ancestry, full resolved-tree audit and independent Linux review are complete.
+- Branch census refreshed: **201 refs total (200 non-main)**. The tracker register still enumerates the names, but enumeration is not review. **All branches reviewed: NO.** Branches without a current-head code review, inherited-finding disposition, applicable exact-head CI, ancestry assessment and final disposition remain pending.
+
+### Next task
+1. Make PR #63's privileged fixture outcome observable (mounted/asserted vs permission-skipped) and add a distinct-filesystem mount test for privileged Linux validation; do not make an unprivileged skip appear equivalent to exercised coverage.
+2. Run exact-head Rust Core Tests and Contract Validation after the code/test update.
+3. Compare against the live PR #62 head and reconcile branch ancestry only with a git-enabled resolved-tree audit; preserve PR #61/#62 unique changes.
+4. Continue the next pending branch from the Coding Review register; retain **All branches reviewed: NO**.
