@@ -1765,3 +1765,15 @@ Reviewed PR #182 exact current head `2f7b205be6a4ac48047651f38be835cdbf4de79c`: 
 
 **All branches reviewed: NO.** Complete branch inventory remains 200 refs (199 non-main). Exact-head code review is incomplete across the backlog.
 
+## PR #194 current-head registration-generation lifecycle review — 2026-12-07
+
+- Reviewed exact current head `986869376713bebb748a95d693a01145d47529c5`: WorkspaceRegistry generation identity, ApprovalStore registration-scoped challenge operations, v2.1 issue/consume/revoke/EOF/shutdown handlers, and lifecycle regression tests.
+- No blocking defect was confirmed in the scoped review. The same-root re-registration test keeps both generations live, rejects the original challenge against the replacement handle, then proves it remains valid on the original handle before explicit revoke.
+- Transactional revoke-failure tests verify rollback and preservation of the monotonic deadline. Session cleanup removes registration-bound challenges while preserving unrelated unscoped prototype challenges.
+- Exact-head CI passed: Rust Core Tests 9/9 platform jobs, Contract Validation and GitGuardian.
+- PR #194 is 17 ahead / 0 behind its declared `impl/authority-approval-protocol-v21` base; GitHub reports mergeable=true against that base. Full parent-stack reconciliation to main remains outstanding.
+- Handler remains sequential; concurrent revoke/consume synchronization and durable-store lifecycle are not claimed. No independent security review is present.
+- Scoped review comment #7473624256; result recorded in `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`.
+
+**Disposition:** scoped review complete and exact-head CI green; keep draft/open pending parent-stack audit and independent security review.
+
