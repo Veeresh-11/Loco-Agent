@@ -238,7 +238,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cargo build --manifest-path core/loco-core/Cargo.toml --bin loco-authority
+          cargo build --locked --manifest-path core/loco-core/Cargo.toml --bin loco-authority
           binary="core/loco-core/target/debug/loco-authority"
           test -x "$binary"
           profile="$(cat <<'PROFILE'
