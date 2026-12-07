@@ -27,14 +27,15 @@ The original finding was confirmed and corrected on the branch in commit `f1d312
 
 The code-level finding is **resolved in the current source**. This does not establish runtime test success: both `push` and `pull_request` workflow lookups for correction head `f1d312c...` returned no runs. Exact-head Rust Core Tests, especially macOS execution, remain pending.
 
-## Ancestry, CI and disposition
+## PR stack ancestry, sibling-branch comparison, CI and disposition
 
-- Comparing this branch with `test/macos-bulk-record-parser-hardening` shows 37 commits ahead / 4 behind, diverged; merge base is `87ddb5e136f104007d7192af5acab38144c8b97c`. This branch is not a clean fast-forward of that related branch and needs deliberate ancestry reconciliation before integration.
-- Exact-head pull-request workflow lookup for `3c059e741ce5b1b6c122af66320d17ff77e45c49` returned no runs. No green CI is claimed.
-- PR search did not identify a PR directly associated with this `-v2` branch. Do not attach this finding to a different parser PR.
+- PR #107 targets `test/macos-firmlink-extended-bulk-evidence`: current comparison is 22 ahead / 1 behind, diverged; merge base `c3f35dae2c628ff795869f7c62f26fb38913de2f`. The latest base head is `bee16c6261bbe614010d407626f3b8b8292bd586`; deliberate base reconciliation is still required. PR #107 remains open/draft and GitHub reports mergeable=false.
+- A separate comparison with sibling branch `test/macos-bulk-record-parser-hardening` is 38 ahead / 4 behind, diverged; merge base `87ddb5e136f104007d7192af5acab38144c8b97c`. Do not confuse this sibling comparison with the PR's declared base.
+- Exact-head workflow lookups for correction commit `f1d312c05bf94b083472864472eae0369f7636da` returned no runs for both `push` and `pull_request`. No green CI is claimed for the correction.
+- This branch is PR #107: https://github.com/Veeresh-11/Loco-Agent/pull/107. The PR body and discussion were updated with the correction commit, pending CI and current base comparison.
 - This review covers the latest unique alignment commit and the resulting parser/fixture interaction. It does not certify all inherited commits or the complete macOS adapter.
 - Existing limitations remain: the firmlink path returned by the kernel is an observation, not a capability; raw `SF_NOUNLINK`/flags are not authorization; same-volume nested-firmlink evidence and independent native security review remain outstanding.
-- Disposition: **finding open; branch review partially complete; do not merge or delete**. Obtain the fixture correction, exact-head CI, full inherited-delta/ancestry review and independent macOS security review before acceptance.
+- Disposition: **fixture finding resolved in source; branch acceptance pending; do not merge or delete**. Obtain exact-head CI, reconcile the PR base, finish inherited-delta review and obtain independent macOS security review before acceptance.
 
 ## Primary platform reference
 
