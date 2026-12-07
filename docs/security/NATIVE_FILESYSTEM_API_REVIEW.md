@@ -134,3 +134,29 @@ PR #70 adds a Windows CI fixture that creates and attaches a VHDX, formats its p
 This is distinct from the existing junction test: it uses a real secondary volume mountpoint rather than a junction to another directory on the same volume. The workflow explicitly invokes the ignored test and detaches the VHDX in an always-run cleanup step. Treat this as executed native evidence only after the exact-head Windows CI job passes.
 
 The test covers the hosted runner's NTFS behavior only. It does not expand the allowlist or validate ReFS, FAT/exFAT, removable/network filesystems, or all Windows storage/filter-driver combinations.
+
+
+## Follow-up review — PR #71 real Linux bind-mount boundary and cleanup remediation (2026-12-07)
+
+### Exact source and CI review
+
+- Re-fetched PR #71 at original implementation head `dc5f51419261011d4971076693457bcec7562e17`; its declared base is historical `test/windows-real-volume-mountpoint` SHA `f07175b81f7e6c0526f08c829adb18b6db22dc43`.
+- Reviewed the complete two-file implementation diff: `.github/workflows/rust-core-tests.yml` and `core/loco-core/src/linux_snapshot_adapter.rs`.
+- Confirmed the Linux adapter uses `openat2` with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV` for snapshot acquisition. This is the relevant control for a same-device bind mount, where comparing `st_dev` alone would not detect the mount boundary.
+- The workflow creates a real bind mount below the temporary workspace, writes an external sentinel, verifies the mount exists, explicitly runs the ignored native test, then has an always-run detach step. The dedicated test verifies equal workspace/mount `st_dev`, confirms the external sentinel is visible, and requires capture to fail with `AcquisitionFailed`.
+- Exact implementation-head Rust Core Tests run [#45187459253](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45187459253) passed Ubuntu/macOS/Windows; Contract Validation [#45187459247](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45187459247) passed. Inspected the Ubuntu job steps and logs: fixture setup succeeded, the dedicated explicitly invoked test passed (1 passed), and the cleanup step reported success. The normal suite's ignored-test line is expected because the dedicated command runs it separately.
+- The inspected log confirms the old cleanup step executed `sudo umount`, but that script's unconditional `exit 0` could mask a failed unmount. Therefore the green original run does not prove fail-visible cleanup.
+
+### Blocking cleanup finding and remediation
+
+- Finding: old cleanup used `set +e`, attempted `sudo umount`, skipped directory deletion if the mount remained, but then unconditionally returned zero. A failed privileged unmount could leave the mount attached while Actions reported a successful cleanup step.
+- Remediated in workflow commit `3f8225e99fe758516b008ac1cbd50e8b978db9e9`: cleanup now uses `set -euo pipefail`; an unmount failure emits an Actions error and `findmnt`/mount diagnostics, preserves both fixture directories, and exits nonzero; mount state is checked again after the unmount; fixture directories are removed only after mount absence is confirmed; post-removal absence is asserted. The unconditional `exit 0` is removed.
+- This is a workflow-only remediation; Linux adapter runtime source and the bind-mount test are unchanged.
+- **No exact-head CI or commit status is available yet for remediation head `3f8225e99fe758516b008ac1cbd50e8b978db9e9`.** The earlier green runs apply to `dc5f514...` only. Re-run Rust Core Tests and Contract Validation and inspect the Ubuntu cleanup step before treating this finding as closed.
+
+### Ancestry and disposition
+
+- The live parent branch `test/windows-real-volume-mountpoint` is now `a28bf48072b2cd7ae5598c1f2a64c81d6cfa176f`. Current PR branch after workflow remediation is 3 ahead / 7 behind, diverged at merge base `f07175b81f7e6c0526f08c829adb18b6db22dc43`; PR metadata still records the historical base SHA. GitHub reports mergeable=true, but this aggregate status does not replace a git-enabled unique-commit and resolved-tree audit. Preserve parent-side Windows volume-mountpoint fixes; do not rebase/cherry-pick based only on counts.
+- No formal review submissions or inline review threads exist. Independent Linux/native filesystem review remains outstanding.
+- Scope remains the tested hosted Ubuntu runner and Linux `openat2` mount semantics. This does not validate other kernels, namespace configurations, or all bind-mount arrangements, and it does not make snapshots atomic.
+- **Disposition: scoped source/test review complete; cleanup remediation submitted; acceptance pending exact-head CI, ancestry audit and independent review.** Keep PR #71 draft/open. No merge, close, rebase, cherry-pick, force update or branch deletion.
