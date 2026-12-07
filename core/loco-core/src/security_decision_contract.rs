@@ -29,7 +29,7 @@ impl From<DecisionKind> for ContractDecision {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct ApprovalChallengeContract {
     pub challenge_id: String,
     pub action_digest: String,
@@ -54,7 +54,7 @@ pub struct SecurityDecisionContract {
 // becoming a SecurityDecisionContract. JSON Schema maxLength counts Unicode
 // scalar values; Rust str::chars().count() has the same counting semantics.
 #[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct SecurityDecisionContractWire {
     contract_version: String,
     request_id: String,
@@ -128,12 +128,37 @@ impl<'de> Deserialize<'de> for SecurityDecisionContract {
 impl SecurityDecisionContract {
     /// Validate constraints that apply to both inbound and outbound wire values.
     ///
-    /// This checks only the message's schema length bound. It does not
-    /// authenticate the caller, validate timestamp trust, correlate the
-    /// decision to a request, or authorize an action.
+    /// This enforces schema scalar/string constraints and the decision/challenge
+    /// relationship. Timestamp strings remain syntax-checked by schema consumers;
+    /// this does not authenticate time, correlate requests, or authorize actions.
     pub fn validate(&self) -> Result<(), &'static str> {
+        if self.contract_version != "1.0" {
+            return Err("unsupported security decision contract version");
+        }
+        if !(1..=128).contains(&self.request_id.chars().count()) {
+            return Err("requestId must contain 1 to 128 Unicode scalar values");
+        }
+        if !(1..=128).contains(&self.proposal_id.chars().count()) {
+            return Err("proposalId must contain 1 to 128 Unicode scalar values");
+        }
+        if self.reason_code.is_empty()
+            || self.reason_code.len() > 64
+            || !self.reason_code.bytes().all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit() || byte == b'_')
+        {
+            return Err("reasonCode must match ^[A-Z0-9_]{1,64}$");
+        }
         if self.message.chars().count() > MAX_SECURITY_DECISION_MESSAGE_CHARS {
             return Err("security decision message exceeds 2000 Unicode scalar values");
+        }
+        if let Some(challenge) = &self.approval_challenge {
+            if !(1..=128).contains(&challenge.challenge_id.chars().count()) {
+                return Err("approvalChallenge.challengeId must contain 1 to 128 Unicode scalar values");
+            }
+            if challenge.action_digest.len() != 64
+                || !challenge.action_digest.bytes().all(|byte| byte.is_ascii_hexdigit())
+            {
+                return Err("approvalChallenge.actionDigest must contain 64 hexadecimal characters");
+            }
         }
         match (&self.decision, self.approval_challenge.is_some()) {
             (ContractDecision::ApprovalRequired, false) => {
@@ -337,6 +362,80 @@ mod tests {
             invalid.decision = decision;
             assert!(serde_json::to_value(&invalid).is_err());
         }
+    }
+
+    #[test]
+    fn deserialization_rejects_unknown_top_level_and_challenge_fields() {
+        let mut top_level = wire_json("explanation");
+        top_level["unexpected"] = serde_json::json!(true);
+        assert!(serde_json::from_value::<SecurityDecisionContract>(top_level).is_err());
+
+        let mut nested = wire_json("explanation");
+        nested["decision"] = serde_json::json!("approval_required");
+        nested["approvalChallenge"] = serde_json::json!({
+            "challengeId": "challenge-42",
+            "actionDigest": "a".repeat(64),
+            "expiresAt": "2026-11-18T08:02:00Z",
+            "unexpected": true
+        });
+        assert!(serde_json::from_value::<SecurityDecisionContract>(nested).is_err());
+    }
+
+    #[test]
+    fn deserialization_enforces_schema_scalar_constraints() {
+        let mut wrong_version = wire_json("explanation");
+        wrong_version["contractVersion"] = serde_json::json!("2.0");
+        assert!(serde_json::from_value::<SecurityDecisionContract>(wrong_version).is_err());
+
+        let mut empty_request = wire_json("explanation");
+        empty_request["requestId"] = serde_json::json!("");
+        assert!(serde_json::from_value::<SecurityDecisionContract>(empty_request).is_err());
+
+        let mut long_proposal = wire_json("explanation");
+        long_proposal["proposalId"] = serde_json::json!("p".repeat(129));
+        assert!(serde_json::from_value::<SecurityDecisionContract>(long_proposal).is_err());
+
+        let mut bad_reason = wire_json("explanation");
+        bad_reason["reasonCode"] = serde_json::json!("bad-reason");
+        assert!(serde_json::from_value::<SecurityDecisionContract>(bad_reason).is_err());
+    }
+
+    #[test]
+    fn deserialization_enforces_approval_challenge_field_constraints() {
+        let invalid_values = [
+            ("", "a".repeat(64)),
+            ("c".repeat(129).as_str(), "a".repeat(64).as_str()),
+            ("challenge-42", "g".repeat(64).as_str()),
+            ("challenge-42", "a".repeat(63).as_str()),
+        ];
+        for (challenge_id, action_digest) in invalid_values {
+            let mut json = wire_json("explanation");
+            json["decision"] = serde_json::json!("approval_required");
+            json["approvalChallenge"] = serde_json::json!({
+                "challengeId": challenge_id,
+                "actionDigest": action_digest,
+                "expiresAt": "2026-11-18T08:02:00Z"
+            });
+            assert!(serde_json::from_value::<SecurityDecisionContract>(json).is_err());
+        }
+    }
+
+    #[test]
+    fn serialization_enforces_schema_scalar_constraints() {
+        let mut invalid = SecurityDecisionContract::from_evaluation(
+            &evaluated(), "request-42".into(), "2026-11-18T08:01:00Z".into(),
+            "2026-11-18T08:02:00Z".into(), None,
+        );
+        invalid.contract_version = "2.0".into();
+        assert!(serde_json::to_value(&invalid).is_err());
+
+        invalid.contract_version = "1.0".into();
+        invalid.reason_code = "bad-reason".into();
+        assert!(serde_json::to_value(&invalid).is_err());
+
+        invalid.reason_code = "VALID_REASON".into();
+        invalid.request_id.clear();
+        assert!(serde_json::to_value(&invalid).is_err());
     }
 
     #[test]
