@@ -192,3 +192,17 @@ The earlier workflow review found mutable action tags, default checkout credenti
 - Preserve the explicit Ubuntu/Windows/macOS runner matrix and native diagnostics/ABI probes.
 
 This is CI supply-chain and reproducibility hardening only; no runtime behavior changes. Hosted runner images and SDK/linker contents remain externally managed and are not pinned by this change. Exact-head Rust Core Tests, Contract Validation, immutable-action validation, all four native builds and VSIX package/archive checks must pass before the follow-up is accepted. Trusted-main attestation remains a separate release gate.
+
+
+## Rust Core Tests workflow hardening — scoped current-head review — 2026-12-07
+
+Reviewed PR #199 branch `ci/harden-rust-core-tests-workflow` at original code head `c3fe531824e23843d40005c295bae076f68760de`, including the unique workflow changes in `.github/workflows/rust-core-tests.yml` and `.github/workflows/authority-native-artifact-builds.yml`.
+
+- Rust Core Tests now pins `actions/checkout` and `dtolnay/rust-toolchain` to full commit SHAs, disables checkout credential persistence, fixes the Rust compiler version at 1.100.0, and applies `cargo test --locked` to all nine test invocations across Ubuntu 22.04/24.04/26.04, Windows 2022/2025 and macOS 15/15 Intel/26/26 Intel.
+- The native artifact workflow's recursive YAML validator now scans both workflow files and the path filters trigger validation when either workflow changes. Both workflows use only full-SHA third-party action references. The validator still executes from the PR-controlled workflow checkout and is not an independent trust boundary.
+- Exact-head Rust Core Tests run #47785525426 passed all nine jobs. Linux jobs successfully prepared and exercised real bind, distinct-filesystem, tmpfs and mounted-workspace-root fixtures; Windows jobs passed SDK ABI and NTFS volume-mountpoint probes; macOS jobs passed firmlink metadata, sandbox capability and nested APFS checks.
+- Exact-head Authority Native Artifact Builds run #47785525105 passed the validator, all four native builds and VSIX packaging/archive membership checks. Trusted-main attestation was skipped on the PR event as expected. Contract Validation was not triggered because the unique delta is workflow/documentation-only.
+- **Small consistency correction:** the macOS sidecar capability smoke step built `loco-authority` without `--locked`, while the test invocations used it. Added `--locked` to that build in commit `2959052a45e0b3efd42b805b72907e6efca46568`. This ensures the only Cargo build command in this workflow also respects the committed lockfile. The new commit requires fresh exact-head CI before acceptance.
+- PR #199 remains open/draft with no independent review submissions or inline threads. Its declared parent is `ci/pin-rust-toolchain-version-reconciled` at `57e7c982fb6f7a192318cb84c3bee8d064cb2217`; the original branch delta was 2 commits ahead / 0 behind. Compared with current main the branch is heavily diverged (514 ahead / 106 behind at this snapshot), so it is not a direct mainline integration candidate. Preserve its stack ancestry; do not rebase/merge blindly.
+
+Residual scope: runner images, SDK/linker contents and registry availability are not pinned by action SHAs or Cargo.lock. The validator is a PR self-check, not an independent trust boundary. Independent CI/security review, protected-main required checks and trusted-main provenance verification remain separate acceptance gates.
