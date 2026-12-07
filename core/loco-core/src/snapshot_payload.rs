@@ -74,7 +74,9 @@ fn is_portable_component(component: &str) -> bool {
     matches!(stem.as_str(),
         "CON" | "PRN" | "AUX" | "NUL" |
         "COM1" | "COM2" | "COM3" | "COM4" | "COM5" | "COM6" | "COM7" | "COM8" | "COM9" |
-        "LPT1" | "LPT2" | "LPT3" | "LPT4" | "LPT5" | "LPT6" | "LPT7" | "LPT8" | "LPT9"
+        "COM¹" | "COM²" | "COM³" |
+        "LPT1" | "LPT2" | "LPT3" | "LPT4" | "LPT5" | "LPT6" | "LPT7" | "LPT8" | "LPT9" |
+        "LPT¹" | "LPT²" | "LPT³"
     ) == false
 }
 
@@ -189,6 +191,20 @@ mod tests {
     fn capture_request_rejects_traversal_and_ambiguous_paths() {
         for path in ["../secret", "src/../secret", "/absolute", "C:/secret", "src\\file", "src//file", "./file", ""] {
             assert_eq!(SnapshotCaptureRequest::new(path, 100), Err(SnapshotCaptureRequestError::InvalidPath), "path: {path}");
+        }
+    }
+
+    #[test]
+    fn capture_request_rejects_windows_reserved_superscript_device_names() {
+        for path in [
+            "COM¹", "COM².txt", "COM³.log",
+            "LPT¹", "LPT².txt", "LPT³.log",
+        ] {
+            assert_eq!(
+                SnapshotCaptureRequest::new(path, 100),
+                Err(SnapshotCaptureRequestError::InvalidPath),
+                "reserved Windows device name: {path}"
+            );
         }
     }
 
