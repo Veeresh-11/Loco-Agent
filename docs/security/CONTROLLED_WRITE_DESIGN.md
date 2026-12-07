@@ -1,4 +1,5 @@
 
+
 ## Platform research notes (initial, documentation-backed)
 
 These notes are an initial evidence pass, not a finalized implementation decision. The research must be validated against the actual Rust crate/platform support matrix and filesystem behavior before implementation.
@@ -43,6 +44,52 @@ References:
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
 
 
+
+## Current-head review — PR #28 snapshot contract builder — 2026-12-06
+
+Reviewed PR #28 at exact head 81a1593dff46d143948efe98da2ca59f2007b6f1. The one-file diff adds build_snapshot_contract and its positive/negative tests.
+
+### Source review
+- The builder rejects payloads over the 10 MiB hard ceiling, computes SHA-256 from the supplied byte slice, derives byte_length from bytes.len(), sets the regular-file contract fields, and runs WorkspaceSnapshot::validate_contract before returning.
+- It requires workspace_id, relative_path and file_identity as caller-supplied inputs; contract validation rejects invalid workspace/path/empty identity. The tests cover consistent construction, empty identity and invalid path.
+- No blocking defect found in the scoped builder.
+- Security boundary is explicit: this function does not acquire bytes, bind a file descriptor, establish that file_identity is authentic or adapter-derived, prevent concurrent mutation, or authorize access. The caller-supplied identity is only as trustworthy as the adapter that supplies it. Later PRs introduce CapturedWorkspaceSnapshot validation and concrete platform adapters.
+- The builder's digest and length identify the byte slice provided to it; they do not prove that the slice is an atomic or immutable view of a filesystem object.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44246037787 and Rust Core Tests #44246037902 completed successfully.
+- PR #28 is one commit ahead / zero behind parent PR #27 head 2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6; merge base equals declared base. PR #27 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped builder review complete; no blocking defect found. Keep PR #28 draft/open pending independent review and full ancestry review. Preserve caller-supplied identity and non-atomic acquisition limitations. No privileged capability is added.
+
+
+
+## PR #28 exact-live-head revalidation — 2026-12-06
+
+Re-fetched PR #28 and reviewed the live branch at `fcb4847e4046f2dd0503d00e7516220b0d2c807a`. The source change remains the previously reviewed `build_snapshot_contract` helper and its tests; the latest commit only refreshes this review record.
+
+Exact-current-head Contract Validation [#47622623935](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622623935) and Rust Core Tests [#47622623930](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622623930) both completed successfully on `fcb4847...`.
+
+Compare against PR #28's declared base SHA `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`: 2 ahead / 0 behind with a clean common base. GitHub PR metadata currently reports `mergeable=false`; preserve that reported status. PR #28 remains draft/open with no independent review submission.
+
+The source conclusion is unchanged: the helper enforces the 10 MiB byte ceiling, derives length and SHA-256 from the supplied bytes, fixes file kind to regular file, and validates the resulting contract. The supplied workspace ID, relative path and file identity remain caller-provided values; this helper does not prove their provenance, bind an OS handle, acquire bytes atomically or authorize filesystem access. No blocking defect was found in this scoped helper. No production capability is added.
+
+
+
+## PR #28 current-head review — builder size-limit regression — 2026-12-07
+
+- Re-fetched PR #28 and reviewed its current unique source/test delta. Current branch head before this note: `7e605f7dbfc07638dd4b0bbbab49cd3242c26f19`; source blob `77ec4fb5dec8aa0d9cf4dff15a4e40ff6b9f9c95`.
+- The existing `build_snapshot_contract` implementation checks `bytes.len()` against `MAX_SNAPSHOT_BYTES` before SHA-256 calculation, derives `byte_length` and digest from the supplied byte slice, constructs the regular-file metadata contract, and calls `WorkspaceSnapshot::validate_contract()` before returning. It continues to accept caller-supplied workspace ID, relative path and file identity; it does not acquire bytes, authenticate identity provenance, bind a native handle, prove atomicity or authorize filesystem access.
+- Review identified a focused regression-test gap: the builder's own 10 MiB rejection branch had no direct test. Added `builder_rejects_oversized_payload_before_digest`, which supplies `MAX_SNAPSHOT_BYTES + 1` bytes and requires `SnapshotPayloadError::LimitExceeded`. This tests the builder path directly; it does not prove bounded upstream allocation because the test and API receive an already allocated slice.
+- Code commit: `7e605f7dbfc07638dd4b0bbbab49cd3242c26f19`; source blob: `77ec4fb5dec8aa0d9cf4dff15a4e40ff6b9f9c95`.
+- Exact-head workflow/status lookup currently returns no push or pull-request runs and no combined status for this code commit. **Rust Core Tests and Contract Validation are pending/unverified on the new head.** Earlier green runs at `fcb4847...` predate the new test and must not be carried forward.
+- PR #28 remains open/draft and GitHub reports `mergeable=false`. No formal review submissions or inline threads exist; prior review comments are author-associated, not independent approval.
+- Declared PR base SHA `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`: current head is 2 ahead / 0 behind with that merge base. However, current parent PR #27 head is `9e01a987b8677ba7904fff9900a43b84d1a49a8c`; comparing child #28 to that live parent gives 3 ahead / 2 behind, diverged at `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`. This is material stack drift; do not merge or retarget until a resolved tree preserves both PRs' code and security-document updates.
+- Disposition: scoped builder source review and the missing size-limit regression are complete. Integration acceptance remains blocked on exact-head CI, live-parent ancestry reconciliation, independent security review, and trusted adapter/identity provenance. No production filesystem capability is enabled.
+
+
 ## Current-head review — PR #29 validated snapshot adapter boundary — 2026-12-06
 
 Reviewed PR #29 at exact head 700bdbd6422c07baa6d2849c38493d5f002f16e6. The one-file diff adds CapturedWorkspaceSnapshot and WorkspaceSnapshotAdapter to snapshot_payload.rs.
@@ -62,6 +109,7 @@ Reviewed PR #29 at exact head 700bdbd6422c07baa6d2849c38493d5f002f16e6. The one-
 
 ### Disposition
 Scoped type/trait review complete; no blocking defect found. Keep PR #29 draft/open pending independent review and full ancestry review. Preserve the separation between payload consistency validation and secure OS acquisition/authorization. No privileged operation is enabled.
+
 
 
 
