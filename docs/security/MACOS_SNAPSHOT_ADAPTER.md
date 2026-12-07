@@ -1,10 +1,11 @@
 # macOS workspace snapshot adapter prototype
 
-The macOS adapter pins an absolute, resolved workspace root by walking from `/` with descriptor-relative `openat` calls. Callers must provide the resolved path (for example, the workspace folder's canonical filesystem path); symlink components in that resolved path are rejected. Every path component is opened with `O_NOFOLLOW`; the final directory descriptor is retained as the workspace capability.
+The adapter opens an absolute, resolved workspace root from `/` using descriptor-relative `openat` calls and retains the final root descriptor. Symlink components in the selected root are rejected.
 
-Capture walks each requested parent component relative to the retained workspace handle, rejecting symlinks and descendant mount/device crossings. The final file is opened with `O_NOFOLLOW | O_NONBLOCK`, checked as a regular file, rejected when its link count is not one, and read under both request and global byte limits. Device, inode, length, link count, mtime, and ctime are compared before and after the read. The shared snapshot helper creates and validates the content digest.
+Capture validates the request's relative components, then opens the **complete relative path in one `openat(root_fd, path, ...)` operation** using Darwin `O_RESOLVE_BENEATH | O_NOFOLLOW_ANY`. It does not open and retain intermediate directory descriptors. The flags require the kernel to reject path resolution that escapes the retained root and any symlink component. Construction performs a capability probe by attempting to open `..` beneath the root and requires Darwin `ENOTCAPABLE` (107); if the flags are unsupported or ignored, construction fails. There is no weaker component-walk fallback. The final object must be a regular file on the root device with one link; reads remain request/global bounded and before/after file metadata is compared.
 
-This is a read-only prototype. Metadata comparisons are best-effort mutation detection, not an atomic snapshot guarantee. It does not implement writes, approvals, authorization, or process execution. Runtime validation on supported macOS versions and filesystems remains required, including mount behavior, concurrent mutation, and filesystem-specific semantics.
+The one-call beneath-root resolution addresses the previously identified same-device rename-out gap between separate intermediate and final `openat` calls. It is **not** an atomic filesystem snapshot guarantee. The final-file device check does not prove that no intermediate mount point was traversed, and same-device mount behavior remains a separate validation limitation. Metadata comparisons remain best-effort mutation detection. This is a read-only prototype; it does not implement writes, approvals, authorization, or process execution.
+
 
 
 ## Scoped security review follow-up — 2026-12-02
@@ -66,3 +67,14 @@ Exact-head Rust Core Tests [#45171448779](https://github.com/Veeresh-11/Loco-Age
 - Contract Validation [#47826624752](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47826624752) passed; it does not test the macOS rename-out race or substitute for Windows compilation.
 - PR #54 compares against live base `security/windows-bounded-file-snapshot` as **10 ahead / 31 behind**, diverged at merge base `4f5fa29eb301acaf6c982a80723d785c964ffd52`. A Git-enabled unique-commit/resolved-tree audit remains required. No formal review submissions or inline review threads exist; independent macOS-native review is outstanding.
 - **Disposition:** scoped current-head review complete; security acceptance blocked. Keep PR #54 draft/open and the macOS adapter unavailable for security-sensitive confinement. No source code changed in this review.
+
+
+## Rename-out remediation implementation — 2026-12-07
+
+- Replaced the per-component descendant walk in `MacOsWorkspaceSnapshotAdapter::capture` with one `openat` from the retained root descriptor using Darwin `O_RESOLVE_BENEATH` (`0x00001000`) and `O_NOFOLLOW_ANY` (`0x20000000`). This removes the intermediate-directory descriptor that remained usable after a same-volume rename outside the workspace.
+- Added a constructor capability probe: `openat(root_fd, "..", ...)` must fail with Darwin `ENOTCAPABLE` (107). Any success or different error rejects adapter construction. No fallback to the previous multi-call walk is permitted.
+- Added deterministic regression `rejects_same_device_rename_out_before_single_rooted_open`: it first verifies the required flags work on the test kernel, then moves the requested intermediate directory to a sibling outside the workspace on the same device immediately before the one-shot root-relative open; capture must fail with `AcquisitionFailed` and no snapshot bytes are returned.
+- Source commits: `aa16a6f1e7d50abf6d6bda9a0b5dbd00b94016d5` (single-rooted open + regression) and `6054045f3cc5f416c7cac2a92eb8feba103afb7e` (mandatory kernel capability probe). Latest adapter source blob: `6b54dd59f487d89913edc3d83466f05899974f66`.
+- Validation for the intermediate source commit triggered Rust Core Tests #47857492433 and Contract Validation #47857492545. Those runs do not validate the later capability-probe commit. New exact-head runs for `6054045...` are required; no green status is claimed here.
+- The macOS rename-out issue is remediated at the source-design level, but not accepted yet. Require exact-head macOS tests to prove the Darwin flags and regression on the supported runner, exact-head Windows/Ubuntu matrix, exact-head Contract Validation, independent macOS-native review, and resolved-tree ancestry audit. The descendant mount-boundary limitation remains open. PR #54 stays draft/open and the adapter remains unavailable for production/security-sensitive use until these gates pass.
+
