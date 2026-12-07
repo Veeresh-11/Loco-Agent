@@ -57,3 +57,18 @@ Exact-head Authority Native Artifact Builds [run #47485799079](https://github.co
 This resolves the observed missing-checkout failure and the regex parser blind spot in the reviewed workflow. The validator is still a PR-controlled self-check, not an independent trust boundary; protected-main review/branch policy is required. Immutable action refs do not prove action source/bundled-dependency safety. The Rust toolchain action remains pinned to a commit but defaults to moving `stable`; explicit compiler-version pinning remains tracked separately in #152. Trusted-main attestation was not exercised by this PR-event run.
 
 PR #145 remains open/draft. Its branch is 3 commits ahead / 0 behind PR #144's head, with merge base equal to that base. Keep the parent/child stack unmerged until the full source/dependency review and compiler-version pin gates are completed.
+
+
+## PR #144/#145 immutable authority action-pin validator — current-head reconciliation — 2026-12-07
+
+The current review reconciles the original validator defect with its descendant fix:
+
+- PR #144 parent head `bfcac60fac94875c3c369c585ecc6980ae3a4855` still has no checkout in `validate-action-pins`. Its exact-head run #45589370471 fails when the validator attempts to read the workflow file from an empty workspace. Its line-oriented `uses:` regex also misses quoted mapping keys and flow-style YAML mappings. Do not merge this parent branch by itself.
+- PR #145 descendant head `bc774e6ccbc6bb9861e922486feb72972d80af18` contains the corrective workflow. The validator first checks out the workflow using a full-SHA-pinned checkout action and disables credential persistence. Build and package checkouts also set `persist-credentials: false`. The validator uses Ruby's standard-library YAML parser, recursively inspects `uses` mapping keys, requires external references to end in a lowercase 40-character SHA, accepts local `./` actions, and runs quoted-key and flow-style regression fixtures.
+- The current workflow has 15 `uses` references; all 15 use full lowercase 40-character commit SHAs. Native builds depend on successful validation.
+- Exact-head run [#47486102461](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486102461) passed the validator, Linux x86_64, Windows x86_64 MSVC, macOS arm64, macOS Intel, and VSIX package/archive membership checks. Trusted-main attestation was skipped on this PR event; this is not a trusted release attestation result.
+- PR #145 is 4 commits ahead / 0 behind its declared parent PR #144 head. Both PRs remain open/draft. Review submissions are owner-authored COMMENTED only; no independent approval or inline review threads are recorded.
+
+**Security boundary:** this validator is controlled by the same PR that supplies the workflow, so it is a regression check, not an independent trust boundary. Full-SHA syntax does not audit pinned action source/bundled dependencies. The Rust toolchain action is SHA-pinned but still selects moving `stable`; explicit compiler version remains a separate gate in PR #152. Protected-main review/check enforcement, independent action-source review, trusted-main attestation validation and runtime provenance verification remain required.
+
+**Disposition:** the two observed defects in the parent validator (missing checkout and regex parser coverage) are corrected in the child and the child's exact-head CI is green. This is scoped implementation completion only; do not merge either branch until the stack is reconciled with compiler pinning and independent review. Preserve the earlier 2026-12-05 review record above as historical evidence.
