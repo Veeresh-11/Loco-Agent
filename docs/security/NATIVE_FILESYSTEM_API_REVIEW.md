@@ -160,3 +160,12 @@ The test covers the hosted runner's NTFS behavior only. It does not expand the a
 - No formal review submissions or inline review threads exist. Independent Linux/native filesystem review remains outstanding.
 - Scope remains the tested hosted Ubuntu runner and Linux `openat2` mount semantics. This does not validate other kernels, namespace configurations, or all bind-mount arrangements, and it does not make snapshots atomic.
 - **Disposition: scoped source/test review complete; cleanup remediation submitted; acceptance pending exact-head CI, ancestry audit and independent review.** Keep PR #71 draft/open. No merge, close, rebase, cherry-pick, force update or branch deletion.
+
+
+### Exact remediation-head CI evidence — 2026-12-07
+
+- Workflow remediation commit `3f8225e99fe758516b008ac1cbd50e8b978db9e9` now has exact-head Rust Core Tests [#47823529444](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47823529444) and Contract Validation [#47823529449](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47823529449), both completed successfully.
+- Rust matrix jobs: `Cargo test (ubuntu-latest)`, `Cargo test (macos-latest)`, and `Cargo test (windows-latest)` all succeeded. Contract Validation's `validate` job succeeded.
+- Inspected Ubuntu job steps and logs: real bind-mount fixture setup succeeded; the explicitly invoked `rejects_ci_prepared_real_bind_mount_crossing` test passed (1 passed); the new always-run teardown executed the fail-visible `sudo umount` path, mount recheck and post-removal assertions; the job and cleanup step completed successfully.
+- This closes the previously outstanding exact-head CI gate for the workflow remediation commit. The latest PR head `9bbe45a0e475c264db96c15cc04d4b978abd09d5` adds only this review document; the tested workflow/source commit is unchanged.
+- Remaining gates are independent native security review and git-enabled ancestry/resolved-tree reconciliation (4 ahead / 7 behind live parent). Keep PR draft/open pending those gates.
