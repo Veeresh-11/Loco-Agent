@@ -2458,3 +2458,10 @@ The review/status commits advanced the PR heads after the code/design review:
 - A verification found that the previous Coding Review table actually contained 82 rows / 81 unique names and omitted 120 live branch names, despite earlier notes claiming full coverage. The tracker register has now been rebuilt with **201 unique rows**, 0 missing names and 0 stale names. Newly represented branches are marked pending exact-head review; changed heads require delta review and relevant CI refresh.
 - **All branches reviewed: NO.** Register completeness is not code-review completion. Continue exact-live-head review of all pending branches and do not merge/close PRs or delete branches before the final secondary audit.
 - PR #104 / `feat/macos-bulk-firmlink-preflight` current source review found the embedded-NUL regression fixtures are double-escaped and encode backslash + ASCII zero rather than NUL. Exact-head CI is absent; PR #104 remains draft/open and diverged from its live base and related rebase branch. The native filesystem review document and canonical tracker record the defect and required correction.
+
+
+## PR #104 embedded-NUL test correction — 2026-12-07
+
+- Corrected the double-escaped Rust byte-string fixtures in code commit `98bd7631b330d047d421cd09659ee43656162a1e`: both the embedded NUL and final terminator now use the actual Rust `\0` escape. Added a valid `System` / `/System` positive control, then negative name- and path-interior-NUL cases. Production parser code is unchanged.
+- The immediate exact-head Actions lookup returned no push or pull-request runs yet. Rust Core Tests across Ubuntu/Windows/macOS and Contract Validation are still pending; no CI pass is claimed.
+- PR #104 remains draft/open and non-mergeable. The native firmlink semantics/support-boundary, issue #74, ancestry and independent-review blockers remain. Keep the adapter unavailable for security-sensitive confinement.
