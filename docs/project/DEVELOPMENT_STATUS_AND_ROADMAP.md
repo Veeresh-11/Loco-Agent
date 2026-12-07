@@ -339,3 +339,13 @@ Reviewed PR #60 exact code head `92d9d75f3cb886da4849f3213f8465292fbab6cf`.
 - **Acceptance gap refined:** this is not merely a missing fixture; the product path-to-volume resolver/adapter wiring is absent in the inspected code. The generic path-based prototype remains explicitly not wired and TOCTOU-prone. Keep production filesystem capture unavailable until that integration is designed with a clear selected-mounted-root policy, handle-relative implementation, and privileged two-volume Windows test.
 - Required follow-up: define whether a selected mounted-folder root is rejected or treated as a selected root; implement the host resolver to preserve the containing-volume mount-point component; pass only a verified volume-GUID root and validated relative components to the handle-based adapter; add a privileged two-volume VM test that selects a real mounted folder through that exact resolver and proves no capture crosses the selected boundary. Keep separate from junction and lexical parser tests.
 - No production code was changed in this review. PR #60 remains draft/open and unaccepted; no merge, rebase, branch deletion or privileged capability enablement was performed.
+
+
+## Current-head scoped review — PR #60 Windows volume-root admission — 2026-12-07
+
+- Current PR head `9cdea67da8f5331254fec2141458a36c4c6a152b`; source blob `80f81429812c433ba4e650b1135eb289aa7c4b7b`.
+- The new test supplies a normal temporary DOS path to `WindowsWorkspaceRoot::open` and requires `InvalidVolumeGuidRoot`. It also rejects extended drive-letter namespace and UNC strings as canonical volume-GUID roots. The narrow lexical assertions match the API's stated volume-GUID root admission contract.
+- This is not a real mounted-folder fixture. It does not create a mount point backed by a second volume or exercise a product resolver converting the selected workspace path to a volume-GUID root plus relative components. Earlier source inspection found no such product resolver/adapter wiring in the inspected product modules; this PR must not be treated as proof of that integration.
+- Exact-head Rust Core Tests and Contract Validation lookups returned no runs. No exact-head CI is claimed.
+- Against PR #59 head `36f6ee94a76176da57b10453ae28218340b0344b`, PR #60 is 8 ahead / 7 behind and diverged at `f2e5c0a27ec6cad8a1039a7e4477615d61720718`. No formal reviews/threads exist.
+- **Disposition:** scoped lexical source review complete; security acceptance blocked. Define selected-mounted-root policy, implement/identify actual resolver wiring, add a privileged two-volume test through that path, obtain exact-head CI and independent Windows-native review before acceptance.
