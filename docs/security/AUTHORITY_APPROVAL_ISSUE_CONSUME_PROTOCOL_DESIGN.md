@@ -139,3 +139,18 @@ A review of the same-root re-registration integration test found that its origin
 The regression improvement is committed in PR #194 at head `e2ce3be2386494b91c2d107030674adecc5c97f3`. The immediately preceding head `d68ab7eba1309b0b71486e7dceae0c9cf77dbdc9` passed Rust Core Tests run #47624864727 (all 9/9 configured Linux/macOS/Windows jobs) and Contract Validation run #47624864770. Those runs predate the integration-test strengthening and are not evidence for the new test. Exact-head Rust Core Tests and Contract Validation must pass on `e2ce3be...` before this follow-up is considered validated.
 
 PR #194 remains draft/open, mergeable against its declared base with a clean 16-ahead/0-behind comparison at this check. No independent review submission or inline review thread is present. The stdio handler is sequential; concurrent revoke/consume atomicity is not claimed. Durable-store lifecycle, authenticated human approval, authorization and privileged execution remain separate gates.
+
+## Current-head scoped review — PR #194 registration-generation lifecycle — 2026-12-07
+
+Reviewed exact current head `986869376713bebb748a95d693a01145d47529c5`.
+
+- No blocking defect was confirmed in the scoped source review. WorkspaceRegistry mints a separate 256-bit generation ID for each registration; it is distinct from the IPC handle and resolved only for live handles.
+- ApprovalStore hashes and binds registration-scoped challenge issue/consume/revoke operations to that internal generation. Same-root re-registration tests keep both generations live, reject the old challenge against the new handle, and prove the old challenge remains consumable through the original handle until explicit revoke.
+- Explicit revoke invalidates scoped challenges before adapter removal and retains the adapter on store failure. EOF and graceful shutdown call transactional cleanup. Unit coverage checks scoped cleanup, unrelated unscoped challenge preservation and injected SQLite rollback/deadline behavior.
+- Exact current-head CI passed: Rust Core Tests 9/9 platform jobs, Contract Validation and GitGuardian.
+- Declared parent compare is 17 ahead / 0 behind with mergeable=true. Full parent-stack reconciliation to main is still separate.
+- Handler remains sequential; concurrent revoke/consume synchronization and durable-store lifecycle are not claimed. No human approval, authorization or privileged operation is enabled.
+- No independent review submission or inline review thread is present.
+
+Scoped review comment #7473624256. Keep PR #194 draft/open pending parent-stack audit and independent security review.
+
