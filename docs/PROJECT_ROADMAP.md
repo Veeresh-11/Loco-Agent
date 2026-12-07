@@ -1665,3 +1665,45 @@ The earlier execution note incorrectly described the `read_file_variant` / `run_
 - Exact source-head workflow lookup shows only GitGuardian Security Checks succeeded. No Rust Core Tests or Contract Validation run is present for the remediation commit. The documentation-only successor also has no PR/push workflow run.
 - **Status:** conditional validation fix committed, but uncompiled/unverified by CI. Do not mark PR #183 complete until Rust Core Tests and Contract Validation pass on `dbcc168...` or a later code-equivalent head. PR remains draft/non-mergeable; independent review and ancestry reconciliation remain open.
 
+## PR #183 follow-up schema/Rust parity remediation — 2026-12-07
+
+### Work executed
+Continued the next coding-review task from the tracker: the security-decision contract parity review on PR #183. The earlier blocking conditional mismatch (approval_required must carry a challenge; deny/allow must not) was already implemented on the branch. I then expanded the review against the actual schema and found additional unimplemented constraints.
+
+- Added `deny_unknown_fields` to the inbound top-level decision wire DTO and nested approval-challenge DTO, matching `additionalProperties: false`.
+- Extended the shared `SecurityDecisionContract::validate()` (called by both custom Deserialize and Serialize) to enforce:
+  - `contractVersion == "1.0"`
+  - `requestId`, `proposalId`, and `approvalChallenge.challengeId`: 1–128 Unicode scalar values
+  - `reasonCode`: ASCII pattern `^[A-Z0-9_]{1,64}$`
+  - `approvalChallenge.actionDigest`: exactly 64 ASCII hexadecimal characters
+  - Existing message limit of 2,000 Unicode scalar values and the decision/challenge conditional.
+- Added Rust regressions for unknown top-level/nested properties, wrong version, empty/overlong IDs, invalid reason codes, malformed challenge IDs/digests, and outbound invalid-value rejection.
+- Kept JSON Schema unchanged; Rust was brought into closer parity rather than weakening the schema.
+- Timestamp decision: Rust retains timestamp strings. Consumers must enable JSON Schema `format: date-time` validation for syntax checking. This is not trusted-time, ordering, freshness or authorization validation.
+
+### Commits and review record
+- Source implementation: `8da99c0f94a499e60c41a1b148407b76ddd7069d`.
+- Test-fixture correction: `5ce692cca772335d5192d55c08a1d7dcf0b1c40b`.
+- Security design record: `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681`.
+- PR review comment: #7473590000.
+- Current PR #183 head: `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681`.
+
+### Validation and remaining gates
+- Exact-head Rust Core Tests and Contract Validation have not appeared for the current head. GitGuardian was in progress at the last check. **CI is pending; no test pass is claimed.**
+- PR #183 is 27 ahead / 10 behind its declared live parent `build/authority-native-artifact-matrix`, diverged at merge base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; GitHub reports `mergeable=false`.
+- Keep PR #183 draft/open pending exact-head CI, parent ancestry reconciliation and independent security review.
+- No authentication, trusted timestamp semantics, approval grant, write, patch or command capability is added.
+
+**Task status:** implementation and scoped review executed; exact-head CI pending; ancestry and independent review pending. No merge or close performed.
+
+### Updated coding-review queue
+1. Recheck PR #196 exact-head Rust matrix and Contract Validation; only mark complete when all 9 platform jobs and the validator succeed on the same SHA.
+2. PR #183: validate the new schema-parity implementation on exact head, then reconcile its 27-ahead/10-behind parent ancestry and obtain independent review.
+3. PR #182: exact-head Python/Jest/Node/Rust validation after fixture refinement, then reconcile ancestry.
+4. PR #177: TypeScript Node 20/22 compile/Jest/lint and ancestry.
+5. PR #192/#178: reconcile parser-budget stack with live authority parent and independent review.
+6. Continue current-head review of PRs #194, #193, #197 and #198; record evidence against exact branch SHAs.
+7. Continue the 199 non-main branch review ledger; revalidate stale heads before treating old reviews as current.
+
+**All branches reviewed: NO.** The latest complete branch inventory remains 200 refs (199 non-main). Individual code review remains incomplete; branch-to-PR association and CI status do not count as source review.
+
