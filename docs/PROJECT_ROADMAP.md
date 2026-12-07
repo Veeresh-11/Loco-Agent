@@ -2102,3 +2102,12 @@ The review-note commit `e4e9e719802cbc0d988b6c4f54333e419ad337be` became the new
 6. Continue exact-current-head review of remaining non-main branches; keep the explicit all-branches-reviewed status NO until every branch is reviewed.
 
 **Execution result:** PR #193 exact-head CI status was refreshed to success on both required workflows; the missing latency regression remains open. PR #198's current design diff was reviewed and its security design document updated. This roadmap was updated. No merge/close/delete action performed; privileged capabilities remain disabled.
+
+
+### Documentation-successor head reconciliation — PR #193 and PR #198 — 2026-12-07
+
+The review/status commits advanced the PR heads after the code/design review:
+- PR #193 current head is now `8ed7cd0c46cbbe2a37fdda6136aaf20dfec61121`, a documentation-only successor to code head `8f7dd35ac0f38e0e18eaf3b3c8b0b3e18689c7a8`. Rust Core Tests #47764612570 and Contract Validation #47764612628 both passed on that code head. Exact-current docs-successor pull_request lookup returned no runs; do not claim those runs executed on `8ed7cd0`. The trust-boundary doc explicitly records that source-head success and the still-missing delayed-acquisition test.
+- PR #198 current head is now `a162a7ce4f28389ea205585585e1c15fa2b2861e`, a documentation-only successor to reviewed design head `8d91d9b3ff9894af7a1fd70ccf9421028617b261`. The updated design note records the epoch wire-binding, UTC/monotonic, replay/one-shot and shared-deadline gaps. Functional CI is not expected for this docs-only change; no independent review exists.
+- Both PRs remain draft/open. GitHub reports mergeable=true against their declared bases; this does not resolve broader parent-stack/security review gates.
+- **All branches reviewed: NO** remains unchanged (199 non-main refs inventoried; not all reviewed).
