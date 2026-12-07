@@ -200,3 +200,17 @@ The latest PR #196 head `41753ffbc40e39b4fcb8d37e79bb73ed449030b1` (array-budget
 - Contract Validation [#47632415376](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632415376): passed.
 
 The nested-array exact/over budget regressions are included in this exact source head. PR #196 remains draft pending independent security review and PR #195 stack/parent ancestry review; PR #178/#192 remain separate parent gates. No privileged capability is added.
+
+## Current-head scoped review refresh — PR #196 (2026-12-07)
+
+Reviewed current head `8d5b708fc705dda606571b08d8d978a5fd93d535`, including the shared dispatcher parser, v2.0/v2.1 call paths, parser unit tests and v2.1 subprocess tests.
+
+- The initial frame is scanned before protocol-version dispatch, request-ID extraction, Value materialization and DTO construction.
+- Subsequent frames for both v2.0 and v2.1 use the same raw-frame parser.
+- Duplicate keys are compared after JSON escape decoding; nested arrays/objects are traversed; the scanner enforces 128 nesting levels, 4,096 members per object, 16,384 total object members and 16,384 total array elements with checked arithmetic.
+- Full input consumption and the 12 MiB frame bound remain enforced. Tests cover escaped duplicates, nested action duplicates, sibling/array positive controls, exact/over budgets and fail-stop subprocess behavior.
+- Exact current-head Rust Core Tests passed all nine platform jobs and Contract Validation passed. No TypeScript CI result is claimed for this Rust-only change.
+- No formal review submission, inline thread or independent security approval is present. PR #196 remains draft/open pending independent review and parent-stack ancestry reconciliation.
+
+Scoped review comment #7473525950 records the result. No approval, write, patch application or command capability is enabled by this parser integration.
+
