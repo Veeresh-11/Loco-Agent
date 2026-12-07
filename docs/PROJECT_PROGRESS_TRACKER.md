@@ -3697,7 +3697,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/windows-intermediate-reparse-race` — reconcile current head/review record
 - `test/windows-junction-race-retry` — reconcile current head/review record
 - `test/windows-obj-dont-reparse-runtime-probe` — scoped PR #184 source review; code head `23809e8bcf66ebcd8a3e6a15fc6187f05d308b8e`; exact-head Rust 9/9 + Contract Validation green (`47471470006`, `47471470022`), Windows Server 2022/2025 raw-status positive/negative controls and VHDX cleanup passed; no formal review; platform-scope caveat and full ancestry/independent review pending
-- `test/windows-preexisting-share-conflict` — PR #65 scoped current source review at `94cf0ee88fb34b211b6ba373a0dd78dae854e880`; RAII-held pre-existing `GENERIC_WRITE`/share-mode-zero handle must make capture fail closed; no weaker-share retry/path fallback; exact-head CI/status absent; declared base 4 ahead/0 behind but live #64 parent diverged 4 ahead/5 behind (merge base `624a106af15542a7863f10a04a38d5e550c1c28c`); independent native review pending
+- `test/windows-preexisting-share-conflict` — PR #65 source reviewed at `94cf0ee88fb34b211b6ba373a0dd78dae854e880`; latest docs-inclusive PR head `b496cd9d9da3a36f5196599193b8565a43a74be2`; RAII-held pre-existing `GENERIC_WRITE`/share-mode-zero handle must make capture fail closed; no weaker-share retry/path fallback; no exact-head CI/status; live #64 parent comparison now 5 ahead / 5 behind, diverged at `624a106af15542a7863f10a04a38d5e550c1c28c`; independent native review pending; comment [#7481685259](https://github.com/Veeresh-11/Loco-Agent/pull/65#issuecomment-7481685259)
 - `test/windows-real-volume-mountpoint` — reconcile current head/review record
 - `test/windows-sdk-abi-probe` — reconcile current head/review record
 - `test/windows-symlink-reparse-coverage` — reconcile current head/review record
@@ -7133,10 +7133,10 @@ Compared both parser branches and the live parent from their common merge base 4
 - Continued the tracker-selected Windows-native queue after PR #64. Re-fetched PR #65 exact source head `94cf0ee88fb34b211b6ba373a0dd78dae854e880`, declared base `624a106af15542a7863f10a04a38d5e550c1c28c`; PR remains open/draft, GitHub mergeable=false.
 - Reviewed the full unique three-file diff. The 43-line Windows test creates a regular target, initializes the adapter, acquires a pre-existing writer handle using `CreateFileW(GENERIC_WRITE, share_mode=0)`, holds it in `OwnedHandle`, then asserts snapshot capture returns `AcquisitionFailed`. No retry, weaker sharing or pathname fallback is added. Roadmap and security-note edits accurately describe the expected fail-closed compatibility behavior.
 - No defect found in the scoped test diff. It verifies the pre-existing-handle conflict direction; existing tests cover the inverse direction where a retained snapshot handle blocks later writes/renames.
-- Exact-head `pull_request` and `push` workflow lookups returned no runs for source head `94cf0ee...`; combined commit status returned no statuses. Historical green runs on source head `6b101dee...` are not attributed to this head.
+- Exact-head `pull_request` and `push` workflow lookups returned no runs for source head `94cf0ee...`; combined commit status returned no statuses. The subsequent documentation-only head is `b496cd9d9da3a36f5196599193b8565a43a74be2`; it also has no validation run claimed. Historical green runs on source head `6b101dee...` are not attributed to either current head.
 - Against the PR's recorded base, comparison is 4 ahead / 0 behind. The live parent `security/windows-ffi-x64-abi` is `3d656dd2c6b1aa87a051c2629cc0b108e6ed0912`; comparison against it is 4 ahead / 5 behind, diverged at `624a106af15542a7863f10a04a38d5e550c1c28c`. GitHub reports non-mergeable. A git-enabled graph/resolved-tree audit is required before any ancestry operation.
 - No formal reviews, inline threads or PR comments were returned. Independent Windows-native review remains absent.
-- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on the PR #65 branch; documentation commit `b496cd9d9da3a36f5196599193b8565a43a74be2`. Source code was not changed.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on the PR #65 branch; documentation commit/current PR head `b496cd9d9da3a36f5196599193b8565a43a74be2`. Source code was not changed. Posted review comment [#7481685259](https://github.com/Veeresh-11/Loco-Agent/pull/65#issuecomment-7481685259).
 - Disposition: scoped test review complete; acceptance blocked pending exact-head Rust/Contract CI, live-parent ancestry reconciliation and independent native review. Keep PR #65 draft/open; no merge, close, rebase, cherry-pick, force update or branch deletion.
 
 ### Branch review status
@@ -7149,3 +7149,6 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Continue the Windows native identity chain with PR #66 / `security/windows-file-id-info`: refresh exact head/base, review the FILE_ID_INFO identity and sentinel validation source/test diff, verify exact-head Rust/Contract CI and current parent ancestry.
 2. Keep PR #53 exact-head CI, `OBJ_DONT_REPARSE` contract and independent native review unresolved; do not transfer other PRs' CI evidence to it.
 3. Continue the 201-branch coding-review register; retain **All branches reviewed: NO** until all branches have current-head source, ancestry, applicable CI and independent review evidence.
+
+
+- Live parent recheck after the PR #65 documentation-only commit: 5 ahead / 5 behind, status diverged, merge base `624a106af15542a7863f10a04a38d5e550c1c28c`; GitHub still reports PR #65 non-mergeable.
