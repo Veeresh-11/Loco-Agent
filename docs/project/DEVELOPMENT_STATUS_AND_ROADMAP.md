@@ -312,3 +312,15 @@ The PR remains open/draft. GitHub reports mergeable=true, but current PR #61 bas
 The Linux capture path now calls a shared private `read_bounded_exact<R: Read>` helper for the bounded read and exact-length check. Its deterministic reader test supplies five bytes while declaring an initial length of six and requires `AcquisitionFailed`; exact input succeeds and over-limit input remains `LimitExceeded`. This upgrades the prior predicate-only short-length coverage to exercise the actual bounded-read helper used by production.
 
 Source commit `908c049ae17fa28a0f540b03abfc49763fe4dfa8` (source blob `893481974ba161ccebac648b740ee8f88ff43ea8`). Exact-head Rust Core Tests and Contract Validation were not returned for this commit; both remain pending/unverified. The test is a deterministic EOF-short-read simulation, not a proof of atomic snapshots or every filesystem race. PR #62 remains draft/open and non-mergeable; its 10-ahead/22-behind divergence with live PR #61 remains unresolved. F-01, independent review and broader platform gates remain open.
+
+
+
+## PR #62 current-live-head review refresh — 2026-12-07
+
+The current PR #62 branch head is `1a3ba73c6959e5699bb903c2359096bb37d180f9`; the reader-level production/test change is `908c049ae17fa28a0f540b03abfc49763fe4dfa8`. The latest commits after the code change are documentation-only.
+
+The source review confirms that `read_bounded_exact` applies the request/global limit before allocation, reads no more than limit+1, rejects over-limit data, and fails closed unless bytes read equal the initial opened-handle length. The deterministic `Cursor` test exercises early EOF through the same helper used by production. No blocking defect was found in this scoped change.
+
+Exact-head Rust Core Tests and Contract Validation have not produced runs for `908c049...` or `1a3ba73...`; earlier green CI on `ce6accc...` predates this helper and is not transferable. PR #62 remains stacked on PR #61: compare with live parent `e7dab6d...` is 13 ahead / 22 behind, diverged at `8ece642...`. The parent-only commits update the same native API review document; preserve both review histories when reconciling.
+
+F-01 Linux mount/bind-mount policy, Windows/macOS native validation, exact-head CI and independent security review remain open. Keep draft; do not merge.
