@@ -167,3 +167,24 @@ Before implementation, specify which component enforces TTL using the process-mo
 
 Review comment #7473646650. Keep this design proposal draft/open until epoch/session binding and monotonic-vs-wall-clock semantics are explicitly resolved. No runtime freshness or privileged authorization is implemented by this document.
 
+
+
+## Exact-current-head review refresh — PR #198 runtime freshness design — 2026-12-07
+
+Reviewed current PR head 8d91d9b3ff9894af7a1fd70ccf9421028617b261 and its complete one-file design diff. No source/runtime files are changed. The prior review note was written against b2e719784470fc9c6c9876306cb0f3f195fe95c5; the current file still leaves the same blocking decisions unresolved.
+
+### Blocking design findings
+
+1. **Epoch/session binding is not wire-specified.** The process-epoch option requires Rust to create a random epoch, bind responses/challenges to it and have TypeScript discard prior-child values, but the proposed response contract and handshake requirements contain no epoch field or exact negotiated binding. Specify whether the epoch is negotiated in hello, repeated in each response/challenge, or both; define entropy/encoding, lifetime, rotation, parent pinning, mismatch behavior and how late responses from a replaced child are rejected. A token without parent-side generation binding is decorative.
+2. **UTC timestamp semantics conflict across sections.** Section 4 calls UTC fields informational under process-epoch freshness; section 6 requires issuedAt < expiresAt, expiry duration and future/expired checks; section 7 introduces allowed skew; section 9 asks TypeScript to validate timestamps. Select a single security contract: which authority component checks TTL against its monotonic clock, whether parent compares UTC at all, and whether UTC values are display/audit-only or security-relevant. If informational only, do not use UTC ordering/skew/expiry as an authorization predicate. If security-relevant, process-local monotonic time alone cannot validate them across process boundaries.
+3. **Decision consumption and replay boundary remains unresolved by design.** The document says session duplicate request IDs are rejected but defers one-shot decision consumption to future Rust-owned state. State explicitly that freshness metadata alone does not make a response single-use and that no caller may cache/replay a policy result as an execution grant. Define the state owner and invalidation sequence before any privileged consumer is added.
+4. **Challenge lifetime coupling requires one monotonic deadline.** The design requires challenge expiry no later than decision expiry but does not yet define whether both deadlines are calculated from one Rust-owned monotonic instant and one approved policy duration. Keep this as a required implementation invariant, not a UTC string comparison.
+
+### Positive findings and scope
+
+- The design correctly blocks runtime implementation until policy decisions are made, keeps TTL unselected, rejects proposal-supplied authority time, requires negotiated versioning and fails closed on unsupported protocol versions.
+- allow remains policy-only; no human authentication, user presence, write, patch or command authority is implied.
+- Current PR #198 is a single documentation file, but compare against live parent integration/security-decision-contract-resolved is 2 ahead / 1 behind and diverged at merge base 5120d7de0354537ae329b0b4645160fdb18e9d9d. GitHub PR metadata says mergeable=true against its declared base; this does not erase the live-parent divergence.
+- Formal review list and inline review threads are empty. No independent approval is present. Functional Rust/TypeScript CI is not expected for this docs-only diff; GitGuardian success is not design approval.
+
+**Disposition:** scoped design review refreshed; implementation remains blocked. Resolve the epoch wire binding and UTC/monotonic contract, explicitly document one-shot/replay boundaries, then obtain policy-owner and independent security decisions on TTL and time trust. Keep PR #198 draft/open. No runtime freshness or privileged capability is implemented.
