@@ -1582,4 +1582,50 @@ The earlier execution note incorrectly described the `read_file_variant` / `run_
 
 **Execution result:** PR #182 fixture refinement committed and documented; PR #196 current-head scoped review completed and documented; PR #192 current source and prior exact-code CI reconciled. Full branch inventory is now 200 refs, with 199 non-main branches explicitly queued. **All branches reviewed: NO.** No PR was merged/closed, no branch was deleted, and no privileged write, patch, command, approval-grant or execution-token capability was enabled.
 
+## Repository review continuation — PR #192 bounded parser review and PR #196 integration review — 2026-12-07
+
+### PR #192 — Rust parser resource-budget child branch
+- Reviewed current PR head `0bfa35054424d78a8663392815c73df83fea1541`, including the complete Rust parser diff, boundary tests and `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- No blocking defect was confirmed in the scoped resource-budget implementation. The pre-materialization `DeserializeSeed`/`Visitor` scan still compares decoded keys in an object-local `HashSet`, traverses nested arrays/objects, caps nesting at 128 and rejects trailing content before the second `serde_json::Value` parse.
+- Limits are 4,096 members per object, 16,384 total object members per frame and 16,384 total array elements per frame. Checked increments fail closed. Tests cover exact/over boundaries for each budget and positive controls for repeated names in sibling objects and separate array objects.
+- Current PR head is two commits ahead of implementation head `ca35beaf5ca31972c13d1b06c74f2d1c34c9db19`; compare confirms both later commits change only `docs/security/CONTROLLED_WRITE_DESIGN.md`. Source/tests are unchanged after the implementation commit.
+- Implementation head passed Rust Core Tests #47632410388 (9/9), Contract Validation #47632410312, and Authority Native Artifact Builds #47632410336 (5/5). The docs-only successor has GitGuardian on its own SHA but no separate Rust/Contract run; no new run is claimed.
+- Current compare against declared parent PR #178 head `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee`: 6 ahead / 1 behind, merge base `c8635b95ce55343e0e03b06c174db0ea336de8a1`; GitHub reports `mergeable=false`. Parent PR #178 remains divergent from the live authority base.
+- Scoped review comment #7473527247 and the corresponding security design document update record this result. No formal review submission/inline thread or independent security approval is present.
+- **Disposition:** scoped review complete; no blocking defect confirmed. Keep PR #192 draft/open pending parent-stack reconciliation and independent security review. Preserve the limits and tests in the resolved v2.1 parser stack.
+
+### PR #196 — bounded raw parser integrated into protocol v2.1
+- Reviewed current PR metadata head `fbe72fb23eda8c94a2f0e8ab0f62aeeca7759324`, including the shared dispatcher, v2.0/v2.1 parser call paths, Rust unit tests, v2.1 subprocess tests and security design document.
+- No blocking defect was confirmed in the scoped source review. The initial frame is scanned before protocol-version dispatch, request-ID extraction, Value materialization and DTO construction; subsequent v2.0 and v2.1 frames use the same scanner.
+- The scanner compares decoded keys, traverses nested arrays/objects, rejects trailing input, and enforces 128 nesting levels, 4,096 per-object members, 16,384 total object members and 16,384 total array elements with checked increments. The 12 MiB frame bound remains.
+- Tests cover escaped-equivalent and nested duplicate keys, sibling/array positive controls, exact/over budgets, and v2.1 subprocess fail-stop behavior without a correlated operational response.
+- At review time, exact-head Rust Core Tests and Contract Validation were **in progress**, not passed. The current metadata compare is 11 ahead / 0 behind declared parent PR #195 head `7293cbf8f31137babd39ba4d9be76e8d406d1e28`; GitHub reports mergeable=true. Recheck workflows after completion.
+- Review and design record update are recorded in PR comment #7473525950 and `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`. No independent security approval or inline thread is present.
+- **Disposition:** scoped review complete with no blocker confirmed; keep draft/open pending exact-head CI completion, independent security review and final parent-stack audit. No write/patch/command capability is enabled.
+
+### Refreshed branch census — 2026-12-07
+- Retrieved both pages of the GitHub branches API (`per_page=100`): **200 unique branches**; page 3 is empty. This is the complete branch-name/head-SHA inventory at this checkpoint.
+- Compared branch names with the existing branch-head ledger: **7 newly added branches** need to be added to the ledger. Their current API head SHAs and associated PR branches are:
+  1. `design/runtime-security-decision-freshness-v1` — `b2e719784470fc9c6c9876306cb0f3f195fe95c5` — PR #198; not reviewed at this exact SHA.
+  2. `fix/approval-registration-generation-lifecycle` — `986869376713bebb748a95d693a01145d47529c5` — PR #194; not reviewed at this exact SHA.
+  3. `fix/protocol-v21-fail-stop-contract` — `7293cbf8f31137babd39ba4d9be76e8d406d1e28` — PR #195; prior scoped review exists, but branch is retained in the independent/ancestry audit.
+  4. `fix/rust-authority-json-member-budgets` — `bfe531021fa9f5b8ed942acff8263a9fdbdaf663` — PR #192; scoped review completed as recorded above.
+  5. `fix/snapshot-pre-acquisition-freshness` — `013a10912977e646099fca3133e8a3328958c0e4` — PR #193; not reviewed at this exact SHA.
+  6. `fix/v21-raw-json-parser-integration` — `8d5b708fc705dda606571b08d8d978a5fd93d535` — PR #196; PR metadata currently reports head `fbe72fb23eda8c94a2f0e8ab0f62aeeca7759324`. This branch-ref/PR-head mismatch must be reconciled before claiming exact-head review/CI coverage.
+  7. `integration/security-decision-contract-resolved` — `5120d7de0354537ae329b0b4645160fdb18e9d9d` — PR #197; not reviewed at this exact SHA.
+- The previously recorded nine unmatched/stale-head branches remain in the coding-review ledger; their exact current heads and PR ancestry still need revalidation. The seven new branches above are not additional unmatched branches by branch-name association, but branch-to-PR exact-SHA equality is not assumed.
+- **All branches reviewed: NO.** The branch inventory is complete by name/SHA, but source review is incomplete. Prior review evidence applies only to the exact SHA it identifies; do not infer review completion from PR association or CI.
+- The prior 194-branch count is superseded by this 200-branch census. The all-state PR inventory still needs a fresh complete pagination/association reconciliation; the open-PR search returned only its first 100 results.
+
+### Updated coding-review queue
+1. **PR #178 / #192 resolved parser stack:** reconcile the parent PR #178 ancestry with the live authority parent while preserving PR #192's resource limits and tests; then validate the combined exact head and obtain independent security review.
+2. **PR #196:** recheck exact-head Rust Core Tests and Contract Validation completion; reconcile the branch-ref/PR-head mismatch and retain fail-stop/parser behavior in the integrated v2.1 stack.
+3. PR #177 — exact-head TypeScript Node 20/22 compile/Jest/lint and parent ancestry reconciliation.
+4. PR #182 — enforce TypeScript u64 domain parity and validate exact-head Python/Jest/Node/Rust workflows.
+5. PR #183 — verify required message/expiry custom serialization/deserialization on exact current head; exact-head Rust/Contract CI and ancestry reconciliation.
+6. Add the five not-yet-reviewed branch heads above (PRs #198, #194, #193, #197, and the #195 independent review/ancestry refresh) to the current-head code-review queue.
+7. Revalidate the nine previously unmatched/stale-head branches, including the Windows SDK probe, Linux tmpfs root, macOS firmlink rebase, sidecar CI scope and approval-protocol rebase.
+8. Complete independent native filesystem, approval-boundary and dependency reviews; perform the full secondary audit before merging, closing or deleting branches.
+
+**Execution result:** PR #192 scoped source review completed with no blocker confirmed; its implementation CI evidence is valid for the code head, with documentation-only commits afterward. PR #196 scoped source review completed with no blocker confirmed; exact-head Rust/Contract CI was still running at review time. Current branch inventory is 200 unique branches with seven new ledger entries. **All branches reviewed: NO.** No PR was merged/closed, no branch deleted, and no privileged capability was enabled.
 
