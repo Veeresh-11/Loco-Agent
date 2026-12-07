@@ -6993,3 +6993,32 @@ Compared both parser branches and the live parent from their common merge base 4
 2. Obtain exact-head Rust Core Tests and Contract Validation for PR #183 current head `6ea7b0eb318f6dbf4a4b9d392b097824cfa2dd1d`.
 3. Perform git-enabled resolved-tree and unique-commit reconciliation for PR #183 (16/4) and PR #182 (36/4), preserving all four parent-only commits; do not merge either while GitHub reports non-mergeable.
 4. Continue the existing coding-review register in dependency order. Keep independent security review, final secondary audit and post-audit PR/branch cleanup as later gates. **All branches reviewed remains NO.**
+
+
+## Continuation execution — PR #54 macOS retained-descriptor confinement review — 2026-12-07
+
+### Exact-head review
+- Re-fetched the canonical tracker and current PR #54 metadata, complete four-file PR diff, current adapter source and macOS adapter security document.
+- PR #54 current source tree is at `a208428764504626de5abd02cf5658aaea172b0d`; the live PR head is `1c084e559f82338ed0809de27e63636a28e45888` (documentation-only successor).
+- Confirmed the blocking same-volume rename-out risk: capture opens intermediate directories with descriptor-relative `openat(O_DIRECTORY | O_NOFOLLOW)`, verifies directory type and `st_dev == root_device`, and retains the opened descriptor for the next operation. If an actor renames that already-open directory outside the selected workspace on the same filesystem before the final leaf open, the descriptor remains usable and subsequent relative traversal can read outside content.
+- `O_NOFOLLOW` blocks symlink following, not directory moves. `st_dev` equality is not ancestry proof. File before/after metadata comparisons do not detect movement of the parent directory.
+- PR #56's updated deterministic handshake test verifies the outside-symlink-installed phase but does not move an already-open intermediate directory outside the workspace. It does not resolve PR #54's finding.
+- Posted current-head PR comment [#7481252069](https://github.com/Veeresh-11/Loco-Agent/pull/54#issuecomment-7481252069).
+
+### Security disposition and required remediation
+- **Blocking / not accepted for security-sensitive workspace confinement.** Keep the macOS adapter unavailable for security-sensitive capture.
+- Required test: pause after intermediate descriptor acquisition, move that opened directory outside the workspace on the same device, resume capture, and assert fail-closed behavior with no outside sentinel bytes or snapshot returned.
+- Require a genuinely race-resistant ancestry/confinement primitive. If the supported macOS filesystem/API cannot guarantee it, retain an explicit unsupported/unavailable disposition. Do not claim that a path-prefix or `F_GETPATH` re-check closes the race.
+- Exact-head Rust Core Tests #46791862404 and Contract Validation #46791862469 are general CI evidence only; they do not cover the rename-out attack. No new code CI is claimed.
+- Updated `docs/security/MACOS_SNAPSHOT_ADAPTER.md` on the PR #54 branch in commit `89ec2cc3d6aec7ec2115c990af8b29c3682529d5`.
+- PR #54 remains open/draft; base drift and independent macOS security review remain outstanding. No PR merged/closed and no branch deleted.
+
+### Current branch census and review status
+- The live branch search snapshot remains 201 refs including `main` (200 non-main) from the latest complete two-page search performed this turn.
+- The tracker branch-name register is not equivalent to complete branch review. Exact-head source review, unique-commit ancestry, applicable CI and independent security disposition remain incomplete for many branches.
+- **All branches reviewed: NO.** Preserve the existing backlog; do not mark inventory rows complete merely because a PR or branch has been inspected historically.
+
+### Next task
+1. Review the next pending exact-live-head Windows root/adapter source branch after PR #54 in the dependency-ordered native queue, beginning with PR #52's latest implementation delta and its FFI/IO_STATUS_BLOCK residuals (verify its exact current head and CI before conclusions).
+2. Keep PR #54 blocked until a deterministic already-open-directory rename-out test and defensible confinement guarantee exist or the adapter is explicitly disabled for security-sensitive use.
+3. Continue the complete branch review inventory and preserve the final secondary audit before any merge/closure/deletion activity.
