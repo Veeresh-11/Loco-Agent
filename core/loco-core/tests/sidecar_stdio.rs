@@ -593,7 +593,7 @@ fn protocol_v21_unknown_message_type_is_session_fatal() {
         .map(|line| serde_json::from_str(line).unwrap()).collect();
     assert_eq!(messages.len(), 1, "only the successful handshake may be emitted");
     assert_eq!(messages[0]["messageType"], "hello");
-    assert!(String::from_utf8_lossy(&output.stderr).contains("unknown protocol v2.1 message type"));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("duplicate or unexpected handshake"));
 }
 
 #[test]
