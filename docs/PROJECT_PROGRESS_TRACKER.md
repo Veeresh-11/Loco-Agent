@@ -4617,7 +4617,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `security/approval-store-input-bounds` | `a92416b43e1a4755c20ea3b264130848770c10c6` | Challenge-ID finding remediated at code head `51ce7f3...`: printable-ASCII 128-byte validator enforced in issue/consume/binding; boundary, overlength, Unicode and actual NUL/control tests added; exact code-head Rust #47543153466 passed Ubuntu/Windows/macOS and Contract Validation #47543153510 passed; latest docs-only head `a92416b...` has no returned workflow runs; independent review and trusted-time/durable-store/write-coupling gates pending |
 | `security/bound-approval-challenge-cache` | `12fe399c5c59cda18a5bb41ee26c28c130970e4b` | Exact-head source unchanged since prior review; 1,024-entry cap verified; lock-order inversion and pre-lock clock sampling remain in this branch; current-head Rust Core Tests #47525250843 and Contract Validation #47525250834 passed; independent review and stack acceptance pending |
 | `security/invalidate-approval-challenges-on-restart` | `055a36b0a6eb8a3696c549f821c3b02e819e82dd` | Scoped source review complete at code head `4763e74...`; inherited pre-lock clock defect and missing subprocess restart test block acceptance; independent review pending |
-| `security/linux-intermediate-directory-race-tests` | `c4371895e3d7e447aa05c5a694f2c6d76575c186` | Pending: refresh exact-head review |
+| `security/linux-intermediate-directory-race-tests` | `ba41776eb8fc08d779807bad867a267817c26cf7` | Refreshed exact head: replaced scheduler-dependent Barrier test with two-channel handshake across 200 swaps; reader captures only while outside symlink is held installed and requires `AcquisitionFailed`; stable post-restore capture/digest verified. Source commit `91c4732...`; design note `ba41776...`. Exact Rust #47784973781 and Contract #47784973664 in progress. PR #55 open/draft, mergeable=true, no independent review. Test-only; no atomic snapshot claim. |
 | `security/macos-apfs-filesystem-admission` | `d8efb1841a141319317987746e2e9fbdbc2914ec` | Pending: refresh exact-head review |
 | `security/macos-firmlink-volume-identity` | `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` | Pending: refresh exact-head review |
 | `security/platform-authenticator-review` | `a53dc3190b7ef6c00243d997e432355f164e04aa` | Pending: refresh exact-head review |
@@ -8495,3 +8495,23 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 - Authority Native Artifact Builds [#47784625759](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784625759): immutable-action validator, Linux, Windows and macOS arm64 builds passed; macOS Intel build remains in progress, and VSIX packaging/archive checks are pending.
 - PR #187 body and current Coding Review rows updated with these partial results. **Do not mark current-head CI green yet.**
 - All branches reviewed remains **NO**; no PR merged/closed and no branch deleted.
+
+
+
+## Continuation — PR #55 Linux intermediate-directory race test determinism remediation — 2026-12-07
+
+- Re-fetched PR #55 at exact live head `c4371895e3d7e447aa05c5a694f2c6d76575c186` and reviewed its diff plus the existing finding in `docs/security/LINUX_SNAPSHOT_ACQUISITION_PLAN.md`. The prior two-party Barrier released writer/reader but did not prove any capture occurred while the outside symlink was installed; scheduler timing could let all swaps finish first.
+- Remediated the test-only finding in source commit `91c473257506bba847bbeffb1a27c2460bfae4f5`: two-channel handshake coordinates 200 iterations. Writer renames the real intermediate directory, installs the outside symlink and waits for acknowledgement. Reader receives the installed-phase signal, calls capture while the symlink remains present, and requires `AcquisitionFailed`; a successful capture fails the test. Writer restores the original directory only after acknowledgement. Final stable capture validates the original bytes and digest.
+- No production adapter code changed. The test now proves 200 observed attempts during the installed symlink phase; it is not an atomic content snapshot guarantee or universal race-resistance proof.
+- Updated `docs/security/LINUX_SNAPSHOT_ACQUISITION_PLAN.md` with the prior finding, remediation and scoped claim. Updated PR #55 body with exact behavior and pending CI.
+- Current branch head `ba41776eb8fc08d779807bad867a267817c26cf7`; compare against PR #55's declared base `a208428...` is 4 ahead / 0 behind; GitHub reports open/draft, mergeable=true. No independent review submissions or inline threads exist.
+- Exact-head Rust Core Tests [#47784973781](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784973781) and Contract Validation [#47784973664](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784973664) are in progress; do not record green until both complete and the Linux test actually runs.
+- Updated existing Coding Review row. Branch census remains 200 live / 200 unique names; register remains 310 historical rows / 200 unique names, 0 missing / 0 stale. **All branches reviewed: NO.** No PR merged/closed, no branch deleted, no privileged capability enabled.
+
+### Next execution order
+
+1. Poll PR #55 exact-head Rust Core Tests and Contract Validation; inspect the Linux job result.
+2. Continue the next pending branch in the Coding Review register, prioritizing platform-specific race and boundary tests.
+3. Keep **All branches reviewed: NO** until all 200 live branches have evidence-backed exact-head source, ancestry, CI applicability and disposition review. Defer merge/closure/deletion until roadmap completion and final secondary audit.
+
+**Execution result:** The previously documented nondeterministic Linux intermediate-directory race test was replaced with a deterministic handshake proving each capture occurs while the outside symlink is installed. CI is running; PR #55 remains draft and independent review is absent. **All branches reviewed remains NO.**
