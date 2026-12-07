@@ -1854,3 +1854,63 @@ Reviewed PR #182 exact current head `2f7b205be6a4ac48047651f38be835cdbf4de79c`: 
 - Both respective documents now contain the scoped review/validation notes. No code change is hidden in either documentation successor.
 - Branch census remains 200 unique refs; page 3 is empty. **All branches reviewed: NO.**
 
+## Branch-audit continuation and protocol client remediations — 2026-12-07
+
+### Branch inventory refresh
+- Re-enumerated GitHub branch pages 1 and 2: 100 + 100 entries, 200 unique branch refs. Page 3 remains empty. The complete current inventory is **200 branches: main plus 199 non-main**.
+- The all-state PR search result is capped at its first 100 results; exact branch-to-PR association for the entire repository is therefore not fully reconciled in this pass. The prior unmatched/stale-head list is used as a targeted queue, not asserted as the exhaustive current unmatched set.
+- **All branches reviewed: NO.** A full 199-branch exact-head code audit has not been completed. Scoped review of a branch's unique delta does not certify its inherited tree, all dependencies, or integration ancestry.
+
+### Previously unmatched branches — exact-head scoped review updates
+
+1. `security/approval-snapshot-binding`
+   - Current head: `809294f0f7616df2c1f5fa5f436d74f76a49217e`.
+   - Its parent `94f73c4163f2e9e3fa520e780b00f77cf4d65309` contains the one-line source correction in `snapshot_binding_digest`: borrow `snapshot.file_kind` rather than moving a non-Copy enum from a borrowed snapshot. Reviewed that source delta and its existing repeated-digest regression; no defect in the unique source change was confirmed.
+   - The current tip is one docs-only commit after the reviewed source head; compare confirms only `docs/security/APPROVAL_TRUST_BOUNDARY.md` changed. Current branch tip is therefore source-reviewed plus documentation-only successor, not a review of the inherited 288-ahead/79-behind mainline history.
+   - No matching PR or exact-head CI exists. Keep as a scoped-reviewed unmatched branch; inherited native snapshot/approval trust boundary and ancestry remain open.
+
+2. `design/authority-approval-issue-consume-contract`
+   - Current head: `25c15b442f1afa2994caed2039b7735a5cff9bfa`; its unique commit is one test-only delta after parent `fd33d945d832b89e5954dee8358dda3b7718cae0`.
+   - Reviewed the exact test change: adds U+009F C1-control rejection and updates the positive Unicode long-s path control. The production path validator rejects C1 controls and applies ASCII-only uppercase folding, so accepting U+017F long-s is intentional and avoids Unicode case-folding false positives for Windows reserved device names.
+   - The fake child returns a fixed capture acknowledgement length; the assertion is not a UTF-8 path-byte-length test and is not evidence of file-content byte-length semantics. No production code changes in this commit.
+   - No matching PR or exact-head CI. The branch label does not describe the current commit's test-only path-validation delta; its inherited 497-ahead/79-behind history is not certified by this scoped review.
+
+3. `impl/authority-approval-protocol-v21-rebased`
+   - Current head: `290ca4b136727381563169657f9823212468d530`; four commits ahead / zero behind reviewed base `8f5bdc351896962d052058353cdf33acf88e1aa5`.
+   - Found a TOCTOU gap: TypeScript issue/consume binding methods validated a caller-owned mutable action object, then crossed an async startup/request boundary before JSON serialization. A caller could mutate path/patch/digest/limit after validation but before dispatch.
+   - Fixed by synchronously creating a fresh frozen action snapshot after validating plain-object prototype, exact own keys, enumerable data properties, field types and bounds. Both issue and consume now send the snapshot, not the caller object.
+   - Added a deterministic held-hello regression for mutation during cold-start issue and a warm-connection consume mutation regression. Fixed the fake held-hello response to emit a newline-terminated frame.
+   - Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` with the finding, remediation and limits.
+   - No exact-head CI checks or workflow runs exist. The branch has no matching PR; relative to `impl/authority-approval-protocol-v21` it is 3 ahead / 8 behind and diverged; relative to the artifact-matrix base it is 23 ahead / 36 behind and diverged. Keep unmerged pending TypeScript Node 20/22 compile/Jest/lint, ancestry reconciliation and independent review.
+
+4. `fix/typescript-sidecar-ci-scope`
+   - Current head: `fd04945b710be2a40bda9da079749ac5b6295534`; five commits ahead / zero behind parent `e13a19bf9374e879707d7824b119155697acc807`.
+   - Reviewed the original cancellation propagation fix: `ensureStarted(signal)` forwards the AbortSignal to `start(signal)`, so a pending hello exchange can be cancelled and the child terminated.
+   - Added a regression that stalls hello, aborts the evaluation, and asserts cancellation plus child termination.
+   - Historical exact-head workflow on predecessor `590ba5c5462223b21e85e6484357f7fbbed32e81`: compile passed and Jest passed 30/30 on Node 20 and Node 22; lint failed on 11 unrelated legacy errors in provider, webview and history-store files. No error was reported in the sidecar client/test files.
+   - Added `lint:sidecar` for the sidecar client/test pair and changed the workflow to run that focused lint step. Kept the broad developer `npm run lint` command unchanged.
+   - Current head has no checks or workflow runs; the historical predecessor run does not validate the new cancellation test or scoped lint. No current matching PR. Relative to PR #94's current head this branch is 3 ahead / 2 behind and diverged.
+   - Keep unmerged pending exact-head Node 20/22 compile/Jest/scoped lint, ancestry reconciliation and independent review.
+
+### Remaining unmatched/stale-head branch queue
+The previously recorded list still has these non-main refs requiring exact-head source review and ancestry reconciliation:
+- `ci/native-filesystem-platform-matrix` — `480ac803f27096606724b09a6cb49918a32ca53e`; historical PR #113 is closed at a stale head.
+- `feat/macos-bulk-firmlink-preflight-rebase` — `bf2d918a761f8b2ef5f93316674f293a63046e80`; no exact current PR-head match.
+- `test/linux-tmpfs-workspace-root` — `27e565bd3da80b797766ad2cb27aad648e7416b3`; PR #118 is closed at a stale head.
+- `test/windows-sdk-abi-probe` — `e8ad9e7925d31c399d00e16d8d586fd27d176520`; PR #117 is closed at a stale head.
+- `main` is the baseline, not a feature branch to review or open a PR against.
+
+These four remaining refs are the next targeted branch reviews. They are not the only unreviewed branches: the wider 199 non-main branch audit remains incomplete.
+
+### PR #183 CI blocker recheck
+- PR #183 remains at `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681`; only GitGuardian success is recorded. Both pull_request and push workflow-run lookups return no Rust Core Tests or Contract Validation runs.
+- No workflow-dispatch action is available through the connected GitHub capability, so no exact-head CI run can be truthfully claimed or triggered from this session. Keep the gate pending; do not merge.
+
+### Execution result and next order
+- Completed scoped source/test review of the four unmatched branches above (security snapshot binding, the C1/Unicode test-only branch, rebased protocol 2.1 client, and sidecar cancellation/CI-scope branch).
+- Fixed the protocol 2.1 mutable-action TOCTOU gap and added deterministic issue/consume mutation regressions.
+- Added deterministic cancellation-during-handshake coverage and narrowed CI lint to the sidecar client/test scope while preserving the broad lint command.
+- Updated the respective security/protocol design docs and this main tracker.
+- Next: review the four remaining unmatched/stale branch refs in the order listed; continue exact-head CI/ancestry work for PR #183/#182/#177; then complete the independent audit for #178/#192/#195/#196/#194/#193/#197/#198.
+- **All branches reviewed: NO.** Inventory is complete at 200 refs, but full code review of 199 non-main branches and exact branch-to-PR reconciliation are incomplete. No PR merged/closed, no branch deleted, and no privileged capability enabled.
+
