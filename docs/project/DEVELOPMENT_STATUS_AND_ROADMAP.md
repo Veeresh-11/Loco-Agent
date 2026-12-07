@@ -291,3 +291,12 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## PR #61 source review refresh — 2026-12-07
+
+PR #61's exact-live-head review confirmed the source-level findings against the Linux, macOS and Windows adapter implementations. F-01 Linux mount/bind-mount policy remains unresolved. F-03 Windows ABI/layout and architecture assertions, F-06 durable identity semantics, F-07 filesystem allowlist, F-08 native macOS filesystem/mount validation, and F-09 non-atomic metadata semantics remain open. The existing Windows reparse/share-mode behavior is present but still needs broader native validation.
+
+F-02's exact byte-count requirement is implemented by downstream PR #62's read_bounded_exact helper and passed its reconciled source-tree Rust Core Tests on Ubuntu/macOS/Windows plus Contract Validation. This is not part of PR #61's own source tree. PR #61 itself is documentation-only; its exact head has no new workflow runs, so do not transfer source CI evidence to the docs-only commit.
+
+PR #61 remains draft/open and mergeable, but no independent review is recorded. Keep all native policy and validation gates open; no production capability or security certification is implied.
