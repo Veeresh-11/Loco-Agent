@@ -163,11 +163,11 @@ export class RustSidecarClient implements vscodeDisposable {
   ): Promise<BindingChallenge> {
     if (this.protocolVersion !== '2.1') throw new Error('Binding challenges require protocol 2.1.');
     if (!isWorkspaceHandle(workspaceHandle)) throw new Error('Workspace handle is invalid.');
-    validateBindingAction(action);
+    const actionSnapshot = snapshotBindingAction(action);
     if (!Number.isSafeInteger(ttlSeconds) || ttlSeconds < 1 || ttlSeconds > 300) {
       throw new Error('Binding challenge TTL must be between 1 and 300 seconds.');
     }
-    const response = await this.request({ messageType: 'issueBindingChallenge', workspaceHandle, action, ttlSeconds }, signal);
+    const response = await this.request({ messageType: 'issueBindingChallenge', workspaceHandle, action: actionSnapshot, ttlSeconds }, signal);
     if (response.messageType === 'error') throw protocolError(response);
     if (response.messageType !== 'bindingChallengeIssued' ||
         !hasExactKeys(response, ['protocolVersion', 'messageType', 'requestId', 'challengeId', 'actionDigest', 'snapshotDigest', 'expiresAtUnix']) ||
@@ -192,8 +192,8 @@ export class RustSidecarClient implements vscodeDisposable {
     if (typeof challengeId !== 'string' || !/^[a-f0-9]{64}$/.test(challengeId)) {
       throw new Error('Binding challenge identifier is invalid.');
     }
-    validateBindingAction(action);
-    const response = await this.request({ messageType: 'consumeBindingChallenge', workspaceHandle, challengeId, action }, signal);
+    const actionSnapshot = snapshotBindingAction(action);
+    const response = await this.request({ messageType: 'consumeBindingChallenge', workspaceHandle, challengeId, action: actionSnapshot }, signal);
     if (response.messageType === 'error') throw protocolError(response);
     if (response.messageType !== 'bindingVerified' ||
         !hasExactKeys(response, ['protocolVersion', 'messageType', 'requestId', 'bindingVerified']) ||
@@ -470,25 +470,58 @@ function hasExactKeys(value: JsonObject, expected: string[]): boolean {
   return actual.length === wanted.length && actual.every((key, index) => key === wanted[index]);
 }
 
-function validateBindingAction(action: BindingAction): void {
-  if (!action || typeof action !== 'object' || !isSafePortableRelativePath(action.path)) {
+function snapshotBindingAction(action: BindingAction): BindingAction {
+  if (!action || typeof action !== 'object' || Array.isArray(action)) {
+    throw new Error('Binding action is invalid.');
+  }
+  const prototype = Object.getPrototypeOf(action);
+  if (prototype !== Object.prototype && prototype !== null) {
+    throw new Error('Binding action must be a plain JSON object.');
+  }
+
+  const ownKeys = Reflect.ownKeys(action);
+  const readField = (key: string): unknown => {
+    const descriptor = Object.getOwnPropertyDescriptor(action, key);
+    if (!descriptor || !descriptor.enumerable || !Object.prototype.hasOwnProperty.call(descriptor, 'value')) {
+      throw new Error('Binding action fields must be enumerable data properties.');
+    }
+    return descriptor.value;
+  };
+  const type = readField('type');
+  const expectedKeys = type === 'read_file'
+    ? ['type', 'path', 'maxBytes']
+    : type === 'propose_patch'
+      ? ['type', 'path', 'patch', 'expectedTargetSha256']
+      : [];
+  if (expectedKeys.length === 0 ||
+      ownKeys.length !== expectedKeys.length - (type === 'read_file' && !ownKeys.includes('maxBytes') ? 1 : 0) ||
+      ownKeys.some(key => typeof key !== 'string' || !expectedKeys.includes(key))) {
+    throw new Error('Binding action contains unsupported fields.');
+  }
+
+  const path = readField('path');
+  if (typeof path !== 'string' || !isSafePortableRelativePath(path)) {
     throw new Error('Binding action path is invalid.');
   }
-  if (action.type === 'read_file') {
-    if (action.maxBytes !== undefined &&
-        (!Number.isSafeInteger(action.maxBytes) || action.maxBytes < 1 || action.maxBytes > MAX_CAPTURE_BYTES)) {
+  if (type === 'read_file') {
+    const maxBytes = ownKeys.includes('maxBytes') ? readField('maxBytes') : undefined;
+    if (maxBytes !== undefined &&
+        (typeof maxBytes !== 'number' || !Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > MAX_CAPTURE_BYTES)) {
       throw new Error('Binding read byte limit is invalid.');
     }
-    return;
+    return Object.freeze({
+      type: 'read_file' as const,
+      path,
+      ...(maxBytes === undefined ? {} : { maxBytes })
+    });
   }
-  if (action.type === 'propose_patch') {
-    if (typeof action.patch !== 'string' || action.patch.length < 1 || Buffer.byteLength(action.patch, 'utf8') > 1_000_000 ||
-        typeof action.expectedTargetSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(action.expectedTargetSha256)) {
-      throw new Error('Binding patch action is invalid.');
-    }
-    return;
+  const patch = readField('patch');
+  const expectedTargetSha256 = readField('expectedTargetSha256');
+  if (typeof patch !== 'string' || patch.length < 1 || Buffer.byteLength(patch, 'utf8') > 1_000_000 ||
+      typeof expectedTargetSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(expectedTargetSha256)) {
+    throw new Error('Binding patch action is invalid.');
   }
-  throw new Error('Binding action type is unsupported.');
+  return Object.freeze({ type: 'propose_patch' as const, path, patch, expectedTargetSha256 });
 }
 
 function isWorkspaceHandle(value: string): boolean {
