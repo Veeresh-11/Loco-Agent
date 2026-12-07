@@ -1746,3 +1746,22 @@ Reviewed PR #182 exact current head `2f7b205be6a4ac48047651f38be835cdbf4de79c`: 
 
 **All branches reviewed: NO.** The complete inventory remains 200 refs (199 non-main); the outstanding branch-review backlog is not cleared by these scoped PR reviews.
 
+## PR #177 current-head TypeScript sidecar review — 2026-12-07
+
+- Reviewed exact current head `caea58d0f64c3b8bf96b37c8a29f979535fe6d90`: proposal snapshotting, duplicate-key scanner, nesting/member/array budgets, ID allowlist, response correlation, FakeChild tests and security design record.
+- No new blocking defect was confirmed in the scoped source review. The caller-mutation cold-start test verifies the immutable snapshot is what is sent; the scanner rejects duplicate decoded keys before JSON.parse and applies 128-depth, 4,096 per-object, 16,384 total-member and 16,384 total-array-element limits, plus 12 MiB frame cap.
+- Exact current-head checks: GitGuardian success only; no TypeScript Node 20/22 workflow run returned. Prior TypeScript CI #47479024222 predates the resource-budget changes and is not transferable.
+- Parent compare: 20 ahead / 32 behind live `build/authority-native-artifact-matrix`, diverged at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`; GitHub reports non-mergeable. No independent review approval/inline thread.
+- Scoped review comment #7473612478; current findings recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md` on the PR branch.
+- **Disposition:** source review complete with no new blocker confirmed; keep PR #177 open pending exact-head TypeScript CI, parent ancestry reconciliation and independent security review.
+
+### Coding-review queue — latest
+1. PR #183: exact-head Rust Core Tests/Contract Validation for schema-parity hardening; then ancestry and independent review.
+2. PR #182: exact-head Contract Validation, TypeScript Node 20/22 and Rust Core Tests; then ancestry and independent review.
+3. PR #177: exact-head TypeScript Node 20/22 CI; then reconcile 20-ahead/32-behind ancestry and obtain independent review.
+4. PR #194, #193, #197 and #198: current-head code review and respective design-record updates.
+5. PR #178/#192 and #195/#196: parent-stack reconciliation and independent security review.
+6. Continue the remaining non-main branch ledger and refresh stale SHAs before marking any branch reviewed.
+
+**All branches reviewed: NO.** Complete branch inventory remains 200 refs (199 non-main). Exact-head code review is incomplete across the backlog.
+
