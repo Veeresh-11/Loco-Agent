@@ -1798,3 +1798,22 @@ Reviewed PR #182 exact current head `2f7b205be6a4ac48047651f38be835cdbf4de79c`: 
 
 **All branches reviewed: NO.** Current branch census remains 200 refs (199 non-main); source-review backlog remains open.
 
+## PR #198 runtime freshness design review — 2026-12-07
+
+- Reviewed exact head `b2e719784470fc9c6c9876306cb0f3f195fe95c5`, the complete 142-line runtime freshness design.
+- Positive: accurately distinguishes the unused v1 DTO from the live v2 response; preserves policy-only `allow`; rejects client timestamps as authority time; leaves TTL/trust model as explicit decisions; requires versioned negotiation and extensive adversarial/cross-language tests.
+- Blocking design ambiguity: the process-epoch model says responses/challenges are bound to a random process epoch, but the proposed response contract does not specify an epoch/session identifier or handshake negotiation location. Parent cannot reliably reject a stale response from a prior child generation without this binding.
+- Blocking semantic ambiguity: the doc says UTC timestamps may be informational under process-epoch freshness, but other sections require timestamp ordering/expiry checks and TypeScript timestamp validation. Specify exactly which component enforces TTL using monotonic time, whether the parent compares UTC fields, and what the UTC values mean. Align sections 3/4/6/7/9 before implementation.
+- Review comment #7473646650; findings recorded in `docs/security/RUNTIME_SECURITY_DECISION_FRESHNESS_V1.md`.
+- PR #198 is docs-only, one ahead / zero behind PR #197's declared base; mergeable=true against that base. GitGuardian passed; no functional CI is applicable to this documentation-only change.
+- Parent PR #197 exact-head Contract Validation, TypeScript Node 20/22, Rust Core Tests 9/9 and native artifact builds passed. No independent review submission/thread exists.
+
+**Disposition:** design review complete; keep PR #198 draft/open until epoch/session binding and monotonic-vs-wall-clock semantics are resolved. No runtime freshness boundary or privileged capability is implemented.
+
+### Branch-review status checkpoint
+- Branch inventory: 200 unique refs (199 non-main), with page 3 empty.
+- Reviewed exact heads in this cycle: PR #182, #177, #194, #193, #197 (existing exact-head review and green CI revalidated), and #198 (design review).
+- PR #196 exact-head CI is now green 9/9 plus Contract Validation; source review remains scoped and independent review pending.
+- PR #183 schema parity remediation is committed, but only GitGuardian is visible on its latest head; Rust/Contract CI pending.
+- **All branches reviewed: NO.** The inventory is complete, but the 199 non-main branch review ledger still contains unreviewed/stale-head refs. Do not infer branch review completion from associated PR or CI status.
+
