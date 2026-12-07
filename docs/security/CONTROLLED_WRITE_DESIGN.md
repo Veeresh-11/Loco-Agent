@@ -1,4 +1,5 @@
 
+
 ## Platform research notes (initial, documentation-backed)
 
 These notes are an initial evidence pass, not a finalized implementation decision. The research must be validated against the actual Rust crate/platform support matrix and filesystem behavior before implementation.
@@ -43,6 +44,39 @@ References:
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
 
 
+
+## Current-head review — PR #30 snapshot capture request constructor — 2026-12-06
+
+Reviewed PR #30 at exact head ae730c9c92e22d11780c77f095c9f4eec044bb3e. The one-file diff introduces SnapshotCaptureRequest with private relative_path/max_bytes fields, a fallible constructor and read-only accessors.
+
+### Source review
+- The constructor rejects empty paths, leading slash, backslash, colon, NUL, empty components, "." and ".." components. This blocks common absolute, drive, UNC/backslash, repeated-separator and traversal spellings at the lexical API boundary.
+- max_bytes must be between 1 and MAX_SNAPSHOT_BYTES (10 MiB); fields are private so external callers must use the constructor rather than struct literals.
+- No blocking defect found in the initial lexical request abstraction.
+- Known portability gaps on this historical branch: control characters, trailing dot/space components and Windows reserved device-name stems were not rejected here. Descendant PR #31 adds those checks and regression tests; the current PR #31 follow-up further adds the Windows-reserved superscript COM/LPT aliases.
+- The type is only a validated lexical request. It does not bind a trusted root, hold a directory/file descriptor, authorize a read, prevent symlink/mount traversal or provide race resistance. PR #32 later changes the adapter trait to accept this request type but does not turn it into a capability.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44246578682 and Rust Core Tests #44246578657 completed successfully.
+- PR #30 is one commit ahead / zero behind parent PR #29 head 700bdbd6422c07baa6d2849c38493d5f002f16e6; merge base equals declared base. PR #29 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped source review complete; no blocking defect in the initial lexical constructor. Keep PR #30 draft/open pending independent review and full ancestry review. Treat descendant PR #31's portability additions as required before claiming the broader cross-platform lexical policy. Filesystem confinement and authorization remain separate.
+
+
+
+## PR #30 exact-live-head revalidation — 2026-12-06
+
+Re-fetched the live branch and PR after the snapshot-bound approval review. Current branch head is `879a71ef368878664a8ae2732628966ea9837244`; the source constructor remains the previously reviewed one-file delta in `snapshot_payload.rs`, and the additional current-head commit only records this review in documentation.
+
+Exact-current-head Contract Validation [#47622450780](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622450780) and Rust Core Tests [#47622450840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622450840) both completed successfully on `879a71e...`.
+
+Ancestry against PR #30's declared base SHA `700bdbd6422c07baa6d2849c38493d5f002f16e6` is 2 ahead / 0 behind with the merge base equal to the declared base. GitHub PR metadata currently reports `mergeable=false`; do not override that status based only on the compare result. PR #30 remains draft/open and has no independent approval.
+
+The scoped conclusion remains unchanged: the initial request type rejects common lexical traversal/absolute forms and enforces the 1–10 MiB request limit. Its limitations are deliberate and documented. Descendant PR #31 supplies additional portability checks for control characters, trailing dot/space and reserved Windows device names, including superscript aliases; those checks are not present in PR #30's own source tree. The request remains lexical input validation, not a filesystem capability or secure acquisition proof. Keep the broader cross-platform snapshot path contract dependent on the descendant hardening and independent review.
+
+
 ## Current-head follow-up — PR #31 Windows reserved-name superscript aliases — 2026-12-06
 
 Re-reviewed PR #31's portable path-component validator at prior source head 7bbfb77e4068038eade910115db67621704d65ef. The validator rejected ASCII COM1–COM9 and LPT1–LPT9 stems, including extensions, but omitted Windows-reserved ISO-8859-1 superscript aliases COM¹/²/³ and LPT¹/²/³. Microsoft documents these superscript forms as reserved names, including when followed by extensions: https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file.
@@ -60,6 +94,7 @@ Re-reviewed PR #31's portable path-component validator at prior source head 7bbf
 - No formal independent review approval is present.
 
 Disposition: concrete cross-platform reserved-name omission fixed in the PR branch; keep acceptance pending exact-head Contract/Rust CI and independent review.
+
 
 
 
