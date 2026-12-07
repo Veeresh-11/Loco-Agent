@@ -299,3 +299,13 @@ Until then, preserve the existing TypeScript implementation and keep the new sta
 - The deterministic two-barrier attack window requires the writer to install a real NTFS junction before the reader attempts capture, holds the junction in place until the capture returns, then restores the original directory. The bounded stress phase additionally requires at least one replacement and validates every successful snapshot against the in-workspace bytes and digest. The scoped source review found no new blocking defect in this test-only delta.
 - Compare against the live base branch `test/macos-intermediate-directory-swap-race`: 4 ahead / 2 behind, merge base `459c3f723a88da3fd34f858233ef50bff50f44d7`; GitHub reports mergeable=true. The base has advanced beyond the PR's recorded base SHA, so reconcile the 2 base-side commits in the full dependency graph before integration.
 - The Windows job executes the platform-gated tests on the hosted Windows runner, but this remains test evidence for that runner/configuration, not universal Windows/filesystem assurance or independent native API review. Metadata checks do not establish an atomic content snapshot. PR #57 remains draft/open; no merge, close or branch deletion.
+
+
+## Current-head scoped review — PR #57 Windows intermediate junction race — 2026-12-07
+
+- Reviewed PR #57 at exact source head 83361a5232c890b5872a388b800973b47d5c41a2; source blob f1b693a47cf6610c1ee3bfaa86e00f84e3c64a9b.
+- Test-only additions cover direct NTFS junction rejection and a deterministic attack window with a real junction held in place until capture returns. The bounded stress phase checks only in-workspace bytes, digest validity, at least one completed replacement, and successful final capture. The helper builds the mount-point reparse buffer and applies it with FSCTL_SET_REPARSE_POINT.
+- Finding: the writer calls expect on directory rename and junction creation before reaching writer_ready.wait(); the reader blocks indefinitely at attack_ready.wait(). If setup fails, the worker panics and the main test can hang. Replace the barrier-only setup handoff with a result channel/bounded timeout and cleanup on partial setup failure.
+- Exact-head Rust Core Tests and Contract Validation lookups returned no runs. No exact-head CI is claimed.
+- Compare with latest PR #56 branch head 2c3f8e1b4761080a586e0cf94e3f099d6c0e32bc: 5 ahead / 11 behind, diverged at 459c3f723a88da3fd34f858233ef50bff50f44d7. No formal reviews/threads exist.
+- Disposition: changes required; keep PR #57 draft/open until deterministic setup failure propagation, exact-head CI and independent Windows-native review are complete.
