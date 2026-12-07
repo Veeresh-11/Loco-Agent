@@ -8625,3 +8625,57 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 4. Keep **All branches reviewed: NO** until all 200 live branches have evidence-backed source, ancestry, CI applicability and disposition review.
 
 **Execution result:** PR #56's symlink-swap test is now deterministic, but the more serious retained-descriptor rename-out escape remains untested and unresolved. Exact-head CI is pending; PR #56 ancestry is divergent from live PR #55. **All branches reviewed remains NO.**
+
+
+## Current coding-review continuation — PR #56 parent reconciliation and branch-head refresh — 2026-12-07
+
+### PR #56 — macOS intermediate-directory symlink test
+
+- Reviewed exact source/test head `9698e7cb4d3f9f2a532c6978e3718ef6388541e5`. The two-channel handshake holds the outside symlink installed until the reader attempts capture and acknowledges each iteration. All 200 attempts must return `AcquisitionFailed`; the outside sentinel remains unchanged; after restoration the in-workspace bytes and snapshot digest validate. No blocking defect was found within this limited symlink-rejection test scope.
+- Exact source-head Rust Core Tests [#47786134103](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47786134103) passed Ubuntu, macOS and Windows; Contract Validation [#47786134222](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47786134222) passed. The macOS runner executed the platform-gated test. These runs predate the subsequent parent merge and are not evidence for the merged head.
+- Reconciled PR #55 into PR #56 with two-parent merge commit `a1be4271510e6870ecad0b98f90a619ce18ed420`, preserving PR #56's macOS changes while incorporating PR #55's Linux deterministic test and Linux acquisition plan. Current branch head after security-document refresh: `0ca05b785b5d1d9bf3d64e8e656cd2ac6cf592a7`.
+- Compare against PR #55 head `d7718ac5d874e0935c28774874835db4d32f25af`: 9 ahead / 0 behind, merge base equals the parent. No parent-only commits remain.
+- Exact current-head Rust Core Tests [#47795813968](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47795813968) and Contract Validation [#47795813937](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47795813937) are **in progress**. No post-merge pass is claimed yet.
+- The test still moves the directory to another name inside the workspace; it does not test moving an already-open directory outside the workspace on the same device. The PR #54 retained-descriptor rename-out finding remains blocking. Keep the macOS adapter unavailable for security-sensitive workspace confinement until race-resistant ancestry is demonstrated or the capability is disabled. No atomic snapshot guarantee is claimed.
+- PR #56 remains open/draft and mergeable=true; no formal review submissions or inline threads exist. Independent native macOS security review remains required.
+
+### Branch census and existing Coding Review backlog reconciliation
+
+- Re-fetched the complete GitHub branch REST pages: 100 + 100 + 1 = **201 refs including `main`**, i.e. **200 non-main branches**.
+- Compared all live branch names and exact SHAs against the tracker’s branch tables: **0 missing branch names**, **22 stale tracked SHAs** (including `main`), and 179 exact name/SHA matches. The branch names are all represented in the existing Coding Review register; the stale entries below must be refreshed before their prior review status is relied upon.
+- **All branches reviewed: NO.** A name/branch SHA inventory is not a code review. Only branches with a dated exact-head source/delta review, ancestry, applicable CI and disposition evidence may be counted as reviewed. The 200 non-main branches have not all passed that standard.
+
+| Branch | Current live SHA | Coding-review status |
+|---|---|---|
+| `design/runtime-security-decision-freshness-v1` | `2171bd05c9909a6921ee8f1c2b54560cf65ee457` | Scoped design review exists; epoch/session wire binding, UTC/monotonic contract, one-shot/replay ownership and policy TTL remain unresolved; PR #198 draft/open |
+| `docs/project-progress-tracker` | `8d05eddb677aa9d31898eeb46da07f8f46f13e89` | Tracker branch itself needs final PR #148 reconciliation; do not confuse its branch-only tracker with the maintained main roadmap |
+| `feat/macos-bulk-firmlink-preflight-rebase` | `2ce95f0227b65dfa18b14a6707bba472eafbf0ff` | Pending exact-live-head delta review |
+| `fix/approval-registration-generation-lifecycle` | `311c94ed3bf5f3c92e1ca87e73d5e1d2c4786647` | Scoped review exists; refresh exact current design/source delta and ancestry |
+| `fix/protocol-v21-fail-stop-contract` | `ceb19cc0af7aa5ddd21e30007c3e8f0654fe43a5` | Scoped review exists; refresh exact current design/source delta and ancestry |
+| `fix/rust-authority-duplicate-json-key-rejection` | `2359efccbf66bbdd38d0d9406305b9e657fd8443` | Pending exact-live-head delta review |
+| `fix/rust-authority-json-member-budgets` | `e16e5e0bf9b04bb38bbf06042b860cec4974484d` | Pending exact-live-head delta review |
+| `fix/security-decision-required-message` | `e4e9e719802cbc0d988b6c4f54333e419ad337be` | Pending exact-live-head delta review |
+| `fix/snapshot-pre-acquisition-freshness` | `f3295ae69947dcccb39aeb7414b37d75864162d5` | PR #193 code review and docs-only refresh recorded; deterministic acquisition-latency regression remains missing; draft/open |
+| `fix/typescript-sidecar-ci-scope` | `fd04945b710be2a40bda9da079749ac5b6295534` | Pending exact-live-head delta review |
+| `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `0dbdf565491cb003da9f183ed5c7a4da8c257594` | Pending exact-live-head delta review |
+| `fix/v21-raw-json-parser-integration` | `2ace5f3b63981e9f138d1547feb880ca88aecdda` | Pending exact-live-head delta review |
+| `impl/authority-approval-protocol-v21-rebased` | `290ca4b136727381563169657f9823212468d530` | Pending exact-live-head delta review |
+| `integration/security-decision-contract-resolved` | `605717709c163751231baf09cfb1a4a4a4c7bc70` | Pending exact-live-head delta review |
+| `main` | `95317ebbf1a812cc15e311972c6b0ca8466d42d0` | Main roadmap updated; full mainline security review remains part of final secondary audit |
+| `security/linux-intermediate-directory-race-tests` | `d7718ac5d874e0935c28774874835db4d32f25af` | PR #55 deterministic test reviewed at source head `a070881...`; exact Rust and Contract CI passed; current head docs-only; independent review pending |
+| `security/portable-snapshot-path-hardening` | `8f39a0a618cd2af3b3bfbc780fe027deb6416321` | Pending exact-live-head delta review |
+| `security/snapshot-adapter-request-integration` | `1983d07773d6d09b1c20abe11a799caa1669fd7c` | Pending exact-live-head delta review |
+| `security/workspace-snapshot-adapter-contract` | `4076270879db1d72ac4eed345fbc6a3ad0d7511c` | Pending exact-live-head delta review |
+| `test/canonical-action-digest-edge-vectors` | `475efa74d9fff10dbb04e836eca667e3e26010ce` | Pending exact-live-head delta review |
+| `test/macos-15-firmlink-matrix` | `d53e8168d9b982c27a5c8f98021e8236258830b6` | Pending exact-live-head delta review |
+| `test/macos-intermediate-directory-swap-race` | `0ca05b785b5d1d9bf3d64e8e656cd2ac6cf592a7` | Scoped test review complete; parent PR #55 reconciled; post-merge exact-head CI in progress; rename-out security finding still blocks adapter acceptance |
+
+### Next execution order
+
+1. Poll PR #56 current-head Rust Core Tests and Contract Validation; inspect all platform jobs and the macOS test execution result. If green, keep it as test-only evidence, not adapter confinement acceptance.
+2. Keep PR #54's macOS adapter blocked pending a deterministic retained-descriptor rename-out test and a race-resistant ancestry solution or explicit capability disablement.
+3. Resume the next stale/pending exact-live-head branch in the Coding Review register; refresh source diff, inherited findings, ancestry, PR association, applicable CI and independent review status before marking it reviewed.
+4. Continue PR #193 deterministic acquisition-latency regression and PR #198 policy decisions as separate security gates.
+5. Keep **All branches reviewed: NO** until all 200 non-main branches have exact-head evidence-backed code review and disposition. Do not merge/close PRs or delete branches before the planned final secondary audit.
+
+**Execution result:** PR #56's deterministic symlink-phase test was reviewed, PR #55 history was merged into its branch without dropping either stack's files, and PR metadata was refreshed. Exact current-head CI is running. Branch census is 201 refs / 200 non-main; all branch names are represented, 22 tracked SHAs were stale before this refresh; all branches reviewed remains NO.
