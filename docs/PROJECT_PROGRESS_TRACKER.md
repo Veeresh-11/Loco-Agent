@@ -5223,7 +5223,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/windows-root-handle-proof` | `25fad5b61eea19113c4e2f11b216765024cf07ad` | Current-head design review complete: root acquisition spec covers handle-bound NTFS and selected-mounted-root rejection; fixed malformed Markdown adversarial-matrix row; no implementation code in this branch; ancestry 11 ahead / 3 behind live Linux-root base; PR #51 remains design-only, implementation proof and independent Windows review pending |
 | `security/windows-snapshot-acquisition-design` | `94ce517b222be04dd331958f2135c7d681904dad` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `security/windows-superscript-device-names` | `2339ed37f53022e183706cd8759414080ac709f6` | PR #48 scoped two-file review complete at source head `556b740...`: all six COM/LPT superscript reserved names and extension matching verified; no blocking defect. Exact-source-head Contract Validation #47472183168 and Rust Core Tests #47472183234 passed. Review recorded in `docs/security/WINDOWS_SUPERSCRIPT_DEVICE_NAMES.md`; documentation-only follow-up is current branch head. Clean ancestry 4 ahead / 0 behind declared base; draft/open, independent review pending. |
-| `security/workspace-snapshot-adapter-contract` | `2fe9337534e93c4e0722fbf247fc462b9aed6002` | PR #29 resolved with live PR #28 head `53b0ac3...` as second parent; combined source retains PR #28 builder over-limit regression and PR #29 wrapper/trait/tests; design doc retains PR #27/#28/#29 review addenda. Compare 5 ahead / 0 behind; GitHub reports mergeable=true. Exact-head Rust/Contract CI for `2fe9337...` pending. PR #29 open/draft, no independent review; wrapper is not acquisition authority. |
+| `security/workspace-snapshot-adapter-contract` | `4076270879db1d72ac4eed345fbc6a3ad0d7511c` | PR #29 stack now includes live PR #28 head `2f8e10a...`; combined source retains PR #28 builder over-limit regression and PR #29 wrapper/trait/tests, with PR #27/#28/#29 review addenda. Exact Rust #47783118588 passed Ubuntu/macOS/Windows and Contract #47783118821 passed on source tree `2fe9337...`; current `4076270...` is docs-only. Compare 7 ahead / 0 behind; GitHub mergeable=true. PR #29 open/draft; no independent review; wrapper is not acquisition authority. |
 | `security/workspace-snapshot-adapter-research` | `995642104207e7f67b1ceba1ac654430cb87c170` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/workspace-snapshot-contract-v1` | `28bd2ed3d63fbc0b83e8b18bebf503d972b58709` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `test/authority-artifact-verification-contract` | `71bfe8cda54cc58f60f0028e970f70fa6819e428` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -8266,3 +8266,21 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 3. Keep **All branches reviewed: NO** until all 200 live branches have evidence-backed review; defer merge/closure/deletion until roadmap completion and final secondary audit.
 
 **Execution result:** PR #28's builder-level size-limit regression is now validated by exact-head Rust/Contract CI across all required platforms. Its ancestry with PR #27 is clean; PR #28 remains draft pending independent review. **All branches reviewed remains NO.**
+
+
+
+## Continuation — PR #29 reconciled-stack exact-head CI completed — 2026-12-07
+
+- Exact reconciled source/tree head `2fe9337534e93c4e0722fbf247fc462b9aed6002` passed Rust Core Tests [#47783118588](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47783118588) on Ubuntu, macOS and Windows; Contract Validation [#47783118821](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47783118821) passed.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` on PR #29 branch with CI completion; latest head `4076270879db1d72ac4eed345fbc6a3ad0d7511c` is documentation-only after the tested source tree.
+- Refreshed PR #29 body. Current branch is 7 ahead / 0 behind live PR #28 head `2f8e10a...`; GitHub reports mergeable=true. PR #29 remains open/draft; no independent review submissions or inline threads exist.
+- PR #27–#29 source/docs histories are now ancestry-aligned. No PR merged/closed, no branch deleted, no privileged capability enabled.
+- Branch census remains 200 live / 200 unique names; Coding Review register 310 historical rows / 200 unique names, 0 missing / 0 stale. **All branches reviewed: NO.**
+
+### Next execution order
+
+1. Continue the next pending branch in the Coding Review register and refresh its exact live head, source delta, inherited findings, CI and ancestry.
+2. Obtain independent security review for the PR #27–#29 payload/adapter boundary stack; keep all PRs draft until review acceptance.
+3. Keep **All branches reviewed: NO** until every live branch has evidence-backed source, ancestry, CI applicability and disposition. Defer integration, closure and branch deletion until roadmap completion and final secondary audit.
+
+**Execution result:** PR #29's wrapper/trait and PR #28's builder regression are combined with PR #27's live parent history; exact-head Rust/Contract CI passed. PR #29 is ancestry-aligned and GitHub reports mergeable=true, but remains draft pending independent review and downstream OS-adapter security gates. **All branches reviewed remains NO.**
