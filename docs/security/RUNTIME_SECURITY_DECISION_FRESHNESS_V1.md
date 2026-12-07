@@ -216,3 +216,18 @@ Positive scope: the document correctly leaves TTL and time trust model undecided
 Ancestry is now confirmed against the live parent: declared base `integration/security-decision-contract-resolved` at `5120d7de...`; current parent head is `605717709c163751231baf09cfb1a4a4a4c7bc70`. Compare is 4 ahead / 1 behind, diverged at `5120d7de...`; GitHub reports mergeable=true, but the live-parent divergence must be reconciled deliberately. Against current main the branch is 570 ahead / 106 behind and heavily diverged. PR #198 remains open/draft; formal review submissions and inline threads are empty; no independent approval is present. No functional CI is expected or claimed for this docs-only change.
 
 **Disposition:** exact-live-head design review complete, implementation remains blocked pending explicit policy-owner decisions on epoch binding, trusted-time model, TTL by decision kind, one-shot/replay semantics and challenge coupling, followed by independent security review. Do not merge/rebase blindly or wire timestamps into the live handler yet.
+
+
+## Exact-current-head design revalidation — PR #198 — 2026-12-07
+
+Re-reviewed live PR head 1940a5fd980d00acbd3c4dc1d00395c3be850a8d. It is one documentation-only commit after the previously reviewed head 2171bd05c9909a6921ee8f1c2b54560cf65ee457 (16 added lines in this design file only); no runtime/schema/DTO/handler/clock/TypeScript files changed. The four design blockers recorded above remain unresolved and are still the correct disposition:
+
+1. The process epoch still has no specified wire/handshake field and no parent-side child-generation pinning/late-response rejection contract.
+2. UTC timestamps remain described as informational in one section but are used elsewhere for ordering, expiry, skew and future-time checks. The design must choose monotonic-only TTL enforcement within one process epoch or a separately reviewed persistent trusted-time model, and align parent behavior.
+3. Freshness does not provide one-shot consumption. Rust-owned state must define consumption and invalidation on use, revoke, session end and restart before any privileged consumer exists.
+4. Decision and challenge deadlines must be derived from one Rust-owned monotonic instant and approved policy duration; UTC string comparisons are not enforcement.
+
+Current declared parent branch head is 605717709c163751231baf09cfb1a4a4a4c7bc70. The current branch compares 5 ahead / 1 behind and is diverged at merge base 5120d7de0354537ae329b0b4645160fdb18e9d9d; GitHub's mergeable=true flag is not a substitute for reconciling the live-parent divergence. Against current main it is 571 ahead / 106 behind at merge base 270ff96dfb500bcd0e2629c0d43f3317f72ba0f0. PR #198 remains draft/open, docs-only; no functional runtime CI is expected or claimed. No formal review submission, inline thread or independent approval is present.
+
+**Disposition:** scoped exact-current-head design review complete; implementation remains blocked. Do not select TTL or trusted-time policy on behalf of the policy owner, and do not wire the timestamp DTO into the live protocol until all four blockers and independent policy/security decisions are resolved.
+
