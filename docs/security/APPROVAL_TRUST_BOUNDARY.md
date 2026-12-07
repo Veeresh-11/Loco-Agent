@@ -217,3 +217,10 @@ The deterministic native acquisition-latency regression is **not implemented**. 
 ### Disposition
 
 The production source delta remains scoped-reviewed with no blocking defect confirmed. Source-head CI is green; the documentation successor's exact-head CI was still running at the last observation. The coding-review task is **partially complete**: source review and source-head CI are refreshed; the required deterministic regression remains open. Keep PR #193 draft/open pending that test, workspace-registration/session identity binding in the parent stack, independent security review and parent-stack acceptance. No atomic snapshot, authenticated user-presence, write or command authority is implied.
+
+
+## Exact-current-head CI refresh — PR #193 — 2026-12-07
+
+Rechecked current PR head 8f7dd35ac0f38e0e18eaf3b3c8b0b3e18689c7a8. Rust Core Tests [#47764612570](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47764612570) and Contract Validation [#47764612628](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47764612628) are now both completed successfully on this exact head. This supersedes the earlier note above that these runs were still in progress. Push-event lookup returned no runs; no additional CI claim is made.
+
+The PR diff still contains no test file. The deterministic delayed-native-acquisition regression remains not implemented: existing synthetic timestamp tests do not prove that a deliberately delayed adapter acquisition retains and passes its pre-acquisition monotonic timestamp to CapturedWorkspaceSnapshot::new_at. Keep PR #193 draft/open pending this regression, independent security review and the separate workspace-registration/session identity binding gate. Green exact-head CI does not close the test-coverage gap or establish atomic snapshot semantics/privileged authority.
