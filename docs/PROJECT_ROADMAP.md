@@ -1717,3 +1717,32 @@ Continued the next coding-review task from the tracker: the security-decision co
 - PR #183 schema-parity implementation remains on head `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681`. Its only check so far is GitGuardian success; Rust Core Tests and Contract Validation have not appeared. Keep its CI gate pending.
 - Branch census rechecked page 3: zero entries; the complete branch inventory remains 200 refs (199 non-main). **All branches reviewed: NO.**
 
+## PR #182 current-head cross-language digest review — 2026-12-07
+
+### Review performed
+Reviewed PR #182 exact current head `2f7b205be6a4ac48047651f38be835cdbf4de79c`: TypeScript/Python/Rust encoders, shared fixture, Node/Jest/Python/Rust consumers, and Contract Validation/TypeScript workflow changes.
+
+- No new blocking defect was confirmed in the scoped implementation/test diff.
+- TypeScript preserves the NUL-terminated v1 prefix, action tags, big-endian u64 encoding, UTF-8 byte lengths and optional markers. It rejects negative/fractional/unsafe/out-of-u64 number values, accepts full-u64 bigint, and rejects lone UTF-16 surrogates before TextEncoder replacement.
+- Python rejects bool/float/negative/over-u64 values and rejects surrogate code points at UTF-8 encoding. Rust uses typed `Option<u64>`.
+- Shared vectors are consumed by Jest, Node 24, Python and Rust. The fixture checks digest values and all listed distinct pairs; the matrix explicitly compares read_file/propose_patch/run_command action tags pairwise.
+- Workflow path filters and test wiring include the contract examples/fixtures and Python/Node vectors. No normative v1 encoding or digest bytes were changed.
+
+### Exact-head CI and integration
+- Current head `2f7b205be6a4ac48047651f38be835cdbf4de79c`: GitGuardian passed; exact-head Contract Validation, TypeScript Node 20/22 and Rust Core Tests have not appeared. Older green results are not transferable.
+- Parent compare: 27 ahead / 10 behind `build/authority-native-artifact-matrix`, merge base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; GitHub reports non-mergeable.
+- No independent approval or inline review thread is present.
+- Scoped review comment: #7473603977.
+
+**Disposition:** scoped review complete; no new blocker confirmed. Keep PR #182 draft/open pending exact-head Contract/TypeScript/Rust CI, ancestry reconciliation and independent review. Digest remains an identifier only, not approval or authorization.
+
+### Coding-review queue refresh
+1. PR #183: exact-head Rust Core Tests/Contract Validation for schema-parity remediation; then ancestry reconciliation and independent review.
+2. PR #182: exact-head Contract Validation, TypeScript Node 20/22 and Rust Core Tests; then parent ancestry reconciliation and independent review.
+3. PR #177: TypeScript Node 20/22 compile/Jest/lint and ancestry review.
+4. PR #194, #193, #197 and #198: review exact current branch SHAs and update their respective design records.
+5. PR #178/#192 and #195/#196: finish parent-stack reconciliation and independent security review.
+6. Continue the non-main branch audit ledger; review status is per exact SHA, not per branch name alone.
+
+**All branches reviewed: NO.** The complete inventory remains 200 refs (199 non-main); the outstanding branch-review backlog is not cleared by these scoped PR reviews.
+
