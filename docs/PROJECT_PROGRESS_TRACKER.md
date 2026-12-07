@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `b3e341e1ed14d11c67a51dade0a1dab731754a7` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `e7c353fb87ce64145dd6b13e9c4ef9e2601b89d4` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4573,11 +4573,11 @@ Every branch below remains pending unless the dated review register explicitly r
 | `build/authority-native-artifact-matrix` | `67ba7f0ef49270aa121c57319983fa680206a1a5` | Current-head ancestry, Windows portable-path and PR #183 expiry-parity findings documented 2026-12-06; PR #183 source fix is not yet integrated or CI-validated here. Full 83-path unique-delta review remains open. |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | Scoped exact-head review complete; PR #2 closed unmerged; integration/supersession pending |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | Scoped finding confirmed; parent exact-head CI fails until child checkout fix is incorporated |
-| `ci/lock-authority-cargo-dependencies` | `823fd21c1ca59579c847720b91e5fa4c00fc6f5f` | Scoped source review complete; stack diverged; reconcile and rerun exact-head CI pending; live head advanced; exact-head delta review pending |
+| `ci/lock-authority-cargo-dependencies` | `1fbbf40d7f5d02f1c12543664bfda77067c3a44e` | Exact-live-head review complete: code head `33ca688...` adds Cargo v4 lockfile (59 packages/checksums) beside manifest and `cargo build --locked`; no lockfile/build defect found. Exact Contract #45595708190, Rust #45595708243 (9/9) and Native Artifact Builds #45595708957 (7 jobs, 4 targets + VSIX) passed at source head; current head is docs-only. Same lockfile/manifest/locked build are byte-identical/ported to PR #187, which preserves YAML-aware Ruby action validator, immutable pins, Rust 1.100.0 and persist-credentials:false. PR #153 workflow retains old regex validator; compare to current PR #187 is 9 ahead / 10 behind, diverged; 7 ahead / 1 behind live PR #152; GitHub mergeable=false. Superseded for integration; keep open/draft until #187 accepted and cleanup authorized. No independent review. |
 | `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | Scoped full unique-delta review complete; cleanup finding remediated in PR #185; independent native review pending |
 | `ci/pin-authority-workflow-actions` | `5385c688eb3abd14a39a61425b56d51de48bbc4d` | Scoped workflow review complete; checkout credentials disabled; exact code-head run #47491495866 cancelled by successor push; reconciled superset validation tracked in PR #187 |
 | `ci/pin-rust-toolchain-version` | `650092221dce59a3012e6eb766573b6ad5d52e26` | Scoped compiler-pin review complete; old PR #152 base diverged; reconciled replacement PR #187 on current validator stack |
-| `ci/pin-rust-toolchain-version-reconciled` | `7be871ccaf5995515ad3efbf071f43c33321f9f6` | Reconciled on current PR #145 head; Rust 1.100.0 exact-head CI #47491620928 green; independent review and Cargo-lock stack follow-up pending; live head advanced; exact-head delta review pending |
+| `ci/pin-rust-toolchain-version-reconciled` | `bdb34491580f2af101346dcb270084bc8175b0bb` | PR #187 integrated Rust 1.100.0 + 59-package Cargo.lock + `cargo build --locked` on current YAML-aware validator stack; checkout retains persist-credentials:false. Exact current-head Rust #47500729500 passed 9/9, Contract #47500729564 passed, Native Artifact Builds #47500729541 passed 7/7 (all four targets + VSIX); trusted-main attestation skipped on PR event. 9 ahead / 0 behind current PR #145 base, GitHub mergeable=true. PR open/draft; independent review and trusted-main provenance/consumer verification remain. |
 | `ci/vsix-package-boundary` | `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` | Scoped package-boundary review complete; exact code-head CI green; stack reconciliation and independent dependency review pending |
 | `consolidation/validated-feature-stack` | `f52649e2a0338193b69bb493fa4bd2fc0c5853c3` | Scoped security remediation reviewed; streaming/file-input bounds added and TypeScript writes fail closed; full 20-file review, exact-head CI and Rust write authority pending |
 | `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | Scoped schema/Rust/TypeScript review complete; exact code-head Contract/Rust/TypeScript CI green; independent review and stack acceptance pending |
@@ -8372,3 +8372,39 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 3. Keep **All branches reviewed: NO** until all 200 live branches have evidence-backed source, ancestry, CI applicability and disposition. Defer integration and cleanup until roadmap completion.
 
 **Execution result:** PR #30's request type and parent source/test history are now ancestry-aligned with PR #29; exact-head Rust/Contract CI passed. The PR remains draft pending independent security review. **All branches reviewed remains NO.**
+
+
+
+## Continuation — PR #153 Cargo lockfile review and PR #187 superseding integration target — 2026-12-07
+
+### PR #153 exact-live-head review executed
+
+- Re-fetched PR #153 at branch head `823fd21c1ca59579c847720b91e5fa4c00fc6f5f`; current review-doc head after update is `1fbbf40d7f5d02f1c12543664bfda77067c3a44e`. Source/code head is `33ca68877f087fded146f814c33dc56ded80a550`; the two later commits change only docs/security/CONTROLLED_WRITE_DESIGN.md.
+- Reviewed the unique source/build delta: Cargo.lock v4 with 59 package entries and registry checksums is colocated with core/loco-core/Cargo.toml; the native release build invokes cargo build --locked with Rust 1.100.0 inherited from PR #152. No lockfile placement/checksum or command-placement defect found.
+- Exact source-head CI passed: Contract Validation [#45595708190](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45595708190); Rust Core Tests [#45595708243](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45595708243), all nine configured jobs; Authority Native Artifact Builds [#45595708957](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45595708957), all four native targets, immutable-action validation, VSIX packaging/archive checks and upload. Trusted-main attestation was skipped as expected on a pull_request event. The latest docs-only head has no separate code workflow; no source/test change followed the green code head.
+- Scope limitation: --locked applies to the native release executable build step only. Cargo.lock does not pin runner images, SDKs/linkers, registry availability, action source/dependencies or trusted-main provenance.
+
+### PR #153 is superseded for integration by PR #187
+
+- Compared PR #153's Cargo.lock blob `28f1601918961730d5d65931a3dd28fc68a4170c` and Cargo.toml blob `1e0667cf002bd274836894b1cbb754f0181030fa` against PR #187: both files are byte-identical. The same cargo build --locked release command is already ported into PR #187.
+- PR #153's workflow still uses a line-oriented Python regex to find uses: references. It does not parse YAML and misses valid quoted mapping keys and flow-style mappings. PR #187 preserves the YAML-aware recursive Ruby validator and quoted-key/flow-style regression fixtures, immutable action SHAs, Rust 1.100.0 and persist-credentials:false.
+- PR #153 is 7 ahead / 1 behind live PR #152 head `650092221dce59a3012e6eb766573b6ad5d52e26`; current comparison against PR #187 head `7be871...` was 8 ahead / 10 behind, diverged at old PR #145 head `e439dd86...`. After review-doc refresh, current PR #153 head is `1fbbf40...`; GitHub reports open/draft, mergeable=false.
+- PR #187 current head after its validation-doc refresh is `bdb34491580f2af101346dcb270084bc8175b0bb`; compare against current PR #145 base `bc774e6...` is 9 ahead / 0 behind, clean. GitHub reports PR #187 open/draft and mergeable=true.
+- Exact current-head PR #187 validation: Rust Core Tests [#47500729500](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47500729500) passed 9/9; Contract Validation [#47500729564](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47500729564) passed; Authority Native Artifact Builds [#47500729541](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47500729541) passed 7/7, including four native builds and VSIX packaging/archive checks. Trusted-main attestation was skipped on the PR event.
+- Updated docs/security/CONTROLLED_WRITE_DESIGN.md on both PR #153 and PR #187 branches, refreshed both PR descriptions, and updated existing Coding Review rows; no duplicate branch rows were added.
+- Disposition: do not merge PR #153 as-is. Treat it as superseded for integration, but leave it open/draft until PR #187 is accepted and the final cleanup/closure step is authorized. PR #187 remains draft pending independent review and trusted-main provenance/consumer verification. No PR merged/closed; no branch deleted.
+
+### Branch census and review status
+
+- Existing fresh census remains 200 live branches / 200 unique names; Coding Review register has 310 historical rows / 200 unique branch names, 0 missing and 0 stale.
+- **All branches reviewed: NO.** Inventory name coverage is complete, but many exact-live-head reviews, ancestry classifications, applicable CI and independent dispositions remain pending.
+- No production privilege, write or command capability enabled.
+
+### Next execution order
+
+1. Continue the next pending exact-live-head branch in the Coding Review register after PR #153; refresh its live SHA, unique delta, inherited findings, PR/review metadata, ancestry and applicable CI.
+2. Obtain independent review for the PR #145/#187 action-validator/compiler/lockfile stack and trusted-main attestation/consumer verification before integration.
+3. Keep PR #153 open/draft as superseded until #187 is accepted and cleanup is authorized; do not merge the stale regex-validator branch.
+4. Keep **All branches reviewed: NO** until all 200 live branches have evidence-backed exact-head source, ancestry, CI-applicability and disposition review. Defer mainline integration, PR closure and branch deletion until roadmap completion and the final secondary audit.
+
+**Execution result:** PR #153's Cargo lockfile/locked-build change was reviewed and found sound in scope; its source-head CI is green. Its old regex workflow is superseded by PR #187's YAML-aware validator stack, where the same lockfile/build change is integrated and current-head CI passes. PR #153 remains open/draft and must not be merged as-is. **All branches reviewed remains NO.**
