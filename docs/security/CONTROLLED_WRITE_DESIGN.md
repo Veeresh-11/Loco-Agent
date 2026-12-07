@@ -89,3 +89,16 @@ Reviewed the current PR #42 diff and live branch head \`461fde34878570099e4d1016
 - Disposition: scoped source review complete; test-oracle gap is addressed by the deterministic child-branch test, but parent PR #42 remains a distinct stacked branch with ancestry/mergeability and exact-head CI outstanding. Keep both PRs draft/open pending CI, stack reconciliation and independent review.
 
 No production privileged capability was enabled. Metadata comparison remains best-effort and non-atomic.
+
+
+
+## PR #43 current-live-head review — deterministic replacement overlap — 2026-12-07
+
+- Re-fetched PR #43 at current branch head `4f66f31bec7994becd21b213da75b5136cedd69c`. Its source/test head is `f63d7ee33a45a0f2d811b48e19e09ed8268bbcee`; two commits after that code head modify only this design document.
+- Reviewed the current unique source delta. The private `capture_with_after_open` seam invokes a callback only after the descriptor is opened and initial metadata checks pass, but before the bounded read. Production `capture` supplies a no-op closure; no public trait/API is added.
+- The deterministic test uses two channels: capture signals after descriptor acquisition and blocks; the writer then creates and atomically renames the replacement over the target; capture resumes and must fail closed when post-read metadata (including link count) differs. The test then verifies the replacement path and a subsequent stable capture with matching byte length and validated digest.
+- The original stress test retains the `successful_captures > 0` assertion. Together, these tests close the earlier all-fail and scheduling/overlap test-oracle gaps for the coordinated rename scenario. They do not establish atomicity for all filesystems/races; the production metadata predicate remains best-effort.
+- **Scoped result:** no new defect found in the private test seam or deterministic test. The fixture is moved safely into the writer thread and the expected payload remains available for post-join assertions.
+- Exact-head workflow lookup for code commit `f63d7ee...` and current docs head `4f66f31...` returned no Rust Core Tests, Contract Validation or combined status. Prior green CI from earlier source heads does not validate this changed code. Exact-head CI is pending.
+- Declared base `12354f7e0cbc2a941f93fe3987f9276625b6712d`: current branch is 8 ahead / 0 behind with a clean common base. Against PR #42's live head `461fde34878570099e4d1016b59ae29b50475c24`, this branch is 8 ahead / 1 behind and diverged at `12354f7...`. Against PR #41's current head `3358b6d5c315efbb347ea62b62ea83945b399642`, it is 5 ahead / 3 behind, diverged at `1c57f24...`. GitHub reports PR #43 open/draft and mergeable=false.
+- No formal review submissions or inline threads exist. Keep PR #43 draft/open pending exact-head CI, resolved-tree stack reconciliation and independent security review. No production privileged capability is enabled.
