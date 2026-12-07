@@ -78,3 +78,12 @@ Exact-head Rust Core Tests [#45171448779](https://github.com/Veeresh-11/Loco-Age
 - Validation for the intermediate source commit triggered Rust Core Tests #47857492433 and Contract Validation #47857492545. Those runs do not validate the later capability-probe commit. New exact-head runs for `6054045...` are required; no green status is claimed here.
 - The macOS rename-out issue is remediated at the source-design level, but not accepted yet. Require exact-head macOS tests to prove the Darwin flags and regression on the supported runner, exact-head Windows/Ubuntu matrix, exact-head Contract Validation, independent macOS-native review, and resolved-tree ancestry audit. The descendant mount-boundary limitation remains open. PR #54 stays draft/open and the adapter remains unavailable for production/security-sensitive use until these gates pass.
 
+
+
+## Exact-head compile follow-up — 2026-12-07
+
+- Fixed the new macOS regression test's missing std::os::unix::fs::MetadataExt import at source commit d7980c650e3f0e28863f734d8154b923e29fb7da (source blob 521353798606485359ed7eff53b8da0a2963b40f). The implementation and security assertions are unchanged.
+- The first exact-head run #47858026734 found that missing trait import on macOS. It also exposed two Windows E0277 diagnostics in the merge-ref's base-branch Windows tests. Those Windows assertion messages were corrected separately on PR #53 at commit e78c1adda11b941a18b53d6fdb89bde6e3994751; that run's merge ref predated the base fix.
+- New Rust Core Tests #47858593679 and Contract Validation #47858593710 were triggered for source head d7980c...; both were still running when this note was written. Their merge ref must be checked against the updated PR #53 base before interpreting Windows results.
+- Keep PR #54 draft/open and the adapter unaccepted until exact-head macOS regression execution, refreshed merged-tree Windows/Ubuntu CI, independent macOS-native review, mount-boundary validation and resolved-tree ancestry review are complete.
+
