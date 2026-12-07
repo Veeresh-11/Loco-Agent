@@ -8649,7 +8649,7 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 |---|---|---|
 | `design/runtime-security-decision-freshness-v1` | `2171bd05c9909a6921ee8f1c2b54560cf65ee457` | Scoped design review exists; epoch/session wire binding, UTC/monotonic contract, one-shot/replay ownership and policy TTL remain unresolved; PR #198 draft/open |
 | `docs/project-progress-tracker` | `ce99d69655bd315ad0ea6d01f7aca57cd58a5cff` | Tracker self-row records the immediately preceding tracker head; PR #148 remains draft/open and this branch-only tracker is not the maintained main roadmap |
-| `feat/macos-bulk-firmlink-preflight-rebase` | `2ce95f0227b65dfa18b14a6707bba472eafbf0ff` | Pending exact-live-head delta review |
+| `feat/macos-bulk-firmlink-preflight-rebase` | `fdd70d28c27bb982e7c76b09175e402c1c5592a8` | Scoped current-head review complete; source commit `bf2d918...` removes unsupported `ATTR_CMN_ERROR` from bulk-attribute request and corresponding parser offset; no blocker confirmed. No dedicated returned-attribute layout regression; exact source-head Rust/Contract CI cancelled; 17 commits behind related firmlink preflight branch, diverged; no PR/independent review; pending test, CI and ancestry reconciliation |
 | `fix/approval-registration-generation-lifecycle` | `311c94ed3bf5f3c92e1ca87e73d5e1d2c4786647` | Scoped review exists; refresh exact current design/source delta and ancestry |
 | `fix/protocol-v21-fail-stop-contract` | `ceb19cc0af7aa5ddd21e30007c3e8f0654fe43a5` | Scoped review exists; refresh exact current design/source delta and ancestry |
 | `fix/rust-authority-duplicate-json-key-rejection` | `2359efccbf66bbdd38d0d9406305b9e657fd8443` | Pending exact-live-head delta review |
@@ -8704,3 +8704,17 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 
 
 Final branch-ref verification after documentation updates (2026-12-07): branch pages remain 100 + 100 + 1 = 201 refs (200 non-main); tracker has 201 unique branch-name rows and 0 missing names. Two SHA differences are expected/documentation-driven: `docs/project-progress-tracker` self-row records the preceding tracker commit `ce99d69...`, and `main` row records the latest main commit `01d52ed...`. **All branches reviewed: NO**; exact-head code review of the remaining backlog is not complete. PR #56 current head remains `0ca05b7...`, exact-head Rust and Contract CI both passed, and it remains draft/open due the independent macOS confinement/security review gate.
+
+
+## Next exact-live-head branch review — macOS bulk attribute parser layout — 2026-12-07
+
+- Reviewed branch `feat/macos-bulk-firmlink-preflight-rebase` at current documentation head `fdd70d28c27bb982e7c76b09175e402c1c5592a8`; unique docs delta from source head `bf2d918a761f8b2ef5f93316674f293a63046e80` was inspected and the macOS source blob is unchanged across those refs.
+- Re-reviewed source commit `bf2d918...`: it removes the unsupported `ATTR_CMN_ERROR` request bit and its four-byte record offset parse, while retaining `ATTR_CMN_FLAGS` and `ATTR_CMNEXT_NOFIRMLINKPATH`. The parser validates returned attribute presence for the matching entry, record and attrreference bounds, NUL termination and absolute path. No blocking defect was confirmed in this narrow source delta.
+- Test gap: no dedicated regression was added for the exact libc-supported returned-attribute layout or missing/malformed returned attributes. Exact source-head Rust Core Tests #45343261011 and Contract Validation #45343261012 were cancelled; no CI pass is claimed. The current docs-only head has no functional workflow run.
+- Ancestry: one commit ahead / zero behind immediate parent; 17 commits behind related `feat/macos-bulk-firmlink-preflight` branch and diverged. No matching PR or independent review exists. Keep unmerged pending test, exact-source CI, ancestry reconciliation and independent macOS review.
+- This finding is separate from PR #54's retained-descriptor rename-out confinement blocker; it does not enable security-sensitive macOS snapshot use.
+
+### Branch review status
+
+- Branch census remains 201 refs including main / 200 non-main. The Coding Review register has all branch names represented. **All branches reviewed: NO**; this execution reviewed the PR #56 branch and this macOS bulk-attribute branch only, not all 200 non-main branches.
+- Next: continue the next pending exact-live-head branch in the existing Coding Review register; prioritize macOS native filesystem parser/volume-boundary branches while carrying forward all inherited confinement and firmlink limitations.
