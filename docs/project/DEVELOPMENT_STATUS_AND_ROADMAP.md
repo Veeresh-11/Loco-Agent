@@ -293,3 +293,15 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## PR #63 current-head review — Linux descendant mount crossing — 2026-12-07
+
+- Current source head `31f7bc93702ba393d87ce9650f339c92d327ba68`; source blob `a57298b6894192cee7f8bf823a39c39922c72c8c`.
+- Reviewed strict policy: descendant `openat2` uses `RESOLVE_NO_XDEV` with `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`; workspace-root acquisition omits `NO_XDEV`, allowing the selected root itself to reside on a mount. Nested mounts/bind mounts below the root are intentionally rejected.
+- The bind-mount test creates an external directory and attempts a real bind mount under the workspace. It returns early on `EPERM`/`EACCES`; a successful assertion requires capture to return `AcquisitionFailed`. Hosted CI logs show the test passed but do not reveal whether the fixture mounted or permission-skip branch ran because successful test output is captured.
+- No real distinct-filesystem mount fixture is present. A privileged Linux VM must execute both bind-mount and distinct-filesystem cases before the policy is considered natively validated.
+- Rust Core Tests [#45181351164](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45181351164) passed Ubuntu/macOS/Windows; Contract Validation [#45181351240](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45181351240) passed.
+- Compared with latest PR #62 head `dd8233b72ccf156148f5fed140ae1b2dc20bd13b`, PR #63 is 4 ahead / 46 behind, diverged at `03a315d836b26aab043a26e849410664778defe9`. No formal reviews/threads exist.
+- Corrected the literal escaped newline joining two test-plan bullets. No other source changes were made in this review.
+- **Disposition:** keep PR #63 draft/open; exact hosted CI is green, but privileged mount fixture execution, distinct-filesystem test, ancestry reconciliation and independent Linux-native review remain required.
