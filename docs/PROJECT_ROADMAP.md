@@ -1976,7 +1976,7 @@ These four remaining refs are the next targeted branch reviews. They are not the
 - Scoped source review found no blocking production defect: all three native adapters capture the shared process-monotonic timestamp at the start of `capture()` and pass it to `CapturedWorkspaceSnapshot::new_at`.
 - **Unresolved required regression:** no deterministic adapter-level test delays native acquisition and proves that the pre-acquisition timestamp is retained and consumes the 30-second freshness budget. Existing synthetic timestamp tests do not prove adapter handoff behavior. Add a controlled clock/acquisition seam or equivalent deterministic regression before marking this task complete.
 - Updated `docs/security/APPROVAL_TRUST_BOUNDARY.md` with the current source-review findings, exact source-head CI, documentation-successor CI state, and explicit regression gap. Its review note is historical to the documented commit sequence; this roadmap is the current-head status record.
-- **Disposition:** source review complete; exact source-head CI green; latest documentation-only head has no exact-SHA CI result; regression and independent/parent-stack gates remain open. Keep PR #193 draft/open; no merge or close action.
+- **Disposition:** source review complete; exact source-head CI green; latest documentation-only head has Contract Validation and Rust Core Tests in progress; regression and independent/parent-stack gates remain open. Keep PR #193 draft/open; no merge or close action.
 
 ### Branch review census refresh
 
