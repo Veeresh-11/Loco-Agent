@@ -4596,7 +4596,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `fix/audit-event-contract-parity` | `9870073f71f7fea3ac7383c7f309a6eabad73fab` |  Scoped current-head Rust/schema/Python/workflow review complete at code head `68d32499cd14fea21fd93a4efd143625576ce19d`; no additional confirmed defect; exact-head Rust/Contract CI pending; ancestry 21 ahead / 4 behind; independent security review pending | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `fix/authority-action-pin-validation-checkout` | `bc774e6ccbc6bb9861e922486feb72972d80af18` | Scoped source review complete; exact-head CI green; independent review/stack integration pending |
 | `fix/canonical-proposal-id-validation` | `93804740750a37d364361691ff040afb49ab46cb` | Live head advanced from 33171e7eb3 to 93804740750a37d364361691ff040afb49ab46cb; pending exact-head unique-delta review, CI and ancestry refresh |
-| `fix/linux-snapshot-exact-read-length` | `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` | Pending: refresh exact-head review |
+| `fix/linux-snapshot-exact-read-length` | `316dbf5304f1267c2c0faf86cef4fd8bdab9d80f` | Scoped review complete: `read_bounded_exact<R: Read>` enforces initial length cap, bounded limit+1 read, over-limit rejection and exact byte-count equality; Cursor tests exercise early EOF/exact/over-limit; no blocking defect found. Source commit `908c049...`; current head `316dbf5...` adds merged docs/ancestry. Two-parent merge includes live PR #61 head `e7dab6d...`; compare is 16 ahead / 0 behind, GitHub mergeable=true. Exact-head CI not yet returned for `316dbf5...`; prior green `ce6accc...` predates helper. PR #62 open/draft, independent review and F-01 mount policy pending; not atomic. |
 | `fix/native-filesystem-fixture-cleanup` | `ad5d077fc0b8827c55ea69a29dcb6a0da888e108` | Live head advanced from 02235361fa to ad5d077fc0b8827c55ea69a29dcb6a0da888e108; pending exact-head unique-delta review, CI and ancestry refresh |
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | Duplicate of PR #185 remediation; scoped diff reviewed; duplicate PR #186 closed, branch retained for final audit |
 | `fix/macos-diagnostic-probe-record-bounds` | `14471ad8bdf5b0b4c84c6134398d621bb1e9fb08` | Live head advanced from 47034d7abd to 14471ad8bdf5b0b4c84c6134398d621bb1e9fb08; pending exact-head unique-delta review, CI and ancestry refresh |
@@ -8106,3 +8106,25 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 3. Keep **All branches reviewed: NO** until all 200 live branches have evidence-backed source, ancestry, CI-applicability and disposition review. Defer merges, PR closures and branch deletion until roadmap completion and final secondary audit.
 
 **Execution result:** PR #32's validated request interface was reviewed and exact-head Rust/Contract CI passed. No blocking defect was found in the narrow trait change. Its live parent branch has advanced, producing a 3-ahead / 2-behind divergence; ancestry reconciliation and independent review remain open. **All branches reviewed remains NO.**
+
+
+
+## Continuation — PR #62 reader-level exact-read review and stack reconciliation — 2026-12-07
+
+- Re-fetched PR #62 at live head `1a3ba73c6959e5699bb903c2359096bb37d180f9`; source/test commit `908c049ae17fa28a0f540b03abfc49763fe4dfa8`. Reviewed the actual production helper `read_bounded_exact<R: Read>` and call order in the Linux adapter.
+- The helper checks the initial opened-handle length against the request/global cap before allocation, reads at most limit+1, rejects over-limit results, and requires the returned byte count to equal the initial length using checked conversion. The production capture path invokes it before post-read metadata comparison and snapshot contract construction.
+- The `Cursor` regression simulates EOF before the initial length and requires `AcquisitionFailed`; exact input succeeds and over-limit input returns `LimitExceeded`. No blocking defect found in this scoped implementation. This is deterministic reader-level early-EOF coverage, not a real concurrent truncate test or atomic snapshot proof. F-01 mount/bind-mount policy remains unresolved.
+- Exact workflow lookups for source commit `908c049...` and branch head `1a3ba73...` returned no Rust Core Tests or Contract Validation. Earlier green runs #47486604976/#47486605136 belong to the previous source head `ce6accc...` and are not transferable.
+- Reconciled PR #62 with live PR #61 in two-parent merge commit `316dbf5304f1267c2c0faf86cef4fd8bdab9d80f`. First parent is PR #62's previous head `aabcabd...`; second parent is live PR #61 head `e7dab6d...`. The source tree preserves the exact-read helper. `NATIVE_FILESYSTEM_API_REVIEW.md` now contains the parent's full 22-section review history plus PR #62's two unique reader/length addenda (24 headings); `DEVELOPMENT_STATUS_AND_ROADMAP.md` retains the PR #62-specific PR count, source/test summary and review update.
+- GitHub now reports PR #62 open/draft, mergeable=true; compare with live PR #61 base `e7dab6d...` is 16 ahead / 0 behind. The PR body was refreshed with the review and resolved-stack state. No PR merged/closed and no branch deleted.
+- Exact-head Rust Core Tests and Contract Validation lookups for `316dbf5...` have not yet returned runs; CI remains pending/unverified. Do not transfer older green runs to the new reader-level helper.
+- Updated the existing Coding Review row for `fix/linux-snapshot-exact-read-length`; no duplicate row was added. Branch census remains 200 live / 200 unique; Coding Review register 310 historical rows / 200 unique branch names, 0 missing / 0 stale. **All branches reviewed: NO.** No privileged capability enabled.
+
+### Next execution order
+
+1. Poll exact-head Rust Core Tests and Contract Validation for `316dbf5...`; require every platform job to pass before recording CI green.
+2. Obtain independent security review and resolve F-01 Linux mount/bind-mount policy; keep PR #62 draft even if CI passes.
+3. Continue the next pending exact-live-head branch in the Coding Review register.
+4. Keep **All branches reviewed: NO** until all 200 live branches have evidence-backed source, ancestry, CI-applicability and disposition review. Defer merge/closure/deletion until roadmap completion and final secondary audit.
+
+**Execution result:** PR #62's reader-level exact-length helper was reviewed with no blocking defect found. The PR #61/#62 documentation/ancestry drift was reconciled in a verified two-parent commit; GitHub reports mergeable=true. Exact-head CI for the new source tree is pending, and F-01/independent review remain acceptance gates. **All branches reviewed remains NO.**
