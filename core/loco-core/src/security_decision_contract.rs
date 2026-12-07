@@ -367,6 +367,79 @@ mod tests {
     }
 
     #[test]
+    fn identifiers_and_reason_code_follow_schema_bounds() {
+        let mut wire = SecurityDecisionContract::from_evaluation(
+            &evaluated_allow(),
+            "request-42".into(),
+            "2026-11-18T08:01:00Z".into(),
+            "2026-11-18T08:02:00Z".into(),
+            None,
+        );
+        wire.request_id.clear();
+        assert!(serde_json::to_value(wire).is_err());
+
+        let mut wire = SecurityDecisionContract::from_evaluation(
+            &evaluated_allow(),
+            "r".repeat(129),
+            "2026-11-18T08:01:00Z".into(),
+            "2026-11-18T08:02:00Z".into(),
+            None,
+        );
+        assert!(serde_json::to_value(wire.clone()).is_err());
+        wire.request_id = "request-42".into();
+        wire.reason_code = "policy-allowed".into();
+        assert!(serde_json::to_value(wire).is_err());
+    }
+
+    #[test]
+    fn challenge_identifier_digest_and_expiry_follow_schema_bounds() {
+        let mut wire = SecurityDecisionContract::from_evaluation(
+            &evaluated(),
+            "request-42".into(),
+            "2026-11-18T08:01:00Z".into(),
+            "2026-11-18T08:02:00Z".into(),
+            Some(valid_challenge()),
+        );
+        wire.approval_challenge.as_mut().unwrap().challenge_id.clear();
+        assert!(serde_json::to_value(wire).is_err());
+
+        let mut wire = SecurityDecisionContract::from_evaluation(
+            &evaluated(),
+            "request-42".into(),
+            "2026-11-18T08:01:00Z".into(),
+            "2026-11-18T08:02:00Z".into(),
+            Some(valid_challenge()),
+        );
+        wire.approval_challenge.as_mut().unwrap().action_digest = "g".repeat(64);
+        assert!(serde_json::to_value(wire).is_err());
+
+        let mut wire = SecurityDecisionContract::from_evaluation(
+            &evaluated(),
+            "request-42".into(),
+            "2026-11-18T08:01:00Z".into(),
+            "2026-11-18T08:02:00Z".into(),
+            Some(valid_challenge()),
+        );
+        wire.approval_challenge.as_mut().unwrap().expires_at.clear();
+        assert!(serde_json::to_value(wire).is_err());
+    }
+
+    #[test]
+    fn empty_decision_timestamps_are_rejected() {
+        let mut wire = SecurityDecisionContract::from_evaluation(
+            &evaluated_allow(),
+            "request-42".into(),
+            String::new(),
+            "2026-11-18T08:02:00Z".into(),
+            None,
+        );
+        assert!(serde_json::to_value(wire.clone()).is_err());
+        wire.issued_at = "2026-11-18T08:01:00Z".into();
+        wire.expires_at.clear();
+        assert!(serde_json::to_value(wire).is_err());
+    }
+
+    #[test]
     fn missing_required_expiry_is_rejected_during_deserialization() {
         let mut json = wire_json("explanation");
         json.as_object_mut().unwrap().remove("expiresAt");
