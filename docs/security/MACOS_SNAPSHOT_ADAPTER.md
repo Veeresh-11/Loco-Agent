@@ -87,3 +87,17 @@ Exact-head Rust Core Tests [#45171448779](https://github.com/Veeresh-11/Loco-Age
 - New Rust Core Tests #47858593679 and Contract Validation #47858593710 were triggered for source head d7980c...; both were still running when this note was written. Their merge ref must be checked against the updated PR #53 base before interpreting Windows results.
 - Keep PR #54 draft/open and the adapter unaccepted until exact-head macOS regression execution, refreshed merged-tree Windows/Ubuntu CI, independent macOS-native review, mount-boundary validation and resolved-tree ancestry review are complete.
 
+
+
+## Exact-current-code-head validation — PR #54 — 2026-12-07
+
+The latest source head is `7a873148d99dbd42c39876487f5b81a3306d7aa2` (adapter source blob `a40d34aa80e71d0560776d7f0ae58f2810a2acd5`). It includes both the same-device rename-out regression and the intermediate-symlink rejection regression.
+
+- Rust Core Tests run [#47859106129](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47859106129) passed on the exact source head across Ubuntu, macOS and Windows.
+- The macOS job log explicitly reports `rejects_same_device_rename_out_before_single_rooted_open ... ok` and `rejects_symlinked_intermediate_component ... ok`; its suite result is 95 passed, 0 failed.
+- The Windows job passed 102 tests with 2 ignored and exercised the merged base branch's corrected assertion source. Ubuntu also passed.
+- Contract Validation [#47859106223](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47859106223) passed on the same source head.
+- The Windows E0277 issue from the prior merged tree was fixed on PR #53 at source commit `e78c1adda11b941a18b53d6fdb89bde6e3994751`; this run's merged tree contains corrected source blob `5bddfddb65b5c981582c1677e4e1d56e8f1eba99`.
+
+The same-device rename-out inter-call gap is now covered by a deterministic regression and passes on the hosted macOS runner. This does not constitute independent macOS-native review, does not pin a minimum supported macOS release, and does not establish a no-descendant-mount guarantee. The capability probe fails closed when the Darwin flags are unavailable; the adapter remains a prototype and is not accepted for security-sensitive production use until those remaining gates and resolved-tree ancestry audit pass. PR #54 stays draft/open.
+
