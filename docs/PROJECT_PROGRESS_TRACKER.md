@@ -3678,7 +3678,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/canonical-action-digest-edge-vectors` — scoped review refreshed 2026-12-06; TypeScript u64 input-domain mismatch and exact-head Contract/TypeScript/Rust CI remain pending; parent ancestry diverged
 - `test/linux-bind-mounted-workspace-root` — reconcile current head/review record
 - `test/linux-distinct-filesystem-mount-boundary` — reconcile current head/review record
-- `test/linux-real-bind-mount-boundary` — PR #71 scoped source/test review complete; cleanup failure remediated in workflow commit `3f8225e99fe758516b008ac1cbd50e8b978db9e9`, security review note at `9bbe45a0e475c264db96c15cc04d4b978abd09d5`; exact implementation-head Rust/Contract CI passed on `dc5f514...`, but remediation-head CI pending; current branch head `9bbe45a0e475c264db96c15cc04d4b978abd09d5`; live parent divergence 4 ahead / 7 behind at merge base `f07175b81f7e6c0526f08c829adb18b6db22dc43`; independent review and resolved-tree ancestry audit pending
+- `test/linux-real-bind-mount-boundary` — PR #71 scoped source/test review complete; cleanup failure remediated in workflow commit `3f8225e99fe758516b008ac1cbd50e8b978db9e9`; exact-head Rust Core Tests #47823529444 (Ubuntu/macOS/Windows) and Contract Validation #47823529449 passed, including explicit real bind-mount test and fail-visible cleanup; latest security note `ac19c827db104bc7258c6be439bca90a18527d10`; current branch head `ac19c827db104bc7258c6be439bca90a18527d10`; live parent divergence 4 ahead / 7 behind at merge base `f07175b81f7e6c0526f08c829adb18b6db22dc43`; independent review and resolved-tree ancestry audit pending
 - `test/linux-tmpfs-mount-boundary` — reconcile current head/review record
 - `test/linux-tmpfs-workspace-root` — reconcile current head/review record
 - `test/macos-15-firmlink-matrix` — reconcile current head/review record
@@ -7304,3 +7304,14 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Continue with PR #72 / `test/linux-distinct-filesystem-mount-boundary`: refresh exact source/head/base; inspect the distinct-filesystem mount fixture, root/descendant device identity assertions, explicit native test invocation, permission/skip behavior and fail-visible cleanup; verify exact-head Rust/Contract CI and ancestry.
 2. Keep PR #71 remediation-head CI pending and obtain independent Linux/native filesystem review; perform a git-enabled resolved-tree audit for its 4-ahead/7-behind parent divergence.
 3. Continue all remaining rows in the 201-branch coding-review register; retain **All branches reviewed: NO** until every live branch meets current-head source, ancestry, CI-applicability and independent-review evidence.
+
+
+### PR #71 CI follow-up — remediation validation completed (2026-12-07)
+
+- Exact workflow remediation commit `3f8225e99fe758516b008ac1cbd50e8b978db9e9` passed Rust Core Tests [#47823529444](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47823529444) and Contract Validation [#47823529449](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47823529449).
+- Rust matrix jobs all passed: Ubuntu, macOS and Windows. Contract Validation passed.
+- Inspected Ubuntu job logs and step summaries: real bind-mount fixture setup passed; explicitly invoked `rejects_ci_prepared_real_bind_mount_crossing` passed (1 passed); new teardown ran, unmounted the bind fixture, rechecked mount absence and passed both post-removal assertions.
+- This closes the cleanup-remediation CI gate. The latest PR head `ac19c827db104bc7258c6be439bca90a18527d10` is documentation-only after the tested workflow commit.
+- PR #71 remains open/draft; live parent ancestry is still 4 ahead / 7 behind at merge base `f07175b81f7e6c0526f08c829adb18b6db22dc43`; independent native review and git-enabled resolved-tree audit remain required. No merge, close, rebase, cherry-pick, force update or branch deletion.
+- Branch census remains 201 live unique names, 201 unique tracker rows, zero missing/stale. **All branches reviewed: NO.**
+- Next task remains PR #72 / `test/linux-distinct-filesystem-mount-boundary`.
