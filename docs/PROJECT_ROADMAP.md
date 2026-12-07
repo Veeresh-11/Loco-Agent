@@ -2450,3 +2450,11 @@ The review/status commits advanced the PR heads after the code/design review:
 - No exact-head PR/push workflow runs were found for this head. Prior successful Rust/Contract runs on `8eb89c3...` predate the test addition and do not count. PR #104 remains draft/open; latest metadata reports non-mergeable. It is 20 ahead / 7 behind its live base, diverged, and 17 ahead / 2 behind the related parser-layout rebase branch, also diverged.
 - No independent review approval is recorded. Same-volume nested-firmlink coverage/support boundary, the `SF_NOUNLINK`/`SF_FIRMLINK` discrepancy, issue #74 and independent native macOS review remain blockers. Keep the adapter unavailable for security-sensitive confinement; do not merge/close or delete branches.
 - Branch census remains 201 refs / 200 non-main; all names are represented in the tracker, but **All branches reviewed: NO**. The tracker records this exact-head defect and next actions.
+
+
+## Branch-review register reconciliation — 2026-12-07
+
+- Reconciled the canonical tracker against all three pages of the live GitHub branch endpoint: **201 unique branches** (including `main`, 200 non-main).
+- A verification found that the previous Coding Review table actually contained 82 rows / 81 unique names and omitted 120 live branch names, despite earlier notes claiming full coverage. The tracker register has now been rebuilt with **201 unique rows**, 0 missing names and 0 stale names. Newly represented branches are marked pending exact-head review; changed heads require delta review and relevant CI refresh.
+- **All branches reviewed: NO.** Register completeness is not code-review completion. Continue exact-live-head review of all pending branches and do not merge/close PRs or delete branches before the final secondary audit.
+- PR #104 / `feat/macos-bulk-firmlink-preflight` current source review found the embedded-NUL regression fixtures are double-escaped and encode backslash + ASCII zero rather than NUL. Exact-head CI is absent; PR #104 remains draft/open and diverged from its live base and related rebase branch. The native filesystem review document and canonical tracker record the defect and required correction.
