@@ -114,3 +114,11 @@ Reviewed the complete three-file follow-up diff at PR head `6b1ca0681ce780b344c4
 - PR #187 is 7 commits ahead / 0 behind its current #145 base, merge base equals base, and GitHub reports mergeable=true.
 
 This is a scoped author-associated review, not independent approval. The PR-event workflow skipped trusted-main attestation; therefore these results do not establish trusted release provenance. Compiler pinning and Cargo.lock do not make hosted runners, SDKs/linkers, registries or action source/dependencies hermetic. Keep PR #187 draft/open until independent review and the wider artifact trust/release gates are satisfied.
+
+
+## PR #187 current integrated lock/compiler stack exact-head validation — 2026-12-07
+
+- Current branch head reviewed: 7be871ccaf5995515ad3efbf071f43c33321f9f6. The branch includes the YAML-aware recursive Ruby action-pin validator and quoted-key/flow-style regression fixtures, immutable action SHAs, persist-credentials: false checkout settings, explicit Rust 1.100.0 pin, the byte-identical 59-package v4 Cargo.lock and cargo build --locked release command.
+- Exact current-head Rust Core Tests #47500729500 passed all nine configured Ubuntu/Windows/macOS jobs; Contract Validation #47500729564 passed; Authority Native Artifact Builds #47500729541 passed all seven jobs, including immutable-action validation, Linux x86_64, Windows x86_64, macOS arm64, macOS Intel builds, VSIX packaging and archive-membership checks. Trusted-main attestation was skipped as expected on the PR event.
+- PR #153's lockfile and manifest were compared byte-for-byte with this branch and are identical. Its old workflow still uses a line-oriented Python regex and does not contain the current YAML-aware validator; the lockfile/build delta is therefore superseded by this PR #187 stack.
+- This is an author-associated scoped review, not independent approval. PR #187 remains draft/open; PR-run artifacts are not trusted-main provenance, and compiler/lock pinning does not make runners, SDKs/linkers, registries or action dependencies hermetic.
