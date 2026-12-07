@@ -2191,3 +2191,33 @@ The review/status commits advanced the PR heads after the code/design review:
 7. Add the macOS bulk attribute-layout regression and resolve Windows `OBJ_DONT_REPARSE` user-mode contract ambiguity.
 
 **Execution result:** reviewed PR #196's current source diff and exact-head CI, updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` and this tracker. The PR #193 deterministic latency regression remains the top implementation task and is not marked complete. All-branches-reviewed remains NO. No merge/close/delete action performed; privileged capabilities remain disabled.
+
+
+## PR #195 current-head fail-stop lifecycle review and branch-audit continuation — 2026-12-07
+
+### PR #195 — protocol v2.1 fail-stop lifecycle
+
+- Rechecked live PR #195: draft/open, base `impl/authority-approval-protocol-v21`, source head reviewed `7293cbf8f31137babd39ba4d9be76e8d406d1e28`. Its complete two-file diff adds four Rust subprocess tests and the protocol security-design section; it does not change production handler or TypeScript client code.
+- Reviewed the tests for unknown message type, malformed JSON, duplicate request ID (reusing the hello ID), and terminal shutdown with a queued later evaluate frame. Assertions require process failure/no correlated response for malformed/session-integrity input and exactly the hello + shutdown acknowledgements for terminal shutdown. Existing adjacent tests cover malformed known DTOs. No blocking defect was confirmed in these scoped additions.
+- Cross-checked the v2.1 dispatcher on the PR branch: frame/JSON/DTO/unknown-type/session errors propagate as fatal handler errors; valid operational denials remain typed recoverable envelopes. The PR's own explicit duplicate-key/member-budget integration blocker is correct: its base does not provide the strict raw-frame scanner. PR #196 supplies the child-stack parser integration; its success must not be substituted for standalone PR #195 validation.
+- Coverage limitation: this diff does not independently add tests for every documented fatal class, including invalid UTF-8, all framing boundary cases, duplicate hello and every handshake sequencing transition. Keep the broader contract dependent on the existing adjacent tests and combined parser stack; do not describe these four new tests as exhaustive proof.
+- Exact-head Rust Core Tests [#47625903271](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47625903271) completed with mixed results: Ubuntu 22.04 and Ubuntu 26.04 succeeded; Windows 2022/2025 and macOS 15/26 jobs were cancelled. Contract Validation [#47625903393](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47625903393) succeeded, including schema validation, TypeScript digest vectors and Rust core tests. Push-event lookup returned no runs. Therefore required native matrix CI is **not green** on this exact PR head.
+- Declared-base compare is 4 ahead / 0 behind with matching merge base; GitHub reports mergeable=true. This proves only ancestry to the declared base, not integration into main. Formal reviews and inline review threads are empty; independent security approval is outstanding.
+- Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on the PR branch with this scoped review, commit `d9ef8ce56c2127039af74a39af8621e83713c810`. This is a docs-only successor; the CI evidence above is for source head `7293cbf`, not the new docs head. Keep PR #195 draft/open.
+
+### Branch inventory and review status
+
+- Fresh branch pagination returned 100 + 100 + 0 = **200 refs including main**, or **199 non-main refs**.
+- **All branches reviewed: NO.** This execution completed a scoped review of PR #195's current source diff, not all 199 non-main heads or full histories. Branch-to-PR reconciliation, exact-head review of remaining branches and independent security review remain incomplete.
+- No PR merged/closed, no branch deleted, and no privileged capability enabled.
+
+### Next coding-review queue
+
+1. **PR #193:** still the top implementation task — implement the shared injected-clock/acquisition seam actually used by Linux/macOS/Windows adapters; deterministically advance time inside controlled acquisition and prove the snapshot retains the pre-acquisition timestamp and fails the existing freshness gate after >30 seconds. Then run exact-head Rust Core Tests and Contract Validation. No source patch was published because this session has no local Rust build/test runner to validate a coordinated adapter refactor.
+2. **PR #198:** resolve epoch/session wire binding, UTC versus monotonic semantics, one-shot/replay ownership and shared deadline calculation before runtime implementation.
+3. **PR #178/#192:** reconcile the bounded raw-parser parent stack with PR #196 and review exact current heads/ancestry without merging or closing by assumption.
+4. **PR #183, #182 and #177:** exact-head CI and parent-stack ancestry/resolved-tree reconciliation remain open.
+5. Continue independent native security review and parent-stack reconciliation for #112/#113/#114/#117/#118, #194/#195/#196/#197; add macOS bulk attribute-layout regression; resolve Windows `OBJ_DONT_REPARSE` user-mode contract ambiguity.
+6. Continue exact-current-head review of remaining non-main branches; keep all-branches-reviewed NO until every branch is reviewed.
+
+**Execution result:** completed the next queued scoped review (PR #195), recorded the precise mixed/cancelled exact-head CI state and coverage limitations in its security design document, and updated this tracker. PR #193 remains the next implementation task and is not marked complete. No merge/close/delete action performed; privileged capabilities remain disabled.
