@@ -384,3 +384,12 @@ The current Windows Server 2022/2025 x64 NTFS tests empirically demonstrate the 
 - Compared against the live base branch, PR #53 remains diverged **39 ahead / 20 behind**, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; GitHub reports non-mergeable. The REST compare endpoint provides aggregate ancestry and changed-file summaries, not the complete unique-commit/resolved-tree proof required for safe integration.
 - Formal review submissions and inline review threads remain empty. The unresolved `OBJ_DONT_REPARSE` user-mode contract/scope ambiguity, IOSB rationale, bounded-but-not-atomic snapshot semantics and independent Windows-native review remain blockers.
 - **Disposition:** source review remains valid for the unchanged source blob; current-head CI and resolved-tree ancestry are still outstanding. Keep PR #53 draft/open and the adapter test-only/fail-closed. Do not rebase, merge, cherry-pick or delete branches until a Git-enabled unique-commit/resolved-tree audit, exact-head CI and independent native review are complete.
+
+
+## Windows test-compilation diagnostic correction — 2026-12-07
+
+- The PR #54 merged-tree Rust Core Tests run 47858026734 reproduced two Windows E0277 test-compilation errors in the base Windows snapshot branch's selected-mounted-root and cross-volume tests. Both assertion messages formatted the entire Result<WindowsDirectoryHandle, WindowsRootError> with {:?}, which requires WindowsDirectoryHandle: Debug.
+- Updated core/loco-core/src/windows_root_handle.rs at commit e78c1adda11b941a18b53d6fdb89bde6e3994751 (blob 5bddfddb65b5c981582c1677e4e1d56e8f1eba99) to remove only the success-value debug interpolation. The matches! assertions still require the same fail-closed error variants; no assertion or behavior was weakened.
+- Exact-head Windows CI has not yet validated this fix. The previous #54 run's merge ref was generated with base parent 8fd3b07..., before this correction; re-trigger the dependent PR after the base branch advances and verify the new merge-ref tree contains this source.
+- PR #53 remains draft/open and non-mergeable pending exact-head CI, independent Windows-native review, OBJ_DONT_REPARSE contract decision, IOSB/NTSTATUS rationale and Git-enabled unique-commit/resolved-tree ancestry audit.
+
