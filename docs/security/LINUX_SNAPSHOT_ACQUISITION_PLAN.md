@@ -49,3 +49,41 @@ Pin the exact rustix version and API, review signatures, and compile/test on Lin
 - Open-handle metadata does not make file contents immutable; digest describes captured bytes, and consistency guarantees need testing.
 - Hard links are not path escapes but may expose content linked from elsewhere; define provenance policy if required.
 - NO_XDEV is not mandatory until compatibility tradeoffs are assessed.
+
+
+## Review follow-up — 2026-12-02 (PR #55)
+
+PR #55 (`security/linux-intermediate-directory-race-tests`) adds an adversarial intermediate-directory rename/symlink stress test in `core/loco-core/src/linux_snapshot_adapter.rs`. Reviewed exact PR head `16c95dea3a40cf2463c8cac35f30ca99c69b5920`; the production adapter implementation is unchanged by this test-only PR. The adapter resolves the requested path in one `openat2` call relative to the retained root descriptor with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS`, and opens the final object read-only/nonblocking.
+
+**Review finding — test does not prove the race window was exercised.** The test uses a two-party barrier to release the writer and reader, then runs 200 pathname swaps and 400 captures. It does not synchronize capture attempts with the writer's rename/symlink-installed phase, record that any capture overlapped that phase, or assert that an acquisition failure occurred. The writer can finish before the reader is scheduled and the test can still pass. Thus the test is useful stress coverage but is not deterministic evidence that the race window was exercised. Keep the claim bounded; do not treat the passing test as proof of race resistance.
+
+**Required follow-up:** add deterministic coordination that holds the outside symlink in place while capture is attempted and asserts fail-closed behavior; additionally make the stress phase prove reader/writer overlap (for example with explicit phase signaling and an observed-overlap assertion). Preserve the outside sentinel assertion and validate successful captures/digests. A deterministic test must not depend only on scheduler luck.
+
+**Validation evidence:** exact-head Rust Core Tests run #45173309705 passed on Ubuntu, macOS, and Windows; Contract Validation run #45173309746 passed. The Linux-only test executes on the Linux runner; the other platform jobs provide target compile/test coverage. No independent review submissions or inline review threads were present when inspected. CI success does not resolve the test determinism finding. PR #55 remains draft/open and is not accepted for merge.
+
+
+
+## Deterministic overlap review — PR #55 — 2026-12-07
+
+The earlier two-party Barrier stress test did not prove that a capture attempt occurred while the outside symlink was installed. A fast writer or delayed reader could let all 200 swaps finish before the first capture, so the test could pass without exercising the intended pathname state.
+
+Source/test commit `91c473257506bba847bbeffb1a27c2460bfae4f5` replaces that scheduler-dependent sequence with an explicit two-channel handshake for each of 200 swaps:
+- The writer renames the real intermediate directory, installs the outside symlink, and signals the iteration.
+- The writer keeps the symlink installed while waiting for the reader acknowledgement.
+- The reader captures only after receiving the installed-phase signal and requires `AcquisitionFailed`; any successful capture while the symlink is present fails the test.
+- The writer removes the symlink and restores the original directory only after the reader acknowledges.
+- After all iterations, the test verifies the original in-workspace bytes and snapshot digest are still readable.
+
+This gives 200 observed capture attempts while the outside symlink is definitely installed, rather than relying on scheduling. It is still a bounded adversarial test of the existing `openat2(BENEATH | NO_SYMLINKS | NO_MAGICLINKS)` path-resolution boundary, not proof of atomic content snapshots or universal race resistance. Production adapter code is unchanged.
+
+Exact-head Rust Core Tests and Contract Validation for `91c4732...` are pending. Keep PR #55 draft until both workflows pass and the adversarial test is independently reviewed. No production write/approval/command capability is added.
+
+
+
+## PR #55 deterministic overlap test — exact-head CI completion — 2026-12-07
+
+- Tested source head: `a0708810ab32463aeb0b134b18fc463f0cd3d728`. The test holds the outside symlink installed until each of 200 reader capture attempts acknowledges; every attempt must fail with `AcquisitionFailed`, then the original directory is restored. The final in-workspace capture/digest and untouched outside sentinel are verified.
+- Exact-head Rust Core Tests [#47785180533](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47785180533) passed all Ubuntu, macOS and Windows jobs.
+- Exact-head Contract Validation [#47785180601](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47785180601) passed.
+- No production adapter code changed. This test demonstrates the coordinated intermediate-symlink rejection case; it does not establish atomic file contents or universal race resistance.
+- PR #55 remains open/draft and stacked on PR #54. No independent security review submissions or inline threads exist.
