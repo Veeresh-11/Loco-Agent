@@ -196,6 +196,7 @@ mod tests {
  }
  #[test]
  fn rejects_same_device_rename_out_before_single_rooted_open() {
+  use std::os::unix::fs::MetadataExt;
   let workspace = tempfile::tempdir().unwrap();
   let nested = workspace.path().join("nested");
   std::fs::create_dir(&nested).unwrap();
