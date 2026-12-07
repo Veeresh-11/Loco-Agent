@@ -745,3 +745,20 @@ Revalidated exact head 5120d7de0354537ae329b0b4645160fdb18e9d9d and the full cha
 
 Disposition: existing scoped integration review and exact-head CI revalidated; keep draft/open pending downstream freshness design resolution, full stack audit and independent review. No runtime freshness or privileged capability is established by this candidate.
 
+
+
+## Rust decision-contract structural parity correction — 2026-12-07
+
+A current-head review of PR #197 found a concrete DTO/schema mismatch: the Rust serializer could emit an `approval_required` decision without `approvalChallenge`, or emit `deny`/`allow` with a challenge. The test named `required_expiry_is_serialized_and_optional_challenge_is_omitted` had exercised the invalid first case because its fixture evaluated to `ApprovalRequired`. The Rust inbound DTO also ignored unknown outer and nested challenge fields, despite the schema's `additionalProperties: false`.
+
+Corrected in `core/loco-core/src/security_decision_contract.rs`:
+- Rust DTO validation now requires contract version 1.0, bounded nonempty request/proposal/challenge identifiers, the schema's reason-code grammar, nonempty timestamp strings, the 2,000 Unicode-scalar message bound, and the conditional challenge rule.
+- The serializer and deserializer both use this validation. An approval-required decision must have a challenge; deny/allow must not have one.
+- Serde now rejects unknown fields on both the outer decision and nested approval challenge.
+- The optional-challenge serialization test now uses an actual allow evaluation. Added tests for challenge presence/absence on both serialization and deserialization, unknown fields at both levels, and invalid contract version.
+- Source commits: `32545a9985821803359a9f3c60c4cfa1c8568cc8` (structural validation/tests) and `11d56325b354ada478e979dc34de4abee68f3127` (validation-boundary documentation). Latest source blob: `25f80ed36e2fc78cf3607039fbd553490b9f6ac0`.
+
+This remains DTO/schema structural parity only. Rust does not parse/validate RFC3339 timestamp syntax here, authenticate timestamp origin, enforce `issuedAt < expiresAt`, choose a TTL, validate the challenge digest against a canonical action, or prevent replay. The schema's Draft 2020-12 `FormatChecker` tests cover timestamp format in the contract-validation layer. The active protocol-v2 handler still emits the older five-field policy result and does not use this DTO. The separate runtime freshness design remains a blocker; required expiry presence is not runtime freshness or execution authorization.
+
+Exact-head Rust Core Tests, Contract Validation, TypeScript CI and Authority Native Artifact Builds must pass on the final source head. PR #197 remains draft/open pending exact CI, independent review and ancestry reconciliation.
+
