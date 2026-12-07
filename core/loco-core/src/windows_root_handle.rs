@@ -186,6 +186,7 @@ pub enum WindowsRootError {
     ReparsePointRejected,
     NotDirectory,
     VolumeIdentityChanged,
+    InvalidFileIdentity,
     MetadataUnavailable,
     NotRegularFile,
     InvalidWorkspaceId,
@@ -429,7 +430,19 @@ fn query_file_identity(file: &File) -> Result<WindowsFileIdentity, WindowsRootEr
             size_of::<FileIdInfo>() as u32)
     };
     if ok == 0 { return Err(WindowsRootError::MetadataUnavailable); }
-    Ok(WindowsFileIdentity { volume_serial: information.volume_serial_number, file_id: information.file_id })
+    let file_id = validate_file_id(information.file_id)?;
+    Ok(WindowsFileIdentity { volume_serial: information.volume_serial_number, file_id })
+}
+
+/// MS-FSCC reserves all-zero and all-one 128-bit file IDs to mean that a
+/// supported, unique identifier is unavailable. Never use either as identity.
+fn validate_file_id(file_id: [u8; 16]) -> Result<[u8; 16], WindowsRootError> {
+    if file_id.iter().all(|byte| *byte == 0)
+        || file_id.iter().all(|byte| *byte == u8::MAX)
+    {
+        return Err(WindowsRootError::InvalidFileIdentity);
+    }
+    Ok(file_id)
 }
 
 fn validate_component(component: &str) -> Result<(), WindowsRootError> {
@@ -1398,6 +1411,61 @@ mod tests {
             adapter.capture(&SnapshotCaptureRequest::new("busy.txt", 128).unwrap()),
             Err(SnapshotPayloadError::AcquisitionFailed)
         ), "an incompatible pre-existing handle must cause fail-closed capture");
+    }
+
+    #[test]
+    fn file_id_validation_rejects_reserved_sentinel_values() {
+        assert_eq!(
+            validate_file_id([0u8; 16]),
+            Err(WindowsRootError::InvalidFileIdentity),
+            "an unsupported 128-bit file ID must not be used as identity",
+        );
+        assert_eq!(
+            validate_file_id([u8::MAX; 16]),
+            Err(WindowsRootError::InvalidFileIdentity),
+            "a non-unique 128-bit file ID must not be used as identity",
+        );
+
+        let valid = [0x5au8; 16];
+        assert_eq!(validate_file_id(valid), Ok(valid));
+    }
+
+    #[test]
+    #[ignore = "requires a real secondary NTFS volume mounted by the Windows CI workflow"]
+    fn rejects_real_secondary_ntfs_volume_mountpoint() {
+        use crate::snapshot_payload::{
+            SnapshotCaptureRequest, SnapshotPayloadError, WorkspaceSnapshotAdapter,
+        };
+
+        let workspace = std::path::PathBuf::from(
+            std::env::var("LOCO_WINDOWS_MOUNT_WORKSPACE")
+                .expect("Windows mount fixture workflow must set LOCO_WINDOWS_MOUNT_WORKSPACE"),
+        );
+        let mounted = workspace.join("mounted");
+        std::fs::write(mounted.join("probe.txt"), b"mounted-volume-sentinel").unwrap();
+
+        let workspace_volume = test_volume_root_for(&workspace);
+        let mounted_volume = test_volume_root_for(&mounted);
+        assert_ne!(
+            workspace_volume, mounted_volume,
+            "fixture must use a distinct secondary volume"
+        );
+        // Confirm the secondary volume is itself within the current NTFS-only
+        // support baseline before checking the workspace-relative boundary.
+        assert!(WindowsWorkspaceRoot::open(&mounted_volume).is_ok());
+
+        // Bind to the workspace directory itself. The mountpoint is a child
+        // encountered later by capture(), which is the boundary under test.
+        let adapter = WindowsWorkspaceSnapshotAdapter::new(
+            &workspace_volume,
+            &test_workspace_relative_path(&workspace),
+            "windows-mounted-volume-boundary",
+        )
+        .unwrap();
+        assert!(matches!(
+            adapter.capture(&SnapshotCaptureRequest::new("mounted/probe.txt", 128).unwrap()),
+            Err(SnapshotPayloadError::AcquisitionFailed)
+        ), "capture must fail closed when traversal reaches a real secondary-volume mountpoint");
     }
 
 }
