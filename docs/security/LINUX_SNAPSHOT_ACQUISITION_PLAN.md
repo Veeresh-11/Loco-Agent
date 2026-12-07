@@ -32,7 +32,8 @@ Open read-only and close-on-exec. Never fall back to path-based std::fs::File::o
 - Concurrent path swap stress test.
 - Hard-link policy documented and tested.
 - Kernel lacking openat2 or syscall blocked: fail closed.
-- A real bind-mount descendant test (runs only when the test host has mount privileges); a privileged Linux VM must execute it before claiming native coverage.\n- A real distinct-filesystem mount crossing test on a privileged Linux VM.
+- A real bind-mount descendant test (runs only when the test host has mount privileges); a privileged Linux VM must execute it before claiming native coverage.
+- A real distinct-filesystem mount crossing test on a privileged Linux VM.
 - Identity from opened descriptor; digest from captured bytes.
 
 ## Implementation gate
