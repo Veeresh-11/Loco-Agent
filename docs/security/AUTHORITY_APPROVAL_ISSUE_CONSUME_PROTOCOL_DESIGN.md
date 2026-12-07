@@ -214,3 +214,21 @@ Reviewed current head `8d5b708fc705dda606571b08d8d978a5fd93d535`, including the 
 
 Scoped review comment #7473525950 records the result. No approval, write, patch application or command capability is enabled by this parser integration.
 
+## Current-head scoped review refresh — PR #196 bounded raw-frame parser — 2026-12-07
+
+Reviewed the current PR metadata head `fbe72fb23eda8c94a2f0e8ab0f62aeeca7759324` and the complete parser integration diff across the shared authority dispatcher, v2.1 subprocess tests and this design record.
+
+- The initial frame is passed through the bounded raw-frame parser before protocol-version dispatch, request-ID extraction, `serde_json::Value` materialization and DTO construction.
+- Subsequent v2.0 and v2.1 frames use the same parser before dispatch/correlation.
+- Duplicate object keys are compared after JSON escape decoding; nested arrays/objects are traversed; object duplicate sets remain object-local.
+- The scanner enforces depth 128, 4,096 members per object, 16,384 total object members and 16,384 total array elements per frame with checked increments, and rejects trailing input. The frame reader retains the 12 MiB bound.
+- Tests cover escaped-equivalent duplicates, nested duplicate action keys, sibling/array positive controls, exact/over resource budgets, and v2.1 subprocess fail-stop behavior without an operational response for malformed frames.
+- No blocking defect was confirmed in this scoped source review. No protocol capability is added by this parser change.
+
+### Exact-head validation and integration
+- Exact current-head Rust Core Tests and Contract Validation were observed running at the time of this review; GitHub check-run records were pending, not passed. Recheck the exact SHA before treating validation as complete.
+- PR #196 is 11 commits ahead / 0 behind its declared PR #195 base `7293cbf8f31137babd39ba4d9be76e8d406d1e28`; GitHub reports mergeable=true. This is clean relative to its declared parent, not proof of final integration into `main`.
+- No independent security approval or inline review thread is recorded. Keep draft/open pending exact-head CI completion, independent security review and final parent-stack audit.
+
+This is a scoped source review only; it does not authenticate approval, authorize writes, apply patches or enable command execution.
+
