@@ -374,3 +374,14 @@ The current Windows Server 2022/2025 x64 NTFS tests empirically demonstrate the 
 ### Disposition
 
 **Scoped current-head source review complete; security acceptance blocked.** No new direct memory-safety defect was proven in this pass. Keep PR #53 draft/open and Windows capture unavailable for security-sensitive production use. No source code was changed by this review. Do not merge, close, rebase, cherry-pick or delete branches until exact-head CI, independent native review and a git-enabled resolved-tree ancestry audit are complete.
+
+
+## Current PR #53 exact-head review refresh — 2026-12-07
+
+- Current PR metadata: head `b1c760a9be69f7dcdc884c44b36f3847961e52b1`, base branch `security/windows-native-root-prototype`, declared base SHA `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; PR is open/draft and GitHub reports non-mergeable.
+- The source blob `c1798f11caf09b125a59f4546f42a10b56802391` is unchanged; the current PR head is a documentation-only successor to the implementation already reviewed. Reconfirmed the x86_64 compile gate and ABI assertions, 128-bit FILE_ID_INFO sentinel rejection, handle-bound NTFS admission, handle-relative final-file open, reparse/type/hard-link checks, bounded cap+1 read (10 MiB global maximum), short/excess-read rejection, before/after metadata comparison, and shared snapshot digest validation.
+- Exact-head Actions lookups for both `pull_request` and `push` returned no runs for `b1c760a9be69f7dcdc884c44b36f3847961e52b1`. No exact-head CI pass is claimed. The VHDX fixture and both real mount-point tests are wired in the workflow but have not been verified on this head.
+- Formal review submissions and inline threads remain empty. Independent Windows-native review is absent.
+- Residual blockers remain: user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` support-contract ambiguity; explicit IOSB/NTSTATUS rationale; bounded-but-not-atomic snapshot semantics; exact-head Rust/Contract CI; independent ABI/FFI/security review; and git-enabled resolved-tree ancestry audit. Preserve the x64 ABI and FILE_ID_INFO sentinel safeguards during any future parent reconciliation.
+- **Disposition:** scoped current-head source review refreshed; no new direct defect proven. Keep PR #53 draft/open and Windows capture unavailable for security-sensitive production use. No source code was changed.
+
