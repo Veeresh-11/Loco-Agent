@@ -742,13 +742,16 @@ mod tests {
 
  #[test]
  fn bulk_entry_record_parser_rejects_embedded_nul_in_name_and_path() {
+  let valid = synthetic_bulk_entry_record(b"System\0", b"/System\0", 0, 0, true);
+  assert!(parse_bulk_entry_record(&valid).is_ok());
+
   let embedded_name = synthetic_bulk_entry_record(
-   b"Sys\\0tem\\0", b"/System\\0", 0, 0, true,
+   b"Sys\0tem\0", b"/System\0", 0, 0, true,
   );
   assert!(parse_bulk_entry_record(&embedded_name).is_err());
 
   let embedded_path = synthetic_bulk_entry_record(
-   b"System\\0", b"/Sys\\0tem\\0", 0, 0, true,
+   b"System\0", b"/Sys\0tem\0", 0, 0, true,
   );
   assert!(parse_bulk_entry_record(&embedded_path).is_err());
  }
