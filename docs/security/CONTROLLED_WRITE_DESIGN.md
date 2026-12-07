@@ -125,3 +125,18 @@ Reviewed current PR head `caea58d0f64c3b8bf96b37c8a29f979535fe6d90`, including t
 
 Scoped review comment #7473612478. Keep PR #177 open pending exact-head TypeScript CI, parent ancestry reconciliation and independent security review. No privileged capability is enabled.
 
+
+
+## Exact-current-head source review refresh — PR #177 TypeScript sidecar — 2026-12-07
+
+Reviewed current PR head `ec2eacd12c41e0678616e329c5ca3125dff43088` and all three changed files: sidecar client, FakeChild tests and this security design record.
+
+- Confirmed proposal snapshot/validation is synchronous before the first await; expected proposal ID is derived from that snapshot and the same snapshot is sent. The cold-start test mutates the caller-owned proposal while hello is stalled and asserts the original proposal ID and nested action path reach the child.
+- Confirmed raw UTF-8 frame decoding is fatal and the scanner rejects decoded duplicate keys before `JSON.parse`, including escaped-equivalent keys; it traverses nested objects/arrays, enforces 128-level nesting, rejects trailing content and applies 4,096 members/object, 16,384 total object members and 16,384 total array elements per frame, alongside the 12 MiB frame limit.
+- Confirmed tests cover exact budget acceptance, per-object/total-member/array limit-plus-one rejection, duplicate envelope and nested keys, escaped-equivalent keys, wrong proposal binding, proposal snapshot mutation, invalid JSON values, trailing line terminators and excessive nesting.
+- No new blocking source defect was confirmed in this scoped diff. This does not constitute review of the complete Rust parser/authority or end-to-end authorization model.
+- Exact current head `ec2eacd12c41e0678616e329c5ca3125dff43088`: no pull_request or push workflow runs were returned. Earlier TypeScript CI #47479024222 predates the resource-budget changes and cannot validate this head. No exact-head CI pass is claimed.
+- Against live parent `build/authority-native-artifact-matrix`, comparison is 21 ahead / 32 behind, diverged at merge base `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`; GitHub reports `mergeable=false`.
+- Formal reviews are author-associated COMMENT submissions only; no independent approval or inline review threads are present.
+
+**Disposition:** scoped source review complete with no confirmed blocking defect; exact-head TypeScript CI, ancestry/resolved-tree reconciliation and independent security review remain open. Keep PR #177 open. No privileged capability is enabled.
