@@ -1777,3 +1777,24 @@ Reviewed PR #182 exact current head `2f7b205be6a4ac48047651f38be835cdbf4de79c`: 
 
 **Disposition:** scoped review complete and exact-head CI green; keep draft/open pending parent-stack audit and independent security review.
 
+## PR #193 current-head pre-acquisition freshness review — 2026-12-07
+
+- Reviewed exact current head `013a10912977e646099fca3133e8a3328958c0e4` across Linux, macOS and Windows snapshot adapters and the approval trust-boundary record.
+- No blocking production-code defect was confirmed. All three adapters sample the shared monotonic clock at the start of capture, before native acquisition, and pass that timestamp to `CapturedWorkspaceSnapshot::new_at`.
+- Exact-head CI passed: Rust Core Tests 9/9 platform jobs, Contract Validation and GitGuardian.
+- Declared parent compare: 5 ahead / 0 behind; GitHub reports mergeable=true against the declared base.
+- **Remaining test gap:** no deterministic adapter-level delayed-acquisition regression. Existing synthetic timestamp tests cover the age boundary but do not prove native acquisition latency is included by each adapter. No test files are changed by this PR.
+- Registration/session identity binding, independent security review and atomic snapshot semantics remain separate gates. Review comment #7473633418; current result recorded in `docs/security/APPROVAL_TRUST_BOUNDARY.md`.
+- **Disposition:** scoped source review complete, exact-head CI green, test-coverage gap remains. Keep PR #193 draft/open pending deterministic latency regression and independent review.
+
+### Coding-review queue refresh
+1. PR #183 exact-head Rust/Contract CI for schema parity; then ancestry reconciliation and independent review.
+2. PR #182 exact-head Contract Validation, TypeScript Node 20/22 and Rust CI; then ancestry reconciliation and independent review.
+3. PR #177 exact-head TypeScript Node 20/22 CI; then parent ancestry reconciliation and independent review.
+4. PR #193 add deterministic native acquisition-latency regression; PR #194 already scoped-reviewed and exact-head CI green.
+5. PR #197/#198 current-head review and design records.
+6. PR #178/#192 and #195/#196 parent-stack reconciliation/independent review.
+7. Continue the full non-main branch review ledger.
+
+**All branches reviewed: NO.** Current branch census remains 200 refs (199 non-main); source-review backlog remains open.
+
