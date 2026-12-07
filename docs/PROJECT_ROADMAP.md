@@ -1636,3 +1636,17 @@ The earlier execution note incorrectly described the `read_file_variant` / `run_
 - Updated branch ledger head for `fix/v21-raw-json-parser-integration` to `b605d06b051d2472fe4996fce4b66e4c69fb3963`. PR #196 remains draft/open; GitHub currently reports mergeable=true against its declared PR #195 parent.
 - **Next action:** recheck both workflows on this exact SHA; if any platform job is cancelled, rerun the cancelled jobs and require all 9/9 Rust jobs plus Contract Validation to succeed before marking validation complete.
 
+### PR #183 — required security-decision message/expiry: next scoped review finding
+- Reviewed the schema, Python schema tests, Rust custom serializer/deserializer and current PR discussion at head `582fc90c20916801d9de7c2f6d2d1c8b0defd339`.
+- **Blocking schema/Rust parity finding posted as PR comment #7473549760:** the schema requires `approvalChallenge` for `approval_required` and forbids it for `deny`/`allow`, but Rust `SecurityDecisionContract::validate()` only checks message length. Since both custom deserialization and serialization call this validator, Rust can accept and emit values rejected by the schema. Require the same conditional in the shared validator and test inbound/outbound behavior for all decisions.
+- Additional decision needed: schema marks issued/expiry fields as `format: date-time`; Rust treats them as plain strings. The PR correctly disclaims trusted-time/freshness semantics, but must explicitly decide syntax-only RFC3339 validation or document consumer-side-only format validation. Syntax must not be represented as timestamp trust.
+- Positive findings: required message/expiry fields are present; empty message is intentionally allowed; Rust message bounds use Unicode scalar count matching JSON Schema maxLength; custom serialization validates before emitting.
+- Exact current-head Rust Core Tests and Contract Validation are not visible. PR #183 is 21 ahead / 10 behind its declared base, diverged/non-mergeable, with no independent approval.
+- Review finding and status recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md` on the PR branch (commit `5511a60ccd4695e98952861152344a9fc7c0274c`). Keep draft/open pending conditional parity, date-time syntax decision, exact-head CI, ancestry reconciliation and independent review.
+
+### PR #182 validation refresh
+- Fixture refinement commit `76b6769c2eb6f24caf9bd0be1694402bccd3d7c6` is present on the PR head. The only check-run currently returned for that exact head is GitGuardian Security Checks (success); Contract Validation, TypeScript CI and Rust Core Tests are not yet present. Do not mark the fixture refinement CI-validated.
+- The prior tracker text describing the duplicate alias as an invalid digest or an equal read_file/run_command pair was too strong. The original read_file/run_command pair had distinct tags/digests; the refinement removes a redundant duplicate vector and makes all three tag comparisons explicit. It is a coverage-quality improvement, not a demonstrated encoding defect.
+
+**Next coding-review task:** remediate PR #183's Rust decision/challenge conditional parity and settle the date-time syntax contract, then run exact-head Contract Validation and Rust Core Tests. Continue the 199-branch exact-head audit backlog; **All branches reviewed: NO**.
+
