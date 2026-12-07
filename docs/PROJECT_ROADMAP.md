@@ -2431,3 +2431,14 @@ The review/status commits advanced the PR heads after the code/design review:
 - No PR was merged/closed and no branch was deleted. Final secondary audit remains scheduled after all implementation tasks, code reviews and required CI are complete.
 
 **Next task:** continue the next pending/stale exact-live-head branch from the existing Coding Review register. PR #56's symlink-test task is complete for its stated scope; PR #54's confinement issue remains a separate blocker. Do not promote the macOS adapter or merge this dependent stack to main yet.
+
+
+## Next coding-review branch — macOS bulk attribute parser — 2026-12-07
+
+- Reviewed `feat/macos-bulk-firmlink-preflight-rebase` at documentation head `fdd70d28c27bb982e7c76b09175e402c1c5592a8`; the unique documentation delta from source head `bf2d918a761f8b2ef5f93316674f293a63046e80` was checked and the macOS source blob is unchanged across the refs.
+- Re-reviewed the source change: removes unsupported `ATTR_CMN_ERROR` from the `getattrlistbulk` request and removes its matching 4-byte record parse; retains `ATTR_CMN_FLAGS` and `ATTR_CMNEXT_NOFIRMLINKPATH`, with bounded record/attrreference parsing and NUL/path checks. No blocking defect was confirmed in this narrow delta.
+- No dedicated regression validates the exact returned-attribute layout or missing/malformed attribute cases. Exact source-head Rust Core Tests #45343261011 and Contract Validation #45343261012 were cancelled; no CI pass is claimed. Branch is one ahead / zero behind immediate parent, but 17 behind and diverged from related `feat/macos-bulk-firmlink-preflight`; no matching PR or independent review. Keep unmerged pending test, exact-source CI, ancestry reconciliation and independent native review.
+- This does not resolve PR #54's separate retained-descriptor rename-out confinement issue.
+- Tracker branch `docs/project-progress-tracker` was updated with the exact-head review and backlog status. Current branch inventory remains 201 refs / 200 non-main; all branch names are represented, but **All branches reviewed: NO**.
+
+**Next:** continue the next pending exact-live-head branch in the existing Coding Review register, prioritizing remaining macOS filesystem boundary and parser branches. Final secondary audit and PR/branch cleanup remain deferred until all implementation tasks and reviews are complete.
