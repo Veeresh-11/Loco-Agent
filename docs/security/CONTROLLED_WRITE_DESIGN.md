@@ -784,3 +784,17 @@ The earlier review comment #7473463772 identified a redundant fixture alias: `ru
 ### Status
 The fixture correction is committed to the PR branch and recorded in PR comment #7473525349. Exact-head Contract Validation, TypeScript CI and Rust Core Tests remain unverified for this new head. PR #182 remains draft/open; the branch is 36 ahead / 10 behind its declared parent and GitHub reports non-mergeable. Independent review and ancestry reconciliation remain required. The digest is still only an identifier of canonical action bytes, not approval or authorization.
 
+
+
+## Exact-current-head review refresh — PR #182 shared canonical digest fixture — 2026-12-07
+
+Reviewed current PR head `3801d1da27f6b9bb40d98d9effede9127060822c` and all 12 changed files. The scoped review covers the shared fixture, TypeScript/Python/Rust consumers, u64 and Unicode input validation, Jest/Node/Python/Rust test wiring, and workflow path filters.
+
+- No new blocking defect was confirmed in the reviewed diff. TypeScript rejects unsafe/fractional/negative numbers and out-of-range bigint before encoding; bigint covers the complete u64 domain. Lone UTF-16 surrogates are rejected before TextEncoder replacement. Python rejects bool/float/out-of-range integers and UTF-8 rejects surrogate code points. Rust uses typed `Option<u64>` and tests zero/u64::MAX.
+- The shared fixture's distinct-pair matrix now explicitly covers all three action variant tags, absent versus present-empty optional value, empty versus one-empty argument, argument boundaries/order and changed field values. Rust validates fixture version, unique vector names, each digest and pair references.
+- Test wiring now explicitly runs the Python example in Contract Validation; Jest roots include `contracts/examples`; TypeScript CI path filters include examples and fixtures. Node 24 test runner and Rust consume the same fixture.
+- Exact current head `3801d1da27f6b9bb40d98d9effede9127060822c`: no pull_request or push workflow runs were returned. The older green source-head runs predate the later workflow/test wiring and u64/Unicode refinements; they do not validate this head. No CI pass is claimed.
+- Against the live parent branch `build/authority-native-artifact-matrix`, comparison is 39 ahead / 10 behind, diverged at merge base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`; GitHub reports `mergeable=false`. This is not resolved-tree integration.
+- Formal review list contains one author-associated COMMENT and no inline review threads; independent security approval is absent.
+
+**Disposition:** scoped diff review complete with no confirmed blocking defect; exact-head CI, current-parent ancestry/resolved-tree reconciliation and independent review remain open. Keep PR #182 draft/open. Digest remains an identifier of canonical action bytes, not approval, identity or authorization.
