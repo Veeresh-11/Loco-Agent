@@ -232,3 +232,19 @@ Reviewed the current PR metadata head `fbe72fb23eda8c94a2f0e8ab0f62aeeca7759324`
 
 This is a scoped source review only; it does not authenticate approval, authorize writes, apply patches or enable command execution.
 
+
+
+## Current-head scoped code review — PR #196 raw-frame parser integration — 2026-12-07
+
+Reviewed exact PR #196 head `b605d06b051d2472fe4996fce4b66e4c69fb3963`, including the complete three-file diff in `authority_v2.rs`, `sidecar_stdio.rs` and this design record.
+
+- The shared parser is invoked on the first frame before protocol-version dispatch, Value construction, request-ID extraction or DTO deserialization. Both v2.0 and v2.1 follow-up frames pass through the same parser before dispatch.
+- The `DeserializeSeed` visitor rejects duplicate decoded keys (including escaped-equivalent spellings), traverses nested objects and arrays, and keeps duplicate sets scoped to each object. Sibling objects and separate array objects can validly reuse key names.
+- Resource checks use checked increments: depth 128, 4,096 members/object, 16,384 total object members/frame and 16,384 total array elements/frame. Full input consumption is required; the existing frame reader retains the 12 MiB bound.
+- Tests cover duplicate and escaped-equivalent keys, nested object/array duplicates, sibling/array positive controls, depth and trailing-input rejection, exact/over object and total-member budgets, exact/over array budget, and real v2.1 subprocess fail-stop behavior for malformed hello/envelope/action and over-budget hello.
+- Review found no blocking defect in this scoped diff. One implementation nuance: array-element accounting increments after parsing each element, so the first over-budget element is traversed before rejection. Traversal remains bounded by the 12 MiB frame cap, depth limit and object/member limits, and no Value is constructed during the scanner pass; this is not treated as a blocker.
+- Exact-head Rust Core Tests [#47761873064](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47761873064) passed all nine configured Ubuntu/Windows/macOS jobs; Contract Validation [#47761873048](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47761873048) passed. No TypeScript CI run was returned or claimed for this Rust dispatcher/parser change.
+- Declared-base compare to PR #195 head `7293cbf8f31137babd39ba4d9be76e8d406d1e28` is 12 ahead / 0 behind with matching merge base. This establishes child-to-parent ancestry only; PR #178/#192 parent-stack reconciliation and integration into main remain separate.
+- Formal review submissions and inline review threads are empty. This is a scoped review, not independent security approval.
+
+**Disposition:** PR #196 remains draft/open pending independent security review and parent-stack reconciliation. The parser change adds no approval, write, patch-apply or command capability. Do not merge/close PR #178/#192 or retarget parent branches based on this review.
