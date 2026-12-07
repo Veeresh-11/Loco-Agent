@@ -297,3 +297,14 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## PR #64 current-head review — Windows x64 ABI gate — 2026-12-07
+
+- Reviewed the 53-line Windows source delta at PR #64 head `3d656dd2c6b1aa87a051c2629cc0b108e6ed0912`, source blob `09835f510d1a1f6432d3bf502b4c576c1541f541`.
+- The module rejects non-x86_64 Windows targets at compile time. Compile-time assertions adjacent to the manual `repr(C)` declarations cover size, alignment and offsets for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`. The asserted x64 sizes/offsets are internally consistent with the declared pointer-sized layouts. The scope is Windows x86_64 only; x86 and ARM64 are explicitly unsupported.
+- Exact-head Rust Core Tests [#47817769805](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47817769805) passed Ubuntu, macOS and Windows; Contract Validation [#47817769918](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47817769918) passed.
+- No formal review submissions or inline threads exist. This source review does not replace independent Windows SDK-header comparison or runtime review of `NtCreateFile` parameter semantics, `IO_STATUS_BLOCK`/NTSTATUS handling, `OBJ_DONT_REPARSE`, handle ownership, or SDK-version compatibility.
+- PR #64's inherited native API review lacked F-10; propagated the macOS same-volume retained-descriptor rename-out blocker into this branch's review document. No production behavior changed.
+- Compared with current PR #63 head `cd4a8a16b70faad1d3c1f8341bbd78b3ff19c06a`, PR #64 is 8 ahead / 2 behind and diverged at `31f7bc93702ba393d87ce9650f339c92d327ba68`; GitHub currently reports mergeable=true, but this aggregate compare still requires git-enabled unique-commit/resolved-tree audit. No formal reviews.
+- **Disposition:** scoped ABI-gate review complete; keep draft/open pending independent Windows-native review and ancestry audit.
