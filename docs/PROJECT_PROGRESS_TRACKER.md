@@ -4639,7 +4639,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `test/macos-15-firmlink-matrix` | `fac19f4c2aaef0bfd5e570dd3b93ff741760db61` | Pending: refresh exact-head review |
 | `test/macos-diagnostic-c-record-fixtures` | `52742a9fc61144b6a5356a632a02292cad39a111` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `test/macos-firmlink-volume-boundary` | `eb0928ff1519b6c3606823ff41433fbc8ecf2004` | Pending: refresh exact-head review |
-| `test/macos-intermediate-directory-swap-race` | `147164f5e28359dc4a3cbb59bc43d8c38c57eb8a` | Pending: refresh exact-head review |
+| `test/macos-intermediate-directory-swap-race` | `9698e7cb4d3f9f2a532c6978e3718ef6388541e5` | Replaced Barrier test with deterministic two-channel handshake for 200 symlink-installed capture attempts; each requires `AcquisitionFailed`; outside sentinel and final stable in-workspace capture/digest verified. Test still moves directory only within workspace and does NOT test retained-descriptor rename-out (PR #54 blocking issue). Exact-head CI pending. PR #56 is 7 ahead / 5 behind live PR #55, diverged at `16c95de...`; no independent review. |
 | `test/macos-nested-apfs-mount-boundary` | `b9159e4f41f4338c0386022f293743e41b45c94a` | Pending: refresh exact-head review |
 | `test/macos-nested-firmlink-preflight` | `db225ce9e29b73d92afd095b7b028d2fa45f29d8` | Pending: refresh exact-head review |
 | `test/macos-nested-system-data-mappings` | `b432bb3b801863fa1801e034e5f5395eb5744347` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
@@ -8605,3 +8605,23 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 3. Continue platform-specific pending branches and retain **All branches reviewed: NO** until all 200 live branches have evidence-backed source, ancestry, CI applicability and disposition review.
 
 **Execution result:** PR #54's macOS adapter remains blocked by a concrete same-device intermediate-directory rename-out escape. CI passed but does not test this issue; the current PR #56 test is insufficient. PR #54 is draft/open and ancestry is materially divergent from PR #53. **All branches reviewed remains NO.**
+
+
+
+## Continuation — PR #56 macOS symlink-phase test determinism review — 2026-12-07
+
+- Re-fetched PR #56 exact prior head `147164f5e28359dc4a3cbb59bc43d8c38c57eb8a` and confirmed the existing Barrier test did not guarantee that any capture occurred while the outside symlink was installed.
+- Replaced the Barrier stress sequence in source commit `9698e7cb4d3f9f2a532c6978e3718ef6388541e5` with a two-channel handshake for 200 swaps. Writer keeps the outside symlink installed until the reader acknowledges; reader attempts capture during that phase and requires `AcquisitionFailed`. The test checks the outside sentinel remains untouched and the original in-workspace bytes/digest remain readable after restoration.
+- **Critical distinction:** this only makes the symlink-installed phase deterministic. The test still moves the original directory to another name inside the workspace. It does not test the PR #54 retained-descriptor rename-out case, where an already-open directory is moved outside the workspace on the same device. PR #54 remains blocked for security-sensitive confinement; PR #56 does not resolve that issue.
+- PR #56 current head `9698e7c...`; exact-head Rust Core Tests and Contract Validation have not returned runs yet. Earlier green CI on `147164f...` predates this test change and is not transferable.
+- Compare against live PR #55 head `d7718ac5d874e0935c28774874835db4d32f25af`: 7 ahead / 5 behind, diverged at `16c95dea...`. Parent history is stale; reconcile before integration. PR #56 remains open/draft, no independent review submissions or inline threads.
+- Updated PR #56 body and existing Coding Review row. Branch census remains 200 live / 200 unique names; Coding Review register 310 historical rows / 200 unique names, 0 missing / 0 stale. **All branches reviewed: NO.** No PR merged/closed, no branch deleted, no privileged capability enabled.
+
+### Next execution order
+
+1. Poll PR #56 exact-head Rust Core Tests and Contract Validation for `9698e7c...`; inspect the macOS runner specifically.
+2. Reconcile PR #55 live head into PR #56, preserving the deterministic Linux test and both security-plan documents, once exact-head CI is known.
+3. Keep PR #54 macOS adapter unavailable for security-sensitive confinement until the same-device rename-out vulnerability is genuinely resolved or the capability is disabled. Do not treat PR #56's symlink test as that fix.
+4. Keep **All branches reviewed: NO** until all 200 live branches have evidence-backed source, ancestry, CI applicability and disposition review.
+
+**Execution result:** PR #56's symlink-swap test is now deterministic, but the more serious retained-descriptor rename-out escape remains untested and unresolved. Exact-head CI is pending; PR #56 ancestry is divergent from live PR #55. **All branches reviewed remains NO.**
