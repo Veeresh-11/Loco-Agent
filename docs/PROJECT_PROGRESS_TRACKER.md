@@ -3689,7 +3689,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/macos-firmlink-extended-bulk-evidence` — reconcile current head/review record
 - `test/macos-firmlink-volume-boundary` — reconcile current head/review record
 - `test/macos-intermediate-directory-swap-race` — reconcile current head/review record
-- `test/macos-nested-apfs-mount-boundary` — reconcile current head/review record
+- `test/macos-nested-apfs-mount-boundary` — PR #69 nested APFS sparse-image mount test reviewed at source head `b9159e4f41f4338c0386022f293743e41b45c94a`; exact-head Rust Core Tests #45185300748 and Contract Validation #45185300723 passed on prior workflow; cleanup flaw fixed at workflow commit `4a2a5033b25d8b35188923f8a0cb8a89af87c570` (fail visibly on detach failure/residual mount, preserve image, verify cleanup); latest PR head `63d7392d014630044312ccd6297a40cfab3d3407`; no exact-head CI on cleanup fix; current live PR #68 compare 9 ahead / 2 behind, diverged at `b15e48ec836b7713e90d461f00d2010544265d44`; independent macOS review pending; comment [#7482039124](https://github.com/Veeresh-11/Loco-Agent/pull/69#issuecomment-7482039124)
 - `test/macos-nested-firmlink-preflight` — reconcile current head/review record
 - `test/macos-nested-system-data-mappings` — reconcile current head/review record
 - `test/macos-openat-resolve-beneath-firmlink` — reconcile current head/review record
@@ -7242,3 +7242,25 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Continue with PR #69 / `test/macos-nested-apfs-mount-boundary`: refresh exact head/base, review the sparse APFS fixture setup, native volume-identity assertions, explicit test invocation and teardown; inspect exact-head macOS/Rust/Contract CI and ancestry.
 2. Keep PR #68's parent reconciliation with current PR #67 and independent macOS/firmlink gates pending.
 3. Continue the 201-branch coding-review register; preserve **All branches reviewed: NO** until each branch has current-head source, ancestry, applicable CI and independent review evidence.
+
+
+## Execution update — 2026-12-07: PR #69 nested APFS mount test and cleanup remediation
+
+- Re-fetched PR #69 source/test head `b9159e4f41f4338c0386022f293743e41b45c94a`, declared base PR #68 source head `b15e48ec836b7713e90d461f00d2010544265d44`. The native test creates a sparse APFS image, mounts it beneath a workspace, verifies both volumes report APFS and distinct `st_dev`, writes a mounted-volume sentinel, and requires workspace-relative capture to fail closed.
+- Exact source/workflow-head Rust Core Tests [#45185300748](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45185300748) passed Ubuntu/Windows/macOS and Contract Validation [#45185300723](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45185300723) passed. These validate the original workflow, not the later cleanup fix.
+- **Blocking cleanup finding remediated:** the previous teardown disabled shell failure handling, ignored `hdiutil detach` failure, removed the image path even if the mount remained, and unconditionally exited zero. Workflow commit `4a2a5033b25d8b35188923f8a0cb8a89af87c570` now uses fail-fast shell handling, verifies mount state before/after detach, emits diagnostics and preserves the image on failure, and removes mountpoint/workspace/image only after confirmed detach with post-removal verification.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` at `9a613839f6627549f2d9c830d38676658387a3bc` and `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` at latest PR head `63d7392d014630044312ccd6297a40cfab3d3407`. Posted review comment [#7482039124](https://github.com/Veeresh-11/Loco-Agent/pull/69#issuecomment-7482039124).
+- No exact-head Rust Core Tests, Contract Validation or combined status are available for cleanup source commit `4a2a503...`. The previous green runs must not be attributed to the cleanup fix.
+- PR #69 remains open/draft and non-mergeable. Current live PR #68 head is `5c5ed8d73a749271b096d285ddcab7430eb15c12`; PR #69 is 9 ahead / 2 behind, diverged at `b15e48...`. Git-enabled graph/resolved-tree reconciliation and independent macOS review remain pending.
+- Disposition: cleanup source fix submitted; CI acceptance pending. Keep PR #69 draft/open; no merge/close/rebase/cherry-pick/force update/branch deletion.
+
+### Branch review status
+
+- Last full census: 201 unique live branches, 201 unique inventory rows, zero missing and zero stale.
+- **All branches reviewed: NO.** PR #69's prior test CI and current cleanup remediation do not complete all branch source/ancestry/CI/independent-review work.
+
+### Next task
+
+1. Continue the Linux mount-boundary sequence with PR #71 / `test/linux-real-bind-mount-boundary`: refresh exact head/base, inspect privileged bind-mount fixture, explicit test execution, skip/fail semantics and cleanup; verify exact-head Rust/Contract CI and ancestry.
+2. Keep PR #69 cleanup CI pending and preserve the APFS firmlink/independent macOS review gates.
+3. Continue the 201-branch coding-review register; maintain **All branches reviewed: NO** until every branch has current-head source, ancestry, applicable CI and independent-review evidence.
