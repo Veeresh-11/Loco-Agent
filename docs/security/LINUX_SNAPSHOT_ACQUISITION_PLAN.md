@@ -87,3 +87,12 @@ Exact-head Rust Core Tests and Contract Validation for `91c4732...` are pending.
 - Exact-head Contract Validation [#47785180601](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47785180601) passed.
 - No production adapter code changed. This test demonstrates the coordinated intermediate-symlink rejection case; it does not establish atomic file contents or universal race resistance.
 - PR #55 remains open/draft and stacked on PR #54. No independent security review submissions or inline threads exist.
+
+
+## Current-head review — PR #55 Linux intermediate symlink-swap test — 2026-12-07
+
+- PR #55 current head `d7718ac5d874e0935c28774874835db4d32f25af`; Linux adapter source blob `fafb85c6dd02cf658bbe2279ee9afb5194659ef9`.
+- Reviewed the deterministic two-channel handshake. For each of 200 iterations, the writer renames the real intermediate directory, installs an outside symlink and signals the reader; it keeps the symlink installed until the reader attempts capture and acknowledges. Every attempt must return `AcquisitionFailed`. The test checks the outside sentinel and restored in-workspace capture/digest afterward.
+- Exact-head Rust Core Tests [#47785660880](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47785660880) passed Ubuntu/macOS/Windows; Contract Validation [#47785661306](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47785661306) passed.
+- Production Linux adapter code is unchanged. No formal reviews or inline threads exist. The test validates rejection of an intermediate symlink while installed; it does not prove atomic content snapshots or resolve the separate macOS retained-descriptor rename-out issue.
+- PR #55 is open/draft. Compare to PR #54 head shows 6 ahead / 3 behind and divergence at `a208428764504626de5abd02cf5658aaea172b0d`; perform a git-enabled resolved-tree audit before integration.
