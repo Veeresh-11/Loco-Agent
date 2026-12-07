@@ -77,7 +77,7 @@ class FakeChild extends EventEmitter {
           server: { name: 'loco-rust-authority', version: '0.1.0', capabilities: this.capabilities } }
       : { protocolVersion, messageType: 'hello', requestId: request.requestId,
           server: { name: 'loco-rust-authority', version: '0.1.0', capabilities: this.capabilities } };
-    this.stdout.write(Buffer.from(JSON.stringify(response) + '\\n'));
+    this.stdout.write(Buffer.from(JSON.stringify(response) + '\n'));
   }
 
   kill(signal?: NodeJS.Signals): boolean {
