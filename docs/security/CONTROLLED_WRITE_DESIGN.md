@@ -60,3 +60,15 @@ Reviewed PR #32 at exact head 35c56b8b3104dad6a7cb8f5e1ebe22f08603f826. The one-
 
 ### Disposition
 Scoped interface review complete; no blocking defect found. Keep PR #32 draft/open pending independent review and full ancestry review. Preserve the distinction between lexical validation and filesystem confinement. No privileged capability is introduced.
+
+
+
+## PR #32 current-live-head review — validated capture request trait boundary — 2026-12-07
+
+- Re-fetched PR #32 at current branch head `8d474c910eae2227b6c0003aa32e1a177fd90a4e`; the source commit is `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826`, with one documentation-only commit after it.
+- Reviewed the unique source delta: `WorkspaceSnapshotAdapter::capture` now accepts `&SnapshotCaptureRequest` instead of separate `&str` path and `usize` byte-limit parameters. The request fields remain private and construction enforces lexical relative-path and 1..=10 MiB request-limit rules.
+- This narrows the trait boundary so adapter implementations receive a request that has passed lexical validation. It does not establish filesystem containment, root-handle binding, trusted file identity, race resistance, authorization or a workspace capability. Those remain responsibilities of concrete adapters and higher-level policy.
+- **Scoped result:** no blocking defect found in the trait signature change. Existing concrete adapters must continue to validate/acquire relative to retained root handles and enforce the global limit independently.
+- Exact current-head Contract Validation [#47622200519](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622200519) and Rust Core Tests [#47622200487](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622200487) passed on `8d474c...`.
+- Declared PR #32 base `7bbfb77e4068038eade910115db67621704d65ef`: 2 ahead / 0 behind, clean base. The live PR #31 head is `2c44f51dbd8e4e5f1db8552c4e3ff79d6ec9da28`; comparing PR #32 current head to that parent gives 2 ahead / 2 behind, diverged at `7bbfb77...`. GitHub reports PR #32 open/draft and mergeable=false.
+- No formal review submissions or inline threads exist. Keep PR #32 draft/open pending safe ancestry reconciliation with PR #31 and independent security review. No privileged capability is introduced.
