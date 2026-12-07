@@ -3,8 +3,8 @@
 ## Scope and exact source
 
 - Branch: `test/macos-bulk-record-parser-hardening-v2`
-- Exact branch head from the Coding Review register: `3c059e741ce5b1b6c122af66320d17ff77e45c49`
-- Reviewed latest unique commit: [`3c059e7`](https://github.com/Veeresh-11/Loco-Agent/commit/3c059e741ce5b1b6c122af66320d17ff77e45c49), “fix(macos): enforce bulk record alignment”.
+- Initially reviewed head: `3c059e741ce5b1b6c122af66320d17ff77e45c49`; correction commit: `f1d312c05bf94b083472864472eae0369f7636da`
+- Reviewed alignment change [`3c059e7`](https://github.com/Veeresh-11/Loco-Agent/commit/3c059e741ce5b1b6c122af66320d17ff77e45c49), then implemented the fixture correction in [`f1d312c`](https://github.com/Veeresh-11/Loco-Agent/commit/f1d312c05bf94b083472864472eae0369f7636da), “test(macos): align synthetic bulk records to eight bytes”.
 - Reviewed source: `core/loco-core/src/macos_snapshot_adapter.rs`, fetched at this branch; blob `612d37eec6e0eda8901d1574428e29998daa2c03`.
 - The commit changes record-length validation, output-buffer alignment, synthetic no-firmlink record padding and alignment regression cases.
 
@@ -15,21 +15,17 @@
 - The parser continues to bound record size, check requested/returned attributes, validate entry errors, use checked attrreference ranges, enforce NUL termination and absolute no-firmlink paths, and avoid treating raw flags as firmlink authorization.
 - The synthetic no-firmlink path record builder was updated to pad the declared record length to an 8-byte boundary.
 
-## Finding — bulk-entry test fixture was not padded with the new record rule
+## Finding resolution — synthetic bulk record padding
 
-The production parser now rejects any record whose declared length is not divisible by 8. However, `synthetic_bulk_entry_record` still computes:
+The original finding was confirmed and corrected on the branch in commit `f1d312c05bf94b083472864472eae0369f7636da`:
 
-```rust
-let record_len = path_offset + path.len();
-```
+1. `synthetic_bulk_entry_record` now rounds `unaligned_record_len` up to the next 8-byte boundary.
+2. The declared leading length equals the padded vector length.
+3. Padding is appended after the name/path attrreference payloads, so it is not included in either payload.
+4. The positive `Users` / Data-volume path parser test now asserts that the generated record length is divisible by 8.
+5. The existing malformed unaligned-length negative test remains in place.
 
-and does not round that value up to 8 or append padding. The latest commit updated `synthetic_nofirmlink_record`, but did not update this separate bulk-entry fixture builder. Several existing positive parser tests use lengths that are not 8-byte multiples (for example the `Users\0` / `/System/Volumes/Data/Users\0` fixture), so the fixture's own declared length violates the newly enforced kernel record contract and the parser rejects the supposed valid record. The max-name positive fixture is also not guaranteed to be 8-byte aligned.
-
-Required correction:
-1. Round `synthetic_bulk_entry_record`'s total record length up to the next 8-byte boundary.
-2. Keep the declared length equal to the padded buffer length and leave the trailing padding outside both attrreference payload ranges.
-3. Retain the unaligned-length negative test and add an explicit assertion that every valid synthetic bulk record is 8-byte aligned.
-4. Run the Rust Core Tests on macOS as well as the other configured platforms; no exact-head workflow run was returned for this head.
+The code-level finding is **resolved in the current source**. This does not establish runtime test success: both `push` and `pull_request` workflow lookups for correction head `f1d312c...` returned no runs. Exact-head Rust Core Tests, especially macOS execution, remain pending.
 
 ## Ancestry, CI and disposition
 
