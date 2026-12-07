@@ -119,3 +119,14 @@ The source conclusion is unchanged: the helper enforces the 10 MiB byte ceiling,
 - PR #28 remains open/draft and GitHub reports `mergeable=false`. No formal review submissions or inline threads exist; prior review comments are author-associated, not independent approval.
 - Declared PR base SHA `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`: current head is 2 ahead / 0 behind with that merge base. However, current parent PR #27 head is `9e01a987b8677ba7904fff9900a43b84d1a49a8c`; comparing child #28 to that live parent gives 3 ahead / 2 behind, diverged at `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`. This is material stack drift; do not merge or retarget until a resolved tree preserves both PRs' code and security-document updates.
 - Disposition: scoped builder source review and the missing size-limit regression are complete. Integration acceptance remains blocked on exact-head CI, live-parent ancestry reconciliation, independent security review, and trusted adapter/identity provenance. No production filesystem capability is enabled.
+
+
+
+## PR #27/#28 reconciled-stack exact-head CI completion — 2026-12-07
+
+- Resolved PR #28 source/tree head: `53b0ac3e2666cd6a71c89f53f3c6b0c885fcb8f8`, with the previous PR #28 head as first parent and live PR #27 head `9e01a987b8677ba7904fff9900a43b84d1a49a8c` as second parent.
+- Exact-head Rust Core Tests [#47782946046](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47782946046) passed all Ubuntu, macOS and Windows jobs.
+- Exact-head Contract Validation [#47782945995](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47782945995) passed.
+- The tested tree includes the builder-level `MAX_SNAPSHOT_BYTES + 1` regression. The direct test confirms the builder returns `LimitExceeded` for an oversized already-allocated slice; it does not prove bounded upstream acquisition/allocation.
+- PR #28 remains open/draft, compare 6 ahead / 0 behind live PR #27, GitHub mergeable=true. No independent review submissions or inline threads exist.
+- Caller-supplied workspace/path/file identity, trusted identity provenance, native acquisition, atomicity and authorization remain outside this builder. No privileged operation is enabled.
