@@ -653,7 +653,7 @@ fn protocol_v21_shutdown_is_terminal_and_ignores_later_frames() {
 fn protocol_v21_invalid_utf8_is_session_fatal_without_correlated_response() {
     let mut input = Vec::new();
     line(&hello_v21("fatal-utf8-hello"), &mut input);
-    input.extend_from_slice(&[0xff, b'\\n']);
+    input.extend_from_slice(&[0xff, b'\n']);
 
     let output = run_with_input(&input);
     assert!(!output.status.success(), "invalid UTF-8 must terminate the session");
@@ -668,7 +668,7 @@ fn protocol_v21_invalid_utf8_is_session_fatal_without_correlated_response() {
 fn protocol_v21_blank_frame_is_session_fatal_without_correlated_response() {
     let mut input = Vec::new();
     line(&hello_v21("fatal-blank-hello"), &mut input);
-    input.push(b'\\n');
+    input.push(b'\n');
 
     let output = run_with_input(&input);
     assert!(!output.status.success(), "blank frames must terminate the session");
