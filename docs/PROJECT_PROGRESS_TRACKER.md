@@ -2760,13 +2760,13 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 
 ### Repository-wide branch review register
 
-**Current snapshot — 2026-12-05**
+**Current snapshot — 2026-12-07**
 
-- Live GitHub branch pagination: page 1 = 100; page 2 = 90; total = **190 live branches**, 190 unique names.
-- Existing coding-review table: **190 rows**, 190 unique names; 0 live branches missing, 0 extra/stale names, 0 duplicate rows.
+- Live GitHub branch pagination: page 1 = 100; page 2 = 100; page 3 = 1; total = **201 live branches**, 201 unique names, zero duplicates.
+- Existing coding-review table after this reconciliation: **201 rows**, 201 unique names; 0 live branches missing, 0 extra/stale names, 0 duplicate rows.
 - **All branches reviewed: NO.** This is a complete name inventory, not a completed source/ancestry audit. Each branch still needs current-head SHA inspection, unique-diff/source review, base/main ancestry comparison, PR/review-thread inspection, exact-head CI and reachability/staleness classification.
-- Row-text status audit after PR #78: 177 rows contain explicit pending/uncompleted wording; 63 contain scoped-review markers; 43 contain ancestry-only/stale markers. These categories overlap and are not mutually exclusive. No row is being treated as a full branch-level review solely because it has a scoped PR review, green CI or a name in this table.
-- All 190 live branch names are enumerated below. Keep each branch's current-head and inherited-history status separate; branches that advance after review must be re-reviewed. Do not delete branches based on age or name alone.
+- Row statuses are intentionally not collapsed into a single reviewed/unreviewed count: scoped source review, exact-head CI, ancestry, PR review submissions and independent security approval are separate gates. No row is treated as fully reviewed solely because it has a scoped PR review, green CI or a name in this table.
+- All 201 live branch names are enumerated below. Keep each branch's current-head and inherited-history status separate; branches that advance after review must be re-reviewed. Do not delete branches based on age or name alone.
 
 | Branch | Branch-level code-review status |
 |---|---|
@@ -2865,7 +2865,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `security/linux-snapshot-adversarial-tests` | PR #35 exact head `10a0762ab93f9f6f9491b21e48429cf28efde0f2` scoped test review complete. Exact request limit accepted/one byte over rejected; directory InvalidFileType; intermediate symlink to outside fails closed; missing target AcquisitionFailed/no fallback. Symlink assertion accepts any error under normalized resolution-failure contract. Test-only; no race/concurrent-content claim. Contract #44248598286 + Rust #44248598319 passed. One commit ahead/0 behind PR #34, mergeable=true. Evidence in CONTROLLED_WRITE_DESIGN.md at `114b769dc50875ce9cf798a16145bbe8cf27a818`. Independent review/full ancestry pending |
 | `security/macos-apfs-filesystem-admission` | PR #68 live head `ca263e55e8222b6ffd7cf6da810c5042ab586f3b` (documentation-only successor to reviewed source head `5c5ed8d73a749271b096d285ddcab7430eb15c12`; macOS source blob `ce4b243753013d7fa582691aa70ac842bc0d6be2` unchanged); retained-root `fstatfs` APFS-only gate reviewed; no exact-head CI; F-10 propagated; inherited Windows path-based filesystem query and missing FILE_ID_INFO sentinel validation are stale; compare with PR #67 latest head `2af0ee11de3c3ecacf948ccd0961b94e1f4cf93f` diverged 6 ahead/12 behind; no formal reviews; independent macOS review pending; keep draft/open |
 | `security/macos-firmlink-volume-identity` | Pending — branch-level source review not yet completed |
-| `security/macos-handle-snapshot-adapter` | Pending — branch-level source review not yet completed |
+| `security/macos-handle-snapshot-adapter` | PR #54 source review refreshed at code head `6054045f3cc5f416c7cac2a92eb8feba103afb7e` (source blob `6b54dd59f487d89913edc3d83466f05899974f66`): replaced per-component descriptor walk with one root-relative `openat` using Darwin `O_RESOLVE_BENEATH | O_NOFOLLOW_ANY`, mandatory `ENOTCAPABLE` capability probe, and deterministic same-device rename-out regression. Current PR head `798bb7ccb2292d320dab65496bd520a9a8e5674a` is documentation-only after code; exact-head Rust #47858026734 and Contract #47858026620 are in progress; earlier source-run attempts were cancelled; base compare 14 ahead / 32 behind at merge base `4f5fa29eb301acaf6c982a80723d785c964ffd52`; independent macOS review and Git-enabled resolved-tree ancestry pending; adapter remains unaccepted pending CI and mount-boundary validation |
 | `security/msal-uuid-11-node20-candidate` | Pending — branch-level source review not yet completed |
 | `security/native-filesystem-api-review` | Pending — branch-level source review not yet completed |
 | `security/native-workspace-adapter-factory-v1` | Pending — branch-level source review not yet completed |
@@ -2946,6 +2946,32 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/windows-sdk-abi-probe` | PR #117 merged; exact head `34392a1594160fa616944d6e8aca5e64dd640471` scoped source/workflow review revalidated; C11/MSVC SDK ABI probe, both Windows Server 2022/2025 compile steps, core tests, real secondary-NTFS mount test and detach/cleanup passed in run #45358492846; compare confirms merged ancestry (base 26 commits ahead, PR head is merge base, no unique branch commits); no formal reviews/inline threads; branch-level unique diff and ancestry reconciled, independent native security review still pending |
 | `test/windows-symlink-reparse-coverage` | PR #58 scoped test review completed; reconciled with updated #57 via merge commit `2a7df8b`; now 6 ahead / 0 behind base; exact-head Rust matrix + Contract Validation passed; full ancestry and independent review pending |
 | `test/windows-volume-mountpoint-coverage` | PR #60 scoped lexical/root-admission review completed; ordinary DOS/mounted-folder path rejected, but not a real mounted-folder resolver/traversal test; exact code-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
+| `ci/harden-rust-core-tests-workflow` | PR #199 — pending exact-head workflow source review; inspect triggers, matrix, permissions, checkout/toolchain pinning, cleanup/failure handling, CI evidence and parent ancestry |
+| `ci/pin-rust-toolchain-version-reconciled` | Pending exact-head workflow review; reconcile pin source, workflow use, supply-chain integrity, exact-head CI and ancestry |
+| `design/runtime-security-decision-freshness-v1` | PR #198 — pending exact-head design review; verify decision freshness/version binding, monotonic time, replay/stale-decision handling, Rust/TypeScript parity and integration gaps |
+| `design/rust-handle-relative-write-commit-v1` | Pending exact-head design/source review; inspect handle-relative commit semantics, atomicity, freshness, rollback and dependency gates |
+| `feat/typescript-rust-sidecar-client` | Pending exact-head source review; inspect IPC framing, DTO/error parity, timeout/cancel, process lifecycle and privileged-operation bypass paths |
+| `fix/approval-registration-generation-lifecycle` | PR #194 — scoped review recorded; current-head source, old-generation challenge isolation, registration/revocation lifecycle, exact-head CI, ancestry and independent review pending |
+| `fix/audit-event-contract-parity` | Pending exact-head cross-language contract review; verify field parity, bounds, serialization and shared fixtures/CI |
+| `fix/canonical-proposal-id-validation` | Pending exact-head source review; verify canonical encoding, duplicate/ambiguous identifier rejection and boundary tests |
+| `fix/macos-diagnostic-probe-record-bounds` | Pending exact-head native parser review; verify record-size/count bounds, overflow handling, malformed-record rejection and macOS CI |
+| `fix/macos-diagnostic-probe-record-bounds-v2` | Pending exact-head native parser review; compare against predecessor, inspect all bounds/overflow paths, regression tests and ancestry |
+| `fix/native-filesystem-fixture-teardown-verification` | Pending exact-head workflow review; inspect mount detection, detach status, residual association checks, cleanup ordering and Windows Server CI |
+| `fix/protocol-v21-fail-stop-contract` | PR #195 — scoped review recorded; current-head fail-stop behavior, parser prerequisites, exact-head CI, stack ancestry and independent review pending |
+| `fix/rust-authority-duplicate-json-key-rejection` | Pending exact-head parser review; verify escaped-key canonicalization, duplicate rejection, nested input behavior and regression tests |
+| `fix/rust-authority-json-member-budgets` | PR #192 — scoped review recorded; current parser head, object/member/array budgets, checked arithmetic, nested boundaries, exact-head Rust/Contract/Native CI and ancestry pending |
+| `fix/security-decision-required-message` | Pending exact-head contract review; verify required-message semantics across Rust handlers, TypeScript client and shared fixtures |
+| `fix/snapshot-pre-acquisition-freshness` | PR #193 — scoped review recorded; current source, freshness clock before native acquisition, stale authorization window, deterministic latency test, exact-head CI and ancestry pending |
+| `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | Pending exact-head TypeScript source review; verify proposal binding, duplicate JSON key parity, malformed envelope handling and CI |
+| `fix/v2-relative-path-byte-limit` | Pending exact-head protocol/path review; verify byte-vs-character limit parity, UTF-8 boundary handling and cross-language tests |
+| `fix/v21-raw-json-parser-integration` | PR #196 — scoped review recorded; current parser, duplicate escaped-key rejection, object/member/array/nesting/trailing-input ceilings, v2.1 subprocess tests, exact-head CI and stack ancestry pending |
+| `fix/windows-ffi-abi-push-trigger` | Pending exact-head workflow review; verify push/PR triggers, Windows x64 ABI test invocation, path filters and exact-head evidence |
+| `integration/approval-retention-reconciled` | Pending exact-head integration review; verify retention policy, expiry under lock, bounded deletion, SQLite/WAL/SHM behavior and parent history |
+| `integration/approval-sqlite-bounds-reconciled` | PR #190 — scoped integration review recorded; standalone/current-head review, SQLite/WAL/SHM resource bounds, expiry after lock acquisition, retention parent history, exact-head CI and ancestry pending |
+| `integration/security-decision-contract-resolved` | PR #197 — pending exact-head integration review; verify DTO/handler/client parity, required-message semantics, stack dependencies, exact-head CI and no TypeScript bypass |
+| `test/canonical-action-digest-edge-vectors` | Pending exact-head test review; verify canonicalization edge vectors, cross-language parity and failure assertions |
+| `test/macos-diagnostic-c-record-fixtures` | Pending exact-head test review; inspect C-record fixtures, malformed/truncated records, overflow boundaries and native CI execution |
+| `test/macos-nested-system-data-mappings` | Pending exact-head test review; inspect nested mapping/firmlink cases, supported macOS matrix and expected fail-closed behavior |
 
 ### Current review status and next action
 - PR #107: first-pass review performed; filename-bound defect corrected; exact-head Rust Core Tests and Contract Validation passed (runs #45996920804 and #45996920864); base reconciliation remains pending; independent review unavailable from PR author context.
@@ -7727,3 +7753,27 @@ Scoped source review complete; exact-head hosted CI passed, but privileged mount
   - PR #53 current head is now `8fd3b07ef3f7abac5a21b04863a91e3ad4ca29d2`, one commit after reviewed metadata/source head `b05884bff25675f553fcdf9aa3be6e85598ee69b`; compare reports only `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` changed (8 additions / 9 deletions). No code source changed. No CI is attributed to this documentation commit.
   - PR #54 current head is now `9c7c92a3d5625770efb1836c78af122dcf3b1371`, one commit after reviewed code head `db003e4e700daf03f1fddf68bed9ed767371f9b5`; compare reports only `docs/security/MACOS_SNAPSHOT_ADAPTER.md` changed (12 additions / 0 deletions). No code source changed. No CI is attributed to this documentation commit.
 - PR #53 and #54 remain open/draft. Re-review of their source is not required solely because these documentation-only commits were added, but exact-head CI and all existing security/ancestry blockers remain unchanged. Do not describe either documentation successor as CI-validated.
+
+ 
+## Execution update — 2026-12-07: PR #54 Darwin beneath-root remediation and branch-register parity correction
+
+### PR #54 — same-device rename-out remediation
+- Re-reviewed current source and confirmed the original defect: a retained intermediate directory descriptor remains usable after a same-volume rename outside the workspace.
+- Updated `core/loco-core/src/macos_snapshot_adapter.rs` in two source commits: `aa16a6f1e7d50abf6d6bda9a0b5dbd00b94016d5` implements one full-path `openat(root_fd, relative_path)` with Darwin `O_RESOLVE_BENEATH | O_NOFOLLOW_ANY` and a deterministic same-device rename-out regression; `6054045f3cc5f416c7cac2a92eb8feba103afb7e` adds a mandatory constructor capability probe that requires `ENOTCAPABLE` (107) for an attempted `..` escape. Unsupported/ignored flags cause adapter construction to fail; there is no weaker component-walk fallback.
+- Source blob at code head: `6b54dd59f487d89913edc3d83466f05899974f66`. Security document updated on the PR branch at `798bb7ccb2292d320dab65496bd520a9a8e5674a`; this is a documentation-only successor to the code head.
+- Current PR head `798bb7ccb2292d320dab65496bd520a9a8e5674a` has exact-head Rust Core Tests run [#47858026734](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47858026734) and Contract Validation [#47858026620](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47858026620) in progress at reconciliation time. Intermediate Rust/Contract runs for the earlier source commit were cancelled after a newer head superseded them; no green result is claimed yet.
+- The Darwin one-shot beneath-root approach addresses the inter-call retained-directory rename window, but does not establish an atomic filesystem snapshot or a complete no-descendant-mount guarantee. Final-file device identity is still checked; same-device mount behavior requires separate validation. Independent macOS-native review and Git-enabled unique-commit/resolved-tree ancestry audit remain mandatory. PR #54 stays draft/open; no merge or production/security-sensitive enablement.
+
+### Coding-review register reconciliation
+- Re-enumerated live branches: 100 + 100 + 1 = **201 unique live branches**, no duplicate names and no fourth page.
+- Compared live names with the canonical `Repository-wide branch review register`: **175 existing unique rows**, zero stale names, **26 live names missing**. Added all 26 missing names to that existing register, preserving known PR associations for #190, #192–#199 and marking unresolved PR mappings/head evidence pending rather than guessing.
+- The register now has **201 unique branch rows** and the separate live inventory has **201 unique names**: zero missing, zero stale, zero duplicate rows. **All branches reviewed: NO.** Many branches still lack current-head source review, unique ancestry, applicable exact-head CI and independent review.
+- The existing `security/macos-handle-snapshot-adapter` row now records the code head, source blob, one-shot Darwin beneath-root approach, exact-head CI in progress, ancestry and independent-review blockers.
+- No PRs merged/closed; no branches deleted. Continue the remaining register rows in dependency order, re-reviewing any branch whose head advances.
+
+### Next task
+1. Poll and inspect all jobs/logs for exact-head Rust #47858026734 and Contract Validation #47858026620; reconcile any Windows failure to checked-out source before editing.
+2. Confirm the macOS regression actually ran and passed on the current source; obtain independent macOS-native review of Darwin flag semantics and supported-version scope.
+3. Reconcile PR #54's 14-ahead/32-behind history against its live base with a Git-enabled unique-commit and resolved-tree audit; do not merge/rebase from aggregate compare counts.
+4. Continue current-head source/ancestry/CI/independent review for the 26 newly registered branches and the remaining backlog. Keep **All branches reviewed: NO** until every live branch meets all required gates.
+
