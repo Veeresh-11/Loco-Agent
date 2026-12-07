@@ -60,3 +60,15 @@ Re-reviewed PR #31's portable path-component validator at prior source head 7bbf
 - No formal independent review approval is present.
 
 Disposition: concrete cross-platform reserved-name omission fixed in the PR branch; keep acceptance pending exact-head Contract/Rust CI and independent review.
+
+
+
+## PR #31 current-live-head review — Windows reserved-name superscript aliases — 2026-12-07
+
+- Re-fetched PR #31 at current branch head `2c44f51dbd8e4e5f1db8552c4e3ff79d6ec9da28`. The source fix is `dc82390deda84e1c714a592e243ed2e9df8af6d1`; the current head is one documentation-only commit later.
+- Reviewed `is_portable_component`: rejects empty components, trailing dot/space, control characters, dot and dot-dot components (by the trailing-dot rule), and Windows reserved device stems including ASCII COM/LPT names and the superscript aliases COM¹/²/³ and LPT¹/²/³, also when followed by extensions. The capture request constructor applies this per path component.
+- The added regression cases cover bare and extension-suffixed superscript aliases. Existing lexical checks for absolute paths, slash ambiguity, backslash, colon and NUL remain in place.
+- **Scoped result:** no blocking defect found in the reserved-name fix. This is portable lexical validation only; it is not filesystem containment, symlink resistance, root capability binding or authorization.
+- Exact source-fix Contract Validation [#47622272782](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622272782) and Rust Core Tests [#47622272701](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622272701) passed. The later current docs head `2c44f51...` has Contract Validation #47622309396 passed; its Rust run #47622309333 was cancelled. No source/test change occurred after the green source-fix head.
+- Declared PR #31 base `ae730c9c92e22d11780c77f095c9f4eec044bb3e`: 3 ahead / 0 behind. Live PR #30 head `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa`: PR #31 is 3 ahead / 2 behind, diverged at `ae730c...`. The two parent-only commits update only `docs/security/CONTROLLED_WRITE_DESIGN.md`; preserve both review addenda during reconciliation. GitHub reports PR #31 open/draft and mergeable=false.
+- No formal review submissions or inline threads exist. Keep PR #31 draft pending safe ancestry reconciliation with PR #30 and independent security review. No privileged capability is introduced.
