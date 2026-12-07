@@ -30,3 +30,15 @@ Exact-head Rust Core Tests [#45171448779](https://github.com/Veeresh-11/Loco-Age
 - Exact-head Rust Core Tests [#46791862404](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46791862404) and Contract Validation [#46791862469](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46791862469) passed on the current branch head; these workflows do not exercise the rename-out race.
 - Against live PR #53 head `d9a0692ef8733891a7ad584c6cabf9459a32d8cc`, PR #54 is 7 ahead / 29 behind, diverged at `4f5fa29...`. This is substantial parent drift; do not rebase/retarget or merge blindly. PR #54 remains open/draft. No formal independent review submissions or inline threads exist.
 - Keep the macOS adapter unavailable for security-sensitive use until the blocking confinement issue is solved and independently reviewed. No write, approval or command capability is enabled.
+
+
+## Current-head review refresh — 2026-12-07
+
+- Re-reviewed PR #54 at current branch head `1c084e559f82338ed0809de27e63636a28e45888`, including the complete four-file change set and `macos_snapshot_adapter.rs`.
+- **Blocking issue remains:** capture opens intermediate directories with descriptor-relative `openat(O_DIRECTORY | O_NOFOLLOW)`, checks directory type and `st_dev == root_device`, and retains the descriptor for the next open. An attacker can move the already-open directory outside the workspace on the same filesystem between that open and the final leaf open. The descriptor remains usable, so the subsequent relative open can access content outside the selected workspace.
+- `O_NOFOLLOW` rejects symlinks but does not prohibit directory moves; `st_dev` proves only device equality, not continued ancestry. Before/after file metadata checks do not detect a parent-directory rename.
+- PR #56's deterministic handshake test covers an outside symlink held at the original component path, not moving an already-open directory descriptor outside the workspace. It is not a regression test for this finding.
+- Posted a current-head review comment on PR #54: [#7481252069](https://github.com/Veeresh-11/Loco-Agent/pull/54#issuecomment-7481252069).
+- Required remediation: pause after intermediate descriptor acquisition, move that directory outside the workspace on the same filesystem, then resume and prove capture fails closed without returning outside sentinel bytes. Establish an actually race-resistant ancestry/confinement primitive, or keep this adapter unavailable for security-sensitive use. Do not rely on a racy path-prefix or `F_GETPATH` check.
+- Existing exact-head Rust Core Tests #46791862404 and Contract Validation #46791862469 remain useful general validation but do not exercise this rename-out case. Current PR source head is unchanged; no new CI is claimed.
+- PR #54 remains draft/open, with significant base divergence (7 ahead / 29 behind at the last comparison) and no independent security review. Keep it unaccepted and do not merge until remediation, exact-head CI, ancestry reconciliation and independent review are complete.
