@@ -85,6 +85,15 @@ mod tests {
 
 
     #[test]
+    fn builder_rejects_oversized_payload_before_digest() {
+        let bytes = vec![0u8; MAX_SNAPSHOT_BYTES + 1];
+        assert_eq!(
+            build_snapshot_contract("workspace", "src/file.rs", "adapter-id", &bytes),
+            Err(SnapshotPayloadError::LimitExceeded)
+        );
+    }
+
+    #[test]
     fn builder_creates_consistent_contract_from_captured_bytes() {
         let bytes = b"captured";
         let snapshot = build_snapshot_contract("workspace", "src/file.rs", "adapter-id", bytes).unwrap();
