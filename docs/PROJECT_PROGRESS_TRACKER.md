@@ -8648,7 +8648,7 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 | Branch | Current live SHA | Coding-review status |
 |---|---|---|
 | `design/runtime-security-decision-freshness-v1` | `2171bd05c9909a6921ee8f1c2b54560cf65ee457` | Scoped design review exists; epoch/session wire binding, UTC/monotonic contract, one-shot/replay ownership and policy TTL remain unresolved; PR #198 draft/open |
-| `docs/project-progress-tracker` | `8d05eddb677aa9d31898eeb46da07f8f46f13e89` | Tracker branch itself needs final PR #148 reconciliation; do not confuse its branch-only tracker with the maintained main roadmap |
+| `docs/project-progress-tracker` | `ce99d69655bd315ad0ea6d01f7aca57cd58a5cff` | Tracker self-row records the immediately preceding tracker head; PR #148 remains draft/open and this branch-only tracker is not the maintained main roadmap |
 | `feat/macos-bulk-firmlink-preflight-rebase` | `2ce95f0227b65dfa18b14a6707bba472eafbf0ff` | Pending exact-live-head delta review |
 | `fix/approval-registration-generation-lifecycle` | `311c94ed3bf5f3c92e1ca87e73d5e1d2c4786647` | Scoped review exists; refresh exact current design/source delta and ancestry |
 | `fix/protocol-v21-fail-stop-contract` | `ceb19cc0af7aa5ddd21e30007c3e8f0654fe43a5` | Scoped review exists; refresh exact current design/source delta and ancestry |
@@ -8661,7 +8661,7 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 | `fix/v21-raw-json-parser-integration` | `2ace5f3b63981e9f138d1547feb880ca88aecdda` | Pending exact-live-head delta review |
 | `impl/authority-approval-protocol-v21-rebased` | `290ca4b136727381563169657f9823212468d530` | Pending exact-live-head delta review |
 | `integration/security-decision-contract-resolved` | `605717709c163751231baf09cfb1a4a4a4c7bc70` | Pending exact-live-head delta review |
-| `main` | `95317ebbf1a812cc15e311972c6b0ca8466d42d0` | Main roadmap updated; full mainline security review remains part of final secondary audit |
+| `main` | `01d52ed57d3cb25a70aef88e5c1b9d5d8e0326b2` | Main roadmap updated in latest checkpoint; full mainline security review remains part of final secondary audit |
 | `security/linux-intermediate-directory-race-tests` | `d7718ac5d874e0935c28774874835db4d32f25af` | PR #55 deterministic test reviewed at source head `a070881...`; exact Rust and Contract CI passed; current head docs-only; independent review pending |
 | `security/portable-snapshot-path-hardening` | `8f39a0a618cd2af3b3bfbc780fe027deb6416321` | Pending exact-live-head delta review |
 | `security/snapshot-adapter-request-integration` | `1983d07773d6d09b1c20abe11a799caa1669fd7c` | Pending exact-live-head delta review |
@@ -8701,3 +8701,6 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 - **All branches reviewed: NO.** Fresh branch census is 201 refs including main / 200 non-main. All 201 names are represented in the register. The only stale SHA rows at this check are the tracker self-branch (which moves on each tracker commit) and `main` (the main roadmap is being updated separately); 0 missing branch names. Exact-head review of the remaining branches is still incomplete.
 
 **Next execution:** continue the next stale/pending exact-live-head branch in the Coding Review register, refreshing exact source, inherited findings, ancestry and CI. PR #56 is not ready for merge to main until independent review and the PR #54 confinement blocker are resolved. Defer PR/branch cleanup until the final secondary audit.
+
+
+Final branch-ref verification after documentation updates (2026-12-07): branch pages remain 100 + 100 + 1 = 201 refs (200 non-main); tracker has 201 unique branch-name rows and 0 missing names. Two SHA differences are expected/documentation-driven: `docs/project-progress-tracker` self-row records the preceding tracker commit `ce99d69...`, and `main` row records the latest main commit `01d52ed...`. **All branches reviewed: NO**; exact-head code review of the remaining backlog is not complete. PR #56 current head remains `0ca05b7...`, exact-head Rust and Contract CI both passed, and it remains draft/open due the independent macOS confinement/security review gate.
