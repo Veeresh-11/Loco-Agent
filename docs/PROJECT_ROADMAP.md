@@ -2442,3 +2442,11 @@ The review/status commits advanced the PR heads after the code/design review:
 - Tracker branch `docs/project-progress-tracker` was updated with the exact-head review and backlog status. Current branch inventory remains 201 refs / 200 non-main; all branch names are represented, but **All branches reviewed: NO**.
 
 **Next:** continue the next pending exact-live-head branch in the existing Coding Review register, prioritizing remaining macOS filesystem boundary and parser branches. Final secondary audit and PR/branch cleanup remain deferred until all implementation tasks and reviews are complete.
+
+
+## PR #104 current-head review — embedded-NUL test defect (2026-12-07)
+
+- Exact live head `d4b5674c0f520fc0264fa8ca858ef038d7796820` was reviewed. The new `bulk_entry_record_parser_rejects_embedded_nul_in_name_and_path` fixtures use double-escaped Rust byte-string sequences (`\\\\0`), which encode a literal backslash and ASCII `0`, not an embedded NUL. The test does not validate the advertised condition. Correct to single-backslash NUL escapes with a valid trailing terminator and a positive well-formed control.
+- No exact-head PR/push workflow runs were found for this head. Prior successful Rust/Contract runs on `8eb89c3...` predate the test addition and do not count. PR #104 remains draft/open; latest metadata reports non-mergeable. It is 20 ahead / 7 behind its live base, diverged, and 17 ahead / 2 behind the related parser-layout rebase branch, also diverged.
+- No independent review approval is recorded. Same-volume nested-firmlink coverage/support boundary, the `SF_NOUNLINK`/`SF_FIRMLINK` discrepancy, issue #74 and independent native macOS review remain blockers. Keep the adapter unavailable for security-sensitive confinement; do not merge/close or delete branches.
+- Branch census remains 201 refs / 200 non-main; all names are represented in the tracker, but **All branches reviewed: NO**. The tracker records this exact-head defect and next actions.
