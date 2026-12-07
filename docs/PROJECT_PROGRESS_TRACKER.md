@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `374cf232ecfacd53255d9f1e5a8b2a8fe402d02a` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `d0ba5dcd879afbca7fe80ea64e34770291e0cdd9` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4752,7 +4752,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `test/macos-15-firmlink-matrix` | `d53e8168d9b982c27a5c8f98021e8236258830b6` | Pending: refresh exact-head review Live SHA refreshed 2026-12-07; prior review/CI evidence does not automatically transfer; exact-head delta review pending. |
 | `test/macos-26-intel-firmlink-matrix` | `6f0979aa9a78030d8cc29d44c799a37bb3a6b5d1` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `test/macos-bulk-record-parser-hardening` | `e5aa965e1e994012a3d766c720acf541c533b387` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
-| `test/macos-bulk-record-parser-hardening-v2` | `3c059e741ce5b1b6c122af66320d17ff77e45c49` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
+| `test/macos-bulk-record-parser-hardening-v2` | `3c059e741ce5b1b6c122af66320d17ff77e45c49` | Scoped exact-live-head delta review 2026-12-07: alignment change matches XNU 8-byte record rule; finding remains in `synthetic_bulk_entry_record` (fixture does not pad to 8 bytes); exact-head CI absent; branch diverged 37 ahead / 4 behind related parser branch; full inherited review/ancestry and independent macOS review remain pending. |
 | `test/macos-diagnostic-c-record-fixtures` | `52742a9fc61144b6a5356a632a02292cad39a111` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `test/macos-firmlink-extended-bulk-evidence` | `bee16c6261bbe614010d407626f3b8b8292bd586` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `test/macos-firmlink-volume-boundary` | `eb0928ff1519b6c3606823ff41433fbc8ecf2004` | Pending: refresh exact-head review |
@@ -5358,7 +5358,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `test/macos-15-firmlink-matrix` | `fac19f4c2aaef0bfd5e570dd3b93ff741760db61` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `test/macos-26-intel-firmlink-matrix` | `6f0979aa9a78030d8cc29d44c799a37bb3a6b5d1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/macos-bulk-record-parser-hardening` | `e5aa965e1e994012a3d766c720acf541c533b387` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `test/macos-bulk-record-parser-hardening-v2` | `3c059e741ce5b1b6c122af66320d17ff77e45c49` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
+| `test/macos-bulk-record-parser-hardening-v2` | `3c059e741ce5b1b6c122af66320d17ff77e45c49` | Scoped exact-live-head delta review 2026-12-07: alignment change matches XNU 8-byte record rule; finding remains in `synthetic_bulk_entry_record` (fixture does not pad to 8 bytes); exact-head CI absent; branch diverged 37 ahead / 4 behind related parser branch; full inherited review/ancestry and independent macOS review remain pending. |
 | `test/macos-diagnostic-c-record-fixtures` | `52742a9fc61144b6a5356a632a02292cad39a111` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `test/macos-firmlink-extended-bulk-evidence` | `bee16c6261bbe614010d407626f3b8b8292bd586` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/macos-firmlink-volume-boundary` | `eb0928ff1519b6c3606823ff41433fbc8ecf2004` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
@@ -8951,7 +8951,7 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 | `test/macos-15-firmlink-matrix` | `d53e8168d9b982c27a5c8f98021e8236258830b6` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. Live SHA refreshed 2026-12-07; prior review/CI evidence does not automatically transfer; exact-head delta review pending. |
 | `test/macos-26-intel-firmlink-matrix` | `6f0979aa9a78030d8cc29d44c799a37bb3a6b5d1` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/macos-bulk-record-parser-hardening` | `e5aa965e1e994012a3d766c720acf541c533b387` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `test/macos-bulk-record-parser-hardening-v2` | `3c059e741ce5b1b6c122af66320d17ff77e45c49` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
+| `test/macos-bulk-record-parser-hardening-v2` | `3c059e741ce5b1b6c122af66320d17ff77e45c49` | Scoped exact-live-head delta review 2026-12-07: alignment change matches XNU 8-byte record rule; finding remains in `synthetic_bulk_entry_record` (fixture does not pad to 8 bytes); exact-head CI absent; branch diverged 37 ahead / 4 behind related parser branch; full inherited review/ancestry and independent macOS review remain pending. |
 | `test/macos-diagnostic-c-record-fixtures` | `52742a9fc61144b6a5356a632a02292cad39a111` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `test/macos-firmlink-extended-bulk-evidence` | `bee16c6261bbe614010d407626f3b8b8292bd586` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `test/macos-firmlink-volume-boundary` | `eb0928ff1519b6c3606823ff41433fbc8ecf2004` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
@@ -9081,3 +9081,21 @@ Final status reconciliation (2026-12-07): PR #56 current head `0ca05b785b5d1d9bf
 2. Keep mount/device crossing, supported-kernel/filesystem policy and independent Linux-native review as explicit acceptance gates; do not infer full confinement from the root-handle PR.
 3. Continue all remaining current-head branch reviews. Keep **All branches reviewed: NO** until all 200 non-main branches have evidence-backed review and disposition.
 4. Preserve the final secondary audit before merging/closing PRs or deleting branches.
+
+
+## Exact-live-head coding review — macOS bulk record alignment — 2026-12-07
+
+- Reviewed branch `test/macos-bulk-record-parser-hardening-v2` at exact head `3c059e741ce5b1b6c122af66320d17ff77e45c49`; latest unique commit `3c059e7` and source blob `612d37eec6e0eda8901d1574428e29998daa2c03`.
+- The production change requiring `getattrlistbulk` record lengths to be divisible by 8 is supported by Apple's XNU `getattrlistbulk(2)` documentation: every record's leading length is 8-byte aligned and the next record is found by adding that length. The syscall output buffer is now backed by `u64` storage, providing an 8-byte-aligned base address.
+- **Finding remains open:** `synthetic_bulk_entry_record` still declares `record_len = path_offset + path.len()` without 8-byte padding, while `parse_bulk_entry_record` now rejects non-8-byte lengths. Multiple valid-path fixtures (including the `Users` / Data-volume path fixture) produce non-aligned record sizes and will be rejected by the parser. Pad the synthetic record to 8 bytes, keep the declared length equal to the padded buffer, and ensure trailing padding is outside attrreference payloads. Preserve the unaligned negative case.
+- Exact-head PR workflow lookup returned no runs. No CI pass is claimed. PR search did not identify a PR associated with this `-v2` branch.
+- Ancestry against `test/macos-bulk-record-parser-hardening`: 37 ahead / 4 behind, diverged; merge base `87ddb5e136f104007d7192af5acab38144c8b97c`. Reconcile deliberately before integration.
+- Review artifact: [MACOS_BULK_RECORD_ALIGNMENT_REVIEW_2026-12-07.md](docs/security/reviews/MACOS_BULK_RECORD_ALIGNMENT_REVIEW_2026-12-07.md).
+- Disposition: scoped latest-commit review complete; branch acceptance incomplete. Fix fixture, run exact-head Rust Core Tests including macOS, finish inherited-delta/ancestry review and obtain independent native security review. Do not merge or delete.
+
+### Live branch inventory and review completion
+
+- Complete live branch search: 201 refs including `main` / 200 non-main.
+- Coding Review register: 201 unique branch names; 0 missing and 0 stale names against the live census.
+- **All branches reviewed: NO.** Name coverage is complete, but many branches still lack exact-head evidence-backed source review, inherited-finding disposition, ancestry, applicable CI and independent-review evidence.
+- Next: fix and validate the parser fixture finding, then continue the next pending exact-live-head macOS volume-boundary/parser branch in the existing Coding Review register. Keep PR/branch consolidation deferred until all roadmap gates and the final secondary audit are complete.
