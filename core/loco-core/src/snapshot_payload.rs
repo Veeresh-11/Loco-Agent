@@ -62,6 +62,24 @@ pub enum SnapshotCaptureRequestError {
     InvalidLimit,
 }
 
+fn is_portable_component(component: &str) -> bool {
+    if component.is_empty() || component.ends_with('.') || component.ends_with(' ') {
+        return false;
+    }
+    if component.chars().any(|c| c.is_control()) {
+        return false;
+    }
+    // Windows device names are reserved even when followed by an extension.
+    let stem = component.split('.').next().unwrap_or(component).to_ascii_uppercase();
+    matches!(stem.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" |
+        "COM1" | "COM2" | "COM3" | "COM4" | "COM5" | "COM6" | "COM7" | "COM8" | "COM9" |
+        "COM¹" | "COM²" | "COM³" |
+        "LPT1" | "LPT2" | "LPT3" | "LPT4" | "LPT5" | "LPT6" | "LPT7" | "LPT8" | "LPT9" |
+        "LPT¹" | "LPT²" | "LPT³"
+    ) == false
+}
+
 impl SnapshotCaptureRequest {
     pub fn new(relative_path: &str, max_bytes: usize) -> Result<Self, SnapshotCaptureRequestError> {
         if relative_path.is_empty()
@@ -69,7 +87,7 @@ impl SnapshotCaptureRequest {
             || relative_path.contains('\\')
             || relative_path.contains(':')
             || relative_path.contains('\0')
-            || relative_path.split('/').any(|p| p.is_empty() || p == "." || p == "..")
+            || relative_path.split('/').any(|p| !is_portable_component(p))
         {
             return Err(SnapshotCaptureRequestError::InvalidPath);
         }
@@ -174,6 +192,20 @@ mod tests {
     fn capture_request_rejects_traversal_and_ambiguous_paths() {
         for path in ["../secret", "src/../secret", "/absolute", "C:/secret", "src\\file", "src//file", "./file", ""] {
             assert_eq!(SnapshotCaptureRequest::new(path, 100), Err(SnapshotCaptureRequestError::InvalidPath), "path: {path}");
+        }
+    }
+
+    #[test]
+    fn capture_request_rejects_windows_reserved_superscript_device_names() {
+        for path in [
+            "COM¹", "COM².txt", "COM³.log",
+            "LPT¹", "LPT².txt", "LPT³.log",
+        ] {
+            assert_eq!(
+                SnapshotCaptureRequest::new(path, 100),
+                Err(SnapshotCaptureRequestError::InvalidPath),
+                "reserved Windows device name: {path}"
+            );
         }
     }
 

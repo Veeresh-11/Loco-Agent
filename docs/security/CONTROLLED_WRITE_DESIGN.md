@@ -230,3 +230,46 @@ The scoped conclusion remains unchanged: the initial request type rejects common
 - Exact-head Rust Core Tests [#47783890557](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47783890557) passed Ubuntu, macOS and Windows.
 - PR #30 compares 5 ahead / 0 behind live PR #29 head `4076270...`; GitHub reports mergeable=true and open/draft.
 - The request remains lexical validation only. It does not acquire filesystem bytes, authorize reads, bind a trusted root or establish filesystem containment. No independent review submissions/threads exist; no privileged capability is enabled.
+
+## Current-head follow-up — PR #31 Windows reserved-name superscript aliases — 2026-12-06
+
+Re-reviewed PR #31's portable path-component validator at prior source head 7bbfb77e4068038eade910115db67621704d65ef. The validator rejected ASCII COM1–COM9 and LPT1–LPT9 stems, including extensions, but omitted Windows-reserved ISO-8859-1 superscript aliases COM¹/²/³ and LPT¹/²/³. Microsoft documents these superscript forms as reserved names, including when followed by extensions: https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file.
+
+### Remediation committed
+- Added COM¹, COM², COM³, LPT¹, LPT² and LPT³ to the reserved device stem list.
+- Added regression cases for bare and extension-suffixed superscript aliases.
+- Fix commit: dc82390deda84e1c714a592e243ed2e9df8af6d1.
+- The existing behavior for ASCII reserved names, trailing dot/space, control characters and lexical traversal checks is unchanged.
+- This remains lexical portability validation only; it does not establish OS-level path confinement.
+
+### Validation status
+- Exact-head Contract Validation and Rust Core Tests were triggered for dc82390d... and are currently in progress. Do not mark this fix CI-green until both complete successfully.
+- PR #31 remains draft/open. Parent PR #30 ancestry remains 1 commit ahead / 0 behind at the previously reviewed parent; refresh current head/mergeability after the CI result.
+- No formal independent review approval is present.
+
+Disposition: concrete cross-platform reserved-name omission fixed in the PR branch; keep acceptance pending exact-head Contract/Rust CI and independent review.
+
+
+
+
+
+## PR #31 current-live-head review — Windows reserved-name superscript aliases — 2026-12-07
+
+- Re-fetched PR #31 at current branch head `2c44f51dbd8e4e5f1db8552c4e3ff79d6ec9da28`. The source fix is `dc82390deda84e1c714a592e243ed2e9df8af6d1`; the current head is one documentation-only commit later.
+- Reviewed `is_portable_component`: rejects empty components, trailing dot/space, control characters, dot and dot-dot components (by the trailing-dot rule), and Windows reserved device stems including ASCII COM/LPT names and the superscript aliases COM¹/²/³ and LPT¹/²/³, also when followed by extensions. The capture request constructor applies this per path component.
+- The added regression cases cover bare and extension-suffixed superscript aliases. Existing lexical checks for absolute paths, slash ambiguity, backslash, colon and NUL remain in place.
+- **Scoped result:** no blocking defect found in the reserved-name fix. This is portable lexical validation only; it is not filesystem containment, symlink resistance, root capability binding or authorization.
+- Exact source-fix Contract Validation [#47622272782](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622272782) and Rust Core Tests [#47622272701](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622272701) passed. The later current docs head `2c44f51...` has Contract Validation #47622309396 passed; its Rust run #47622309333 was cancelled. No source/test change occurred after the green source-fix head.
+- Declared PR #31 base `ae730c9c92e22d11780c77f095c9f4eec044bb3e`: 3 ahead / 0 behind. Live PR #30 head `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa`: PR #31 is 3 ahead / 2 behind, diverged at `ae730c...`. The two parent-only commits update only `docs/security/CONTROLLED_WRITE_DESIGN.md`; preserve both review addenda during reconciliation. GitHub reports PR #31 open/draft and mergeable=false.
+- No formal review submissions or inline threads exist. Keep PR #31 draft pending safe ancestry reconciliation with PR #30 and independent security review. No privileged capability is introduced.
+
+
+
+
+## PR #30/#31 reconciled-stack exact-head CI completion — 2026-12-07
+
+- Reconciled PR #31 source/tree head `aebb6bc1930ab86c5fdefa79cbd9afe1de19ce66` combines PR #30's validated request type and PR #28's builder-level over-limit regression with PR #31's portable component/reserved-name validator and tests.
+- Exact-head Contract Validation [#47784249013](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784249013) passed.
+- Exact-head Rust Core Tests [#47784248798](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784248798) passed; Ubuntu, macOS and Windows matrix jobs passed.
+- PR #31 is 6 ahead / 0 behind live PR #30 head `341c043...`; GitHub reports mergeable=true and open/draft.
+- Lexical validation remains distinct from filesystem containment, symlink resistance, trusted root binding, identity provenance and authorization. No independent review submissions or inline threads exist; no privileged operation is enabled.
