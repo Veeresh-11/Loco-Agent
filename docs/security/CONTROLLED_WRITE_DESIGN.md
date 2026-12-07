@@ -110,3 +110,18 @@ Reviewed PR #177 at current head `8af059bc871c73b3253c6e0a32086e584ce0d848`, inc
 - The TypeScript workflow is configured for pull_request changes under `src/**/*.ts`, so the current source change is in its declared path filter. A supported workflow dispatch capability was not available through the connected GitHub actions; do not claim a rerun or green status.
 - Against live parent `build/authority-native-artifact-matrix` at `d5133c1e58e54982173035c223a993d6eab8b09f`, PR #177 is 19 ahead / 26 behind, diverged at merge base `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`; GitHub reports `mergeable=false`. A git-enabled resolved-tree/unique-commit review is still required.
 - Formal review list contains only author-associated COMMENT reviews; no independent approval or inline review threads are present. Keep PR #177 open/non-draft pending exact-head TypeScript CI, ancestry reconciliation and independent security review.
+
+## Current-head review refresh — PR #177 TypeScript sidecar parser — 2026-12-07
+
+Reviewed current PR head `caea58d0f64c3b8bf96b37c8a29f979535fe6d90`, including the client parser, proposal snapshotting, resource budgets and FakeChild tests.
+
+- No new blocking defect was confirmed in the scoped source review.
+- The client captures a validated JSON-only snapshot before the first asynchronous transport/hello wait, derives the expected proposal ID from that snapshot and sends the same snapshot. The cold-start mutation regression covers both proposal ID and a nested action path.
+- Raw response scanning occurs before `JSON.parse`, compares decoded keys, rejects escaped-equivalent/nested duplicates and trailing content, and enforces 128-level nesting.
+- Frame resource bounds match the Rust parser: 4,096 members/object, 16,384 total object members and 16,384 total array elements, plus 12 MiB maximum frame size. Boundary and over-limit regressions are present.
+- Proposal ID ASCII allowlist and response/request correlation remain enforced.
+- Exact current-head check-runs contain GitGuardian success only. No TypeScript Node 20/22 run was returned. Earlier TypeScript CI #47479024222 predates the object-member/array-element budget changes and does not validate this head.
+- Parent compare against live `build/authority-native-artifact-matrix`: 20 ahead / 32 behind, diverged at `c2c4051a0c1602c9ac4ac76e8a195c1d93be1ba8`; GitHub reports non-mergeable. Independent review is absent.
+
+Scoped review comment #7473612478. Keep PR #177 open pending exact-head TypeScript CI, parent ancestry reconciliation and independent security review. No privileged capability is enabled.
+
