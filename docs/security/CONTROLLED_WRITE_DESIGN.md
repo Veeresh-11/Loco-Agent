@@ -764,3 +764,23 @@ The source/schema/test update is committed together as a single branch commit. E
 - GitHub's workflow-run lookup for PR #183 head `ffcffcc328240f31fb8a5315df027b0a10a0a3e0` returned no runs for either `pull_request` or `push`. This is not evidence of a passing check.
 - A separate Contents-API update on the artifact-matrix PR branch caused the matching PR workflows to appear, confirming the workflows and path filters can execute in this repository. Those runs belong to PR #140, not PR #183, and are not transferable validation.
 - The accessible integration cannot inspect repository-level Actions event/permission settings or dispatch a workflow. The precise reason PR #183's earlier Git-data ref updates did not produce a run is therefore unresolved. Keep exact-head CI pending until GitHub records runs against the PR #183 head.
+
+## Scoped current-head review finding — PR #183 Rust decision-condition parity (2026-12-07)
+
+Reviewed the current PR #183 schema/Python/Rust contract patch at head `582fc90c20916801d9de7c2f6d2d1c8b0defd339`.
+
+### Finding
+The JSON Schema requires `approvalChallenge` when `decision=approval_required` and forbids it for `deny` and `allow`. Rust `SecurityDecisionContract::validate()` currently checks only the 2,000-Unicode-scalar message bound. Both custom deserialization and serialization call this validator, but neither enforces the decision/challenge relationship. Rust can therefore accept or emit values rejected by the published schema.
+
+Required fix: add the conditional invariant to the shared Rust validator and test inbound/outbound behavior for all three decision values.
+
+### Additional contract note
+The schema marks `issuedAt`, `expiresAt` and challenge `expiresAt` as `format: date-time`, while Rust currently treats them as strings. The PR correctly avoids trusted-time, expiry ordering and freshness semantics. Decide whether Rust should perform syntax-only RFC3339 validation, or explicitly document that format checking is consumer-side and not guaranteed by the DTO. Syntax validation must not be described as timestamp trust.
+
+### Status and gates
+- Review finding posted as PR comment #7473549760.
+- Required `message` and `expiresAt` fields, empty-message allowance, Unicode-scalar message bound, and custom outbound serializer guard are present in the inspected diff.
+- Exact current-head Rust Core Tests and Contract Validation are not visible for head `582fc90c20916801d9de7c2f6d2d1c8b0defd339`.
+- PR #183 is 21 ahead / 10 behind its declared parent, diverged and non-mergeable. No independent review approval is present.
+- Keep draft/open pending conditional parity, date-time syntax decision, exact-head CI, ancestry reconciliation and independent security review. No authorization capability is added.
+
