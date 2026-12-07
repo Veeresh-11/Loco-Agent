@@ -3694,7 +3694,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/macos-nested-system-data-mappings` — reconcile current head/review record
 - `test/macos-openat-resolve-beneath-firmlink` — reconcile current head/review record
 - `test/windows-final-file-mutation-race` — reconcile current head/review record
-- `test/windows-intermediate-reparse-race` — PR #57 live head `79b74b1b67051ff2c2d180f4fbaf310905d43bf8` (one documentation-only successor to reviewed code head `83361a5232c890b5872a388b800973b47d5c41a2`; Windows source blob `f1b693a47cf6610c1ee3bfaa86e00f84e3c64a9b` unchanged); reviewed direct NTFS junction rejection and deterministic attack window; found barrier deadlock if rename/junction setup fails before writer reaches ready barrier; exact-head Rust/Contract CI absent for source head; compare to latest PR #56 branch head `2c3f8e1b4761080a586e0cf94e3f099d6c0e32bc` diverged 5 ahead/11 behind at merge base `459c3f723a88da3fd34f858233ef50bff50f44d7`; no formal reviews; keep draft/open pending result-channel/timeout cleanup, exact Windows CI and independent review
+- `test/windows-intermediate-reparse-race` — PR #57 current head `f9a61759ce4344782cfb9e3b72fc9f7bd40c72b1`, Windows source blob `e5749a3a6b0826bb490487727bc72b762a673765`; fixed prior barrier hang: deterministic junction setup now reports through an mpsc result channel with 10s bounded setup/release/cleanup waits; catches junction-creation panic, attempts restore, releases/joins writer before assertions, and checks cleanup result; source re-fetched and verified old attack barriers absent; no exact-head Rust/Contract workflows found and no local compile evidence; compare with PR #56 base head `2c3f8e1b4761080a586e0cf94e3f099d6c0e32bc` diverged 7 ahead/11 behind at merge base `459c3f723a88da3fd34f858233ef50bff50f44d7`; PR open/draft/non-mergeable; no formal reviews; Windows CI + independent review still required
 - `test/windows-junction-race-retry` — reconcile current head/review record
 - `test/windows-obj-dont-reparse-runtime-probe` — scoped PR #184 source review; code head `23809e8bcf66ebcd8a3e6a15fc6187f05d308b8e`; exact-head Rust 9/9 + Contract Validation green (`47471470006`, `47471470022`), Windows Server 2022/2025 raw-status positive/negative controls and VHDX cleanup passed; no formal review; platform-scope caveat and full ancestry/independent review pending
 - `test/windows-preexisting-share-conflict` — PR #65 source reviewed at `94cf0ee88fb34b211b6ba373a0dd78dae854e880`; latest docs-inclusive PR head `b496cd9d9da3a36f5196599193b8565a43a74be2`; RAII-held pre-existing `GENERIC_WRITE`/share-mode-zero handle must make capture fail closed; no weaker-share retry/path fallback; no exact-head CI/status; live #64 parent comparison now 5 ahead / 5 behind, diverged at `624a106af15542a7863f10a04a38d5e550c1c28c`; independent native review pending; comment [#7481685259](https://github.com/Veeresh-11/Loco-Agent/pull/65#issuecomment-7481685259)
@@ -7488,3 +7488,33 @@ Scoped test review complete; changes required before acceptance. Keep PR #57 dra
 - After the scoped source review, the PR #57 branch received one documentation-only commit `79b74b1b67051ff2c2d180f4fbaf310905d43bf8`; the reviewed Windows source blob `f1b693a47cf6610c1ee3bfaa86e00f84e3c64a9b` is unchanged. Exact-head CI lookups for the reviewed source head `83361a5232c890b5872a388b800973b47d5c41a2` returned no runs; no CI is inferred for the documentation successor.
 - Latest full live branch census: 100 + 100 + 1 = **201 unique branches**. The tracker inventory has **201 unique rows**, zero missing and zero stale.
 - **All branches reviewed: NO.** The inventory has every current branch name, but code/ancestry/CI/independent review remains incomplete across the repository. Keep all outstanding names in the existing coding-review register.
+
+
+## Execution update — 2026-12-07: PR #57 deterministic junction setup failure fixed
+
+### Implementation
+- Updated `core/loco-core/src/windows_root_handle.rs` on `test/windows-intermediate-reparse-race`; commit/current PR head `f9a61759ce4344782cfb9e3b72fc9f7bd40c72b1`, source blob `e5749a3a6b0826bb490487727bc72b762a673765`.
+- Replaced the two-party setup/release barriers in the mandatory deterministic junction attack window with three channels: setup result, reader release, and cleanup result. Setup and release waits are bounded at 10 seconds.
+- Rename failure is reported to the reader rather than stranding it. Junction-creation panic is caught; the helper attempts to remove a partially-created junction and restore the original directory, then reports failure. The reader always releases and joins the writer before asserting capture behavior; cleanup completion is checked.
+- Re-fetched the exact PR branch file after the commit and verified the new channel/timeout path is present and the old `attack_ready.wait()` / `attack_release.wait()` barriers are absent. This is a source-level fix; no successful compile or runtime test is claimed.
+
+### Validation and ancestry
+- Exact-head Rust Core Tests and Contract Validation lookups for `f9a61759ce4344782cfb9e3b72fc9f7bd40c72b1` returned no workflow runs. No CI pass is claimed.
+- Against PR #56's current base head `2c3f8e1b4761080a586e0cf94e3f099d6c0e32bc`, PR #57 is diverged 7 ahead / 11 behind at merge base `459c3f723a88da3fd34f858233ef50bff50f44d7`; GitHub reports non-mergeable. A git-enabled unique-commit and resolved-tree audit remains mandatory before any rebase/merge.
+- PR #57 remains open/draft. No formal review submissions or inline threads are recorded; independent Windows-native review remains outstanding.
+
+### PR #54 Windows compile diagnostic follow-up
+- Re-fetched PR #54 current head `db003e4e700daf03f1fddf68bed9ed767371f9b5` and its current `windows_root_handle.rs` source blob `c7e4d69d09286e49c5f1af8002141029cc9ba0be`. The fetched source no longer contains the `{:?}` diagnostic strings from earlier Windows logs; the exact source lines around 804/846 now contain unrelated assertions in the junction/volume-root tests.
+- Current-head-associated Rust Core Tests run `47826624703` reports Ubuntu and macOS passed, Windows failed; Contract Validation run `47826624752` passed. The Windows log still reports `WindowsDirectoryHandle: Debug` at source line 804/846, but those locations do not correspond to the currently fetched PR-head file. This is an evidence/head mismatch; do not edit the current file based only on stale/misaligned line diagnostics. Resolve the exact workflow checkout/head (merge ref) before changing code or claiming the compile error fixed.
+- The Windows VHDX setup/cleanup detail from earlier run `47815098674` must not be conflated with current run `47826624703`. Current Windows job is failing; no mount-boundary pass is claimed.
+
+### Branch-review coverage
+- Latest full live branch census: 201 unique branches; tracker inventory: 201 unique rows; zero missing and zero stale. Inventory completeness does not equal source review completion.
+- **All branches reviewed: NO.** Many other live branches still need exact-head source/diff, unique ancestry, applicable CI and independent review. Continue using the existing coding-review register; stale branch-head reviews do not count.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Obtain exact PR #57 CI by triggering a supported workflow or confirming GitHub Actions runs; run Windows junction tests on the fixed head.
+2. Reconcile PR #54 workflow merge-ref source against its exact log head and fix the compile failure only after matching the failing source.
+3. Keep PR #54 macOS retained-descriptor rename-out confinement issue blocked.
+4. Continue the remaining 201-branch coding-review backlog.
