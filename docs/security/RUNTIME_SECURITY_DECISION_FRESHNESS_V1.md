@@ -140,3 +140,30 @@ The reviewer and policy owner must explicitly decide:
 5. Restart, recovery and revocation semantics.
 
 Until those decisions are recorded and independently reviewed, keep the runtime freshness milestone blocked and do not connect the v1 timestamp DTO to the live handler.
+
+## Scoped design review findings — 2026-12-07
+
+Reviewed exact PR #198 head `b2e719784470fc9c6c9876306cb0f3f195fe95c5`.
+
+### Blocking ambiguity to resolve before implementation
+
+The process-epoch option says every response/challenge is bound to a random process epoch and the parent discards values from previous child epochs, but section 3's proposed response contract does not include an epoch/session identifier or specify where it is negotiated. The design must name the exact wire location (handshake, response or both), generation/rotation behavior, and parent validation rule. Otherwise the parent cannot distinguish a stale result from a previous child generation.
+
+The wall-clock/monotonic split also needs one consistent contract:
+- Section 4 says UTC fields may be informational only under process-epoch freshness.
+- Section 6 requires timestamp ordering and expiry duration checks.
+- Section 7 refers to allowed skew and future/expired responses.
+- Section 9 requires TypeScript to validate timestamps but does not say whether it treats them as informational or security-validity inputs.
+
+Before implementation, specify which component enforces TTL using the process-monotonic clock, whether the parent compares UTC timestamps at all, and what UTC fields mean if they are not security-validity inputs. Align sections 3, 4, 6, 7 and 9 with the chosen trust model. Do not use a decorative epoch token or imply UTC syntax proves trusted time.
+
+### Positive review findings and current status
+- The document correctly identifies that the live protocol-v2 handler still emits the older five-field decision and the unused v1 timestamp DTO does not create runtime freshness.
+- It preserves `allow` as policy-only, rejects client timestamps as authority time, and keeps human presence/authentication and privileged execution outside scope.
+- It leaves TTL policy explicit rather than inventing values and calls for injected-clock, restart/replay, cross-language and fail-closed tests.
+- PR #198 is documentation-only, one commit ahead / zero behind PR #197's declared base, mergeable=true against that base. GitGuardian passed; functional CI is not applicable to this docs-only diff.
+- Parent PR #197 exact-head Contract Validation, TypeScript Node 20/22, Rust Core Tests 9/9 and native artifact build checks passed.
+- No independent review submission or inline thread is present.
+
+Review comment #7473646650. Keep this design proposal draft/open until epoch/session binding and monotonic-vs-wall-clock semantics are explicitly resolved. No runtime freshness or privileged authorization is implemented by this document.
+
