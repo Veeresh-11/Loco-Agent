@@ -1,6 +1,5 @@
 
 
-
 ## Platform research notes (initial, documentation-backed)
 
 These notes are an initial evidence pass, not a finalized implementation decision. The research must be validated against the actual Rust crate/platform support matrix and filesystem behavior before implementation.
@@ -46,7 +45,6 @@ Linux has a stronger initial candidate set of path-resolution controls documente
 
 
 
-
 ## Current-head review — PR #27 snapshot payload validation — 2026-12-06
 
 Reviewed PR #27 at exact head 2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6. The two-file diff exports snapshot_payload and adds validate_snapshot_payload with five tests.
@@ -69,7 +67,6 @@ Scoped payload-validation review complete; no blocking defect found. Keep PR #27
 
 
 
-
 ## PR #27 exact-head validation and ancestry refresh — 2026-12-06
 
 - Refreshed the live branch head for `security/snapshot-payload-validation`: `f87d95a60345e7d10baefdd50ec0acb161bbbeeb`. This is the exact head used for the current workflow and ancestry checks.
@@ -77,7 +74,6 @@ Scoped payload-validation review complete; no blocking defect found. Keep PR #27
 - Compare against declared parent PR #26 base `47b07b50526db530a96d7691fe05e934be932c94`: 3 ahead / 0 behind; merge base equals declared base. GitHub reports PR #27 open/draft and mergeable=true. No formal review submissions or inline review threads were found.
 - The source review conclusion remains scoped: the validator correctly checks contract validity, the 10 MiB limit, exact byte length and SHA-256. It validates an already supplied byte slice and does not provide bounded acquisition, identity provenance, OS-handle binding or atomic snapshot guarantees. Acquisition code must enforce read bounds before allocation.
 - **Disposition:** source review, exact-head CI and declared-base ancestry checks are complete for this scoped PR. Keep PR #27 draft/open pending independent security review and integration with trusted acquisition. No privileged capability is enabled.
-
 
 
 ## Current-head review — PR #28 snapshot contract builder — 2026-12-06
@@ -101,7 +97,6 @@ Scoped builder review complete; no blocking defect found. Keep PR #28 draft/open
 
 
 
-
 ## PR #28 exact-live-head revalidation — 2026-12-06
 
 Re-fetched PR #28 and reviewed the live branch at `fcb4847e4046f2dd0503d00e7516220b0d2c807a`. The source change remains the previously reviewed `build_snapshot_contract` helper and its tests; the latest commit only refreshes this review record.
@@ -111,7 +106,6 @@ Exact-current-head Contract Validation [#47622623935](https://github.com/Veeresh
 Compare against PR #28's declared base SHA `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`: 2 ahead / 0 behind with a clean common base. GitHub PR metadata currently reports `mergeable=false`; preserve that reported status. PR #28 remains draft/open with no independent review submission.
 
 The source conclusion is unchanged: the helper enforces the 10 MiB byte ceiling, derives length and SHA-256 from the supplied bytes, fixes file kind to regular file, and validates the resulting contract. The supplied workspace ID, relative path and file identity remain caller-provided values; this helper does not prove their provenance, bind an OS handle, acquire bytes atomically or authorize filesystem access. No blocking defect was found in this scoped helper. No production capability is added.
-
 
 
 
@@ -126,6 +120,16 @@ The source conclusion is unchanged: the helper enforces the 10 MiB byte ceiling,
 - Declared PR base SHA `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`: current head is 2 ahead / 0 behind with that merge base. However, current parent PR #27 head is `9e01a987b8677ba7904fff9900a43b84d1a49a8c`; comparing child #28 to that live parent gives 3 ahead / 2 behind, diverged at `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`. This is material stack drift; do not merge or retarget until a resolved tree preserves both PRs' code and security-document updates.
 - Disposition: scoped builder source review and the missing size-limit regression are complete. Integration acceptance remains blocked on exact-head CI, live-parent ancestry reconciliation, independent security review, and trusted adapter/identity provenance. No production filesystem capability is enabled.
 
+
+
+## PR #27/#28 reconciled-stack exact-head CI completion — 2026-12-07
+
+- Resolved PR #28 source/tree head: `53b0ac3e2666cd6a71c89f53f3c6b0c885fcb8f8`, with the previous PR #28 head as first parent and live PR #27 head `9e01a987b8677ba7904fff9900a43b84d1a49a8c` as second parent.
+- Exact-head Rust Core Tests [#47782946046](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47782946046) passed all Ubuntu, macOS and Windows jobs.
+- Exact-head Contract Validation [#47782945995](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47782945995) passed.
+- The tested tree includes the builder-level `MAX_SNAPSHOT_BYTES + 1` regression. The direct test confirms the builder returns `LimitExceeded` for an oversized already-allocated slice; it does not prove bounded upstream acquisition/allocation.
+- PR #28 remains open/draft, compare 6 ahead / 0 behind live PR #27, GitHub mergeable=true. No independent review submissions or inline threads exist.
+- Caller-supplied workspace/path/file identity, trusted identity provenance, native acquisition, atomicity and authorization remain outside this builder. No privileged operation is enabled.
 
 ## Current-head review — PR #29 validated snapshot adapter boundary — 2026-12-06
 
@@ -151,6 +155,7 @@ Scoped type/trait review complete; no blocking defect found. Keep PR #29 draft/o
 
 
 
+
 ## PR #29 current-live-head review — validated snapshot wrapper and adapter trait — 2026-12-07
 
 - Re-fetched PR #29 at current head `56688b3a72a53b8fe1e394d2c94d06ae6767f098`. Reviewed the unique source additions in `snapshot_payload.rs`.
@@ -160,3 +165,4 @@ Scoped type/trait review complete; no blocking defect found. Keep PR #29 draft/o
 - Exact-head Rust Core Tests [#44246313012](https://github.com/Veeresh-11/Loco-Agent/actions/runs/44246313012) and Contract Validation [#44246312995](https://github.com/Veeresh-11/Loco-Agent/actions/runs/44246312995) passed.
 - PR #29's declared base `81a1593dff46d143948efe98da2ca59f2007b6f1`: 2 ahead / 0 behind. Live PR #28 head `170dbcfa973d8ed96772c105e11ac0d067d42878`: PR #29 is 2 ahead / 4 behind, diverged at `81a1593...`. Parent-only changes include the direct builder size-limit regression and review-document updates; preserve them when reconciling. GitHub reports PR #29 open/draft and mergeable=false.
 - No formal review submissions or inline threads exist. Keep PR #29 draft pending safe stack reconciliation and independent security review.
+
