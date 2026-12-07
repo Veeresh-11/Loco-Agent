@@ -7668,3 +7668,55 @@ Scoped source review complete; exact-head hosted CI passed, but privileged mount
 2. Re-review the actual latest #53 source head `b05884b...` after reconciliation; trigger and inspect exact-head Rust Core Tests (including Windows Server 2022/2025 VHDX selected-root and nested mount-point tests plus teardown) and Contract Validation.
 3. Resolve or explicitly constrain the `NtCreateFile`/`OBJ_DONT_REPARSE` supported contract and document the IOSB handling rationale; keep independent Windows-native review mandatory.
 4. Refresh the full 200-branch register against live branch names and continue the next unreviewed code-bearing branch in dependency order. Preserve **All branches reviewed: NO** until every branch has current-head source, ancestry, CI and review evidence.
+
+
+## Execution update — 2026-12-07: PR #53 head reconciliation, PR #54 macOS security review, and branch-register completion
+
+### PR #53 — current-head/source-review reconciliation
+- Current PR #53 head is `b05884bff25675f553fcdf9aa3be6e85598ee69b`; base branch is `security/windows-native-root-prototype`, declared base SHA `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. PR remains open/draft and non-mergeable.
+- Compared current head with the previously source-reviewed head `d9a0692ef8733891a7ad584c6cabf9459a32d8cc`: two commits ahead, zero behind, and the only changed file is `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` (37 additions, zero deletions). The implementation source is unchanged at blob `c1798f11caf09b125a59f4546f42a10b56802391`; therefore the prior source review remains applicable. The documentation successor's inaccurate head reference was corrected in the security document.
+- Exact-current-head `pull_request` and `push` workflow lookups for `b05884b...` returned no runs. Exact-head Rust Core Tests and Contract Validation are not established.
+- Against the live base branch, compare remains diverged **39 ahead / 20 behind**, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; GitHub reports non-mergeable. The available REST compare response is not a substitute for a Git-enabled unique-commit and resolved-tree audit.
+- No formal review submissions or inline review threads. `OBJ_DONT_REPARSE` supported-contract ambiguity, explicit IOSB/NTSTATUS rationale, bounded-not-atomic snapshot semantics and independent Windows-native review remain open.
+- **Disposition:** source review remains valid for unchanged source; CI and ancestry/security acceptance remain blocked. PR #53 stays draft/open. No merge, rebase, cherry-pick or deletion.
+
+### PR #54 — macOS handle-relative snapshot adapter current-head review
+- Current PR head `db003e4e700daf03f1fddf68bed9ed767371f9b5`; macOS source blob `0b794d1e73ad0bea84af9a9e087e254a124e114d`; Windows source blob `c7e4d69d09286e49c5f1af8002141029cc9ba0be`. Reviewed all four changed files and the complete macOS adapter source.
+- Confirmed blocking same-device rename-out race: `capture()` opens an intermediate directory using descriptor-relative `openat(O_DIRECTORY | O_NOFOLLOW)`, verifies directory type and `st_dev`, then retains that descriptor. An attacker can rename the already-open directory outside the selected workspace on the same filesystem; the descriptor remains valid and the next relative open can read outside content. `O_NOFOLLOW` blocks symlinks, `st_dev` checks device equality, and file metadata comparisons do not prove continued directory ancestry.
+- Existing tests do not exercise moving the already-open intermediate directory outside the workspace. Required regression: pause after descriptor acquisition, rename that opened directory outside the workspace on the same device, resume capture, and prove no outside sentinel bytes/snapshot are returned. Implement genuinely race-resistant confinement or keep the adapter unavailable for security-sensitive workspace capture. Do not treat path-prefix or `F_GETPATH` reconstruction as proof.
+- Exact-head Rust Core Tests run [#47826624703](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47826624703): Ubuntu and macOS passed; Windows failed during test compilation. Windows VHDX fixture setup and detach/cleanup passed; selected-root and cross-volume test commands were skipped after compilation failed. The Windows log shows two E0277 errors at lines 804 and 846 because assertions format `Result<WindowsDirectoryHandle, WindowsRootError>` with `{:?}` while `WindowsDirectoryHandle` lacks `Debug`.
+- The current PR-head Windows source blob `c7e4d69...` does not match the failing log's source lines. Do not assume the reported compile defect remains in the current tree until the workflow's checked-out merge-ref/source SHA is reconciled. A new exact-current-head Windows run is required.
+- Contract Validation [#47826624752](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47826624752) passed; it does not test the rename-out race or replace Windows compile validation.
+- Compare against current base `security/windows-bounded-file-snapshot`: **10 ahead / 31 behind**, diverged at merge base `4f5fa29eb301acaf6c982a80723d785c964ffd52`. No formal review submissions or inline threads; independent macOS-native review remains outstanding.
+- **Disposition:** scoped current-head review complete; security acceptance blocked. Keep #54 draft/open and the adapter unavailable for security-sensitive confinement. Security findings and validation reconciliation recorded in `docs/security/MACOS_SNAPSHOT_ADAPTER.md`.
+
+### Respective security-document updates
+- Updated `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` on `security/windows-bounded-file-snapshot`, commit `8fd3b07ef3f7abac5a21b04863a91e3ad4ca29d2`. Corrected the stale PR #53 head claim and documented that the two commits after the reviewed source head are documentation-only; retained exact-head CI and ancestry blockers.
+- Updated `docs/security/MACOS_SNAPSHOT_ADAPTER.md` on `security/macos-handle-snapshot-adapter`, commit `9c7c92a3d5625770efb1836c78af122dcf3b1371`. Recorded current head, the rename-out blocker, Windows test compilation failure/log mismatch, Contract Validation result, ancestry and independent-review gates.
+
+### Live branch inventory and existing coding-review table reconciliation
+- Re-fetched all live branch pages: **201 unique branch names** (100 + 100 + 1), zero duplicates, no fourth page.
+- Compared the 201 live names against the existing branch-level coding-review table: **192 unique table rows**, zero stale rows, and **9 live branches missing from the table**. Although all 201 names appeared somewhere in historical tracker prose, these nine lacked their own coding-review table row and are added below. This corrects the prior inventory-only statement that the full current coding-review table had been reconciled.
+- Added the following nine rows to the existing coding-review register. Current exact branch SHAs are not exposed by the branch-name search response; they are explicitly marked pending rather than guessed. PR associations are based on the live open-PR inventory.
+
+| Branch | PR association | Branch-level coding-review status | Next review |
+|---|---|---|---|
+| `ci/harden-rust-core-tests-workflow` | #199 | Pending exact-head source review | Inspect workflow triggers, matrix, permissions, checkout/toolchain pinning, failure/cleanup behavior, exact-head CI and parent ancestry |
+| `design/runtime-security-decision-freshness-v1` | #198 | Pending exact-head design review | Verify freshness/version binding, monotonic time, replay/stale-decision handling, Rust/TypeScript contract parity and integration gaps |
+| `fix/approval-registration-generation-lifecycle` | #194 | Scoped review recorded; current-head/ancestry/independent review pending | Verify current source head, old-generation challenge isolation, registration/revocation lifecycle, exact-head 9-job CI and stack ancestry |
+| `fix/protocol-v21-fail-stop-contract` | #195 | Scoped review recorded; current-head/ancestry/independent review pending | Verify current source head, fail-stop behavior, parser prerequisites, exact-head CI and parent stack |
+| `fix/rust-authority-json-member-budgets` | #192 | Scoped review recorded; current-head/ancestry/independent review pending | Verify current parser source and object/member/array budgets, checked arithmetic, nested boundary tests, exact-head Rust/Contract/Native CI and ancestry |
+| `fix/snapshot-pre-acquisition-freshness` | #193 | Scoped review recorded; current-head/ancestry/independent review pending | Verify freshness clock starts before native acquisition, no stale authorization window, deterministic latency test, exact-head CI and ancestry |
+| `fix/v21-raw-json-parser-integration` | #196 | Scoped review recorded; current-head/ancestry/independent review pending | Verify duplicate escaped-key rejection, object/member/array ceilings, nesting/trailing-input limits, v2.1 subprocess coverage, exact-head CI and parent stack |
+| `integration/approval-sqlite-bounds-reconciled` | #190 | Scoped integration review recorded; standalone/ancestry/independent review pending | Verify SQLite/WAL/SHM resource bounds, expiry after lock acquisition, retention parent history, exact-head CI and resolved-tree ancestry |
+| `integration/security-decision-contract-resolved` | #197 | Pending exact-head integration review | Verify security-decision DTO/handler/client parity, required message semantics, stack dependencies, exact-head CI and no TypeScript bypass |
+
+- The register now has **201 unique live-branch rows**: 192 existing + 9 added. Missing names: 0; stale names: 0; duplicate rows: 0.
+- **All branches reviewed: NO.** Table coverage is inventory only. Several rows have scoped PR reviews, but current-head review, unique ancestry, exact-head CI and independent security approval are incomplete across the repository. Branches whose heads advance must be re-reviewed.
+- No PR merged or closed; no branch deleted; no privileged capability enabled.
+
+### Next execution task
+1. Resolve PR #54's same-device intermediate-directory rename-out confinement gap with a deterministic adversarial test and a documented race-resistant macOS mechanism; if no supported mechanism can be demonstrated, keep the adapter disabled for security-sensitive use.
+2. Reconcile the Windows Rust compile failure from run #47826624703 against the exact checked-out merge-ref/source SHA; trigger a new Windows run against current PR #54 head `db003e4...` and inspect all jobs. Do not mark Windows CI green based on a mismatched run.
+3. Keep PR #53's exact-head CI and Git-enabled resolved-tree ancestry audit as separate blockers; source review applies to its unchanged implementation but does not authorize integration.
+4. Continue the nine newly registered branches in dependency order, then the remaining unreviewed branch rows. Preserve **All branches reviewed: NO** until every live branch has current-head source, ancestry, applicable CI and independent review evidence.
