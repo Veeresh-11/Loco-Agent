@@ -133,9 +133,10 @@ fn bounded_identifier(value: &str) -> bool {
 impl SecurityDecisionContract {
     /// Validate constraints that apply to both inbound and outbound wire values.
     ///
-    /// This checks only the message's schema length bound. It does not
-    /// authenticate the caller, validate timestamp trust, correlate the
-    /// decision to a request, or authorize an action.
+    /// This enforces structural DTO constraints shared with the JSON Schema.
+    /// It does not parse RFC3339 timestamps, establish trusted time or expiry
+    /// ordering, authenticate the caller, correlate the decision to an
+    /// outstanding request, bind the digest to an action, or authorize it.
     pub fn validate(&self) -> Result<(), &'static str> {
         if self.contract_version != "1.0" {
             return Err("unsupported security decision contract version");
@@ -185,8 +186,8 @@ impl SecurityDecisionContract {
     }
 
     /// Build the versioned wire response using metadata supplied by the caller.
-    /// This constructor does not authenticate the caller, validate timestamps,
-    /// or authorize any action; callers must validate before serialization.
+    /// This constructor does not authenticate the caller or establish trusted
+    /// timestamp semantics. Serialization enforces the DTO's structural rules.
     pub fn from_evaluation(
         evaluated: &SecurityDecision,
         request_id: String,
