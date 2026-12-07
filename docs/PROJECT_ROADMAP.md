@@ -2111,3 +2111,15 @@ The review/status commits advanced the PR heads after the code/design review:
 - PR #198 current head is now `a162a7ce4f28389ea205585585e1c15fa2b2861e`, a documentation-only successor to reviewed design head `8d91d9b3ff9894af7a1fd70ccf9421028617b261`. The updated design note records the epoch wire-binding, UTC/monotonic, replay/one-shot and shared-deadline gaps. Functional CI is not expected for this docs-only change; no independent review exists.
 - Both PRs remain draft/open. GitHub reports mergeable=true against their declared bases; this does not resolve broader parent-stack/security review gates.
 - **All branches reviewed: NO** remains unchanged (199 non-main refs inventoried; not all reviewed).
+
+
+### PR #193 next-task execution checkpoint — 2026-12-07
+
+- Re-read the live tracker, PR #193 patch and full Linux/macOS/Windows adapter methods, `snapshot_payload.rs`, `approval_clock.rs` and the approval-store freshness check.
+- Confirmed the code behavior under review: each platform adapter samples `process_monotonic_now()` at capture entry and supplies it to `CapturedWorkspaceSnapshot::new_at`; the freshness gate uses checked subtraction and rejects age strictly greater than 30 seconds.
+- The next coding task was **not completed** in this execution. The required deterministic delayed-acquisition regression is still missing. A sufficient test must use a shared capture wrapper consumed by all three platform adapters, an injected deterministic clock, a controlled acquisition closure that advances simulated time, and assertions that the completed snapshot retains the pre-acquisition timestamp and fails the existing freshness gate after more than 30 seconds. Testing `new_at` alone or sleeping is insufficient.
+- No source/test patch was published: this session did not provide a local Rust build/test environment to validate a coordinated three-platform adapter refactor. Do not report this as a completed implementation or green CI. PR #193 remains draft/open. The follow-up security note was added to `docs/security/APPROVAL_TRUST_BOUNDARY.md`, commit `a243a26c0bed169068dc53d9061959fa7bbc6c93`; PR head advanced to this documentation-only commit. Exact-head CI has not been established for this new docs head.
+- Fresh branch pagination: 100 + 100 + 0 = 200 refs including `main`, or 199 non-main refs. **All branches reviewed: NO.** The branch census is not a review of each branch's code or full history; remaining branch-to-PR reconciliation and exact-head reviews continue.
+- No PR was merged/closed, no branch deleted, and no privileged capability enabled.
+
+**Next required action:** implement the shared injected-clock/acquisition seam and deterministic freshness regression across Linux/macOS/Windows; then run Rust Core Tests and Contract Validation on the exact resulting PR head. Keep registration/session identity binding and independent security review as separate gates.
