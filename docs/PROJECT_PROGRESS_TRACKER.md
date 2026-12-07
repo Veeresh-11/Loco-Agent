@@ -2951,7 +2951,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `design/runtime-security-decision-freshness-v1` | PR #198 exact-current-head design review completed at code/design head `1940a5fd980d00acbd3c4dc1d00395c3be850a8d`; review-note successor `cb50e029...` is docs-only. Four blockers remain: process epoch lacks wire/parent generation binding; UTC and monotonic validity semantics conflict; freshness does not define one-shot consumption/replay; decision/challenge deadlines lack a shared Rust monotonic instant. Parent integration/security-decision-contract-resolved has advanced to `0d3e6c6b...`; PR #198 still needs live-parent compare refresh, no merge/rebase. No functional runtime CI expected; no formal reviews/threads or independent policy/security approval. Keep draft/open and runtime implementation blocked |
 | `design/rust-handle-relative-write-commit-v1` | Pending exact-head design/source review; inspect handle-relative commit semantics, atomicity, freshness, rollback and dependency gates |
 | `feat/typescript-rust-sidecar-client` | Pending exact-head source review; inspect IPC framing, DTO/error parity, timeout/cancel, process lifecycle and privileged-operation bypass paths |
-| `fix/approval-registration-generation-lifecycle` | PR #194 — scoped review recorded; current-head source, old-generation challenge isolation, registration/revocation lifecycle, exact-head CI, ancestry and independent review pending |
+| `fix/approval-registration-generation-lifecycle` | PR #194 source review remains applicable: code head `986869376713bebb748a95d693a01145d47529c5`; current PR head `73979a39d711a508f9d91f6a7ef23fcf8e943b72` is documentation-only after the reviewed source. Rust-minted per-registration generation IDs are distinct from IPC handles; issue/consume/revoke bind to the generation; same-root re-registration tests keep both generations live; revoke invalidates before adapter removal and fails closed; EOF/graceful shutdown cleanup is covered. Exact current-head Rust #47774559282 passed 9/9 and Contract Validation #47774559340 passed. Declared parent impl/authority-approval-protocol-v21 compare 20 ahead / 0 behind at merge base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`. Residual: sequential handler only; poisoned deadline-map mutex can report cleanup failure after SQLite rows are deleted; durable-store lifecycle and independent security review pending; no human approval/authorization/privileged execution. No formal reviews/threads; keep draft/open |
 | `fix/audit-event-contract-parity` | Pending exact-head cross-language contract review; verify field parity, bounds, serialization and shared fixtures/CI |
 | `fix/canonical-proposal-id-validation` | Pending exact-head source review; verify canonical encoding, duplicate/ambiguous identifier rejection and boundary tests |
 | `fix/macos-diagnostic-probe-record-bounds` | Pending exact-head native parser review; verify record-size/count bounds, overflow handling, malformed-record rejection and macOS CI |
@@ -7865,4 +7865,25 @@ Scoped source review complete; exact-head hosted CI passed, but privileged mount
 2. Poll PR #54 macOS run #47859106129 and inspect the two regression tests; do not claim the rename-out fix until macOS passes.
 3. Reconcile PR #198 with the new live PR #197 parent and keep its unresolved design decisions explicit.
 4. Continue the remaining live branch register in dependency order.
+
+
+
+## Execution update — 2026-12-07: PR #194 registration-generation lifecycle current-head revalidation
+
+- Compared live PR #194 head 311c94ed3bf5f3c92e1ca87e73d5e1d2c4786647 against previously reviewed source head 986869376713bebb748a95d693a01145d47529c5: the three-commit successor changes only docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md (40 additions); all implementation/test files are unchanged.
+- Revalidated the registration-generation implementation and the earlier same-root test isolation correction. No new blocking source defect was confirmed.
+- Exact-current-head Rust Core Tests #47774559282 passed all 9 configured platform jobs; Contract Validation #47774559340 passed. Current PR head after the review-note documentation update is 73979a39d711a508f9d91f6a7ef23fcf8e943b72; the source code remains unchanged from 986869.
+- Declared parent impl/authority-approval-protocol-v21 compare is 20 ahead / 0 behind at merge base 17a34db9cf961337f7c7a59a3aed9c637ea9aa6e. This is declared-base ancestry only; full parent stack to main still needs a Git-enabled unique-commit/resolved-tree audit.
+- Residual availability caveat remains: SQLite row deletion commits before the process-global monotonic deadline map is pruned; mutex poisoning may return an error after rows are deleted. This fails closed for challenge use. Handler remains sequential; no concurrent revoke/consume guarantee, durable-store lifecycle, human approval, authorization or privileged execution is claimed.
+- No formal review submissions or inline threads exist; no independent security approval. PR #194 remains draft/open.
+
+### Repository-wide status
+- Canonical coding-review register and live inventory each contain 201 unique branch names; zero missing, stale or duplicate rows.
+- **All branches reviewed: NO.** PR #194 has scoped review and exact CI, but independent approval and full stack ancestry remain pending. PR #197 is under structural DTO correction CI; PR #198 design blockers remain; PR #53/#54 are still pending final macOS validation; remaining branches require review.
+- No PRs merged/closed; no branches deleted.
+
+### Next task
+1. Poll PR #197 exact-head Rust/Contract/TypeScript/Artifact runs and inspect all failures.
+2. Poll PR #54 macOS regression job #146768047479 and inspect its logs.
+3. Continue the remaining branch register in dependency order; retain independent review and full ancestry as separate acceptance gates.
 
