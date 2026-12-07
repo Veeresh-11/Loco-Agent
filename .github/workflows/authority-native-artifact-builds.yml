@@ -5,12 +5,14 @@ on:
     paths:
       - "core/loco-core/**"
       - ".github/workflows/authority-native-artifact-builds.yml"
+      - ".github/workflows/rust-core-tests.yml"
   push:
     branches:
       - main
     paths:
       - "core/loco-core/**"
       - ".github/workflows/authority-native-artifact-builds.yml"
+      - ".github/workflows/rust-core-tests.yml"
 
 permissions:
   contents: read
@@ -68,24 +70,29 @@ jobs:
             raise "YAML parser regression fixture #{index + 1} missed uses" unless refs == ["owner/action@v4"]
           end
 
-          workflow_path = ".github/workflows/authority-native-artifact-builds.yml"
-          workflow = YAML.safe_load_file(workflow_path)
-          references = []
-          collect_uses(workflow, references)
-          raise "No action references found in #{workflow_path}" if references.empty?
+          workflow_paths = [
+            ".github/workflows/authority-native-artifact-builds.yml",
+            ".github/workflows/rust-core-tests.yml"
+          ]
+          workflow_paths.each do |workflow_path|
+            workflow = YAML.safe_load_file(workflow_path)
+            references = []
+            collect_uses(workflow, references)
+            raise "No action references found in #{workflow_path}" if references.empty?
 
-          invalid = references.reject do |reference|
-            reference.is_a?(String) &&
-              (reference.start_with?("./") ||
-               (reference.include?("@") && /\A[0-9a-f]{40}\z/.match?(reference.split("@", 2).last)))
-          end
-          unless invalid.empty?
-            warn "Action references must use full lowercase 40-character commit SHAs:"
-            invalid.each { |reference| warn "  #{reference.inspect}" }
-            exit 1
-          end
+            invalid = references.reject do |reference|
+              reference.is_a?(String) &&
+                (reference.start_with?("./") ||
+                 (reference.include?("@") && /\A[0-9a-f]{40}\z/.match?(reference.split("@", 2).last)))
+            end
+            unless invalid.empty?
+              warn "Action references in #{workflow_path} must use full lowercase 40-character commit SHAs:"
+              invalid.each { |reference| warn "  #{reference.inspect}" }
+              exit 1
+            end
 
-          puts "Validated #{references.length} action references; quoted-key and flow-style regression fixtures passed"
+            puts "Validated #{references.length} immutable action references in #{workflow_path}"
+          end
           RUBY
 
   build:

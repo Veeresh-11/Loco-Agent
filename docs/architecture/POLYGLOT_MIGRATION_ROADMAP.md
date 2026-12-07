@@ -179,3 +179,16 @@ The workflow is read-only at workflow permission level (contents: read) and runs
 The same workflow is inherited by the later ci/native-filesystem-platform-matrix and ci/pin-rust-toolchain-version-reconciled branches, where the matrix expands to nine pinned OS labels (Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15/15 Intel/26/26 Intel). The current descendant source head 7be871cc... passed Rust Core Tests #47500729500 (9/9 jobs), Contract Validation #47500729564 and Authority Native Artifact Builds #47500729541 (7/7 jobs). The matrix expansion improves platform specificity, but the Rust Core Tests workflow still uses actions/checkout@v4, dtolnay/rust-toolchain@stable and default credential persistence. The immutable-action validator in authority-native-artifact-builds.yml reads only that artifact workflow; it does not validate rust-core-tests.yml.
 
 Scoped disposition: no test correctness defect was confirmed in the original 36-line workflow. Exact CI passed on the original three-runner matrix and later nine-runner descendant. The remaining actionable hardening is to pin checkout/toolchain actions to reviewed full commit SHAs, set persist-credentials: false, and choose an explicit Rust compiler policy aligned with the native build (or define a deliberate compatibility matrix). Extend the action-pin validation to cover rust-core-tests.yml, including regression fixtures for YAML syntax if the validator is shared. No source change was made in this review; keep the CI workflow security finding open.
+
+
+## Rust Core Tests workflow supply-chain hardening follow-up — 2026-12-07
+
+The earlier workflow review found mutable action tags, default checkout credential persistence, a moving stable Rust toolchain, and a validator scoped only to the native artifact workflow. This follow-up hardens the inherited Rust Core Tests workflow without changing its nine-platform matrix:
+
+- Pin actions/checkout and dtolnay/rust-toolchain to the full immutable commit SHAs already used by the native artifact workflow.
+- Set persist-credentials: false on checkout so the read-only GITHUB_TOKEN is not left in the local Git configuration for PR-controlled test code.
+- Pin Rust Core Tests to Rust 1.100.0 to match the native release build, and run cargo test --locked using the committed core/loco-core/Cargo.lock.
+- Extend the existing YAML-aware recursive action-pin validator to inspect both authority-native-artifact-builds.yml and rust-core-tests.yml; add the Rust workflow to the artifact validator's pull_request and main-push path filters so this check runs when that workflow changes.
+- Preserve the explicit Ubuntu/Windows/macOS runner matrix and native diagnostics/ABI probes.
+
+This is CI supply-chain and reproducibility hardening only; no runtime behavior changes. Hosted runner images and SDK/linker contents remain externally managed and are not pinned by this change. Exact-head Rust Core Tests, Contract Validation, immutable-action validation, all four native builds and VSIX package/archive checks must pass before the follow-up is accepted. Trusted-main attestation remains a separate release gate.
