@@ -3618,7 +3618,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/linux-snapshot-adversarial-tests` — scoped test review complete; exact-head CI green; no race/atomicity claim; independent review pending
 - `security/macos-apfs-filesystem-admission` — PR #68 macOS APFS-only `fstatfs` admission reviewed at source head `d8efb1841a141319317987746e2e9fbdbc2914ec`; exact-head Rust Core Tests #47476305462 passed macOS/Ubuntu/Windows and Contract Validation #47476305546 passed; latest docs-inclusive PR head `5c5ed8d73a749271b096d285ddcab7430eb15c12`; current live PR #67 comparison 6 ahead / 10 behind, diverged at `468a248f26b3a4c8c989739caa570db1ba7bf285`; inherited Windows tree lacks current handle-bound NTFS query and FILE_ID_INFO sentinel guard; APFS firmlink/mount and independent review pending; comment [#7481949461](https://github.com/Veeresh-11/Loco-Agent/pull/68#issuecomment-7481949461)
 - `security/macos-firmlink-volume-identity` — reconcile current head/review record
-- `security/macos-handle-snapshot-adapter` — reconcile current head/review record
+- `security/macos-handle-snapshot-adapter` — PR #54 current-head source review at `89ec2cc3d6aec7ec2115c990af8b29c3682529d5` (source blob `0b794d1e73ad0bea84af9a9e087e254a124e114d`); same-volume rename-out race remains reproducible by code-path analysis: retained intermediate `openat(O_DIRECTORY|O_NOFOLLOW)` descriptor survives move outside workspace; `st_dev`/file metadata do not prove ancestry; no regression test present; exact-head Rust Core Tests run `47815098674` failed Windows cargo tests (Ubuntu/macOS passed, VHDX fixture setup/teardown passed, boundary test steps skipped); Contract Validation `47815098694` passed; against live PR #53 base head `b05884bff25675f553fcdf9aa3be6e85598ee69b` diverged 9 ahead/31 behind (merge base `4f5fa29eb301acaf6c982a80723d785c964ffd52`); no formal reviews/threads; keep draft/open and unavailable for security-sensitive confinement
 - `security/msal-uuid-11-node20-candidate` — reconcile current head/review record
 - `security/native-filesystem-api-review` — reconcile current head/review record
 - `security/native-workspace-adapter-factory-v1` — reconcile current head/review record
@@ -7378,3 +7378,42 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Continue with PR #54 `security/macos-handle-snapshot-adapter`: revalidate its current head and the known same-volume rename-out-of-workspace race. The retained intermediate directory descriptor remains usable after rename; `O_NOFOLLOW` and `st_dev` do not establish continued ancestry. Require a deterministic pause/move/resume regression and a genuinely race-resistant confinement primitive, or keep the adapter unavailable for security-sensitive use.
 2. Verify PR #54 exact-head Rust/Contract CI and current parent ancestry; do not infer that earlier green runs exercise the rename-out race.
 3. Continue the remaining 201-branch coding-review backlog; maintain **All branches reviewed: NO** until every live branch has current-head source, ancestry, applicable CI and independent-review evidence.
+
+
+## Execution update — 2026-12-07: PR #54 macOS handle-relative snapshot current-head review
+
+### Exact-head source review
+- Re-fetched PR #54 `security/macos-handle-snapshot-adapter`: current head `89ec2cc3d6aec7ec2115c990af8b29c3682529d5`; current adapter source blob `0b794d1e73ad0bea84af9a9e087e254a124e114d`; PR remains open/draft and GitHub reports non-mergeable.
+- Reviewed the complete four-file PR diff: `core/loco-core/src/lib.rs`, `core/loco-core/src/macos_snapshot_adapter.rs`, `core/loco-core/src/windows_root_handle.rs`, and `docs/security/MACOS_SNAPSHOT_ADAPTER.md`.
+- Reconfirmed root acquisition walks from `/` with descriptor-relative `openat`, rejects symlink components, retains the root descriptor, and capture opens descendants/final file with `O_NOFOLLOW`. It checks directory/file types, device equality, hard-link count, bounded reads, exact length, before/after metadata and shared digest contract.
+- Existing tests cover regular/empty files, symlinked roots/descendants, hard links, directories, size limits, missing/relative roots and metadata mutation. No test pauses after an intermediate directory descriptor is acquired and then moves that already-open directory outside the workspace.
+
+### Blocking confinement finding
+- **The previously reported same-volume rename-out race remains unresolved in current source.** Capture opens an intermediate directory with `openat(parent, component, O_DIRECTORY | O_NOFOLLOW)`, validates directory type and `st_dev`, then retains that descriptor for the next component. Renaming that opened directory outside the selected workspace does not invalidate the descriptor; the subsequent `openat(parent, leaf)` can still resolve and read a file in the moved directory.
+- `O_NOFOLLOW` prevents symlink traversal, not directory moves. `st_dev` proves device equality, not continued ancestry beneath the retained root. Before/after metadata checks concern the final file and do not detect movement of its parent directory.
+- Require a deterministic pause-after-open / same-volume move-out / resume test that proves no outside sentinel bytes or snapshot are returned, plus a genuinely race-resistant confinement primitive. Do not treat path-prefix or `F_GETPATH` reconstruction as proof. If macOS cannot provide the required guarantee, keep this adapter disabled for security-sensitive workspace capture and narrow its claim.
+
+### Exact-head CI
+- Rust Core Tests run [#47815098674](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815098674): Ubuntu passed; macOS passed; Windows failed during `cargo test`. Windows VHDX fixture setup and detach/cleanup steps passed, but the selected-mounted-root and cross-volume boundary test steps were skipped after the core test failure. Therefore the full matrix is **not green** and the Windows boundary assertions were not executed on this head.
+- Contract Validation run [#47815098694](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815098694) passed, including schema/digest checks and Rust core tests in that separate workflow.
+- Do not infer that prior green runs validate the rename-out race; neither current workflow exercises it.
+
+### Ancestry and independent review
+- Against the live PR #53 base branch head `b05884bff25675f553fcdf9aa3be6e85598ee69b`, PR #54 is **9 ahead / 31 behind**, diverged at merge base `4f5fa29eb301acaf6c982a80723d785c964ffd52`. Against its declared historical base `dd286e0f7efc71ae2f4478ba6a1fd34ce115967c`, compare is 9 ahead / 1 behind. This changed base context is significant; a git-enabled unique-commit and resolved-tree audit is required before any retarget/rebase/merge.
+- Formal review submissions: none. Inline review threads: none. Independent macOS-native security review remains outstanding.
+- The one-line Windows adapter change in this PR is part of its four-file diff; preserve and review it independently during any future tree reconciliation.
+
+### Disposition
+**Scoped current-head review complete; security acceptance blocked.** Keep PR #54 draft/open. Do not merge, rebase, cherry-pick, force-update or delete its branch. Keep macOS snapshot capture unavailable for security-sensitive confinement. No source code was changed by this review.
+
+### Repository-wide branch status
+- Re-enumerated live branch pages: 100 + 100 + 1 = **201 unique branches**.
+- Compared against `Live branch inventory (201)`: **201 rows, 201 unique, zero missing, zero stale**.
+- Updated the existing `security/macos-handle-snapshot-adapter` coding-review row with current-head findings and CI/ancestry evidence.
+- **All branches reviewed: NO.** Inventory coverage is complete, but current-head source, unique ancestry, applicable exact-head CI and independent review remain incomplete for many branches. Keep pending branches in the existing coding-review section; re-review any branch whose head advances.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+1. Continue the macOS/Linux platform boundary sequence by refreshing PR #55 and its dependent test PRs, then audit PR #56's synchronization test against the exact threat model. Do not mark the PR #54 rename-out issue resolved merely because a symlink-race test passes.
+2. Obtain the Windows failure details from run #47815098674 before treating PR #54 validation as complete; rerun after a concrete fix if needed.
+3. Continue the remaining 201-branch coding-review backlog and retain **All branches reviewed: NO** until each branch meets current-head source, ancestry, CI-applicability and independent-review requirements.
