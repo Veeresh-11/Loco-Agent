@@ -1343,3 +1343,243 @@ The earlier execution note incorrectly described the `read_file_variant` / `run_
 
 **Execution result:** PR #182 scoped coding review completed; actionable fixture/coverage finding posted as comment #7473463772. PRs #177/#178 current source checked; exact-head CI and ancestry remain blockers. Branch pagination is incomplete; **All branches reviewed: NO.** No PR was merged/closed, no branch deleted, and no production write, patch, command, approval-grant or execution-token capability was enabled.
 
+## Execution update — 2026-12-07 (continued coding review and complete branch inventory)
+
+### Branch inventory and review completion status
+- Re-enumerated the repository branch search to completion: page 1 = 100, page 2 = 100, page 3 = 0 and no further cursor. **200 branch refs total**, including `main`; **199 non-main branches** remain in the audit inventory below.
+- **All branches reviewed: NO.** Some branches have scoped PR reviews recorded, but that does not equal a full branch review. Each non-main branch still needs its current SHA, unique commit/tree delta, PR association and current/stale status, exact-head CI, prior review applicability, dependency/stack relationship, and keep/close/delete recommendation checked. No branch is to be deleted merely because it lacks a current PR.
+- The earlier 194-branch census in this file is superseded by this complete 200-ref census. Branch search returned exactly 200; no page-3 results remain.
+- The complete non-main branch backlog is listed here so none are silently omitted:
+
+### Unreviewed / not fully audited branch backlog (199 refs)
+- `architecture/action-contracts` — full exact-head code review/classification pending
+- `architecture/polyglot-foundation` — full exact-head code review/classification pending
+- `build/authority-native-artifact-matrix` — full exact-head code review/classification pending
+- `ci/automated-quality-gates` — full exact-head code review/classification pending
+- `ci/enforce-immutable-authority-action-pins` — full exact-head code review/classification pending
+- `ci/lock-authority-cargo-dependencies` — full exact-head code review/classification pending
+- `ci/native-filesystem-platform-matrix` — full exact-head code review/classification pending
+- `ci/pin-authority-workflow-actions` — full exact-head code review/classification pending
+- `ci/pin-rust-toolchain-version` — full exact-head code review/classification pending
+- `ci/pin-rust-toolchain-version-reconciled` — full exact-head code review/classification pending
+- `ci/rust-core-tests` — full exact-head code review/classification pending
+- `ci/ubuntu-version-matrix` — full exact-head code review/classification pending
+- `ci/vsix-package-boundary` — full exact-head code review/classification pending
+- `consolidation/validated-feature-stack` — full exact-head code review/classification pending
+- `contract/workspace-read-request-v1` — full exact-head code review/classification pending
+- `design/approval-snapshot-binding-v1` — full exact-head code review/classification pending
+- `design/authenticated-approval-boundary` — full exact-head code review/classification pending
+- `design/authority-approval-binding-v1` — full exact-head code review/classification pending
+- `design/authority-approval-issue-consume-contract` — full exact-head code review/classification pending
+- `design/authority-workspace-protocol-v1` — full exact-head code review/classification pending
+- `design/runtime-security-decision-freshness-v1` — full exact-head code review/classification pending
+- `design/rust-authority-snapshot-integration` — full exact-head code review/classification pending
+- `design/rust-handle-relative-write-commit-v1` — full exact-head code review/classification pending
+- `design/rust-sidecar-stdio-protocol` — full exact-head code review/classification pending
+- `design/secure-workspace-read-acquisition` — full exact-head code review/classification pending
+- `docs/accurate-capabilities-and-limitations` — full exact-head code review/classification pending
+- `docs/authority-attestation-verification-readiness` — full exact-head code review/classification pending
+- `docs/authority-runtime-verification-contract` — full exact-head code review/classification pending
+- `docs/complete-typescript-operation-inventory` — full exact-head code review/classification pending
+- `docs/local-storage-ipc-security-boundary` — full exact-head code review/classification pending
+- `docs/macos-firmlink-xnu-security-audit` — full exact-head code review/classification pending
+- `docs/macos-volume-boundary-validation` — full exact-head code review/classification pending
+- `docs/native-filesystem-roadmap-status-2026-11-24` — full exact-head code review/classification pending
+- `docs/project-progress-tracker` — full exact-head code review/classification pending
+- `docs/protocol-v2-production-integration-gap` — full exact-head code review/classification pending
+- `docs/reconcile-project-roadmap-2026-11-24` — full exact-head code review/classification pending
+- `docs/release-status-readme-accuracy` — full exact-head code review/classification pending
+- `docs/roadmap-snapshot-approval-status-2026-11-24` — full exact-head code review/classification pending
+- `docs/tracker-mainline-reconciliation` — full exact-head code review/classification pending
+- `docs/typescript-privileged-operation-inventory` — full exact-head code review/classification pending
+- `docs/update-authority-roadmap-stages` — full exact-head code review/classification pending
+- `docs/windows-nt-ffi-sdk-audit` — full exact-head code review/classification pending
+- `feat/macos-bulk-firmlink-preflight` — full exact-head code review/classification pending
+- `feat/macos-bulk-firmlink-preflight-rebase` — full exact-head code review/classification pending
+- `feat/macos-firmlink-runtime-capability` — full exact-head code review/classification pending
+- `feat/real-streaming-provider-tests` — full exact-head code review/classification pending
+- `feat/retrieval-evaluation-baseline` — full exact-head code review/classification pending
+- `feat/rust-sidecar-stdio-server` — full exact-head code review/classification pending
+- `feat/safe-patch-preview-rollback` — full exact-head code review/classification pending
+- `feat/typescript-rust-sidecar-client` — full exact-head code review/classification pending
+- `fix/approval-registration-generation-lifecycle` — full exact-head code review/classification pending
+- `fix/audit-event-contract-parity` — full exact-head code review/classification pending
+- `fix/authority-action-pin-validation-checkout` — full exact-head code review/classification pending
+- `fix/canonical-proposal-id-validation` — full exact-head code review/classification pending
+- `fix/linux-snapshot-exact-read-length` — full exact-head code review/classification pending
+- `fix/macos-diagnostic-probe-record-bounds` — full exact-head code review/classification pending
+- `fix/macos-diagnostic-probe-record-bounds-v2` — full exact-head code review/classification pending
+- `fix/native-filesystem-fixture-cleanup` — full exact-head code review/classification pending
+- `fix/native-filesystem-fixture-teardown-verification` — full exact-head code review/classification pending
+- `fix/protocol-v21-fail-stop-contract` — full exact-head code review/classification pending
+- `fix/retrieval-evaluation-dedup` — full exact-head code review/classification pending
+- `fix/rust-authority-duplicate-json-key-rejection` — full exact-head code review/classification pending
+- `fix/rust-authority-json-member-budgets` — full exact-head code review/classification pending
+- `fix/security-decision-required-message` — full exact-head code review/classification pending
+- `fix/snapshot-pre-acquisition-freshness` — full exact-head code review/classification pending
+- `fix/typescript-portable-path-c1-controls` — full exact-head code review/classification pending
+- `fix/typescript-sidecar-ci-scope` — full exact-head code review/classification pending
+- `fix/typescript-sidecar-proposal-binding-and-json-duplicates` — full exact-head code review/classification pending
+- `fix/v2-relative-path-byte-limit` — full exact-head code review/classification pending
+- `fix/v21-raw-json-parser-integration` — full exact-head code review/classification pending
+- `fix/windows-ffi-abi-push-trigger` — full exact-head code review/classification pending
+- `hardening-path-boundary-tests` — full exact-head code review/classification pending
+- `impl/authority-approval-protocol-v21-rebased` — full exact-head code review/classification pending
+- `impl/authority-approval-protocol-v21` — full exact-head code review/classification pending
+- `impl/authority-approval-registration-binding` — full exact-head code review/classification pending
+- `impl/authority-protocol-v2-dtos` — full exact-head code review/classification pending
+- `impl/authority-protocol-v2-session-state` — full exact-head code review/classification pending
+- `impl/typescript-authority-protocol-v2-client` — full exact-head code review/classification pending
+- `integration/approval-retention-reconciled` — full exact-head code review/classification pending
+- `integration/approval-sqlite-bounds-reconciled` — full exact-head code review/classification pending
+- `integration/security-decision-contract-resolved` — full exact-head code review/classification pending
+- `integration/snapshot-approval-native-stack` — full exact-head code review/classification pending
+- `investigate/macos-apfs-volume-identity` — full exact-head code review/classification pending
+- `investigate/macos-fcntl-nofirmlink` — full exact-head code review/classification pending
+- `investigate/macos-firmlink-native-records` — full exact-head code review/classification pending
+- `investigate/macos-stat-firmlink-flags` — full exact-head code review/classification pending
+- `security/action-approval-binding` — full exact-head code review/classification pending
+- `security/approval-monotonic-deadlines` — full exact-head code review/classification pending
+- `security/approval-snapshot-binding` — full exact-head code review/classification pending
+- `security/approval-store-concurrent-consumption` — full exact-head code review/classification pending
+- `security/approval-store-input-bounds` — full exact-head code review/classification pending
+- `security/audit-event-contract-validation` — full exact-head code review/classification pending
+- `security/authority-build-provenance-attestations` — full exact-head code review/classification pending
+- `security/azure-identity-4131-msal51-node20-candidate` — full exact-head code review/classification pending
+- `security/azure-identity-4141-msal71-candidate` — full exact-head code review/classification pending
+- `security/azure-msal-uuid-remediation` — full exact-head code review/classification pending
+- `security/azure-node20-compatible-candidate` — full exact-head code review/classification pending
+- `security/bound-approval-challenge-cache` — full exact-head code review/classification pending
+- `security/bounded-filesystem-ops` — full exact-head code review/classification pending
+- `security/brace-expansion-node20-candidate` — full exact-head code review/classification pending
+- `security/canonical-action-digest-v1` — full exact-head code review/classification pending
+- `security/controlled-write-design` — full exact-head code review/classification pending
+- `security/cross-language-contract-verification` — full exact-head code review/classification pending
+- `security/fifo-snapshot-rejection-test` — full exact-head code review/classification pending
+- `security/glob-minimatch-node20-candidate` — full exact-head code review/classification pending
+- `security/invalidate-approval-challenges-on-restart` — full exact-head code review/classification pending
+- `security/isolate-vsce-node22-toolchain` — full exact-head code review/classification pending
+- `security/linux-intermediate-directory-race-tests` — full exact-head code review/classification pending
+- `security/linux-no-mount-crossing` — full exact-head code review/classification pending
+- `security/linux-openat2-acquisition-design` — full exact-head code review/classification pending
+- `security/linux-openat2-snapshot-adapter` — full exact-head code review/classification pending
+- `security/linux-root-handle-acquisition` — full exact-head code review/classification pending
+- `security/linux-snapshot-adversarial-tests` — full exact-head code review/classification pending
+- `security/macos-apfs-filesystem-admission` — full exact-head code review/classification pending
+- `security/macos-firmlink-volume-identity` — full exact-head code review/classification pending
+- `security/macos-handle-snapshot-adapter` — full exact-head code review/classification pending
+- `security/msal-uuid-11-node20-candidate` — full exact-head code review/classification pending
+- `security/native-filesystem-api-review` — full exact-head code review/classification pending
+- `security/native-workspace-adapter-factory-v1` — full exact-head code review/classification pending
+- `security/nonblocking-snapshot-open` — full exact-head code review/classification pending
+- `security/npm-audit-report` — full exact-head code review/classification pending
+- `security/npm-lockfile-reconciliation` — full exact-head code review/classification pending
+- `security/npm-semver-remediation` — full exact-head code review/classification pending
+- `security/patch-proposal-validation` — full exact-head code review/classification pending
+- `security/persistent-approval-replay-store` — full exact-head code review/classification pending
+- `security/persistent-approval-retention` — full exact-head code review/classification pending
+- `security/platform-authenticator-review` — full exact-head code review/classification pending
+- `security/portable-invalid-character-tests` — full exact-head code review/classification pending
+- `security/portable-snapshot-path-hardening` — full exact-head code review/classification pending
+- `security/random-approval-challenge-nonce` — full exact-head code review/classification pending
+- `security/reject-hardlinked-snapshot-targets` — full exact-head code review/classification pending
+- `security/remove-unused-uuid` — full exact-head code review/classification pending
+- `security/rust-audit-event-dto` — full exact-head code review/classification pending
+- `security/rust-core-policy-prototype` — full exact-head code review/classification pending
+- `security/rust-owned-approval-clock` — full exact-head code review/classification pending
+- `security/rust-workspace-path-validation` — full exact-head code review/classification pending
+- `security/rust-workspace-registry-v1` — full exact-head code review/classification pending
+- `security/security-decision-contract-alignment` — full exact-head code review/classification pending
+- `security/semver-safe-audit-remediation` — full exact-head code review/classification pending
+- `security/semver-safe-transitive-audit-remediation` — full exact-head code review/classification pending
+- `security/shared-portable-path-validator` — full exact-head code review/classification pending
+- `security/snapshot-adapter-request-integration` — full exact-head code review/classification pending
+- `security/snapshot-bound-approval-store-v1` — full exact-head code review/classification pending
+- `security/snapshot-capture-request` — full exact-head code review/classification pending
+- `security/snapshot-capture-trust-boundary-audit` — full exact-head code review/classification pending
+- `security/snapshot-contract-builder` — full exact-head code review/classification pending
+- `security/snapshot-identity-captured-length` — full exact-head code review/classification pending
+- `security/snapshot-mutation-detection` — full exact-head code review/classification pending
+- `security/snapshot-mutation-detection-tests` — full exact-head code review/classification pending
+- `security/snapshot-payload-validation` — full exact-head code review/classification pending
+- `security/snapshot-rename-race-assert-success` — full exact-head code review/classification pending
+- `security/snapshot-rename-race-tests` — full exact-head code review/classification pending
+- `security/sqlite-storage-bounds` — full exact-head code review/classification pending
+- `security/strict-unified-diff-validation` — full exact-head code review/classification pending
+- `security/typescript-eslint-v7-remediation` — full exact-head code review/classification pending
+- `security/typescript-eslint-v8-remediation` — full exact-head code review/classification pending
+- `security/typescript-operation-regression-gate` — full exact-head code review/classification pending
+- `security/windows-bounded-file-snapshot` — full exact-head code review/classification pending
+- `security/windows-ffi-x64-abi` — full exact-head code review/classification pending
+- `security/windows-file-id-info` — full exact-head code review/classification pending
+- `security/windows-native-root-prototype` — full exact-head code review/classification pending
+- `security/windows-ntfs-allowlist` — full exact-head code review/classification pending
+- `security/windows-path-validation-cases` — full exact-head code review/classification pending
+- `security/windows-root-handle-acquisition-gate` — full exact-head code review/classification pending
+- `security/windows-root-handle-proof` — full exact-head code review/classification pending
+- `security/windows-snapshot-acquisition-design` — full exact-head code review/classification pending
+- `security/windows-superscript-device-names` — full exact-head code review/classification pending
+- `security/workspace-snapshot-adapter-contract` — full exact-head code review/classification pending
+- `security/workspace-snapshot-adapter-research` — full exact-head code review/classification pending
+- `security/workspace-snapshot-contract-v1` — full exact-head code review/classification pending
+- `test/authority-artifact-verification-contract` — full exact-head code review/classification pending
+- `test/authority-v2-adversarial-handler` — full exact-head code review/classification pending
+- `test/canonical-action-digest-edge-vectors` — full exact-head code review/classification pending
+- `test/linux-bind-mounted-workspace-root` — full exact-head code review/classification pending
+- `test/linux-distinct-filesystem-mount-boundary` — full exact-head code review/classification pending
+- `test/linux-real-bind-mount-boundary` — full exact-head code review/classification pending
+- `test/linux-tmpfs-mount-boundary` — full exact-head code review/classification pending
+- `test/linux-tmpfs-workspace-root` — full exact-head code review/classification pending
+- `test/macos-15-firmlink-matrix` — full exact-head code review/classification pending
+- `test/macos-26-intel-firmlink-matrix` — full exact-head code review/classification pending
+- `test/macos-bulk-record-parser-hardening` — full exact-head code review/classification pending
+- `test/macos-bulk-record-parser-hardening-v2` — full exact-head code review/classification pending
+- `test/macos-diagnostic-c-record-fixtures` — full exact-head code review/classification pending
+- `test/macos-firmlink-extended-bulk-evidence` — full exact-head code review/classification pending
+- `test/macos-firmlink-volume-boundary` — full exact-head code review/classification pending
+- `test/macos-intermediate-directory-swap-race` — full exact-head code review/classification pending
+- `test/macos-nested-apfs-mount-boundary` — full exact-head code review/classification pending
+- `test/macos-nested-firmlink-preflight` — full exact-head code review/classification pending
+- `test/macos-nested-system-data-mappings` — full exact-head code review/classification pending
+- `test/macos-openat-resolve-beneath-firmlink` — full exact-head code review/classification pending
+- `test/windows-final-file-mutation-race` — full exact-head code review/classification pending
+- `test/windows-intermediate-reparse-race` — full exact-head code review/classification pending
+- `test/windows-junction-race-retry` — full exact-head code review/classification pending
+- `test/windows-obj-dont-reparse-runtime-probe` — full exact-head code review/classification pending
+- `test/windows-preexisting-share-conflict` — full exact-head code review/classification pending
+- `test/windows-real-volume-mountpoint` — full exact-head code review/classification pending
+- `test/windows-sdk-abi-probe` — full exact-head code review/classification pending
+- `test/windows-symlink-reparse-coverage` — full exact-head code review/classification pending
+- `test/windows-volume-mountpoint-coverage` — full exact-head code review/classification pending
+
+### PR #182 — canonical digest fixture coverage follow-up
+- PR head advanced to `76b6769c2eb6f24caf9bd0be1694402bccd3d7c6` by commit `76b6769c2eb6f24caf9bd0be1694402bccd3d7c6`.
+- Removed the redundant `run_command_variant` fixture alias that duplicated `empty_argument_list`; expanded `distinctPairs` to explicitly compare all three action tags pairwise: read_file/propose_patch, read_file/run_command and propose_patch/run_command.
+- This is a fixture-clarity and coverage-completeness improvement, not a defect in the digest algorithm or a collision in the original distinct read_file/run_command pair. The v1 encoding and all expected digests remain unchanged.
+- Change and status were recorded in `docs/security/CONTROLLED_WRITE_DESIGN.md` on the PR branch (commit `2f7b205be6a4ac48047651f38be835cdbf4de79c`) and PR comment #7473525349.
+- Exact-head Contract Validation, TypeScript CI and Rust Core Tests are still pending/unverified for the new head. PR #182 remains draft/open, diverged 36 ahead / 10 behind its declared parent, non-mergeable, and without independent approval.
+
+### PR #192 — Rust parser resource budgets: current status
+- Current head: `bfe531021fa9f5b8ed942acff8263a9fdbdaf663`. Its two commits after the previously tested code head `32a9fc5a71a27746508255e61d3292f393bed4e9` are documentation-only; compare confirms no source files changed in those two commits.
+- Re-fetched current Rust source confirms 4,096 per-object members, 16,384 total object members, 16,384 total array elements, checked increments, 128-level nesting, and the 12 MiB frame ceiling. Exact/over boundary tests and sibling/array positive controls are present.
+- The implementation code head `ca35beaf5ca31972c13d1b06c74f2d1c34c9db19` was validated by Rust Core Tests #47632410388 (9/9), Contract Validation #47632410312 and Native Artifact Builds #47632410336; the documented source successor `32a9fc5a71a27746508255e61d3292f393bed4e9` includes those tests. The latest two commits are documentation-only. Do not mislabel the latest docs-only head as a separately rerun code CI.
+- PR #192 is exactly 3 commits ahead / 0 behind its declared PR #178 parent head `c8635b95ce55343e0e03b06c174db0ea336de8a1`; however the PR remains draft/non-mergeable because its parent stack still requires reconciliation with the live authority parent and independent security review.
+
+### PR #196 — protocol v2.1 shared parser integration review
+- Reviewed exact current head `8d5b708fc705dda606571b08d8d978a5fd93d535` and recorded scoped review comment #7473525950.
+- No new blocking defect found in the scoped parser integration. The initial frame is scanned before version dispatch, request-ID extraction, Value construction and DTO deserialization. All later v2.0 and v2.1 frames use the same strict scanner.
+- Confirmed decoded duplicate-key checks, nested traversal, 128-level nesting, 4,096 per-object members, 16,384 total object members, 16,384 total array elements, checked arithmetic, trailing-input rejection and 12 MiB frame bound. Tests cover duplicate/escaped keys, nested action duplicates, sibling/array positive controls, exact/over budgets and v2.1 fail-stop subprocess behavior.
+- Exact current-head Rust Core Tests passed all 9 platform jobs and Contract Validation passed. No TypeScript CI result is claimed for this Rust-only change.
+- Current review record was added to `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on the PR branch (commit `fbe72fb23eda8c94a2f0e8ab0f62aeeca7759324`). PR #196 remains draft/open; no formal review submissions or independent security approval are present. Parent PR #195 stack and independent review remain open gates.
+
+### Corrected coding-review order
+1. **PR #182:** run exact-head Contract Validation, TypeScript Node 20/22 CI, Node 24 vector tests, Python tests and Rust Core Tests after the fixture change; then reconcile its 36-ahead/10-behind ancestry.
+2. **PR #192 / #178:** preserve the member/array budget implementation from #192; independently reconcile the #178 parent stack and confirm exact tested source ancestry; request independent security review.
+3. **PR #196 / #195:** review fail-stop semantics and combined v2.1 dispatcher tree independently; exact Rust/Contract checks are green, but parent-stack reconciliation and independent approval remain.
+4. **PR #183:** next code review — required message/expiry schema and Rust serializer/deserializer behavior, including missing/empty/over-limit and Unicode boundary cases; verify exact-head CI.
+5. Continue the 199-branch audit backlog above; mark individual refs reviewed only after exact-head review and evidence are recorded.
+6. Finish independent native filesystem, dependency, approval and integration reviews. Run the secondary audit only after all task work and branch classification are complete. Merge/close/delete only after that audit.
+
+**Execution result:** PR #182 fixture refinement committed and documented; PR #196 current-head scoped review completed and documented; PR #192 current source and prior exact-code CI reconciled. Full branch inventory is now 200 refs, with 199 non-main branches explicitly queued. **All branches reviewed: NO.** No PR was merged/closed, no branch was deleted, and no privileged write, patch, command, approval-grant or execution-token capability was enabled.
+
+
