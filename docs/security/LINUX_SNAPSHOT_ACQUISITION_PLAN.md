@@ -60,3 +60,20 @@ PR #55 (`security/linux-intermediate-directory-race-tests`) adds an adversarial 
 **Required follow-up:** add deterministic coordination that holds the outside symlink in place while capture is attempted and asserts fail-closed behavior; additionally make the stress phase prove reader/writer overlap (for example with explicit phase signaling and an observed-overlap assertion). Preserve the outside sentinel assertion and validate successful captures/digests. A deterministic test must not depend only on scheduler luck.
 
 **Validation evidence:** exact-head Rust Core Tests run #45173309705 passed on Ubuntu, macOS, and Windows; Contract Validation run #45173309746 passed. The Linux-only test executes on the Linux runner; the other platform jobs provide target compile/test coverage. No independent review submissions or inline review threads were present when inspected. CI success does not resolve the test determinism finding. PR #55 remains draft/open and is not accepted for merge.
+
+
+
+## Deterministic overlap review — PR #55 — 2026-12-07
+
+The earlier two-party Barrier stress test did not prove that a capture attempt occurred while the outside symlink was installed. A fast writer or delayed reader could let all 200 swaps finish before the first capture, so the test could pass without exercising the intended pathname state.
+
+Source/test commit `91c473257506bba847bbeffb1a27c2460bfae4f5` replaces that scheduler-dependent sequence with an explicit two-channel handshake for each of 200 swaps:
+- The writer renames the real intermediate directory, installs the outside symlink, and signals the iteration.
+- The writer keeps the symlink installed while waiting for the reader acknowledgement.
+- The reader captures only after receiving the installed-phase signal and requires `AcquisitionFailed`; any successful capture while the symlink is present fails the test.
+- The writer removes the symlink and restores the original directory only after the reader acknowledges.
+- After all iterations, the test verifies the original in-workspace bytes and snapshot digest are still readable.
+
+This gives 200 observed capture attempts while the outside symlink is definitely installed, rather than relying on scheduling. It is still a bounded adversarial test of the existing `openat2(BENEATH | NO_SYMLINKS | NO_MAGICLINKS)` path-resolution boundary, not proof of atomic content snapshots or universal race resistance. Production adapter code is unchanged.
+
+Exact-head Rust Core Tests and Contract Validation for `91c4732...` are pending. Keep PR #55 draft until both workflows pass and the adversarial test is independently reviewed. No production write/approval/command capability is added.
