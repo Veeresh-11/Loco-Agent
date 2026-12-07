@@ -154,3 +154,17 @@ Reviewed exact current head `986869376713bebb748a95d693a01145d47529c5`.
 
 Scoped review comment #7473624256. Keep PR #194 draft/open pending parent-stack audit and independent security review.
 
+
+
+## Current-head independent scoped review — PR #194 — 2026-12-07
+
+Reviewed the complete five-file PR diff at exact current head `3bfe868bdf31ba7f33df9342a24f6373dda007ba`.
+
+- The registration generation is minted inside Rust, stored alongside the adapter, kept distinct from the wire handle, and resolved only for a live handle. Issue/consume/revoke hash and bind that generation; no generation ID is accepted from IPC.
+- The same-root integration regression now keeps the original registration live while a second registration is created, rejects the old challenge against the second handle, then proves the old challenge remains consumable through the original handle. This isolates generation binding from explicit revoke cleanup.
+- Explicit revoke performs challenge deletion before adapter removal; a storage error retains the adapter. The SQLite trigger regression checks rollback and continued challenge usability. EOF and graceful shutdown use transactional cleanup. The handler remains sequential, so no concurrent revoke/consume atomicity claim is made.
+- No blocking defect was confirmed in this scoped diff. Remaining caveat: `invalidate_all_registrations` commits row deletion before pruning the process-global monotonic-deadline map; if that mutex is poisoned, cleanup returns an error after persisted challenges are already deleted. This is fail-closed for challenge use, but the process exits on EOF/shutdown and no availability guarantee is made for poisoned process state. This is not a reason to enable concurrency.
+- Exact-current-head Rust Core Tests [#47762438018](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47762438018) passed all nine configured Linux/macOS/Windows jobs; Contract Validation [#47762438013](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47762438013) passed. Push-event lookup returned no runs; the exact-SHA pull_request runs are the validation evidence.
+- The declared parent compare is 18 ahead / 0 behind with the merge base equal to the declared base. This establishes declared-base ancestry only, not integration into main. GitHub reports mergeable=true. No formal review submissions or inline review threads exist; this is a scoped review, not independent approval.
+
+**Disposition:** keep PR #194 draft/open pending independent security review and parent-stack reconciliation. Durable-store lifecycle, authenticated human approval, concurrent handler semantics, authorization, and privileged execution remain separate gates. No privileged operation is enabled.
