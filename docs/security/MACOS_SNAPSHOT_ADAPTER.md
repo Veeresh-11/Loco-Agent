@@ -61,3 +61,17 @@ The sidecar advertises `macos_attr_cmnex_nofirmlinkpath` only when the extended 
 The extended attribute query is a metadata/path query performed before the adapter opens the child descriptor; it does not acquire the target file descriptor or read target content. Kernel path resolution still evaluates the requested directory entry, so this is not a claim that the kernel performs no vnode/name-cache traversal.
 
 The tested System/Data firmlinks are real APFS firmlinks. A same-volume nested-firmlink fixture is not available on the hosted runner; supported macOS versions/filesystems, sandbox profiles, long-path limits and independent security review remain release gates. The path attribute supplements, and does not replace, handle-relative opens, post-open descriptor comparison, `f_fsid` checks, or metadata revalidation.
+
+## Scoped review — libc-supported bulk attributes — 2026-12-07
+
+Reviewed the exact unique source commit at branch head bf2d918a761f8b2ef5f93316674f293a63046e80. The commit changes only macos_snapshot_adapter.rs.
+
+- Replaces the attempted ATTR_CMN_ERROR request with the libc-supported ATTR_CMN_FLAGS attribute set, and removes the matching per-record error-field offset parse.
+- The parser still requires the matching record to return ATTR_CMN_NAME, ATTR_CMN_FLAGS and ATTR_CMNEXT_NOFIRMLINKPATH; it checks the bounded attrreference offsets/lengths, NUL terminators, absolute path and exact parent/name path equality before accepting the entry.
+- The fixed-width flags field remains accounted for before reading the no-firmlink path attrreference. The removed error-field offset is no longer part of the requested attribute layout.
+- No blocking defect was confirmed in this narrow source delta. No test file was changed, so there is no new regression specifically proving the returned-attribute layout with the supported libc constants.
+- Exact-head checks: GitGuardian passed; Rust jobs for macOS, Windows and Ubuntu and Contract Validation were cancelled. No passing platform or contract validation is claimed.
+- The branch is one commit ahead / zero behind its immediate parent f26dba53f6558a2345ae14c90b440e93951ba482, but is 17 commits behind the related feat/macos-bulk-firmlink-preflight branch. It is a stale side branch, not a clean integration candidate. No matching PR or independent review is present.
+
+Disposition: scoped source delta reviewed with no blocker confirmed; keep the branch unmerged pending a parser-layout regression, complete exact-head CI, reconciliation with the 17-commit-ahead related branch and independent macOS filesystem security review. This does not establish firmlink-safe resolution beyond the tested macOS configurations or grant filesystem write authority.
+
