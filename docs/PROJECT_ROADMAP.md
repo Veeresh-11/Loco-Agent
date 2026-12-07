@@ -1659,3 +1659,9 @@ The earlier execution note incorrectly described the `read_file_variant` / `run_
 
 **Current next action:** run exact-head Rust Core Tests and Contract Validation on PR #183's new code head. If green, proceed to the next unreviewed feature branch/PR from the 199-ref backlog; do not merge or close anything before the final secondary audit.
 
+### PR #183 post-remediation validation checkpoint
+- Source implementation head: `dbcc168071e3e2eae45ddb565398a41d5b3dc023`; current PR head: `3edde31c91efdcd8a2c9fff9560aa435ee9f3743`.
+- Compare confirms the one commit after the source head changes only `docs/security/CONTROLLED_WRITE_DESIGN.md`; the Rust source/test code is unchanged.
+- Exact source-head workflow lookup shows only GitGuardian Security Checks succeeded. No Rust Core Tests or Contract Validation run is present for the remediation commit. The documentation-only successor also has no PR/push workflow run.
+- **Status:** conditional validation fix committed, but uncompiled/unverified by CI. Do not mark PR #183 complete until Rust Core Tests and Contract Validation pass on `dbcc168...` or a later code-equivalent head. PR remains draft/non-mergeable; independent review and ancestry reconciliation remain open.
+
