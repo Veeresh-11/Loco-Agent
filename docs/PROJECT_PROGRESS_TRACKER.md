@@ -3662,7 +3662,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/typescript-operation-regression-gate` — reconcile current head/review record
 - `security/windows-bounded-file-snapshot` — PR #53 source reviewed at `d9a0692ef8733891a7ad584c6cabf9459a32d8cc` (source blob `c1798f11caf09b125a59f4546f42a10b56802391)); latest PR head `b1c760a9be69f7dcdc884c44b36f3847961e52b1` is a docs-only successor (source blob unchanged); x86_64 gate, ABI layout assertions, FILE_ID_INFO sentinel rejection, NTFS handle admission, handle-relative bounded capture, hard-link/reparse/type checks, metadata comparison and snapshot digest verified; no exact-head CI/status on either source or docs head; live base divergence 38 ahead / 19 behind (merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc)); OBJ_DONT_REPARSE contract and independent Windows-native review remain blockers
 - `security/windows-ffi-x64-abi` — PR #64 scoped exact-head review at `91e9dd335f020caa30df5d9206c465202c574027`; x86_64-only guard and x64 repr(C) size/alignment/offset assertions reviewed; Rust Core Tests 3/3 and Contract Validation passed (`47471799463`, `47471799466`); PR stack 4 ahead / 0 behind declared base; no formal review; independent SDK/FFI approval and full branch ancestry audit pending
-- `security/windows-file-id-info` — PR #66 scoped exact-head review `f79c1c381ce0ac2657373b0ad7927c103bd885be`; 7 ahead / 0 behind #65 code head `6b101dee9dcad77d048812c2311b4970c15f5030`; FILE_ID_INFO 64-bit volume serial + 128-bit file ID, no legacy fallback, fail-closed query; Rust Core Tests `45182566472` passed Windows/macOS/Ubuntu and Contract Validation `45182566468` passed; independent SDK/FFI review and full stack audit pending
+- `security/windows-file-id-info` — PR #66 source reviewed at `20f4a792a407835d07bc76b093b4c3406e4d7598`; latest docs-inclusive PR head `f6687262e6040fe300e3a04e82b1f9cd47c7b24e`; FILE_ID_INFO uses 64-bit volume serial + full 128-bit ID, rejects zero/all-0xFF sentinels before identity construction, no legacy fallback; native same/different-file test present; exact-head CI/status absent; live #65 parent comparison 11 ahead / 2 behind at source head, diverged at `6b101dee9dcad77d048812c2311b4970c15f5030`; independent SDK/FFI review pending
 - `security/windows-native-root-prototype` — scoped source review + exact-head Rust/Contract CI green at `a011062146f225b095d70f371c58d6fb30e47db4`; Windows VHDX selected-root test and cleanup passed; independent FFI/full ancestry review pending
 - `security/windows-ntfs-allowlist` — scoped source review `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`; handle-bound NTFS admission; Rust/Contract CI green (`47469226643` / `47469226646`); non-NTFS native test and independent FFI/full ancestry review pending
 - `security/windows-path-validation-cases` — reconcile current head/review record
@@ -7152,3 +7152,26 @@ Compared both parser branches and the live parent from their common merge base 4
 
 
 - Live parent recheck after the PR #65 documentation-only commit: 5 ahead / 5 behind, status diverged, merge base `624a106af15542a7863f10a04a38d5e550c1c28c`; GitHub still reports PR #65 non-mergeable.
+
+
+## Execution update — 2026-12-07: PR #66 FILE_ID_INFO sentinel validation current-head review
+
+- Continued the Windows identity dependency selected after PR #65. Re-fetched PR #66 exact source head `20f4a792a407835d07bc76b093b4c3406e4d7598`, declared base `6b101dee9dcad77d048812c2311b4970c15f5030`; PR remains open/draft, GitHub mergeable=false.
+- Reviewed the complete three-file diff. It uses `GetFileInformationByHandleEx(FileIdInfo)`, the x64 24-byte layout assertions, 64-bit volume serial and full 128-bit file ID; query failures fail closed and no legacy file-index fallback exists. The source validates the 16-byte identifier before constructing `WindowsFileIdentity`, rejecting all-zero and all-`0xFF` sentinels with `InvalidFileIdentity`.
+- Deterministic unit tests cover both sentinel values and a normal ID. The native NTFS test verifies repeat-open identity stability and distinct IDs for two different files. No new defect was found in this scoped identity/sentinel diff.
+- Exact-head `pull_request` and `push` workflow lookups returned no runs for `20f4a792...`; combined commit status returned no statuses. Historical runs #45182566472/#45182566468 and the earlier `d7e2dee...` commit are not exact-head evidence.
+- Declared-base comparison is 11 ahead / 0 behind. The current live parent branch `test/windows-preexisting-share-conflict` was `b496cd9d9da3a36f5196599193b8565a43a74be2`; comparison at the reviewed source head was 11 ahead / 2 behind, diverged at `6b101dee9dcad77d048812c2311b4970c15f5030`. GitHub reports non-mergeable. A git-enabled graph/resolved-tree audit is required before any history operation.
+- No formal reviews or inline threads exist. Independent Windows SDK/FFI/security review remains pending.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on PR #66 branch; documentation commit `f6687262e6040fe300e3a04e82b1f9cd47c7b24e`. Source code was not changed.
+- Disposition: source-level identity/sentinel remediation is present; scoped review complete, acceptance blocked pending exact-head Rust/Contract CI, live-parent ancestry reconciliation and independent native review. Keep PR #66 draft/open; no merge/close/rebase/cherry-pick/force update/branch deletion.
+
+### Branch review status
+
+- Latest full live-name census remains 201 unique branches, represented by 201 unique tracker inventory rows (zero missing, zero stale).
+- **All branches reviewed: NO.** The branch inventory is complete but many branch source heads, unique ancestry, applicable CI and independent review gates remain pending.
+
+### Next task
+
+1. Continue with the next Windows-native filesystem acceptance item: PR #67 / `security/windows-ntfs-allowlist`. Refresh exact head/base; review the handle-bound NTFS allowlist, volume identity, unsupported filesystem behavior and negative tests; inspect exact-head Rust/Contract CI and live-parent ancestry.
+2. Preserve PR #53's unresolved exact-head CI, `OBJ_DONT_REPARSE` contract and independent Windows-native review gates.
+3. Continue the 201-branch coding-review register; do not mark all branches reviewed until every live branch has current-head source, ancestry, applicable CI and independent-review evidence.
