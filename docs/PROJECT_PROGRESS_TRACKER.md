@@ -2948,7 +2948,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/windows-volume-mountpoint-coverage` | PR #60 scoped lexical/root-admission review completed; ordinary DOS/mounted-folder path rejected, but not a real mounted-folder resolver/traversal test; exact code-head Rust matrix + Contract Validation passed; full branch ancestry and independent review pending |
 | `ci/harden-rust-core-tests-workflow` | PR #199 code head `3a42f7adc73e49b398b9c7eadd910aabeb16e050` reviewed; current PR head `3b5425756305bf2408eaf1f93de77d3f3f9ec5d9` is a docs-only successor. Two-commit code successor to `c3fe531...` adds --locked to the macOS sidecar build; no other workflow/runtime changes. Verified immutable full-SHA actions, persist-credentials=false, Rust 1.100.0, nine-runner matrix and all nine Cargo test/build commands use --locked; recursive YAML validator checks both workflows but is PR-controlled. Exact-head Rust #47834611355 passed 9/9; Artifact Builds #47834611312 passed validator, four native builds and VSIX. Parent compare 5 ahead / 0 behind; main compare 516 ahead / 106 behind at merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. No formal reviews/threads; independent CI/security review pending; keep draft/open |
 | `ci/pin-rust-toolchain-version-reconciled` | Pending exact-head workflow review; reconcile pin source, workflow use, supply-chain integrity, exact-head CI and ancestry |
-| `design/runtime-security-decision-freshness-v1` | PR #198 exact-current-head design review completed at code/design head `1940a5fd980d00acbd3c4dc1d00395c3be850a8d`; latest review-note successor `cb50e0298e5837de041d157ea2e177000998402f` is docs-only. Single design file; no runtime code. Four blockers remain: process epoch lacks wire/parent generation binding; UTC and monotonic validity semantics conflict; freshness does not define one-shot consumption/replay; decision/challenge deadlines lack a shared Rust monotonic instant. Live parent `integration/security-decision-contract-resolved` is 6 ahead / 1 behind at merge base `5120d7de0354537ae329b0b4645160fdb18e9d9d`; current GitHub metadata mergeable=false. Against main 571 ahead / 106 behind. No functional runtime CI expected; no formal reviews/threads or independent policy/security approval. Keep draft/open and runtime implementation blocked |
+| `design/runtime-security-decision-freshness-v1` | PR #198 exact-current-head design review completed at code/design head `1940a5fd980d00acbd3c4dc1d00395c3be850a8d`; review-note successor `cb50e029...` is docs-only. Four blockers remain: process epoch lacks wire/parent generation binding; UTC and monotonic validity semantics conflict; freshness does not define one-shot consumption/replay; decision/challenge deadlines lack a shared Rust monotonic instant. Parent integration/security-decision-contract-resolved has advanced to `0d3e6c6b...`; PR #198 still needs live-parent compare refresh, no merge/rebase. No functional runtime CI expected; no formal reviews/threads or independent policy/security approval. Keep draft/open and runtime implementation blocked |
 | `design/rust-handle-relative-write-commit-v1` | Pending exact-head design/source review; inspect handle-relative commit semantics, atomicity, freshness, rollback and dependency gates |
 | `feat/typescript-rust-sidecar-client` | Pending exact-head source review; inspect IPC framing, DTO/error parity, timeout/cancel, process lifecycle and privileged-operation bypass paths |
 | `fix/approval-registration-generation-lifecycle` | PR #194 — scoped review recorded; current-head source, old-generation challenge isolation, registration/revocation lifecycle, exact-head CI, ancestry and independent review pending |
@@ -2968,7 +2968,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `fix/windows-ffi-abi-push-trigger` | Pending exact-head workflow review; verify push/PR triggers, Windows x64 ABI test invocation, path filters and exact-head evidence |
 | `integration/approval-retention-reconciled` | Pending exact-head integration review; verify retention policy, expiry under lock, bounded deletion, SQLite/WAL/SHM behavior and parent history |
 | `integration/approval-sqlite-bounds-reconciled` | PR #190 — scoped integration review recorded; standalone/current-head review, SQLite/WAL/SHM resource bounds, expiry after lock acquisition, retention parent history, exact-head CI and ancestry pending |
-| `integration/security-decision-contract-resolved` | PR #197 — pending exact-head integration review; verify DTO/handler/client parity, required-message semantics, stack dependencies, exact-head CI and no TypeScript bypass |
+| `integration/security-decision-contract-resolved` | PR #197 current source head `0d3e6c6b6bc0c435f06e4b7c953f5f5eec7bf976` (DTO blob `977feb1c4ecae2df0a03d85ebc081d07f48b272f`) reviewed; found and fixed Rust schema parity defect: approval_required could serialize without approvalChallenge, deny/allow could include it, and unknown outer/nested fields were accepted. Added structural validate checks, serde deny_unknown_fields and negative tests for conditional challenge, IDs/reason code/digest/timestamps. Docs updated in CONTROLLED_WRITE_DESIGN.md and RUST_SIDECAR_STDIO_PROTOCOL.md. Current PR head `79b42407...` is docs-only after code; exact Rust #47860784577, Contract #47860784731, TypeScript #47860784543 and Artifact Builds #47860784564 pending/in progress. Declared parent build/authority-native-artifact-matrix; compare 46 ahead / 0 behind at merge base `ed974bbd73d3a3725883bda62fef6e06ee722db8`. Runtime v2 handler still does not emit this DTO; timestamp format/trust/order, TTL, action digest binding and replay remain separate blockers. No formal review submissions/threads; independent security review pending; keep draft/open |
 | `test/canonical-action-digest-edge-vectors` | Pending exact-head test review; verify canonicalization edge vectors, cross-language parity and failure assertions |
 | `test/macos-diagnostic-c-record-fixtures` | Pending exact-head test review; inspect C-record fixtures, malformed/truncated records, overflow boundaries and native CI execution |
 | `test/macos-nested-system-data-mappings` | Pending exact-head test review; inspect nested mapping/firmlink cases, supported macOS matrix and expected fail-closed behavior |
@@ -7829,4 +7829,40 @@ Scoped source review complete; exact-head hosted CI passed, but privileged mount
 1. Poll Rust Core Tests #47859106129 until macOS completes; inspect logs for the same-device rename-out and intermediate-symlink regression names.
 2. Complete exact-head standalone PR #53 CI and Windows-native independent review/contract gates.
 3. Continue dependency-ordered review of remaining registered branches; PR #198 remains design-only and blocked until policy-owner decisions are made.
+
+
+
+## Execution update — 2026-12-07: PR #197 Rust decision-contract DTO parity defect found and corrected
+
+### Finding
+- Re-reviewed PR #197 current Rust DTO at source blob c651847... and found a concrete schema/DTO mismatch not covered by the prior scoped review: `SecurityDecisionContract::validate` only checked message length; the serializer could emit `approval_required` without `approvalChallenge`, or emit `deny`/`allow` with one. The prior test `required_expiry_is_serialized_and_optional_challenge_is_omitted` accidentally serialized the invalid case because its evaluation fixture returns ApprovalRequired. Serde also accepted unknown fields at both the outer decision and nested challenge despite schema `additionalProperties: false`.
+
+### Correction
+- Updated `core/loco-core/src/security_decision_contract.rs`:
+  - structural validation now checks contract version 1.0, bounded nonempty request/proposal/challenge identifiers, reason-code grammar, 2,000 Unicode-scalar message limit, nonempty timestamp strings, challenge digest format and conditional challenge presence;
+  - serialization and deserialization both enforce these rules;
+  - unknown outer and nested challenge fields are rejected;
+  - optional-challenge serialization test now uses an actual allow evaluation;
+  - added negative tests for challenge presence/absence, unknown fields, IDs/reason code/digest and empty timestamps.
+- Source commits: `32545a9985821803359a9f3c60c4cfa1c8568cc8` (validation and challenge parity), `11d56325b354ada478e979dc34de4abee68f3127` (validation-boundary docs), and `0d3e6c6b6bc0c435f06e4b7c953f5f5eec7bf976` (additional boundary tests). Latest source blob: `977feb1c4ecae2df0a03d85ebc081d07f48b272f`.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` at `000c4c05fc3ad2e0813162e7eae9128631e1154f` and `docs/architecture/RUST_SIDECAR_STDIO_PROTOCOL.md` at `79b42407f22c838912940476e0f65433d7c56bd2`.
+
+### Residual scope and CI
+- This is DTO/schema structural parity only. Rust does not parse RFC3339 timestamp syntax here, establish timestamp trust, enforce `issuedAt < expiresAt`, choose TTL, bind the digest to a canonical action, correlate the response to a live request, or prevent replay. The v1 DTO remains unused by the active protocol-v2 handler, which still emits the older five-field decision.
+- Exact-current-code-head workflows triggered for `0d3e6c6...`: Rust Core Tests #47860784577, Contract Validation #47860784731, TypeScript CI #47860784543 and Authority Native Artifact Builds #47860784564. At this update, Rust/Artifact were pending and Contract/TypeScript were in progress; no green result is claimed.
+- PR #197 is 46 ahead / 0 behind its declared parent build/authority-native-artifact-matrix at merge base `ed974bbd73d3a3725883bda62fef6e06ee722db8`; current PR head `79b424...` is documentation-only after code. PR remains draft/open; no formal review submission or inline thread; independent security review and stack ancestry remain pending.
+
+### Dependency consequence
+- PR #198's freshness design is downstream of this branch. Its four policy/design blockers remain open; the current PR #197 parent has now advanced. Reconcile PR #198 against the live parent deliberately, but do not rebase/merge without Git-enabled resolved-tree review.
+
+### Repository-wide status
+- Canonical coding-review register: 201 unique rows; live inventory: 201 unique branch names; zero missing, stale or duplicate rows.
+- **All branches reviewed: NO.** PR #197 has a scoped source correction under exact-head CI, not independent approval; PR #198 design remains blocked; PR #53/#54 still await final macOS/Windows and ancestry gates; other branches remain pending.
+- No PRs merged/closed; no branches deleted.
+
+### Next task
+1. Poll all four PR #197 workflows and inspect failed job logs before acceptance; update both security/protocol docs with exact results after completion.
+2. Poll PR #54 macOS run #47859106129 and inspect the two regression tests; do not claim the rename-out fix until macOS passes.
+3. Reconcile PR #198 with the new live PR #197 parent and keep its unresolved design decisions explicit.
+4. Continue the remaining live branch register in dependency order.
 
