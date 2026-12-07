@@ -823,3 +823,29 @@ The JSON Schema marks `issuedAt`, decision `expiresAt`, and approval-challenge `
 - PR #183 remains draft/open and diverged from its declared parent: 24 ahead / 10 behind the live artifact-matrix branch at the time of review. Do not merge until ancestry is reconciled.
 - No independent security approval is present. This is wire-schema parity only; no sender authentication, trusted-time semantics, request authorization, or privileged operation is introduced.
 
+## Exact-current-head scoped review — PR #183 — 2026-12-07
+
+Reviewed the complete PR #183 diff at current head `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681`, declared base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`.
+
+### Review result
+
+No blocking schema/Rust parity defect was confirmed in the inspected unique diff.
+
+- The Draft 2020-12 schema requires `contractVersion`, request/proposal identifiers, decision, reason code, message, issuedAt and expiresAt; it rejects unknown top-level properties.
+- The schema requires a challenge for `approval_required` and forbids it for `deny` and `allow`.
+- Rust's custom deserializer uses a closed wire DTO and calls the shared validator; custom serialization calls the same validator before emitting the camelCase representation. The shared validator enforces version `1.0`, 1–128 Unicode scalar values for request/proposal/challenge IDs, the ASCII reason-code pattern, 64 ASCII hexadecimal digest characters, the 2,000-scalar message bound, and the decision/challenge relationship.
+- Nested `ApprovalChallengeContract` denies unknown fields. Its challenge identifier and digest are checked by the shared validator.
+- Python tests use Draft 2020-12 validation with `FormatChecker`; Rust tests exercise inbound/outbound shape and constraint enforcement. The changed test patch covers message and expiry presence, message scalar boundaries, decision/challenge combinations and the expanded validation constraints.
+- Empty message remains intentionally valid: the schema and Rust enforce required presence and maximum length, not non-empty prose.
+- Timestamp values remain strings in Rust. JSON Schema format checking is consumer-side and requires a format checker; it is syntax validation only, not trusted-time semantics, ordering, freshness or authorization.
+
+### Remaining gates
+
+- Exact-head workflow lookups for `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681` returned no pull_request or push runs for Rust Core Tests or Contract Validation. Compilation and tests are therefore unverified at this head. Earlier green runs on older commits do not transfer.
+- The branch is 27 commits ahead / 0 behind its declared base, with merge base equal to the declared base. This does not reconcile the parent stack against the live feature history or prove integration into main. PR metadata reports `mergeable=false`.
+- One author-associated COMMENT review exists; no independent review submission or inline review thread was returned.
+- The PR's own security boundary remains wire-contract parity only. It does not authenticate senders, establish trusted time, correlate decisions with requests/proposals, or authorize privileged operations.
+
+### Disposition
+
+Scoped source/schema/test review completed for the current PR diff; no blocker confirmed in that narrow scope. Exact-head CI, parent-stack reconciliation and independent security review remain pending. Keep PR #183 draft/open. Do not merge or close it. No privileged capability is enabled.
