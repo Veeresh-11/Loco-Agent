@@ -3566,7 +3566,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `fix/audit-event-contract-parity` — scoped source review; exact head `6c89cb9fdb4b7a09c3a2be7e0ae677eae478a8d7`; Rust 9/9, Contract Validation and native artifact/VSIX jobs green (`47474102716`, `47474102757`, `47474102785`); independent review and full ancestry audit pending
 - `fix/authority-action-pin-validation-checkout` — reconcile current head/review record
 - `fix/canonical-proposal-id-validation` — reconcile current head/review record
-- `fix/linux-snapshot-exact-read-length` — reconcile current head/review record
+- `fix/linux-snapshot-exact-read-length` — PR #62 latest head `dd8233b72ccf156148f5fed140ae1b2dc20bd13b` (documentation-only successor to validated source head `0bad9e70a7fb82fb606b7ba3269da87bc9622e0f`; Linux source blob `893481974ba161ccebac648b740ee8f88ff43ea8` unchanged); `read_bounded_exact` checks configured cap, reads at most limit+1 and requires exact equality to initial opened-handle length; Cursor regression covers short/exact/over-limit; Rust `47783679109` passed Ubuntu/macOS/Windows and Contract `47783679228` passed for source head; propagated PR #61 F-10 macOS rename-out blocker into inherited review doc; no formal independent review; compare with latest PR #61 head `31a2619fdfe1b1abaf0b43ba9eab2b3f0997c06f` 22 ahead / 2 behind, diverged at merge base edd19cce5eb441900d6348f5ee1daa3072a24c4d; Linux F-01 mount/bind policy and ancestry remain open
 - `fix/macos-diagnostic-probe-record-bounds` — reconcile current head/review record
 - `fix/macos-diagnostic-probe-record-bounds-v2` — reconcile current head/review record
 - `fix/retrieval-evaluation-dedup` — reconcile current head/review record
@@ -7589,3 +7589,6 @@ Scoped test review complete; changes required before acceptance. Keep PR #57 dra
 
 
 - **PR #61 head reconciliation:** latest head `31a2619fdfe1b1abaf0b43ba9eab2b3f0997c06f` is documentation-only and adds F-10; no CI is attributed to it. The native API review now explicitly records the macOS retained-descriptor rename-out blocker in addition to the prior nine findings.
+
+
+- **PR #62 head reconciliation:** latest branch head `dd8233b72ccf156148f5fed140ae1b2dc20bd13b` contains documentation-only propagation of F-10; validated Linux source remains at `0bad9e70a7fb82fb606b7ba3269da87bc9622e0f`. Exact-head CI is associated with the source head, not this documentation successor.
