@@ -10,14 +10,21 @@ class FakeChild extends EventEmitter {
   exitCode: number | null = null;
   signalCode: NodeJS.Signals | null = null;
   killed = false;
-  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
+  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'hold-hello' | 'legacy' | 'bad-capture' = 'normal';
+  requests: Record<string, unknown>[] = [];
+  private pendingHello?: Record<string, unknown>;
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation', 'approval_binding_challenge'];
   workspaceHandle = 'a'.repeat(64);
 
   constructor() {
     super();
     this.stdin.on('data', (chunk: Buffer) => {
-      const request = JSON.parse(chunk.toString('utf8').trim());
+      const request = JSON.parse(chunk.toString('utf8').trim()) as Record<string, unknown>;
+      this.requests.push(request);
+      if (this.mode === 'hold-hello' && request.messageType === 'hello') {
+        this.pendingHello = request;
+        return;
+      }
       if ((this.mode === 'stall-evaluate' && request.messageType === 'evaluate') ||
           (this.mode === 'stall-hello' && request.messageType === 'hello')) return;
       const protocolVersion = this.mode === 'legacy' ? '1.0' : String(request.protocolVersion ?? '2.0');
@@ -59,6 +66,20 @@ class FakeChild extends EventEmitter {
     });
   }
 
+  releaseHello(): void {
+    const request = this.pendingHello;
+    if (!request) throw new Error('No held hello request.');
+    this.pendingHello = undefined;
+    const protocolVersion = String(request.protocolVersion ?? '2.0');
+    const response = protocolVersion === '2.1'
+      ? { protocolVersion, messageType: 'hello', requestId: request.requestId,
+          negotiatedProtocolVersion: '2.1', supportedProtocolVersions: ['2.0', '2.1'],
+          server: { name: 'loco-rust-authority', version: '0.1.0', capabilities: this.capabilities } }
+      : { protocolVersion, messageType: 'hello', requestId: request.requestId,
+          server: { name: 'loco-rust-authority', version: '0.1.0', capabilities: this.capabilities } };
+    this.stdout.write(Buffer.from(JSON.stringify(response) + '\\n'));
+  }
+
   kill(signal?: NodeJS.Signals): boolean {
     this.killed = true;
     this.exitCode = 0;
@@ -95,6 +116,33 @@ describe('RustSidecarClient protocol v2', () => {
     expect(challenge.challengeId).toBe('b'.repeat(64));
     await expect(client.consumeBindingChallenge(handle, challenge.challengeId, action))
       .resolves.toEqual({ bindingVerified: true });
+  });
+
+  it('snapshots binding actions before asynchronous startup and request dispatch', async () => {
+    child.mode = 'hold-hello';
+    client = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority',
+      extensionVersion: '0.1.0',
+      protocolVersion: '2.1',
+      spawnProcess: () => child as unknown as cp.ChildProcessWithoutNullStreams,
+      sleep: async () => undefined
+    });
+
+    const issueAction = { type: 'read_file' as const, path: 'src/original.rs', maxBytes: 1024 };
+    const issuePending = client.issueBindingChallenge('a'.repeat(64), issueAction, 60);
+    await new Promise(resolve => setImmediate(resolve));
+    issueAction.path = '../mutated-during-handshake';
+    child.releaseHello();
+    const challenge = await issuePending;
+    const issued = child.requests.find(request => request.messageType === 'issueBindingChallenge');
+    expect(issued?.action).toEqual({ type: 'read_file', path: 'src/original.rs', maxBytes: 1024 });
+
+    const consumeAction = { type: 'read_file' as const, path: 'src/consume-original.rs', maxBytes: 512 };
+    const consumePending = client.consumeBindingChallenge('a'.repeat(64), challenge.challengeId, consumeAction);
+    consumeAction.path = '../mutated-before-dispatch';
+    await expect(consumePending).resolves.toEqual({ bindingVerified: true });
+    const consumed = child.requests.find(request => request.messageType === 'consumeBindingChallenge');
+    expect(consumed?.action).toEqual({ type: 'read_file', path: 'src/consume-original.rs', maxBytes: 512 });
   });
 
   it('keeps binding challenge methods unavailable to protocol 2.0 clients', async () => {
