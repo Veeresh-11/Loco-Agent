@@ -1914,3 +1914,51 @@ These four remaining refs are the next targeted branch reviews. They are not the
 - Next: review the four remaining unmatched/stale branch refs in the order listed; continue exact-head CI/ancestry work for PR #183/#182/#177; then complete the independent audit for #178/#192/#195/#196/#194/#193/#197/#198.
 - **All branches reviewed: NO.** Inventory is complete at 200 refs, but full code review of 199 non-main branches and exact branch-to-PR reconciliation are incomplete. No PR merged/closed, no branch deleted, and no privileged capability enabled.
 
+## Further branch review and Windows workflow fix — 2026-12-07
+
+### Additional branch reviews completed
+
+**feat/macos-bulk-firmlink-preflight-rebase**
+- Current head after review documentation: `2ce95f0227b65dfa18b14a6707bba472eafbf0ff`; code commit reviewed: `bf2d918a761f8b2ef5f93316674f293a63046e80`.
+- Scoped review of the unique code commit found no blocker in the change from ATTR_CMN_ERROR to libc-supported ATTR_CMN_FLAGS. The record parser still validates returned name/flags/no-firmlink attributes, bounds, terminators and absolute path equality.
+- No test file changed. Exact-head CI on code commit had GitGuardian success but macOS, Windows, Ubuntu and Contract Validation were cancelled. Add a macOS attribute-layout regression before acceptance.
+- Current branch is 17 commits behind the related feat/macos-bulk-firmlink-preflight branch; keep as stale/unmerged pending reconciliation and independent native review. Review result is in `docs/security/MACOS_SNAPSHOT_ADAPTER.md`.
+
+**ci/native-filesystem-platform-matrix**
+- Current head `480ac803f27096606724b09a6cb49918a32ca53e` is one docs-only commit after `6411f55e71497e7484ca368a38f3781106ba024a`.
+- PR #113 and PR #114 are both merged into feature-stack branches. The current unique delta only records the scoped PR #114 Windows SDK/FFI review. No unique source/workflow delta remains on this retained branch tip.
+- PR #114's reviewed code head had the explicit seven-job Rust matrix pass; its doc records the remaining OBJ_DONT_REPARSE contract discrepancy and lack of independent Windows security approval.
+
+**test/linux-tmpfs-workspace-root**
+- Current head `27e565bd3da80b797766ad2cb27aad648e7416b3` is one docs-only correction after `10474957bcd2d804757e7f7bd526c433a8a1b5c2`; PR #118 is merged into the feature stack.
+- Verified run #45358956133: all 9 Rust jobs succeeded; Ubuntu 22.04/24.04/26.04 each passed tmpfs workspace-root setup, exact-byte capture, payload validation and cleanup. Windows and macOS jobs also passed their applicable native/core checks. Contract Validation #45358956095 passed.
+- The current branch's unique delta is documentation-only and corrects the evidence to the completed run. No source changes are introduced by this tip.
+
+**test/windows-sdk-abi-probe**
+- Current head `e8ad9e7925d31c399d00e16d8d586fd27d176520` is one docs-only commit after merged PR #117 head `34392a1594160fa616944d6e8aca5e64dd640471`. The current tip contains no unique C source or workflow change.
+- PR #117's exact reviewed code run #45358492846 passed all 9 Rust matrix jobs; Windows Server 2022/2025 each passed the C11 ABI probe, secondary-NTFS mount-boundary test, core suite and cleanup.
+- Reconfirmed the Windows C probe workflow gap: pull_request.paths includes scripts/windows-*.c but push.paths did not. The retained branch is 27 commits behind its declared parent and has no unique source delta; fix was applied to the active PR #112 parent branch instead.
+
+### Windows workflow path-filter remediation on active PR #112
+- Updated `.github/workflows/rust-core-tests.yml` on `test/macos-15-firmlink-matrix` to add `scripts/windows-*.c` to push.paths, matching pull_request.paths.
+- Workflow commit: `a801ec27010d69bb09608963de8ceca2c8e34293`.
+- Recorded the rationale in `docs/security/WINDOWS_NT_FFI_SDK_AUDIT.md`; documentation commit: `d53e8168d9b982c27a5c8f98021e8236258830b6`.
+- PR #112 current head is `d53e8168d9b982c27a5c8f98021e8236258830b6`, draft/open and still non-mergeable against its declared base. No exact-head checks or workflow runs were visible at the last recheck; validation remains pending.
+
+### Updated known stale/unmatched branch disposition
+- Scoped delta review now recorded for `security/approval-snapshot-binding`, `design/authority-approval-issue-consume-contract`, `impl/authority-approval-protocol-v21-rebased`, `fix/typescript-sidecar-ci-scope`, `feat/macos-bulk-firmlink-preflight-rebase`, `ci/native-filesystem-platform-matrix`, `test/linux-tmpfs-workspace-root`, and `test/windows-sdk-abi-probe`.
+- Some are docs-only retained tips after merged PRs; some have unvalidated source changes or diverged ancestry. A scoped tip review is not independent security approval and does not certify inherited branch history.
+- Branch census rechecked after these updates: 200 unique refs, page 3 empty, 199 non-main branches.
+- **All branches reviewed: NO.** The complete 199-branch source review and exhaustive branch-to-PR reconciliation are still incomplete. The PR search inventory remains capped at 100 results.
+
+### Next coding-review queue
+1. Reconcile PR #183 schema/Rust parity head and obtain exact-head Rust Core Tests + Contract Validation; current checks still only show GitGuardian. Workflow-dispatch capability is unavailable here; no run/pass is claimed.
+2. Obtain exact-head CI and reconcile ancestry for PR #182 and PR #177.
+3. Add deterministic native acquisition-latency regression for PR #193.
+4. Resolve PR #198 epoch/session binding and monotonic-vs-wall-clock semantics before runtime implementation.
+5. Complete independent native security review and parent-stack reconciliation for #112/#113/#114/#117/#118, #194/#195/#196/#197 and #178/#192.
+6. Add macOS bulk attribute-layout regression; resolve Windows OBJ_DONT_REPARSE user-mode contract ambiguity.
+7. Continue the remaining 199 non-main branch audit by exact SHA; branch inventory completion is not code-review completion.
+
+**Execution status:** four additional unmatched branch deltas reviewed; PR #112 Windows push path filter corrected; respective macOS, Windows, protocol and architecture documents updated; main roadmap updated. No merge/close/delete action performed; privileged capabilities remain disabled.
+
