@@ -3611,7 +3611,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/invalidate-approval-challenges-on-restart` — reconcile current head/review record
 - `security/isolate-vsce-node22-toolchain` — reconcile current head/review record
 - `security/linux-intermediate-directory-race-tests` — PR #55 live head `48ae3085481e5b8e82302a00cf5d954346cc7d4a` (one documentation-only successor to reviewed test head `d7718ac5d874e0935c28774874835db4d32f25af`; source unchanged); deterministic 200-iteration symlink-installed handshake test reviewed; exact Rust `47785660880` passed Ubuntu/macOS/Windows and Contract `47785661306` passed; no formal reviews; PR draft/open; branch compare to PR #54 source head is diverged 6 ahead/3 behind; test-only proof limited to symlink-path rejection
-- `security/linux-no-mount-crossing` — reconcile current head/review record
+- `security/linux-no-mount-crossing` — PR #63 current head `31f7bc93702ba393d87ce9650f339c92d327ba68`; Linux source blob `a57298b6894192cee7f8bf823a39c39922c72c8c`; reviewed descendant `openat2` resolution adds `RESOLVE_NO_XDEV`, explicitly rejecting nested mount and bind-mount traversal while allowing workspace root itself on a separate mount; bind-mount test skips on EPERM/EACCES, and green hosted CI log does not expose captured skip output, so privileged bind-mount execution is not proven; exact Rust `45181351164` and Contract `45181351240` passed; no formal reviews; compare with latest PR #62 head `dd8233b72ccf156148f5fed140ae1b2dc20bd13b` diverged 4 ahead/46 behind at merge base `03a315d836b26aab043a26e849410664778defe9`; no real distinct-filesystem mount test; scoped source review complete, privileged native validation and ancestry remain
 - `security/linux-openat2-acquisition-design` — scoped design review complete; mount policy and deterministic race coverage remain open; independent review pending
 - `security/linux-openat2-snapshot-adapter` — scoped review complete; FIFO blocking defect remediated by #38/#39; stale identity by #36; best-effort mutation #40; mount boundary unresolved; independent review pending
 - `security/linux-root-handle-acquisition` — reconcile current head/review record
@@ -7592,3 +7592,29 @@ Scoped test review complete; changes required before acceptance. Keep PR #57 dra
 
 
 - **PR #62 head reconciliation:** latest branch head `dd8233b72ccf156148f5fed140ae1b2dc20bd13b` contains documentation-only propagation of F-10; validated Linux source remains at `0bad9e70a7fb82fb606b7ba3269da87bc9622e0f`. Exact-head CI is associated with the source head, not this documentation successor.
+
+
+## Execution update — 2026-12-07: PR #63 Linux strict descendant mount policy review
+
+### Source review and policy
+- Re-fetched PR #63 at head `31f7bc93702ba393d87ce9650f339c92d327ba68`; Linux adapter source blob `a57298b6894192cee7f8bf823a39c39922c72c8c`. Reviewed the complete four-file patch.
+- Descendant `openat2` resolution now adds `RESOLVE_NO_XDEV` to `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`. Root acquisition does not set `NO_XDEV`, so a workspace root located on a mounted filesystem remains admissible while descendant mount/bind-mount crossings are denied. The documented compatibility cost is explicit: nested mounted dependencies/source trees are unsupported under this strict policy.
+- The new Linux test attempts a real bind mount under the workspace and requires capture to fail with `AcquisitionFailed` when the fixture is created. It skips on `EPERM`/`EACCES`, with an `eprintln!` diagnostic. The hosted Ubuntu job log shows the test passed, but Rust's default test harness captures successful-test output; the log does not reveal whether the privileged branch ran or skipped. Therefore CI pass does not prove a real bind mount was exercised.
+- No test creates a real distinct-filesystem mount crossing. A privileged Linux VM must execute both a bind-mount fixture and a distinct-filesystem mount fixture before native mount-boundary coverage is claimed.
+- Scoped source review found the flag placement consistent with the declared strict descendant policy. No production fallback is introduced; unsupported `openat2`/flags remain fail-closed.
+
+### Documentation correction
+- Fixed a literal `\\n` sequence in `docs/security/LINUX_SNAPSHOT_ACQUISITION_PLAN.md` that had joined the bind-mount and distinct-filesystem test bullets on one rendered line. The bullets are now separate Markdown list items.
+
+### Exact-head CI and ancestry
+- Rust Core Tests run [#45181351164](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45181351164) passed Ubuntu, macOS and Windows. The Ubuntu log records `rejects_bind_mount_crossing_when_kernel_allows_mount_setup ... ok`; because successful-test output is captured, the log does not establish whether mount setup succeeded or was skipped.
+- Contract Validation run [#45181351240](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45181351240) passed.
+- Against latest PR #62 head `dd8233b72ccf156148f5fed140ae1b2dc20bd13b`, PR #63 is diverged 4 ahead / 46 behind at merge base `03a315d836b26aab043a26e849410664778defe9`. This is substantial parent drift; require a git-enabled unique-commit and resolved-tree audit before any rebase/merge.
+- No formal review submissions or inline threads exist. Independent Linux-native review is outstanding.
+
+### Disposition
+Scoped source review complete; exact-head hosted CI passed, but privileged mount behavior is not established. Keep PR #63 draft/open pending observable privileged bind-mount execution, a real distinct-filesystem mount test, ancestry reconciliation and independent review.
+
+### Branch review status
+- Last full live census: 201 unique branch names; tracker inventory: 201 unique rows; zero missing and zero stale.
+- **All branches reviewed: NO.** Many branches remain without current-head code review, ancestry, applicable CI and independent review.
