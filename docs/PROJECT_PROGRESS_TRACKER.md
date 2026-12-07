@@ -3700,7 +3700,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/windows-preexisting-share-conflict` — PR #65 source reviewed at `94cf0ee88fb34b211b6ba373a0dd78dae854e880`; latest docs-inclusive PR head `b496cd9d9da3a36f5196599193b8565a43a74be2`; RAII-held pre-existing `GENERIC_WRITE`/share-mode-zero handle must make capture fail closed; no weaker-share retry/path fallback; no exact-head CI/status; live #64 parent comparison now 5 ahead / 5 behind, diverged at `624a106af15542a7863f10a04a38d5e550c1c28c`; independent native review pending; comment [#7481685259](https://github.com/Veeresh-11/Loco-Agent/pull/65#issuecomment-7481685259)
 - `test/windows-real-volume-mountpoint` — PR #70 real secondary NTFS VHDX/mounted-folder test reviewed at source head `cefa258e8255bd79d4ce0fdf583fb70db097c210`; exact-head Rust Core Tests #47554770205 passed Ubuntu/macOS/Windows and explicit Windows mount test + detach/cleanup; Contract Validation #47554770156 passed; inherited FILE_ID_INFO sentinel guard ported in source commit `968db9f029119cdda8de184bd76a339a620d1cbc` with deterministic tests, but no CI yet on fix; latest docs head `a28bf48072b2cd7ae5598c1f2a64c81d6cfa176f`; branch 18 ahead / 0 behind PR #69 declared base; parallel to PR #67 NTFS allowlist (current live compare diverged 29 ahead / 10 behind); independent native review pending; comment [#7481881382](https://github.com/Veeresh-11/Loco-Agent/pull/70#issuecomment-7481881382)
 - `test/windows-sdk-abi-probe` — reconcile current head/review record
-- `test/windows-symlink-reparse-coverage` — reconcile current head/review record
+- `test/windows-symlink-reparse-coverage` — PR #58 current head `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8`; source blob `0c541eb4ae2c01e4e9cef9ca49884e91dec60eac`; reviewed intermediate-directory and final-file symlink-reparse tests; exact-head Rust Core Tests `47470532208` passed Ubuntu/macOS/Windows and Windows log confirms both new tests executed (`101 passed, 0 failed`); Contract Validation `47470532234` passed; no formal review submissions/threads; PR open/draft/non-mergeable; compare with live PR #57 head `4f1aab2c01b05f34fa5f8c5bea0ba8bff0eead01` diverged 6 ahead/4 behind at merge base `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`; test review scoped, full ancestry and independent Windows-native review pending
 - `ci/harden-rust-core-tests-workflow` — pending exact-head workflow source/security review and ancestry reconciliation
 - `ci/pin-rust-toolchain-version-reconciled` — pending exact-head workflow source/security review and ancestry reconciliation
 - `design/runtime-security-decision-freshness-v1` — pending exact-head contract/threat-model review and ancestry reconciliation
@@ -7521,3 +7521,26 @@ Scoped test review complete; changes required before acceptance. Keep PR #57 dra
 
 
 - **Head reconciliation:** PR #57's latest branch head is documentation commit `4f1aab2c01b05f34fa5f8c5bea0ba8bff0eead01`; the reviewed implementation remains commit `f9a61759ce4344782cfb9e3b72fc9f7bd40c72b1`. The exact source blob is unchanged. Do not attribute CI to either head: no runs were returned for the source fix head, and no exact-head run has been observed for the documentation successor.
+
+
+## Execution update — 2026-12-07: PR #58 Windows symlink reparse-point coverage review
+
+### Source review
+- Re-fetched PR #58 current head `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8`; source blob `0c541eb4ae2c01e4e9cef9ca49884e91dec60eac`. Reviewed the complete two-file patch and both new Windows tests.
+- The intermediate-directory test creates an outside sentinel file, installs a Windows directory symlink in the workspace, and requires capture of `linked/target.txt` to return `AcquisitionFailed`.
+- The final-file test creates an outside sentinel file, installs a Windows file symlink at `linked.txt`, and requires capture to return `AcquisitionFailed` rather than read the target. Both tests deliberately fail if Windows symlink creation is not permitted, rather than silently skipping the security assertion.
+- These tests cover two reparse positions (intermediate directory and final file) and complement the mount-point junction test. They are test-only; no production adapter behavior changes. Source review found no defect in the assertions or test setup within this scoped change.
+
+### Exact-head CI
+- Rust Core Tests run [#47470532208](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470532208) passed all three jobs: Windows, macOS and Ubuntu.
+- Inspected Windows job logs: both `snapshot_adapter_rejects_intermediate_directory_symlink_reparse_tag` and `snapshot_adapter_rejects_final_file_symlink_reparse_tag` executed and passed. The Windows Rust test suite reported 101 passed, 0 failed.
+- Contract Validation run [#47470532234](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470532234) passed.
+
+### Ancestry and review gates
+- Against current PR #57 head `4f1aab2c01b05f34fa5f8c5bea0ba8bff0eead01`, PR #58 compares 6 ahead / 4 behind, diverged at merge base `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`. GitHub reports non-mergeable. The earlier two-parent reconciliation was against an older PR #57 head; do not assume it includes the latest PR #57 channel-based setup fix. Require git-enabled unique-commit and resolved-tree audit before history operations.
+- Formal review submissions and inline threads are empty. Independent Windows-native review remains outstanding.
+- **Disposition:** scoped source review and exact-head CI passed. Keep PR #58 draft/open pending ancestry reconciliation and independent review; do not merge based on CI alone.
+
+### Branch inventory status
+- Latest full live census: 201 unique branch names; tracker inventory: 201 unique rows; zero missing and zero stale.
+- **All branches reviewed: NO.** Inventory coverage is complete, but many other branches remain without current-head source review, ancestry, exact-head CI and independent review.
