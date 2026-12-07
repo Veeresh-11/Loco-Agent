@@ -2123,3 +2123,39 @@ The review/status commits advanced the PR heads after the code/design review:
 - No PR was merged/closed, no branch deleted, and no privileged capability enabled.
 
 **Next required action:** implement the shared injected-clock/acquisition seam and deterministic freshness regression across Linux/macOS/Windows; then run Rust Core Tests and Contract Validation on the exact resulting PR head. Keep registration/session identity binding and independent security review as separate gates.
+
+
+## PR #194 current-head lifecycle review and PR #193 CI refresh — 2026-12-07
+
+### PR #193 — deterministic native acquisition-latency regression
+
+- Live PR #193 remains draft/open at documentation-only head `a243a26c0bed169068dc53d9061959fa7bbc6c93`. The production source predecessor remains the reviewed pre-acquisition timestamp implementation; no test file was added.
+- Exact-current-head pull_request CI is now confirmed: Rust Core Tests [#47767052010](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47767052010) and Contract Validation [#47767052023](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47767052023) both completed successfully on `a243a26`. Push-event lookup returned no runs.
+- **The requested deterministic regression is still not implemented.** A valid test must exercise one shared capture wrapper actually used by Linux/macOS/Windows adapters, inject a deterministic clock, advance it inside a controlled acquisition closure, and prove the returned snapshot retains the pre-acquisition timestamp and fails the existing freshness gate after simulated acquisition exceeds 30 seconds. A `new_at`-only test or wall-clock sleep is insufficient.
+- No source/test change was published in this execution. The coordinated adapter refactor cannot responsibly be published without compiling and running its Rust tests; this session has GitHub source/CI access but no local Rust build/test runner. Exact-head CI green does not close the regression gap.
+
+### PR #194 — Rust registration-generation lifecycle
+
+- Rechecked current PR #194 head `3bfe868bdf31ba7f33df9342a24f6373dda007ba`, draft/open, GitHub mergeable=true. Reviewed its complete five-file diff across ApprovalStore, authority v2.1 handler, WorkspaceRegistry, stdio integration tests and the approval protocol design document.
+- No blocking defect was confirmed in this scoped review. Rust mints a separate generation ID, keeps it internal, and binds registration-scoped issue/consume/revoke operations to it. Same-root re-registration coverage now keeps both generations live while proving old-challenge rejection on the new registration and successful consumption on the original registration. Revoke deletes challenges before adapter removal and retains the adapter on storage failure; EOF/shutdown cleanup is transactional.
+- Caveat recorded: `invalidate_all_registrations` commits persisted row deletion before pruning the process-global deadline map. A poisoned deadline mutex can make cleanup return an error after challenge rows have already been removed. This fails closed for challenge use; EOF/shutdown then exits the process. No concurrent handler guarantee is claimed.
+- Exact source-head Rust Core Tests [#47762438018](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47762438018) passed all nine configured Linux/macOS/Windows jobs; Contract Validation [#47762438013](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47762438013) passed. Push-event lookup returned no runs. Declared parent comparison is 18 ahead / 0 behind with matching merge base; this does not prove integration into main.
+- No formal review submission or inline review thread exists. The security design document was updated with this scoped review at commit `a332acb49948e3cc6427df58c5007babfc80ef9e`. That documentation-only successor is the new PR #194 head; source-head CI above is not represented as CI on the documentation successor.
+- Keep PR #194 draft/open pending independent security review and parent-stack reconciliation. Durable-store lifecycle, authenticated human approval, concurrent request semantics, authorization and privileged execution remain separate gates.
+
+### Branch inventory and review status
+
+- Branch search pagination returned 100 + 100 + 0 = **200 unique refs including main**, or **199 non-main refs**.
+- **All branches reviewed: NO.** PR #194 received a scoped current-diff review; this is not a review of all 199 non-main branch heads or complete histories. Branch-to-PR reconciliation and independent review remain incomplete.
+- No PR merged/closed, no branch deleted, and no privileged capability enabled.
+
+### Next coding-review queue
+
+1. **PR #193:** implement the shared deterministic clock/acquisition seam and adapter-level freshness regression across Linux/macOS/Windows; then run Rust Core Tests and Contract Validation on the exact resulting head.
+2. **PR #198:** resolve epoch/session wire binding, UTC versus monotonic semantics, one-shot/replay ownership and shared deadline calculation before runtime implementation.
+3. **PR #183:** exact-head CI and parent-stack reconciliation remain open.
+4. **PR #182 and #177:** scoped source reviews completed; exact-head CI and ancestry reconciliation remain open.
+5. Continue independent native security review and parent-stack reconciliation for #112/#113/#114/#117/#118, #194/#195/#196/#197 and #178/#192; continue exact-head review of remaining non-main branches.
+6. Add macOS bulk attribute-layout regression and resolve Windows `OBJ_DONT_REPARSE` user-mode contract ambiguity.
+
+**Execution result:** refreshed exact-current-head PR #193 CI, reviewed PR #194's full current diff and source-head CI, updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` and this roadmap. The PR #193 deterministic latency regression remains unimplemented; no false completion claim is made. No merge/close/delete action performed; privileged capabilities remain disabled.
