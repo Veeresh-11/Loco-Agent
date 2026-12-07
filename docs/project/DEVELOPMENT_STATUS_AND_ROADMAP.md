@@ -281,3 +281,13 @@ Until then, preserve the existing TypeScript implementation and keep the new sta
 - The tests exercise separate reparse positions (intermediate directory and final file), complementing PR #57's NTFS mount-point junction coverage. No production adapter behavior is changed.
 - Parent reconciliation: the latest PR #57 deterministic-junction test and roadmap update are included as the second parent of this merge commit. PR #58 retains its two symlink tests on top; exact-head CI must be rerun after this reconciliation.
 - PR #58 remains open/draft. Scoped diff review only; inherited history and full branch review remain pending.
+
+
+## Current-head review — PR #58 Windows symlink reparse coverage — 2026-12-07
+
+- Current PR head: `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8`; source blob `0c541eb4ae2c01e4e9cef9ca49884e91dec60eac`.
+- Reviewed intermediate-directory symlink test: creates an outside sentinel target, installs a directory symlink under the workspace, and requires the snapshot adapter to return `AcquisitionFailed`.
+- Reviewed final-file symlink test: creates an outside sentinel target, installs a file symlink at the requested leaf, and requires `AcquisitionFailed`. Both use `expect` for symlink creation, so unsupported runner privileges fail the test instead of silently skipping it.
+- Exact-head Rust Core Tests [#47470532208](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470532208) passed Ubuntu/macOS/Windows. Windows logs confirm both new test names ran and passed; Windows suite reported 101 passed, 0 failed. Contract Validation [#47470532234](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47470532234) passed.
+- Against live PR #57 head `4f1aab2c01b05f34fa5f8c5bea0ba8bff0eead01`, PR #58 is 6 ahead / 4 behind, diverged at `c73b14b31f4e344fc16e0be1e8d9d3cf7a96580d`. Its earlier reconciliation was against an older #57 head; it does not inherit the later channel-based test-harness fix unless the resolved tree is checked. No formal reviews/threads exist.
+- **Disposition:** scoped source review and exact-head CI passed. PR #58 remains draft/open pending git-enabled ancestry/tree audit and independent Windows-native review. No production adapter code changed.
