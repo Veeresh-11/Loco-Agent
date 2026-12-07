@@ -2228,3 +2228,46 @@ The review/status commits advanced the PR heads after the code/design review:
 - Confirmed the review-note commit `d9ef8ce56c2127039af74a39af8621e83713c810` is now the live PR #195 head; PR remains draft/open and unmerged.
 - Exact-current-head pull_request runs are now in progress: Rust Core Tests [#47769180135](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47769180135) and Contract Validation [#47769180145](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47769180145). These are not yet green; await completion before updating the validation status. Earlier completed runs #47625903271 (mixed/cancelled matrix) and #47625903393 (success) were on source head `7293cbf`, not this documentation successor.
 - Branch census remains 200 refs including main (199 non-main); **All branches reviewed: NO**. No merge/close/delete or privileged-capability action.
+
+
+## PR #178/#192 parser-stack review and PR #195 exact-head CI completion — 2026-12-07
+
+### PR #178 — raw duplicate-key parser parent
+
+- Reviewed the live source diff at pre-review head `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee`; the review-note commit advanced the PR to documentation-successor head `2359efccbf66bbdd38d0d9406305b9e657fd8443`.
+- No blocking duplicate-key correctness defect was confirmed in the scoped parser: raw-frame `DeserializeSeed`/`Visitor` scan before `Value`/DTO construction; decoded-key comparison catches escaped-equivalent keys; recursive arrays/objects; 128-depth cap; trailing-input rejection; parser applied to initial hello and subsequent frames. Tests cover duplicate hello, escaped hello, follow-up envelope, nested proposal/action and depth.
+- Resource limitation: PR #178 itself does not contain the 4,096 per-object, 16,384 total-object-member and 16,384 total-array-element budgets. Those descendant controls are in PR #192 and must be preserved during stack reconciliation.
+- Exact-head workflow lookup for pre-review source head `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee` returned no runs. Earlier CI on older parser source heads is not current-head validation. No exact-head green claim.
+- Against live `build/authority-native-artifact-matrix`, PR #178 is 7 ahead / 17 behind, diverged at `470594de78c4271734e57d9e2ff886ea05ae4bdf`; GitHub reports mergeable=false. No independent approval or inline threads; existing review records are author-associated comments.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` on PR #178 branch, commit `2359efccbf66bbdd38d0d9406305b9e657fd8443`. Docs-only successor; no source CI claimed for that head. Keep draft/open pending ancestry, exact-head CI and independent security review.
+
+### PR #192 — bounded parser descendant
+
+- Reviewed live source head `bfe531021fa9f5b8ed942acff8263a9fdbdaf663`. Compare against implementation commit `ca35beaf5ca31972c13d1b06c74f2d1c34c9db19` confirms the three later commits are documentation-only; source and tests are unchanged. Review-note commit advanced current PR head to `e16e5e0bf9b04bb38bbf06042b860cec4974484d`.
+- No blocking defect was confirmed. The raw scan preserves duplicate decoded-key detection, recursive nested traversal, depth 128, trailing-input rejection, and checks before Value construction. Limits are 4,096 members/object, 16,384 total object members/frame, and 16,384 total array elements/frame. Positive controls and exact/over-boundary tests are present.
+- Non-blocking accounting nuance: array element count increments after parsing the element. The first element that exceeds the shared budget is traversed by the scanner before rejection, but the second Value-materialization pass is not reached; traversal remains bounded by frame/depth/member budgets. Consider pre-accounting if supported cleanly.
+- Successful source implementation workflows: Rust Core Tests [#47632410388](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632410388) passed 9/9 platform jobs; Contract Validation [#47632410312](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632410312) passed; Authority Native Artifact Builds [#47632410336](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632410336) passed 5/5 including four native targets and VSIX. Duplicate attempt runs #47632378687/#47632378732/#47632378738 were cancelled; later successful runs above are the completed successful evidence for the implementation. Docs-only successors do not change source/tests; no separate CI claim on them.
+- Parent compare remains divergent: PR #192 is 7 ahead / 1 behind current PR #178 head `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee`, merge base `c8635b95ce55343e0e03b06c174db0ea336de8a1`, GitHub mergeable=false. No formal review submission/inline thread or independent security approval.
+- Updated the same security design document on PR #192 branch, commit `e16e5e0bf9b04bb38bbf06042b860cec4974484d`. Keep draft/open pending parent-stack reconciliation and independent review.
+
+### PR #195 — exact documentation-successor CI completion
+
+- Rechecked live PR #195 head `d9ef8ce56c2127039af74a39af8621e83713c810`. Exact-head Rust Core Tests [#47769180135](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47769180135) and Contract Validation [#47769180145](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47769180145) both completed successfully. This supersedes the prior in-progress tracker note. Push-event lookup returned no runs.
+- These runs validate the documentation-successor head for the workflows that triggered; they do not add new source coverage beyond the previously reviewed test changes. PR #195 remains draft/open; independent security review and parent integration gates remain outstanding.
+
+### Branch inventory and review status
+
+- Fresh first-page branch search returned 100 results and cursor `MTAw`; the two following pages previously returned 100 and 0. Total remains **200 refs including main**, or **199 non-main branches**.
+- **All branches reviewed: NO.** This execution completed scoped PR #178 and PR #192 source reviews and refreshed PR #195 exact-head CI; it does not constitute review of all 199 non-main heads/full histories. Branch-to-PR reconciliation and remaining branch review remain open.
+- No PR merged/closed, no branch deleted, and no privileged capability enabled.
+
+### Next coding-review queue
+
+1. **PR #193:** implement shared injected-clock/acquisition seam actually used by Linux/macOS/Windows adapters and deterministic delayed-acquisition freshness test; then exact-head Rust Core Tests and Contract Validation. Still not implemented; no uncompiled source refactor published.
+2. **PR #198:** policy-owner decisions for epoch/session wire binding, UTC vs monotonic time, TTL, replay/one-shot ownership and shared deadline before runtime implementation.
+3. **PR #178/#192:** parent-stack reconciliation remains blocked by divergence. Establish intended current parent and preserve PR #192 resource budgets before any rebase/integration; do not merge/close by assumption.
+4. **PR #183, #182 and #177:** exact-head CI and parent-stack ancestry/resolved-tree reconciliation.
+5. Continue independent native security review and parent-stack reconciliation for #112/#113/#114/#117/#118, #194/#195/#196/#197; add macOS bulk attribute-layout regression; resolve Windows `OBJ_DONT_REPARSE` user-mode contract ambiguity.
+6. Continue exact-current-head review of remaining non-main branches; maintain all-branches-reviewed NO until every branch is reviewed.
+
+**Execution result:** reviewed PR #178 and #192 current parser/resource-budget changes, updated each branch's `docs/security/CONTROLLED_WRITE_DESIGN.md`, confirmed PR #195's exact-current-head Rust/Contract workflows completed successfully, and updated this tracker. Parent ancestry remains unresolved; no merge/close/delete action performed and privileged capabilities remain disabled.
