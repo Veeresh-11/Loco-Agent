@@ -1996,3 +1996,35 @@ These four remaining refs are the next targeted branch reviews. They are not the
 7. Continue reviewing the remaining 199 non-main branches by exact current SHA; inventory completion must not be reported as review completion.
 
 **Execution result:** PR #193 source/diff, latest head, ancestry, formal review state and all available exact-SHA CI evidence were rechecked; `docs/security/APPROVAL_TRUST_BOUNDARY.md` and this roadmap were updated. The deterministic regression remains unimplemented. No merge/close/delete action performed; privileged capabilities remain disabled.
+
+## PR #183 exact-current-head review and branch audit refresh — 2026-12-07
+
+### PR #183 — security-decision schema/Rust parity
+
+- Rechecked live PR #183: head `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681`, declared base `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`, draft/open, GitHub reports `mergeable=false`.
+- Reviewed the full four-file PR diff: `contracts/security-decision.schema.json`, Python schema tests, `core/loco-core/src/security_decision_contract.rs`, and `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- Scoped review found no blocking schema/Rust parity defect in the current diff. Schema requires message and expiry, closes unknown properties, constrains IDs/reason code/digest, and enforces approval-challenge conditionality. Rust custom inbound deserialization and outbound serialization share a validator enforcing the same constraints; tests cover inbound/outbound cases and Unicode scalar message limits.
+- Empty message remains valid by design; the contract is presence + string type + maximum 2,000 Unicode scalar values, not non-empty prose.
+- Timestamp fields remain strings in Rust. Schema `format: date-time` validation is consumer-side and requires a format checker; it is not trusted-time, ordering or freshness validation.
+- Exact-head workflow lookup for `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681` returned no pull_request or push runs for Rust Core Tests or Contract Validation. Compilation/tests remain unverified. Older green CI on earlier source heads is not transferable.
+- Declared-base comparison is 27 ahead / 0 behind with merge base equal to base. This does not reconcile the feature parent stack; PR metadata remains non-mergeable.
+- One author-associated COMMENT review exists; no independent review submission or inline review thread was returned.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` on the PR branch with this scoped current-head review. Documentation commit: `e4e9e719802cbc0d988b6c4f54333e419ad337be`.
+- **Disposition:** scoped code/schema/test review complete; exact-head CI, parent-stack reconciliation and independent security review remain open. Keep PR #183 draft/open. No authentication or privileged capability is added.
+
+### Branch inventory
+
+- Rechecked branch search pagination: 100 refs on page 1, 100 on page 2, 0 on page 3 = 200 unique refs including main, 199 non-main refs.
+- **All branches reviewed: NO.** This is a complete inventory count, not completion of source review for 199 non-main branches. Exact-head review and branch-to-PR reconciliation remain incomplete.
+- Continue branch-by-branch source review and record each reviewed head SHA; do not infer review completion from branch census or PR search results.
+
+### Next coding-review queue
+
+1. **PR #183:** obtain exact-head Rust Core Tests and Contract Validation; current head has no runs returned. Investigate workflow triggering/access limits and do not mark green without exact-SHA success.
+2. **PR #182 and #177:** exact-head CI and parent ancestry reconciliation.
+3. **PR #193:** deterministic adapter-level delayed-acquisition regression proving the pre-acquisition monotonic timestamp consumes freshness budget; latest exact-head CI status remains separate.
+4. **PR #198:** resolve process-epoch/session binding and monotonic-versus-wall-clock semantics before runtime implementation.
+5. Independent native security review and parent-stack reconciliation for #112/#113/#114/#117/#118, #194/#195/#196/#197 and #178/#192.
+6. Continue review of all remaining non-main branch heads, prioritizing branches with unique source/workflow deltas and stale/diverged ancestry.
+
+**Execution result:** PR #183's current unique diff was reviewed; its security design document and this tracker were updated. No exact-head CI pass is claimed. No PR merged/closed, no branch deleted, and no privileged capability enabled.
