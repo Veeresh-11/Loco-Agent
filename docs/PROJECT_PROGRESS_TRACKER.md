@@ -2959,7 +2959,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `fix/native-filesystem-fixture-teardown-verification` | Pending exact-head workflow review; inspect mount detection, detach status, residual association checks, cleanup ordering and Windows Server CI |
 | `fix/protocol-v21-fail-stop-contract` | PR #195 — scoped review recorded; current-head fail-stop behavior, parser prerequisites, exact-head CI, stack ancestry and independent review pending |
 | `fix/rust-authority-duplicate-json-key-rejection` | Pending exact-head parser review; verify escaped-key canonicalization, duplicate rejection, nested input behavior and regression tests |
-| `fix/rust-authority-json-member-budgets` | PR #192 — scoped review recorded; current parser head, object/member/array budgets, checked arithmetic, nested boundaries, exact-head Rust/Contract/Native CI and ancestry pending |
+| `fix/rust-authority-json-member-budgets` | PR #192 source code head `32a9fc5a71a27746508255e61d3292f393bed4e9` remains reviewed; current PR head `a1e653bb20f8cfdfa81bdfe53126450b5dc3c5ea` is docs-only after the reviewed source. 4,096 per-object, 16,384 total object-member and 16,384 total array-element budgets use checked arithmetic before Value materialization; object-local duplicate sets and sibling/array positive controls remain correct. Exact Rust #47632410388 passed 9/9, Contract #47632410312 passed, Artifact Builds #47632410336 passed 5/5. Current live parent PR #178 compare 8 ahead / 2 behind at merge base `c8635b95ce55343e0e03b06c174db0ea336de8a1`; do not use historical 3/0. No formal reviews/threads; independent security review and parent ancestry reconciliation pending; keep draft/open |
 | `fix/security-decision-required-message` | Pending exact-head contract review; verify required-message semantics across Rust handlers, TypeScript client and shared fixtures |
 | `fix/snapshot-pre-acquisition-freshness` | PR #193 — scoped review recorded; current source, freshness clock before native acquisition, stale authorization window, deterministic latency test, exact-head CI and ancestry pending |
 | `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | Pending exact-head TypeScript source review; verify proposal binding, duplicate JSON key parity, malformed envelope handling and CI |
@@ -7906,4 +7906,23 @@ Scoped source review complete; exact-head hosted CI passed, but privileged mount
 1. Complete PR #197 exact-head Rust Core Tests and Authority Native Artifact Builds, inspect logs and update the contract/security documents with the final result.
 2. Continue dependency-ordered branch review with PR #195 protocol v2.1 fail-stop contract and its current-head ancestry/CI.
 3. Run standalone exact-head validation for PR #53 and obtain independent Windows/macOS native review. Preserve all open blockers and do not merge.
+
+
+
+## Execution update — 2026-12-07: PR #192 current-head review refresh
+
+- Compared current PR #192 head e16e5e0bf9b04bb38bbf06042b860cec4974484d with the prior reviewed head 0bfa35054424d78a8663392815c73df83fea1541: two commits changed only docs/security/CONTROLLED_WRITE_DESIGN.md; parser source and tests are unchanged.
+- The exact implementation code head 32a9fc5a71a27746508255e61d3292f393bed4e9 passed Rust Core Tests #47632410388 (9/9), Contract Validation #47632410312, and Authority Native Artifact Builds #47632410336 (5/5). Current PR head after documentation refresh is a1e653bb20f8cfdfa81bdfe53126450b5dc3c5ea, documentation-only after the reviewed code.
+- The current parent branch PR #178 has advanced; compare now 8 ahead / 2 behind at merge base c8635b95ce55343e0e03b06c174db0ea336de8a1. The branch is not ancestry-ready and requires a Git-enabled unique-commit/resolved-tree audit; no rebase or merge performed.
+- No formal review submissions or inline threads exist; independent security review remains pending. PR #192 stays draft/open.
+
+### Repository-wide status
+- The canonical register and live branch inventory each contain 201 unique names; zero missing, stale or duplicate rows.
+- **All branches reviewed: NO.** PR #192 source review and exact implementation CI are complete, but parent ancestry and independent review remain; PR #195/196 have new fail-stop/depth tests under validation; PR #197 DTO parity tests are under validation; PR #198 design blockers remain; PR #53/#54 remain open with independent review/ancestry gates.
+- No PRs merged/closed; no branches deleted.
+
+### Next task
+1. Poll PR #195 and PR #196 exact-head tests, inspect any failures and update their protocol design records.
+2. Poll PR #197 Rust/Artifact jobs and record final exact-head results.
+3. Review the live parent PR #178 and remaining dependent branches; do not merge any stacked branch until ancestry and independent review are complete.
 
