@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `0db949a47f5fe18701d6ab3412cba02a51164f50` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `b3e341e1ed14d11c67a51dade0a1dab731754a7` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
 
 **Last reconciled:** 2026-12-06  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4596,7 +4596,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `fix/audit-event-contract-parity` | `9870073f71f7fea3ac7383c7f309a6eabad73fab` |  Scoped current-head Rust/schema/Python/workflow review complete at code head `68d32499cd14fea21fd93a4efd143625576ce19d`; no additional confirmed defect; exact-head Rust/Contract CI pending; ancestry 21 ahead / 4 behind; independent security review pending | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `fix/authority-action-pin-validation-checkout` | `bc774e6ccbc6bb9861e922486feb72972d80af18` | Scoped source review complete; exact-head CI green; independent review/stack integration pending |
 | `fix/canonical-proposal-id-validation` | `93804740750a37d364361691ff040afb49ab46cb` | Live head advanced from 33171e7eb3 to 93804740750a37d364361691ff040afb49ab46cb; pending exact-head unique-delta review, CI and ancestry refresh |
-| `fix/linux-snapshot-exact-read-length` | `0eb8df708b88c36a0183f2fa0c82e3c50e9357e6` | Scoped reader-level exact-length review complete: `read_bounded_exact<R: Read>` applies cap before allocation, reads at most limit+1, rejects over-limit and short results; Cursor tests exercise early EOF/exact/over-limit; no blocking defect found. Two-parent reconciliation `316dbf5...` includes live PR #61 head `e7dab6d...`, 18 ahead / 0 behind, mergeable=true. Exact Rust #47781530584 passed Ubuntu/macOS/Windows and Contract #47781530689 passed on `316dbf5...`; current `0eb8df7...` is two docs-only commits later. PR #62 open/draft; F-01 mount policy and independent review remain. Not an atomic snapshot. |
+| `fix/linux-snapshot-exact-read-length` | `0bad9e70a7fb82fb606b7ba3269da87bc9622e0f` | Reader-level exact-length review complete. PR #62 now includes current PR #61 head `edd19cce...` in two-parent commit `0bad9e7...`; compare 20 ahead / 0 behind, mergeable=true. Tested source tree `316dbf5...` passed Rust #47781530584 (Ubuntu/macOS/Windows) and Contract #47781530689; current head is docs/ancestry-only after that tree. F-01, Windows ABI/identity/filesystem, native macOS/Windows gates and independent review remain. Open/draft; non-atomic snapshot limitation retained. |
 | `fix/native-filesystem-fixture-cleanup` | `ad5d077fc0b8827c55ea69a29dcb6a0da888e108` | Live head advanced from 02235361fa to ad5d077fc0b8827c55ea69a29dcb6a0da888e108; pending exact-head unique-delta review, CI and ancestry refresh |
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | Duplicate of PR #185 remediation; scoped diff reviewed; duplicate PR #186 closed, branch retained for final audit |
 | `fix/macos-diagnostic-probe-record-bounds` | `14471ad8bdf5b0b4c84c6134398d621bb1e9fb08` | Live head advanced from 47034d7abd to 14471ad8bdf5b0b4c84c6134398d621bb1e9fb08; pending exact-head unique-delta review, CI and ancestry refresh |
@@ -5173,7 +5173,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/macos-firmlink-volume-identity` | `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `security/macos-handle-snapshot-adapter` | `ef155b669cd82a1b502a3790efd282034adfc483` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/msal-uuid-11-node20-candidate` | `f718d30afa0d2571fdd5110ce9ed029cad59c80c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `security/native-filesystem-api-review` | `e7dab6d7f39916b17253d79323fd498fbff9149e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
+| `security/native-filesystem-api-review` | `edd19cce5eb441900d6348f5ee1daa3072a24c4d` | Scoped exact-live-head source/doc review complete. PR #61 findings checked against Linux/macOS/Windows adapters: F-01 mount/bind policy open; F-02 exact-length implemented in downstream PR #62 only; F-03 Windows ABI/layout/arch assertions absent; F-04 reparse defense present; F-05 restrictive share modes present; F-06 legacy serial+file-index identity limited; F-07 no filesystem allowlist; F-08 native macOS filesystem/mount validation pending; F-09 metadata checks non-atomic. Reconciled with live PR #60 head `9cdea67...` in two-parent commit `edd19cce...`; compare 28 ahead / 0 behind, GitHub mergeable=true. PR #61 docs-only, no exact-head workflow, no independent reviews; open/draft. |
 | `security/native-workspace-adapter-factory-v1` | `f7693d3739db00de7784e7415d2e68ef71decfe1` | PR #131: code/workflow head `5eb884a8` exact Rust #47607488492 passed all nine jobs; Contract #47607488432 passed. Both Windows Server 2022/2025 passed selected-mounted-root factory rejection, real secondary-volume boundary test and teardown/cleanup. Current head adds only security evidence documentation; scoped task complete. Independent Windows-native review and resolved-tree ancestry audit remain pending. GitHub mergeable=true; PR draft/open. |
 | `security/nonblocking-snapshot-open` | `696269c5d081c0ea2828e97cf0079abf2674995d` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/npm-audit-report` | `96bf0598bb15fc0b9e76f92ad55ff97055f030e8` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -8284,3 +8284,54 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 3. Keep **All branches reviewed: NO** until every live branch has evidence-backed source, ancestry, CI applicability and disposition. Defer integration, closure and branch deletion until roadmap completion and final secondary audit.
 
 **Execution result:** PR #29's wrapper/trait and PR #28's builder regression are combined with PR #27's live parent history; exact-head Rust/Contract CI passed. PR #29 is ancestry-aligned and GitHub reports mergeable=true, but remains draft pending independent review and downstream OS-adapter security gates. **All branches reviewed remains NO.**
+
+
+
+## Continuation — PR #61 native API review and PR #60/#61/#62 stack reconciliation — 2026-12-07
+
+### PR #61 scoped review executed
+
+- Re-fetched PR #61 at its original exact head `e7dab6d7f39916b17253d79323fd498fbff9149e`, inspected its two changed documentation files, and reviewed the Linux, macOS and Windows adapter source against F-01 through F-09.
+- No blocking defect was found in the documentation-only change. The findings match the inspected implementation:
+  - F-01: Linux openat2 descendant resolution omits RESOLVE_NO_XDEV; mount/bind-mount traversal remains permitted. A policy decision plus privileged mount/bind-mount tests is required.
+  - F-02: exact byte-count enforcement was absent in PR #61's own Linux source tree. Downstream PR #62 adds read_bounded_exact, bounds allocation/read, rejects over-limit and short reads, and has green exact-source-tree CI.
+  - F-03: Windows FFI structs/functions are manually declared with repr(C)/extern "system"; no compile-time ABI size/alignment/offset assertions or supported architecture matrix was found.
+  - F-04: OBJ_DONT_REPARSE is paired with post-open FILE_ATTRIBUTE_REPARSE_POINT checks.
+  - F-05: restrictive directory/file share modes pin handles but intentionally allow fail-closed errors when incompatible handles already exist.
+  - F-06: volume serial + file index is legacy handle identity, not a globally unique/durable approval identity.
+  - F-07: DRIVE_FIXED admission is not a filesystem allowlist; no tested filesystem query/allowlist exists.
+  - F-08: macOS uses component-wise openat/O_NOFOLLOW and st_dev checks, but APFS/HFS+, firmlink, mount, network/removable filesystem semantics still require native validation.
+  - F-09: before/after metadata checks remain best-effort and are not atomic snapshot guarantees.
+- Updated docs/security/NATIVE_FILESYSTEM_API_REVIEW.md and docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md on PR #61. Current PR #61 branch head after review and stack reconciliation is `edd19cce5eb441900d6348f5ee1daa3072a24c4d`.
+- PR #61 exact-head workflow lookup returned no runs; it is documentation-only, so no new code CI is claimed. No independent review submissions or inline threads exist.
+
+### PR #60 / #61 dependency reconciliation
+
+- PR #61 had diverged from the live PR #60 branch: PR #60 head `9cdea67da8f5331254fec2141458a36c4c6a152b` was 5 commits ahead of PR #61's declared base.
+- Created two-parent merge commit `edd19cce5eb441900d6348f5ee1daa3072a24c4d` on PR #61 with first parent its prior head `6fbb5c26...` and second parent live PR #60 head `9cdea67...`.
+- Preserved PR #60's Windows mounted-folder root lexical test and its dated roadmap review addenda; retained PR #61's native API review and exact-live-head addendum. Verified source file blob and resolved roadmap before ref update.
+- PR #61 now compares 28 ahead / 0 behind live PR #60 base; GitHub reports mergeable=true. PR #61 remains open/draft. PR #60 remains open/draft and GitHub reports mergeable=false; its real secondary-volume mount-point/product resolver acceptance gap remains open. No PR merged/closed or branch deleted.
+
+### PR #62 child stack refreshed
+
+- PR #62 previously contained PR #61's earlier head. Created two-parent merge commit `0bad9e70a7fb82fb606b7ba3269da87bc9622e0f` on PR #62, preserving its prior head `98145a40928dad35c923b9a90c1faa79a84be1b4` and current PR #61 head `edd19cce...`.
+- Preserved PR #62's exact-read source/test and review addenda, plus PR #60's mount-root test/roadmap addenda and PR #61's latest review notes.
+- PR #62 now compares 20 ahead / 0 behind live PR #61 base; GitHub reports mergeable=true. The tested source tree `316dbf5304f1267c2c0faf86cef4fd8bdab9d80f` passed Rust Core Tests [#47781530584](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47781530584) on Ubuntu/macOS/Windows and Contract Validation [#47781530689](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47781530689). Current head `0bad9e7...` adds docs/ancestry only after that source tree; no new workflow runs were returned for the docs-only merge commit.
+- PR #61/#62 review submissions remain empty; independent security review remains outstanding. Both PRs remain open/draft.
+
+### Branch census and review completion
+
+- Fresh complete paginated inventory: 200 live branches / 200 unique names.
+- Coding Review register: 310 historical rows / 200 unique branch names; 0 missing and 0 stale.
+- **All branches reviewed: NO.** All branch names are registered, but many exact live heads still lack evidence-backed source review, ancestry disposition, applicable CI classification and independent review. Name coverage is not review completion.
+- No PR merged/closed, no branch deleted, no production write/command capability enabled.
+
+### Next execution order
+
+1. Continue the next pending branch in the Coding Review register after PR #61; refresh its exact live head, inspect unique source delta/inherited findings, associated PR/review threads, ancestry and applicable CI.
+2. Resolve PR #60's actual selected-mounted-folder resolver/product integration gap and real two-volume Windows test; do not treat its lexical test as mount traversal proof.
+3. Resolve F-01 Linux mount/bind-mount policy and privileged native tests; implement Windows ABI/layout/architecture gates, identity decision and filesystem allowlist; complete native macOS filesystem/mount matrix.
+4. Obtain independent security review for the native filesystem stack. Keep PRs draft until all gates pass.
+5. Keep **All branches reviewed: NO** until all 200 live branches have evidence-backed dispositions. Defer merging into main, PR closure and branch deletion until roadmap completion and the final secondary audit.
+
+**Execution result:** PR #61's source-level native API findings were reviewed and recorded; its PR #60 parent drift was reconciled, and the latest PR #61 head was propagated into PR #62 without losing the exact-read implementation or review notes. PR #61 and #62 are GitHub-mergeable but remain draft; independent review and native platform acceptance remain open. **All branches reviewed remains NO.**
