@@ -1,5 +1,6 @@
 
 
+
 ## Platform research notes (initial, documentation-backed)
 
 These notes are an initial evidence pass, not a finalized implementation decision. The research must be validated against the actual Rust crate/platform support matrix and filesystem behavior before implementation.
@@ -45,6 +46,40 @@ Linux has a stronger initial candidate set of path-resolution controls documente
 
 
 
+
+## Current-head review — PR #27 snapshot payload validation — 2026-12-06
+
+Reviewed PR #27 at exact head 2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6. The two-file diff exports snapshot_payload and adds validate_snapshot_payload with five tests.
+
+### Source review
+- Validation first checks the WorkspaceSnapshot contract, then enforces the 10 MiB hard ceiling, exact equality between byte_length and bytes.len(), and SHA-256 equality between content_sha256 and the captured byte slice.
+- Missing file_identity is rejected through the existing contract validator. Invalid contract errors are preserved as InvalidContract; oversized payload, length mismatch and digest mismatch have distinct errors.
+- Tests cover valid payload, incorrect length, incorrect digest, oversized payload and missing identity.
+- No blocking defect found in the scoped validator.
+- Security boundary: this validates consistency between metadata and a supplied byte slice only. It does not acquire the file, bind an OS handle, authenticate caller-supplied identity, establish provenance, make bytes immutable or prevent TOCTOU races. Later adapter types and platform implementations remain separate.
+- The 10 MiB limit is a payload validation cap; it does not bound every upstream allocation if a caller has already materialized a larger Vec before invoking this validator. Acquisition adapters must enforce the bound while reading, as later Linux code does with metadata checks and limit+1 reads.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44245824211 and Rust Core Tests #44245824069 completed successfully.
+- PR #27 is 2 commits ahead / 0 behind parent PR #26 head 47b07b50526db530a96d7691fe05e934be932c94; merge base equals declared base. PR #26 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped payload-validation review complete; no blocking defect found. Keep PR #27 draft/open pending independent review and full ancestry review. Preserve the distinction between byte-payload consistency and secure filesystem acquisition. No privileged operation is enabled.
+
+
+
+
+## PR #27 exact-head validation and ancestry refresh — 2026-12-06
+
+- Refreshed the live branch head for `security/snapshot-payload-validation`: `f87d95a60345e7d10baefdd50ec0acb161bbbeeb`. This is the exact head used for the current workflow and ancestry checks.
+- Rust Core Tests [#47622716698](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622716698) and Contract Validation [#47622716708](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622716708) completed successfully on that exact SHA.
+- Compare against declared parent PR #26 base `47b07b50526db530a96d7691fe05e934be932c94`: 3 ahead / 0 behind; merge base equals declared base. GitHub reports PR #27 open/draft and mergeable=true. No formal review submissions or inline review threads were found.
+- The source review conclusion remains scoped: the validator correctly checks contract validity, the 10 MiB limit, exact byte length and SHA-256. It validates an already supplied byte slice and does not provide bounded acquisition, identity provenance, OS-handle binding or atomic snapshot guarantees. Acquisition code must enforce read bounds before allocation.
+- **Disposition:** source review, exact-head CI and declared-base ancestry checks are complete for this scoped PR. Keep PR #27 draft/open pending independent security review and integration with trusted acquisition. No privileged capability is enabled.
+
+
+
 ## Current-head review — PR #28 snapshot contract builder — 2026-12-06
 
 Reviewed PR #28 at exact head 81a1593dff46d143948efe98da2ca59f2007b6f1. The one-file diff adds build_snapshot_contract and its positive/negative tests.
@@ -66,6 +101,7 @@ Scoped builder review complete; no blocking defect found. Keep PR #28 draft/open
 
 
 
+
 ## PR #28 exact-live-head revalidation — 2026-12-06
 
 Re-fetched PR #28 and reviewed the live branch at `fcb4847e4046f2dd0503d00e7516220b0d2c807a`. The source change remains the previously reviewed `build_snapshot_contract` helper and its tests; the latest commit only refreshes this review record.
@@ -75,6 +111,7 @@ Exact-current-head Contract Validation [#47622623935](https://github.com/Veeresh
 Compare against PR #28's declared base SHA `2e69cfb959f8b9dd65a44f131e5f1aec3bdf63d6`: 2 ahead / 0 behind with a clean common base. GitHub PR metadata currently reports `mergeable=false`; preserve that reported status. PR #28 remains draft/open with no independent review submission.
 
 The source conclusion is unchanged: the helper enforces the 10 MiB byte ceiling, derives length and SHA-256 from the supplied bytes, fixes file kind to regular file, and validates the resulting contract. The supplied workspace ID, relative path and file identity remain caller-provided values; this helper does not prove their provenance, bind an OS handle, acquire bytes atomically or authorize filesystem access. No blocking defect was found in this scoped helper. No production capability is added.
+
 
 
 
@@ -109,6 +146,7 @@ Reviewed PR #29 at exact head 700bdbd6422c07baa6d2849c38493d5f002f16e6. The one-
 
 ### Disposition
 Scoped type/trait review complete; no blocking defect found. Keep PR #29 draft/open pending independent review and full ancestry review. Preserve the separation between payload consistency validation and secure OS acquisition/authorization. No privileged operation is enabled.
+
 
 
 
