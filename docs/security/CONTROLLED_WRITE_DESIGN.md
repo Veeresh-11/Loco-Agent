@@ -263,6 +263,17 @@ Disposition: concrete cross-platform reserved-name omission fixed in the PR bran
 - Declared PR #31 base `ae730c9c92e22d11780c77f095c9f4eec044bb3e`: 3 ahead / 0 behind. Live PR #30 head `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa`: PR #31 is 3 ahead / 2 behind, diverged at `ae730c...`. The two parent-only commits update only `docs/security/CONTROLLED_WRITE_DESIGN.md`; preserve both review addenda during reconciliation. GitHub reports PR #31 open/draft and mergeable=false.
 - No formal review submissions or inline threads exist. Keep PR #31 draft pending safe ancestry reconciliation with PR #30 and independent security review. No privileged capability is introduced.
 
+
+
+
+## PR #30/#31 reconciled-stack exact-head CI completion — 2026-12-07
+
+- Reconciled PR #31 source/tree head `aebb6bc1930ab86c5fdefa79cbd9afe1de19ce66` combines PR #30's validated request type and PR #28's builder-level over-limit regression with PR #31's portable component/reserved-name validator and tests.
+- Exact-head Contract Validation [#47784249013](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784249013) passed.
+- Exact-head Rust Core Tests [#47784248798](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784248798) passed; Ubuntu, macOS and Windows matrix jobs passed.
+- PR #31 is 6 ahead / 0 behind live PR #30 head `341c043...`; GitHub reports mergeable=true and open/draft.
+- Lexical validation remains distinct from filesystem containment, symlink resistance, trusted root binding, identity provenance and authorization. No independent review submissions or inline threads exist; no privileged operation is enabled.
+
 ## Current-head review — PR #32 validated snapshot request adapter interface — 2026-12-06
 
 Reviewed PR #32 at exact head 35c56b8b3104dad6a7cb8f5e1ebe22f08603f826. The one-file diff changes WorkspaceSnapshotAdapter::capture from separate relative_path/max_bytes arguments to a borrowed SnapshotCaptureRequest.
@@ -285,6 +296,7 @@ Scoped interface review complete; no blocking defect found. Keep PR #32 draft/op
 
 
 
+
 ## PR #32 current-live-head review — validated capture request trait boundary — 2026-12-07
 
 - Re-fetched PR #32 at current branch head `8d474c910eae2227b6c0003aa32e1a177fd90a4e`; the source commit is `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826`, with one documentation-only commit after it.
@@ -298,6 +310,7 @@ Scoped interface review complete; no blocking defect found. Keep PR #32 draft/op
 
 
 
+
 ## PR #30–#32 resolved request-boundary stack CI completion — 2026-12-07
 
 - Resolved source/tree head: `7323e300a3925a38b974692dc641deda1fd0fe31`, with PR #32's validated-request trait signature and PR #31's portable component/superscript validation plus tests. The two-parent commit preserves PR #32's prior head and live PR #31 head; PR #30/#31/#32 review-document sections are retained.
@@ -305,4 +318,5 @@ Scoped interface review complete; no blocking defect found. Keep PR #32 draft/op
 - Exact-head Contract Validation [#47782180750](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47782180750) completed successfully.
 - Compare against live PR #31 head `2c12faba9eb78a187e5334e901821a34317f0bc7`: 4 ahead / 0 behind at the resolved source tree; GitHub reports PR #32 mergeable=true. The latest documentation update is after the tested tree and does not change source/tests.
 - PR #32 remains open/draft. No formal review submissions or inline threads exist; independent security review remains mandatory. The request remains a lexical input constraint, not filesystem containment, authorization or execution authority. No privileged operation is enabled.
+
 
