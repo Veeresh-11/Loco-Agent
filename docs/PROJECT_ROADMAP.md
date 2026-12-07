@@ -2401,3 +2401,21 @@ The review/status commits advanced the PR heads after the code/design review:
 6. Continue native filesystem acceptance (#112 and the relevant current branches), including macOS bulk-attribute layout evidence and Windows `OBJ_DONT_REPARSE` contract scope.
 
 **Execution result:** the current PR #193 source and exact-head code CI were revalidated; its required deterministic regression remains open. The security trust-boundary document and PR description were refreshed. Branch inventory is 201 refs / 200 non-main; all-branches-reviewed remains NO. No uncompiled code change or branch/PR cleanup was performed.
+
+
+## PR #56 macOS swap-test and parent-stack checkpoint — 2026-12-07
+
+- Reviewed the synchronized macOS symlink-swap test at source head `9698e7cb4d3f9f2a532c6978e3718ef6388541e5`. The two-channel handshake guarantees 200 reader capture attempts while the outside symlink is installed; every attempt requires `AcquisitionFailed`, and the test verifies the outside sentinel and restored in-workspace bytes/digest. No blocking defect was found within this narrow test scope.
+- Exact source-head Rust Core Tests [#47786134103](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47786134103) passed Ubuntu/macOS/Windows and Contract Validation [#47786134222](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47786134222) passed.
+- Reconciled PR #55 into PR #56 with merge commit `a1be4271510e6870ecad0b98f90a619ce18ed420`, preserving the two histories and carrying PR #55's Linux deterministic test/security plan into PR #56. PR #56 current head after security-document update is `0ca05b785b5d1d9bf3d64e8e656cd2ac6cf592a7`; compare to PR #55 head `d7718ac5d874e0935c28774874835db4d32f25af` is 9 ahead / 0 behind, merge base equals parent.
+- Current exact-head Contract Validation [#47795813937](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47795813937) passed. Rust Core Tests [#47795813968](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47795813968) remains in progress at the latest poll; do not claim exact-merge-head CI complete until all platform jobs pass.
+- The test still does not address the PR #54 same-device retained-descriptor rename-out vulnerability. Keep the macOS adapter unavailable for security-sensitive workspace confinement until a race-resistant ancestry solution is demonstrated or the capability is disabled. No atomic snapshot semantics are claimed.
+- PR #56 remains open/draft; no independent review submissions/threads exist. No PR merge/closure or branch deletion was performed.
+
+### Branch-review status
+
+- Current GitHub branch API census: 201 refs including `main`, i.e. 200 non-main branches.
+- Reconciliation against the existing tracker branch tables found 0 missing names and 22 stale tracked SHAs (including `main`); all 22 live SHAs and their review dispositions were added to the tracker continuation on `docs/project-progress-tracker`.
+- **All branches reviewed: NO.** The 200 non-main branches have not all received exact-head source, ancestry, applicable CI and disposition review. Continue the existing Coding Review register; do not treat branch inventory or CI success as code review.
+
+**Next execution:** finish polling Rust Core Tests #47795813968 and inspect the macOS job. Then continue the next stale/pending branch in the tracker Coding Review register. Keep PR #54's confinement gate open; defer cleanup and final merge/closure until the final secondary audit.
