@@ -188,3 +188,15 @@ Reviewed current PR head 8d91d9b3ff9894af7a1fd70ccf9421028617b261 and its comple
 - Formal review list and inline review threads are empty. No independent approval is present. Functional Rust/TypeScript CI is not expected for this docs-only diff; GitGuardian success is not design approval.
 
 **Disposition:** scoped design review refreshed; implementation remains blocked. Resolve the epoch wire binding and UTC/monotonic contract, explicitly document one-shot/replay boundaries, then obtain policy-owner and independent security decisions on TTL and time trust. Keep PR #198 draft/open. No runtime freshness or privileged capability is implemented.
+
+
+## Exact-current-head review continuation — PR #198 — 2026-12-07
+
+Rechecked live PR #198 head `a162a7ce4f28389ea205585585e1c15fa2b2861e` and its complete one-file diff. It remains a design-only document; no runtime protocol, DTO, handler, clock or client code changed. The four blocking findings in the preceding review remain open:
+
+1. Epoch/session binding still lacks a specified wire location and parent-generation pinning rule, including epoch entropy/encoding, rotation, mismatch handling and rejection of late responses from a replaced child.
+2. UTC fields are simultaneously described as informational and used by other sections for ordering, duration, skew and expiry checks. The policy must choose whether Rust monotonic time alone enforces TTL within one epoch, with UTC strictly display/audit metadata, or select a separately reviewed persistent trusted-time model. Parent-side UTC checks must match that choice.
+3. Freshness metadata does not make a decision one-shot. Before any privileged consumer exists, Rust-owned state must own consumption/replay prevention and define invalidation on use, revoke, session end and restart; callers must not cache or replay policy results as execution grants.
+4. Decision and challenge deadlines must derive from one Rust-owned monotonic instant and one approved policy duration, with challenge expiry no later than decision expiry; UTC string comparison is not a substitute.
+
+The PR remains draft/open and mergeable against its declared base, but the earlier recorded live-parent comparison is divergent (2 ahead / 1 behind at the recorded merge base). Current review submissions and inline threads are empty; no independent approval is present. Because this is docs-only, no functional runtime CI is claimed. Keep runtime implementation blocked until policy-owner decisions on process-epoch versus persistent trusted time, TTL by decision kind, one-shot/replay semantics, timestamp/skew semantics and restart/revocation are recorded and independently reviewed. No runtime freshness or privileged capability is implemented by this PR.
