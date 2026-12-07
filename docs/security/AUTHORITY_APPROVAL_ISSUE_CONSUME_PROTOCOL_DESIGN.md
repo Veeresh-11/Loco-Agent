@@ -179,3 +179,17 @@ Exact-current-head Rust Core Tests [#47768130909](https://github.com/Veeresh-11/
 The current scoped review re-confirms the implementation properties recorded above: Rust-only per-registration generation IDs, registration-bound issue/consume/revoke, same-root generation-isolation integration coverage, fail-closed revoke ordering, and EOF/graceful-shutdown cleanup. No blocking defect was confirmed in the scoped diff. The previously documented caveat remains: session cleanup commits deletion of persisted registration-bound rows before pruning the process-global monotonic-deadline map; mutex poisoning can therefore return a cleanup error after the persisted challenges are already deleted. This is fail-closed for challenge use; no availability or concurrency guarantee is claimed. The handler remains sequential.
 
 Review submissions and inline review threads remain empty. This is a scoped source review and exact-head CI check, not independent security approval. Keep PR #194 draft/open pending independent review and parent-stack reconciliation. Durable-store lifecycle, authenticated human approval, authorization and privileged execution remain separate gates; none is enabled here.
+
+
+## Exact-current-head review revalidation — PR #194 — 2026-12-07
+
+Re-fetched PR #194 at head 311c94ed3bf5f3c92e1ca87e73d5e1d2c4786647 and compared it with the previously reviewed source head 986869376713bebb748a95d693a01145d47529c5. The three-commit successor changes only this design document (40 additions); all five implementation/test files are unchanged. The prior source review therefore remains applicable.
+
+Exact-current-head Rust Core Tests #47774559282 passed all nine configured Linux/macOS/Windows jobs, and Contract Validation #47774559340 passed. No additional workflow result is claimed. The declared parent impl/authority-approval-protocol-v21 is 20 ahead / 0 behind at merge base 17a34db9cf961337f7c7a59a3aed9c637ea9aa6e; this proves declared-base ancestry only, not mainline integration.
+
+Revalidated the existing security boundary: generation IDs are Rust-minted and never accepted over IPC; issue/consume/revoke bind to the internal generation; same-root re-registration keeps both generations live and proves old challenges are not transferable; revoke deletes challenges before adapter removal and retains the adapter on storage failure; EOF and graceful shutdown invoke transactional registration cleanup. The handler remains sequential and no concurrent registry/store atomicity is claimed.
+
+The previously documented availability caveat remains: registration cleanup commits SQLite row deletion before pruning the process-global monotonic-deadline map. If that mutex is poisoned, cleanup reports an error after the persisted challenge rows are already deleted. This fails closed for challenge use; no availability guarantee or concurrency safety claim is made. Durable-store lifecycle, authenticated human approval, authorization and privileged execution remain separate gates.
+
+PR #194 remains draft/open. Formal review submissions and inline threads remain empty; this is scoped review and exact-head CI, not independent security approval. Keep open pending independent review and parent-stack reconciliation.
+
