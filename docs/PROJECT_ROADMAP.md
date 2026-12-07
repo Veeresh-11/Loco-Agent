@@ -1817,3 +1817,34 @@ Reviewed PR #182 exact current head `2f7b205be6a4ac48047651f38be835cdbf4de79c`: 
 - PR #183 schema parity remediation is committed, but only GitGuardian is visible on its latest head; Rust/Contract CI pending.
 - **All branches reviewed: NO.** The inventory is complete, but the 199 non-main branch review ledger still contains unreviewed/stale-head refs. Do not infer branch review completion from associated PR or CI status.
 
+## Consolidated execution status — 2026-12-07
+
+### Current PR heads and review/validation status
+| PR | Current head | Review status | Exact-head validation / blocker |
+|---|---|---|---|
+| #196 | `b605d06b051d2472fe4996fce4b66e4c69fb3963` | Scoped source review complete | Rust 9/9, Contract Validation and GitGuardian passed; independent security review/parent-stack audit pending |
+| #194 | `3bfe868bdf31ba7f33df9342a24f6373dda007ba` | Scoped source review complete on code head `9868693...`; successor is docs-only | Rust 9/9, Contract Validation and GitGuardian passed on code head; parent-stack audit/independent review pending |
+| #193 | `955af991fdd604d5d411721a508317848cf21c97` | Scoped source review complete on code head `013a109...`; successor is docs-only | Rust 9/9, Contract Validation and GitGuardian passed on code head; deterministic adapter acquisition-latency regression missing |
+| #198 | `8d91d9b3ff9894af7a1fd70ccf9421028617b261` | Design review complete on design head `b2e7197...`; successor is docs-only | GitGuardian passed; blocking design ambiguity: epoch/session token location and monotonic-vs-wall-clock validity semantics |
+| #197 | `5120d7de0354537ae329b0b4645160fdb18e9d9d` | Existing scoped integration review revalidated | Contract Validation, TypeScript Node 20/22, Rust 9/9 and native artifact builds passed; live v2 runtime still emits old five-field response, so no freshness enforcement |
+| #183 | `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681` | Schema/Rust parity remediation committed and reviewed | GitGuardian passed only; Rust Core Tests/Contract Validation absent. PR remains 27 ahead / 10 behind and non-mergeable |
+| #182 | `2f7b205be6a4ac48047651f38be835cdbf4de79c` | Scoped current-head review complete | GitGuardian passed only; exact-head Contract Validation, TypeScript Node 20/22 and Rust CI absent. PR remains 27 ahead / 10 behind and non-mergeable |
+| #177 | `ec2eacd12c41e0678616e329c5ca3125dff43088` | Scoped source review on `caea58d...`; successor is docs-only | GitGuardian passed only on docs successor; exact-head TypeScript CI absent. Parent compare 20 ahead / 32 behind and non-mergeable |
+
+### Branch census confirmation
+- Re-fetched both GitHub branch API pages: 100 + 100 entries, **200 unique branches**.
+- Re-fetched page 3: **0 entries**. This remains the complete branch inventory at this checkpoint.
+- **All branches reviewed: NO.** The 199 non-main branch review ledger remains incomplete. Reviews are tied to exact code SHAs; documentation-only successor commits are separately noted above.
+- PR #197 has an exact-head author-associated scoped review comment and successful exact-head CI, but no independent review approval. PR #198 design review has a documented blocker and no independent review.
+
+### Next execution order
+1. **PR #183:** get Rust Core Tests and Contract Validation on exact head `132c6eb...`; then reconcile 27-ahead/10-behind ancestry. Do not merge while checks are absent.
+2. **PR #182:** trigger/obtain Contract Validation, TypeScript Node 20/22 and Rust Core Tests on exact head `2f7b205...`; then reconcile 27-ahead/10-behind ancestry.
+3. **PR #177:** obtain TypeScript Node 20/22 CI for code head `caea58d...` (or current docs successor with code ancestry confirmed); reconcile 20-ahead/32-behind parent stack.
+4. **PR #193:** add a deterministic adapter-latency regression for the pre-acquisition freshness timestamp; preserve the exact-head green CI evidence for the unchanged implementation.
+5. **PR #198:** resolve epoch/session token wire placement and monotonic-vs-wall-clock semantics before implementation.
+6. Complete independent security review and ancestry reconciliation for #194/#196/#197 and the #178/#192/#195 stacks.
+7. Continue the 199 non-main branch code-review ledger; refresh each branch SHA before marking reviewed. Finish secondary audit before merge/close/delete actions.
+
+**Execution result:** PR #196 CI confirmed green; PR #183 Rust/schema parity remediation committed and documented; PR #182 and #177 current-head reviews recorded; PR #194 source review and exact-head CI green; PR #193 review confirmed its deterministic latency-test gap; PR #198 design blocker recorded; PR #197 exact-head CI and existing scoped review revalidated. **All branches reviewed: NO.** No PR merged/closed, no branch deleted, and no privileged capability enabled.
+
