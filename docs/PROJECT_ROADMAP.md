@@ -1707,3 +1707,13 @@ Continued the next coding-review task from the tracker: the security-decision co
 
 **All branches reviewed: NO.** The latest complete branch inventory remains 200 refs (199 non-main). Individual code review remains incomplete; branch-to-PR association and CI status do not count as source review.
 
+### Validation refresh — PR #196 exact-head CI completed — 2026-12-07
+- Rechecked PR #196 current head `b605d06b051d2472fe4996fce4b66e4c69fb3963`.
+- Rust Core Tests: **9/9 platform jobs succeeded** (Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15, macOS 15 Intel, macOS 26, macOS 26 Intel).
+- Contract Validation: **passed**.
+- GitGuardian Security Checks: **passed**.
+- All reported checks belong to the exact current PR head. The earlier cancelled attempt on the predecessor SHA remains historical and is superseded by this complete successful run.
+- PR #196 remains draft/open and mergeable against its declared PR #195 parent. Independent security review and final parent-stack audit remain outstanding; CI success alone does not authorize merge.
+- PR #183 schema-parity implementation remains on head `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681`. Its only check so far is GitGuardian success; Rust Core Tests and Contract Validation have not appeared. Keep its CI gate pending.
+- Branch census rechecked page 3: zero entries; the complete branch inventory remains 200 refs (199 non-main). **All branches reviewed: NO.**
+
