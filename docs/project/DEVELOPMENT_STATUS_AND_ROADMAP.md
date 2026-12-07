@@ -309,3 +309,14 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## PR #67 current-head review — handle-bound NTFS allowlist — 2026-12-07
+
+- Current PR head `433bc37556f3b2de48f8cef0b0e4452c42530102`; source blob `393c42c526ac80dce950d10e0937da8b1698369c`. The root path is first checked for canonical volume-GUID syntax and a fixed-volume precheck; the root is then opened and handle-derived identity checked; `GetVolumeInformationByHandleW` queries the filesystem name from that exact retained root handle; only case-insensitive `NTFS` is admitted. Query failure, empty/unterminated output, invalid UTF-16 and unsupported names fail closed. No path-based filesystem-name query or fallback remains.
+- Tests cover NTFS admission on the Windows CI temp volume, pure allowlist rejection for ReFS/FAT32/exFAT, malformed/empty/unterminated UTF-16 output, and inherited FILE_ID_INFO zero/all-0xFF sentinel rejection. No real non-NTFS volume fixture or secondary-volume mounted-folder traversal test exists.
+- Scoped source review found the handle-bound allowlist design consistent with its narrow support claim. Residual: `GetDriveTypeW` remains a preliminary path-based fixed-volume check before root acquisition; the actual filesystem allowlist decision is handle-bound. Assess this preliminary classification against the threat model; do not overstate it as handle-bound evidence.
+- Exact-head Rust Core Tests and Contract Validation lookups for `433bc37556f3b2de48f8cef0b0e4452c42530102` returned no runs. Historical green runs on earlier heads do not validate the current inherited sentinel-remediation tree.
+- Against latest PR #66 head `4490963b7df48b1729bb7da6e928af83088a1eba`, PR #67 is diverged 13 ahead / 7 behind at merge base `f79c1c381ce0ac2657373b0ad7927c103bd885be`. GitHub reports non-mergeable. No formal reviews/threads exist; independent Windows SDK/FFI review remains absent.
+- Propagated PR #61 F-10 macOS retained-descriptor rename-out blocker into this branch's inherited native API review document. Documentation-only after the reviewed source head.
+- **Disposition:** scoped source review complete; acceptance blocked pending exact-head CI, live-parent ancestry/resolved-tree audit, privileged non-NTFS/secondary-volume tests and independent Windows-native review. Keep PR #67 draft/open.
