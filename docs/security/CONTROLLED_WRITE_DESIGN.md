@@ -784,3 +784,19 @@ The schema marks `issuedAt`, `expiresAt` and challenge `expiresAt` as `format: d
 - PR #183 is 21 ahead / 10 behind its declared parent, diverged and non-mergeable. No independent review approval is present.
 - Keep draft/open pending conditional parity, date-time syntax decision, exact-head CI, ancestry reconciliation and independent security review. No authorization capability is added.
 
+## Remediation — Rust decision/challenge conditional parity (2026-12-07)
+
+Implemented the finding from PR #183 review comment #7473549760.
+
+- `SecurityDecisionContract::validate()` now requires a challenge for `ApprovalRequired` and rejects challenges for `Deny` and `Allow`.
+- Both custom deserialization and custom serialization already call this shared validator, so the same conditional applies inbound and outbound.
+- Added deserialization tests for approval_required with/without challenge and deny/allow with a challenge.
+- Added serialization tests for valid approval_required and invalid missing/forbidden challenge combinations.
+- Source commit: `dbcc168071e3e2eae45ddb565398a41d5b3dc023`; PR follow-up comment #7473562546.
+
+### Date-time syntax scope
+The Rust DTO intentionally continues to treat `issuedAt`, `expiresAt`, and challenge expiry as strings. The JSON Schema declares `format: date-time`; consumers performing schema validation must enable a format checker. This is a syntax-level schema check only and does not establish trusted time, expiry ordering, freshness or authorization. Keep this limitation explicit in the contract.
+
+### Validation and integration
+Exact-head Rust Core Tests and Contract Validation are pending for the new implementation head. PR #183 remains draft/open, diverged 21 ahead / 10 behind its declared parent, and non-mergeable. Independent security review and parent ancestry reconciliation remain required. No authentication or privileged operation is added.
+
