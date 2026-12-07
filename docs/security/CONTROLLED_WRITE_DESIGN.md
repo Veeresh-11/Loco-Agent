@@ -72,3 +72,16 @@ The compare against the declared base `security/fifo-snapshot-rejection-test` at
 Reconfirmed the source also rejects a pre-existing hard-link count other than one before reading, then compares device, inode, length, link count, mtime and ctime (including nanoseconds) after the bounded read. The earlier review's description of the one-line length change from PR #36 remains separate from this mutation-detection change.
 
 The before/after metadata predicate is best-effort, not atomic. Same-length writes can escape detection if the filesystem does not expose a changed timestamp at the observed granularity, and a race can still occur around the observations. Captured-byte SHA-256 describes the bytes actually returned; it does not prove those bytes were one atomic filesystem version. No blocking defect was found in the scoped PR #40 change.
+
+
+
+## PR #40 current-live-head review — Linux snapshot metadata mutation detection — 2026-12-07
+
+- Re-fetched PR #40 and reviewed its current source head `72311f33204c9059c166547505c9cab12b39c867`. The current unique production change retains the opened `File` across the bounded read, then compares metadata from that same descriptor before accepting the captured bytes.
+- The adapter continues to use the retained root handle and `openat2` with `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`; it rejects non-regular files and hard-linked targets, applies the request/global minimum byte cap, and reads at most limit+1 bytes.
+- The post-read comparison rejects changes to device, inode, file length, link count, mtime seconds/nanoseconds and ctime seconds/nanoseconds. The mutable borrow used for `take(...).read_to_end(...)` preserves the `File` for the second metadata query.
+- **Scoped result:** no new blocking defect found in this narrow implementation. The comparison is best-effort only. Same-length writes, timestamp granularity/semantics, metadata restoration by privileged actors, or a race around the observations mean it is not an atomic/immutable snapshot proof. The SHA-256 identifies the returned byte slice only.
+- The source delta has no direct deterministic mutation regression test in this PR; PR #41 is the dedicated test child. Do not treat PR #41's tests as validation of this parent until its exact head, CI and ancestry are reviewed.
+- Exact-head Rust Core Tests and Contract Validation lookups for `72311f33204c9059c166547505c9cab12b39c867` returned no runs; combined status is empty. Earlier green runs #47621728976/#47621728997 belong to `4273342...`, not this current head, and are not transferred.
+- Compare against PR #40's declared base `4e50bc372ba1c3ea27a525737da2712fe09e4118`: 4 ahead / 0 behind, clean common base. Compared with PR #36's live head `7a0e9c90d009c36fa76dfb345ba1e1ad267bcfda`, this branch is 7 ahead / 2 behind and diverged at `3394e0d...`; the PR #36 ancestry/doc updates must be reconciled before integration. GitHub reports PR #40 open/draft, mergeable=false.
+- No formal review submissions or inline threads exist. This is an implementation-author scoped review, not independent security approval. Keep PR #40 draft/open; no privileged operation is enabled.
