@@ -72,3 +72,14 @@ Exact-current-head Contract Validation [#47622450780](https://github.com/Veeresh
 Ancestry against PR #30's declared base SHA `700bdbd6422c07baa6d2849c38493d5f002f16e6` is 2 ahead / 0 behind with the merge base equal to the declared base. GitHub PR metadata currently reports `mergeable=false`; do not override that status based only on the compare result. PR #30 remains draft/open and has no independent approval.
 
 The scoped conclusion remains unchanged: the initial request type rejects common lexical traversal/absolute forms and enforces the 1–10 MiB request limit. Its limitations are deliberate and documented. Descendant PR #31 supplies additional portability checks for control characters, trailing dot/space and reserved Windows device names, including superscript aliases; those checks are not present in PR #30's own source tree. The request remains lexical input validation, not a filesystem capability or secure acquisition proof. Keep the broader cross-platform snapshot path contract dependent on the descendant hardening and independent review.
+
+
+
+## PR #30 current-live-head review — validated snapshot capture request — 2026-12-07
+
+- Re-fetched PR #30 at current head `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa`; source review remains scoped to the request type and constructor.
+- `SnapshotCaptureRequest` keeps the path and byte limit private and exposes read-only accessors. Construction rejects empty/absolute paths, slash ambiguity, backslash, colon, NUL, empty/dot/dot-dot components, and limits outside 1..=10 MiB.
+- **Scoped result:** no blocking defect found in the current request constructor. It is lexical validation only; PR #31 adds broader cross-platform component rules. It does not prove filesystem containment, symlink resistance, root-handle binding, identity provenance or authorization.
+- Exact-head Contract Validation [#47622450780](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622450780) and Rust Core Tests [#47622450840](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622450840) passed on the source/doc head recorded for this implementation. The later branch head is documentation-only.
+- PR #30's declared base is PR #29's older head `700bdbd...`; current PR #29 head `4076270...` is 14 commits ahead of the common base. PR #30's live branch is 3 ahead / 14 behind PR #29 and diverged at `700bdbd...`. The parent-only source delta includes the direct builder over-limit regression; preserve it while reconciling. GitHub reports PR #30 open/draft and mergeable=false.
+- No formal review submissions or inline threads exist. Keep draft pending stack reconciliation and independent security review. No filesystem authority is introduced.
