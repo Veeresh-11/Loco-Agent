@@ -301,3 +301,13 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## PR #65 current-head scoped review — pre-existing Windows share conflict — 2026-12-07
+
+- Current PR head `b496cd9d9da3a36f5196599193b8565a43a74be2`; Windows source blob `245a1df0b0293be8eddaba7e04d30b77624e4917`. The test creates a workspace file, opens a pre-existing `GENERIC_WRITE` handle with share mode zero using `CreateFileW`, retains it in `OwnedHandle`, and requires adapter capture to return `AcquisitionFailed`. No retry with weaker sharing or path-based fallback is added. The handle remains live through the assertion and is released by RAII.
+- Scoped source review found no defect in this test. It covers the pre-existing incompatible-writer direction; existing tests cover the inverse direction where an acquired snapshot handle blocks later writes/renames. This remains a hosted Windows behavior test, not a universal filesystem/filter-driver guarantee.
+- Exact-head Rust Core Tests and Contract Validation lookups for `b496cd9d9da3a36f5196599193b8565a43a74be2` returned no runs and combined status was empty. The prior green run for older source head `6b101dee9dcad77d048812c2311b4970c15f5030` does not validate this current code head.
+- Against latest PR #64 head `1e9ebe7631babe63a9627194af5025553e705a09`, PR #65 is diverged 5 ahead / 7 behind at merge base `624a106af15542a7863f10a04a38d5e550c1c28c`; GitHub reports non-mergeable. No formal reviews/threads exist. Independent Windows-native review remains outstanding.
+- Propagated PR #61 F-10 macOS retained-descriptor rename-out blocker into this branch's inherited native API review document. Documentation-only; Windows source unchanged.
+- **Disposition:** scoped source review complete; keep PR #65 draft/open pending exact-head CI, live-parent ancestry reconciliation and independent Windows-native review.
