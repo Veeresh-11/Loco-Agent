@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `4fa0d2d3651ab7bf28fe8e8cc7874006b1f803ab` | Tracker self-row records the immediately preceding tracker head; refreshed on each update |
+| `docs/project-progress-tracker` | `d1a212deaffce78f4581aa248c52c7d6867fa132` | Tracker self-row refreshed to the immediately preceding canonical tracker head during 2026-12-07 branch-census reconciliation. |
 
 **Last reconciled:** 2026-12-07  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -9305,3 +9305,12 @@ Final status reconciliation (2026-12-07): PR #56 current head `0ca05b785b5d1d9bf
 - Updated the existing `design/authority-workspace-protocol-v1` Coding Review row. Findings cover terminal vs recoverable errors, all-or-nothing capability negotiation, UTF-8 byte limits across Rust/TypeScript, and capture acknowledgement remaining non-authoritative telemetry.
 - PR #132 remains documentation-only, open/draft, and without independent approval. No runtime CI is claimed.
 - **All branches reviewed: NO.** Next pending branch in the current Coding Review register: `design/runtime-security-decision-freshness-v1`.
+
+
+### Final branch-census reconciliation — 2026-12-07
+- Re-fetched all three live branch-search pages: 100 + 100 + 1 = **201 unique live branches** including `main` (200 non-main).
+- Parsed the latest live-branch table in this canonical tracker: **201 unique rows**, 201 unique names, 0 missing live names and 0 stale/extra names.
+- Refreshed the tracker self-row to the immediately preceding tracker head `d1a212deaffce78f4581aa248c52c7d6867fa132`.
+- **All branches reviewed: NO.** All live names are registered, but many current heads still have pending source review, ancestry/CI disposition or independent review. Inventory completeness is not security acceptance.
+- PR #199 corrected-head CI is fully green: Rust Core Tests 9/9; Native Artifact Builds validator + four native targets + VSIX package/archive all passed; trusted-main attestation skipped on PR event. PR #199 remains open/draft pending independent review and stack integration.
+- Next pending exact-head review: `design/runtime-security-decision-freshness-v1`.
