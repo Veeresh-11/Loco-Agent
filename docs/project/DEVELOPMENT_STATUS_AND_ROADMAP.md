@@ -12,6 +12,7 @@ This document consolidates the project history, current implementation state, se
 ---
 
 
+
 ## 1. Product goal and authority model
 
 LOCO Agent is a local-first AI coding assistant for VS Code. The planned migration is incremental and polyglot:
@@ -34,19 +35,20 @@ Migration policy:
 - Do not merge the dependent PR stack into `main` until the planned implementation, review, and validation gates are complete.
 
 
+
 ## 2. Current repository and PR state
 
-At the snapshot date, the repository has 61 pull requests:
+At the snapshot date, the repository has 62 pull requests:
 
 | PR range | State | Summary |
 |---|---|---|
 | #1–#5 | Closed, not merged | Early baseline, CI, patch review, streaming, retrieval evaluation work |
 | #6–#8 | Open, not draft | Consolidation, retrieval metric correction, workspace path-boundary tests |
-| #9–#61 | Open drafts | Architecture/contracts and the incremental Rust security/snapshot work |
+| #9–#62 | Open drafts | Architecture/contracts and the incremental Rust security/snapshot work |
 
-There are **56 open PRs (#6–#61)**. The stack is dependent: later PRs use earlier branches as their base. These are not 50 independent changes. No PR in this stack has been merged to `main`.
+There are **57 open PRs (#6–#62)**. The stack is dependent: later PRs use earlier branches as their base. These are not 50 independent changes. No PR in this stack has been merged to `main`.
 
-The current `main` branch remains the original TypeScript VS Code extension baseline. It does not yet contain the polyglot security stack described below. The top of the current development stack is #61, based on #60.
+The current `main` branch remains the original TypeScript VS Code extension baseline. It does not yet contain the polyglot security stack described below. The top of the current development stack is #62, based on #61.
 
 ### PR history and delivered scope
 
@@ -111,17 +113,19 @@ The current `main` branch remains the original TypeScript VS Code extension base
 - **#59 — Windows final-file mutation race:** races complete-content writes against snapshot capture. Successful captures must match one of the complete known payloads and validate the shared digest; fail-closed acquisition errors are accepted. The full Ubuntu/macOS/Windows Rust matrix and contract validation passed.
 - **#60 — Windows mounted-folder root admission coverage:** verifies that a DOS path to a mounted folder is not accepted as the trusted volume root; only canonical volume-GUID roots are admitted. This is lexical/root-admission coverage, not a test that creates or traverses a real secondary-volume mount point.
 - **#61 — Native filesystem API review:** records source-level findings for Linux `openat2`, macOS `openat/O_NOFOLLOW`, and Windows `CreateFileW/NtCreateFile`. Identifies mount-policy inconsistency, Linux exact-read-length hardening, Windows FFI/identity/filesystem admission gates, and native macOS/Windows validation still required. Documentation only; no adapter behavior changed.
+- **#62 — Linux exact snapshot read length:** requires captured byte length to equal the initial opened-file size before snapshot construction; adds deterministic helper tests for exact, short, and over-length cases. Does not make the read atomic or resolve mount-crossing policy.
 
 
 ### Review of older open PRs (#6–#8)
 
 These PRs are retained as historical feature work, not approved for merge based on branch cleanliness alone.
 
-- **#6 — Feature-stack consolidation:** useful feature baseline, but its current head's check-runs show only GitGuardian success; the PR body cites earlier Node 20/22 evidence for a different streaming feature head, not the current consolidated head. Manual VS Code Extension Development Host smoke testing is still recorded as pending. Static patch review also shows the extension's TypeScript layer still performs patch application and invokes shell operations. That is incompatible with the final authority invariant until the Rust gate is integrated; keep this legacy behavior preserved but do not merge it as the completed migration.
-- **#7 — Retrieval metric deduplication:** current head likewise has only GitGuardian check evidence, not a recorded Node/Jest/ESLint run. The deduplication correction is useful, but the path normalization behavior must be specified for case-sensitive versus case-insensitive filesystems. Leading `..` segments are collapsed by the current normalizer instead of being rejected; this is a metric/evaluation correctness concern, not a filesystem authorization primitive.
+- **#6 — Feature-stack consolidation:** useful feature baseline, but its current head's check-runs show only GitGuardian success; the PR body cites earlier Node 20/22 evidence for a different streaming feature head, not the current consolidated head. Manual VS Code Extension Development Host smoke testing is still recorded as pending. Static patch review also shows the extension's TypeScript layer still performs patch application and invokes shell operations. The streaming error path calls `response.text()` before slicing to 500 characters, so the displayed error is truncated but the response body is still fully buffered; add a true bounded reader before treating provider error handling as resource-bounded. These direct TypeScript privileged paths are incompatible with the final authority invariant until the Rust gate is integrated; keep this legacy behavior preserved but do not merge it as the completed migration.
+- **#7 — Retrieval metric deduplication:** current head likewise has only GitGuardian check evidence, not a recorded Node/Jest/ESLint run. The deduplication correction is useful, but the path normalization behavior must be specified for case-sensitive versus case-insensitive filesystems. Leading `..` segments are collapsed by the current normalizer instead of being rejected (for example, an initial parent segment can be popped from an empty segment list); reject escaping paths or define an explicit root-aware canonicalization policy. This is a metric/evaluation correctness concern, not a filesystem authorization primitive.
 - **#8 — Workspace path-boundary tests:** current head likewise has only GitGuardian check evidence. The helper uses lexical `path.resolve/path.relative` containment and its own comment says symlinks must be resolved by callers. It is a regression guard, not a secure filesystem boundary; the filesystem operation must use the Rust handle-relative authority and race-resistant checks.
 
 **Disposition:** keep #6–#8 open while the migration stack is completed. Before merge, rerun the current heads through Node 20/22 compile, Jest, ESLint and perform the VS Code smoke test. Reassess #6's direct TypeScript privileged paths and reconcile #7's platform-specific path identity semantics. Do not close these PRs as obsolete until their changes are either incorporated into the eventual reviewed stack or deliberately superseded with a documented replacement.
+
 
 
 ## 3. Current implementation maturity
@@ -152,6 +156,7 @@ The current Rust core README explicitly describes the policy, approval, audit, a
 - Production packaging, clean-machine installation, upgrade, rollback, and release-signing workflows.
 
 Snapshot adapters are **read-only prototypes**. Their metadata comparisons are best-effort mutation detection; they do not promise an atomic snapshot of a file being concurrently modified. CI success demonstrates the tests/builds run on those CI environments, not universal OS/filesystem security guarantees.
+
 
 
 ## 4. Snapshot adapter security boundaries
@@ -191,22 +196,19 @@ Snapshot adapters are **read-only prototypes**. Their metadata comparisons are b
 - A successful CI matrix is necessary but not sufficient for security acceptance.
 
 
-## 5. Current follow-up task: cross-platform native filesystem API review
 
-Pull request: [#61 — docs(security): review native filesystem snapshot APIs](https://github.com/Veeresh-11/Loco-Agent/pull/61) (open, draft)  
-Branch: `security/native-filesystem-api-review`  
-Base: PR #60 branch `test/windows-volume-mountpoint-coverage`  
-Base head at branch creation: `92d9d75f3cb886da4849f3213f8465292fbab6cf`  
-Review: [NATIVE_FILESYSTEM_API_REVIEW.md](../security/NATIVE_FILESYSTEM_API_REVIEW.md)
+## 5. Current follow-up task: native API findings and Linux read-length hardening
 
-The review is source-level and makes no claim of native VM validation. Key findings:
+Native review: [PR #61 — native filesystem API review](https://github.com/Veeresh-11/Loco-Agent/pull/61) (open, draft)  
+Linux hardening: [PR #62 — reject short snapshot reads](https://github.com/Veeresh-11/Loco-Agent/pull/62) (open, draft)  
+Current top branch: `fix/linux-snapshot-exact-read-length`, stacked on PR #61.
 
-- **Linux:** descendant opens do not currently set `RESOLVE_NO_XDEV`, so mount and bind-mount traversal is allowed. This differs from the macOS device check and Windows volume-serial check. Choose a consistent explicit policy; do not add `NO_XDEV` without accounting for bind mounts. Linux also needs an explicit `bytes.len() == metadata.len()` check after bounded read. `openat2` requires Linux 5.6+; the no-fallback behavior should remain fail-closed.
-- **Windows:** manually declared native FFI needs ABI/layout assertions and an explicit supported-architecture matrix. Keep `OBJ_DONT_REPARSE` and post-open reparse-attribute checks together. Sharing modes intentionally block conflicting rename/write opens and can fail when pre-existing handles are incompatible. Legacy volume serial/file index values must not be treated as globally unique approval identities. `DRIVE_FIXED` is not a filesystem allowlist.
-- **macOS:** component-wise `openat` with `O_NOFOLLOW` is the intended defense; native APFS/HFS+ and mount behavior, including firmlink/network/removable-volume policy, still need explicit tests and support decisions.
-- **All platforms:** before/after metadata comparisons are best-effort mutation detection, not atomic snapshots. Approval enforcement must reacquire and revalidate the target at use time.
+PR #61 records the source-level review findings in [NATIVE_FILESYSTEM_API_REVIEW.md](../security/NATIVE_FILESYSTEM_API_REVIEW.md). PR #62 implements the low-risk Linux finding: the captured byte count must exactly equal the initial opened-handle size before a snapshot is built. It adds deterministic tests for exact, short, and over-length results. This check is additional consistency validation; it does not provide atomic content snapshots.
 
-PR #61 is documentation-only and does not change production adapter behavior. The detailed findings and authoritative API references are in the review document. Keep draft until the findings are addressed and native testing/independent review are complete.
+**Still open:** Linux mount/bind-mount policy (F-01), Windows FFI ABI and supported-architecture gates, Windows real volume-mount-point and filesystem allowlist tests, and native macOS filesystem/mount validation. No production approval/write/execution path is added.
+
+PR #60 Contract Validation passed (run `45178926525`); its Rust run `45178926550` had Ubuntu and Windows success while macOS remained queued at the last check. PR #61 and #62 are documentation/code follow-ups respectively; #62 CI is pending for its exact head.
+
 
 
 ## 6. Roadmap and remaining work
@@ -215,7 +217,7 @@ Recommended order; keep each item in a coherent, reviewable PR.
 
 ### A. Complete platform snapshot adversarial coverage
 
-- Linux: review mount-crossing behavior, kernel/openat2 availability, final/intermediate replacement and concurrent mutation boundaries.
+- Linux: PR #62 adds an exact captured-byte-length check. Still review mount-crossing behavior, kernel/openat2 availability, final/intermediate replacement and concurrent mutation boundaries.
 - Windows: test junctions/reparse tags, component replacement, sharing violations, and final-file mutation. Root admission now rejects DOS/mounted-folder paths; a real second-volume mount-point traversal fixture remains outstanding, along with unsupported-filesystem coverage.
 - macOS: add intermediate-component replacement coverage; test symlink swaps, mount boundaries, FIFO/non-regular targets, hard links, and concurrent writes on supported filesystems.
 - Keep race tests bounded, synchronized, deterministic where possible, and explicit about accepted fail-closed outcomes.
@@ -273,6 +275,7 @@ Recommended order; keep each item in a coherent, reviewable PR.
 - Complete final PR review, close obsolete/superseded branches, and merge the dependency stack in order only after all gates pass.
 
 
+
 ## 7. Validation and reporting rules
 
 For every follow-up PR, record:
@@ -287,6 +290,7 @@ For every follow-up PR, record:
 Keep CI claims precise: compilation on a platform is not equivalent to execution of platform-gated tests. Tests gated to Linux, Windows, or macOS only execute on the corresponding runner.
 
 
+
 ## 8. Merge and release gate
 
 **Do not merge the stacked PRs into `main` yet.** Merge only after:
@@ -299,6 +303,81 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+
+
+## PR #62 exact-read-length review update — 2026-12-05
+
+Reviewed PR #62 at code head `03a315d836b26aab043a26e849410664778defe9`. The Linux adapter now requires the bounded bytes read from the retained file handle to equal the initial `metadata.len()` before constructing a snapshot. The helper uses checked `usize` → `u64` conversion and equality; the tests cover exact, short and over-length values. The check is correctly placed after the request/global byte-cap check and before after-read metadata comparison and snapshot construction.
+
+Exact-head Contract Validation [run #45180875545](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45180875545) passed. Rust Core Tests [run #45180875554](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45180875554) passed Ubuntu, macOS and Windows jobs. No defect found in the scoped implementation.
+
+Limitations: this is a consistency check, not an atomic snapshot guarantee; metadata comparisons remain best-effort. It does not resolve Linux mount/bind-mount policy (F-01). The PR is stacked on #61; current base branch has advanced, and live compare is 6 ahead / 22 behind with merge base `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`. Keep draft/open until stack ancestry is reconciled and the broader platform/security gates are complete.
+
+
+
+
+## PR #62 exact-live-head review refresh — 2026-12-06
+
+Re-reviewed the Linux exact-read change at current PR #62 code head `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6` (adapter source blob `618be90fd003c1c7c89d306330ff089e784148e2`). The checked conversion and exact `bytes.len() == metadata.len()` predicate are correctly applied after the bounded read/over-limit check and before post-read metadata validation and snapshot construction. Tests cover zero, exact, short and over-length predicate cases. No blocking defect was found in the scoped source delta.
+
+Exact-head Rust Core Tests [#47486604976](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486604976) passed Ubuntu, macOS and Windows; Contract Validation [#47486605136](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47486605136) passed. The tests exercise the length predicate directly rather than injecting an actual short-read I/O result; reader-level truncation coverage remains a useful follow-up.
+
+The PR remains open/draft. GitHub reports mergeable=true, but current PR #61 base head `e7dab6d7f39916b17253d79323fd498fbff9149e` is 22 commits ahead of PR #62's recorded base; compare is 7 ahead / 22 behind, diverged at merge base `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`. Reconcile ancestry before acceptance. F-01 Linux mount/bind-mount policy, Windows/macOS native gates and independent review remain open. Exact-length validation is not an atomic snapshot guarantee.
+
+
+### PR #62 reader-level short-read regression — 2026-12-06
+
+The Linux capture path now calls a shared private `read_bounded_exact<R: Read>` helper for the bounded read and exact-length check. Its deterministic reader test supplies five bytes while declaring an initial length of six and requires `AcquisitionFailed`; exact input succeeds and over-limit input remains `LimitExceeded`. This upgrades the prior predicate-only short-length coverage to exercise the actual bounded-read helper used by production.
+
+Source commit `908c049ae17fa28a0f540b03abfc49763fe4dfa8` (source blob `893481974ba161ccebac648b740ee8f88ff43ea8`). Exact-head Rust Core Tests and Contract Validation were not returned for this commit; both remain pending/unverified. The test is a deterministic EOF-short-read simulation, not a proof of atomic snapshots or every filesystem race. PR #62 remains draft/open and non-mergeable; its 10-ahead/22-behind divergence with live PR #61 remains unresolved. F-01, independent review and broader platform gates remain open.
+
+
+
+
+
+## PR #62 current-live-head review refresh — 2026-12-07
+
+The current PR #62 branch head is `1a3ba73c6959e5699bb903c2359096bb37d180f9`; the reader-level production/test change is `908c049ae17fa28a0f540b03abfc49763fe4dfa8`. The latest commits after the code change are documentation-only.
+
+The source review confirms that `read_bounded_exact` applies the request/global limit before allocation, reads no more than limit+1, rejects over-limit data, and fails closed unless bytes read equal the initial opened-handle length. The deterministic `Cursor` test exercises early EOF through the same helper used by production. No blocking defect was found in this scoped change.
+
+Exact-head Rust Core Tests and Contract Validation have not produced runs for `908c049...` or `1a3ba73...`; earlier green CI on `ce6accc...` predates this helper and is not transferable. PR #62 remains stacked on PR #61: compare with live parent `e7dab6d...` is 13 ahead / 22 behind, diverged at `8ece642...`. The parent-only commits update the same native API review document; preserve both review histories when reconciling.
+
+F-01 Linux mount/bind-mount policy, Windows/macOS native validation, exact-head CI and independent security review remain open. Keep draft; do not merge.
+
+
+
+
+
+## PR #61/#62 resolved-stack validation completion — 2026-12-07
+
+The two-parent reconciliation commit `316dbf5304f1267c2c0faf86cef4fd8bdab9d80f` preserves the live PR #61 review-document history and PR #62's Linux exact-read source/tests. Exact-head validation completed successfully:
+
+- Rust Core Tests [#47781530584](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47781530584): Ubuntu, macOS and Windows passed.
+- Contract Validation [#47781530689](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47781530689): passed.
+
+PR #62 is 16 ahead / 0 behind its live PR #61 base and GitHub reports mergeable=true. It remains draft/open. F-01 Linux mount/bind-mount policy, broader Windows/macOS native validation and independent security review remain acceptance gates. Exact-length checking is not an atomic snapshot guarantee; no production write or command authority is enabled.
+
+
+
+## 5. Current follow-up task: cross-platform native filesystem API review
+
+Pull request: [#61 — docs(security): review native filesystem snapshot APIs](https://github.com/Veeresh-11/Loco-Agent/pull/61) (open, draft)  
+Branch: `security/native-filesystem-api-review`  
+Base: PR #60 branch `test/windows-volume-mountpoint-coverage`  
+Base head at branch creation: `92d9d75f3cb886da4849f3213f8465292fbab6cf`  
+Review: [NATIVE_FILESYSTEM_API_REVIEW.md](../security/NATIVE_FILESYSTEM_API_REVIEW.md)
+
+The review is source-level and makes no claim of native VM validation. Key findings:
+
+- **Linux:** descendant opens do not currently set `RESOLVE_NO_XDEV`, so mount and bind-mount traversal is allowed. This differs from the macOS device check and Windows volume-serial check. Choose a consistent explicit policy; do not add `NO_XDEV` without accounting for bind mounts. Linux also needs an explicit `bytes.len() == metadata.len()` check after bounded read. `openat2` requires Linux 5.6+; the no-fallback behavior should remain fail-closed.
+- **Windows:** manually declared native FFI needs ABI/layout assertions and an explicit supported-architecture matrix. Keep `OBJ_DONT_REPARSE` and post-open reparse-attribute checks together. Sharing modes intentionally block conflicting rename/write opens and can fail when pre-existing handles are incompatible. Legacy volume serial/file index values must not be treated as globally unique approval identities. `DRIVE_FIXED` is not a filesystem allowlist.
+- **macOS:** component-wise `openat` with `O_NOFOLLOW` is the intended defense; native APFS/HFS+ and mount behavior, including firmlink/network/removable-volume policy, still need explicit tests and support decisions.
+- **All platforms:** before/after metadata comparisons are best-effort mutation detection, not atomic snapshots. Approval enforcement must reacquire and revalidate the target at use time.
+
+PR #61 is documentation-only and does not change production adapter behavior. The detailed findings and authoritative API references are in the review document. Keep draft until the findings are addressed and native testing/independent review are complete.
 
 
 
@@ -323,6 +402,7 @@ PR #60 adds a Windows-only test that passes a DOS path to a temporary directory 
 **Important limitation:** this does not create a real volume mount point backed by a second volume, nor does it prove traversal across such a mount point is rejected on every Windows filesystem. The hosted Windows runner does not provide a dependable second writable volume plus the mount-manager privilege needed for a deterministic real mount-point fixture. Existing intermediate NTFS junction tests exercise the mount-point reparse tag used by junctions, but a junction is not equivalent to a mounted volume. A privileged native Windows test on a dedicated VM with two test volumes remains required before claiming real volume-mount-point traversal coverage.
 
 Validation is pending for this PR's exact head. Keep the PR open/draft; no production adapter behavior is changed.
+
 
 
 ## Coding review follow-up — 2026-12-04 (PR #60 Windows mounted-folder root admission)
@@ -353,6 +433,7 @@ Reviewed PR #60 exact code head `92d9d75f3cb886da4849f3213f8465292fbab6cf`.
 
 
 
+
 ## Current-head review refresh — PR #60 Windows mounted-folder root lexical gate (2026-12-05)
 
 - Current PR #60 head: `9f28bfae42f70db1d2e93b23db718db5689ccbf8`. Compared with previously reviewed code head `43b4397877885a8c5277bb83d642051468ab9a32`, the only new commit changes this roadmap document (9 lines); no source-code or workflow delta.
@@ -361,6 +442,7 @@ Reviewed PR #60 exact code head `92d9d75f3cb886da4849f3213f8465292fbab6cf`.
 - Compare against declared base `test/windows-final-file-mutation-race` at `f2e5c0a27ec6cad8a1039a7e4477615d61720718`: 5 ahead / 0 behind, merge base equals declared base; GitHub reports mergeable=true.
 - **Residual acceptance gap:** the test uses an ordinary temporary DOS directory, not a true selected mounted-folder root. It does not exercise the host resolver mapping selected path to volume-GUID plus components, nor prove the actual resolver/adapter rejects a selected mounted-folder root. PR #70's separate secondary-volume traversal test covers a nested mountpoint but does not automatically close this selected-root resolver case. A privileged Windows VM test through the real resolver remains required.
 - No formal independent review approval found. PR #60 remains draft/open; no merge, close or branch deletion.
+
 
 
 
@@ -373,6 +455,7 @@ Reviewed PR #60 exact code head `92d9d75f3cb886da4849f3213f8465292fbab6cf`.
 - No formal review submissions or inline review threads were found. The previous scoped review comment remains, but no independent approval is claimed.
 - **Acceptance gap remains:** the PR does not exercise a real mounted-folder path through the host/product path-to-volume resolver and adapter entry point. The repository's documented native prototype test in #52 exercises selected-root rejection in that prototype; it does not prove the product resolver/integration path. Required follow-up: use a privileged Windows VM with two volumes, create a real mounted-folder volume mount point, select it as the workspace, call the actual product resolver and adapter entry point, and assert the intended root policy plus no capture outside the selected boundary. Keep this distinct from junction and lexical parser coverage.
 - PR #60 remains draft/open and unaccepted. No merge, close, rebase, branch deletion or production behavior change was performed.
+
 
 
 
