@@ -2032,3 +2032,39 @@ These four remaining refs are the next targeted branch reviews. They are not the
 ### PR #183 documentation-successor head recheck
 
 The review-note commit `e4e9e719802cbc0d988b6c4f54333e419ad337be` became the new PR #183 head. It changes only `docs/security/CONTROLLED_WRITE_DESIGN.md`; no production source, schema or test file changed after the scoped source review at `132c6eb03d8f1ba14a4170b5c4f451eb16d4c681`. Exact-SHA pull_request workflow lookup for the new head returned no runs. Current PR head is therefore `e4e9e719802cbc0d988b6c4f54333e419ad337be`, draft/open and non-mergeable; exact-head CI remains unverified. Do not transfer older CI results or claim green.
+
+
+## PR #182 / #177 exact-current-head review refresh — 2026-12-07
+
+### PR #182 — canonical action digest v1 shared vectors
+
+- Rechecked current PR head after review-note update: `475efa74d9fff10dbb04e836eca667e3e26010ce`; underlying source/test review was performed on `3801d1da27f6b9bb40d98d9effede9127060822c`. The follow-up commit changes only `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- Reviewed all 12 changed files at the source head: shared fixture, TypeScript/Python/Rust digest consumers, u64 and Unicode input-domain validation, test runners, Jest roots and workflow path filters. No new blocking defect was confirmed.
+- Exact source head `3801d1da...` has no pull_request or push workflow runs returned. Earlier green runs predate the later test-wiring/u64/Unicode changes and do not validate current source. The docs successor `475efa74...` is not claimed green either.
+- Against live parent `build/authority-native-artifact-matrix`: 39 ahead / 10 behind, diverged at `012c6aaf...`; GitHub reports non-mergeable. One author-associated COMMENT review; no inline threads or independent approval. PR remains draft/open.
+- Updated PR branch security design document; documentation commit `475efa74d9fff10dbb04e836eca667e3e26010ce`.
+
+### PR #177 — TypeScript sidecar proposal binding and duplicate-key parser
+
+- Rechecked current PR head after review-note update: `0dbdf565491cb003da9f183ed5c7a4da8c257594`; underlying source/test review was performed on `ec2eacd12c41e0678616e329c5ca3125dff43088`. The follow-up commit changes only `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+- Reviewed all three changed files at the source head. Confirmed synchronous JSON-only proposal snapshot before first await, request/response proposal-ID binding, fatal UTF-8 decoding, decoded duplicate-key rejection before JSON.parse, 128-level nesting limit, 4,096 members/object, 16,384 total object members, 16,384 total array elements and 12 MiB frame cap. Tests cover exact budgets and limit-plus-one, duplicate/escaped keys, cold-start mutation, wrong proposal ID and malformed values. No new blocking defect was confirmed in this scoped diff.
+- Exact source head `ec2eacd...` has no pull_request or push workflow runs returned. Older TypeScript CI #47479024222 predates resource-budget changes and does not validate this source head. The docs successor `0dbdf565...` is not claimed green.
+- Against live parent `build/authority-native-artifact-matrix`: 21 ahead / 32 behind, diverged at `c2c4051a...`; GitHub reports non-mergeable. Formal reviews are author-associated COMMENT only; no independent approval or inline threads. PR remains open/non-draft.
+- Updated PR branch security design document; documentation commit `0dbdf565491cb003da9f183ed5c7a4da8c257594`.
+
+### Branch audit status
+
+- Repeated full branch search pagination: 100 + 100 + 0 = 200 refs including `main`, hence 199 non-main refs.
+- **All branches reviewed: NO.** This execution added scoped exact-head review of PR #182 and PR #177; it does not mean all 199 non-main branches or their full histories have been reviewed. Branch-to-PR association and independent security review remain incomplete.
+- No merge, close, delete or privileged-capability action was performed.
+
+### Next coding-review queue
+
+1. **PR #183:** exact-head Rust Core Tests and Contract Validation remain unavailable; investigate a supported trigger or maintain as blocked, with no green claim.
+2. **PR #182 and #177:** scoped source review completed; obtain exact-head CI, reconcile live-parent divergence and independent review before integration.
+3. **PR #193:** implement deterministic delayed-native-acquisition regression proving the original pre-acquisition monotonic timestamp consumes the freshness budget.
+4. **PR #198:** settle process-epoch/session binding and monotonic-versus-wall-clock semantics before runtime implementation.
+5. Independent native security review and parent-stack reconciliation for #112/#113/#114/#117/#118, #194/#195/#196/#197 and #178/#192; continue exact-head branch review.
+6. Add macOS bulk attribute-layout regression and resolve Windows `OBJ_DONT_REPARSE` user-mode contract ambiguity.
+
+**Execution result:** reviewed PR #182 and #177 current unique diffs, updated each branch's `docs/security/CONTROLLED_WRITE_DESIGN.md`, and updated this roadmap. Exact-head CI remains unverified for both. No PR merged/closed, no branch deleted, and no privileged capability enabled.
