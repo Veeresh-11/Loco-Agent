@@ -801,7 +801,7 @@ mod tests {
         let result = root.open_directory_components(&borrowed);
         assert!(matches!(&result,
             Err(WindowsRootError::ReparsePointRejected) | Err(WindowsRootError::VolumeIdentityChanged)),
-            "selected mounted-folder root must fail closed, got {result:?}");
+            "selected mounted-folder root must fail closed");
     }
 
     #[test]
@@ -843,7 +843,7 @@ mod tests {
         let result = containing.open_child_directory("mounted");
         assert!(matches!(&result,
             Err(WindowsRootError::ReparsePointRejected) | Err(WindowsRootError::VolumeIdentityChanged)),
-            "cross-volume mounted-folder traversal must fail closed, got {result:?}");
+            "cross-volume mounted-folder traversal must fail closed");
     }
 
     #[test]
