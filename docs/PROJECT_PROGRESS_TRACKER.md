@@ -3616,7 +3616,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/linux-openat2-snapshot-adapter` — scoped review complete; FIFO blocking defect remediated by #38/#39; stale identity by #36; best-effort mutation #40; mount boundary unresolved; independent review pending
 - `security/linux-root-handle-acquisition` — reconcile current head/review record
 - `security/linux-snapshot-adversarial-tests` — scoped test review complete; exact-head CI green; no race/atomicity claim; independent review pending
-- `security/macos-apfs-filesystem-admission` — reconcile current head/review record
+- `security/macos-apfs-filesystem-admission` — PR #68 macOS APFS-only `fstatfs` admission reviewed at source head `d8efb1841a141319317987746e2e9fbdbc2914ec`; exact-head Rust Core Tests #47476305462 passed macOS/Ubuntu/Windows and Contract Validation #47476305546 passed; latest docs-inclusive PR head `5c5ed8d73a749271b096d285ddcab7430eb15c12`; current live PR #67 comparison 6 ahead / 10 behind, diverged at `468a248f26b3a4c8c989739caa570db1ba7bf285`; inherited Windows tree lacks current handle-bound NTFS query and FILE_ID_INFO sentinel guard; APFS firmlink/mount and independent review pending; comment [#7481949461](https://github.com/Veeresh-11/Loco-Agent/pull/68#issuecomment-7481949461)
 - `security/macos-firmlink-volume-identity` — reconcile current head/review record
 - `security/macos-handle-snapshot-adapter` — reconcile current head/review record
 - `security/msal-uuid-11-node20-candidate` — reconcile current head/review record
@@ -7220,3 +7220,25 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Continue with PR #68 / `security/macos-apfs-filesystem-admission`: refresh exact head/base, review root acquisition and APFS-only admission, verify fail-closed behavior and native APFS tests, exact-head Rust/Contract CI and parent ancestry.
 2. Keep PR #70's sentinel-fix CI and reconciliation with PR #67 pending. Preserve the Windows NTFS-only support boundary; do not infer non-NTFS support.
 3. Continue the 201-branch coding-review register; maintain **All branches reviewed: NO** until every live branch has current-head source, ancestry, applicable CI and independent-review evidence.
+
+
+## Execution update — 2026-12-07: PR #68 macOS APFS-only root admission review
+
+- Re-fetched PR #68 source head `d8efb1841a141319317987746e2e9fbdbc2914ec`, declared base PR #67 historical head `468a248f26b3a4c8c989739caa570db1ba7bf285`; latest security-note commit/current PR head is `5c5ed8d73a749271b096d285ddcab7430eb15c12`. PR remains open/draft and non-mergeable.
+- Reviewed the complete unique four-file diff. The macOS adapter queries `fstatfs` on the retained workspace-root descriptor after component-wise no-follow acquisition, admits only exact `apfs`, and fails closed on query/encoding failure or other filesystem names. The APFS-root native test is present.
+- Exact-head Rust Core Tests [#47476305462](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47476305462) passed macOS #145536472146, Ubuntu #145536472314 and Windows #145536472350. Contract Validation [#47476305546](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47476305546) passed. No defect found in the scoped macOS implementation/test delta.
+- **Inherited Windows-tree blocker:** PR #68's branch remains based on the older #67 head. Its Windows source still calls path-based `GetVolumeInformationW` rather than the later handle-bound `GetVolumeInformationByHandleW`, and its `query_file_identity()` accepts raw all-zero/all-`0xFF` FILE_ID_INFO values. Current live PR #67 contains those fixes. PR #68 vs live #67 is 6 ahead / 10 behind, diverged at `468a248...`; GitHub reports mergeable=false. A git-enabled resolved-tree audit must preserve the parent fixes before integration.
+- APFS-only admission does not prove HFS+, firmlink, or all nested APFS mount semantics. PR #69's dedicated APFS secondary-volume test remains a separate native boundary check. Metadata comparison remains best-effort, not atomic.
+- Exact review note updated in `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` (commit `5c5ed8d73a749271b096d285ddcab7430eb15c12`). Posted PR comment [#7481949461](https://github.com/Veeresh-11/Loco-Agent/pull/68#issuecomment-7481949461). No formal reviews or inline threads exist; independent macOS/native security review remains pending.
+- Disposition: scoped APFS implementation review and exact-head CI complete; full-stack acceptance blocked by inherited Windows parent drift, APFS firmlink/mount coverage and independent review. Keep PR #68 draft/open; no merge/rebase/cherry-pick/force update/branch deletion.
+
+### Branch review status
+
+- Latest complete live census remains 201 unique branch names, exactly represented by 201 unique tracker inventory rows; zero missing and zero stale.
+- **All branches reviewed: NO.** Exact-head scoped reviews of PRs #64–#70 do not complete the 201-branch source/ancestry/CI/independent-review backlog.
+
+### Next task
+
+1. Continue with PR #69 / `test/macos-nested-apfs-mount-boundary`: refresh exact head/base, review the sparse APFS fixture setup, native volume-identity assertions, explicit test invocation and teardown; inspect exact-head macOS/Rust/Contract CI and ancestry.
+2. Keep PR #68's parent reconciliation with current PR #67 and independent macOS/firmlink gates pending.
+3. Continue the 201-branch coding-review register; preserve **All branches reviewed: NO** until each branch has current-head source, ancestry, applicable CI and independent review evidence.
