@@ -3698,7 +3698,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/windows-junction-race-retry` — reconcile current head/review record
 - `test/windows-obj-dont-reparse-runtime-probe` — scoped PR #184 source review; code head `23809e8bcf66ebcd8a3e6a15fc6187f05d308b8e`; exact-head Rust 9/9 + Contract Validation green (`47471470006`, `47471470022`), Windows Server 2022/2025 raw-status positive/negative controls and VHDX cleanup passed; no formal review; platform-scope caveat and full ancestry/independent review pending
 - `test/windows-preexisting-share-conflict` — PR #65 source reviewed at `94cf0ee88fb34b211b6ba373a0dd78dae854e880`; latest docs-inclusive PR head `b496cd9d9da3a36f5196599193b8565a43a74be2`; RAII-held pre-existing `GENERIC_WRITE`/share-mode-zero handle must make capture fail closed; no weaker-share retry/path fallback; no exact-head CI/status; live #64 parent comparison now 5 ahead / 5 behind, diverged at `624a106af15542a7863f10a04a38d5e550c1c28c`; independent native review pending; comment [#7481685259](https://github.com/Veeresh-11/Loco-Agent/pull/65#issuecomment-7481685259)
-- `test/windows-real-volume-mountpoint` — reconcile current head/review record
+- `test/windows-real-volume-mountpoint` — PR #70 real secondary NTFS VHDX/mounted-folder test reviewed at source head `cefa258e8255bd79d4ce0fdf583fb70db097c210`; exact-head Rust Core Tests #47554770205 passed Ubuntu/macOS/Windows and explicit Windows mount test + detach/cleanup; Contract Validation #47554770156 passed; inherited FILE_ID_INFO sentinel guard ported in source commit `968db9f029119cdda8de184bd76a339a620d1cbc` with deterministic tests, but no CI yet on fix; latest docs head `a28bf48072b2cd7ae5598c1f2a64c81d6cfa176f`; branch 18 ahead / 0 behind PR #69 declared base; parallel to PR #67 NTFS allowlist (current live compare diverged 29 ahead / 10 behind); independent native review pending; comment [#7481881382](https://github.com/Veeresh-11/Loco-Agent/pull/70#issuecomment-7481881382)
 - `test/windows-sdk-abi-probe` — reconcile current head/review record
 - `test/windows-symlink-reparse-coverage` — reconcile current head/review record
 - `ci/harden-rust-core-tests-workflow` — pending exact-head workflow source/security review and ancestry reconciliation
@@ -7198,3 +7198,25 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Continue the Windows filesystem boundary sequence with PR #70 / `test/windows-real-volume-mountpoint`: refresh exact head/base, inspect the real secondary-volume VHDX/mounted-folder fixture and boundary assertions, verify teardown, exact-head Rust/Contract CI, and parent ancestry.
 2. Keep PR #67 exact-head CI and live-parent ancestry unresolved until validated; keep PR #53's independent `OBJ_DONT_REPARSE` support-contract gate separate.
 3. Continue the 201-branch coding-review register and preserve **All branches reviewed: NO** until every live branch has current-head source, unique ancestry, applicable CI and independent-review evidence.
+
+
+## Execution update — 2026-12-07: PR #70 real Windows secondary-volume mount boundary
+
+- Re-fetched PR #70 source/test head `cefa258e8255bd79d4ce0fdf583fb70db097c210`, declared base PR #69 at `b9159e4f41f4338c0386022f293743e41b45c94a`. The 5-file diff adds a Windows VHDX setup/cleanup workflow, an explicitly invoked ignored native mountpoint test, and roadmap/security notes.
+- Exact-head Rust Core Tests [#47554770205](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47554770205) passed Ubuntu #145782358140, macOS #145782358369 and Windows #145782358439. The Windows job explicitly passed secondary NTFS VHDX setup, ordinary core tests, `rejects_real_secondary_ntfs_volume_mountpoint`, and detach/cleanup. Contract Validation [#47554770156](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47554770156) passed.
+- The native test writes a sentinel on the mounted volume, confirms workspace and mounted path resolve to distinct volume-GUID roots, verifies the secondary volume is independently openable, then requires workspace-relative capture through the nested mountpoint to fail closed. This is real secondary NTFS volume evidence, not a same-volume junction claim.
+- **Inherited regression remediated:** PR #70's parallel PR #69 base lacked the FILE_ID_INFO zero/all-ones sentinel guard. Ported the guard, dedicated error and deterministic tests into this branch at `968db9f029119cdda8de184bd76a339a620d1cbc`. The passing CI above predates this code fix; exact-head CI and commit status for the fix are absent.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` (commit `31ba378c1fd9e5b5afb9d645c8ba2bf2cf91a7a9`) and `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` (latest PR head `a28bf48072b2cd7ae5598c1f2a64c81d6cfa176f`). Posted review comment [#7481881382](https://github.com/Veeresh-11/Loco-Agent/pull/70#issuecomment-7481881382).
+- PR #70 is 18 ahead / 0 behind its declared PR #69 base after the source/docs updates; PR #69 remains non-mergeable. PR #70 is a parallel stack and does not contain PR #67's handle-bound NTFS allowlist. Comparison against the live PR #67 branch is diverged (29 ahead / 10 behind at the latest docs head); a git-enabled resolved-tree audit is required before combining stacks.
+- No formal reviews or inline threads exist. Independent Windows SDK/FFI/security review remains pending. No merge, close, rebase, cherry-pick, force update or branch deletion performed.
+
+### Branch review status
+
+- Live branch census remains 201 unique names with 201 unique inventory rows; zero missing and zero stale names at the last complete census.
+- **All branches reviewed: NO.** PR #70's original mountpoint test and CI are reviewed, but the inherited sentinel fix is not CI-validated; independent review and stack reconciliation remain pending across the platform branches.
+
+### Next task
+
+1. Continue with PR #68 / `security/macos-apfs-filesystem-admission`: refresh exact head/base, review root acquisition and APFS-only admission, verify fail-closed behavior and native APFS tests, exact-head Rust/Contract CI and parent ancestry.
+2. Keep PR #70's sentinel-fix CI and reconciliation with PR #67 pending. Preserve the Windows NTFS-only support boundary; do not infer non-NTFS support.
+3. Continue the 201-branch coding-review register; maintain **All branches reviewed: NO** until every live branch has current-head source, ancestry, applicable CI and independent-review evidence.
