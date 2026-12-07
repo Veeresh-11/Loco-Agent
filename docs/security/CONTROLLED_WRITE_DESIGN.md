@@ -57,3 +57,68 @@ Exact-head Authority Native Artifact Builds [run #47485799079](https://github.co
 This resolves the observed missing-checkout failure and the regex parser blind spot in the reviewed workflow. The validator is still a PR-controlled self-check, not an independent trust boundary; protected-main review/branch policy is required. Immutable action refs do not prove action source/bundled-dependency safety. The Rust toolchain action remains pinned to a commit but defaults to moving `stable`; explicit compiler-version pinning remains tracked separately in #152. Trusted-main attestation was not exercised by this PR-event run.
 
 PR #145 remains open/draft. Its branch is 3 commits ahead / 0 behind PR #144's head, with merge base equal to that base. Keep the parent/child stack unmerged until the full source/dependency review and compiler-version pin gates are completed.
+
+
+## Reconciled Rust compiler pin — PR #187 (2026-12-05)
+
+The earlier PR #152 compiler pin was reviewed as a one-step change to `toolchain: 1.100.0`, but its base was the older action-validator branch head and had diverged from the current YAML-aware validator/checkout fix. Rather than rebase or cherry-pick across that divergent graph, this follow-up is based directly on current PR #145 head `bc774e6ccbc6bb9861e922486feb72972d80af18`.
+
+The native artifact workflow now explicitly sets `toolchain: 1.100.0` on the already SHA-pinned `dtolnay/rust-toolchain` action in commit `33069ec8d127a0ecf71c1e634fc6198ace8bdf13`. This reconciles the compiler pin with the current validator branch without dropping `persist-credentials: false` or the YAML-aware action-pin validation. The existing lockfile/ `cargo build --locked` work remains a separate follow-up and must be reconciled independently.
+
+Exact-head native build/package CI is required for this new stack head. This pins the Rust compiler version only; hosted runner images, linkers/SDKs, registry availability, action source/dependencies and trusted-main attestation policy remain separate controls. Keep draft until CI and independent review pass.
+
+
+## Reconciled compiler pin exact-head validation — PR #187 (2026-12-05)
+
+Exact-head Authority Native Artifact Builds [run #47491620928](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47491620928) completed successfully at branch code head `33069ec8d127a0ecf71c1e634fc6198ace8bdf13` / PR head `0e389586180da6e16ba97dd0eb5c6f381e9840b8`:
+- Immutable action reference validator passed.
+- Linux x86_64, Windows x86_64 MSVC, macOS arm64 and macOS Intel native build/stage/upload jobs passed using Rust 1.100.0.
+- VSIX packaging and archive-membership checks passed.
+- Trusted-main attestation was skipped as expected on a pull-request event; this is not trusted-release provenance evidence.
+
+The reconciled branch is a clean two-commit descendant of current PR #145 head `bc774e6ccbc6bb9861e922486feb72972d80af18` (one workflow change plus this validation note). PR #187 remains draft/open pending independent review and the separate Cargo.lock/locked-build stack reconciliation. The successful run validates this exact PR branch and its current action-validator/compiler pin composition; it does not make the build hermetic or establish action-source safety.
+
+## PR #187 compiler-pin first-pass review — 2026-12-05
+
+Reviewed PR #187 at exact head `4da1152b7d23b022f2e2755db31ec614e1830e57`; review comment #6201724960. The branch is three commits ahead of current PR #145 head `bc774e6ccbc6bb9861e922486feb72972d80af18`, with the merge base equal to #145's head and no divergence.
+
+The scoped review found no blocking defect in the workflow diff:
+- External workflow actions remain pinned to full lowercase 40-character commit SHAs; the YAML-aware recursive validator covers nested mappings/arrays and quoted-key/flow-style regression fixtures.
+- Checkout steps preserve `persist-credentials: false`; the validator uses a pinned checkout and no third-party validation action.
+- Native builds explicitly use Rust `1.100.0`; four target artifacts and VSIX archive membership are consistent.
+- Exact-head Authority Native Artifact Builds [run #47492012350](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492012350) passed the validator, Linux/Windows/macOS native builds and VSIX packaging. Trusted-main attestation was skipped as expected for a PR event.
+
+Limitations remain separate gates: `core/loco-core/Cargo.lock` and `cargo build --locked` are not included; the validator is PR-controlled self-checking rather than an independent trust boundary; runner images, SDK/linkers, registry availability and action source/dependencies are not made hermetic by pinning the compiler. Keep PR #187 draft pending independent review and lockfile/locked-build reconciliation. This is an author-associated first-pass review, not independent security approval.
+
+## Cargo lockfile reconciled onto current validator/compiler stack — 2026-12-05
+
+The previous PR #153 branch was based on the older regex-based action validator and diverged from the current PR #187 branch. Rather than merge that stale branch, the lockfile/build change has been ported directly onto `ci/pin-rust-toolchain-version-reconciled` (PR #187), whose `core/loco-core/Cargo.toml` is byte-identical to the reviewed #153 manifest (blob `1e0667cf002bd274836894b1cbb754f0181030fa`).
+
+- Added the Cargo-generated v4 lockfile (59 packages, registry checksums) from reviewed #153 lock blob `28f1601918961730d5d65931a3dd28fc68a4170c`; commit `1422ee925849acf21a0b205cd10a90f34fda388c`.
+- Changed the four-target native release build command to `cargo build --locked --release --manifest-path core/loco-core/Cargo.toml --bin loco-authority --target ...`; commit `78202675c1b13c0666189fab95c29160b1bd5446`.
+- Preserved the current YAML-aware Ruby action validator, quoted-key/flow-map regression fixtures, full-SHA action pins, Rust 1.100.0 compiler pin, and `persist-credentials: false` checkout settings.
+- The previous #153 exact-code run demonstrated that this same manifest/lockfile and `--locked` command built on Linux, Windows and macOS, but the new combined stack requires fresh exact-head CI. Do not claim the combined current validator + compiler + lockfile stack is validated until its own Contract Validation, four native builds, VSIX packaging/archive checks and nine-target Rust Core Tests pass.
+- PR #153 remains draft/open and mergeability=false; it is not the integration target. PR #187 is the clean integration target. No branch was deleted or PR merged.
+
+This remains build reproducibility hardening, not a hermetic build or trusted-release provenance claim. Hosted runner images, SDK/linkers, registries, action source/dependencies and trusted-main attestation remain separate controls.
+
+
+## PR #187 integrated Cargo lock/compiler stack — exact-head review and CI evidence (2026-12-05)
+
+Reviewed the complete three-file follow-up diff at PR head `6b1ca0681ce780b344c4239f801d0284e86e70f1`; scoped review comment #6201800210. No blocking defect was found in the lockfile/compiler/locked-build integration.
+
+- `core/loco-core/Cargo.lock` is Cargo format v4 with 59 package entries and registry checksums; the lockfile is colocated with the crate manifest.
+- The four-target native artifact workflow pins Rust `1.100.0` and executes `cargo build --locked --release`.
+- The YAML-aware Ruby action-reference validator and quoted-key/flow-mapping regression fixtures remain; external actions retain full 40-character commit pins and checkout keeps `persist-credentials: false`.
+- Exact-head Contract Validation [run #47499955859](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47499955859) passed (1/1 job); Rust Core Tests [run #47499955824](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47499955824) passed (9/9 jobs); Authority Native Artifact Builds [run #47499955914](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47499955914) passed (7/7 jobs), including Linux, Windows, macOS arm64, macOS Intel builds and VSIX packaging/archive verification.
+- PR #187 is 7 commits ahead / 0 behind its current #145 base, merge base equals base, and GitHub reports mergeable=true.
+
+This is a scoped author-associated review, not independent approval. The PR-event workflow skipped trusted-main attestation; therefore these results do not establish trusted release provenance. Compiler pinning and Cargo.lock do not make hosted runners, SDKs/linkers, registries or action source/dependencies hermetic. Keep PR #187 draft/open until independent review and the wider artifact trust/release gates are satisfied.
+
+
+## PR #187 current integrated lock/compiler stack exact-head validation — 2026-12-07
+
+- Current branch head reviewed: 7be871ccaf5995515ad3efbf071f43c33321f9f6. The branch includes the YAML-aware recursive Ruby action-pin validator and quoted-key/flow-style regression fixtures, immutable action SHAs, persist-credentials: false checkout settings, explicit Rust 1.100.0 pin, the byte-identical 59-package v4 Cargo.lock and cargo build --locked release command.
+- Exact current-head Rust Core Tests #47500729500 passed all nine configured Ubuntu/Windows/macOS jobs; Contract Validation #47500729564 passed; Authority Native Artifact Builds #47500729541 passed all seven jobs, including immutable-action validation, Linux x86_64, Windows x86_64, macOS arm64, macOS Intel builds, VSIX packaging and archive-membership checks. Trusted-main attestation was skipped as expected on the PR event.
+- PR #153's lockfile and manifest were compared byte-for-byte with this branch and are identical. Its old workflow still uses a line-oriented Python regex and does not contain the current YAML-aware validator; the lockfile/build delta is therefore superseded by this PR #187 stack.
+- This is an author-associated scoped review, not independent approval. PR #187 remains draft/open; PR-run artifacts are not trusted-main provenance, and compiler/lock pinning does not make runners, SDKs/linkers, registries or action dependencies hermetic.
