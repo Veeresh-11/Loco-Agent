@@ -1036,35 +1036,86 @@ mod tests {
             "windows-race-workspace",
         ).unwrap());
 
-        // Mandatory deterministic attack window: the writer installs a real
-        // junction and blocks until the reader has attempted a capture while
-        // that junction is known to exist. This avoids relying on scheduler
-        // luck from the stress loop below.
-        let attack_ready = Arc::new(Barrier::new(2));
-        let attack_release = Arc::new(Barrier::new(2));
+        // Mandatory deterministic attack window. Use channels with bounded waits
+        // so a failed rename/junction setup cannot strand the reader at a barrier.
+        use std::sync::mpsc;
+        use std::time::Duration;
+
+        let (setup_tx, setup_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        let (cleanup_tx, cleanup_rx) = mpsc::channel();
         let attack_workspace = workspace.clone();
         let attack_outside = outside.clone();
-        let writer_ready = attack_ready.clone();
-        let writer_release = attack_release.clone();
         let attack_writer = thread::spawn(move || {
             let active = attack_workspace.join("nested");
             let held = attack_workspace.join("nested-held-deterministic");
-            std::fs::rename(&active, &held)
-                .expect("deterministic attack setup must move the original directory");
-            create_junction(&active, &attack_outside);
-            writer_ready.wait();
-            writer_release.wait();
-            std::fs::remove_dir(&active).expect("remove installed junction after reader capture");
-            std::fs::rename(&held, &active).expect("restore original directory after attack window");
+
+            if let Err(error) = std::fs::rename(&active, &held) {
+                let _ = setup_tx.send(Err(format!("move original directory: {error}")));
+                return;
+            }
+
+            let junction_result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                create_junction(&active, &attack_outside);
+            }));
+            if junction_result.is_err() {
+                // create_junction may fail after creating the directory entry.
+                if active.exists() {
+                    let _ = std::fs::remove_dir(&active);
+                }
+                let restore = std::fs::rename(&held, &active);
+                let detail = match restore {
+                    Ok(()) => "junction creation failed; original directory restored".to_owned(),
+                    Err(error) => format!("junction creation failed and directory restore failed: {error}"),
+                };
+                let _ = setup_tx.send(Err(detail));
+                return;
+            }
+
+            if setup_tx.send(Ok(())).is_err() {
+                let _ = std::fs::remove_dir(&active);
+                let _ = std::fs::rename(&held, &active);
+                return;
+            }
+
+            let release_result = release_rx.recv_timeout(Duration::from_secs(10));
+            let remove_result = std::fs::remove_dir(&active);
+            let restore_result = std::fs::rename(&held, &active);
+            let cleanup_result = match (remove_result, restore_result, release_result) {
+                (Ok(()), Ok(()), Ok(())) => Ok(()),
+                (remove, restore, release) => Err(format!(
+                    "attack-window cleanup failed (remove: {:?}, restore: {:?}, release: {:?})",
+                    remove.err(),
+                    restore.err(),
+                    release.err()
+                )),
+            };
+            let _ = cleanup_tx.send(cleanup_result);
         });
 
-        attack_ready.wait();
+        match setup_rx.recv_timeout(Duration::from_secs(10)) {
+            Ok(Ok(())) => {}
+            Ok(Err(error)) => {
+                let _ = release_tx.send(());
+                let _ = attack_writer.join();
+                panic!("deterministic junction attack setup failed: {error}");
+            }
+            Err(error) => {
+                let _ = release_tx.send(());
+                let _ = attack_writer.join();
+                panic!("timed out waiting for deterministic junction setup: {error}");
+            }
+        }
+
         let request = SnapshotCaptureRequest::new("nested/target.txt", 128).unwrap();
         let attack_capture = adapter.capture(&request);
-        // Release the writer before asserting so a failed assertion cannot
-        // strand the worker while the test harness joins it.
-        attack_release.wait();
+        // Always release and join the writer before asserting the capture result.
+        let _ = release_tx.send(());
         attack_writer.join().expect("deterministic junction writer must complete");
+        cleanup_rx
+            .recv_timeout(Duration::from_secs(10))
+            .expect("timed out waiting for junction cleanup")
+            .expect("deterministic junction cleanup must restore the original directory");
         assert!(
             matches!(attack_capture, Err(SnapshotPayloadError::AcquisitionFailed)),
             "capture during a known-installed intermediate junction must fail closed"
