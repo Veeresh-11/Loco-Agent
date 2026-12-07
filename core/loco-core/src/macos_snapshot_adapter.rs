@@ -549,7 +549,10 @@ mod tests {
   let name_offset = path_ref_end;
   let unaligned_path_offset = name_offset + name.len();
   let path_offset = (unaligned_path_offset + 3) & !3;
-  let record_len = path_offset + path.len();
+  let unaligned_record_len = path_offset + path.len();
+  // getattrlistbulk requires every record length to be 8-byte aligned.
+  // Keep padding after all attrreference payloads so it is never parsed as data.
+  let record_len = (unaligned_record_len + 7) & !7;
   let mut record = vec![0u8; record_len];
   record[..4].copy_from_slice(&(record_len as u32).to_ne_bytes());
 
@@ -603,6 +606,7 @@ mod tests {
   let record = synthetic_bulk_entry_record(
    b"Users\0", b"/System/Volumes/Data/Users\0", 0x0010_0000, 0, true,
   );
+  assert_eq!(record.len() % 8, 0, "valid synthetic bulk records must be 8-byte aligned");
   let parsed = parse_bulk_entry_record(&record).unwrap();
   assert_eq!(parsed.name, b"Users");
   assert_eq!(parsed.flags, 0x0010_0000);
