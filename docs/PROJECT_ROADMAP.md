@@ -2271,3 +2271,38 @@ The review/status commits advanced the PR heads after the code/design review:
 6. Continue exact-current-head review of remaining non-main branches; maintain all-branches-reviewed NO until every branch is reviewed.
 
 **Execution result:** reviewed PR #178 and #192 current parser/resource-budget changes, updated each branch's `docs/security/CONTROLLED_WRITE_DESIGN.md`, confirmed PR #195's exact-current-head Rust/Contract workflows completed successfully, and updated this tracker. Parent ancestry remains unresolved; no merge/close/delete action performed and privileged capabilities remain disabled.
+
+
+## PR #193 exact-head regression gate and PR #198 design review continuation — 2026-12-07
+
+### PR #193 — pre-acquisition freshness regression
+
+- Rechecked live PR #193: draft/open, unmerged, declared base `fix/typescript-portable-path-c1-controls`, current head `a243a26c0bed169068dc53d9061959fa7bbc6c93`. The complete changed-file list remains exactly the Linux snapshot adapter, macOS snapshot adapter, Windows root-handle adapter and `docs/security/APPROVAL_TRUST_BOUNDARY.md`; **no test file is included**.
+- Confirmed each native adapter still samples `process_monotonic_now()` at entry to `capture()` and passes that timestamp to `CapturedWorkspaceSnapshot::new_at`. The shared payload module validates the bytes/contract but exposes no injected clock/acquisition seam that the three adapters use.
+- Exact-current-head Rust Core Tests [#47767052010](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47767052010) and Contract Validation [#47767052023](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47767052023) both completed successfully on `a243a26`. This is the latest exact-head evidence; it does not satisfy the missing deterministic regression.
+- Required test remains open: route the three adapters through one shared capture wrapper; inject a deterministic monotonic clock; advance fake time inside a controlled acquisition closure (no sleep); assert the returned snapshot retains the pre-acquisition timestamp and the existing 30-second freshness gate rejects it after >30 seconds, while preserving the documented exact-boundary behavior. Testing `new_at` alone is insufficient.
+- No source/test refactor was published because this session has no local Rust build/test runner to compile and validate the coordinated cross-platform adapter refactor. This is an explicit execution limitation, not completion. The respective trust-boundary document was refreshed on the PR branch, commit `26eaa27694f17d5707cc8b38d72c6ee244829604`, recording exact-head CI and the still-open test requirement.
+- Keep PR #193 draft/open pending the deterministic adapter regression, workspace-registration/session binding, parent-stack acceptance and independent security review. No atomic snapshot or privileged write/command authority is implied.
+
+### PR #198 — runtime freshness design continuation
+
+- Rechecked live PR #198 at head `a162a7ce4f28389ea205585585e1c15fa2b2861e`; the PR remains draft/open and documentation-only. The one-file diff does not change runtime protocol or capability.
+- Re-read the full design and confirmed the four blockers remain: (1) no concrete epoch/session wire location, entropy/encoding, rotation, parent pinning or late-response rejection rule; (2) UTC is called informational in one section but used for ordering/expiry/skew in others; (3) decision one-shot/replay ownership and invalidation are deferred; (4) decision and challenge expiry are not explicitly derived from one Rust-owned monotonic instant/deadline.
+- No formal review submissions or inline threads exist; no independent approval. Functional runtime CI is not expected for this docs-only PR. Updated `docs/security/RUNTIME_SECURITY_DECISION_FRESHNESS_V1.md` on its branch, commit `2171bd05c9909a6921ee8f1c2b54560cf65ee457`, with the exact-head continuation and explicit implementation blockers. Keep runtime implementation blocked until policy-owner decisions and independent review are recorded.
+
+### Branch inventory and coding-review status
+
+- Rechecked branch pagination: 100 + 100 + 0 = **200 refs including main**, or **199 non-main branches**.
+- **All branches reviewed: NO.** This turn refreshed a scoped review of PR #193's current source/test gap and PR #198's design-only diff; it did not review all 199 non-main branch heads or full histories. Existing coding-review queue remains active, and branch-to-PR reconciliation is incomplete.
+- No PR merged or closed; no branch deleted; no privileged capability enabled.
+
+### Next coding-review queue
+
+1. **PR #193:** implement and compile/test the shared injected-clock/acquisition seam and deterministic adapter regression across Linux/macOS/Windows. Do not mark complete until exact-head Rust Core Tests and Contract Validation pass.
+2. **PR #198:** obtain policy-owner decisions for epoch/session wire binding, time trust/UTC semantics, TTL by decision kind, one-shot/replay ownership and restart/revocation before runtime work.
+3. **PR #195:** independent fail-stop lifecycle review remains outstanding despite its exact-head Rust/Contract CI success.
+4. **PR #178/#192/#196:** reconcile duplicate-key parser parent/child stack and resource budgets; resolve ancestry divergence without merging/closing by assumption.
+5. **PR #183/#182/#177:** exact-head CI, ancestry and resolved-tree reconciliation remain open.
+6. Continue exact-current-head code review of the remaining non-main branches and native security gaps (#112/#113/#114/#117/#118, #194/#195/#196/#197), including macOS bulk attribute-layout regression and Windows `OBJ_DONT_REPARSE` contract ambiguity.
+
+**Execution result:** PR #193 was revalidated at its latest exact head and its deterministic adapter regression remains the top incomplete implementation task; its trust-boundary document was updated. PR #198's latest design was re-reviewed and its security design document updated. This tracker was refreshed with both results and a current branch census. No unsafe/uncompiled source change was published. All-branches-reviewed remains NO; no merge/close/delete or privileged-capability action performed.
