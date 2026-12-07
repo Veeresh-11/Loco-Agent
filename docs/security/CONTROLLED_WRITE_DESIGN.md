@@ -571,3 +571,15 @@ Reviewed PR #178 live head `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee` and its co
 - Exact-head Rust Core Tests, Contract Validation and Native Artifact workflow lookups for `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee` returned no runs. Older passing runs recorded for earlier parser code heads do not validate this current head. No exact-head green claim is made.
 - Current parent compare: PR #178 is 7 commits ahead / 17 behind live `build/authority-native-artifact-matrix`, diverged at merge base `470594de78c4271734e57d9e2ff886ea05ae4bdf`; GitHub reports `mergeable=false`. Its descendant PR #192 is also diverged from the current PR #178 head (7 ahead / 1 behind, merge base `c8635b95ce55343e0e03b06c174db0ea336de8a1`). Do not merge or rebase by assumption; first reconcile the intended parent history while preserving descendant hardening.
 - Formal review records are author-associated COMMENTs only; no independent approval or inline threads exist. Keep PR #178 draft/open pending parent-stack reconciliation, exact-head CI and independent security review.
+
+
+## Exact-current-head revalidation — PR #178 — 2026-12-07
+
+Re-fetched PR #178 at current head `2359efccbf66bbdd38d0d9406305b9e657fd8443`. Compared with previously reviewed source head `c8635b95ce55343e0e03b06c174db0ea336de8a1`, the two-commit successor changes only this design document (21 additions); parser source is unchanged. The prior scoped source review remains applicable.
+
+No new duplicate-key correctness defect was confirmed. The raw-frame visitor still scans before Value/DTO construction, compares decoded keys, traverses nested objects/arrays, enforces depth 128 and full input consumption, and is used for initial hello and subsequent v2.0 frames. However, PR #178 itself still lacks per-object, total-object-member and total-array-element budgets. Those limits are supplied by child PR #192 and ported into the v2.1 integration in PR #196; they are not present in this branch and must not be assumed merged here.
+
+No workflow run is associated with current head `2359ef...`. Older green runs on parser code head `b1b6f5a...` are historical and do not constitute exact-current-head evidence. The live parent `build/authority-native-artifact-matrix` is `ed974bbd73d3a3725883bda62fef6e06ee722db8`; PR #178 is 8 ahead / 17 behind and diverged at merge base `470594de78c4271734e57d9e2ff886ea05ae4bdf`. GitHub reports mergeable=false. No independent review approval is present; existing author-associated COMMENT reviews are not independent approval.
+
+**Disposition:** keep PR #178 draft/open and do not merge it standalone. Retain the child resource-budget and v2.1 integration work, reconcile the live parent with a Git-enabled unique-commit/resolved-tree audit, and obtain independent security review.
+
