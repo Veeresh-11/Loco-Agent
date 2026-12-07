@@ -5223,7 +5223,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `security/windows-root-handle-proof` | `25fad5b61eea19113c4e2f11b216765024cf07ad` | Current-head design review complete: root acquisition spec covers handle-bound NTFS and selected-mounted-root rejection; fixed malformed Markdown adversarial-matrix row; no implementation code in this branch; ancestry 11 ahead / 3 behind live Linux-root base; PR #51 remains design-only, implementation proof and independent Windows review pending |
 | `security/windows-snapshot-acquisition-design` | `94ce517b222be04dd331958f2135c7d681904dad` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `security/windows-superscript-device-names` | `2339ed37f53022e183706cd8759414080ac709f6` | PR #48 scoped two-file review complete at source head `556b740...`: all six COM/LPT superscript reserved names and extension matching verified; no blocking defect. Exact-source-head Contract Validation #47472183168 and Rust Core Tests #47472183234 passed. Review recorded in `docs/security/WINDOWS_SUPERSCRIPT_DEVICE_NAMES.md`; documentation-only follow-up is current branch head. Clean ancestry 4 ahead / 0 behind declared base; draft/open, independent review pending. |
-| `security/workspace-snapshot-adapter-contract` | `56688b3a72a53b8fe1e394d2c94d06ae6767f098` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
+| `security/workspace-snapshot-adapter-contract` | `0c6e07f5a0a8ca12af8e894a3284a4ca3b5eba7d` | Scoped review complete: `CapturedWorkspaceSnapshot` keeps metadata/bytes private and validates consistency before construction; read-only accessors and documented read-only adapter trait; no concrete acquisition or authorization. Resolved with live PR #28 head `170dbcfa...` in two-parent commit; included PR #28's direct builder over-limit regression. Compare 4 ahead / 0 behind; GitHub mergeable=true. Exact-head CI for `0c6e07f...` pending. PR #29 open/draft, no independent review. |
 | `security/workspace-snapshot-adapter-research` | `995642104207e7f67b1ceba1ac654430cb87c170` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `security/workspace-snapshot-contract-v1` | `28bd2ed3d63fbc0b83e8b18bebf503d972b58709` |  Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending.
 | `test/authority-artifact-verification-contract` | `71bfe8cda54cc58f60f0028e970f70fa6819e428` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -8192,3 +8192,22 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 3. Keep **All branches reviewed: NO** until all 200 live branches have evidence-backed source, ancestry, CI-applicability and disposition review. Defer integration, PR closure and branch cleanup until roadmap completion and final secondary audit.
 
 **Execution result:** PR #31's reserved-name fix and PR #32's validated-request trait change are combined in a resolved tree; exact-head Rust/Contract CI passed all jobs. The stack is ancestry-aligned and GitHub reports PR #32 mergeable. Independent review and downstream filesystem-security acceptance remain pending. **All branches reviewed remains NO.**
+
+
+
+## Continuation — PR #29 snapshot adapter wrapper review and PR #28 stack reconciliation — 2026-12-07
+
+- Re-fetched PR #29 and reviewed the unique source additions. `CapturedWorkspaceSnapshot` stores the validated contract and bytes privately, validates on construction, and exposes read-only references. `WorkspaceSnapshotAdapter` documents the requirement for platform-safe root-relative acquisition and handle-derived identity while explicitly disclaiming that the trait alone is secure.
+- No blocking defect found in this scoped wrapper/trait change. It is not an authorization token, trusted root handle, immutable snapshot or identity-provenance proof; no concrete filesystem acquisition is implemented.
+- Reconciled PR #29 with live PR #28 head `170dbcfa973d8ed96772c105e11ac0d067d42878` in two-parent commit `0c6e07f5a0a8ca12af8e894a3284a4ca3b5eba7d`. The resolved source retains PR #29's wrapper/trait/tests and adds PR #28's direct `build_snapshot_contract` over-limit regression. The design document combines PR #28's review addenda with PR #29's current-head review. GitHub reports PR #29 open/draft, mergeable=true; compare is 4 ahead / 0 behind live PR #28.
+- Exact-head Rust Core Tests and Contract Validation for `0c6e07f...` have not yet returned runs; CI remains pending. Prior green workflows on separate parent/child source trees do not validate this combined tree.
+- No formal review submissions or inline threads exist. Updated PR #29 body and existing Coding Review row. No PR merged/closed and no branch deleted.
+- Branch census remains 200 live / 200 unique names; Coding Review register 310 historical rows / 200 unique names, 0 missing / 0 stale. **All branches reviewed: NO.** No privileged capability enabled.
+
+### Next execution order
+
+1. Poll exact-head Rust Core Tests and Contract Validation for `0c6e07f...`; inspect all matrix jobs.
+2. Reconcile PR #28's live PR #27 parent updates and then propagate that resolved parent history into PR #29, preserving source tests and design notes.
+3. Continue the next pending exact-live-head branch in the Coding Review register. Keep **All branches reviewed: NO** until every live branch has evidence-backed review.
+
+**Execution result:** PR #29's validated snapshot wrapper and adapter trait were reviewed with no blocking defect found. Its branch now includes PR #28's direct size-limit regression and has clean ancestry to live PR #28. Exact-head CI remains pending; independent review is absent. **All branches reviewed remains NO.**
