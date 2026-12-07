@@ -1848,3 +1848,9 @@ Reviewed PR #182 exact current head `2f7b205be6a4ac48047651f38be835cdbf4de79c`: 
 
 **Execution result:** PR #196 CI confirmed green; PR #183 Rust/schema parity remediation committed and documented; PR #182 and #177 current-head reviews recorded; PR #194 source review and exact-head CI green; PR #193 review confirmed its deterministic latency-test gap; PR #198 design blocker recorded; PR #197 exact-head CI and existing scoped review revalidated. **All branches reviewed: NO.** No PR merged/closed, no branch deleted, and no privileged capability enabled.
 
+### Final document-head reconciliation — PR #182 and PR #197 — 2026-12-07
+- PR #182 current branch head is `3801d1da27f6b9bb40d98d9effede9127060822c`. It is one commit after reviewed code head `2f7b205be6a4ac48047651f38be835cdbf4de79c`; compare confirms the successor changes only `contracts/action-digest-v1.md`. The current code review remains applicable. Functional CI is still absent on the code head; GitGuardian success only.
+- PR #197 current branch head is `605717709c163751231baf09cfb1a4a4a4c7bc70`. It is one commit after reviewed integration head `5120d7de0354537ae329b0b4645160fdb18e9d9d`; compare confirms the successor changes only `docs/security/CONTROLLED_WRITE_DESIGN.md`. Exact integration CI remains green on the unchanged code head: Contract Validation, TypeScript Node 20/22, Rust 9/9 and native artifact builds.
+- Both respective documents now contain the scoped review/validation notes. No code change is hidden in either documentation successor.
+- Branch census remains 200 unique refs; page 3 is empty. **All branches reviewed: NO.**
+
