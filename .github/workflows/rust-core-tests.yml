@@ -232,7 +232,7 @@ jobs:
         run: cargo test --locked --manifest-path core/loco-core/Cargo.toml
       - name: Record raw Windows OBJ_DONT_REPARSE runtime statuses
         if: runner.os == 'Windows'
-        run: cargo test --manifest-path core/loco-core/Cargo.toml obj_dont_reparse_runtime_status_for_final_and_intermediate_junctions -- --nocapture
+        run: cargo test --locked --manifest-path core/loco-core/Cargo.toml obj_dont_reparse_runtime_status_for_final_and_intermediate_junctions -- --nocapture
       - name: Verify sandboxed Rust sidecar omits nofirmlink capability
         if: runner.os == 'macOS'
         shell: bash
@@ -268,7 +268,7 @@ jobs:
           '
       - name: Verify real Windows volume mount boundary
         if: runner.os == 'Windows'
-        run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_real_secondary_ntfs_volume_mountpoint
+        run: cargo test --locked --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_real_secondary_ntfs_volume_mountpoint
       - name: Detach real NTFS volume mountpoint fixture
         if: always() && runner.os == 'Windows'
         shell: pwsh
@@ -299,7 +299,7 @@ jobs:
           exit 0
       - name: Verify real Linux bind mount boundary
         if: runner.os == 'Linux'
-        run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_real_bind_mount_crossing
+        run: cargo test --locked --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_real_bind_mount_crossing
       - name: Detach real Linux bind mount fixture
         if: always() && runner.os == 'Linux'
         shell: bash
@@ -316,16 +316,16 @@ jobs:
           exit 0
       - name: Verify distinct Linux filesystem mount boundary
         if: runner.os == 'Linux'
-        run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_distinct_filesystem_mount_crossing
+        run: cargo test --locked --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_distinct_filesystem_mount_crossing
       - name: Verify tmpfs mount boundary
         if: runner.os == 'Linux'
-        run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_tmpfs_mount_crossing
+        run: cargo test --locked --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_tmpfs_mount_crossing
       - name: Verify tmpfs workspace root capture
         if: runner.os == 'Linux'
-        run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored captures_file_from_ci_prepared_tmpfs_workspace_root
+        run: cargo test --locked --manifest-path core/loco-core/Cargo.toml -- --ignored captures_file_from_ci_prepared_tmpfs_workspace_root
       - name: Verify bind-mounted workspace root capture
         if: runner.os == 'Linux'
-        run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored captures_file_from_ci_prepared_bind_mounted_workspace_root
+        run: cargo test --locked --manifest-path core/loco-core/Cargo.toml -- --ignored captures_file_from_ci_prepared_bind_mounted_workspace_root
       - name: Detach tmpfs mount fixture
         if: always() && runner.os == 'Linux'
         shell: bash
@@ -388,7 +388,7 @@ jobs:
           rm -f "$image"
       - name: Verify nested APFS mount boundary
         if: runner.os == 'macOS'
-        run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_nested_apfs_volume_mount
+        run: cargo test --locked --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_nested_apfs_volume_mount
       - name: Detach nested APFS volume fixture
         if: always() && runner.os == 'macOS'
         shell: bash
