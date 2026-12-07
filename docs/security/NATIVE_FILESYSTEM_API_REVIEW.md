@@ -442,3 +442,14 @@ The Linux exact-length check now exercises the bounded-read operation itself, no
 - Exact workflow lookup for current head `1a3ba73...` and source commit `908c049...` returned no Rust Core Tests or Contract Validation runs. Earlier green runs #47486604976/#47486605136 apply to the previous source head `ce6accc...` and do not validate the new reader helper.
 - Declared base `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`: 13 ahead / 0 behind. Live PR #61 head `e7dab6d7f39916b17253d79323fd498fbff9149e`: 13 ahead / 22 behind, diverged at `8ece642...`. The parent-only commits update this same native API review document; preserve both sets of sections in the resolved tree. PR #62 remains open/draft, mergeable=false; no independent review submissions or inline threads exist.
 - Keep PR #62 draft pending safe ancestry reconciliation, exact-head Rust/Contract CI, F-01 decision, broader native-platform gates and independent security review. No privileged operation is enabled.
+
+
+
+## PR #61/#62 reconciled-stack exact-head CI completion — 2026-12-07
+
+- The reconciled PR #62 tree is `316dbf5304f1267c2c0faf86cef4fd8bdab9d80f`, a two-parent commit preserving the previous PR #62 head and the live PR #61 head. The merged native API review retains the parent branch's full findings plus PR #62's exact-read and reader-level short-read addenda.
+- Exact-head Rust Core Tests [#47781530584](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47781530584) completed successfully; Ubuntu, macOS and Windows jobs all passed.
+- Exact-head Contract Validation [#47781530689](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47781530689) completed successfully.
+- GitHub compare against live PR #61 head `e7dab6d7f39916b17253d79323fd498fbff9149e`: 16 ahead / 0 behind, clean merge base; PR #62 is open/draft and mergeable=true.
+- The validated code tree includes `read_bounded_exact<R: Read>` and its early-EOF Cursor regression. The current source behavior remains a consistency guard, not an atomic snapshot. F-01 mount/bind-mount policy remains unresolved; no `RESOLVE_NO_XDEV` claim or cross-platform policy is inferred.
+- No independent security review submissions or inline threads exist. Keep PR #62 draft pending F-01 resolution, broader native-platform gates and independent review. No write or command capability is enabled.
