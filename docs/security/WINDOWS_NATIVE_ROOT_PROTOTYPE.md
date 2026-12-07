@@ -348,3 +348,29 @@ The current Windows Server 2022/2025 x64 NTFS tests empirically demonstrate the 
 - FILE_ID_INFO (winbase.h): https://learn.microsoft.com/en-us/windows/win32/api/winbase/ns-winbase-file_id_info
 - GetVolumeInformationByHandleW: https://learn.microsoft.com/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationbyhandlew
 - Microsoft Q&A moderator discussion: https://learn.microsoft.com/en-us/answers/questions/6042974/is-obj-dont-reparse-supported-in-object-attributes
+
+
+## Exact-current-head scoped coding review — PR #53 bounded Windows file snapshot — 2026-12-07
+
+### Reviewed source and controls
+
+- Re-fetched PR #53 at exact head `d9a0692ef8733891a7ad584c6cabf9459a32d8cc`, base branch `security/windows-native-root-prototype`; PR remains open/draft and GitHub reports `mergeable=false`.
+- Reviewed all three changed files: `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/windows_root_handle.rs` (1,330 lines; blob `c1798f11caf09b125a59f4546f42a10b56802391`), and this security document. Workflow blob: `784645307ac77a95f4692e0c501280881f5bf81e`.
+- Confirmed this PR's own source tree now contains the x86_64-only compile gate, compile-time size/alignment/offset assertions for the handwritten Windows ABI structures, the 64-bit volume serial + full 128-bit `FILE_ID_INFO` identity, and all-zero/all-`0xFF` file-ID sentinel rejection. This resolves the earlier source-tree omissions recorded against prior PR #53 heads; do not reuse those stale findings as current-source claims.
+- Root admission queries NTFS on the retained volume handle. Directory and final-file acquisition are component-relative `NtCreateFile` calls rooted at retained handles, with `OBJ_DONT_REPARSE` and post-open reparse/type checks. No path-based final-file read fallback is present.
+- Final-file open requests read-data/read-attributes/synchronize access and uses `FILE_SHARE_READ` only. It rejects reparse points, directories/non-regular files, and files with link count other than one.
+- Capture clamps to `min(request.max_bytes(), MAX_SNAPSHOT_BYTES)` (global maximum 10 MiB), rejects an initial size over the cap, reads at most cap + 1, rejects excess or short reads, compares handle-derived identity, attributes, size, link count, creation time and last-write time before/after, then builds and validates the shared SHA-256 snapshot contract.
+- Current source includes Windows tests for regular and empty files, request-limit rejection and hard links, directory rejection, final-file rename/write sharing denial with raw Win32 error checks and unchanged original bytes/identity, and stable full file-ID behavior. These tests exist in the source; they are **not CI-validated on this exact head**.
+
+### Findings and acceptance gates
+
+1. **Exact-head CI unavailable.** Lookups for `pull_request`, `push`, and `workflow_dispatch` returned no workflow runs for `d9a0692ef8733891a7ad584c6cabf9459a32d8cc`; combined commit status returned no statuses. Do not infer success from prior PR #52 or earlier PR #53 heads. Require exact-head Rust Core Tests (Ubuntu/macOS/Windows, including both VHDX mount-point tests and teardown) and Contract Validation before acceptance.
+2. **Ancestry is divergent.** Live base branch head is `e211123ac9ec4146f2288a502393a7d0f6aeb36a`; PR head is 37 commits ahead / 19 behind, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. GitHub reports non-mergeable. The PR tree contains x64 ABI and file-ID sentinel safeguards that are absent from the current base branch's root source file; preserve these safeguards during any future reconciliation. A git-enabled commit-graph and resolved-tree/conflict audit is still required. Do not rebase, merge, cherry-pick or force-update based only on aggregate counts.
+3. **Blocking native API contract ambiguity remains.** The current code still passes `OBJ_DONT_REPARSE` to user-mode `NtCreateFile`. Microsoft's general `OBJECT_ATTRIBUTES` page documents the flag, but the user-mode `NtCreateFile` parameter documentation omits it; the cited Microsoft Q&A response is not an authoritative supported-contract ruling. Keep the adapter bounded/test-only until an authoritative Windows product-team/Support answer or an explicitly accepted, bounded support-scope decision exists. Do not claim universal reparse confinement.
+4. **IOSB/NTSTATUS contract remains a review item, not a demonstrated exploit.** The source consumes the `NtCreateFile` return status and does not inspect `IoStatusBlock.Status` / `Information`. The existing static review notes that the function return is authoritative when the call does not return `STATUS_PENDING`; require an explicit synchronous-call contract rationale and independent review rather than overstating this as a proven vulnerability.
+5. **Snapshot semantics are bounded, not atomic.** The read-share policy blocks ordinary concurrent writers/deleters while the final-file handle is open on the tested NTFS behavior, and before/after metadata comparison is additional detection. This does not establish a filesystem-wide atomic snapshot or immunity to every filter-driver/kernel-level mutation. Preserve the documented limitation.
+6. **Independent review absent.** Current GitHub review submissions and inline review-thread lists are empty. The author-side scoped review and static documentation comparison do not replace independent Windows-native review of ABI, handle ownership, NTSTATUS/IOSB, reparse semantics, filesystem behavior and support scope.
+
+### Disposition
+
+**Scoped current-head source review complete; security acceptance blocked.** No new direct memory-safety defect was proven in this pass. Keep PR #53 draft/open and Windows capture unavailable for security-sensitive production use. No source code was changed by this review. Do not merge, close, rebase, cherry-pick or delete branches until exact-head CI, independent native review and a git-enabled resolved-tree ancestry audit are complete.
