@@ -150,3 +150,15 @@ The Linux exact-length check now exercises the bounded-read operation itself, no
 - This test simulates a read ending at EOF before the length observed initially; it does not prove every concurrent truncate/extend/race behavior or an atomic snapshot guarantee. F-01 Linux mount/bind-mount policy remains unresolved.
 
 **Disposition:** the reader-level regression is implemented and the previous predicate-only coverage remains. Keep PR #62 draft/open pending exact-head CI, independent review, live-base stack reconciliation, and the broader native filesystem/authorization gates.
+
+
+
+## PR #62 current-live-head review — reader-level exact-length enforcement — 2026-12-07
+
+- Re-fetched PR #62 at branch head `1a3ba73c6959e5699bb903c2359096bb37d180f9`; production source/test commit is `908c049ae17fa28a0f540b03abfc49763fe4dfa8`, followed by two documentation-only commits.
+- Reviewed `read_bounded_exact<R: Read>`: it rejects an initially observed length above the request/global limit, allocates only for that bounded length, reads at most limit+1, rejects over-limit results, and then requires the actual byte count to equal the initial opened-handle length using checked `usize`→`u64` conversion. The Linux capture path calls it before post-read metadata comparison and snapshot construction.
+- The `Cursor` test supplies fewer bytes than the initial length and requires `AcquisitionFailed`; exact-length input succeeds and over-limit input returns `LimitExceeded`. This tests the actual helper used by production, not only the pure predicate. It remains a deterministic early-EOF simulation rather than a real concurrent truncation test.
+- **Scoped result:** no blocking defect found in the helper or call ordering. Exact-length enforcement rejects short/long byte results but does not make file reads atomic, prove content immutability, or resolve Linux mount/bind-mount policy (F-01). The adapter still does not set `RESOLVE_NO_XDEV`; that remains an explicit policy decision.
+- Exact workflow lookup for current head `1a3ba73...` and source commit `908c049...` returned no Rust Core Tests or Contract Validation runs. Earlier green runs #47486604976/#47486605136 apply to the previous source head `ce6accc...` and do not validate the new reader helper.
+- Declared base `8ece642a250a38dee91cef1b2b73c9b53c6c0a44`: 13 ahead / 0 behind. Live PR #61 head `e7dab6d7f39916b17253d79323fd498fbff9149e`: 13 ahead / 22 behind, diverged at `8ece642...`. The parent-only commits update this same native API review document; preserve both sets of sections in the resolved tree. PR #62 remains open/draft, mergeable=false; no independent review submissions or inline threads exist.
+- Keep PR #62 draft pending safe ancestry reconciliation, exact-head Rust/Contract CI, F-01 decision, broader native-platform gates and independent security review. No privileged operation is enabled.
