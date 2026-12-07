@@ -55,38 +55,110 @@ impl MacOsWorkspaceSnapshotAdapter {
  pub fn root_path(&self)->&Path{&self.canonical_root}
 }
 
+// XNU bsd/sys/fcntl.h: O_RESOLVE_BENEATH and O_NOFOLLOW_ANY.
+// Keep these raw Darwin flags local: rustix exposes OFlags for openat, but
+// does not currently name these newer Darwin-specific flags. Unsupported
+// kernels must fail closed; do not fall back to a multi-open component walk.
+#[cfg(target_os="macos")]
+const MACOS_CONFINED_OPEN_FLAGS: OFlags =
+    OFlags::from_bits_retain(0x0000_1000 | 0x2000_0000);
+
+impl MacOsWorkspaceSnapshotAdapter {
+    fn capture_with_before_open_hook<F>(
+        &self,
+        request: &SnapshotCaptureRequest,
+        before_open: F,
+    ) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError>
+    where
+        F: FnOnce(),
+    {
+        use std::os::unix::fs::MetadataExt;
+
+        let parts: Vec<&str> = request.relative_path().split('/').collect();
+        if parts.is_empty()
+            || parts
+                .iter()
+                .any(|part| part.is_empty() || *part == "." || *part == "..")
+        {
+            return Err(SnapshotPayloadError::AcquisitionFailed);
+        }
+
+        // Resolve the entire relative path from the retained root in one
+        // kernel operation. Do not retain an intermediate directory fd:
+        // same-volume rename-out of such an fd would preserve its ability to
+        // open descendants outside the selected workspace.
+        before_open();
+        let fd = openat(
+            &self.root,
+            request.relative_path(),
+            OFlags::RDONLY
+                | OFlags::CLOEXEC
+                | OFlags::NONBLOCK
+                | MACOS_CONFINED_OPEN_FLAGS,
+            Mode::empty(),
+        )
+        .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+        let mut file = File::from(fd);
+
+        let before = file
+            .metadata()
+            .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+        if !before.is_file() {
+            return Err(SnapshotPayloadError::InvalidFileType);
+        }
+        if before.dev() != self.root_device {
+            return Err(SnapshotPayloadError::AcquisitionFailed);
+        }
+        if before.nlink() != 1 {
+            return Err(SnapshotPayloadError::HardLinkNotAllowed);
+        }
+
+        let limit = MAX_SNAPSHOT_BYTES.min(request.max_bytes());
+        if before.len() > limit as u64 {
+            return Err(SnapshotPayloadError::LimitExceeded);
+        }
+        let mut bytes = Vec::with_capacity(before.len() as usize);
+        (&mut file)
+            .take(limit as u64 + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+        if bytes.len() > limit {
+            return Err(SnapshotPayloadError::LimitExceeded);
+        }
+        if bytes.len() as u64 != before.len() {
+            return Err(SnapshotPayloadError::AcquisitionFailed);
+        }
+
+        let after = file
+            .metadata()
+            .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+        if !metadata_matches(&before, &after) {
+            return Err(SnapshotPayloadError::AcquisitionFailed);
+        }
+
+        let identity = format!(
+            "dev:{}:ino:{}:captured_len:{}",
+            before.dev(),
+            before.ino(),
+            bytes.len()
+        );
+        let contract = build_snapshot_contract(
+            &self.workspace_id,
+            request.relative_path(),
+            &identity,
+            &bytes,
+        )?;
+        CapturedWorkspaceSnapshot::new(contract, bytes)
+    }
+}
+
 impl WorkspaceSnapshotAdapter for MacOsWorkspaceSnapshotAdapter {
- fn capture(&self,request:&SnapshotCaptureRequest)->Result<CapturedWorkspaceSnapshot,SnapshotPayloadError>{
-  use std::os::unix::fs::MetadataExt;
-  let parts:Vec<&str>=request.relative_path().split('/').collect();
-  if parts.is_empty()||parts.iter().any(|p|p.is_empty()||*p=="."||*p==".."){return Err(SnapshotPayloadError::AcquisitionFailed)}
-  let mut parent=self.root.try_clone().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  for part in &parts[..parts.len()-1]{
-   let fd=openat(&parent,*part,OFlags::RDONLY|OFlags::DIRECTORY|OFlags::CLOEXEC|OFlags::NOFOLLOW,Mode::empty())
-    .map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-   let child=File::from(fd); let m=child.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-   if !m.is_dir()||m.dev()!=self.root_device{return Err(SnapshotPayloadError::AcquisitionFailed)}
-   parent=child;
-  }
-  let fd=openat(&parent,parts[parts.len()-1],OFlags::RDONLY|OFlags::CLOEXEC|OFlags::NOFOLLOW|OFlags::NONBLOCK,Mode::empty())
-   .map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  let mut file=File::from(fd);
-  let before=file.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  if !before.is_file(){return Err(SnapshotPayloadError::InvalidFileType)}
-  if before.dev()!=self.root_device{return Err(SnapshotPayloadError::AcquisitionFailed)}
-  if before.nlink()!=1{return Err(SnapshotPayloadError::HardLinkNotAllowed)}
-  let limit=MAX_SNAPSHOT_BYTES.min(request.max_bytes());
-  if before.len()>limit as u64{return Err(SnapshotPayloadError::LimitExceeded)}
-  let mut bytes=Vec::with_capacity(before.len() as usize);
-  (&mut file).take(limit as u64+1).read_to_end(&mut bytes).map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  if bytes.len()>limit{return Err(SnapshotPayloadError::LimitExceeded)}
-  if bytes.len() as u64!=before.len(){return Err(SnapshotPayloadError::AcquisitionFailed)}
-  let after=file.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  if !metadata_matches(&before,&after){return Err(SnapshotPayloadError::AcquisitionFailed)}
-  let identity=format!("dev:{}:ino:{}:captured_len:{}",before.dev(),before.ino(),bytes.len());
-  let contract=build_snapshot_contract(&self.workspace_id,request.relative_path(),&identity,&bytes)?;
-  CapturedWorkspaceSnapshot::new(contract,bytes)
- }
+    fn capture(
+        &self,
+        request: &SnapshotCaptureRequest,
+    ) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
+        self.capture_with_before_open_hook(request, || {})
+    }
 }
 
 #[cfg(test)]
@@ -108,6 +180,45 @@ mod tests {
   let w=tempfile::tempdir().unwrap(); symlink(actual.path(),w.path().join("linked")).unwrap();
   let a=MacOsWorkspaceSnapshotAdapter::new(std::fs::canonicalize(w.path()).unwrap(),"w").unwrap();
   assert!(a.capture(&SnapshotCaptureRequest::new("linked/secret",32).unwrap()).is_err());
+ }
+ #[test]
+ fn rejects_same_device_rename_out_before_single_rooted_open() {
+  let workspace = tempfile::tempdir().unwrap();
+  let nested = workspace.path().join("nested");
+  std::fs::create_dir(&nested).unwrap();
+  std::fs::write(nested.join("sentinel.txt"), b"outside sentinel").unwrap();
+
+  let adapter = MacOsWorkspaceSnapshotAdapter::new(
+   std::fs::canonicalize(workspace.path()).unwrap(),
+   "workspace",
+  ).unwrap();
+  let request = SnapshotCaptureRequest::new("nested/sentinel.txt", 64).unwrap();
+
+  // First prove this runner/kernel accepts the required Darwin open flags.
+  assert_eq!(adapter.capture(&request).unwrap().bytes(), b"outside sentinel");
+
+  let moved = workspace.path().with_file_name(format!(
+   "{}-moved-out",
+   workspace.path().file_name().unwrap().to_string_lossy(),
+  ));
+  assert_eq!(
+   std::fs::metadata(workspace.path()).unwrap().dev(),
+   std::fs::metadata(moved.parent().unwrap()).unwrap().dev(),
+  );
+
+  // The old component walk acquired the nested directory before this
+  // synchronization point, so moving that retained descriptor's directory
+  // here let the later openat read the sentinel outside the root. The new
+  // path acquires no intermediate descriptor: the whole path is resolved
+  // from the root fd after the move and must fail closed.
+  let result = adapter.capture_with_before_open_hook(&request, || {
+   std::fs::rename(&nested, &moved).unwrap();
+  });
+  assert!(matches!(result, Err(SnapshotPayloadError::AcquisitionFailed)));
+  assert_eq!(
+   std::fs::read(moved.join("sentinel.txt")).unwrap(),
+   b"outside sentinel",
+  );
  }
  #[test] fn rejects_hard_links_directories_and_over_limit(){
   let w=tempfile::tempdir().unwrap(); std::fs::create_dir(w.path().join("dir")).unwrap();
