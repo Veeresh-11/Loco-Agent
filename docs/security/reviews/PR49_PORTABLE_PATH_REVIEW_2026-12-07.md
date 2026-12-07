@@ -29,7 +29,7 @@ Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/49#issuecomment-74
 - Rust Core Tests #45165489628: passed at reviewed head.
 - Contract Validation #45165489676: passed at reviewed head.
 - 3 commits ahead / 0 behind declared base `security/windows-superscript-device-names` at `63c3c56d7a62eb885994c2fdeaff89c19e97c7f5`; merge base equals base.
-- GitHub reports `mergeable=false`; resolve before integration.
+- Initial ancestry refresh returned `mergeable=false`; a later live PR re-fetch reports `mergeable=true`. The current state is mergeable, but the security finding still blocks acceptance.
 - No formal review submissions or inline threads were present.
 - PR remains draft/open pending fix, exact-head CI rerun, and independent review.
 
