@@ -309,3 +309,12 @@ Until then, preserve the existing TypeScript implementation and keep the new sta
 - Exact-head Rust Core Tests and Contract Validation lookups returned no runs. No exact-head CI is claimed.
 - Compare with latest PR #56 branch head 2c3f8e1b4761080a586e0cf94e3f099d6c0e32bc: 5 ahead / 11 behind, diverged at 459c3f723a88da3fd34f858233ef50bff50f44d7. No formal reviews/threads exist.
 - Disposition: changes required; keep PR #57 draft/open until deterministic setup failure propagation, exact-head CI and independent Windows-native review are complete.
+
+
+## PR #57 deterministic junction attack-window setup hardening — 2026-12-07
+
+- Implementation commit/current branch head: `f9a61759ce4344782cfb9e3b72fc9f7bd40c72b1`; source blob `e5749a3a6b0826bb490487727bc72b762a673765`.
+- Replaced setup/release barriers with mpsc setup-result, release and cleanup channels. Setup and release waits use 10-second timeouts. A failed directory rename is reported to the reader; a panic during junction creation is caught and partial setup cleanup/restoration is attempted. The reader releases and joins the writer before asserting the capture result, then checks cleanup completion.
+- Re-fetched the branch source and verified the new channels/timeouts and removal of the old setup barriers. This is source-level evidence only.
+- Exact-head Rust Core Tests and Contract Validation runs were not found for this commit. Windows runtime validation remains pending. PR #57 remains draft/open and non-mergeable; compare with PR #56 head is 7 ahead/11 behind, diverged at `459c3f723a88da3fd34f858233ef50bff50f44d7`.
+- Independent Windows-native review is outstanding. Do not accept the test until exact-head Windows CI passes and a reviewer validates junction creation/cleanup semantics.
