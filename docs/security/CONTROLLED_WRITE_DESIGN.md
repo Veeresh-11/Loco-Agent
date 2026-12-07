@@ -1,4 +1,5 @@
 
+
 ## Platform research notes (initial, documentation-backed)
 
 These notes are an initial evidence pass, not a finalized implementation decision. The research must be validated against the actual Rust crate/platform support matrix and filesystem behavior before implementation.
@@ -43,6 +44,96 @@ References:
 Linux has a stronger initial candidate set of path-resolution controls documented in the sources above. Windows and macOS references identify useful reparse/no-follow and exclusive-creation primitives but do not yet justify choosing an end-to-end write design. Do not claim identical guarantees across platforms. Next research should compare exact handle-relative traversal, file identity, atomic create/replace, flush/durability, filesystem support, and failure semantics before implementation.
 
 
+
+## Current-head review — PR #40 Linux snapshot mutation detection — 2026-12-06
+
+Reviewed PR #40 at exact head 450f2968af7294a8d8f2e8a92cd2779aede630db. The two-commit unique change modifies only core/loco-core/src/linux_snapshot_adapter.rs: retain the opened File after the bounded read and compare descriptor metadata before/after.
+
+### Source review
+- The adapter opens the target relative to the retained workspace root with openat2 and BENEATH | NO_SYMLINKS | NO_MAGICLINKS, requires a regular file, rejects link count other than one, enforces the minimum of request/global byte limits, and reads at most limit+1 bytes.
+- After the bounded read it obtains metadata again from the same open file descriptor and fails closed if device, inode, length, link count, mtime seconds/nanoseconds or ctime seconds/nanoseconds differ.
+- The change borrows the File mutably for take/read_to_end so the descriptor remains available for the post-read metadata query. This is a correct ownership/lifetime adjustment; no blocking defect was found in the scoped change.
+- The implementation explicitly treats metadata comparison as best-effort and the captured-byte digest as authoritative. It does not provide an atomic snapshot: a same-length in-place mutation or metadata changes hidden by filesystem timestamp granularity/behavior may not be detected. Do not promote this predicate into a security proof of immutable content.
+- Existing size/type/symlink/hard-link checks remain in place. No fallback path or write capability is added.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44249187613 and Rust Core Tests #44249187547 completed successfully; Rust jobs for Ubuntu, macOS and Windows passed. The change is Linux-specific, and the test matrix still validates crate compilation/tests on all three OS runners.
+- PR #40 is 2 commits ahead / 0 behind its declared parent PR #39 head 4e50bc372ba1c3ea27a525737da2712fe09e4118; merge base equals declared base. PR #39 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; no independent security approval is present.
+
+### Disposition
+Scoped production-source review complete; no blocking defect found. Keep PR #40 draft/open pending independent security review and full ancestry review. Preserve the explicit best-effort/non-atomic limitation. The later PR #41 adds unit tests for the metadata predicate; PRs #42/#43 add stress tests but their deterministic overlap proof remains outstanding. No privileged operation is enabled.
+
+
+
+## PR #40 exact-live-head review correction — 2026-12-06
+
+Revalidated PR #40 at live head `4273342bc1d4df70acd81b2b7384d14431ea9247`. Exact-head Contract Validation [#47621728976](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621728976) and Rust Core Tests [#47621728997](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621728997) both passed on this exact SHA.
+
+The compare against the declared base `security/fifo-snapshot-rejection-test` at `4e50bc372ba1c3ea27a525737da2712fe09e4118` is **3 ahead / 0 behind**, not 2 ahead / 0 behind as stated in the earlier review paragraph. The merge base equals the declared base. GitHub PR metadata nevertheless currently reports `mergeable=false`; PR #40 remains draft/open and has no independent review submission.
+
+Reconfirmed the source also rejects a pre-existing hard-link count other than one before reading, then compares device, inode, length, link count, mtime and ctime (including nanoseconds) after the bounded read. The earlier review's description of the one-line length change from PR #36 remains separate from this mutation-detection change.
+
+The before/after metadata predicate is best-effort, not atomic. Same-length writes can escape detection if the filesystem does not expose a changed timestamp at the observed granularity, and a race can still occur around the observations. Captured-byte SHA-256 describes the bytes actually returned; it does not prove those bytes were one atomic filesystem version. No blocking defect was found in the scoped PR #40 change.
+
+
+
+
+## PR #40 current-live-head review — Linux snapshot metadata mutation detection — 2026-12-07
+
+- Re-fetched PR #40 and reviewed its current source head `72311f33204c9059c166547505c9cab12b39c867`. The current unique production change retains the opened `File` across the bounded read, then compares metadata from that same descriptor before accepting the captured bytes.
+- The adapter continues to use the retained root handle and `openat2` with `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`; it rejects non-regular files and hard-linked targets, applies the request/global minimum byte cap, and reads at most limit+1 bytes.
+- The post-read comparison rejects changes to device, inode, file length, link count, mtime seconds/nanoseconds and ctime seconds/nanoseconds. The mutable borrow used for `take(...).read_to_end(...)` preserves the `File` for the second metadata query.
+- **Scoped result:** no new blocking defect found in this narrow implementation. The comparison is best-effort only. Same-length writes, timestamp granularity/semantics, metadata restoration by privileged actors, or a race around the observations mean it is not an atomic/immutable snapshot proof. The SHA-256 identifies the returned byte slice only.
+- The source delta has no direct deterministic mutation regression test in this PR; PR #41 is the dedicated test child. Do not treat PR #41's tests as validation of this parent until its exact head, CI and ancestry are reviewed.
+- The source/code head `4273342bc1d4df70acd81b2b7384d14431ea9247` passed exact-head Contract Validation [#47621728976](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621728976) and Rust Core Tests [#47621728997](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621728997) (Ubuntu/macOS/Windows). The current PR head `72311f33204c9059c166547505c9cab12b39c867` is one documentation-only commit ahead of that tested source head (`compare`: 1 ahead / 0 behind; only `docs/security/CONTROLLED_WRITE_DESIGN.md` changed). Thus the source change is CI-validated; the latest documentation commit itself has no separate run, and no source/test change occurred after the green code head.
+- Compare against PR #40's declared base `4e50bc372ba1c3ea27a525737da2712fe09e4118`: 4 ahead / 0 behind, clean common base. Compared with PR #36's live head `7a0e9c90d009c36fa76dfb345ba1e1ad267bcfda`, this branch is 7 ahead / 2 behind and diverged at `3394e0d...`; the PR #36 ancestry/doc updates must be reconciled before integration. GitHub reports PR #40 open/draft, mergeable=false.
+- No formal review submissions or inline threads exist. This is an implementation-author scoped review, not independent security approval. Keep PR #40 draft/open; no privileged operation is enabled.
+
+
+## Current-head review — PR #41 Linux snapshot metadata comparison tests — 2026-12-06
+
+Reviewed PR #41 at exact head 1c57f24a236ef945076060dd440d7841abdf360c. The one-file diff extracts the existing before/after metadata predicate into metadata_matches and adds two unit tests.
+
+### Source review
+- The helper compares device, inode, file length, link count, mtime seconds/nanoseconds and ctime seconds/nanoseconds. The production capture path calls it after the bounded descriptor read and fails with AcquisitionFailed when any compared field differs.
+- The changed-content test writes a longer payload and confirms metadata_matches returns false. The unchanged-file test obtains metadata twice without mutation and confirms true.
+- No production behavior change is intended beyond extracting the existing predicate; no defect was found in the narrow refactor.
+- Coverage limitation: the mutation test deterministically exercises the length mismatch, but does not independently prove the mtime/ctime-only branches or same-length in-place mutation detection. This is non-blocking for this refactor because the predicate includes those timestamp fields and the code explicitly documents metadata checks as best-effort, not an atomic snapshot guarantee. A follow-up may add a same-length write test with a filesystem-supported timestamp-resolution assumption or a test seam for synthetic metadata.
+- The metadata comparison is not an atomic snapshot primitive and must not be represented as one. Captured-byte digest/contract validation remains the content-integrity check for the bytes actually read.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44249401474 and Rust Core Tests #44249401424 passed. Rust matrix jobs for Ubuntu, macOS and Windows all completed successfully. Ubuntu job #134616096635 logs both metadata_comparison_detects_content_change and metadata_comparison_accepts_unchanged_file as passing; suite result 89 passed, 0 failed, 0 ignored.
+- PR #41 is one commit ahead / zero behind declared parent PR #40 head 450f2968af7294a8d8f2e8a92cd2779aede630db; merge base equals declared base. PR #40 remains open/draft.
+- No formal review submissions or inline review threads were present. GitHub reports mergeable=true; this is not independent security approval.
+
+### Disposition
+Scoped source review complete; no blocking defect found. Keep PR #41 open/draft pending independent review and full branch ancestry review. Preserve the best-effort/non-atomic metadata limitation. No production privilege is added.
+
+
+
+## PR #41 exact-live-head revalidation — 2026-12-06
+
+Re-fetched PR #41 at current head `cc65add2c8c72990281c015666368f8a2cbaaefa`. Exact-current-head Contract Validation [#47621672736](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621672736) and Rust Core Tests [#47621672742](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621672742) both completed successfully on this exact SHA.
+
+Compare against PR #41's declared base SHA `450f2968af7294a8d8f2e8a92cd2779aede630db`: 2 ahead / 0 behind with a clean common base. The current PR #40 branch has a documentation-only descendant, so comparing PR #41 to that newer head shows divergence; the declared base remains the correct ancestry reference. GitHub PR metadata currently reports `mergeable=false`; PR #41 remains draft/open, with no independent review submission.
+
+The test refactor preserves the production metadata predicate and adds deterministic unchanged-file and changed-length tests. The mutation test exercises the length mismatch, not each timestamp-only comparison or a same-length write. This is a coverage limitation, not a defect in the refactor; the production predicate still compares device/inode/length/link count and mtime/ctime at second and nanosecond precision. Metadata checks remain best-effort and do not provide an atomic snapshot.
+
+
+
+
+## PR #41 current-live-head review — metadata comparison test refactor — 2026-12-07
+
+- Re-fetched PR #41 at current branch head `a99de41cb20fc3ff0b9478476649d2d36d11deef`. Its source/test head is `cc65add2c8c72990281c015666368f8a2cbaaefa`; the current head is one documentation-only commit ahead (only this design document changed).
+- Reviewed the unique code delta: `metadata_matches` extracts the existing descriptor metadata comparison (device, inode, length, link count, mtime seconds/nanoseconds and ctime seconds/nanoseconds) and the production capture path fails closed when the predicate returns false.
+- The new changed-content test writes a different-length payload and deterministically exercises the length mismatch; the unchanged-file test verifies the positive predicate path. No production semantics are intentionally changed by the refactor.
+- **Scoped result:** no blocking defect found. Coverage remains limited: these tests do not independently exercise timestamp-only mismatches or same-length in-place mutation. This is a test-coverage limitation, not evidence that metadata checks are atomic. Keep the explicit best-effort/non-atomic boundary.
+- Exact source/test-head Contract Validation [#47621672736](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621672736) and Rust Core Tests [#47621672742](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621672742) passed; the Rust matrix passed Ubuntu, macOS and Windows. The current `a99de41...` head is a documentation-only commit after the tested code head.
+- Compared with PR #41's declared base `450f2968af7294a8d8f2e8a92cd2779aede630db`: 3 ahead / 0 behind, clean merge base. Compared with current PR #40 head `6212b7509463dcd9d665667cb69b5b6ff97c62d4`: 3 ahead / 4 behind, diverged at `450f296...`. The latter is material stack drift because PR #40 has advanced with documentation commits; preserve both branches' review records when reconciling.
+- PR #41 remains open/draft and GitHub reports mergeable=false. No formal review submissions or inline threads exist. Keep it draft/open pending safe stack reconciliation and independent review; no privileged capability is enabled.
+
+
 ## Current-head review — PR #42 atomic replacement snapshot stress test — 2026-12-06
 
 Reviewed PR #42 at exact head 12354f7e0cbc2a941f93fe3987f9276625b6712d. Its one-file diff adds a Linux snapshot-adapter test that writes two complete payload variants to a replacement path and atomically renames each over target.txt while the test thread attempts captures.
@@ -61,3 +152,77 @@ Reviewed PR #42 at exact head 12354f7e0cbc2a941f93fe3987f9276625b6712d. Its one-
 
 ### Disposition
 Keep PR #42 open/draft pending deterministic overlap proof and independent review. PR #43 improves the no-success case but inherits the same overlap gap. No production adapter behavior changed and no privileged capability is enabled.
+
+
+## Current-head review — PR #43 snapshot replacement stress success assertion — 2026-12-06
+
+Reviewed PR #43 at exact head 8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca. Its one-file diff adds a successful_captures counter and requires at least one successful capture after the 100-iteration capture loop.
+
+### Result and finding
+- The added assertion closes one narrow hole in parent PR #42: the stress test can no longer pass if every capture attempt fails under contention.
+- Remaining test-coverage gap: the shared Barrier only releases the writer and reader at approximately the same start point. It does not prove the capture loop executes while the writer is still replacing the target. The writer can complete all 100 write/rename iterations before the reader is scheduled; the reader can then capture the final stable file, increment successful_captures and satisfy the new assertion. Therefore the test still does not establish that a successful capture occurred during active replacement.
+- This is a test-oracle gap, not evidence of a production snapshot defect. The payload assertions still reject bytes other than the two complete known payloads, verify byte_length, and call validate_snapshot_payload for each successful capture.
+- Recommended correction: introduce deterministic phase coordination (ideally a test-only capture seam around descriptor acquisition/read) so the test can prove the writer is actively replacing the path while a capture is in flight, then assert at least one successful capture in that overlap window. A longer loop, sleep or shared-start barrier alone is not sufficient proof.
+
+### Exact-head validation and ancestry
+- Exact PR head 8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca has Contract Validation #44249713422 and Rust Core Tests #44249713472 completed successfully. The Linux job #134617113898 reports the stress test passed; macOS and Windows matrix jobs also passed. Green CI proves the test passes, not that its synchronization guarantees actual overlap.
+- PR #43 is one commit ahead / zero behind its declared parent PR #42 head 12354f7e0cbc2a941f93fe3987f9276625b6712d; merge base equals declared base. Parent PR #42 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports PR #43 mergeable=true, but this does not close the test-coverage finding or constitute independent security approval.
+
+### Disposition
+Keep PR #43 open/draft pending deterministic overlap proof and independent review. Do not treat successful_captures > 0 as proof of capture-during-replacement. No production adapter behavior changed and no privileged capability is enabled.
+
+
+
+## Exact-head follow-up — PR #43 deterministic replacement overlap and PR #42 parent review — 2026-12-06
+
+### PR #43 — \`security/snapshot-rename-race-assert-success\`
+
+Reviewed the updated source at commit \`f63d7ee33a45a0f2d811b48e19e09ed8268bbcee\` (source blob \`0f932e371562fec149bd62521d4165947b0ae8d4\`).
+
+- Added a private \`capture_with_after_open\` seam. The production \`WorkspaceSnapshotAdapter::capture\` delegates through it with a no-op callback; the callback is not public and does not alter production sequencing.
+- Added \`capture_fails_closed_when_path_is_replaced_during_in_flight_read\`. Two channels explicitly sequence the test: the capture opens the descriptor and records initial metadata, signals the writer, blocks before the bounded read, and resumes only after the writer atomically renames the replacement over the target.
+- The test asserts the target path contains the replacement, the in-flight capture returns \`AcquisitionFailed\` when the opened inode's metadata changes (including link count), and a subsequent capture of the stable replacement succeeds with the expected byte length and validated digest. This establishes an actual rename during an in-flight capture rather than merely concurrent thread starts.
+
+- Follow-up source sanity check: the replacement fixture is cloned into the writer thread so the test can still assert against the expected payload after the thread joins; the code commit above includes this ownership correction.
+- The original stress test and its \`successful_captures > 0\` assertion remain as supplementary coverage. The deterministic test specifically proves fail-closed behavior for the coordinated rename window; it does not prove all possible filesystem races or convert the metadata check into an atomic snapshot primitive.
+- GitHub reports PR #43 open/draft and \`mergeable=false\`. No formal review submissions or inline threads were present.
+- Exact-head workflow lookup for \`f63d7ee33a45a0f2d811b48e19e09ed8268bbcee\` returned no push or pull-request workflow runs. Earlier green runs on prior commits do not validate this changed source. Rust Core Tests and Contract Validation are therefore **pending on the new head**.
+- Against PR #43's declared base \`12354f7e0cbc2a941f93fe3987f9276625b6712d\`, the branch is 7 ahead / 0 behind with that commit as merge base. Against PR #42's live tip \`461fde34878570099e4d1016b59ae29b50475c24\`, it is 7 ahead / 1 behind; the parent has a later documentation-only commit. The stack is not yet reconciled and GitHub reports not mergeable.
+
+### PR #42 — \`security/snapshot-rename-race-tests\` parent review refresh
+
+Reviewed the current PR #42 diff and live branch head \`461fde34878570099e4d1016b59ae29b50475c24\`; the current source blob is \`35ddc5706d40c581d2360e85327df820cdf7b8d5\`.
+
+- The source test still uses a shared-start \`Barrier\`, loops writer renames and reader captures, and validates any successful payload's complete bytes, byte length and digest. It still permits all capture attempts to fail and does not deterministically establish that a capture is in flight during a rename.
+- PR #43's success counter closes the all-fail gap; its new channel-coordinated test now addresses the actual overlap/fail-closed oracle gap on the child branch. Do not mark the parent test independently fixed by child-only code.
+- PR #42's previously recorded Contract Validation #44249633300 and Rust Core Tests #44249633226 ran on source commit \`12354f7e0cbc2a941f93fe3987f9276625b6712d\`; the current PR head is a later documentation descendant, and no workflow runs were found for current head \`461fde34878570099e4d1016b59ae29b50475c24\`. Do not claim current-head CI.
+- Compare PR #42 current head against PR #41's live head \`a99de41cb20fc3ff0b9478476649d2d36d11deef\`: 2 ahead / 2 behind, common ancestor \`1c57f24a236ef945076060dd440d7841abdf360c\`. GitHub reports PR #42 open/draft and \`mergeable=false\`; no formal review submissions or inline threads were present.
+- Disposition: scoped source review complete; test-oracle gap is addressed by the deterministic child-branch test, but parent PR #42 remains a distinct stacked branch with ancestry/mergeability and exact-head CI outstanding. Keep both PRs draft/open pending CI, stack reconciliation and independent review.
+
+No production privileged capability was enabled. Metadata comparison remains best-effort and non-atomic.
+
+
+
+
+## PR #43 current-live-head review — deterministic replacement overlap — 2026-12-07
+
+- Re-fetched PR #43 at current branch head `4f66f31bec7994becd21b213da75b5136cedd69c`. Its source/test head is `f63d7ee33a45a0f2d811b48e19e09ed8268bbcee`; two commits after that code head modify only this design document.
+- Reviewed the current unique source delta. The private `capture_with_after_open` seam invokes a callback only after the descriptor is opened and initial metadata checks pass, but before the bounded read. Production `capture` supplies a no-op closure; no public trait/API is added.
+- The deterministic test uses two channels: capture signals after descriptor acquisition and blocks; the writer then creates and atomically renames the replacement over the target; capture resumes and must fail closed when post-read metadata (including link count) differs. The test then verifies the replacement path and a subsequent stable capture with matching byte length and validated digest.
+- The original stress test retains the `successful_captures > 0` assertion. Together, these tests close the earlier all-fail and scheduling/overlap test-oracle gaps for the coordinated rename scenario. They do not establish atomicity for all filesystems/races; the production metadata predicate remains best-effort.
+- **Scoped result:** no new defect found in the private test seam or deterministic test. The fixture is moved safely into the writer thread and the expected payload remains available for post-join assertions.
+- Exact-head workflow lookup for code commit `f63d7ee...` and current docs head `4f66f31...` returned no Rust Core Tests, Contract Validation or combined status. Prior green CI from earlier source heads does not validate this changed code. Exact-head CI is pending.
+- Declared base `12354f7e0cbc2a941f93fe3987f9276625b6712d`: current branch is 8 ahead / 0 behind with a clean common base. Against PR #42's live head `461fde34878570099e4d1016b59ae29b50475c24`, this branch is 8 ahead / 1 behind and diverged at `12354f7...`. Against PR #41's current head `3358b6d5c315efbb347ea62b62ea83945b399642`, it is 5 ahead / 3 behind, diverged at `1c57f24...`. GitHub reports PR #43 open/draft and mergeable=false.
+- No formal review submissions or inline threads exist. Keep PR #43 draft/open pending exact-head CI, resolved-tree stack reconciliation and independent security review. No production privileged capability is enabled.
+
+
+
+## PR #40–#43 resolved-stack exact-head CI completion — 2026-12-07
+
+- The reconciled branch head was `e40433d2546fa80a1d18315a475c609f538308fc`, a four-parent merge commit preserving the prior PR #43 head and the live PR #40, #41 and #42 heads. The resolved design document retains the distinct review sections from all four branches.
+- Exact-head Rust Core Tests [#47780672086](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47780672086) completed successfully on `e40433d...`; all three matrix jobs passed: Ubuntu, macOS and Windows.
+- Exact-head Contract Validation [#47780671992](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47780671992) completed successfully on the same SHA.
+- The deterministic replacement test is included in the tested tree. The test coordinates descriptor acquisition, path replacement before the bounded read, fail-closed detection for the in-flight capture, and a successful subsequent capture of the stable replacement. The original stress loop and successful-capture assertion are also retained.
+- Compare against live PR #42 base `461fde34878570099e4d1016b59ae29b50475c24`: 17 ahead / 0 behind, clean merge base. GitHub reports PR #43 mergeable=true and open/draft. This is stack reconciliation and CI evidence only; it is not a merge into main.
+- No independent review submissions or inline review threads exist. Independent security review remains mandatory. Metadata-based mutation detection remains best-effort/non-atomic and must not be represented as proof of an immutable snapshot. No write or command capability is enabled.

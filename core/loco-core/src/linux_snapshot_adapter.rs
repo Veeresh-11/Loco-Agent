@@ -52,10 +52,18 @@ impl LinuxWorkspaceSnapshotAdapter {
     }
 
     pub fn root_path(&self) -> &Path { &self.canonical_root }
-}
 
-impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
-    fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
+    // Keep this seam private: production capture uses a no-op callback, while
+    // unit tests can coordinate a namespace replacement after openat2 has
+    // acquired the descriptor but before bytes are read from that descriptor.
+    fn capture_with_after_open<F>(
+        &self,
+        request: &SnapshotCaptureRequest,
+        after_open: F,
+    ) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError>
+    where
+        F: FnOnce(),
+    {
         let fd: OwnedFd = openat2(
             &self.root,
             request.relative_path(),
@@ -74,6 +82,11 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
         let limit = MAX_SNAPSHOT_BYTES.min(request.max_bytes());
         if metadata.len() > limit as u64 { return Err(SnapshotPayloadError::LimitExceeded); }
 
+        // The descriptor and its initial provenance metadata are now captured.
+        // Test coordination places the atomic rename before the bounded read,
+        // while this capture invocation is still in flight.
+        after_open();
+
         let mut bytes = Vec::with_capacity(metadata.len() as usize);
         (&mut file).take(limit as u64 + 1).read_to_end(&mut bytes)
             .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
@@ -90,6 +103,12 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
         let identity = format!("dev:{}:ino:{}:captured_len:{}", metadata.dev(), metadata.ino(), bytes.len());
         let contract = build_snapshot_contract(&self.workspace_id, request.relative_path(), &identity, &bytes)?;
         CapturedWorkspaceSnapshot::new(contract, bytes)
+    }
+}
+
+impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
+    fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
+        self.capture_with_after_open(request, || {})
     }
 }
 
@@ -122,6 +141,58 @@ mod tests {
         assert!(metadata_matches(&before, &after));
     }
 
+
+    #[test]
+    fn capture_fails_closed_when_path_is_replaced_during_in_flight_read() {
+        use std::sync::mpsc;
+        use std::thread;
+
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("target.txt");
+        let replacement = dir.path().join("replacement.tmp");
+        let first = vec![b'A'; 4096];
+        let second = vec![b'B'; 8192];
+        std::fs::write(&target, &first).unwrap();
+
+        let adapter = LinuxWorkspaceSnapshotAdapter::new(dir.path(), "workspace").unwrap();
+        let request = SnapshotCaptureRequest::new("target.txt", 8192).unwrap();
+        let (descriptor_opened_tx, descriptor_opened_rx) = mpsc::channel();
+        let (replacement_done_tx, replacement_done_rx) = mpsc::channel();
+        let writer_target = target.clone();
+        let second_writer = second.clone();
+
+        let writer = thread::spawn(move || {
+            descriptor_opened_rx.recv().expect("capture must open and inspect target first");
+            std::fs::write(&replacement, &second_writer).unwrap();
+            std::fs::rename(&replacement, &writer_target).unwrap();
+            replacement_done_tx.send(()).unwrap();
+        });
+
+        // The callback runs after descriptor acquisition and initial metadata
+        // validation, then blocks the read until the writer atomically replaces
+        // the path. This proves replacement occurs during this capture call.
+        let capture_result = adapter.capture_with_after_open(&request, || {
+            descriptor_opened_tx.send(()).unwrap();
+            replacement_done_rx.recv().expect("writer must finish replacement");
+        });
+        writer.join().unwrap();
+
+        assert_eq!(std::fs::read(&target).unwrap(), second);
+        assert!(matches!(
+            capture_result,
+            Err(SnapshotPayloadError::AcquisitionFailed)
+        ), "capture must fail closed when descriptor metadata changes during replacement");
+
+        // A subsequent capture of the stable replacement must still succeed.
+        let stable_capture = adapter.capture(&request).unwrap();
+        assert_eq!(stable_capture.bytes(), vec![b'B'; 8192].as_slice());
+        assert_eq!(stable_capture.snapshot().byte_length, second.len() as u64);
+        assert_eq!(
+            crate::snapshot_payload::validate_snapshot_payload(stable_capture.snapshot(), stable_capture.bytes()),
+            Ok(())
+        );
+    }
+
     #[test]
     fn captures_consistent_payload_during_atomic_path_replacement_stress() {
         use std::sync::{Arc, Barrier};
@@ -151,8 +222,10 @@ mod tests {
 
         barrier.wait();
         let request = SnapshotCaptureRequest::new("target.txt", 8192).unwrap();
+        let mut successful_captures = 0usize;
         for _ in 0..100 {
             if let Ok(captured) = adapter.capture(&request) {
+                successful_captures += 1;
                 let bytes = captured.bytes();
                 assert!(bytes == first.as_slice() || bytes == second.as_slice(),
                     "capture returned unexpected partial or mixed payload");
@@ -161,7 +234,9 @@ mod tests {
             }
         }
         writer.join().unwrap();
+        assert!(successful_captures > 0, "stress loop never produced a successful capture");
     }
+
 
     #[test]
     fn captures_regular_file_and_empty_file() {
