@@ -3664,7 +3664,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/windows-ffi-x64-abi` — PR #64 scoped exact-head review at `91e9dd335f020caa30df5d9206c465202c574027`; x86_64-only guard and x64 repr(C) size/alignment/offset assertions reviewed; Rust Core Tests 3/3 and Contract Validation passed (`47471799463`, `47471799466`); PR stack 4 ahead / 0 behind declared base; no formal review; independent SDK/FFI approval and full branch ancestry audit pending
 - `security/windows-file-id-info` — PR #66 source reviewed at `20f4a792a407835d07bc76b093b4c3406e4d7598`; latest docs-inclusive PR head `f6687262e6040fe300e3a04e82b1f9cd47c7b24e`; FILE_ID_INFO uses 64-bit volume serial + full 128-bit ID, rejects zero/all-0xFF sentinels before identity construction, no legacy fallback; native same/different-file test present; exact-head CI/status absent; live #65 parent comparison 11 ahead / 2 behind at source head, diverged at `6b101dee9dcad77d048812c2311b4970c15f5030`; independent SDK/FFI review pending
 - `security/windows-native-root-prototype` — scoped source review + exact-head Rust/Contract CI green at `a011062146f225b095d70f371c58d6fb30e47db4`; Windows VHDX selected-root test and cleanup passed; independent FFI/full ancestry review pending
-- `security/windows-ntfs-allowlist` — scoped source review `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`; handle-bound NTFS admission; Rust/Contract CI green (`47469226643` / `47469226646`); non-NTFS native test and independent FFI/full ancestry review pending
+- `security/windows-ntfs-allowlist` — PR #67 handle-bound NTFS allowlist reviewed; inherited FILE_ID_INFO sentinel gap fixed in source commit `dd72dd9f8b5f01f7c30a911a95a7bf62c23213eb`; latest docs-inclusive PR head `433bc37556f3b2de48f8cef0b0e4452c42530102`; deterministic zero/all-0xFF/valid-ID tests added; no exact-head CI/status; live #66 parent diverged 13 ahead / 5 behind at merge base `f79c1c381ce0ac2657373b0ad7927c103bd885be`; real non-NTFS and secondary-volume coverage + independent FFI review pending; comment [#7481791441](https://github.com/Veeresh-11/Loco-Agent/pull/67#issuecomment-7481791441)
 - `security/windows-path-validation-cases` — reconcile current head/review record
 - `security/windows-root-handle-acquisition-gate` — reconcile current head/review record
 - `security/windows-root-handle-proof` — reconcile current head/review record
@@ -7175,3 +7175,26 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Continue with the next Windows-native filesystem acceptance item: PR #67 / `security/windows-ntfs-allowlist`. Refresh exact head/base; review the handle-bound NTFS allowlist, volume identity, unsupported filesystem behavior and negative tests; inspect exact-head Rust/Contract CI and live-parent ancestry.
 2. Preserve PR #53's unresolved exact-head CI, `OBJ_DONT_REPARSE` contract and independent Windows-native review gates.
 3. Continue the 201-branch coding-review register; do not mark all branches reviewed until every live branch has current-head source, ancestry, applicable CI and independent-review evidence.
+
+
+## Execution update — 2026-12-07: PR #67 handle-bound NTFS admission and inherited identity regression
+
+- Reviewed PR #67 source head `31f5db7455da188ef00997a4c37280049e01e826`, then identified that its base `f79c1c381ce0ac2657373b0ad7927c103bd885be` predates the FILE_ID_INFO sentinel fix on PR #66. The branch's `query_file_identity()` returned the raw 128-bit value without rejecting reserved sentinels.
+- Confirmed NTFS allowlist is now handle-bound: acquire and validate the volume-root handle, query `GetVolumeInformationByHandleW` on that same handle, reject API failure, empty/unterminated/invalid UTF-16 and any name except case-insensitive NTFS. The pure helper tests reject ReFS/FAT32/exFAT; the native test only confirms the hosted runner's NTFS volume. No real non-NTFS native volume fixture exists.
+- **Remediation executed:** ported `InvalidFileIdentity`, `validate_file_id()`, validation before identity construction, and deterministic all-zero/all-`0xFF`/ordinary-value tests into PR #67. Source commit `dd72dd9f8b5f01f7c30a911a95a7bf62c23213eb`. No legacy file-index fallback was introduced.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` and `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` on the PR branch. Documentation commits `7e6c37fce754545e09be9ef319547c56c510df12` and `433bc37556f3b2de48f8cef0b0e4452c42530102`; latest PR head is `433bc37556f3b2de48f8cef0b0e4452c42530102`.
+- Exact-head Rust Core Tests / Contract Validation and combined commit status are absent for source commit `dd72dd9...`; previous green runs on `bcaaa1d...` / `bbbbe848...` do not validate this source change.
+- Current live PR #66 parent is `f6687262e6040fe300e3a04e82b1f9cd47c7b24e`; current PR #67 stack is 13 ahead / 5 behind, diverged at `f79c1c381ce0ac2657373b0ad7927c103bd885be`; GitHub reports mergeable=false. Require git-enabled graph and resolved-tree reconciliation before history operations.
+- No formal review submissions or inline threads exist. Independent Windows SDK/FFI/API review remains pending. Real non-NTFS volume and secondary-volume mounted-folder tests remain pending. The preliminary path-based `GetDriveTypeW` fixed-volume classification should be assessed separately from the handle-bound filesystem-name allowlist.
+- Posted PR comment [#7481791441](https://github.com/Veeresh-11/Loco-Agent/pull/67#issuecomment-7481791441). Keep PR #67 draft/open pending exact-head CI, ancestry reconciliation and independent native review; no merge/close/rebase/cherry-pick/force update/branch deletion.
+
+### Branch review status
+
+- The live inventory remains 201 unique branches with 201 unique tracker rows, zero missing and zero stale at the last full census.
+- **All branches reviewed: NO.** This pass reviewed the PR #67 NTFS change and repaired an inherited identity regression, but does not complete the remaining branch-level source/ancestry/CI/independent-review backlog.
+
+### Next task
+
+1. Continue the Windows filesystem boundary sequence with PR #70 / `test/windows-real-volume-mountpoint`: refresh exact head/base, inspect the real secondary-volume VHDX/mounted-folder fixture and boundary assertions, verify teardown, exact-head Rust/Contract CI, and parent ancestry.
+2. Keep PR #67 exact-head CI and live-parent ancestry unresolved until validated; keep PR #53's independent `OBJ_DONT_REPARSE` support-contract gate separate.
+3. Continue the 201-branch coding-review register and preserve **All branches reviewed: NO** until every live branch has current-head source, unique ancestry, applicable CI and independent-review evidence.
