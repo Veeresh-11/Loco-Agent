@@ -305,3 +305,13 @@ Keep CI claims precise: compilation on a platform is not equivalent to execution
 7. The full dependency stack is reviewed and obsolete/superseded PRs are reconciled.
 
 Until then, preserve the existing TypeScript implementation and keep the new stack unmerged.
+
+
+## PR #66 current-head review — Windows FILE_ID_INFO identity and sentinel validation — 2026-12-07
+
+- Current PR #66 head `f6687262e6040fe300e3a04e82b1f9cd47c7b24e`; Windows source blob `b9c44065841a702507c68c3152b14c91b9859e04`. The implementation queries `GetFileInformationByHandleEx` with `FileIdInfo` (class 18) for opened handles, retains the 64-bit volume serial and full 128-bit file ID, rejects all-zero and all-0xFF reserved IDs before constructing `WindowsFileIdentity`, and has no fallback to legacy volume-serial/file-index identity. `FILE_ID_INFO` x64 layout assertions and deterministic sentinel tests are present.
+- Scoped source review found no defect in the identity query, fail-closed behavior or sentinel validation. The same-file repeat-open/different-file test is present. This is a filesystem/host-scoped identity, not a permanent/global approval token; fresh handle and content-digest revalidation remain required.
+- Exact-head Rust Core Tests and Contract Validation lookups returned no runs for current code source head `20f4a792a407835d07bc76b093b4c3406e4d7598` or docs-inclusive head `f6687262e6040fe300e3a04e82b1f9cd47c7b24e`. Earlier green runs apply to older source only. No formal review submissions/threads exist.
+- Compared with current PR #65 head `cc10b0ca35e78cd436a95ac32abd0afb8e676945`, PR #66 is 12 ahead / 4 behind and diverged at `6b101dee9dcad77d048812c2311b4970c15f5030`. Require a git-enabled graph/resolved-tree audit before any history operation. Independent Windows SDK/FFI review remains outstanding.
+- Propagated PR #61 F-10 macOS retained-descriptor rename-out blocker into this branch's inherited native API review document. Documentation-only; Windows source unchanged.
+- **Disposition:** scoped source review complete; validation pending. Keep PR #66 draft/open pending exact-head Rust/Contract CI, live-parent ancestry reconciliation and independent native review.
