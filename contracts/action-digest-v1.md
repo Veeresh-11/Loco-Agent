@@ -82,3 +82,17 @@ Any change to prefix, tags, field order, integer encoding, optional markers, or 
 ### Unicode scalar input validity
 
 All string fields must contain well-formed Unicode scalar values before UTF-8 encoding. TypeScript must reject unpaired UTF-16 high or low surrogates rather than allowing `TextEncoder` to replace them with U+FFFD. Python UTF-8 encoding rejects surrogate code points, and Rust `str` cannot represent invalid UTF-8. Valid supplementary-plane characters such as emoji remain accepted and encode as their ordinary UTF-8 byte sequence.
+
+## Current-head scoped review — PR #182 shared digest vectors — 2026-12-07
+
+Reviewed PR #182 code head 2f7b205be6a4ac48047651f38be835cdbf4de79c. No new blocking defect was confirmed in the scoped TypeScript/Python/Rust implementation and shared fixture.
+
+- TypeScript enforces safe-number/full-u64-bigint input, rejects invalid u64 values and rejects unpaired UTF-16 surrogates before TextEncoder replacement.
+- Python rejects bool/float/negative/over-u64 numeric inputs and UTF-8 rejects surrogate code points. Rust uses typed Option<u64>.
+- Shared fixture consumers cover UTF-8 byte lengths, optional absent/present-empty, argument boundaries/order, changed fields and all three action-tag pairwise comparisons.
+- Contract Validation and TypeScript workflow path filters include the fixture/example changes; Jest, Node 24, Python and Rust consume the shared vectors.
+- Current code head has GitGuardian success only; no exact-head Contract Validation, TypeScript Node 20/22 or Rust Core Tests. Prior green runs are from older source heads and are not transferable.
+- Parent compare is 27 ahead / 10 behind build/authority-native-artifact-matrix, diverged; GitHub reports non-mergeable. Independent approval is absent.
+
+Scoped review comment #7473603977. Keep PR #182 draft/open pending exact-head CI, ancestry reconciliation and independent review. Digest remains a canonical action-byte identifier, not an approval signature or authorization decision.
+
