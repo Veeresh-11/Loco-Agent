@@ -770,3 +770,17 @@ A current-head source review found a cross-language input-domain mismatch. TypeS
 
 ### Scope and validation
 This aligns accepted string inputs; it does not alter the v1 encoding for valid strings or change the digest prefix, tags, field order, length encoding or optional markers. Exact-head CI remains pending; do not claim cross-language test success until the updated PR head passes TypeScript, Contract Validation and Rust Core Tests. PR #182 remains draft/open pending exact-head CI, ancestry reconciliation and independent review.
+
+## Follow-up review and fixture refinement — PR #182 (2026-12-07)
+
+The earlier review comment #7473463772 identified a redundant fixture alias: `run_command_variant` was byte-for-byte identical to `empty_argument_list`. On reinspection, this was not a digest-encoding defect and did not make the existing read_file-vs-run_command distinct-pair assertion invalid. It was a fixture clarity and completeness issue: the pair matrix did not explicitly compare every action tag pair.
+
+### Change made
+- Removed the redundant `run_command_variant` vector.
+- Expanded `distinctPairs` to include all three action-tag comparisons: read_file vs propose_patch, read_file vs run_command, and propose_patch vs run_command.
+- Reused existing fixture vectors; no hash values, canonical encoding, digest prefix or v1 wire format changed.
+- Commit: `76b6769c2eb6f24caf9bd0be1694402bccd3d7c6`.
+
+### Status
+The fixture correction is committed to the PR branch and recorded in PR comment #7473525349. Exact-head Contract Validation, TypeScript CI and Rust Core Tests remain unverified for this new head. PR #182 remains draft/open; the branch is 36 ahead / 10 behind its declared parent and GitHub reports non-mergeable. Independent review and ancestry reconciliation remain required. The digest is still only an identifier of canonical action bytes, not approval or authorization.
+
