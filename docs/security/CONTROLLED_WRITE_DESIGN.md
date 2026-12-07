@@ -273,3 +273,60 @@ Disposition: concrete cross-platform reserved-name omission fixed in the PR bran
 - Exact-head Rust Core Tests [#47784248798](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784248798) passed; Ubuntu, macOS and Windows matrix jobs passed.
 - PR #31 is 6 ahead / 0 behind live PR #30 head `341c043...`; GitHub reports mergeable=true and open/draft.
 - Lexical validation remains distinct from filesystem containment, symlink resistance, trusted root binding, identity provenance and authorization. No independent review submissions or inline threads exist; no privileged operation is enabled.
+
+## Current-head review — PR #32 validated snapshot request adapter interface — 2026-12-06
+
+Reviewed PR #32 at exact head 35c56b8b3104dad6a7cb8f5e1ebe22f08603f826. The one-file diff changes WorkspaceSnapshotAdapter::capture from separate relative_path/max_bytes arguments to a borrowed SnapshotCaptureRequest.
+
+### Source review
+- SnapshotCaptureRequest keeps its path and max_bytes fields private and is constructed through the validated constructor. The adapter trait now receives the same validated request object rather than unconstrained raw arguments, reducing accidental bypass of lexical request checks.
+- The request constructor rejects empty/absolute/traversal/ambiguous separators, backslashes, colons, NUL, control characters, trailing dot/space components and Windows reserved device-name stems; max_bytes must be nonzero and at most the global 10 MiB cap.
+- No production filesystem acquisition or root binding is introduced by this interface change. SnapshotCaptureRequest is a validated lexical request, not a workspace capability, authorization token, descriptor or proof of containment.
+- No blocking defect found in the narrow trait signature change. The implementation must still independently enforce root-relative handle-based acquisition and filesystem policy.
+
+### Validation and ancestry
+- Exact-head Contract Validation #44246960281 and Rust Core Tests #44246959513 completed successfully.
+- PR #32 is one commit ahead / zero behind declared parent PR #31 head 7bbfb77e4068038eade910115db67621704d65ef; merge base equals base. PR #31 remains open/draft.
+- No formal review submissions or inline threads were present. GitHub reports mergeable=true; independent security review remains pending.
+
+### Disposition
+Scoped interface review complete; no blocking defect found. Keep PR #32 draft/open pending independent review and full ancestry review. Preserve the distinction between lexical validation and filesystem confinement. No privileged capability is introduced.
+
+
+
+
+
+
+## PR #32 current-live-head review — validated capture request trait boundary — 2026-12-07
+
+- Re-fetched PR #32 at current branch head `8d474c910eae2227b6c0003aa32e1a177fd90a4e`; the source commit is `35c56b8b3104dad6a7cb8f5e1ebe22f08603f826`, with one documentation-only commit after it.
+- Reviewed the unique source delta: `WorkspaceSnapshotAdapter::capture` now accepts `&SnapshotCaptureRequest` instead of separate `&str` path and `usize` byte-limit parameters. The request fields remain private and construction enforces lexical relative-path and 1..=10 MiB request-limit rules.
+- This narrows the trait boundary so adapter implementations receive a request that has passed lexical validation. It does not establish filesystem containment, root-handle binding, trusted file identity, race resistance, authorization or a workspace capability. Those remain responsibilities of concrete adapters and higher-level policy.
+- **Scoped result:** no blocking defect found in the trait signature change. Existing concrete adapters must continue to validate/acquire relative to retained root handles and enforce the global limit independently.
+- Exact current-head Contract Validation [#47622200519](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622200519) and Rust Core Tests [#47622200487](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47622200487) passed on `8d474c...`.
+- Declared PR #32 base `7bbfb77e4068038eade910115db67621704d65ef`: 2 ahead / 0 behind, clean base. The live PR #31 head is `2c44f51dbd8e4e5f1db8552c4e3ff79d6ec9da28`; comparing PR #32 current head to that parent gives 2 ahead / 2 behind, diverged at `7bbfb77...`. GitHub reports PR #32 open/draft and mergeable=false.
+- No formal review submissions or inline threads exist. Keep PR #32 draft/open pending safe ancestry reconciliation with PR #31 and independent security review. No privileged capability is introduced.
+
+
+
+
+
+## PR #30–#32 resolved request-boundary stack CI completion — 2026-12-07
+
+- Resolved source/tree head: `7323e300a3925a38b974692dc641deda1fd0fe31`, with PR #32's validated-request trait signature and PR #31's portable component/superscript validation plus tests. The two-parent commit preserves PR #32's prior head and live PR #31 head; PR #30/#31/#32 review-document sections are retained.
+- Exact-head Rust Core Tests [#47782180825](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47782180825) completed successfully; Ubuntu, macOS and Windows jobs all passed.
+- Exact-head Contract Validation [#47782180750](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47782180750) completed successfully.
+- Compare against live PR #31 head `2c12faba9eb78a187e5334e901821a34317f0bc7`: 4 ahead / 0 behind at the resolved source tree; GitHub reports PR #32 mergeable=true. The latest documentation update is after the tested tree and does not change source/tests.
+- PR #32 remains open/draft. No formal review submissions or inline threads exist; independent security review remains mandatory. The request remains a lexical input constraint, not filesystem containment, authorization or execution authority. No privileged operation is enabled.
+
+
+
+
+
+## PR #27–#32 reconciled request-boundary stack exact-head CI completion — 2026-12-07
+
+- Resolved PR #32 source/tree head `6d9eb44d5636d78e3356952a137eebbfb62a6503` contains PR #28's builder-level size-limit regression, PR #30's validated request type, PR #31's portable component/reserved-name validator and tests, and PR #32's validated-request trait signature.
+- Exact-head Rust Core Tests [#47784387542](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784387542) passed Ubuntu, macOS and Windows.
+- Exact-head Contract Validation [#47784387535](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784387535) passed.
+- The current PR #32 branch head `de4204baf2935841f579f75ccb25771a7e076545` is a documentation-only, two-parent commit after the tested source tree; it preserves PR #31's latest exact-head CI note and all PR #27–#32 review sections. No source/test changes occurred after the green runs.
+- PR #32 remains open/draft and ancestry-aligned with live PR #31. No independent review submissions or inline threads exist. These lexical/request/payload contracts do not establish filesystem containment, trusted identity provenance, atomicity or authorization. No privileged capability is enabled.
