@@ -93,6 +93,23 @@ describe('RustSidecarClient', () => {
     expect(child.killed).toBe(true);
   });
 
+  it('propagates cancellation while the sidecar handshake is pending', async () => {
+    child.mode = 'stall-hello';
+    client = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority',
+      extensionVersion: '0.1.0',
+      handshakeTimeoutMs: 1000,
+      spawnProcess: () => child as unknown as cp.ChildProcessWithoutNullStreams,
+      sleep: async () => undefined
+    });
+    const controller = new AbortController();
+    const pending = client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }, controller.signal);
+    await new Promise(resolve => setImmediate(resolve));
+    controller.abort();
+    await expect(pending).rejects.toThrow(/cancelled/i);
+    expect(child.killed).toBe(true);
+  });
+
   it('fails an in-flight request when the child exits unexpectedly', async () => {
     child.mode = 'stall-evaluate';
     const pending = client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' });
