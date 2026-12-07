@@ -234,6 +234,27 @@ mod tests {
    b"outside sentinel",
   );
  }
+ #[test]
+ fn rejects_symlinked_intermediate_component() {
+  use std::os::unix::fs::symlink;
+
+  let workspace = tempfile::tempdir().unwrap();
+  let outside = tempfile::tempdir().unwrap();
+  std::fs::write(outside.path().join("sentinel.txt"), b"outside sentinel").unwrap();
+  symlink(outside.path(), workspace.path().join("nested")).unwrap();
+
+  let adapter = MacOsWorkspaceSnapshotAdapter::new(
+   std::fs::canonicalize(workspace.path()).unwrap(),
+   "workspace",
+  ).unwrap();
+  let request = SnapshotCaptureRequest::new("nested/sentinel.txt", 64).unwrap();
+  let result = adapter.capture(&request);
+  assert!(matches!(result, Err(SnapshotPayloadError::AcquisitionFailed)));
+  assert_eq!(
+   std::fs::read(outside.path().join("sentinel.txt")).unwrap(),
+   b"outside sentinel",
+  );
+ }
  #[test] fn rejects_hard_links_directories_and_over_limit(){
   let w=tempfile::tempdir().unwrap(); std::fs::create_dir(w.path().join("dir")).unwrap();
   std::fs::write(w.path().join("large"),b"12345").unwrap(); std::fs::write(w.path().join("origin"),b"shared").unwrap();
