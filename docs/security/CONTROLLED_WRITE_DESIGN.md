@@ -732,3 +732,16 @@ This note records the proposed resolved tree that combines the current artifact-
 - Added schema regression tests for action-proposal rooted/traversal paths, audit key/value bounds and the approval-required example. These are test assertions only; no runtime authorization behavior is added.
 - Timestamp authenticity, trusted-time ordering/freshness, request/proposal binding, replay resistance and action authorization remain consumer/security-core responsibilities. Required field presence does not prove temporal validity.
 - This candidate tree is not accepted until exact-head Draft 2020-12/FormatChecker, Python, Rust and TypeScript contract tests pass and downstream consumer semantics are reviewed.
+
+## Scoped integration review refresh — PR #197 resolved contract stack — 2026-12-07
+
+Revalidated exact head 5120d7de0354537ae329b0b4645160fdb18e9d9d and the full changed-file set. The existing scoped review comment #7457170598 remains applicable to this exact head; no new source changes were introduced after that review.
+
+- Exact-head Contract Validation, TypeScript CI Node 20/22, Rust Core Tests (9/9) and Authority Native Artifact Builds (four target builds plus VSIX) all passed.
+- The README and design notes correctly state that the v1 required-expiry DTO is not yet emitted by the live protocol-v2 handler. The v2 handler still serializes the older five-field policy result, and the TypeScript client still consumes that shape.
+- Allow remains policy-only; timestamp format/required-field checks do not establish trusted time, expiry ordering, replay resistance or authorization. The path schema is a lexical filter, not filesystem containment.
+- PR #197 is 40 ahead / 0 behind its declared build/authority-native-artifact-matrix base and GitHub reports mergeable=true against that base. It remains draft/open; downstream PR #198's freshness design blocker and independent security review remain open.
+- No independent review submission or inline thread is present.
+
+Disposition: existing scoped integration review and exact-head CI revalidated; keep draft/open pending downstream freshness design resolution, full stack audit and independent review. No runtime freshness or privileged capability is established by this candidate.
+
