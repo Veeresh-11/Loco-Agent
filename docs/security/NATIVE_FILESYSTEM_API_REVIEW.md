@@ -146,3 +146,15 @@ The gate remains limited to x86_64 Windows. It does not establish x86/ARM64 supp
 - Exact-head Rust Core Tests [#47484483920](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483920) and Contract Validation [#47484483916](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483916) passed. No formal review submissions or inline review threads were present.
 - Keep Windows support explicitly x86_64 only. This is not independent SDK/FFI approval and does not prove all `NtCreateFile` parameter, NTSTATUS, or `OBJ_DONT_REPARSE` runtime semantics. PR #64 remains draft/open pending independent Windows-native review and the broader filesystem gates.
 - Review discussion: [PR #64 comment #7442929503](https://github.com/Veeresh-11/Loco-Agent/pull/64#issuecomment-7442929503).
+
+
+## PR #64 current-head scoped review — Windows x64 FFI layout gate (2026-12-07)
+
+- Re-fetched current PR #64 head `ec043f92a77f97f13397ae68798a2f0a2d8a1878`, declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`; PR remains open/draft and GitHub reports mergeable=true. Compare against the declared base is 7 ahead / 0 behind, merge base equals the declared base.
+- The unique three-file PR diff contains 53 Rust lines adding an explicit compile error for non-x86_64 Windows targets and compile-time size/alignment/field-offset assertions adjacent to the manual `repr(C)` declarations. Assertions cover `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, `IO_STATUS_BLOCK` and its union. Roadmap/security-note edits clarify that Windows native FFI support is x86_64 only.
+- No defect was found in this scoped ABI-gate diff. This is not an audit of the complete 1,282-line adapter or all parent-stack commits; the only unique source change in this PR is the ABI gate.
+- Exact-head Rust Core Tests [run #47552407138](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47552407138) passed all three jobs: Ubuntu #145774857791, macOS #145774858035 and Windows #145774858068. Each job completed checkout, stable Rust installation and `cargo test --manifest-path core/loco-core/Cargo.toml` successfully.
+- Exact-head Contract Validation [run #47552407116](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47552407116) passed schema/example validation, TypeScript digest vectors, and Rust core tests.
+- No formal review submissions or inline review threads were present. The workflow runs are push-triggered exact-head runs; no pull_request event run was returned. This is still not independent Windows SDK/FFI/security approval.
+- Residual gates: independent comparison with supported Windows SDK headers; review of `NtCreateFile` parameter semantics, `IO_STATUS_BLOCK`/NTSTATUS behavior, `OBJ_DONT_REPARSE` runtime scope, handle ownership and SDK-version compatibility. x86 and ARM64 remain unsupported. The #64 ABI assertions do not resolve the separate #53 user-mode `OBJ_DONT_REPARSE` support-contract ambiguity.
+- Disposition: scoped current-head review complete; keep PR #64 draft/open pending independent native review and broader stack audit. No merge, close, or branch cleanup performed.
