@@ -2068,3 +2068,37 @@ The review-note commit `e4e9e719802cbc0d988b6c4f54333e419ad337be` became the new
 6. Add macOS bulk attribute-layout regression and resolve Windows `OBJ_DONT_REPARSE` user-mode contract ambiguity.
 
 **Execution result:** reviewed PR #182 and #177 current unique diffs, updated each branch's `docs/security/CONTROLLED_WRITE_DESIGN.md`, and updated this roadmap. Exact-head CI remains unverified for both. No PR merged/closed, no branch deleted, and no privileged capability enabled.
+
+
+## PR #193 validation refresh and PR #198 design review — 2026-12-07
+
+### PR #193 — native snapshot freshness
+
+- Rechecked live PR #193 current head: 8f7dd35ac0f38e0e18eaf3b3c8b0b3e18689c7a8, draft/open, GitHub reports mergeable=true against its declared base.
+- Exact-current-head Rust Core Tests run #47764612570 and Contract Validation run #47764612628 are now both completed successfully. This supersedes the previous tracker note that described those runs as in progress. Push-event lookup returned no runs; pull_request exact-SHA runs are the relevant successful evidence.
+- Re-read the full PR patch: only Linux, macOS and Windows native adapters plus APPROVAL_TRUST_BOUNDARY.md changed. Each adapter samples process_monotonic_now() at capture entry and passes the timestamp to new_at. No test file is changed.
+- The deterministic delayed-acquisition regression remains **not implemented**. Existing synthetic timestamp tests do not exercise an adapter's pre-acquisition timestamp across a controlled slow acquisition. Do not mark this acceptance criterion complete based on current green CI.
+- PR #193 remains draft/open pending the regression, independent security review and separate workspace-registration/session identity binding. No atomic snapshot or privileged operation is implied.
+
+### PR #198 — runtime decision freshness design
+
+- Reviewed current PR head 8d91d9b3ff9894af7a1fd70ccf9421028617b261 and refreshed docs/security/RUNTIME_SECURITY_DECISION_FRESHNESS_V1.md. Review-note commit: a162a7ce4f28389ea205585585e1c15fa2b2861e.
+- Reconfirmed blocking design gaps: process-epoch identifier has no exact negotiated wire location/parent pinning rule; UTC fields are simultaneously described as informational and used for ordering/skew/expiry checks; decision one-shot/replay ownership is deferred; challenge/decision deadlines need one monotonic calculation.
+- Current PR #198 is documentation-only. Compare to live parent integration/security-decision-contract-resolved: 2 ahead / 1 behind, diverged at 5120d7de0354537ae329b0b4645160fdb18e9d9d. Formal review list and inline threads are empty. Keep draft/open; runtime implementation remains blocked until the policy owner and independent reviewer resolve the trust model and TTL.
+
+### Branch inventory and review status
+
+- Repeated branch search pagination returned 100 + 100 + 0 = 200 refs including main, or 199 non-main refs.
+- **All branches reviewed: NO.** This execution reviewed PR #198's design diff and refreshed the PR #193 validation evidence; it does not certify all 199 non-main branch heads or full histories. Branch-to-PR reconciliation and independent review remain incomplete.
+- No PR merged/closed, no branch deleted, and no privileged capability enabled.
+
+### Next coding-review queue
+
+1. **PR #193:** add the deterministic delayed-acquisition regression through a test seam that proves the adapters pass their pre-acquisition monotonic timestamp into the completed snapshot; cover the common contract for Linux/macOS/Windows and validate exact-head CI.
+2. **PR #198:** obtain explicit policy-owner decisions for process-epoch versus persistent trusted time, TTL by decision kind, one-shot/cache semantics and UTC display/validation; resolve epoch wire binding and monotonic enforcement before runtime coding.
+3. **PR #183:** exact-head Rust Core Tests and Contract Validation remain unavailable; investigate supported workflow triggering without claiming green.
+4. **PR #182 and #177:** scoped source review completed; exact-head CI and parent ancestry/resolved-tree reconciliation remain open.
+5. Independent native security review and parent-stack reconciliation for #112/#113/#114/#117/#118, #194/#195/#196/#197 and #178/#192; add macOS bulk attribute-layout regression; resolve Windows OBJ_DONT_REPARSE user-mode contract ambiguity.
+6. Continue exact-current-head review of remaining non-main branches; keep the explicit all-branches-reviewed status NO until every branch is reviewed.
+
+**Execution result:** PR #193 exact-head CI status was refreshed to success on both required workflows; the missing latency regression remains open. PR #198's current design diff was reviewed and its security design document updated. This roadmap was updated. No merge/close/delete action performed; privileged capabilities remain disabled.
