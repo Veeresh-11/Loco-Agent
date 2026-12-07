@@ -606,8 +606,11 @@ mod raw_frame_parser_tests {
 
     #[test]
     fn enforces_nesting_limit_and_full_input_consumption() {
-        let nested = format!("{}0{}", "[".repeat(MAX_JSON_NESTING + 2), "]".repeat(MAX_JSON_NESTING + 2));
-        assert!(parse_frame_value(nested.as_bytes()).is_err());
+        let exact = format!("{}0{}", "[".repeat(MAX_JSON_NESTING), "]".repeat(MAX_JSON_NESTING));
+        assert!(parse_frame_value(exact.as_bytes()).is_ok());
+
+        let over = format!("{}0{}", "[".repeat(MAX_JSON_NESTING + 1), "]".repeat(MAX_JSON_NESTING + 1));
+        assert!(parse_frame_value(over.as_bytes()).is_err());
         assert!(parse_frame_value(br#"{"ok":true} trailing"#).is_err());
     }
 
