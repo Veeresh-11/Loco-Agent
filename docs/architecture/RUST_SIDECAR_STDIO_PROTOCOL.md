@@ -118,3 +118,23 @@ This checkpoint is transport code only. It is not yet wired into the production 
 
 
 The TypeScript client now accepts an optional `AbortSignal` for evaluation. Cancellation during handshake or evaluation rejects the operation and terminates the child; the request is never replayed. Tests also cover unexpected child exit. This does not yet provide transparent automatic restart: a later caller may retry within the client's bounded three-start lifetime budget.
+
+## Cancellation propagation and scoped TypeScript CI review — 2026-12-07
+
+Reviewed the live fix/typescript-sidecar-ci-scope branch. Its original one-line change forwards the caller AbortSignal through ensureStarted() into start(), allowing cancellation to abort a pending hello exchange rather than waiting for the handshake timeout.
+
+### Follow-up regression and CI scope
+- Added a deterministic test that holds the fake child's hello response, aborts the evaluation while startup is waiting, and asserts the request rejects as cancelled and the child is terminated.
+- Added npm script lint:sidecar to lint the sidecar client and its tests specifically. The existing broad npm run lint command remains unchanged for developers.
+- Updated the TypeScript CI workflow to run lint:sidecar after compile and Jest. The previous exact-head workflow on 590ba5c5462223b21e85e6484357f7fbbed32e81 passed compile and all 30 tests on both Node 20 and Node 22, but the broad lint step failed with 11 existing errors in unrelated provider, webview and history-store files. The sidecar client/test files were not among those reported errors.
+- The scoped workflow avoids blocking sidecar validation on unrelated legacy lint debt; it does not claim the entire src tree is lint-clean.
+
+### Current branch state
+- Current head: 5a02a8a43e115ed2a00ffdb73773fc9269a948bf.
+- Four commits ahead / zero behind its immediate parent e13a19bf9374e879707d7824b119155697acc807.
+- Compared with feat/typescript-rust-sidecar-client, this branch is 3 ahead / 2 behind and diverged. It has no matching current PR head.
+- No checks or workflow runs are recorded on the current head. The old run on 590ba5c... is historical evidence only; it does not validate the new handshake-cancellation regression or scoped lint command.
+- No independent review is present.
+
+Disposition: cancellation propagation and its regression are implemented; TypeScript CI lint scope is narrowed without disabling the broad developer lint command. Keep the branch unmerged pending exact-head Node 20/22 compile/Jest/scoped-lint, ancestry reconciliation and independent review.
+
