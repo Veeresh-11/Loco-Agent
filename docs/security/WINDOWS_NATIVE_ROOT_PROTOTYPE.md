@@ -37,3 +37,51 @@ The PR CI must compile and run the Windows-only tests on `windows-latest`, as we
 - A documented supported Windows version and filesystem matrix.
 
 No path-based fallback is permitted. If a required operation or guarantee is unavailable, the Windows adapter must remain unavailable.
+
+
+## Coding review follow-up — 2026-12-04 (PR #67 NTFS filesystem admission)
+
+- PR: [#67 security(windows): allow only tested NTFS volumes](https://github.com/Veeresh-11/Loco-Agent/pull/67); branch `security/windows-ntfs-allowlist`; exact code head reviewed: `468a248f26b3a4c8c989739caa570db1ba7bf285`; base PR #66; draft/open.
+- Reviewed `core/loco-core/src/windows_root_handle.rs` and this native-root security note. The change adds a narrow NTFS-only allowlist and rejects a failed filesystem query or any returned name other than NTFS. This is the correct direction for an explicit support boundary; ReFS/FAT/exFAT remain unsupported.
+- **Blocking finding — path-based filesystem query is not bound to the acquired root handle:** `query_filesystem_name(volume_guid_root)` calls `GetVolumeInformationW` on the volume-GUID path before `CreateFileW` acquires the retained root handle. The later `FILE_ID_INFO` identity is not used to prove that the queried filesystem name belongs to the exact opened volume instance. A volume/path state change between the query and open can invalidate the allowlist decision. Acquire/validate the root handle first, then obtain filesystem identity from that handle using a documented handle-bound API or a rigorously validated procedure that proves the queried volume is the one represented by the retained handle; fail closed if the binding cannot be established.
+- **Coverage gap:** the new Windows test confirms only that the hosted CI temp volume is NTFS and admitted. It does not exercise non-NTFS rejection, query failure, malformed/empty filesystem-name output, or query/open identity mismatch. Add deterministic tests around an injectable query/binding boundary and native unsupported-filesystem coverage on a suitable VM. Do not expand beyond NTFS.
+- Exact-head CI: Rust Core Tests [#45182767243](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182767243) passed Ubuntu, Windows, and macOS jobs; Contract Validation [#45182767334](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45182767334) passed. Windows-gated tests ran on Windows. CI does not resolve the handle-binding finding or establish non-NTFS behavior.
+- No prior PR review submissions, inline review threads, or discussion comments were present. Review finding posted as [top-level PR comment #7410390717](https://github.com/Veeresh-11/Loco-Agent/pull/67#issuecomment-7410390717). This is a source-level review, not independent Windows-native security approval.
+- PR #67 remains draft/open and unaccepted pending handle-bound filesystem identity and stronger tests. No PRs merged/closed and no branches deleted.
+
+ 
+## Coding review follow-up — 2026-12-05 (PR #67 handle-bound filesystem admission remediation)
+
+- Updated exact code head: `64388b2bbc0eacdb0b3195a003aa2e6c5ce21929` on `security/windows-ntfs-allowlist`.
+- Replaced path-based `GetVolumeInformationW(volume_guid_root)` with `GetVolumeInformationByHandleW(root_handle)`. Root acquisition now proceeds in this order: validate canonical volume-GUID syntax; perform the existing fixed-volume precheck; acquire the volume root with `CreateFileW`; validate the opened directory and handle-derived `FILE_ID_INFO`; query the filesystem name from that same retained root handle; admit only NTFS. Query failure, empty/unterminated output, and invalid UTF-16 fail closed.
+- Added a Windows-native assertion that queries NTFS from the acquired root handle, plus deterministic decoder tests for empty, unterminated, and invalid UTF-16 output.
+- Microsoft documents `GetVolumeInformationByHandleW` as retrieving filesystem/volume information for the supplied file handle, and `GetVolumeInformationW` directs callers to the handle API when a handle is required: https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationbyhandlew and https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationw.
+- **Disposition:** the previously recorded path-to-handle TOCTOU finding is addressed at the API selection/call-site level. Exact-head CI has not yet appeared for this commit at the time of this update. Do not mark PR #67 accepted until Windows CI executes the new handle-bound test and the full platform/contract checks pass.
+- **Residual validation:** hosted Windows CI currently proves only NTFS admission on its runner. No non-NTFS native volume test or actual secondary-volume mounted-folder traversal test has been run. The legacy `GetDriveTypeW` fixed-volume precheck still uses the canonical volume path before root open; assess whether that classification is sufficiently constrained by the canonical volume-GUID path and handle-bound NTFS check, or add a handle-bound local-volume proof if required by the supported threat model. Independent Windows SDK/FFI review remains open.
+- The code does not enable writes, patch application, approval, or command execution. PR #67 remains draft/open pending exact-head validation and independent review.
+
+ 
+### PR #67 remediation follow-up — exact head `5e2678d11e8401f129ab8d68400e081a3d6fd373`
+
+- Added a pure NTFS allowlist policy helper and tests proving case-insensitive NTFS acceptance and fail-closed rejection of ReFS, FAT32, and exFAT.
+- The handle-bound API query remains `GetVolumeInformationByHandleW` against the retained root handle. Empty, unterminated, and invalid UTF-16 output is rejected by deterministic decoder tests; API failure maps to `MetadataUnavailable` and root acquisition fails closed.
+- Exact-head workflows: Rust Core Tests [#47469202932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469202932) and Contract Validation [#47469202915](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47469202915) were pending at the time this entry was written. Verify job conclusions before treating validation as complete.
+- Still not covered by hosted tests: a real non-NTFS volume and a real secondary-volume mounted-folder traversal. Independent Windows SDK/FFI review and assessment of the pre-open fixed-drive-type check remain open. Keep PR #67 draft.
+
+
+## Current-head scoped review — PR #67 handle-bound NTFS admission (2026-12-05)
+
+- Reviewed exact head `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`, base `security/windows-file-id-info` at `f79c1c381ce0ac2657373b0ad7927c103bd885be`; compare 8 ahead / 1 behind, merge base equals declared base, four changed files.
+- The previous path-to-handle TOCTOU finding is addressed in the current code: root acquisition and handle-derived FILE_ID_INFO validation occur before `GetVolumeInformationByHandleW` queries the filesystem name from the retained root handle. Query failure, empty/unterminated output and invalid UTF-16 fail closed; the allowlist admits NTFS only.
+- Exact-head Rust Core Tests #47469226643 passed Ubuntu/Windows/macOS. Windows job #145513481304 reports 108 passed, 0 failed, 0 ignored and explicitly passed the handle-bound NTFS query, non-NTFS allowlist-helper rejection and filesystem-name decoder tests. Contract Validation #47469226646 passed.
+- Residual: no real non-NTFS volume and no real secondary-volume mounted-folder traversal were exercised. Pure policy tests do not replace native unsupported-filesystem evidence. The pre-open GetDriveTypeW fixed-volume check remains path-based as a preliminary gate; the filesystem-name allowlist decision is now bound to the acquired handle. Assess the remaining classification gate against the threat model.
+- No formal review submissions or inline threads were present. Review comment #7431960095 records this scoped review. Keep PR #67 draft/open pending secondary-volume coverage and independent Windows SDK/FFI/security review; keep ReFS/FAT/exFAT unsupported.
+
+## Current-head review refresh — PR #67 NTFS-only admission (2026-12-05)
+
+- Re-fetched PR #67 current head `bbbbe848903cbd26a457e13420df5b6a4a577607`, based on `security/windows-file-id-info` at recorded base SHA `f79c1c381ce0ac2657373b0ad7927c103bd885be`. Since previously reviewed code head `bcaaa1d094d9e5af2d90bda638ff77a5fe8cda69`, the only new commit changes this security note (9 insertions, 0 deletions); the implementation source is unchanged. The previously reviewed handle-bound filesystem query and fail-closed NTFS policy remain the current code.
+- Exact-head Rust Core Tests run [#47479531438](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47479531438) passed Ubuntu, Windows and macOS. Windows job `145546917182` completed the core unit-test step successfully. Exact-head Contract Validation run [#47479531410](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47479531410) passed.
+- **Coverage limitation:** this workflow revision has no dedicated secondary-volume VHDX setup or mounted-folder traversal test; the Windows job only runs the core unit tests. Existing NTFS admission tests query the CI host volume and deterministic helpers reject ReFS/FAT32/exFAT names, but this does not prove behavior on a real non-NTFS volume or mount-point boundary. Keep those as explicit pending native coverage gates.
+- Compare with the live base branch is diverged **81 ahead / 3 behind**, merge base `555ad8763fac5b6ac580898240940acf87a9829b`; GitHub reports mergeable=true. The prior reviewed code SHA is an ancestor and the new delta is documentation-only, but full stack ancestry and inherited-tree review remain necessary before integration.
+- The pre-open `GetDriveTypeW` fixed-volume classification remains path-based; the filesystem-name allowlist decision itself is queried from the retained root handle. Assess the preliminary classification gate against the threat model. Independent Windows SDK/FFI/ABI review remains outstanding.
+- No formal review submissions or independent approval were found. PR #67 remains draft/open; keep NTFS as the only supported filesystem and do not infer ReFS/FAT/exFAT support. No merge, close or branch deletion was performed.
