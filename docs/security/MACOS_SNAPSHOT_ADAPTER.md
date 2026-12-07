@@ -42,3 +42,15 @@ Exact-head Rust Core Tests [#45171448779](https://github.com/Veeresh-11/Loco-Age
 - Required remediation: pause after intermediate descriptor acquisition, move that directory outside the workspace on the same filesystem, then resume and prove capture fails closed without returning outside sentinel bytes. Establish an actually race-resistant ancestry/confinement primitive, or keep this adapter unavailable for security-sensitive use. Do not rely on a racy path-prefix or `F_GETPATH` check.
 - Existing exact-head Rust Core Tests #46791862404 and Contract Validation #46791862469 remain useful general validation but do not exercise this rename-out case. Current PR source head is unchanged; no new CI is claimed.
 - PR #54 remains draft/open, with significant base divergence (7 ahead / 29 behind at the last comparison) and no independent security review. Keep it unaccepted and do not merge until remediation, exact-head CI, ancestry reconciliation and independent review are complete.
+
+
+## Current-head review refresh — PR #54 — 2026-12-07
+
+- Current PR head: `89ec2cc3d6aec7ec2115c990af8b29c3682529d5`; adapter source blob: `0b794d1e73ad0bea84af9a9e087e254a124e114d`.
+- Re-reviewed `macos_snapshot_adapter.rs` and the full four-file PR diff. The code still opens intermediate directories with descriptor-relative `openat(O_DIRECTORY | O_NOFOLLOW)`, checks type and device equality, and uses the retained descriptor for the next component.
+- **Blocking rename-out race remains:** a same-volume rename of an already-open intermediate directory outside the workspace does not invalidate its descriptor. The later relative open can still read an outside file. `O_NOFOLLOW` and `st_dev` do not prove continued ancestry; final-file metadata checks do not detect parent-directory movement. Existing tests do not exercise this race.
+- Required: deterministic pause after descriptor acquisition, move the opened directory outside the workspace on the same filesystem, resume capture, and prove no outside sentinel bytes/snapshot are returned. Implement genuine race-resistant confinement or keep the adapter unavailable for security-sensitive capture. Do not rely on path-prefix or `F_GETPATH` reconstruction.
+- Rust Core Tests [#47815098674](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815098674): Ubuntu and macOS passed; Windows failed during `cargo test`. VHDX setup and detach/cleanup passed, but selected-root and cross-volume boundary steps were skipped after the failure.
+- Contract Validation [#47815098694](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815098694) passed. It does not test the rename-out race.
+- Compared with live base branch head `b05884bff25675f553fcdf9aa3be6e85598ee69b`, PR #54 is 9 ahead / 31 behind, diverged at `4f5fa29eb301acaf6c982a80723d785c964ffd52`. A git-enabled unique-commit/resolved-tree audit remains required. No formal reviews or inline threads exist; independent macOS-native review remains absent.
+- **Disposition:** scoped current-head review complete; security acceptance blocked. Keep PR #54 draft/open and the adapter unavailable for security-sensitive confinement. No source code was changed.
