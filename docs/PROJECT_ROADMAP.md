@@ -1966,32 +1966,33 @@ These four remaining refs are the next targeted branch reviews. They are not the
 
 ### PR #193 — pre-acquisition snapshot freshness
 
-- Rechecked the current PR head: `955af991fdd604d5d411721a508317848cf21c97` (draft/open).
-- The one commit after the previously source-reviewed head `013a10912977e646099fca3133e8a3328958c0e4` changes only `docs/security/APPROVAL_TRUST_BOUNDARY.md`; the three native adapter source files are unchanged. The complete PR diff against declared base `7477b4146be22b75d39c5096d22256018710b4a0` remains three adapter files plus the trust-boundary document. No test file is changed.
-- Exact-current-head Contract Validation [#47762505481](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47762505481) passed.
-- Exact-current-head Rust Core Tests [#47762505530](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47762505530) passed all 9/9 configured jobs: Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 arm64/Intel and macOS 26 arm64/Intel.
-- Declared-base ancestry is 6 ahead / 0 behind with merge base equal to the declared base. This is not a merge-to-main or full parent-stack acceptance claim.
+- Latest live PR head after review-document updates: `8f7dd35ac0f38e0e18eaf3b3c8b0b3e18689c7a8` (draft/open; GitHub currently reports mergeable=false).
+- The production-source review remains based on code head `013a10912977e646099fca3133e8a3328958c0e4`; later commits through `8f7dd35` changed only `docs/security/APPROVAL_TRUST_BOUNDARY.md`. The Linux, macOS and Windows adapter source is unchanged. The complete PR diff against declared base `7477b4146be22b75d39c5096d22256018710b4a0` is still the three native adapter files plus that trust-boundary document. No test file is changed.
+- Source-head validation on `955af991fdd604d5d411721a508317848cf21c97`: Contract Validation [#47762505481](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47762505481) passed and Rust Core Tests [#47762505530](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47762505530) passed all 9/9 configured jobs.
+- Documentation successor `aac4834bbd22d12961dde99b7179e2aeac5d624f`: Contract Validation run [#47764524065](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47764524065) passed; Rust Core Tests run [#47764523977](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47764523977) had 4 of 9 jobs completed successfully and 5 still in progress at last inspection. These are runs for `aac4834`, not the latest head.
+- Latest documentation-only head `8f7dd35ac0f38e0e18eaf3b3c8b0b3e18689c7a8` has no pull_request or push workflow runs returned by exact-SHA lookup. Do not claim CI green on this current head. The latest document-only change does not alter adapter code, but exact-head CI remains pending/unobserved.
+- Declared-base compare is 8 commits ahead / 0 behind with merge base equal to the declared base. This confirms linear ancestry against the declared parent only; it is not integration into main or parent-stack acceptance.
 - No formal review submissions or inline review threads were returned. Independent security review remains outstanding.
 - Scoped source review found no blocking production defect: all three native adapters capture the shared process-monotonic timestamp at the start of `capture()` and pass it to `CapturedWorkspaceSnapshot::new_at`.
 - **Unresolved required regression:** no deterministic adapter-level test delays native acquisition and proves that the pre-acquisition timestamp is retained and consumes the 30-second freshness budget. Existing synthetic timestamp tests do not prove adapter handoff behavior. Add a controlled clock/acquisition seam or equivalent deterministic regression before marking this task complete.
-- Updated `docs/security/APPROVAL_TRUST_BOUNDARY.md` on the PR branch with this exact-head review and CI evidence (documentation commit `aac4834bbd22d12961dde99b7179e2aeac5d624f`).
-- **Disposition:** source review and exact-head CI refresh complete; regression and independent/parent-stack gates remain open. Keep PR #193 draft/open; no merge or close action.
+- Updated `docs/security/APPROVAL_TRUST_BOUNDARY.md` with the current source-review findings, exact source-head CI, documentation-successor CI state, and explicit regression gap. Its review note is historical to the documented commit sequence; this roadmap is the current-head status record.
+- **Disposition:** source review complete; exact source-head CI green; latest documentation-only head has no exact-SHA CI result; regression and independent/parent-stack gates remain open. Keep PR #193 draft/open; no merge or close action.
 
 ### Branch review census refresh
 
 - GitHub branch search returned 100 refs on page 1, 100 on page 2, and 0 on page 3: **200 unique branches**, including `main`; therefore **199 non-main branches**.
 - **All branches reviewed: NO.** The census confirms branch inventory only. Exact-head code review of all 199 non-main branches, complete branch-to-PR reconciliation and independent security review are not complete.
-- The PR #193 source review is a scoped review of its current unique delta and ancestry, not a certification of every historical commit on every branch.
+- The PR #193 source review is a scoped review of its current unique code delta and ancestry, not a certification of every historical commit on every branch.
 - No PR merged/closed, no branch deleted, and no privileged capability enabled.
 
 ### Next coding-review queue (refreshed)
 
 1. **PR #183:** reconcile exact-head Rust Core Tests and Contract Validation; no exact-head workflow run is visible and no dispatch action is available here.
 2. **PR #182 and #177:** obtain exact-head CI and reconcile ancestry.
-3. **PR #193:** add the deterministic native acquisition-latency regression; current head has 9/9 Rust matrix jobs and Contract Validation green, but no adapter timing regression.
+3. **PR #193:** add the deterministic native acquisition-latency regression; source-head code is reviewed and CI green on `955af991`, but latest docs-only head `8f7dd35` has no exact-SHA run and no adapter timing regression exists.
 4. **PR #198:** resolve process-epoch/session binding and monotonic-versus-wall-clock semantics before runtime implementation.
 5. Complete independent native security review and parent-stack reconciliation for #112/#113/#114/#117/#118, #194/#195/#196/#197 and #178/#192.
 6. Add the macOS bulk attribute-layout regression and resolve the Windows `OBJ_DONT_REPARSE` user-mode contract ambiguity.
 7. Continue reviewing the remaining 199 non-main branches by exact current SHA; inventory completion must not be reported as review completion.
 
-**Execution result:** PR #193 exact-current-head code/diff, ancestry, formal review state and CI were rechecked; its security trust-boundary document and this roadmap were updated. The regression requirement remains explicitly open. No merge/close/delete action performed; privileged capabilities remain disabled.
+**Execution result:** PR #193 source/diff, latest head, ancestry, formal review state and all available exact-SHA CI evidence were rechecked; `docs/security/APPROVAL_TRUST_BOUNDARY.md` and this roadmap were updated. The deterministic regression remains unimplemented. No merge/close/delete action performed; privileged capabilities remain disabled.
