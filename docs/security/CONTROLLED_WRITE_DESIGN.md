@@ -263,3 +263,13 @@ Disposition: concrete cross-platform reserved-name omission fixed in the PR bran
 - Declared PR #31 base `ae730c9c92e22d11780c77f095c9f4eec044bb3e`: 3 ahead / 0 behind. Live PR #30 head `09cc1b4d4d727985291d0d0d7a8f4483d69a04fa`: PR #31 is 3 ahead / 2 behind, diverged at `ae730c...`. The two parent-only commits update only `docs/security/CONTROLLED_WRITE_DESIGN.md`; preserve both review addenda during reconciliation. GitHub reports PR #31 open/draft and mergeable=false.
 - No formal review submissions or inline threads exist. Keep PR #31 draft pending safe ancestry reconciliation with PR #30 and independent security review. No privileged capability is introduced.
 
+
+
+
+## PR #30/#31 reconciled-stack exact-head CI completion — 2026-12-07
+
+- Reconciled PR #31 source/tree head `aebb6bc1930ab86c5fdefa79cbd9afe1de19ce66` combines PR #30's validated request type and PR #28's builder-level over-limit regression with PR #31's portable component/reserved-name validator and tests.
+- Exact-head Contract Validation [#47784249013](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784249013) passed.
+- Exact-head Rust Core Tests [#47784248798](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47784248798) passed; Ubuntu, macOS and Windows matrix jobs passed.
+- PR #31 is 6 ahead / 0 behind live PR #30 head `341c043...`; GitHub reports mergeable=true and open/draft.
+- Lexical validation remains distinct from filesystem containment, symlink resistance, trusted root binding, identity provenance and authorization. No independent review submissions or inline threads exist; no privileged operation is enabled.
