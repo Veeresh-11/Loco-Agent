@@ -403,10 +403,10 @@ mod tests {
     #[test]
     fn deserialization_enforces_approval_challenge_field_constraints() {
         let invalid_values = [
-            ("", "a".repeat(64)),
-            ("c".repeat(129).as_str(), "a".repeat(64).as_str()),
-            ("challenge-42", "g".repeat(64).as_str()),
-            ("challenge-42", "a".repeat(63).as_str()),
+            (String::new(), "a".repeat(64)),
+            ("c".repeat(129), "a".repeat(64)),
+            ("challenge-42".to_string(), "g".repeat(64)),
+            ("challenge-42".to_string(), "a".repeat(63)),
         ];
         for (challenge_id, action_digest) in invalid_values {
             let mut json = wire_json("explanation");
