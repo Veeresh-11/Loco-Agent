@@ -1650,3 +1650,12 @@ The earlier execution note incorrectly described the `read_file_variant` / `run_
 
 **Next coding-review task:** remediate PR #183's Rust decision/challenge conditional parity and settle the date-time syntax contract, then run exact-head Contract Validation and Rust Core Tests. Continue the 199-branch exact-head audit backlog; **All branches reviewed: NO**.
 
+### PR #183 — Rust decision/challenge parity remediation committed
+- Implemented review finding #7473549760 in Rust `SecurityDecisionContract::validate()`: `approval_required` requires a challenge; `deny` and `allow` forbid one. Because custom deserialization and serialization both call the validator, the invariant is enforced inbound and outbound.
+- Added inbound tests for approval_required missing/present challenge and deny/allow with forbidden challenge; added outbound serialization tests for valid/invalid combinations.
+- Source commit: `dbcc168071e3e2eae45ddb565398a41d5b3dc023`; respective design-document update commit: `3edde31c91efdcd8a2c9fff9560aa435ee9f3743`; PR comment #7473562546.
+- Timestamp format boundary is now explicitly documented: Rust DTO fields remain strings; consumers validating against the JSON Schema must enable `format: date-time`. This is syntax checking only, not trusted-time semantics, ordering or freshness.
+- Exact-head Rust Core Tests and Contract Validation are pending for the new code head. PR #183 remains draft/open and non-mergeable (21 ahead / 10 behind declared parent); independent security review and ancestry reconciliation remain mandatory.
+
+**Current next action:** run exact-head Rust Core Tests and Contract Validation on PR #183's new code head. If green, proceed to the next unreviewed feature branch/PR from the 199-ref backlog; do not merge or close anything before the final secondary audit.
+
