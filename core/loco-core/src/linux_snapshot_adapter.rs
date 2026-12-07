@@ -408,6 +408,10 @@ mod tests {
 
         writer.join().unwrap();
         assert_eq!(fail_closed_attempts, 200);
+        assert_eq!(
+            std::fs::read(outside.join("target.txt")).unwrap(),
+            b"OUTSIDE-SENTINEL",
+        );
 
         // Once the original directory is restored, the workspace-relative path
         // must still resolve to the original in-workspace bytes and digest.
