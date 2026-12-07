@@ -245,6 +245,15 @@ mod tests {
     }
 
     #[test]
+    fn builder_rejects_oversized_payload_before_digest() {
+        let bytes = vec![0u8; MAX_SNAPSHOT_BYTES + 1];
+        assert_eq!(
+            build_snapshot_contract("workspace", "src/file.rs", "adapter-id", &bytes),
+            Err(SnapshotPayloadError::LimitExceeded)
+        );
+    }
+
+    #[test]
     fn builder_rejects_empty_identity_and_invalid_paths() {
         assert!(matches!(
             build_snapshot_contract("workspace", "src/file.rs", "", b"x"),
