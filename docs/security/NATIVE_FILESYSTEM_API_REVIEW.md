@@ -199,3 +199,12 @@ Acceptance remains blocked by the unresolved same-volume nested-firmlink criteri
 - PR #104 remains draft/open, and the latest PR metadata reports `mergeable=false`. Current PR base branch head is `5d86763b7fad3c32b4f1682c2f328a1a8bb0c0cb`; compare reports **20 ahead / 7 behind**, diverged at `15e9a8ce6d7d1a974fc04e369e8fffb899119916`. Compared with related `feat/macos-bulk-firmlink-preflight-rebase`, this branch is **17 ahead / 2 behind**, diverged at `bf2d918a761f8b2ef5f93316674f293a63046e80`. Do not treat GitHub's earlier mergeable=true state as current or resolve ancestry by metadata alone.
 - PR review submissions contain only repository-owner COMMENTED reviews; no independent approval and no inline review threads were returned. Existing acceptance blockers remain: same-volume nested-firmlink proof or explicit unsupported/fail-closed scope, authoritative reconciliation of observed `SF_NOUNLINK` vs documented `SF_FIRMLINK`, issue #74, and independent native macOS security review. The test defect is an additional validation blocker.
 - Disposition: exact-live-head scoped review complete; **test coverage is not accepted**, exact-head CI absent, ancestry diverged, independent review absent. Keep PR #104 draft/open and the adapter unavailable for security-sensitive workspace confinement. No merge, close, branch deletion or runtime capability promotion.
+
+
+## PR #104 embedded-NUL regression correction — 2026-12-07
+
+- Corrected the fixture in commit `98bd7631b330d047d421cd09659ee43656162a1e`. The byte strings now use Rust's actual single-backslash NUL escape (`\0`) for both the interior NUL and the final terminator in the name/path payloads.
+- Added a positive well-formed `System` / `/System` record assertion before the two negative cases. The test now checks that the baseline record parses successfully and that interior NUL in either the entry name or no-firmlink path is rejected.
+- No production parser behavior changed; this is test-only.
+- Immediately after the commit, the GitHub Actions lookup returned no push- or pull_request-event runs for the exact code head. Exact-head Rust Core Tests (Ubuntu/Windows/macOS) and Contract Validation remain pending; do not mark the correction validated until the runs appear and pass.
+- PR #104 remains draft/open and GitHub currently reports `mergeable=false`; same-volume nested-firmlink support boundary, `SF_NOUNLINK`/`SF_FIRMLINK` semantics, issue #74, ancestry reconciliation and independent native security review remain blockers.
