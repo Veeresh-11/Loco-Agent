@@ -8,11 +8,13 @@
 This is a source-level review, not a certification. No native VM/filesystem testing was performed as part of this document. Findings below are review conclusions and follow-up requirements; do not interpret them as proof of runtime behavior on every supported OS/filesystem.
 
 
+
 ## Executive summary
 
 The adapters use the right general direction: retain a root directory handle, resolve each descendant relative to a held parent, reject symlinks/reparse points, bound reads, and validate a digest over the returned bytes. The current prototypes still have platform-policy differences and unresolved native compatibility requirements.
 
 **Merge gate: not ready.** Keep the snapshot stack draft until the high-priority decisions and tests below are completed.
+
 
 
 ## Findings
@@ -84,6 +86,7 @@ The adapters compare identity/size/link/timestamps before and after bounded read
 Continue to treat the digest as binding the returned bytes to the returned snapshot record only. Approval enforcement must reacquire/revalidate the target immediately before writing or execution; it must not rely on an old snapshot as a lock.
 
 
+
 ## Platform API notes
 
 | Platform | Current primitive | Required support baseline / caveat |
@@ -91,6 +94,7 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 | Linux | `openat2` with `BENEATH`, `NO_SYMLINKS`, `NO_MAGICLINKS` | Linux 5.6+; no fallback; mount-crossing policy is unresolved |
 | macOS | component-wise `openat` with `O_NOFOLLOW` | native APFS/HFS+ and mount behavior still require testing |
 | Windows | `CreateFileW` for volume root; `NtCreateFile` with `RootDirectory` and `OBJ_DONT_REPARSE` for descendants | manually declared FFI requires ABI gates; fixed-volume admission is not yet a filesystem allowlist |
+
 
 
 ## Required implementation/review order
@@ -105,6 +109,7 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 8. Re-run the complete CI matrix and update the roadmap with exact run IDs and platforms actually tested.
 
 
+
 ## References
 
 - Linux `openat2(2)`: https://man7.org/linux/man-pages/man2/openat2.2.html
@@ -116,9 +121,11 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 - Apple `stat(2)`, device and inode metadata: https://developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/man2/stat.2.html
 
 
+
 ## Review disposition
 
 **Do not approve the snapshot stack for merge yet.** The review found actionable hardening work and policy decisions, but no claim is made here that the adapters are exploitable or that the native APIs fail. Resolve the findings, add the native tests, and obtain an independent review of the Windows FFI and cross-platform mount policy before changing PR readiness.
+
 
 
 
@@ -145,6 +152,7 @@ A refreshed branch-name census yielded 175 branches (100 + 75). **All branches r
 
 
 
+
 ## Review addendum — 2026-11-27: PR #107 bulk parser follow-up
 
 - Reviewed PR #107's one-file implementation and synthetic fixtures at initial head `677e9bf2859102df37141d3aca4e734ef51a62d1`. The extracted helper and tests cover the previously missing optional `ATTR_CMN_ERROR` handling, returned attribute masks, malformed lengths, offset/alignment checks, NUL termination, path validation, and name/path/fixed-field overlap. Raw `ATTR_CMN_FLAGS` is preserved as diagnostic data only; no authorization inference is made from it.
@@ -160,6 +168,7 @@ A refreshed branch-name census yielded 175 branches (100 + 75). **All branches r
 - Contract Validation #45996920864 passed on `0af5c5f8eb231254f0d82ea2b01c00f75d497a90`.
 - Rust Core Tests #45996920804 was still running at last poll; Ubuntu, Windows and macOS jobs were in progress. Await all three before marking exact-head validation complete.
 - The PR branch remains 4 commits behind its declared base and requires reconciliation.
+
 
 
 
@@ -182,6 +191,7 @@ Rust Core Tests run [#45997726375](https://github.com/Veeresh-11/Loco-Agent/acti
 
 
 
+
 ## PR #104 parent parser review — 2026-11-27
 
 Reviewed the parent implementation at head `5b78582e99230302ee2936f87c60b5ff7a0d1988`, source `core/loco-core/src/macos_snapshot_adapter.rs`.
@@ -195,6 +205,7 @@ Findings:
 The descendant PR #107 parser correction addresses these items with the 766-byte bound, alignment checks, fixed-field and payload non-overlap, absolute path/dot-component validation, exact NUL termination and malformed-record tests. A detailed PR #104 conversation review was posted (comment #7218166118). Parent PR #104 must remain stacked and unmerged until the corrected descendant implementation is reconciled and exact-head validated.
 
 
+
 ## PR #106 / #107 dependency refresh — 2026-11-27
 
 - PR #106 updated head `ba088e03e610e5c835f6b131b90a22ac75334877` passed Rust Core Tests run [#45997726375](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45997726375) on Ubuntu, Windows and macOS.
@@ -206,6 +217,7 @@ The descendant PR #107 parser correction addresses these items with the 766-byte
 ### PR #107 final-head validation — 2026-11-27
 
 PR #107 is reconciled onto the latest PR #106 branch head `c3f35dae2c628ff795869f7c62f26fb38913de2f`. Current PR #107 head: `2d2a153c8775f075f69bd79a162be550bea11472`; compare is 19 ahead / 0 behind and only the parser source file differs. Exact-head Rust Core Tests [#45998450842](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998450842) was pending and Contract Validation [#45998450978](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998450978) was in progress at the last poll. Runs against superseded merge commit `e013d8e...` are not current-head evidence. Keep the PR draft until both current-head runs pass and independent review is obtained.
+
 
 
 ## Review addendum — nested-firmlink branch — 2026-11-27
@@ -222,9 +234,11 @@ Findings:
 Do not merge this stale, unsubmitted branch as-is. Any useful nested-firmlink tests/evidence should be transferred selectively onto the current #106/#107 stack, with parser fixes retained and documentation claims matched to actual assertions. The branch's raw flags/path output remains diagnostic only.
 
 
+
 ## PR #107 current exact-head validation — 2026-11-27
 
 Current head `2d2a153c8775f075f69bd79a162be550bea11472` passed Rust Core Tests [#45998450842](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998450842) on Ubuntu, Windows and macOS and Contract Validation [#45998450978](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45998450978). Compare to the current #106 base is 19 ahead / 0 behind, with the parser source as the only changed file. The branch is CI-green but remains draft pending independent review and issue #74 resolution.
+
 
 
 
@@ -260,6 +274,7 @@ Current head `5f6aed9fea3ac37c88ca281fa16ea6850805db7d` passed Rust Core Tests [
 
 
 
+
 ## PR #112 / cross-platform native filesystem matrix — scoped source review — 2026-11-27
 
 Reviewed PR #112 current head `da6b484b908fc56364e43bbfa01aad0b3de85739`, including Linux and Windows adapter implementations, explicit runner matrix, Windows SDK ABI probe/audit, macOS native probes, and support matrices.
@@ -273,6 +288,7 @@ Reviewed PR #112 current head `da6b484b908fc56364e43bbfa01aad0b3de85739`, includ
 **Disposition:** no new source defect was confirmed in this scoped review. The Windows user-mode `NtCreateFile` + `OBJ_DONT_REPARSE` contract remains unresolved because the function-specific Microsoft documentation is narrower than the general `OBJECT_ATTRIBUTES` flag documentation. SDK header acceptance and empirical Server 2022/2025 NTFS tests are useful but do not settle version-stable documented semantics. Do not remove the flag or claim universal Windows support; retain fail-closed behavior and the explicit blocker.
 
 Exact current-head validation: Rust Core Tests [#45949106596](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45949106596) and Contract Validation [#45949106692](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45949106692) both passed. This is a scoped current-diff review, not a complete review of all inherited commits/branch history. PR #112 remains draft pending independent native security review and contract resolution.
+
 
 
 
@@ -291,6 +307,7 @@ The workflow replaces the moving `macos-latest` label with explicit `macos-26` a
 
 
 
+
 ## Stale ancestor branch review — feat/macos-bulk-firmlink-preflight-rebase — 2026-11-27
 
 Compared stale branch head `bf2d918a761f8b2ef5f93316674f293a63046e80` with active feature branch head `5b78582e99230302ee2936f87c60b5ff7a0d1988`: 0 ahead / 10 behind, no unique diff; the stale head is the merge base. No PR is associated with the stale rebase branch.
@@ -300,6 +317,7 @@ Inspected the historical commit `fix(macos): use libc-supported bulk attributes`
 The active descendant has superseded that change: it defines the Darwin `ATTR_CMN_ERROR` bit, requests it, conditionally parses the returned field, and uses bounded `attr_reference_range` checks for the variable-length payloads. The stale branch therefore has no unique active implementation to fix. Do not revive the historical reduced-error path.
 
 **Disposition:** ancestry-only/stale branch review recorded; no code changed. The active `feat/macos-bulk-firmlink-preflight` branch and complete inherited history still require review. This does not count as a full branch review.
+
 
 
 
@@ -318,6 +336,7 @@ PR #107 contains a separate hardened parser implementation and fixtures for the 
 The production parser advances over `ATTR_CMN_FLAGS` without decoding or recording the value. Keep the raw flag discrepancy (`SF_FIRMLINK` versus hosted-runner `SF_NOUNLINK`) unresolved and diagnostic only. Do not infer firmlink authorization from these flags, `st_dev`, path strings, or `O_RESOLVE_BENEATH`; retain descriptor-relative opens, post-open descriptor checks and opened-handle filesystem identity as the tested System/Data boundary.
 
 **Disposition:** scoped review of PR #104's complete unique diff refreshed; no code change made in this review task. CI green does not clear parser correctness gaps. Keep PR #104 draft/open and unmerged pending parser integration, same-volume nested-firmlink evidence, issue #74 authoritative semantics reconciliation, and independent native security review. This is not a full review of all inherited branch history and does not change **All branches reviewed: NO**.
+
 
 
 
@@ -341,6 +360,7 @@ Findings:
 
 
 
+
 ## Firmlink fixture acceptance-contract reconciliation — 2026-11-27
 
 Reviewed the nested-firmlink branch's Rust adapter, native C probe and adapter documentation, then checked the disputed fixture requirement against Apple's primary materials.
@@ -359,6 +379,7 @@ Reviewed the nested-firmlink branch's Rust adapter, native C probe and adapter d
 Current branch 'test/macos-nested-firmlink-preflight' is 25 commits ahead / 1 behind 'feat/macos-bulk-firmlink-preflight'; merge base remains '5b78582e99230302ee2936f87c60b5ff7a0d1988'. Its diff against the current PR #104 head includes workflow, adapter, evidence docs and C probe changes. The branch's Rust parser still calls 'attr_reference_range(..., 2, 256)' and does not enforce 4-byte alignment. The C probe caps names at 'NAME_MAX * 3 + 1' but does not explicitly validate attrreference/payload alignment; its 'dump_record' checks final NUL but does not reject embedded NUL in names. The branch's '/System/Library' nested mapping assertions are useful test candidates, but must be transferred only after rebasing onto the hardened PR #104 parser integration and reviewing the full diff. Its adapter documentation's stale 'getattrlistat' description must also be reconciled with the implementation's 'getattrlistbulk' path before transfer.
 
 **Disposition:** acceptance-contract discrepancy resolved at the documentation/research level; same-volume nested-firmlink fixture requirement is replaced as described above. No runtime code or test was changed in this pass. Do not merge the nested branch as-is. Next code task is to selectively port the OS-provided nested System/Data mapping assertions onto the current #104 head, preserving the hardened 766-byte/alignment/overlap parser, then run exact-head macOS CI and inspect its native logs. Issue #74 remains open because the hosted 'SF_NOUNLINK'/documented 'SF_FIRMLINK' discrepancy and a supported native signal/independent review are still unresolved. **All branches reviewed: NO.**
+
 
 
 
@@ -393,6 +414,7 @@ The first exact-head Rust Core Tests run #46003028684 failed on macOS because th
 Corrected the previous note about the C probe's `NAME_MAX * 3 + 1` name buffer: on Darwin with `NAME_MAX == 255`, this expression is 766 bytes, matching the production parser's explicit limit. It is therefore not a demonstrated undersized-buffer issue. The review now records only that the expression should be made explicit/auditable, alongside the substantive missing alignment, embedded-NUL and returned-attribute validation checks.
 
 
+
 ## PR #62 exact-live-head source review refresh — 2026-12-06
 
 Reviewed the live PR #62 branch `fix/linux-snapshot-exact-read-length` at commit `ce6accc4ca83e1ee4b963da2a631a9d34feeebd6`; the Linux adapter source blob is `618be90fd003c1c7c89d306330ff089e784148e2`.
@@ -417,6 +439,7 @@ Scoped exact-live-head source review complete; no blocking defect found in the 1
 
 
 
+
 ## PR #62 reader-level short-read regression — 2026-12-06
 
 The Linux exact-length check now exercises the bounded-read operation itself, not only the pure length predicate.
@@ -433,6 +456,7 @@ The Linux exact-length check now exercises the bounded-read operation itself, no
 
 
 
+
 ## PR #62 current-live-head review — reader-level exact-length enforcement — 2026-12-07
 
 - Re-fetched PR #62 at branch head `1a3ba73c6959e5699bb903c2359096bb37d180f9`; production source/test commit is `908c049ae17fa28a0f540b03abfc49763fe4dfa8`, followed by two documentation-only commits.
@@ -445,6 +469,7 @@ The Linux exact-length check now exercises the bounded-read operation itself, no
 
 
 
+
 ## PR #61/#62 reconciled-stack exact-head CI completion — 2026-12-07
 
 - The reconciled PR #62 tree is `316dbf5304f1267c2c0faf86cef4fd8bdab9d80f`, a two-parent commit preserving the previous PR #62 head and the live PR #61 head. The merged native API review retains the parent branch's full findings plus PR #62's exact-read and reader-level short-read addenda.
@@ -453,3 +478,17 @@ The Linux exact-length check now exercises the bounded-read operation itself, no
 - GitHub compare against live PR #61 head `e7dab6d7f39916b17253d79323fd498fbff9149e`: 16 ahead / 0 behind, clean merge base; PR #62 is open/draft and mergeable=true.
 - The validated code tree includes `read_bounded_exact<R: Read>` and its early-EOF Cursor regression. The current source behavior remains a consistency guard, not an atomic snapshot. F-01 mount/bind-mount policy remains unresolved; no `RESOLVE_NO_XDEV` claim or cross-platform policy is inferred.
 - No independent security review submissions or inline threads exist. Keep PR #62 draft pending F-01 resolution, broader native-platform gates and independent review. No write or command capability is enabled.
+
+
+## PR #61 exact-live-head source review refresh — 2026-12-07
+
+- Re-fetched PR #61 at exact head e7dab6d7f39916b17253d79323fd498fbff9149e. Its declared base is PR #60 head 92d9d75f3cb886da4849f3213f8465292fbab6cf; compare is 25 ahead / 0 behind with a clean merge base. The PR changes only docs/security/NATIVE_FILESYSTEM_API_REVIEW.md and docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md; no production source changes are part of PR #61.
+- Reviewed the Linux, macOS and Windows adapter source at this exact branch head against the nine recorded findings. The source review supports the documented boundaries: Linux uses openat2(BENEATH | NO_SYMLINKS | NO_MAGICLINKS) but omits RESOLVE_NO_XDEV; macOS opens components individually with O_NOFOLLOW and rejects descendants whose st_dev differs from the retained root; Windows uses handle-relative NtCreateFile, OBJ_DONT_REPARSE, post-open reparse-attribute checks and same-volume serial checks.
+- F-01 remains a real unresolved policy decision in this branch: Linux mount and bind-mount traversal is allowed, unlike the macOS device and Windows volume checks. Do not add RESOLVE_NO_XDEV without explicitly deciding bind-mount compatibility and adding privileged real-mount/bind-mount tests.
+- F-02 is outstanding in PR #61's own source tree: the Linux reader checks the maximum but does not require the returned byte count to equal the initial descriptor length. The downstream PR #62 follow-up adds read_bounded_exact, applies the limit before allocation, reads at most limit+1 and requires exact byte-count equality; that downstream change has passed Rust Core Tests on Ubuntu/macOS/Windows and Contract Validation at its reconciled source tree 316dbf5.... This downstream change is not code contained in PR #61.
+- Windows F-03/F-06/F-07 remain open: the native structs/functions are manually declared with repr(C) and extern "system", but no compile-time size/alignment/offset assertions or supported-architecture gates are present; identity uses the legacy volume serial + file index pair; admission checks DRIVE_FIXED but does not query/enforce a tested filesystem allowlist. The current source does preserve OBJ_DONT_REPARSE together with post-open reparse checks (F-04), and its directory/file share modes intentionally block conflicting rename/write access (F-05); pre-existing incompatible handles can still cause fail-closed acquisition errors.
+- macOS F-08 remains a native-validation gate: component-wise openat + O_NOFOLLOW and st_dev checks are present, but APFS/HFS+, firmlink, network/removable and mount semantics are not established by source inspection alone. F-09 remains applicable across all platforms: before/after metadata checks are best-effort mutation detection, not atomic snapshots.
+- Scoped result: no new blocking defect was found in the documentation-only PR #61 delta; the nine findings are directionally consistent with the inspected source. This does not clear any listed policy/native-validation gates and is not independent security approval.
+- Exact PR #61 head workflow lookup returned no runs and combined status was empty. Because PR #61 changes documentation only, no new code workflow is expected from this branch; source/test evidence must remain attached to the exact source commits that actually ran. PR #61 remains open/draft, GitHub reports mergeable=true, and there are no submitted review approvals or inline review threads.
+- PR #61's current live head remains 25 ahead / 0 behind its declared PR #60 base. The downstream PR #62 branch has already incorporated PR #61's prior head; this review addendum must be preserved in the child stack before integration.
+- Disposition: scoped exact-live-head documentation/source review complete; F-01, F-03, F-06, F-07, F-08, F-09 and independent review remain open. F-02 has a tested downstream implementation in PR #62 but is not part of PR #61's own tree. Keep PR #61 draft/open; no production capability is enabled.
