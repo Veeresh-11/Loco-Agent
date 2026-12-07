@@ -77,3 +77,13 @@ Source/test commit `91c473257506bba847bbeffb1a27c2460bfae4f5` replaces that sche
 This gives 200 observed capture attempts while the outside symlink is definitely installed, rather than relying on scheduling. It is still a bounded adversarial test of the existing `openat2(BENEATH | NO_SYMLINKS | NO_MAGICLINKS)` path-resolution boundary, not proof of atomic content snapshots or universal race resistance. Production adapter code is unchanged.
 
 Exact-head Rust Core Tests and Contract Validation for `91c4732...` are pending. Keep PR #55 draft until both workflows pass and the adversarial test is independently reviewed. No production write/approval/command capability is added.
+
+
+
+## PR #55 deterministic overlap test — exact-head CI completion — 2026-12-07
+
+- Tested source head: `a0708810ab32463aeb0b134b18fc463f0cd3d728`. The test holds the outside symlink installed until each of 200 reader capture attempts acknowledges; every attempt must fail with `AcquisitionFailed`, then the original directory is restored. The final in-workspace capture/digest and untouched outside sentinel are verified.
+- Exact-head Rust Core Tests [#47785180533](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47785180533) passed all Ubuntu, macOS and Windows jobs.
+- Exact-head Contract Validation [#47785180601](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47785180601) passed.
+- No production adapter code changed. This test demonstrates the coordinated intermediate-symlink rejection case; it does not establish atomic file contents or universal race resistance.
+- PR #55 remains open/draft and stacked on PR #54. No independent security review submissions or inline threads exist.
