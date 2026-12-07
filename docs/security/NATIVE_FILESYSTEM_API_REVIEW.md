@@ -111,3 +111,13 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 ## Review disposition
 
 **Do not approve the snapshot stack for merge yet.** The review found actionable hardening work and policy decisions, but no claim is made here that the adapters are exploitable or that the native APIs fail. Resolve the findings, add the native tests, and obtain an independent review of the Windows FFI and cross-platform mount policy before changing PR readiness.
+
+
+## PR #63 current-live-head follow-up — Linux descendant mount boundary — 2026-12-07
+
+- Re-fetched PR #63 at exact head `cd4a8a16b70faad1d3c1f8341bbd78b3ff19c06a`. The descendant `openat2` resolution includes `RESOLVE_NO_XDEV` in addition to `BENEATH`, `NO_SYMLINKS`, and `NO_MAGICLINKS`; root acquisition omits `NO_XDEV`, so a selected workspace root can be mounted while nested mounts are rejected.
+- The implementation is consistent with the explicitly strict policy and documents its compatibility cost: nested bind-mounted dependency/source trees are unsupported. No path-based fallback is added.
+- The bind-mount test skips on EPERM/EACCES. Current test success cannot prove the bind-mount branch ran because the skip and assertion both return a successful test result on unprivileged hosts. There is no distinct-filesystem mount test. Require privileged Linux VM evidence with explicit fixture outcome before calling F-01 natively validated.
+- Current-head workflow lookups for Rust Core Tests and Contract Validation returned no runs for either pull_request or push events. Earlier CI run IDs in the historical PR body apply to earlier code heads only.
+- Declared-base comparison: 6 ahead / 0 behind. Recheck against live PR #62 head before integration; PR #63 currently reports mergeable=false. No submitted reviews or inline threads exist.
+- Scoped review found no production resolution-flag bypass in this diff. F-01 remains implementation-present / native-test-incomplete. Independent Linux-native security review and live-parent tree reconciliation remain required. Keep PR #63 draft/open.
