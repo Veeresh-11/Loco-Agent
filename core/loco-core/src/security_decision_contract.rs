@@ -135,6 +135,15 @@ impl SecurityDecisionContract {
         if self.message.chars().count() > MAX_SECURITY_DECISION_MESSAGE_CHARS {
             return Err("security decision message exceeds 2000 Unicode scalar values");
         }
+        match (&self.decision, self.approval_challenge.is_some()) {
+            (ContractDecision::ApprovalRequired, false) => {
+                return Err("approval_required decision requires an approval challenge");
+            }
+            (ContractDecision::Deny | ContractDecision::Allow, true) => {
+                return Err("deny and allow decisions must not include an approval challenge");
+            }
+            _ => {}
+        }
         Ok(())
     }
 
@@ -266,6 +275,68 @@ mod tests {
     fn message_rejects_2001_unicode_scalar_values() {
         let message = "界".repeat(MAX_SECURITY_DECISION_MESSAGE_CHARS + 1);
         assert!(serde_json::from_value::<SecurityDecisionContract>(wire_json(&message)).is_err());
+    }
+
+    #[test]
+    fn deserialization_requires_challenge_for_approval_required() {
+        let mut json = wire_json("explanation");
+        json["decision"] = serde_json::json!("approval_required");
+        assert!(serde_json::from_value::<SecurityDecisionContract>(json.clone()).is_err());
+
+        json["approvalChallenge"] = serde_json::json!({
+            "challengeId": "challenge-42",
+            "actionDigest": "a".repeat(64),
+            "expiresAt": "2026-11-18T08:02:00Z"
+        });
+        assert!(serde_json::from_value::<SecurityDecisionContract>(json).is_ok());
+    }
+
+    #[test]
+    fn deserialization_forbids_challenge_for_deny_and_allow() {
+        for decision in ["deny", "allow"] {
+            let mut json = wire_json("explanation");
+            json["decision"] = serde_json::json!(decision);
+            json["approvalChallenge"] = serde_json::json!({
+                "challengeId": "challenge-42",
+                "actionDigest": "a".repeat(64),
+                "expiresAt": "2026-11-18T08:02:00Z"
+            });
+            assert!(serde_json::from_value::<SecurityDecisionContract>(json).is_err(), "{decision}");
+        }
+    }
+
+    #[test]
+    fn serialization_enforces_challenge_decision_relationship() {
+        let mut approval = SecurityDecisionContract::from_evaluation(
+            &evaluated(),
+            "request-42".into(),
+            "2026-11-18T08:01:00Z".into(),
+            "2026-11-18T08:02:00Z".into(),
+            Some(ApprovalChallengeContract {
+                challenge_id: "challenge-42".into(),
+                action_digest: "a".repeat(64),
+                expires_at: "2026-11-18T08:02:00Z".into(),
+            }),
+        );
+        assert!(serde_json::to_value(&approval).is_ok());
+        approval.approval_challenge = None;
+        assert!(serde_json::to_value(&approval).is_err());
+
+        for decision in [ContractDecision::Deny, ContractDecision::Allow] {
+            let mut invalid = SecurityDecisionContract::from_evaluation(
+                &evaluated(),
+                "request-42".into(),
+                "2026-11-18T08:01:00Z".into(),
+                "2026-11-18T08:02:00Z".into(),
+                Some(ApprovalChallengeContract {
+                    challenge_id: "challenge-42".into(),
+                    action_digest: "a".repeat(64),
+                    expires_at: "2026-11-18T08:02:00Z".into(),
+                }),
+            );
+            invalid.decision = decision;
+            assert!(serde_json::to_value(&invalid).is_err());
+        }
     }
 
     #[test]
