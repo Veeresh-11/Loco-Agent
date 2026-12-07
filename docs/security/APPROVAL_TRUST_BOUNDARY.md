@@ -190,3 +190,17 @@ Reviewed PR #193 at exact head `8371341ef006d70c11a9baa7e093c34730bbc65c`. The c
 
 ### Disposition
 The pre-acquisition timestamp implementation is source-reviewed and exact-head Rust/Contract CI green. Keep PR #193 draft/open pending the deterministic adapter-latency regression, independent security review, and completion of the workspace-registration/session identity binding. This does not establish atomic snapshot semantics, authenticated user presence, or write/command authority. No privileged operation is enabled.
+
+## Current-head review refresh — PR #193 pre-acquisition freshness — 2026-12-07
+
+Reviewed exact head `013a10912977e646099fca3133e8a3328958c0e4`.
+
+- Linux, macOS and Windows adapters sample the process-monotonic clock at the start of `capture()`, before native path acquisition/traversal/read and payload construction, then pass the timestamp to `CapturedWorkspaceSnapshot::new_at`.
+- No blocking production-code defect was confirmed in the scoped diff.
+- Exact-head Rust Core Tests passed all 9/9 configured Linux/macOS/Windows jobs; Contract Validation and GitGuardian passed.
+- The declared parent compare is 5 ahead / 0 behind with a clean merge base; GitHub reports mergeable=true against that parent.
+- Regression gap remains: no test file is changed. Existing synthetic timestamp tests cover freshness boundaries, but there is no deterministic adapter-level delayed-acquisition test proving the pre-acquisition timestamp is retained and consumes the freshness budget across native adapters.
+- Registration/session identity binding, independent security review and atomic snapshot semantics remain separate gates; no privileged write/command authority is implied.
+
+Scoped review comment #7473633418. Keep PR #193 draft/open pending deterministic acquisition-latency regression, parent-stack acceptance and independent review.
+
