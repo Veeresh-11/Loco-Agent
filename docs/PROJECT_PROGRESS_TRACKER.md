@@ -3717,7 +3717,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `integration/approval-sqlite-bounds-reconciled` — pending exact-head SQLite bounds/locking integration review and ancestry reconciliation
 - `integration/security-decision-contract-resolved` — pending exact-head security-decision contract integration review and ancestry reconciliation
 
-- `test/windows-volume-mountpoint-coverage` — PR #60 current head `9cdea67da8f5331254fec2141458a36c4c6a152b`; source blob `80f81429812c433ba4e650b1135eb289aa7c4b7b`; reviewed 19-line lexical admission test: rejects ordinary DOS/mounted-folder paths, extended drive-letter namespace and UNC strings as trusted volume-GUID roots; no exact-head CI runs; compare with PR #59 live head `36f6ee94a76176da57b10453ae28218340b0344b` diverged 8 ahead/7 behind at merge base `f2e5c0a27ec6cad8a1039a7e4477615d61720718`; no formal reviews; scoped lexical test source appears correct but is not a real mounted-folder fixture and does not test absent product resolver wiring; privileged two-volume resolver/adapter test remains required
+- `test/windows-volume-mountpoint-coverage` — PR #60 live head `2fd4b08019b35471916885ad223f7b2024c00c98` (documentation-only successor to reviewed source head `9cdea67da8f5331254fec2141458a36c4c6a152b`; source blob `80f81429812c433ba4e650b1135eb289aa7c4b7b` unchanged); lexical DOS/mounted-folder, extended-drive and UNC root admission test reviewed; no exact-head CI for source head; compare with PR #59 head `36f6ee94a76176da57b10453ae28218340b0344b` diverged 8 ahead/7 behind at merge base `f2e5c0a27ec6cad8a1039a7e4477615d61720718`; no formal reviews; actual selected-mounted-root resolver and privileged two-volume test absent; scoped review complete, acceptance blocked
 ### Next task
 1. Poll #47473956225 and #47473956178 until both conclude; inspect Windows job steps and fixture cleanup specifically. If any failure occurs, fix on the PR branch and rerun against the resulting exact head.
 2. Once #52 is validated, resume the dependent Windows snapshot adapter work at PR #53. Its current head `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2` has no CI runs returned and still needs #52's handle-bound NTFS admission reconciled into its own tree, plus exact-head FILE_ID_INFO validation and mounted-folder coverage.
@@ -7583,3 +7583,6 @@ Scoped test review complete; changes required before acceptance. Keep PR #57 dra
 ### Branch review status
 - Last full live census: 201 unique branches; tracker inventory: 201 unique rows; zero missing and zero stale.
 - **All branches reviewed: NO.** Inventory coverage is complete; current-head source/ancestry/CI/independent review remains incomplete across the rest of the repository.
+
+
+- **PR #60 head reconciliation:** latest branch head `2fd4b08019b35471916885ad223f7b2024c00c98` is documentation-only; reviewed code remains at `9cdea67da8f5331254fec2141458a36c4c6a152b`. No CI is attributed to the documentation successor.
