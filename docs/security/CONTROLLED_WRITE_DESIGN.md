@@ -602,3 +602,24 @@ The latest PR #192 head `32a9fc5a71a27746508255e61d3292f393bed4e9` (source imple
 - Authority Native Artifact Builds [#47632410336](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632410336): 5/5 jobs passed, including four native targets and VSIX packaging.
 
 The array-boundary tests are included in this exact source head. Implementation and CI gates are complete for this PR revision. PR #192 remains draft pending reconciliation of its 11-ahead/11-behind divergent ancestry with PR #178/live parent and independent security review.
+
+## Current-head scoped review — PR #192 Rust authority JSON resource budgets — 2026-12-07
+
+Reviewed current PR head `0bfa35054424d78a8663392815c73df83fea1541` and its complete parser/test/design delta.
+
+- No blocking defect was confirmed in the scoped resource-budget implementation.
+- The pre-materialization `DeserializeSeed`/`Visitor` scan continues to decode keys before object-local `HashSet` comparison, reject duplicate keys, traverse nested arrays/objects, enforce depth 128 and reject trailing input before the second `serde_json::Value` parse.
+- Limits are 4,096 members per object, 16,384 total object members per frame, and 16,384 total array elements per frame. Checked increments fail closed before accepting an over-limit item.
+- Positive controls verify identical key names are accepted in distinct sibling objects and in separate objects within arrays. Boundary tests cover exact and limit-plus-one cases for per-object members, total members and nested array elements.
+- No protocol DTO, response shape or privileged capability is changed.
+
+### Validation evidence
+The current PR head is two commits ahead of implementation head `ca35beaf5ca31972c13d1b06c74f2d1c34c9db19`; compare confirms both commits modify only this design document. Parser source and tests are unchanged after the implementation head.
+
+The implementation head passed Rust Core Tests [#47632410388](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632410388) (9/9 jobs), Contract Validation [#47632410312](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632410312), and Authority Native Artifact Builds [#47632410336](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632410336) (5/5 jobs, including native targets and VSIX packaging). The documentation-only successor has GitGuardian on its own SHA but no separate Rust/Contract workflow run; no new CI run is claimed.
+
+### Integration and disposition
+PR #192 compares 6 ahead / 1 behind its current declared parent PR #178 head `f6a912b9cd3eaba80a2b7bc8dd374e4f824f42ee`, with merge base `c8635b95ce55343e0e03b06c174db0ea336de8a1`; GitHub reports `mergeable=false`. PR #178 remains divergent from the live authority parent. Reconcile the complete stack before integration.
+
+No formal review submission or inline thread is present. Scoped review comment #7473527247 is author-associated and is not independent security approval. Keep PR #192 draft/open pending parent-stack reconciliation and independent security review.
+
