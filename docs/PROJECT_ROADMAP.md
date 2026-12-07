@@ -2306,3 +2306,32 @@ The review/status commits advanced the PR heads after the code/design review:
 6. Continue exact-current-head code review of the remaining non-main branches and native security gaps (#112/#113/#114/#117/#118, #194/#195/#196/#197), including macOS bulk attribute-layout regression and Windows `OBJ_DONT_REPARSE` contract ambiguity.
 
 **Execution result:** PR #193 was revalidated at its latest exact head and its deterministic adapter regression remains the top incomplete implementation task; its trust-boundary document was updated. PR #198's latest design was re-reviewed and its security design document updated. This tracker was refreshed with both results and a current branch census. No unsafe/uncompiled source change was published. All-branches-reviewed remains NO; no merge/close/delete or privileged-capability action performed.
+
+
+## PR #194 exact-current-head lifecycle review and branch-audit continuation — 2026-12-07
+
+### PR #194 — Rust registration-generation lifecycle
+
+- Rechecked live PR #194: draft/open, unmerged, current head `a332acb49948e3cc6427df58c5007babfc80ef9e`, declared base `impl/authority-approval-protocol-v21` at `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`. Complete five-file diff is the two Rust modules, authority v2.1 handler, stdio integration tests and approval protocol security design.
+- Re-reviewed the source delta and current design. No blocking defect was confirmed in this scoped review: each registration receives a Rust-minted 256-bit generation ID distinct from its IPC handle; issue/consume/revoke resolve and bind the internal generation; same-root integration coverage keeps both registrations live and proves an old challenge is rejected against the new generation but remains usable against the original; explicit revoke invalidates challenges before adapter removal and retains the adapter on store failure; EOF and graceful shutdown invoke registration-bound cleanup.
+- Reconfirmed the limitation: `invalidate_all_registrations` commits deletion of registration-bound rows before pruning the process-global monotonic-deadline map. If the mutex is poisoned, cleanup can return an error after persisted challenge rows have already been deleted. This is fail-closed for challenge use; no availability guarantee is made. The stdio handler remains sequential; concurrent revoke/consume atomicity is not claimed.
+- Exact-current-head Rust Core Tests [#47768130909](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47768130909) and Contract Validation [#47768130934](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47768130934) both completed successfully on `a332acb`.
+- Declared-base compare: 19 ahead / 0 behind, merge base equal to declared base. This does not establish integration into main. Formal review submissions and inline review threads are empty; no independent security approval exists.
+- Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on the PR branch, commit `311c94ed3bf5f3c92e1ca87e73d5e1d2c4786647`, with this exact-head CI and scoped-review refresh. Keep PR #194 draft/open pending independent review and parent-stack reconciliation. Durable-store lifecycle, human approval, authorization and privileged execution remain separate gates.
+
+### Branch inventory and review status
+
+- Rechecked branch pagination: 100 + 100 + 0 = **200 refs including main**, or **199 non-main branches**.
+- **All branches reviewed: NO.** This turn completed a scoped re-review of PR #194's source diff and exact-head validation; it did not review every one of the 199 non-main heads or full histories. Branch-to-PR association and exact-current-head review of the remaining branches remain incomplete.
+- No PR merged or closed; no branch deleted; no privileged capability enabled.
+
+### Next coding-review queue
+
+1. **PR #193:** deterministic shared injected-clock/acquisition regression across Linux/macOS/Windows remains the highest incomplete implementation gate. Its latest source still has no test file; do not publish an uncompiled cross-platform refactor.
+2. **PR #198:** policy-owner decisions and independent review remain required for epoch/session wire binding, UTC/monotonic semantics, TTL, one-shot/replay ownership and shared challenge/decision deadline before runtime implementation.
+3. **PR #195:** independent fail-stop lifecycle review remains outstanding; exact-head CI is green but does not equal independent approval.
+4. **PR #178/#192/#196:** reconcile duplicate-key parser parent/child stack and resource budgets; resolve divergence without merging/closing by assumption.
+5. **PR #183/#182/#177:** exact-head CI and parent-stack ancestry/resolved-tree reconciliation remain open.
+6. Continue exact-current-head review of remaining non-main branches and native security gaps (#112/#113/#114/#117/#118, #194/#195/#196/#197), including macOS bulk attribute-layout regression and Windows `OBJ_DONT_REPARSE` contract ambiguity.
+
+**Execution result:** refreshed PR #194's complete source review, checked its current exact-head Rust/Contract CI and ancestry, updated its respective security design document, and updated this tracker. All-branches-reviewed remains NO. No merge/close/delete or privileged-capability action performed.
