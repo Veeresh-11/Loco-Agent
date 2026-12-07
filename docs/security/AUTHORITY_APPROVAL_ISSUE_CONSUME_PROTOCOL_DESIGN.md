@@ -131,3 +131,120 @@ The TypeScript client treats unexpected sidecar exit or missing response for an 
 Rust wire-level tests on this PR cover malformed known DTOs, unknown message types, malformed JSON, duplicate request IDs, and post-shutdown frames. **Important integration blocker:** the PR #151 base currently parses frames directly into `serde_json::Value`; it does not yet contain the strict raw-frame duplicate-key/member-budget parser from the separate PR #178/#192 stack. Therefore duplicate-key rejection is a required prerequisite, not evidence supplied by this PR. Integrate that parser into the v2.1 dispatch path and run its escaped-equivalent/nested/member-budget regressions on the combined stack before claiming the complete parser-integrity contract. TypeScript client tests cover unexpected child exit, in-flight rejection, capability clearing, strict response correlation and no automatic replay.
 
 This fail-stop decision is specific to v2.1 framing/parser/session-integrity failures. It does not convert valid operational denials into process-fatal failures and does not claim that the protocol is resilient to a malicious peer beyond its bounded input and fail-closed behavior.
+
+
+## Protocol v2.1 raw-frame parser integration — 2026-12-06
+
+Implemented on the v2.1 fail-stop lifecycle stack in branch `fix/v21-raw-json-parser-integration`, stacked on PR #195.
+
+- Ported the strict `DeserializeSeed`/`Visitor` raw JSON scanner into the shared authority dispatcher. The scanner validates UTF-8, rejects duplicate decoded object keys (including escaped-equivalent spellings), recursively visits nested objects and arrays, enforces the 128-level nesting ceiling, and requires full input consumption before constructing `serde_json::Value` or any protocol DTO.
+- Applied the scanner before protocol-version dispatch and to every subsequent frame. Both initial hello and follow-up frames in protocol 2.1 therefore fail-stop before request-ID extraction, DTO deserialization, or response generation when the parser rejects the frame. Protocol 2.0 uses the same shared pre-parser.
+- Integrated the resource limits from PR #192: at most 4,096 members in any one object and at most 16,384 object members total per frame. Checked arithmetic prevents counter overflow. Each object's duplicate-key set is local, so equal names in distinct sibling objects or separate array objects remain valid.
+- Added parser unit tests for ordinary and escaped-equivalent duplicate keys, nested duplicates, sibling/array positive controls, excessive nesting, trailing input, exact per-object and total-member boundaries, and limit-plus-one rejection.
+- Added actual v2.1 sidecar subprocess tests for duplicate and escaped-equivalent hello keys, duplicate follow-up envelope keys, duplicate nested action keys, and an over-budget hello rejected before DTO construction.
+- Parser errors retain their detailed cause in stderr diagnostics; no request-correlated response is emitted for rejected frames.
+
+### Validation and remaining gates
+
+Exact-head Rust Core Tests, Contract Validation and TypeScript CI are pending for this integration branch. Prior PR #192 runs are historical validation for its own parser-budget branch, not validation of this combined v2.1 stack. PR #178/#192 remain draft/open and diverged from their live parent ancestry; this integration branch does not merge or close either parent. Independent security review is still required. No approval, write, patch-apply or command capability is added by this parser integration.
+
+
+### Validation refresh — 2026-12-06 (supersedes the pending-validation note above)
+
+- Exact PR #196 head `01e67d7940e61c2eaf4998812109e9fe94393063` passed Rust Core Tests [run #47626242562](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47626242562), all 9/9 configured platform jobs: Ubuntu 22.04, Ubuntu 24.04, Ubuntu 26.04, macOS 15, macOS 15 Intel, macOS 26, macOS 26 Intel, Windows 2022 and Windows 2025.
+- Exact-head Contract Validation [run #47626242604](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47626242604) passed.
+- No TypeScript CI run was returned for this Rust dispatcher, Rust test and security-documentation change; TypeScript validation is not claimed.
+- The earlier integration blocker in section 9 is now implemented on this descendant branch: the common pre-dispatch parser applies to the first hello and all subsequent v2.1 frames before Value/DTO construction, and its member/depth/frame limits and actual sidecar tests are recorded above. Treat the earlier wording as historical state on the pre-integration #151/#195 base, not the state of PR #196.
+- PR #196 remains draft/open. Its own source and exact-head CI gates are satisfied, but independent security review and parent-stack ancestry reconciliation remain outstanding. PR #178 is 6 ahead / 11 behind live parent `build/authority-native-artifact-matrix` and diverged; PR #192 is 3 ahead / 0 behind PR #178. No merge/close or branch cleanup is authorized by this validation result.
+
+
+## Scoped review results — PR #195 fail-stop contract and PR #196 parser integration — 2026-12-06
+
+### PR #195 fail-stop lifecycle review
+
+Reviewed PR #195 exact head `7293cbf8f31137babd39ba4d9be76e8d406d1e28`, including its subprocess tests and fail-stop contract. No blocking defect was found in the scoped test/documentation changes. The tests exercise unknown message type, malformed JSON without correlated response, duplicate request ID rejection, and terminal shutdown with queued later frames ignored. Valid operational denials remain distinguished from process-fatal framing/parser/session-integrity failures.
+
+PR #195 explicitly documents that its own base does not yet reject duplicate raw JSON keys before Value construction. That is a real integration prerequisite and is not satisfied by PR #195 alone. Its standalone Contract Validation #47625903393 passed; standalone Rust Core Tests #47625903271 was cancelled on several matrix jobs and is not a complete matrix pass. The direct child PR #196 is based on this exact PR #195 head and its combined exact-head Rust Core Tests #47626880758 passed all 9/9 configured Linux/macOS/Windows jobs, with Contract Validation #47626880732 passed. This descendant evidence covers the combined stack, while the standalone PR #195 cancellation remains recorded. PR #195 is 4 ahead / 0 behind its declared base; no independent review submission or inline thread exists.
+
+### PR #196 bounded raw JSON parser review
+
+Reviewed PR #196 exact head `83b978698c2d791b14412a514d7b2e22233d1c60`, including `authority_v2.rs`, `sidecar_stdio.rs` and this design record. No blocking source defect was found in the scoped parser integration.
+
+- The first frame is scanned before protocol-version dispatch, Value materialization, request-ID extraction or DTO construction.
+- Subsequent frames in both protocol v2.0 and v2.1 use the same strict scanner; v2.1 follow-up frames are checked before dispatch/correlation.
+- Duplicate keys are compared after JSON escape decoding, including nested object/array locations. Equal keys in sibling objects remain valid.
+- Checked counters enforce 4,096 members per object and 16,384 total members per frame; the scanner also enforces 128 nesting levels and full input consumption.
+- The frame reader enforces the 12 MiB bound and rejects blank or unterminated frames.
+- Unit and subprocess coverage includes duplicate/escaped-equivalent keys, nested duplicates, sibling/array positive controls, nesting, trailing input, exact and over member limits, duplicate hello/envelope/action keys and over-budget v2.1 hello.
+
+Exact PR #196 head Rust Core Tests #47626880758 passed all 9/9 configured Linux/macOS/Windows jobs; Contract Validation #47626880732 passed. No TypeScript CI result is claimed for this Rust-only parser integration. PR #196 is 6 ahead / 0 behind its declared PR #195 base and GitHub reports mergeable=true. No independent review approval or inline thread is present. PR #178 and #192 ancestry/review gates remain separate; no merge, close or retarget is implied.
+
+Both scoped reviews and their limitations were recorded in the corresponding PR discussions. These reviews do not constitute independent security acceptance, authenticated human approval or authorization to enable privileged operations.
+
+
+## Follow-up hardening — total JSON array-element budget in protocol v2.1 — 2026-12-06
+
+A resource review found that the parser's object-member limits did not constrain array elements. A 12 MiB frame can contain a very large array of small primitive values; while the duplicate-key visitor itself does not materialize the array, the second `serde_json::Value` parse could allocate a large vector. This left an input-amplification path in the v2.1 dispatcher.
+
+Added `MAX_JSON_TOTAL_ARRAY_ELEMENTS = 16,384` per frame, shared across nested arrays using the existing visitor state. Checked arithmetic rejects the frame when the total would exceed the limit. Existing per-object (4,096), total object-member (16,384), nesting (128) and raw-frame (12 MiB) limits remain in place.
+
+Added nested-array exact-boundary regressions: an outer array plus two inner arrays totaling 16,384 elements is accepted; a total of 16,385 is rejected. The scanner still runs before Value construction, request-ID extraction and v2.1 dispatch.
+
+Implementation commit: `7e3040c7bdd0b30fadeafd65df2b4e43ad33947e`. Exact-head Rust Core Tests and Contract Validation are pending. The earlier PR #196 source-head runs do not validate this new array-budget follow-up. Keep PR draft/open until exact-head validation, independent security review and parent-stack reconciliation complete.
+
+
+### Exact-head validation refresh — PR #196 v2.1 parser array budget — 2026-12-06
+
+The latest PR #196 head `41753ffbc40e39b4fcb8d37e79bb73ed449030b1` (array-budget source `7e3040c7bdd0b30fadeafd65df2b4e43ad33947e`) passed its exact-head workflows:
+- Rust Core Tests [#47632415389](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632415389): 9/9 Ubuntu/Windows/macOS jobs passed.
+- Contract Validation [#47632415376](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47632415376): passed.
+
+The nested-array exact/over budget regressions are included in this exact source head. PR #196 remains draft pending independent security review and PR #195 stack/parent ancestry review; PR #178/#192 remain separate parent gates. No privileged capability is added.
+
+## Current-head scoped review refresh — PR #196 (2026-12-07)
+
+Reviewed current head `8d5b708fc705dda606571b08d8d978a5fd93d535`, including the shared dispatcher parser, v2.0/v2.1 call paths, parser unit tests and v2.1 subprocess tests.
+
+- The initial frame is scanned before protocol-version dispatch, request-ID extraction, Value materialization and DTO construction.
+- Subsequent frames for both v2.0 and v2.1 use the same raw-frame parser.
+- Duplicate keys are compared after JSON escape decoding; nested arrays/objects are traversed; the scanner enforces 128 nesting levels, 4,096 members per object, 16,384 total object members and 16,384 total array elements with checked arithmetic.
+- Full input consumption and the 12 MiB frame bound remain enforced. Tests cover escaped duplicates, nested action duplicates, sibling/array positive controls, exact/over budgets and fail-stop subprocess behavior.
+- Exact current-head Rust Core Tests passed all nine platform jobs and Contract Validation passed. No TypeScript CI result is claimed for this Rust-only change.
+- No formal review submission, inline thread or independent security approval is present. PR #196 remains draft/open pending independent review and parent-stack ancestry reconciliation.
+
+Scoped review comment #7473525950 records the result. No approval, write, patch application or command capability is enabled by this parser integration.
+
+## Current-head scoped review refresh — PR #196 bounded raw-frame parser — 2026-12-07
+
+Reviewed the current PR metadata head `fbe72fb23eda8c94a2f0e8ab0f62aeeca7759324` and the complete parser integration diff across the shared authority dispatcher, v2.1 subprocess tests and this design record.
+
+- The initial frame is passed through the bounded raw-frame parser before protocol-version dispatch, request-ID extraction, `serde_json::Value` materialization and DTO construction.
+- Subsequent v2.0 and v2.1 frames use the same parser before dispatch/correlation.
+- Duplicate object keys are compared after JSON escape decoding; nested arrays/objects are traversed; object duplicate sets remain object-local.
+- The scanner enforces depth 128, 4,096 members per object, 16,384 total object members and 16,384 total array elements per frame with checked increments, and rejects trailing input. The frame reader retains the 12 MiB bound.
+- Tests cover escaped-equivalent duplicates, nested duplicate action keys, sibling/array positive controls, exact/over resource budgets, and v2.1 subprocess fail-stop behavior without an operational response for malformed frames.
+- No blocking defect was confirmed in this scoped source review. No protocol capability is added by this parser change.
+
+### Exact-head validation and integration
+- Exact current-head Rust Core Tests and Contract Validation were observed running at the time of this review; GitHub check-run records were pending, not passed. Recheck the exact SHA before treating validation as complete.
+- PR #196 is 11 commits ahead / 0 behind its declared PR #195 base `7293cbf8f31137babd39ba4d9be76e8d406d1e28`; GitHub reports mergeable=true. This is clean relative to its declared parent, not proof of final integration into `main`.
+- No independent security approval or inline review thread is recorded. Keep draft/open pending exact-head CI completion, independent security review and final parent-stack audit.
+
+This is a scoped source review only; it does not authenticate approval, authorize writes, apply patches or enable command execution.
+
+
+
+## Current-head scoped code review — PR #196 raw-frame parser integration — 2026-12-07
+
+Reviewed exact PR #196 head `b605d06b051d2472fe4996fce4b66e4c69fb3963`, including the complete three-file diff in `authority_v2.rs`, `sidecar_stdio.rs` and this design record.
+
+- The shared parser is invoked on the first frame before protocol-version dispatch, Value construction, request-ID extraction or DTO deserialization. Both v2.0 and v2.1 follow-up frames pass through the same parser before dispatch.
+- The `DeserializeSeed` visitor rejects duplicate decoded keys (including escaped-equivalent spellings), traverses nested objects and arrays, and keeps duplicate sets scoped to each object. Sibling objects and separate array objects can validly reuse key names.
+- Resource checks use checked increments: depth 128, 4,096 members/object, 16,384 total object members/frame and 16,384 total array elements/frame. Full input consumption is required; the existing frame reader retains the 12 MiB bound.
+- Tests cover duplicate and escaped-equivalent keys, nested object/array duplicates, sibling/array positive controls, depth and trailing-input rejection, exact/over object and total-member budgets, exact/over array budget, and real v2.1 subprocess fail-stop behavior for malformed hello/envelope/action and over-budget hello.
+- Review found no blocking defect in this scoped diff. One implementation nuance: array-element accounting increments after parsing each element, so the first over-budget element is traversed before rejection. Traversal remains bounded by the 12 MiB frame cap, depth limit and object/member limits, and no Value is constructed during the scanner pass; this is not treated as a blocker.
+- Exact-head Rust Core Tests [#47761873064](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47761873064) passed all nine configured Ubuntu/Windows/macOS jobs; Contract Validation [#47761873048](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47761873048) passed. No TypeScript CI run was returned or claimed for this Rust dispatcher/parser change.
+- Declared-base compare to PR #195 head `7293cbf8f31137babd39ba4d9be76e8d406d1e28` is 12 ahead / 0 behind with matching merge base. This establishes child-to-parent ancestry only; PR #178/#192 parent-stack reconciliation and integration into main remain separate.
+- Formal review submissions and inline review threads are empty. This is a scoped review, not independent security approval.
+
+**Disposition:** PR #196 remains draft/open pending independent security review and parent-stack reconciliation. The parser change adds no approval, write, patch-apply or command capability. Do not merge/close PR #178/#192 or retarget parent branches based on this review.
