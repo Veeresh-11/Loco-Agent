@@ -1966,11 +1966,11 @@ These four remaining refs are the next targeted branch reviews. They are not the
 
 ### PR #193 — pre-acquisition snapshot freshness
 
-- Latest live PR head after review-document updates: `8f7dd35ac0f38e0e18eaf3b3c8b0b3e18689c7a8` (draft/open; GitHub currently reports mergeable=false).
+- Latest live PR head after review-document updates: `8f7dd35ac0f38e0e18eaf3b3c8b0b3e18689c7a8` (draft/open; GitHub currently reports mergeable=true).
 - The production-source review remains based on code head `013a10912977e646099fca3133e8a3328958c0e4`; later commits through `8f7dd35` changed only `docs/security/APPROVAL_TRUST_BOUNDARY.md`. The Linux, macOS and Windows adapter source is unchanged. The complete PR diff against declared base `7477b4146be22b75d39c5096d22256018710b4a0` is still the three native adapter files plus that trust-boundary document. No test file is changed.
 - Source-head validation on `955af991fdd604d5d411721a508317848cf21c97`: Contract Validation [#47762505481](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47762505481) passed and Rust Core Tests [#47762505530](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47762505530) passed all 9/9 configured jobs.
 - Documentation successor `aac4834bbd22d12961dde99b7179e2aeac5d624f`: Contract Validation run [#47764524065](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47764524065) passed; Rust Core Tests run [#47764523977](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47764523977) had 4 of 9 jobs completed successfully and 5 still in progress at last inspection. These are runs for `aac4834`, not the latest head.
-- Latest documentation-only head `8f7dd35ac0f38e0e18eaf3b3c8b0b3e18689c7a8` has no pull_request or push workflow runs returned by exact-SHA lookup. Do not claim CI green on this current head. The latest document-only change does not alter adapter code, but exact-head CI remains pending/unobserved.
+- Latest documentation-only head `8f7dd35ac0f38e0e18eaf3b3c8b0b3e18689c7a8` has exact-SHA pull_request runs now queued/in progress: Contract Validation [#47764612628](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47764612628) and Rust Core Tests [#47764612570](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47764612570). No conclusion is available yet; do not claim CI green on this current head. The latest document-only change does not alter adapter code.
 - Declared-base compare is 8 commits ahead / 0 behind with merge base equal to the declared base. This confirms linear ancestry against the declared parent only; it is not integration into main or parent-stack acceptance.
 - No formal review submissions or inline review threads were returned. Independent security review remains outstanding.
 - Scoped source review found no blocking production defect: all three native adapters capture the shared process-monotonic timestamp at the start of `capture()` and pass it to `CapturedWorkspaceSnapshot::new_at`.
@@ -1989,7 +1989,7 @@ These four remaining refs are the next targeted branch reviews. They are not the
 
 1. **PR #183:** reconcile exact-head Rust Core Tests and Contract Validation; no exact-head workflow run is visible and no dispatch action is available here.
 2. **PR #182 and #177:** obtain exact-head CI and reconcile ancestry.
-3. **PR #193:** add the deterministic native acquisition-latency regression; source-head code is reviewed and CI green on `955af991`, but latest docs-only head `8f7dd35` has no exact-SHA run and no adapter timing regression exists.
+3. **PR #193:** add the deterministic native acquisition-latency regression; source-head code is reviewed and CI green on `955af991`, but latest docs-only head `8f7dd35` has Contract Validation and Rust Core Tests in progress, and no adapter timing regression exists.
 4. **PR #198:** resolve process-epoch/session binding and monotonic-versus-wall-clock semantics before runtime implementation.
 5. Complete independent native security review and parent-stack reconciliation for #112/#113/#114/#117/#118, #194/#195/#196/#197 and #178/#192.
 6. Add the macOS bulk attribute-layout regression and resolve the Windows `OBJ_DONT_REPARSE` user-mode contract ambiguity.
