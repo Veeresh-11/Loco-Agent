@@ -1629,3 +1629,10 @@ The earlier execution note incorrectly described the `read_file_variant` / `run_
 
 **Execution result:** PR #192 scoped source review completed with no blocker confirmed; its implementation CI evidence is valid for the code head, with documentation-only commits afterward. PR #196 scoped source review completed with no blocker confirmed; exact-head Rust/Contract CI was still running at review time. Current branch inventory is 200 unique branches with seven new ledger entries. **All branches reviewed: NO.** No PR was merged/closed, no branch deleted, and no privileged capability was enabled.
 
+### Validation refresh — PR #196 exact current head and branch-ref reconciliation — 2026-12-07
+- The PR #196 documentation review was committed on its branch as `b605d06b051d2472fe4996fce4b66e4c69fb3963`; the live branch ref now resolves to that same SHA and PR #196 metadata also reports that head. This resolves the earlier temporary mismatch between the branch API snapshot (`8d5b708...`) and PR metadata (`fbe72fb...`).
+- The earlier exact-head attempt on `fbe72fb23eda8c94a2f0e8ab0f62aeeca7759324` did not complete cleanly: Contract Validation and several Rust matrix jobs were cancelled; some Linux/macOS jobs succeeded and one macOS Intel job was still in progress. Do not count that attempt as a complete matrix pass.
+- Fresh workflows have started on the current head `b605d06b051d2472fe4996fce4b66e4c69fb3963`: Rust Core Tests is queued and Contract Validation is in progress. Nine Rust platform jobs are queued; the validator is in progress. GitGuardian passed. Exact-head functional CI remains pending.
+- Updated branch ledger head for `fix/v21-raw-json-parser-integration` to `b605d06b051d2472fe4996fce4b66e4c69fb3963`. PR #196 remains draft/open; GitHub currently reports mergeable=true against its declared PR #195 parent.
+- **Next action:** recheck both workflows on this exact SHA; if any platform job is cancelled, rerun the cancelled jobs and require all 9/9 Rust jobs plus Contract Validation to succeed before marking validation complete.
+
