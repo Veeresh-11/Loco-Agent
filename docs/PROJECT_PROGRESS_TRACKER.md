@@ -3515,7 +3515,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - **All branches reviewed: NO.** Existing coding-review notes cover scoped PRs/branches only. Every branch must be reconciled to its current head SHA, unique commits and dependency ancestry; stale historical review entries do not count as review of a changed head.
 - The full 186-name live inventory is recorded below so the coding-review backlog can be reconciled without relying on old 169/179 snapshots. This is an inventory only: it does not assert that each listed branch is unreviewed, nor does it grant review credit. Mark a branch reviewed only when its current head and unique changes have been inspected and the result is recorded.
 
-#### Live branch inventory (200)
+#### Live branch inventory (201)
 - `architecture/action-contracts` — reconcile current head/review record
 - `architecture/polyglot-foundation` — reconcile current head/review record
 - `build/authority-native-artifact-matrix` — reconcile current head/review record
@@ -3717,6 +3717,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `integration/approval-sqlite-bounds-reconciled` — pending exact-head SQLite bounds/locking integration review and ancestry reconciliation
 - `integration/security-decision-contract-resolved` — pending exact-head security-decision contract integration review and ancestry reconciliation
 
+- `test/windows-volume-mountpoint-coverage` — pending exact-head source review, resolver/mounted-folder behavior, CI and ancestry reconciliation
 ### Next task
 1. Poll #47473956225 and #47473956178 until both conclude; inspect Windows job steps and fixture cleanup specifically. If any failure occurs, fix on the PR branch and rerun against the resulting exact head.
 2. Once #52 is validated, resume the dependent Windows snapshot adapter work at PR #53. Its current head `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2` has no CI runs returned and still needs #52's handle-bound NTFS admission reconciled into its own tree, plus exact-head FILE_ID_INFO validation and mounted-folder coverage.
@@ -7059,8 +7060,8 @@ Compared both parser branches and the live parent from their common merge base 4
 - PR #52 remains open/draft; no merge, close, branch deletion or capability promotion.
 
 ### Live branch census and coding-review register reconciliation
-- Re-enumerated both live GitHub branch-search pages: **200 unique live branches** (100 + 100; second-page cursor `MjAw` indicates the search is paginated and the 200 returned names are the current snapshot).
-- Compared the 200 live names against the tracker's last explicit inventory of 186: **15 live branch names were missing** and **1 old inventory name is stale** (`test/windows-volume-mountpoint-coverage`). Updated the existing inventory/register in place: title now 200, removed the stale branch row, and added all 15 missing branches with pending review scopes. Result: 200 live names represented, 0 missing, 0 stale in this snapshot.
+- Re-enumerated both live GitHub branch-search pages: **201 unique live branches** (100 + 100 + 1; a third-page fetch confirmed `test/windows-volume-mountpoint-coverage`, and a fourth-page fetch returned no additional branches).
+- Compared the 201 live names against the tracker's last explicit inventory of 186: **15 live branch names were missing**; the prior apparent stale row (`test/windows-volume-mountpoint-coverage`) was confirmed live on page 3. Updated the existing inventory/register in place: title now 201, restored that branch row, and added all 15 missing branches with pending review scopes. Result: 201 live names represented, 0 missing, 0 stale in this snapshot.
 - Added pending review descriptions for workflow hardening, runtime freshness and handle-relative write design, approval lifecycle, native fixture cleanup, protocol v2.1 parser/resource-budget work, snapshot freshness, Windows ABI workflow, and approval/security-decision integration branches.
 - **All branches reviewed: NO.** The 200-name register is inventory coverage only. Many branches still require exact-current-head source review, unique-commit/ancestry analysis, applicable exact-head CI and independent security review. Do not mark a branch reviewed solely because it has a row or a historical PR review.
 - No PRs merged/closed and no branches deleted during this execution.
@@ -7068,4 +7069,4 @@ Compared both parser branches and the live parent from their common merge base 4
 ### Next task
 1. Continue in dependency order with PR #53 / `security/windows-bounded-file-snapshot`: re-fetch exact live head and base, review the complete unique source diff, verify that the PR's own ancestry/tree includes the current NTFS-only trusted-root and architecture/ABI gates, inspect final-file open/read bounds, identity/digest construction, metadata mutation checks, mounted-folder behavior, exact-head Windows/Ubuntu/macOS CI, ancestry and review threads.
 2. Do not accept PR #53 while inherited root/FFI gates are absent or unresolved; keep snapshot capture disabled until independent Windows-native review and adversarial tests pass.
-3. Continue the 200-branch coding-review register; schedule the final secondary audit only after implementation and scoped reviews are complete. Preserve **All branches reviewed: NO** until every live branch has current-head source, ancestry, CI-applicability and independent-security evidence.
+3. Continue the 201-branch coding-review register; schedule the final secondary audit only after implementation and scoped reviews are complete. Preserve **All branches reviewed: NO** until every live branch has current-head source, ancestry, CI-applicability and independent-security evidence.
