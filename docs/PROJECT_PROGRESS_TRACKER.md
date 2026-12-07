@@ -3717,7 +3717,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `integration/approval-sqlite-bounds-reconciled` — pending exact-head SQLite bounds/locking integration review and ancestry reconciliation
 - `integration/security-decision-contract-resolved` — pending exact-head security-decision contract integration review and ancestry reconciliation
 
-- `test/windows-volume-mountpoint-coverage` — pending exact-head source review, resolver/mounted-folder behavior, CI and ancestry reconciliation
+- `test/windows-volume-mountpoint-coverage` — PR #60 current head `9cdea67da8f5331254fec2141458a36c4c6a152b`; source blob `80f81429812c433ba4e650b1135eb289aa7c4b7b`; reviewed 19-line lexical admission test: rejects ordinary DOS/mounted-folder paths, extended drive-letter namespace and UNC strings as trusted volume-GUID roots; no exact-head CI runs; compare with PR #59 live head `36f6ee94a76176da57b10453ae28218340b0344b` diverged 8 ahead/7 behind at merge base `f2e5c0a27ec6cad8a1039a7e4477615d61720718`; no formal reviews; scoped lexical test source appears correct but is not a real mounted-folder fixture and does not test absent product resolver wiring; privileged two-volume resolver/adapter test remains required
 ### Next task
 1. Poll #47473956225 and #47473956178 until both conclude; inspect Windows job steps and fixture cleanup specifically. If any failure occurs, fix on the PR branch and rerun against the resulting exact head.
 2. Once #52 is validated, resume the dependent Windows snapshot adapter work at PR #53. Its current head `5a6e3267fc572ede0dcaca8175a7932dfa3e3ca2` has no CI runs returned and still needs #52's handle-bound NTFS admission reconciled into its own tree, plus exact-head FILE_ID_INFO validation and mounted-folder coverage.
@@ -7569,3 +7569,17 @@ Scoped test review complete; changes required before acceptance. Keep PR #57 dra
 
 
 - **PR #59 head reconciliation:** latest branch head `36f6ee94a76176da57b10453ae28218340b0344b` is documentation-only; reviewed source remains at `cb1abd47e7d64d59e2bf40784ed9e3d6e09daefc`. No CI evidence is attributed to the documentation successor.
+
+
+## Execution update — 2026-12-07: PR #60 Windows volume-root admission current-head review
+
+- Re-fetched PR #60 at current head `9cdea67da8f5331254fec2141458a36c4c6a152b`; source blob `80f81429812c433ba4e650b1135eb289aa7c4b7b`. Reviewed the complete 19-line source test addition.
+- The test passes a normal temporary DOS directory path to `WindowsWorkspaceRoot::open` and requires `InvalidVolumeGuidRoot`; it also rejects extended drive-letter namespace and UNC forms from the canonical volume-GUID root parser. This is a narrow lexical admission test and its assertions match the stated API boundary.
+- **Scope limitation remains:** `tempfile::tempdir()` is not a mounted-folder volume mount point. The test does not provision a second volume, call a product path-to-volume resolver, or exercise the selected-root policy through the actual product resolver/adapter integration. Existing project review notes say that resolver/wiring is absent in the inspected product modules; do not claim this PR closes the real mounted-folder boundary.
+- Exact-head Rust Core Tests and Contract Validation lookups for `9cdea67da8f5331254fec2141458a36c4c6a152b` returned no runs. No CI pass is claimed.
+- Against latest PR #59 head `36f6ee94a76176da57b10453ae28218340b0344b`, PR #60 is diverged 8 ahead / 7 behind at merge base `f2e5c0a27ec6cad8a1039a7e4477615d61720718`; GitHub reports non-mergeable. No formal reviews or inline threads exist.
+- **Disposition:** scoped lexical source review complete; integration/security acceptance blocked pending a defined selected-mounted-root policy, actual resolver/adapter wiring, privileged two-volume Windows test, exact-head CI, ancestry audit and independent review.
+
+### Branch review status
+- Last full live census: 201 unique branches; tracker inventory: 201 unique rows; zero missing and zero stale.
+- **All branches reviewed: NO.** Inventory coverage is complete; current-head source/ancestry/CI/independent review remains incomplete across the rest of the repository.
