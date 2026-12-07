@@ -75,3 +75,14 @@ Reviewed the exact unique source commit at branch head bf2d918a761f8b2ef5f933166
 
 Disposition: scoped source delta reviewed with no blocker confirmed; keep the branch unmerged pending a parser-layout regression, complete exact-head CI, reconciliation with the 17-commit-ahead related branch and independent macOS filesystem security review. This does not establish firmlink-safe resolution beyond the tested macOS configurations or grant filesystem write authority.
 
+
+
+## Current-live-head review refresh — macOS bulk attribute layout — 2026-12-07
+
+- Re-fetched branch head `2ce95f0227b65dfa18b14a6707bba472eafbf0ff`. Its unique delta from source head `bf2d918a761f8b2ef5f93316674f293a63046e80` is documentation-only; `core/loco-core/src/macos_snapshot_adapter.rs` is byte-identical at both refs (blob `42408969f0bd417be02c6dc8d7d4c5fc33e3bf13`).
+- Re-reviewed the source commit `bf2d918...`: removes unsupported `ATTR_CMN_ERROR` from the `getattrlistbulk` request and removes the corresponding per-record 4-byte parse. The requested layout retains `ATTR_CMN_RETURNED_ATTRS`, `ATTR_CMN_NAME`, `ATTR_CMN_FLAGS`, and `ATTR_CMNEXT_NOFIRMLINKPATH`; parser checks record boundaries, returned-attribute presence for the matching entry, bounded attrreference offsets/lengths, NUL termination and absolute path. No blocking defect was confirmed in this narrow delta.
+- No test file changed. There is no dedicated regression that validates the exact libc-supported returned-attribute record layout or malformed/missing-attribute cases after this layout change. This remains a test-coverage gap, not a confirmed production defect.
+- Exact source-head Rust Core Tests [#45343261011](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45343261011) and Contract Validation [#45343261012](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45343261012) were cancelled. No passing CI is claimed. Current documentation-only head has no associated functional workflow run.
+- The branch is one commit ahead / zero behind immediate parent `bf2d918...`, but 17 commits behind related branch `feat/macos-bulk-firmlink-preflight`; the related branch comparison is diverged. No matching PR or independent review is present. It is not an integration candidate until ancestry is reconciled and the parser-layout test/CI gates pass.
+
+**Disposition:** scoped exact-live-head delta/source review complete with no blocking defect confirmed in the reviewed code change; keep branch unmerged pending a dedicated parser-layout regression, successful exact-source-head CI, reconciliation with the related 17-commit-ahead branch and independent macOS filesystem security review. This does not resolve the separate PR #54 retained-descriptor rename-out confinement finding and does not authorize security-sensitive macOS snapshot use.
