@@ -104,3 +104,33 @@ Never log paths, contents, challenge IDs, handles or raw storage errors. Do not 
 7. Keep privileged operations disabled and obtain independent security review.
 
 **Acceptance criterion:** a 2.1 client can issue and consume a short-lived, single-use binding challenge tied to an exact action and fresh Rust-owned capture; revocation/restart invalidates it; no human-approval claim or privileged operation is enabled.
+
+## TypeScript v2.1 binding-action mutation-window review and remediation — 2026-12-07
+
+### Finding on rebased client branch
+Review of the current impl/authority-approval-protocol-v21-rebased branch found a time-of-check/time-of-use gap in both TypeScript binding methods:
+
+- issueBindingChallenge() validated the caller-owned BindingAction synchronously, then passed the same mutable object to request(). If the sidecar was not started, request() awaited process startup and the protocol 2.1 handshake before JSON serialization.
+- consumeBindingChallenge() had the same reference-lifetime problem; even on an already-started client, request() crosses an asynchronous boundary before exchange() serializes the request.
+- A caller could mutate path, patch, expectedTargetSha256 or maxBytes after validation but before dispatch, causing the sidecar to bind/consume a different action from the one the caller validated.
+
+This is a real TOCTOU gap in the client request boundary, not a Rust-side authority bypass: Rust still computes action/snapshot digests from the received DTO. The parent client nevertheless must ensure the bytes it sends are the exact action it validated.
+
+### Remediation committed
+- Added snapshotBindingAction(), which synchronously accepts only plain objects with the exact allowed own keys and enumerable data properties; rejects accessors, symbols, unknown keys and unsupported prototypes; validates all field types/bounds; and returns a fresh frozen action object.
+- Both issueBindingChallenge() and consumeBindingChallenge() now send this immutable value snapshot, never the caller-owned object.
+- Added a deterministic cold-start test that holds the hello response, mutates the original issue action, releases the handshake, and asserts the original validated action is sent.
+- The same regression mutates the consume action immediately after invocation and asserts the original snapshot is sent on the warm connection.
+- Corrected the fake child's held-hello release to emit an actual newline-terminated frame.
+
+### Exact-head and integration status
+- Reviewed implementation change: 4c171498fd814a604f68380469fb606d84119a1c.
+- Mutation-window regression: 723af2e6301a7cfedba7d7a31d4eeda9793a10dc.
+- Held-hello fixture correction: 3fdf6b9a72b6ea8fec465724eafd112ab3dd619a (current branch head at review).
+- Current branch head is 3 commits ahead / 0 behind the review base 8f5bdc351896962d052058353cdf33acf88e1aa5. Relative to impl/authority-approval-protocol-v21, it is 3 ahead / 8 behind and diverged; relative to the artifact-matrix parent it is 23 ahead / 36 behind and diverged. Do not create/merge a PR until the parent stack is reconciled.
+- No exact-head GitHub Actions checks or workflow runs are present for the current head. This branch has no matching PR, so the PR-triggered TypeScript workflow has not run. Compile, Jest and lint remain unverified.
+- The branch's existing test file contains protocol 2.1 happy-path and validation tests, but the new deterministic mutation-window regression is the newly added coverage.
+- No independent security review is present.
+
+Disposition: scoped TOCTOU finding fixed and regression committed; keep branch open and unmerged pending TypeScript Node 20/22 compile/Jest/lint, parent-stack reconciliation and independent security review. This is client-side action snapshot integrity only; it does not create human approval, authorization, trusted time or privileged execution.
+
