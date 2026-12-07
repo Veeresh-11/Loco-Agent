@@ -174,3 +174,26 @@ Earlier implementation findings about handle-bound NTFS admission, selected moun
 ### Disposition
 
 **Scoped review complete; security acceptance blocked.** Keep PR #52 open/draft. Do not merge or promote the prototype into a security-sensitive capture path until the architecture/ABI and IOSB gates are resolved, independent Windows-native review is recorded, and the downstream final-file snapshot adapter is accepted. No code was changed in this review pass.
+
+
+## Current-head execution review — PR #52 — 2026-12-07 refresh
+
+Reviewed current PR head `e211123ac9ec4146f2288a502393a7d0f6aeb36a` and its five changed paths: Windows Rust root-handle prototype, module registration, target-specific dependency, native CI VHDX fixture, and this security note.
+
+### Confirmed current behavior
+- Filesystem admission uses `GetVolumeInformationByHandleW` against the opened root/descendant handles and allows NTFS only; invalid/query-error/unsupported results fail closed.
+- Traversal opens one component at a time with `NtCreateFile` relative to retained parent handles, requests `OBJ_DONT_REPARSE`, then checks the opened handle for directory/reparse/volume identity. Descendant directory handles deny delete sharing.
+- Windows CI creates a secondary NTFS VHDX, invokes `rejects_selected_workspace_that_is_itself_a_volume_mount_point_root`, and detaches/cleans the fixture.
+
+### Exact-head CI
+- Contract Validation [#47815763006](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815763006): passed.
+- Rust Core Tests [#47815763306](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815763306): overall failure because macOS was cancelled; Ubuntu and Windows succeeded. The Windows job completed VHDX setup, core tests, selected-mounted-root rejection and detach/cleanup successfully. Do not report the whole matrix as green.
+
+### Residual gates
+1. The branch still contains hand-written `repr(C)` native FFI structures with no local layout assertions or compile-time architecture gate. Pin support to the tested x64 target and assert size/alignment/offsets or consume independently validated SDK-derived declarations.
+2. `IO_STATUS_BLOCK` is populated but its `Status` and `Information` values are ignored. Define the expected `FILE_OPEN` contract and validate returned IOSB consistently with NTSTATUS; add failure-closed tests via an isolated wrapper where practical.
+3. Only an author-associated COMMENT review exists; no independent approval or inline review threads. Independent Windows-native ABI/FFI review is mandatory.
+4. This module only acquires directory handles. It still does not provide final-file reads, byte bounds, hashing, mutation checks or snapshot construction. Windows snapshot capture remains unavailable.
+5. Do not expand support claims beyond the tested hosted Windows runner and NTFS VHDX fixture.
+
+**Disposition:** scoped current-head review recorded; acceptance blocked by cancelled macOS matrix leg, FFI/IOSB gates, independent review, and missing file-snapshot capability. Keep PR #52 draft/open. No merge or runtime capability promotion.
