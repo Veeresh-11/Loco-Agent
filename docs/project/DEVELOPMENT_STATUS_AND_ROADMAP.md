@@ -327,3 +327,8 @@ PR #68 exact-head commit `b15e48ec836b7713e90d461f00d2010544265d44` passed Rust 
 PR #69 adds a macOS-only CI fixture that creates and mounts a separate APFS sparse disk image beneath a temporary workspace. A dedicated ignored native test verifies that both workspace and mounted volume report APFS, that their device identities differ, and that the macOS adapter rejects capture through the nested mount. The test is invoked explicitly by the macOS workflow after the ordinary cross-platform unit-test step. It is not silently skipped when the fixture is unavailable: fixture setup or the dedicated test fails the macOS job.
 
 This exercises a distinct nested APFS volume on the hosted macOS runner. It does not prove firmlink semantics, HFS+ behavior, network/removable filesystem behavior, or all APFS mount configurations. The workflow's detach step is best-effort cleanup on the ephemeral runner; native results must be recorded from the exact PR head before claiming the mount assertion passed.
+
+
+## PR #69 cleanup hardening follow-up — 2026-12-07
+
+The nested APFS fixture cleanup previously ignored the detach result, could remove the sparse-image path while a mount remained, and unconditionally returned success. Workflow commit `4a2a5033b25d8b35188923f8a0cb8a89af87c570` changes cleanup to fail visibly on detach failure or residual mount, preserve the image for diagnostics, and remove the mountpoint/workspace/image only after the volume is confirmed detached. Exact-head Rust Core Tests and Contract Validation are pending for this workflow change; the earlier green runs validate only the previous cleanup logic. Keep PR #69 draft/open until the macOS job exercises the revised teardown.
