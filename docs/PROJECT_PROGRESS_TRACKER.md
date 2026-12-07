@@ -3610,7 +3610,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `security/glob-minimatch-node20-candidate` — reconcile current head/review record
 - `security/invalidate-approval-challenges-on-restart` — reconcile current head/review record
 - `security/isolate-vsce-node22-toolchain` — reconcile current head/review record
-- `security/linux-intermediate-directory-race-tests` — reconcile current head/review record
+- `security/linux-intermediate-directory-race-tests` — PR #55 current head `d7718ac5d874e0935c28774874835db4d32f25af`; reviewed deterministic 200-iteration two-channel symlink-install/capture/ack test, outside sentinel preservation and post-restore digest; production Linux adapter unchanged; exact-head Rust Core Tests `47785660880` passed Ubuntu/macOS/Windows and Contract Validation `47785661306` passed; PR open/draft, GitHub mergeable=true, but compare to PR #54 head `89ec2cc3d6aec7ec2115c990af8b29c3682529d5` is diverged 6 ahead/3 behind (merge base `a208428764504626de5abd02cf5658aaea172b0d`); no formal reviews/threads; test proves symlink-path rejection only, not macOS retained-descriptor rename-out or atomic snapshots
 - `security/linux-no-mount-crossing` — reconcile current head/review record
 - `security/linux-openat2-acquisition-design` — scoped design review complete; mount policy and deterministic race coverage remain open; independent review pending
 - `security/linux-openat2-snapshot-adapter` — scoped review complete; FIFO blocking defect remediated by #38/#39; stale identity by #36; best-effort mutation #40; mount boundary unresolved; independent review pending
@@ -3688,7 +3688,7 @@ No PR was merged/closed and no branch deleted in this execution. Windows writes,
 - `test/macos-diagnostic-c-record-fixtures` — reconcile current head/review record
 - `test/macos-firmlink-extended-bulk-evidence` — reconcile current head/review record
 - `test/macos-firmlink-volume-boundary` — reconcile current head/review record
-- `test/macos-intermediate-directory-swap-race` — reconcile current head/review record
+- `test/macos-intermediate-directory-swap-race` — PR #56 current head `0ca05b785b5d1d9bf3d64e8e656cd2ac6cf592a7`; reviewed deterministic two-channel test holds outside symlink installed during each of 200 capture attempts, requires `AcquisitionFailed`, checks outside sentinel and restored in-workspace digest; macOS production adapter unchanged; exact-head Rust Core Tests `47795813968` passed Ubuntu/macOS/Windows and Contract Validation `47795813937` passed; PR open/draft, mergeable=true, 9 ahead/0 behind PR #55 base `d7718ac5d874e0935c28774874835db4d32f25af`; no formal reviews/threads; test proves symlink rejection only and does not exercise moving an already-open intermediate descriptor outside the workspace
 - `test/macos-nested-apfs-mount-boundary` — PR #69 nested APFS sparse-image mount test reviewed at source head `b9159e4f41f4338c0386022f293743e41b45c94a`; exact-head Rust Core Tests #45185300748 and Contract Validation #45185300723 passed on prior workflow; cleanup flaw fixed at workflow commit `4a2a5033b25d8b35188923f8a0cb8a89af87c570` (fail visibly on detach failure/residual mount, preserve image, verify cleanup); latest PR head `63d7392d014630044312ccd6297a40cfab3d3407`; no exact-head CI on cleanup fix; current live PR #68 compare 9 ahead / 2 behind, diverged at `b15e48ec836b7713e90d461f00d2010544265d44`; independent macOS review pending; comment [#7482039124](https://github.com/Veeresh-11/Loco-Agent/pull/69#issuecomment-7482039124)
 - `test/macos-nested-firmlink-preflight` — reconcile current head/review record
 - `test/macos-nested-system-data-mappings` — reconcile current head/review record
@@ -7417,3 +7417,37 @@ Compared both parser branches and the live parent from their common merge base 4
 1. Continue the macOS/Linux platform boundary sequence by refreshing PR #55 and its dependent test PRs, then audit PR #56's synchronization test against the exact threat model. Do not mark the PR #54 rename-out issue resolved merely because a symlink-race test passes.
 2. Obtain the Windows failure details from run #47815098674 before treating PR #54 validation as complete; rerun after a concrete fix if needed.
 3. Continue the remaining 201-branch coding-review backlog and retain **All branches reviewed: NO** until each branch meets current-head source, ancestry, CI-applicability and independent-review requirements.
+
+
+## Execution update — 2026-12-07: PR #55 Linux symlink-swap test and PR #56 macOS symlink-swap test review
+
+### PR #55 — Linux deterministic intermediate symlink-swap test
+- Current head: `d7718ac5d874e0935c28774874835db4d32f25af`; source blob `fafb85c6dd02cf658bbe2279ee9afb5194659ef9`. Reviewed the full two-file PR diff and current Linux adapter test.
+- The production Linux adapter is unchanged. The added test uses a two-channel handshake: writer moves the real directory aside, installs an outside symlink, signals the reader, and keeps the symlink installed until the reader has attempted capture and acknowledged. Each of 200 attempts must return `AcquisitionFailed`; the test then verifies the outside sentinel and successful original in-workspace capture/digest after restoration.
+- Exact-head Rust Core Tests [#47785660880](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47785660880) passed Ubuntu, macOS and Windows. Exact-head Contract Validation [#47785661306](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47785661306) passed.
+- GitHub reports mergeable=true, but compare against current PR #54 head `89ec2cc3d6aec7ec2115c990af8b29c3682529d5` is diverged 6 ahead / 3 behind, merge base `a208428764504626de5abd02cf5658aaea172b0d`. Require a full unique-commit/tree audit before integration.
+- No formal review submissions or inline threads exist. Scoped test review found no new defect in the test's stated symlink-rejection scope. **Limit:** this does not test the macOS case where an already-open intermediate directory descriptor is moved outside the workspace; it is not proof of atomic snapshots or universal race resistance.
+
+### PR #56 — macOS deterministic intermediate symlink-swap test
+- Current head: `0ca05b785b5d1d9bf3d64e8e656cd2ac6cf592a7`; macOS source blob `533fd36f0f3003b958766d72d83599fc1cf2cac5`. Reviewed the complete three-file diff and current macOS adapter test.
+- The production macOS adapter is unchanged. The test holds an outside symlink at the intermediate pathname until each of 200 capture attempts completes; every attempt must fail with `AcquisitionFailed`. It then verifies the outside sentinel and successful original in-workspace capture/digest after restoration. The synchronization removes scheduler-luck ambiguity for the symlink-installed phase.
+- Exact-head Rust Core Tests [#47795813968](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47795813968) passed Ubuntu, macOS and Windows. Exact-head Contract Validation [#47795813937](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47795813937) passed.
+- Against PR #55 head `d7718ac5d874e0935c28774874835db4d32f25af`, PR #56 is 9 ahead / 0 behind with merge base equal to the parent; GitHub reports mergeable=true. No formal review submissions or inline threads exist.
+- **Important limitation:** PR #56 moves the real directory to another name inside the workspace and installs a symlink at its old path. It does not pause after the adapter has opened an intermediate directory and then move that already-open directory outside the workspace on the same filesystem. Therefore it does not resolve PR #54's retained-descriptor rename-out finding. Keep that adapter unavailable for security-sensitive confinement.
+
+### Windows CI failure root cause from PR #54
+- Retrieved Windows job logs for Rust Core Tests run [#47815098674](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815098674). Compilation failed at test diagnostics on two assertions (lines 804 and 846 of `windows_root_handle.rs`): formatting `Result<WindowsDirectoryHandle, WindowsRootError>` with `{:?}` requires `WindowsDirectoryHandle: Debug`, which is not implemented.
+- The failure is a compile-time test-diagnostic trait bound, not evidence of a runtime mount-boundary failure. The VHDX fixture was prepared and detached; boundary test steps were skipped because the core test binary did not compile. This requires a small compile fix (derive/implement Debug where safe, or avoid formatting the success value) and a fresh full Windows run before validation is complete. No fix has been applied in this review.
+- PR #54 remains blocked independently by the macOS retained-descriptor rename-out issue and ancestry divergence.
+
+### Branch review status
+- Existing live branch inventory remains 201 unique names, 201 unique tracker rows, zero missing and zero stale (last full live census in this execution).
+- Updated existing coding-review entries for `security/linux-intermediate-directory-race-tests` and `test/macos-intermediate-directory-swap-race` with current exact-head source, CI, ancestry and limitations.
+- **All branches reviewed: NO.** These scoped PR reviews do not complete the remaining branch source/ancestry/CI/independent-review backlog. Keep every unresolved branch in the existing coding-review section.
+- No PRs merged/closed, no branches deleted, and no production adapter source changed by these reviews.
+
+### Next task
+1. Review PR #57 `test/windows-intermediate-reparse-race` at its exact current head: inspect NTFS junction creation/cleanup, deterministic attack-window synchronization, bounded stress, outside-sentinel assertions, and Windows-only test execution.
+2. Fix the PR #54 Windows test compile diagnostic without weakening assertions, then rerun exact-head Rust Core Tests and Contract Validation.
+3. Preserve PR #54's separate macOS rename-out confinement blocker; do not treat PR #55/#56 symlink tests as resolution.
+4. Continue the 201-branch review register; keep **All branches reviewed: NO** until every live branch meets current-head source, ancestry, applicable CI and independent-review requirements.
