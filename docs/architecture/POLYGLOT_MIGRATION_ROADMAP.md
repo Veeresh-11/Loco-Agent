@@ -206,3 +206,15 @@ Reviewed PR #199 branch `ci/harden-rust-core-tests-workflow` at original code he
 - PR #199 remains open/draft with no independent review submissions or inline threads. Its declared parent is `ci/pin-rust-toolchain-version-reconciled` at `57e7c982fb6f7a192318cb84c3bee8d064cb2217`; the original branch delta was 2 commits ahead / 0 behind. Compared with current main the branch is heavily diverged (514 ahead / 106 behind at this snapshot), so it is not a direct mainline integration candidate. Preserve its stack ancestry; do not rebase/merge blindly.
 
 Residual scope: runner images, SDK/linker contents and registry availability are not pinned by action SHAs or Cargo.lock. The validator is a PR self-check, not an independent trust boundary. Independent CI/security review, protected-main required checks and trusted-main provenance verification remain separate acceptance gates.
+
+
+## PR #199 exact-current-head reconciliation — 2026-12-07
+
+- Re-fetched PR #199 at current head 3a42f7adc73e49b398b9c7eadd910aabeb16e050. Compared it with the previously reviewed code head c3fe531824e23843d40005c295bae076f68760de: the two-commit successor changes only rust-core-tests.yml by adding --locked to the macOS sidecar capability cargo build, plus this roadmap documentation. No other workflow or runtime source changed.
+- Re-reviewed the complete current Rust Core Tests workflow and the action-pin validator. The nine-runner matrix is unchanged; both external actions remain pinned to full lowercase 40-character SHAs; checkout credential persistence remains disabled; toolchain remains 1.100.0; all nine Cargo test/build commands now use --locked.
+- Re-reviewed the validator's recursive YAML traversal and quoted-key/flow-mapping fixtures. It validates both authority-native-artifact-builds.yml and rust-core-tests.yml and runs on pull_request/main-push changes to either workflow. Residual limitation: the validator is part of the PR-controlled workflow tree and is not an independent enforcement boundary.
+- Exact-current-head Rust Core Tests run #47834611355 completed successfully: all nine jobs passed across Ubuntu 22.04/24.04/26.04, Windows 2022/2025, and macOS 15/15 Intel/26/26 Intel.
+- Exact-current-head Authority Native Artifact Builds run #47834611312 completed successfully: immutable-action validation, all four native builds and VSIX packaging/archive checks passed. Trusted-main attestation was skipped for the PR event as expected.
+- Parent relationship is 4 commits ahead / 0 behind declared parent ci/pin-rust-toolchain-version-reconciled at 57e7c982fb6f7a192318cb84c3bee8d064cb2217. The branch remains heavily diverged from main (516 ahead / 106 behind; merge base 270ff96dfb500bcd0e2629c0d43f3317f72ba0f0), so do not merge it directly to main or flatten its parent stack.
+- No formal PR review submissions or inline review threads exist. Scoped current-head source/workflow review is complete; independent CI/security review and protected-main enforcement verification remain pending. PR #199 remains draft/open.
+
