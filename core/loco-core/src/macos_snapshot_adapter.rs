@@ -50,6 +50,19 @@ impl MacOsWorkspaceSnapshotAdapter {
   }
   if !seen{return Err(MacOsSnapshotAdapterError::InvalidRoot)}
   let meta=current.metadata().map_err(|_|MacOsSnapshotAdapterError::InvalidRoot)?;
+  // Capability probe: opening ".." relative to the retained root must be
+  // rejected by Darwin's O_RESOLVE_BENEATH with ENOTCAPABLE (107). If the
+  // kernel ignores either required flag, this open succeeds or fails with a
+  // different error and adapter construction is denied.
+  match openat(
+   &current,
+   "..",
+   OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC | MACOS_CONFINED_OPEN_FLAGS,
+   Mode::empty(),
+  ) {
+   Err(error) if error.raw_os_error() == 107 => {},
+   _ => return Err(MacOsSnapshotAdapterError::InvalidRoot),
+  }
   Ok(Self{root:current,root_device:meta.dev(),workspace_id,canonical_root:canonical})
  }
  pub fn root_path(&self)->&Path{&self.canonical_root}
