@@ -8883,7 +8883,7 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 | `security/linux-openat2-snapshot-adapter` | `42d76f27538fa0610b4762d0fbc15ccb945a3b83` | Newly added from the live branch census on 2026-12-06; pending exact-head unique-delta source review, inherited-finding disposition, CI applicability and ancestry review. Do not count name/head registration as completed code review. |
 | `security/linux-root-handle-acquisition` | `03c07d372193a38c5e40d34bb00da791fb52897b` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `security/linux-snapshot-adversarial-tests` | `114b769dc50875ce9cf798a16145bbe8cf27a818` | Newly added from the live branch census on 2026-12-06; pending exact-head unique-delta source review, inherited-finding disposition, CI applicability and ancestry review. Do not count name/head registration as completed code review. |
-| `security/macos-apfs-filesystem-admission` | `ca263e55e8222b6ffd7cf6da810c5042ab586f3b` | Current head refreshed from live PR #68. Scoped APFS-only root-admission review remains on older reviewed head; current diff adds no new filesystem implementation evidence beyond the recorded scope. Inherits critical macOS same-volume retained-directory rename-out confinement blocker (F-10), stale Windows NTFS/FILE_ID_INFO parent fixes, no current-head CI, and diverged ancestry vs live PR #67. Pending exact-head delta/CI and tree reconciliation; keep draft/open. |
+| `security/macos-apfs-filesystem-admission` | `ca263e55e8222b6ffd7cf6da810c5042ab586f3b` | PR #68 exact-current-head scoped review refreshed 2026-12-08. APFS root `fstatfs` allowlist remains sound in the isolated delta; no new source blocker. Critical F-10 same-volume rename-out ancestry race remains; inherited Windows tree is stale (`GetVolumeInformationW`, no `validate_file_id`) versus live #67 handle-bound query/sentinel checks. Compare current #67: 8 ahead /12 behind, diverged; GitHub mergeable=false; no exact-head PR/push CI runs; independent macOS review absent. Draft/open; no rebase/merge. |
 | `security/macos-firmlink-volume-identity` | `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `security/macos-handle-snapshot-adapter` | `1c084e559f82338ed0809de27e63636a28e45888` | Scoped source review refreshed: critical retained-descriptor rename-out race remains—moving an opened intermediate directory outside the workspace on the same device leaves its fd usable; later `openat(parent, leaf)` can read outside. `O_NOFOLLOW`/`st_dev` do not prove ancestry; metadata checks do not detect parent move. PR #56 test does not cover rename-out and Barrier does not prove overlap. Exact Rust #46791862404 and Contract #46791862469 passed on source tree `a208428...`; current `1c084e5...` docs-only. Compare live PR #53 `d9a0692...`: 7 ahead / 29 behind, diverged. Blocking; keep adapter unavailable for security-sensitive confinement. PR #54 open/draft; no independent review. |
 | `security/msal-uuid-11-node20-candidate` | `f718d30afa0d2571fdd5110ce9ed029cad59c80c` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -9526,3 +9526,32 @@ Final status reconciliation (2026-12-07): PR #56 current head `0ca05b785b5d1d9bf
 - Appended the current-head review disposition and four unresolved implementation blockers to `docs/security/RUNTIME_SECURITY_DECISION_FRESHNESS_V1.md` on `design/runtime-security-decision-freshness-v1`.
 - Documentation commit: `484f76bfb3d36de55db82a2a00df1ddb910f679a`; live PR #198 metadata was re-fetched after the commit and the tracker row was refreshed to this head.
 - The update is documentation-only; no runtime behavior or policy decision was introduced. **All branches reviewed: NO** (201 live branch names, 200 non-main).
+
+
+## Continuation — PR #195 current-head review and PR #68 APFS admission refresh — 2026-12-08
+
+### PR #195 — v2.1 fail-stop lifecycle
+- Re-fetched live PR #195 exact head `d20bd3f39bb1624351735c09124cdabdfe0c97ab`, declared base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`; compare is 10 ahead /0 behind with matching merge base; PR remains draft/open and mergeable=true.
+- Reviewed all current test additions in `sidecar_stdio.rs`: unknown message type, malformed JSON, duplicate request ID, terminal shutdown/queued-frame ignore, invalid UTF-8, blank frame, missing delimiter and duplicate hello. Cross-checked fatal paths against the v2.1 dispatcher. No blocking defect confirmed in these additions; operational denials remain request-scoped typed errors.
+- Exact-head Rust Core Tests #48044415811 and Contract Validation #48044415675 passed. No push workflow returned. Formal reviews and inline threads are empty; independent security review remains outstanding.
+- PR #195's declared parent still lacks strict raw-frame duplicate-key/member-budget scanning. PR #196 is intended to supply that, but its branch remains diverged and without exact-head CI. Do not claim integrated parser integrity from #195 alone.
+- Appended the current-head scoped review and parser-boundary caveat to `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`; commit `938a1c99237ef8a58b9ade91db9730cd88f19e9a`.
+
+### PR #68 — macOS APFS admission next queued branch
+- Re-fetched PR #68 head `ca263e55e8222b6ffd7cf6da810c5042ab586f3b` and current PR #67 head `2af0ee11de3c3ecacf948ccd0961b94e1f4cf93f`. Reviewed the complete four-file PR #68 diff, its macOS adapter, Cargo manifest, inherited Windows adapter and relevant security/roadmap records.
+- The isolated macOS delta queries `fstatfs` on the retained root descriptor and admits only exact `apfs`, failing closed on query/encoding failure. The APFS runner test is a narrow environment assertion; no defect was confirmed in this isolated delta.
+- Critical F-10 remains unresolved: a same-volume rename can move an already-open intermediate directory outside the workspace while its descriptor remains usable. `O_NOFOLLOW` and `st_dev` do not prove continued ancestry. No deterministic pause-after-open/rename-out test or race-resistant confinement primitive exists; security-sensitive macOS capture remains blocked.
+- Verified inherited Windows divergence directly: PR #68's `windows_root_handle.rs` still contains path-based `GetVolumeInformationW` and lacks `GetVolumeInformationByHandleW` and `validate_file_id`; current PR #67 contains the handle-bound volume query and FILE_ID_INFO sentinel validation.
+- PR #68 vs live PR #67: **8 ahead /12 behind**, diverged at `468a248f...`; GitHub reports mergeable=false. Exact-current-head pull_request/push workflow lookups returned no runs. Formal review submissions and inline threads are empty.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` (commit `a078a69d723799519d007fc8abb8dbecf181dab8`) and `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` (commit `498cd49bfe8b1fb2b1fe42c380f11208f57260fd`) with current-head review and acceptance blockers. Keep PR #68 draft/open; no rebase/retarget/merge/cherry-pick/force update.
+
+### Live branch inventory and review status
+- Re-fetched the branch API with cursors: 100 + 100 + 1 = **201 unique branches**, including `main`; **200 non-main**. No duplicate branch names in this census.
+- Updated the existing Coding Review row for `security/macos-apfs-filesystem-admission`; PR #195's current-head row remains aligned with its live SHA. Branch inventory is not equivalent to completed code review.
+- **All branches reviewed: NO.** Many live heads still require unique-delta review, inherited-finding disposition, ancestry/resolved-tree checks, exact-head CI and independent review.
+- No PR merged or closed, no branch deleted, and no privileged operation enabled.
+
+### Next execution
+1. Reconcile PR #67 with live PR #66 in a Git-enabled checkout, preserve all parent changes and validate exact-head Rust/Contract CI.
+2. Resolve PR #68's F-10 confinement blocker and reconcile its inherited Windows tree onto the accepted #67 stack; do not integrate the stale tree.
+3. Continue the next pending branch from the Coding Review register; maintain **All branches reviewed: NO** until every current non-main head has evidence-backed disposition.
