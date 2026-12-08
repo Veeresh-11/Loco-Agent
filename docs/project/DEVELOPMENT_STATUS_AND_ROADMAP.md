@@ -339,3 +339,12 @@ Re-fetched PR #57 / branch `test/windows-intermediate-reparse-race` at current h
 - No formal review submissions or inline review threads exist. Existing discussion comments are author-associated source reviews, not independent Windows-native approval.
 
 **Disposition:** the previously identified test-hang issue is source-remediated, but acceptance remains blocked by missing exact-head Windows/full-matrix CI, 8/11 parent divergence and independent Windows-native review. Keep PR #57 draft/open. Do not merge or retarget until a Git-enabled resolved-tree audit preserves current parent changes and exact-head CI executes the new setup-failure handling.
+
+
+### Junction stress-loop cleanup retry — 2026-12-08
+
+The Windows intermediate-junction stress loop now retries only Win32 ERROR_SHARING_VIOLATION (32) from RemoveDirectoryW when a concurrent reader briefly retains the junction handle. The retry is bounded to 250 attempts with 2 ms sleeps; any other error fails immediately. Successful removal is asserted before the original directory is restored. The deterministic attack-window setup/result/release/cleanup channel logic is unchanged.
+
+Source commit: b166518a5938458b12216d1737dbfda0cb27c03c.
+
+This is test-only reliability hardening. It does not change production adapter behavior or weaken the fail-closed reparse checks. Exact-head Rust Core Tests and Contract Validation have not yet appeared for the updated PR head; previous passing runs apply to earlier source. PR #57 remains draft/open pending fresh exact-head CI, parent-stack ancestry reconciliation and independent Windows-native review.
