@@ -1035,12 +1035,12 @@ mod tests {
         let (ordinary_directory_status, ordinary_directory) =
             nt_create_file_probe(parent, "nested", OBJ_DONT_REPARSE, true);
         assert_eq!(ordinary_directory_status, 0, "ordinary directory must open with OBJ_DONT_REPARSE");
-        drop(ordinary_directory);
+        drop(ordinary_directory.expect("successful ordinary-directory open must return a handle"));
 
         let (ordinary_file_status, ordinary_file) =
             nt_create_file_probe(parent, r"nested\inside.txt", OBJ_DONT_REPARSE, false);
         assert_eq!(ordinary_file_status, 0, "ordinary file must open with OBJ_DONT_REPARSE");
-        drop(ordinary_file);
+        drop(ordinary_file.expect("successful ordinary-file open must return a handle"));
 
         // Baseline controls omit OBJ_DONT_REPARSE and prove that the same
         // handle-relative names are otherwise resolvable through the junction.
