@@ -788,3 +788,6 @@ Validated the PR head `31705bd96700207a6f7141a3fad496647189c9c3`, which includes
 - Authority Native Artifact Builds run #48123917492: 3 of 4 target jobs passed at the latest poll; x86_64-apple-darwin remained in progress. No completed job failure was observed.
 
 Do not mark the exact-head validation gate complete until the remaining macOS 15 Intel test job and x86_64-apple-darwin artifact job finish successfully. This is not independent security approval and does not close the active protocol-v2 runtime freshness gap.
+
+
+Validation-target clarification: the four runs above were triggered on exact PR head `31705bd96700207a6f7141a3fad496647189c9c3` (including the null-presence source fix). This validation snapshot itself is a documentation-only successor commit and does not change the reviewed Rust source. The current PR branch head is therefore newer than the CI target; keep the CI evidence attributed to `31705bd...`, not to the documentation-only successor.
