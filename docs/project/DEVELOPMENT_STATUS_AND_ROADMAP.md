@@ -332,3 +332,16 @@ This exercises a distinct nested APFS volume on the hosted macOS runner. It does
 ## PR #69 cleanup hardening follow-up — 2026-12-07
 
 The nested APFS fixture cleanup previously ignored the detach result, could remove the sparse-image path while a mount remained, and unconditionally returned success. Workflow commit `4a2a5033b25d8b35188923f8a0cb8a89af87c570` changes cleanup to fail visibly on detach failure or residual mount, preserve the image for diagnostics, and remove the mountpoint/workspace/image only after the volume is confirmed detached. Exact-head Rust Core Tests and Contract Validation are pending for this workflow change; the earlier green runs validate only the previous cleanup logic. Keep PR #69 draft/open until the macOS job exercises the revised teardown.
+
+
+## Exact-current-head PR #69 review status — 2026-12-08
+
+PR #69 head `63d7392d014630044312ccd6297a40cfab3d3407` adds an explicitly invoked macOS-only nested APFS sparse-image fixture and hardens teardown. The dedicated ignored test verifies a separate mounted APFS volume has a different device identity and that capture through that mount fails closed. Cleanup now fails on detach errors or residual mounts, preserves the image for diagnostics, and removes the image only after confirming detachment. No blocking defect was confirmed in the scoped fixture/cleanup diff.
+
+Acceptance is still blocked:
+- No exact-current-head Rust Core Tests or Contract Validation run was returned; prior green runs predate the cleanup change.
+- PR #69 declares old PR #68 head `b15e48e...`; current PR #68 head is `498cd49...`. Compare is 9 ahead /6 behind, diverged; GitHub reports non-mergeable.
+- This distinct-volume test does not resolve critical F-10 same-volume rename-out of an already-open intermediate directory, nor firmlink behavior or all APFS mount arrangements.
+- Independent macOS-native review remains outstanding.
+
+Keep PR #69 draft/open pending exact-head macOS workflow evidence, parent-stack reconciliation, F-10 resolution and independent review. Do not claim macOS security-sensitive snapshot confinement is accepted.
