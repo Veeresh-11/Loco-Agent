@@ -422,3 +422,24 @@ The corrected Windows test source from commit `e78c1adda11b941a18b53d6fdb89bde6e
 4. Independent Windows-native review of FFI/ABI, handle ownership, NTSTATUS/IOSB, reparse behavior and the tested support scope remains required.
 
 **Disposition:** scoped source review complete; no new direct source defect was confirmed in this pass. Security acceptance remains blocked by absent exact-head CI, stale/non-mergeable ancestry, the native API contract decision and independent review. Keep PR #53 open/draft. Do not merge, close, rebase, retarget, cherry-pick, force-update or delete branches as part of this review. No write, patch, approval or command capability is enabled.
+
+
+
+## Exact-current-head review refresh — PR #53 — 2026-12-08
+
+### Reviewed refs and source
+- Re-fetched PR #53 at exact head `0abbed53d1d87f2ba795f268dbf7cf9f2bb58f0a` (open/draft; GitHub reports `mergeable=false`).
+- Reviewed the full three-file PR diff and current branch files. The Windows adapter source blob is `5bddfddb65b5c981582c1677e4e1d56e8f1eba99` (1,330 lines); workflow blob is `784645307ac77a95f4692e0c501280881f5bf81e`; security-document blob before this note is `7e75a437b5f44e9d7a4866573459807eb292b6c3`.
+- The source blob is unchanged from the previously reviewed implementation snapshot. Reconfirmed the x86_64-only compile gate and x64 ABI layout assertions; retained-handle NTFS admission; component-relative directory and final-file opens; post-open reparse/type checks; 128-bit FILE_ID_INFO sentinel rejection; hard-link rejection; read-only FILE_SHARE_READ final-file handle; 10 MiB/request cap, cap+1 read and exact-length check; before/after identity/metadata equality; shared snapshot digest validation.
+- The workflow creates a secondary NTFS VHDX mountpoint, checks selected-root and cross-volume traversal rejection, and cleanup verifies DiskPart detach, conditional mountvol /D, no residual mount association, and removal of workspace/VHDX/script. This is source/workflow inspection only, not a runtime result.
+
+### Findings and validation
+1. **Exact-head CI remains absent.** Pull-request, push and workflow-dispatch workflow lookups for `0abbed53d1d87f2ba795f268dbf7cf9f2bb58f0a` returned no runs. The passing PR #54 merged-tree Windows test is not standalone PR #53 validation. Require exact-head Rust Core Tests (including both real-volume tests and teardown) and Contract Validation.
+2. **Live-base ancestry is divergent.** Compared with the current live base branch `security/windows-native-root-prototype` at `eed2ad10326a665aa03dae93fd5f4a45973c7848`, PR #53 is 44 ahead / 20 behind, diverged at `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. GitHub reports non-mergeable. Aggregate counts do not replace a Git-enabled unique-commit and resolved-tree/conflict audit.
+3. **Native API contract remains a blocker.** The implementation still supplies `OBJ_DONT_REPARSE` to user-mode `NtCreateFile`; the general `OBJECT_ATTRIBUTES` reference and user-mode `NtCreateFile` documentation do not establish a fully aligned supported contract/scope. Keep the adapter test-only/fail-closed until an authoritative Windows product-team/Support clarification or explicit bounded support-policy decision is recorded.
+4. **IOSB rationale remains unresolved.** The code consumes the `NtCreateFile` return status but does not inspect `IO_STATUS_BLOCK.Status` / `Information`. Obtain independent review of the synchronous-call contract and expected IOSB behavior; this is a contract-review item, not a demonstrated exploit.
+5. **Snapshot limitation remains.** Read sharing and before/after metadata comparison are useful mutation controls but do not establish an atomic filesystem snapshot or cover all kernel/filter-driver mutation scenarios.
+6. **Independent review is not evidenced.** Formal review submissions and inline review threads are empty. Prior author-authored comments and scoped static checks do not satisfy independent Windows-native review.
+
+### Disposition
+**Exact-current-head scoped source/workflow review refreshed; acceptance remains blocked.** No new direct source defect was confirmed in the unchanged adapter source. Keep PR #53 open/draft and the adapter test-only/fail-closed. Do not rebase, retarget, merge, close, cherry-pick, force-update or delete branches before exact-head CI, independent native review and a Git-enabled resolved-tree ancestry audit. No privileged write, patch, approval-consumption or command capability is enabled.
