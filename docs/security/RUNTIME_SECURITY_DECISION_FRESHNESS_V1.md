@@ -247,3 +247,23 @@ The four previously identified blocking decisions remain unresolved:
 Positive scope remains: `allow` is policy-only; client/proposal timestamps are not authority time; TTL and trust model remain explicitly unselected; versioned rollout and fail-closed behavior are required. No policy value is selected by this review.
 
 PR #198 remains design-only and draft/open. Functional Rust/TypeScript CI is not applicable to this documentation-only change. Formal review submissions, inline threads and independent policy-owner/security approval are absent. Runtime implementation remains blocked until the four decisions above are resolved and independently reviewed. No runtime freshness, human authentication, write, patch or command authority is implemented.
+
+
+## Exact-live-head review continuation — PR #198 — 2026-12-08
+
+Re-fetched PR #198 at current head `484f76bfb3d36de55db82a2a00df1ddb910f679a` and reviewed the complete one-file patch. The branch adds only this design document; no Rust/TypeScript/schema/DTO/handler/clock implementation is changed.
+
+The same four implementation blockers remain:
+
+1. **Epoch/session generation binding:** the process-epoch model still needs an explicit wire/handshake field, encoding and entropy requirements, rotation/lifetime, parent pinning to the active child generation, and rejection of late responses after child replacement.
+2. **UTC/monotonic contract:** sections still need one consistent rule for whether UTC fields are informational or security-relevant. Under a process-epoch model, Rust must enforce TTL using a monotonic deadline within that epoch; parent UTC comparisons must not become an accidental authorization predicate. A persistent trusted-time model requires a separate rollback/corruption/recovery design and independent review.
+3. **One-shot/replay ownership:** freshness fields and duplicate request-ID checks do not make a decision single-use. Rust-owned state must define consumption and invalidation on use, revoke, session end and restart before any privileged consumer is implemented.
+4. **Shared decision/challenge deadline:** both must derive from one Rust-owned monotonic instant and approved policy duration; challenge expiry must not exceed decision expiry. UTC string comparisons are not an enforcement mechanism.
+
+Positive scope: TTL and time trust are intentionally not selected; proposal timestamps are not authority time; `allow` remains policy-only; rollout is versioned and fail-closed; this design adds no human authentication, write, patch or command authority.
+
+Current parent PR #197 head is `f13df4a95dc9d89b51d507ca48f691969af6186a`. PR #198 compares 7 ahead / 13 behind the live parent and is diverged at merge base `5120d7de0354537ae329b0b4645160fdb18e9d9d`. Against main it is 573 ahead / 106 behind at merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. GitHub reports mergeable=true against the declared base; this does not reconcile the live-parent divergence.
+
+Formal review submissions and inline threads are empty. No independent policy-owner/security approval is present. As this is documentation-only, functional Rust/TypeScript CI is not expected and none is claimed.
+
+**Disposition:** scoped exact-live-head design review complete; runtime implementation remains blocked pending policy-owner decisions and independent review of all four items. Keep PR #198 draft/open; do not retarget/rebase blindly or connect timestamp DTOs to the live handler.
