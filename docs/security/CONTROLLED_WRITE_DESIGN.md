@@ -719,3 +719,85 @@ This resolves the source-shape mismatch on PR #183's branch only. It is not yet 
 - The test vectors exercise the existing lexical boundary: the shared validator rejects backslashes, colons, rooted forms and invalid punctuation; Windows component validation delegates to that shared validator. No production validation behavior was changed.
 - These tests do not establish filesystem containment, volume identity, handle-relative race resistance or authorization. Those guarantees remain with the native acquisition boundary and its independent platform evidence.
 - Exact-head Rust Core Tests were not returned by GitHub for the new source head at the time of this update; no test pass is claimed.
+
+
+## Resolved contract-stack integration candidate — 2026-12-06
+
+This note records the proposed resolved tree that combines the current artifact-matrix foundation with PR #10's action-proposal/audit-event/schema documentation changes, PR #10's approval-required example, PR #183's required-message/required-expiry security-decision schema and Rust DTO parity, and the architecture-parent-only threat-model update.
+
+- Security-decision wire shape requires `message` and `expiresAt`; `approval_required` requires `approvalChallenge`; `deny` and `allow` forbid it.
+- The Rust DTO, inbound wire representation, serializer and evaluation constructor use required expiry; serialization always emits `expiresAt`.
+- Action-proposal path regex remains an early lexical filter only. Rust's portable/native path boundary remains responsible for platform-specific names, ADS/device namespaces, containment and race-resistant acquisition.
+- Audit details remain scalar-only and bounded by property count, key length/grammar and string value length.
+- Added schema regression tests for action-proposal rooted/traversal paths, audit key/value bounds and the approval-required example. These are test assertions only; no runtime authorization behavior is added.
+- Timestamp authenticity, trusted-time ordering/freshness, request/proposal binding, replay resistance and action authorization remain consumer/security-core responsibilities. Required field presence does not prove temporal validity.
+- This candidate tree is not accepted until exact-head Draft 2020-12/FormatChecker, Python, Rust and TypeScript contract tests pass and downstream consumer semantics are reviewed.
+
+## Scoped integration review refresh — PR #197 resolved contract stack — 2026-12-07
+
+Revalidated exact head 5120d7de0354537ae329b0b4645160fdb18e9d9d and the full changed-file set. The existing scoped review comment #7457170598 remains applicable to this exact head; no new source changes were introduced after that review.
+
+- Exact-head Contract Validation, TypeScript CI Node 20/22, Rust Core Tests (9/9) and Authority Native Artifact Builds (four target builds plus VSIX) all passed.
+- The README and design notes correctly state that the v1 required-expiry DTO is not yet emitted by the live protocol-v2 handler. The v2 handler still serializes the older five-field policy result, and the TypeScript client still consumes that shape.
+- Allow remains policy-only; timestamp format/required-field checks do not establish trusted time, expiry ordering, replay resistance or authorization. The path schema is a lexical filter, not filesystem containment.
+- PR #197 is 40 ahead / 0 behind its declared build/authority-native-artifact-matrix base and GitHub reports mergeable=true against that base. It remains draft/open; downstream PR #198's freshness design blocker and independent security review remain open.
+- No independent review submission or inline thread is present.
+
+Disposition: existing scoped integration review and exact-head CI revalidated; keep draft/open pending downstream freshness design resolution, full stack audit and independent review. No runtime freshness or privileged capability is established by this candidate.
+
+
+
+## Rust decision-contract structural parity correction — 2026-12-07
+
+A current-head review of PR #197 found a concrete DTO/schema mismatch: the Rust serializer could emit an `approval_required` decision without `approvalChallenge`, or emit `deny`/`allow` with a challenge. The test named `required_expiry_is_serialized_and_optional_challenge_is_omitted` had exercised the invalid first case because its fixture evaluated to `ApprovalRequired`. The Rust inbound DTO also ignored unknown outer and nested challenge fields, despite the schema's `additionalProperties: false`.
+
+Corrected in `core/loco-core/src/security_decision_contract.rs`:
+- Rust DTO validation now requires contract version 1.0, bounded nonempty request/proposal/challenge identifiers, the schema's reason-code grammar, nonempty timestamp strings, the 2,000 Unicode-scalar message bound, and the conditional challenge rule.
+- The serializer and deserializer both use this validation. An approval-required decision must have a challenge; deny/allow must not have one.
+- Serde now rejects unknown fields on both the outer decision and nested approval challenge.
+- The optional-challenge serialization test now uses an actual allow evaluation. Added tests for challenge presence/absence on both serialization and deserialization, unknown fields at both levels, and invalid contract version.
+- Source commits: `32545a9985821803359a9f3c60c4cfa1c8568cc8` (structural validation/tests) and `11d56325b354ada478e979dc34de4abee68f3127` (validation-boundary documentation). Latest source blob: `25f80ed36e2fc78cf3607039fbd553490b9f6ac0`.
+
+This remains DTO/schema structural parity only. Rust does not parse/validate RFC3339 timestamp syntax here, authenticate timestamp origin, enforce `issuedAt < expiresAt`, choose a TTL, validate the challenge digest against a canonical action, or prevent replay. The schema's Draft 2020-12 `FormatChecker` tests cover timestamp format in the contract-validation layer. The active protocol-v2 handler still emits the older five-field policy result and does not use this DTO. The separate runtime freshness design remains a blocker; required expiry presence is not runtime freshness or execution authorization.
+
+Exact-head Rust Core Tests, Contract Validation, TypeScript CI and Authority Native Artifact Builds must pass on the final source head. PR #197 remains draft/open pending exact CI, independent review and ancestry reconciliation.
+
+
+
+## PR #197 follow-up — reject explicit null approvalChallenge — 2026-12-08
+
+A current Rust DTO/schema parity review found that the derived inbound wire field `Option<ApprovalChallengeContract>` treated an explicitly present JSON `null` as `None`. That is more permissive than `contracts/security-decision.schema.json`: for `deny` and `allow`, the schema forbids the `approvalChallenge` property itself, not merely a non-null challenge object. The structural decision validator therefore accepted a wire representation the schema rejects.
+
+Corrected on `integration/security-decision-contract-resolved`:
+- The inbound wire field now uses a custom deserializer with `default` so an absent property maps to `None`, while a present value must deserialize as an actual `ApprovalChallengeContract`; explicit `null` is rejected.
+- Extended the deny/allow regression to assert rejection of both an object-valued challenge and an explicitly present `null` challenge.
+- Source commit: `9c4d071a80cb7a600a37a795e5db36bb8e11fc7b`.
+
+This closes the identified structural null-vs-absent mismatch only. Timestamp syntax/trust/order, decision TTL, challenge-expiry ordering, digest-to-action verification, request correlation and replay prevention remain outside this DTO's guarantees. The live protocol-v2 handler still emits the legacy five-field policy result and does not use this v1 DTO; no runtime freshness or execution authorization is established.
+
+Exact-head Rust Core Tests and Contract Validation must pass on the new commit before this correction is accepted. PR #197 remains draft/open pending those results, independent security review, and the downstream PR #198 runtime-freshness design/integration gate.
+
+
+### Exact-head validation snapshot — PR #197 null-presence fix — 2026-12-08
+
+Validated the PR head `31705bd96700207a6f7141a3fad496647189c9c3`, which includes source fix `9c4d071a80cb7a600a37a795e5db36bb8e11fc7b` and this security-document update.
+
+- Contract Validation run #48123917658: passed.
+- TypeScript CI run #48123917508: passed (the Rust DTO change does not alter the active v2 client payload).
+- Rust Core Tests run #48123917448: 8 of 9 platform jobs passed at the latest poll; macOS 15 Intel remained in progress. No completed job failure was observed.
+- Authority Native Artifact Builds run #48123917492: 3 of 4 target jobs passed at the latest poll; x86_64-apple-darwin remained in progress. No completed job failure was observed.
+
+Do not mark the exact-head validation gate complete until the remaining macOS 15 Intel test job and x86_64-apple-darwin artifact job finish successfully. This is not independent security approval and does not close the active protocol-v2 runtime freshness gap.
+
+
+Validation-target clarification: the four runs above were triggered on exact PR head `31705bd96700207a6f7141a3fad496647189c9c3` (including the null-presence source fix). This validation snapshot itself is a documentation-only successor commit and does not change the reviewed Rust source. The current PR branch head is therefore newer than the CI target; keep the CI evidence attributed to `31705bd...`, not to the documentation-only successor.
+
+
+### Cancelled native jobs retried — 2026-12-08
+
+The first attempt's final macOS 15 Intel Rust job and VSIX packaging job were cancelled (Rust run #48123917448; Artifact run #48123917492). All other Rust platform jobs and all four native target builds had succeeded. Successfully requested a retry of the two cancelled jobs; GitHub reports run attempt 2 pending for both workflow runs. Do not count the initial cancelled jobs as passes. Recheck attempt 2 before declaring exact-head CI complete.
+
+
+### Final retry disposition — 2026-12-08
+
+Correction to the preceding retry note: attempt 2 of Rust Core Tests #48123917448 and Authority Native Artifact Builds #48123917492 also ended cancelled before any jobs were created. The rerun API accepted the requests, but the attempts did not execute. The last completed attempt therefore remains partial: 8/9 Rust jobs and 4/5 Artifact jobs succeeded, with macOS 15 Intel and VSIX packaging cancelled; Contract Validation #48123917658 and TypeScript CI #48123917508 passed on source-fix head `31705bd...`. The current PR head includes only subsequent documentation/comment clarification commits and has no workflow runs. Exact-head Rust/Artifact validation remains outstanding; do not mark the gate green.

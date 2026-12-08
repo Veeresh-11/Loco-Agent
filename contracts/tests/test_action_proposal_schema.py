@@ -28,3 +28,25 @@ def test_invalid_contract_version_rejected():
     example = json.loads((ROOT / "examples" / "action-proposal.read-file.json").read_text(encoding="utf-8"))
     example["contractVersion"] = "2.0"
     assert list(VALIDATOR.iter_errors(example))
+
+
+def test_workspace_relative_path_rejects_rooted_and_traversal_forms():
+    example = json.loads((ROOT / "examples" / "action-proposal.read-file.json").read_text(encoding="utf-8"))
+    for path in (
+        "/rooted",
+        r"\rooted",
+        r"\server\share\file",
+        "C:/workspace/file",
+        "../secret",
+        "src/../secret",
+        "src//file",
+        "src/",
+    ):
+        candidate = {**example, "action": {**example["action"], "path": path}}
+        assert list(VALIDATOR.iter_errors(candidate)), f"path should be rejected: {path!r}"
+
+
+def test_workspace_relative_path_accepts_nested_relative_path():
+    example = json.loads((ROOT / "examples" / "action-proposal.read-file.json").read_text(encoding="utf-8"))
+    candidate = {**example, "action": {**example["action"], "path": "src/nested/file.txt"}}
+    assert not list(VALIDATOR.iter_errors(candidate))

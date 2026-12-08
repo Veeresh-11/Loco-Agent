@@ -131,3 +131,24 @@ This checkpoint is transport code only. It is not yet wired into the production 
 
 
 The TypeScript client now accepts an optional `AbortSignal` for evaluation. Cancellation during handshake or evaluation rejects the operation and terminates the child; the request is never replayed. Tests also cover unexpected child exit. This does not yet provide transparent automatic restart: a later caller may retry within the client's bounded three-start lifetime budget.
+
+
+## Security-decision v1 expiry parity and current v2 runtime gap — 2026-12-06
+
+The required-expiry schema/DTO candidate is not yet the payload emitted by the current protocol-v2 sidecar. This distinction is a release gate, not a claim that runtime expiry enforcement has been completed.
+
+- `core/loco-core/src/bin/loco_authority/authority_v2.rs` currently calls `evaluate(&request.proposal, PolicyConfig::default())` and serializes the returned `SecurityDecision` directly. That struct currently contains only `contractVersion`, `proposalId`, `decision`, `reasonCode`, and `message`; it has no `requestId`, `issuedAt`, `expiresAt`, or `approvalChallenge`.
+- The v1 `SecurityDecisionContract` DTO is not imported or constructed by the v2 handler. The v1 JSON Schema and DTO changes therefore do not change the live v2 response shape.
+- `src/core/rustSidecarClient.ts` still declares the five-field v2 `SidecarDecision` and does not validate expiry or challenge fields. This candidate corrects its message bound to count Unicode scalar values and reject unpaired UTF-16 surrogates; tests cover 2,000/2,001 supplementary-plane characters and a lone surrogate. This fixes message-length parity only, not expiry/freshness.
+- `SystemApprovalClock` exists for approval operations, but the v2 evaluate handler does not use it to issue decision timestamps or choose an expiry. Its wall-clock guard is process-local and cannot by itself establish cross-restart trusted time. No decision TTL policy is defined here.
+- Do not derive authority timestamps from proposal `createdAt` or other client-supplied fields. Do not add a client-only expiry check while the Rust sidecar emits no expiry.
+
+Before the v1 decision contract is treated as a runtime freshness boundary, a separate versioned protocol change must define the trusted issuance clock, decision TTL, `issuedAt < expiresAt`, challenge expiry no later than decision expiry, request/proposal correlation, replay handling, and fail-closed behavior on clock failure. Then the Rust handler must construct and emit the versioned DTO from authority-owned metadata, and the TypeScript parent must validate the complete shape and scalar-count message bound. Rust/TypeScript cross-language vectors and exact-head CI must cover the new wire shape. Until then, this branch provides schema/DTO parity only; the current v2 sidecar remains a policy-evaluation prototype and `allow` is not an execution capability.
+
+
+## Security-decision DTO structural validation follow-up — 2026-12-07
+
+The v1 Rust DTO now enforces the schema's conditional approval-challenge rule and rejects unknown fields in both the outer decision and nested challenge. It also enforces contract version, identifier bounds, reason-code grammar, nonempty timestamp strings and the 2,000 Unicode-scalar message limit. The prior Rust test that omitted a challenge for an approval-required result was corrected to use an allow result; negative tests now cover missing/unexpected challenges and unknown fields.
+
+Implementation: source commit 32545a9985821803359a9f3c60c4cfa1c8568cc8, latest code/documentation-boundary commit 11d56325b354ada478e979dc34de4abee68f3127. This is still DTO/schema structural parity only. The Rust DTO does not establish timestamp trust, RFC3339 format, temporal ordering, TTL, request correlation, action-digest authenticity or replay prevention. Most importantly, the active v2 handler still serializes the legacy five-field SecurityDecision and does not emit this v1 DTO. The runtime freshness design remains blocked pending explicit policy decisions and a versioned handler/client migration.
+

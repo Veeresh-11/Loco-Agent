@@ -13,6 +13,7 @@ class FakeChild extends EventEmitter {
   mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation'];
   workspaceHandle = 'a'.repeat(64);
+  decisionMessage = 'Policy result only.';
 
   constructor() {
     super();
@@ -31,7 +32,7 @@ class FakeChild extends EventEmitter {
         response = {
           protocolVersion: '2.0', messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
-          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
+          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: this.decisionMessage }
         };
       } else if (request.messageType === 'registerWorkspace') {
         response = { protocolVersion: '2.0', messageType: 'workspaceRegistered', requestId: request.requestId, workspaceHandle: this.workspaceHandle };
@@ -82,6 +83,22 @@ describe('RustSidecarClient protocol v2', () => {
     expect(decision.decision).toBe('allow');
     expect(decision.proposalId).toBe('p-1');
     expect(client.hasCapability('workspace_capture')).toBe(true);
+  });
+
+  it('counts decision message limits as Unicode scalar values', async () => {
+    child.decisionMessage = '😀'.repeat(2000);
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .resolves.toMatchObject({ message: '😀'.repeat(2000) });
+
+    child.decisionMessage = '😀'.repeat(2001);
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/Invalid sidecar decision payload/i);
+  });
+
+  it('rejects unpaired UTF-16 surrogates in decision messages', async () => {
+    child.decisionMessage = '\uD800';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/Invalid sidecar decision payload/i);
   });
 
   it('registers, captures and revokes a workspace using opaque handles', async () => {

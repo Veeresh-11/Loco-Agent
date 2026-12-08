@@ -35,3 +35,17 @@ def test_audit_event_requires_core_metadata():
     event = load_example()
     del event["outcome"]
     assert list(VALIDATOR.iter_errors(event))
+
+
+def test_audit_event_detail_keys_and_string_values_are_bounded():
+    event = load_example()
+    event["details"] = {"k" * 64: "v" * 256}
+    assert not list(VALIDATOR.iter_errors(event))
+
+    for details in (
+        {"k" * 65: "value"},
+        {"invalid key": "value"},
+        {"key": "v" * 257},
+    ):
+        candidate = {**event, "details": details}
+        assert list(VALIDATOR.iter_errors(candidate))
