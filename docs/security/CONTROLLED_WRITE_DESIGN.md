@@ -731,3 +731,15 @@ Refreshed PR #181 at live head 1a15bd9e31ddb18856d7c6c4ed340fa94a6101c8. Compare
 - No formal review submissions or inline threads are present; independent security review remains outstanding.
 
 Disposition: scoped source review refreshed; no acceptance/merge. Keep PR #181 draft/open pending exact-head Rust/Contract CI, mergeability/ancestry reconciliation, independent review and audit-data minimization/redaction policy. No privileged operation is enabled.
+
+
+## Exact-current-head review refresh — PR #181 audit-event contract parity — 2026-12-08
+
+- Re-fetched PR #181 at exact current head `9870073f71f7fea3ac7383c7f309a6eabad73fab`. Compared with implementation head `68d32499cd14fea21fd93a4efd143625576ce19d`, the three-commit successor changes only this security document (+46 lines); Rust DTO, JSON Schema, Python tests and Contract Validation workflow are unchanged.
+- Re-reviewed the complete five-file implementation diff and current source. Rust's AuditEvent uses Serde `deny_unknown_fields`; timestamp validation enforces the agreed uppercase RFC3339 profile, calendar-valid date, explicit timezone, bounded length and offset fields; identifier/detail limits use Unicode character counts; optional nullable fields, scalar-only bounded details, reason-code and digest constraints align with the schema.
+- The Python validator explicitly installs `FormatChecker()`; the workflow pins `rfc3339-validator==0.1.4`; regressions cover impossible dates, lowercase delimiters, whitespace IDs, Unicode bounds, optional nulls, unknown top-level keys and non-scalar details.
+- No new Rust/schema mismatch or blocking source defect was confirmed. Timestamp validation is syntax/calendar validation only, not trusted time or chronology. Neither DTO nor schema validation redacts sensitive audit detail values.
+- Exact-head workflow lookups for implementation head `68d32499...` and current head `9870073...` returned no Rust Core Tests or Contract Validation runs. Historical green runs #47478500914/#47478500969 predate the strictness/timestamp remediation and do not validate these fixes. Exact-head CI remains a blocker.
+- Current live parent `build/authority-native-artifact-matrix` is at `ed974bbd73d3a3725883bda62fef6e06ee722db8`; compare is 23 ahead / 10 behind, diverged at `012c6aafaf5aeb34d265565e6f3ec20352d2f7b3`. Compare with main is 539 ahead / 106 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. GitHub reports mergeable=false. A Git-enabled unique-commit/resolved-tree audit is required.
+- One formal review submission exists, but it is author-associated COMMENTED review #6201827384; no inline review threads or independent security approval are present.
+- **Disposition:** scoped current-head source/schema/workflow review refreshed; acceptance remains blocked by absent exact-head Rust/Contract CI, live-parent divergence, independent review and audit-data minimization/redaction policy. Keep PR #181 draft/open; no merge/rebase/close/branch deletion. No privileged write, patch or command capability is enabled.
