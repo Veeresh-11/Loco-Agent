@@ -218,3 +218,12 @@ Residual scope: runner images, SDK/linker contents and registry availability are
 - Parent relationship is 4 commits ahead / 0 behind declared parent ci/pin-rust-toolchain-version-reconciled at 57e7c982fb6f7a192318cb84c3bee8d064cb2217. The branch remains heavily diverged from main (516 ahead / 106 behind; merge base 270ff96dfb500bcd0e2629c0d43f3317f72ba0f0), so do not merge it directly to main or flatten its parent stack.
 - No formal PR review submissions or inline review threads exist. Scoped current-head source/workflow review is complete; independent CI/security review and protected-main enforcement verification remain pending. PR #199 remains draft/open.
 
+
+
+## PR #199 exact-current-head follow-up — 2026-12-08
+
+- Current PR head: `3b5425756305bf2408eaf1f93de77d3f3f9ec5d9`. Re-fetched all three changed paths and re-reviewed the current workflow diff. No runtime behavior changes are present.
+- Authority Native Artifact Builds #47859223659 passed immutable action validation, all four native build targets and VSIX packaging. Trusted-main attestation was skipped on the PR event as expected.
+- Rust Core Tests #47859223758 initially had 8/9 jobs successful and macOS 15 cancelled. The cancelled macOS 15 job was explicitly re-run (job ID `146768466536`); the new job ID is `147697586563`. At this update the retry is queued and the remaining eight matrix jobs have succeeded. Do not claim full Rust matrix success until macOS 15 completes.
+- Live declared-parent comparison is 5 ahead / 1 behind (diverged at `57e7c982fb6f7a192318cb84c3bee8d064cb2217`). Compare to main is 517 ahead / 106 behind. Keep the branch stacked; no blind rebase or direct main merge.
+- No formal review submissions or inline threads exist. Scoped workflow review is complete; independent CI/security review, protected-main enforcement and trusted-main provenance gates remain open.
