@@ -69,8 +69,9 @@ struct SecurityDecisionContractWire {
 }
 
 
-// A missing challenge is represented by None, but an explicitly present JSON
-// null is not equivalent to an omitted property in the published schema.
+// Serde's field default handles an omitted property; when the property is present,
+// deserialize the concrete object so explicit JSON null is rejected rather than
+// being collapsed into None (the schema distinguishes absent from null).
 fn deserialize_present_challenge<'de, D>(deserializer: D) -> Result<Option<ApprovalChallengeContract>, D::Error>
 where
     D: Deserializer<'de>,
