@@ -159,3 +159,38 @@ GitHub's live PR metadata currently identifies PR #195 head as `d9ef8ce56c212703
 ### Disposition
 
 Scoped lifecycle review complete with no blocking defect confirmed in the four added tests. Keep PR #195 draft/open: independent security review, exhaustive fatal-path coverage, strict raw-frame parser integration, and parent-stack reconciliation remain open. No production handler/client changes are included in this PR; no approval claim, privileged operation, or merge readiness is established.
+
+
+## Exact-current-head lifecycle review refresh — PR #195 — 2026-12-08
+
+Re-fetched PR #195 live head `d20bd3f39bb1624351735c09124cdabdfe0c97ab`, declared base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`, and reviewed the complete current two-file diff. The changes remain test/documentation-only: 131 added lines in `core/loco-core/tests/sidecar_stdio.rs` and 55 added documentation lines. No production handler/client code changed.
+
+### Current-head test review
+
+The current diff adds subprocess regressions for:
+- Unknown v2.1 message type: process exits unsuccessfully; only the successful hello is emitted.
+- Malformed JSON: process exits without a correlated error envelope.
+- Duplicate request ID (reusing the hello ID): session rejects the request and terminates.
+- Terminal shutdown: exactly one shutdown acknowledgement is emitted; a queued later evaluate frame is ignored.
+- Invalid UTF-8: process exits without a correlated response.
+- Blank frame: process exits with framing error and no correlated response.
+- Missing newline delimiter: unterminated frame is rejected.
+- Duplicate/unexpected hello: second hello terminates the established session.
+
+Cross-checking the v2.1 dispatcher at the declared parent confirms that malformed framing/UTF-8/JSON, malformed DTOs, duplicate or invalid request IDs, unknown message types, duplicate hello and invalid shutdown lifecycle propagate as process-fatal errors. Valid operational denials remain typed request-scoped errors. Shutdown acknowledges, drops process-local registry/store state, and returns before reading later queued frames.
+
+No blocking defect was confirmed in the eight current added subprocess tests. The assertions check nonzero exit and constrain emitted messages to the handshake response (or handshake plus terminal shutdown acknowledgement). They do not establish exhaustive coverage of every session transition or prove OS-level child cleanup beyond process termination.
+
+### Parser-integrity boundary
+
+PR #195's declared parent dispatcher still parses raw frames directly into `serde_json::Value`; duplicate JSON object keys can be overwritten during materialization and per-frame member budgets are not enforced there. PR #195 does not itself close this gap. PR #196 is the descendant parser integration, but its current head is diverged from this live parent and has no exact-head CI; therefore the combined parser/fail-stop contract is not yet validated as an integrated resolved tree.
+
+### Exact-head validation and ancestry
+
+- Current-head Rust Core Tests [#48044415811](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48044415811) completed successfully.
+- Current-head Contract Validation [#48044415675](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48044415675) completed successfully.
+- Push-event lookup returned no runs.
+- Compare against declared base: 10 ahead / 0 behind; merge base equals the declared base. GitHub reports mergeable=true. This is declared-parent ancestry only, not integration into main or reconciliation with child PR #196.
+- Formal review submissions and inline review threads are empty; no independent security approval is present.
+
+**Disposition:** current-head scoped test/documentation review complete with no blocking defect found in the additions. Keep PR #195 draft/open pending independent security review and resolved-tree validation with the strict parser child stack. Do not claim parser-integrity completion based on PR #195 alone. No production capability, approval authority, write or command execution is enabled.
