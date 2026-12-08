@@ -399,3 +399,26 @@ The current Windows Server 2022/2025 x64 NTFS tests empirically demonstrate the 
 
 The corrected Windows test source from commit `e78c1adda11b941a18b53d6fdb89bde6e3994751` (blob `5bddfddb65b5c981582c1677e4e1d56e8f1eba99`) was exercised as the base of PR #54's exact-head merged-tree run [#47859106129](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47859106129). The Windows job passed 102 tests with 2 ignored; the two selected-mounted-root/cross-volume assertions compiled and ran without the previous E0277 errors. This validates the corrected Windows source in the PR #54 merged tree, but is not a standalone exact-head PR #53 run. PR #53 still requires its own current-head Rust/Contract evidence and independent Windows-native/ancestry review.
 
+
+
+## Current source review refresh — PR #53 — 2026-12-08
+
+### Source reviewed
+- Reviewed the current Windows snapshot source and three-file PR change set at source head `c1bc82251babf09d6e179aa9bf03f2f20340f514` on `security/windows-bounded-file-snapshot`.
+- Confirmed the x86_64-only compile gate and compile-time size/alignment/offset assertions for the manually declared Windows structures; `FILE_ID_INFO` supplies the full 128-bit file identifier and all-zero/all-0xFF sentinel values are rejected without a legacy file-index fallback.
+- Confirmed root filesystem admission is queried from the retained volume handle and restricted to NTFS; directory and final-file opens are handle-relative; reparse points, directories/non-regular files and hard-linked files are rejected.
+- The final-file handle uses read-only access/share semantics. Capture enforces the request/global 10 MiB ceiling, reads no more than cap+1, checks exact captured length, compares identity/attributes/size/link count/timestamps before and after, and validates the shared snapshot digest contract.
+- The workflow provisions a secondary NTFS VHDX mountpoint fixture, invokes selected-mounted-root and cross-volume mountpoint rejection tests, and verifies detach/residual-mount and fixture cleanup paths.
+
+### Exact-head CI and review state
+- Exact-head Actions lookup for source head `c1bc82251babf09d6e179aa9bf03f2f20340f514` returned no pull-request workflow runs. Earlier passing runs and dependent merged-tree results are not evidence for this source head. Rust Core Tests and Contract Validation remain unverified at this head.
+- Formal GitHub review submissions: none. Inline review threads: none. Historical author-associated comments are not independent approval.
+- GitHub reports PR #53 as non-mergeable. Its declared base SHA is stale relative to the live PR #52 head; a Git-enabled unique-commit and resolved-tree audit is required before any rebase or integration. Do not resolve this from aggregate commit counts alone.
+
+### Acceptance blockers and disposition
+1. The user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` supported-contract and scope discrepancy remains unresolved. The general `OBJECT_ATTRIBUTES` reference and the user-mode `NtCreateFile` page do not provide a fully aligned contract. Keep the adapter bounded/test-only until an authoritative Windows product-team/Support clarification or an explicitly accepted bounded support policy exists.
+2. `IO_STATUS_BLOCK.Status` and `Information` are not interpreted by this code path. Document and independently review the synchronous-call NTSTATUS authority and expected IOSB behavior. This is a contract-review item, not a demonstrated exploit.
+3. Before/after metadata and share-mode controls do not prove a filesystem-wide atomic snapshot or cover every kernel/filter-driver mutation scenario.
+4. Independent Windows-native review of FFI/ABI, handle ownership, NTSTATUS/IOSB, reparse behavior and the tested support scope remains required.
+
+**Disposition:** scoped source review complete; no new direct source defect was confirmed in this pass. Security acceptance remains blocked by absent exact-head CI, stale/non-mergeable ancestry, the native API contract decision and independent review. Keep PR #53 open/draft. Do not merge, close, rebase, retarget, cherry-pick, force-update or delete branches as part of this review. No write, patch, approval or command capability is enabled.
