@@ -9647,23 +9647,23 @@ Continue with the next pending Windows branch in the Coding Review register, `te
 **Execution result:** PR #52 scoped current-head review refreshed; previous green CI evidence clearly distinguished from current head; FFI/IOSB and missing snapsh## Continuation — PR #53 Windows bounded snapshot source review refresh — 2026-12-08
 
 ### PR #53 — `security/windows-bounded-file-snapshot`
-- Reviewed the current source at `c1bc82251babf09d6e179aa9bf03f2f20340f514`; the security-document follow-up advanced the branch to `c1bc82251babf09d6e179aa9bf03f2f20340f514` without changing the implementation source.
-- The three-file code/workflow review confirmed: x86_64 compile gate and ABI assertions; full 128-bit FILE_ID_INFO with all-zero/all-0xFF sentinel rejection; handle-bound NTFS admission; handle-relative directory/final-file opens; reparse/type/hard-link rejection; read-only final-file sharing; request/global 10 MiB bound with cap+1 reads and exact-length validation; before/after handle metadata checks; shared snapshot digest validation.
-- The workflow includes a secondary NTFS VHDX mountpoint, selected-mounted-root and cross-volume rejection tests, and explicit teardown/residual-mount checks. These are source review observations; they are not proof those steps ran on the current source head.
-- Exact source-head `c1bc82251babf09d6e179aa9bf03f2f20340f514` pull-request workflow lookup returned no runs. The review-document-only follow-up advanced the current branch head to `0abbed53d1d87f2ba795f268dbf7cf9f2bb58f0a`; it did not change implementation source. Contract/Rust results from older heads or dependent merged-tree runs are not attributed to this head.
-- PR #53 is open/draft and GitHub reports non-mergeable. Its declared base SHA is stale relative to live PR #52. A Git-enabled full graph and resolved-tree audit is required before integration; no rebase/merge/retarget/force update was attempted.
-- Formal review submissions: none. Inline review threads: none. The previous author-associated comments are not independent approval.
+- Reviewed implementation source and workflow at exact source head `c1bc82251babf09d6e179aa9bf03f2f20340f514`. The security-document follow-up advanced the PR branch to documentation-only head `0abbed53d1d87f2ba795f268dbf7cf9f2bb58f0a`; no Rust implementation source changed in that follow-up.
+- The three-file source/workflow review confirmed: x86_64 compile gate and ABI layout assertions; full 128-bit FILE_ID_INFO with all-zero/all-0xFF sentinel rejection; handle-bound NTFS admission; handle-relative directory/final-file opens; reparse/type/hard-link rejection; read-only final-file sharing; request/global 10 MiB bound with cap+1 reads and exact-length validation; before/after handle metadata checks; shared snapshot digest validation.
+- The workflow includes a secondary NTFS VHDX mountpoint, selected-mounted-root and cross-volume rejection tests, and explicit teardown/residual-mount checks. These are source review observations; no current-head workflow run was returned to prove execution.
+- Exact source-head `c1bc82251babf09d6e179aa9bf03f2f20340f514` pull-request workflow lookup returned no runs. Historical CI and dependent merged-tree results are not attributed to this source head. The documentation-only follow-up is now current branch head `0abbed53d1d87f2ba795f268dbf7cf9f2bb58f0a`.
+- PR #53 is open/draft and GitHub reports non-mergeable. Its declared base SHA `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc` is stale relative to live PR #52 head `eed2ad10326a665aa03dae93fd5f4a45973c7848`. A Git-enabled full graph and resolved-tree audit is required before integration; no rebase/merge/retarget/force update was attempted.
+- Formal review submissions: none. Inline review threads: none. Prior author-associated comments are not independent approval.
 - Remaining blockers: unresolved user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` supported-contract/scope decision; independent review of synchronous NTSTATUS and ignored IOSB fields; bounded metadata checks are not an atomic snapshot guarantee; independent Windows-native FFI/ABI and handle-ownership review.
-- **Disposition:** scoped source review complete, security acceptance blocked. PR #53 remains draft/open; Windows security-sensitive capture remains unavailable. No merge, close or branch deletion.
+- **Disposition:** scoped source review complete, security acceptance blocked. PR #53 remains draft/open; Windows security-sensitive capture remains unavailable. No merge, close, rebase, retarget, cherry-pick, force update or branch deletion.
 
 ### Repository review status
-- Current branch inventory: **201 unique refs** (200 non-main plus `main`). Existing Coding Review register rows for this branch were synchronized to the current documentation head `0abbed53d1d87f2ba795f268dbf7cf9f2bb58f0a`; no new branch row was added.
-- **All branches reviewed: NO.** Branch-name inventory completeness does not mean every non-main branch has an exact-head source, ancestry, inherited-finding, CI and independent-review disposition.
+- Current branch inventory: **201 unique refs** (200 non-main plus `main`). The existing Coding Review register rows for this branch are synchronized to the actual current PR head `0abbed53d1d87f2ba795f268dbf7cf9f2bb58f0a`; no new branch row was added.
+- **All branches reviewed: NO.** Name inventory completeness does not mean every non-main branch has exact-head source, ancestry, inherited-finding, CI and independent-review disposition.
 
 ### Next execution
 1. Reconcile PR #53 with live PR #52 in a Git-enabled checkout; preserve the ABI assertions, FILE_ID_INFO sentinel guard, bounded read implementation and workflow fixture changes, then inspect the resolved tree.
-2. Obtain exact-head Rust Core Tests and Contract Validation after the ancestry is corrected, including Windows VHDX setup, both mountpoint tests and teardown.
+2. Obtain exact-head Rust Core Tests and Contract Validation after ancestry reconciliation, including Windows VHDX setup, both mountpoint tests and teardown.
 3. Obtain independent Windows-native review and resolve the `OBJ_DONT_REPARSE` contract/scope and IOSB rationale before acceptance.
-4. Continue the existing branch-review queue. Schedule the final secondary audit and branch/PR cleanup only after the implementation tasks and first-pass reviews are complete.
+4. Continue the existing branch-review queue. Schedule the final secondary audit and branch/PR cleanup only after implementation and first-pass reviews are complete.
 
 **Execution result:** PR #53 source review completed at `c1bc82251babf09d6e179aa9bf03f2f20340f514`; review notes committed as documentation-only head `0abbed53d1d87f2ba795f268dbf7cf9f2bb58f0a`; exact source-head CI absent; ancestry and independent security gates remain open. **All branches reviewed: NO (201 inventoried, 200 non-main).**
