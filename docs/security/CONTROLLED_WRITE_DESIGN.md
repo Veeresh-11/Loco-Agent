@@ -791,3 +791,8 @@ Do not mark the exact-head validation gate complete until the remaining macOS 15
 
 
 Validation-target clarification: the four runs above were triggered on exact PR head `31705bd96700207a6f7141a3fad496647189c9c3` (including the null-presence source fix). This validation snapshot itself is a documentation-only successor commit and does not change the reviewed Rust source. The current PR branch head is therefore newer than the CI target; keep the CI evidence attributed to `31705bd...`, not to the documentation-only successor.
+
+
+### Cancelled native jobs retried — 2026-12-08
+
+The first attempt's final macOS 15 Intel Rust job and VSIX packaging job were cancelled (Rust run #48123917448; Artifact run #48123917492). All other Rust platform jobs and all four native target builds had succeeded. Successfully requested a retry of the two cancelled jobs; GitHub reports run attempt 2 pending for both workflow runs. Do not count the initial cancelled jobs as passes. Recheck attempt 2 before declaring exact-head CI complete.
