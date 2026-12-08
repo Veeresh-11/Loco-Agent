@@ -7727,7 +7727,7 @@ Scoped source review complete; exact-head hosted CI passed, but privileged mount
 
 | Branch | PR association | Branch-level coding-review status | Next review |
 |---|---|---|---|
-| `ci/harden-rust-core-tests-workflow` | #199 | Pending exact-head source review | Inspect workflow triggers, matrix, permissions, checkout/toolchain pinning, failure/cleanup behavior, exact-head CI and parent ancestry |
+| `ci/harden-rust-core-tests-workflow` | #199 | Scoped exact-current-head workflow review complete; exact-head Rust CI retry running (8/9 jobs passed, macOS 15 queued); artifact workflow passed; ancestry/independent review pending | Verify retry completion, inspect any failure, reconcile 5-ahead/1-behind live parent divergence, obtain independent CI/security review and protected-main enforcement evidence |
 | `design/runtime-security-decision-freshness-v1` | #198 | Pending exact-head design review | Verify freshness/version binding, monotonic time, replay/stale-decision handling, Rust/TypeScript contract parity and integration gaps |
 | `fix/approval-registration-generation-lifecycle` | #194 | Scoped review recorded; current-head/ancestry/independent review pending | Verify current source head, old-generation challenge isolation, registration/revocation lifecycle, exact-head 9-job CI and stack ancestry |
 | `fix/protocol-v21-fail-stop-contract` | #195 | Scoped review recorded; current-head/ancestry/independent review pending | Verify current source head, fail-stop behavior, parser prerequisites, exact-head CI and parent stack |
@@ -8032,3 +8032,31 @@ The two cancelled workflow retries did not execute: Rust Core Tests #48123917448
 4. Keep **All branches reviewed: NO** until all 201 live branches have evidence-backed current-head and ancestry review plus independent security disposition. Schedule the secondary all-PR/branch audit and cleanup only after planned implementation and first-pass reviews are complete.
 
 **Execution result:** PR #57's prior deterministic setup deadlock finding is remediated at source level; a new scoped current-head review confirmed the channels/timeouts, real-junction attack phase, bounded sharing-violation retry and in-workspace/digest assertions. Exact-current-head CI is absent; mergeability is false and live-parent ancestry is unresolved; independent review is absent. PR #53 remains blocked by exact-head CI, ancestry and native API/IOSB review. Branch inventory and active coding-review register each cover all 201 live branch names with zero missing/stale/duplicate entries. **All branches reviewed: NO.**
+
+
+## Execution update — 2026-12-08: PR #199 Rust CI workflow hardening review and retry
+
+### PR #199 — `ci/harden-rust-core-tests-workflow`
+- Re-fetched current PR head `3b5425756305bf2408eaf1f93de77d3f3f9ec5d9`, all three changed-file patches, exact-head Actions runs, formal reviews, inline threads, declared-parent comparison and live-main comparison.
+- Current code delta remains limited to CI workflow/documentation changes. Re-reviewed `.github/workflows/rust-core-tests.yml`: immutable full-SHA pins for checkout/toolchain actions, `persist-credentials: false`, explicit Rust 1.100.0, and `--locked` on every Cargo test/build invocation. The nine-runner matrix is preserved.
+- Re-reviewed `.github/workflows/authority-native-artifact-builds.yml`: its recursive YAML-aware validator checks both workflow files, rejects non-full-SHA external action references, and its pull_request/main path filters include both workflows. Quoted-key and flow-style YAML regression fixtures remain in the validator. This validator is PR-controlled and is not an independent enforcement boundary.
+- Exact-head Authority Native Artifact Builds run [#47859223659](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47859223659) completed successfully: immutable-action validation, four native build jobs and VSIX packaging succeeded; trusted-main attestation was skipped on the PR event as expected.
+- Exact-head Rust Core Tests run [#47859223758](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47859223758) initially completed with 8/9 jobs successful and macOS 15 cancelled. The macOS 15 job was re-run directly (job ID `146768466536`); rerun request succeeded. At this tracker update the new attempt has 8/9 jobs completed successfully and macOS 15 remains queued (new job ID `147697586563`). **Do not claim the Rust matrix complete until this queued job finishes.**
+- Current declared-parent comparison against `ci/pin-rust-toolchain-version-reconciled`: 5 ahead / 1 behind, diverged at merge base `57e7c982fb6f7a192318cb84c3bee8d064cb2217`. GitHub PR metadata reports mergeable=true, but this does not resolve the live-parent divergence. Compare to `main`: 517 ahead / 106 behind, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`; this remains a stacked CI change, not a direct mainline merge candidate.
+- No formal review submissions or inline review threads exist. Scoped source/workflow review is complete; independent CI/security review, protected-main required-check verification and trusted-main provenance review remain outstanding. Hosted runner images, SDK/linker contents and registry availability are not pinned by this change.
+- PR #199 remains open/draft. No rebase, retarget, merge, close or branch deletion was performed.
+
+### Branch inventory and coding-review register
+- Re-enumerated all live branch pages: **201 unique branches** (100 + 100 + 1), no duplicates; final cursor exhausted.
+- The active repository-wide coding-review register already contains a dedicated row for `ci/harden-rust-core-tests-workflow`; updated that row in place with the current review and validation status. No duplicate row added.
+- The active branch inventory and coding-review register remain reconciled at 201 unique names; this is name coverage, not completion of each branch's code/ancestry/independent review.
+- **All branches reviewed: NO.** PR #199 now has scoped current-head workflow review, but its macOS 15 retry is queued, parent history is diverged, and independent review is absent. Other branch rows still have pending current-head/ancestry/CI/independent review gates.
+- No PRs merged/closed and no branches deleted.
+
+### Next execution
+1. Poll Rust Core Tests run #47859223758 until macOS 15 job #147697586563 completes; inspect its steps/logs and record the final matrix result.
+2. Reconcile PR #199's one parent-side commit in a Git-enabled checkout, preserving unique commits and inspecting the resolved workflow tree; do not rebase/merge blindly.
+3. Continue the next pending branch in dependency order after PR #199; refresh exact head, changed files, ancestry, exact-head CI, formal reviews and inline threads.
+4. Keep **All branches reviewed: NO** until all 201 current branches have evidence-backed source and ancestry review, applicable CI and independent security disposition.
+
+**Execution result:** PR #199's scoped workflow review completed; immutable action validator/native artifact/VSIX workflow passed. Rust Core Tests retry was accepted and 8/9 jobs have passed while macOS 15 remains queued. Parent ancestry is diverged 5 ahead / 1 behind; no formal/independent reviews. Register row updated in place; 201 branch names remain inventoried. **All branches reviewed: NO.**
