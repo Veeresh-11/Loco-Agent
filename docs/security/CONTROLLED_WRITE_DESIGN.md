@@ -762,3 +762,17 @@ This remains DTO/schema structural parity only. Rust does not parse/validate RFC
 
 Exact-head Rust Core Tests, Contract Validation, TypeScript CI and Authority Native Artifact Builds must pass on the final source head. PR #197 remains draft/open pending exact CI, independent review and ancestry reconciliation.
 
+
+
+## PR #197 follow-up — reject explicit null approvalChallenge — 2026-12-08
+
+A current Rust DTO/schema parity review found that the derived inbound wire field `Option<ApprovalChallengeContract>` treated an explicitly present JSON `null` as `None`. That is more permissive than `contracts/security-decision.schema.json`: for `deny` and `allow`, the schema forbids the `approvalChallenge` property itself, not merely a non-null challenge object. The structural decision validator therefore accepted a wire representation the schema rejects.
+
+Corrected on `integration/security-decision-contract-resolved`:
+- The inbound wire field now uses a custom deserializer with `default` so an absent property maps to `None`, while a present value must deserialize as an actual `ApprovalChallengeContract`; explicit `null` is rejected.
+- Extended the deny/allow regression to assert rejection of both an object-valued challenge and an explicitly present `null` challenge.
+- Source commit: `9c4d071a80cb7a600a37a795e5db36bb8e11fc7b`.
+
+This closes the identified structural null-vs-absent mismatch only. Timestamp syntax/trust/order, decision TTL, challenge-expiry ordering, digest-to-action verification, request correlation and replay prevention remain outside this DTO's guarantees. The live protocol-v2 handler still emits the legacy five-field policy result and does not use this v1 DTO; no runtime freshness or execution authorization is established.
+
+Exact-head Rust Core Tests and Contract Validation must pass on the new commit before this correction is accepted. PR #197 remains draft/open pending those results, independent security review, and the downstream PR #198 runtime-freshness design/integration gate.
