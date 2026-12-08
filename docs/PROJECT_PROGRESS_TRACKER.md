@@ -8802,7 +8802,7 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/project-progress-tracker` | `f86657dcd716246b16475c895c380d32fbcd086f` | Tracker self-row refreshed to current tracker branch head after the 2026-12-08 PR #195/#196 review update. |
+| `docs/project-progress-tracker` | `003bfc2d2e173dffc0566b519f570bf07b2a95c7` | Tracker self-row refreshed to the immediately preceding canonical tracker commit during the 2026-12-08 PR #195/#196 review. |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -9450,3 +9450,9 @@ Final status reconciliation (2026-12-07): PR #56 current head `0ca05b785b5d1d9bf
 - Updated both existing Coding Review register occurrences for PR #195 and PR #196 to their current exact heads. The latest complete census is 201/201 registered names, but that does not mean 201/201 source reviews are complete.
 - **All branches reviewed: NO.** Other live branches remain pending exact-head source, ancestry, CI, inherited-finding or independent-review dispositions. Do not replace their pending states with name-inventory status.
 - Next implementation/review task: reconcile PR #196 with current PR #195 and obtain exact-head Rust/Contract CI; then continue PR #193's deterministic delayed-acquisition regression and next pending branch in the existing queue. No PRs merged/closed and no branches deleted. Final secondary audit remains after all implementation tasks and branch reviews.
+
+
+### PR metadata synchronization — 2026-12-08
+- Updated PR #195 description with exact-current-head CI success and corrected assertion status; the previously documented reversed assertion finding is explicitly superseded.
+- Updated PR #196 description with current review SHA, older-CI limitation and current PR #195 ancestry divergence. Both PRs remain open/draft; no merge, close, retarget or branch deletion was performed.
+- **All branches reviewed: NO.** The live census is 201 unique branch names, and the existing Coding Review register has 201 unique branch-name rows. The register is an inventory/backlog, not evidence that all current branch heads have been source-reviewed. The next safe action is to reconcile PR #196's commit history with current PR #195 in a git-enabled checkout, then run exact-head Rust Core Tests and Contract Validation. The current GitHub connector exposes no safe rebase/merge-base conflict-resolution operation; no unsafe retarget was attempted.
