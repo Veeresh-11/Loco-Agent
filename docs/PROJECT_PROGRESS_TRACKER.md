@@ -9724,3 +9724,28 @@ Execution result: next queued retry branch scoped-reviewed; its tested fix porte
 3. Continue refreshing/reviewing the 25 other advanced branch heads; prioritize Windows runtime/ABI and native filesystem security branches.
 
 Execution result: PR #184 positive-control handle assertion gap fixed and documented; latest-head CI pending. Live branch census reconciled to 201/201 names; 26 advanced SHAs identified and refreshed. All branches reviewed: NO.
+
+## Continuation — PR #196 raw JSON parser review refresh — 2026-12-08
+
+### PR #196 — `fix/v21-raw-json-parser-integration`
+- Re-fetched current PR head `e458ec399719a8dc0635f566d4fbde121e850703`, full three-file patch, PR body, formal review submissions and inline review threads.
+- Scoped source review of `authority_v2.rs` confirms the strict raw JSON visitor runs before initial protocol-version dispatch and before `serde_json::Value` materialization; it is also used on each subsequent v2.0/v2.1 frame. It compares decoded keys, catches escaped-equivalent duplicates, recursively scans objects/arrays, and enforces frame (12 MiB), nesting (128), per-object member (4,096), total-member (16,384) and total-array-element (16,384) budgets using checked arithmetic. Tests cover duplicate hello/envelope/nested-action keys, sibling-object positive controls, full-input consumption and exact/over budget boundaries.
+- No concrete blocking parser defect was confirmed in this scoped first-pass review. This is not independent security approval.
+- Exact-current-head Actions lookup returned no runs for `e458ec399719a8dc0635f566d4fbde121e850703`. PR-description historical Rust Core Tests #47626242562 (9/9) and Contract Validation #47626242604 passed on older head `01e67d7940e61c2eaf4998812109e9fe94393063`; they are not current-head evidence. Fresh exact-head Rust Core Tests and Contract Validation are required.
+- PR #196 declares base SHA `7293cbf8f31137babd39ba4d9be76e8d406d1e28`; live PR #195 head is `d20bd3f39bb1624351735c09124cdabdfe0c97ab`. Compare is **15 ahead / 6 behind**, diverged at the declared base, and GitHub reports mergeable=false. No Git-enabled checkout/rebase/resolved-tree facility is available in this execution; no ancestry reconciliation or merge was attempted.
+- Formal review submissions: none. Inline review threads: none. A scoped author-associated comment is not independent approval. PR #196 remains draft/open.
+- Recorded scoped findings in PR #196 comment #7524417175 and appended the review to `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on the PR branch (documentation commit `9f7625e2e063f1b432ae15ecf3eb9d6ce2eb11c6`). The document update does not change parser source/tests.
+
+### Live branch census and Coding Review register
+- A fresh branch-search invocation returned the branch-name inventory payload; pagination/cursor evidence was not fully captured in a stable, auditable snapshot in this pass. Retain the last verified census of **201 unique branch refs** (200 non-main plus `main`) rather than claim a new count.
+- Existing register coverage remains recorded as 201/201 names at the last complete census. Exact-head source/ancestry/CI review and independent review remain incomplete across the set; no branch-name registration is upgraded to completed code review by this pass.
+- **All branches reviewed: NO.**
+- No PR was merged or closed; no branch was deleted. No privileged runtime capability was enabled.
+
+### Next execution order
+1. Reconcile PR #196 onto live PR #195 in a Git-enabled checkout. Preserve both parent lifecycle changes and child raw-parser changes, inspect the resolved tree, and rerun exact-head Rust Core Tests and Contract Validation.
+2. Obtain independent security review of the integrated raw-frame parser and fail-stop/session lifecycle.
+3. Continue the existing Coding Review queue with the next pending exact-live-head branch after PR #196, refreshing branch SHA, unique diff, ancestry, formal reviews, CI and inherited findings. Maintain **All branches reviewed: NO** until every non-main branch receives evidence-backed disposition.
+4. Schedule secondary branch/PR audit and cleanup only after implementation and first-pass reviews finish.
+
+**Execution result:** PR #196 scoped current-head source review completed with no blocking parser defect confirmed; exact-current-head CI absent; base ancestry diverged; PR discussion and security design document updated. **All branches reviewed: NO.**
