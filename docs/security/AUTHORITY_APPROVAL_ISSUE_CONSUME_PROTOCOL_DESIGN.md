@@ -193,3 +193,14 @@ The previously documented availability caveat remains: registration cleanup comm
 
 PR #194 remains draft/open. Formal review submissions and inline threads remain empty; this is scoped review and exact-head CI, not independent security approval. Keep open pending independent review and parent-stack reconciliation.
 
+
+
+## Exact-current-head review refresh — PR #194 — 2026-12-08
+
+- Re-fetched PR #194 at head `73979a39d711a508f9d91f6a7ef23fcf8e943b72`. Compared with previously reviewed implementation head `986869376713bebb748a95d693a01145d47529c5`, the four-commit successor changes only this security design document (+54 lines); the five implementation/test files are unchanged.
+- Current source blobs: ApprovalStore `da6b4e2f6ade1eec8b1e108c6b9cc4a304fef681`; v2.1 handler `de710a2f0a2e65c62b594c8453083d0a09bec793`; workspace registry `8a853be44bb7e0ebe5ad48cbfb2ad221e56f2741`. The existing scoped review remains applicable to the unchanged source.
+- Exact-current-head Rust Core Tests [#47861519392](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47861519392) and Contract Validation [#47861519381](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47861519381) both passed. This validates the source and docs-inclusive head currently queried.
+- Declared parent branch `impl/authority-approval-protocol-v21` is 21 ahead / 0 behind at merge base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`; this is declared-base ancestry only, not mainline integration. Comparison with main is 539 ahead / 106 behind and diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. GitHub reports mergeable=true against the declared base, but no Git-enabled resolved-tree audit has been performed.
+- Reconfirmed the Rust-owned generation boundary: separate registration IDs are minted and stored with adapters; IPC supplies only wire handles; challenge issue/consume/revoke resolves and binds the internal ID; same-root re-registration test keeps both generations live and proves old challenges cannot transfer; revoke invalidates before adapter removal; EOF and graceful shutdown clear registration-bound challenge rows.
+- Existing caveats remain: handler is sequential; no concurrent revoke/consume atomicity or durable-store lifecycle is claimed. Session cleanup commits challenge-row deletion before pruning the process-global monotonic deadline map, so mutex poisoning can return an error after persisted rows have been deleted. This is fail-closed for challenge use but no availability guarantee is made. No human approval, authorization or privileged operation is enabled.
+- Formal review submissions and inline review threads remain empty. Scoped source review and exact-head CI are not independent security approval. Keep PR #194 draft/open pending independent security review and full parent-stack reconciliation.
