@@ -265,3 +265,17 @@ Reviewed PR #196 live head `8c65894613b86618b9d3dbd8b8d607273e8f3858` across `au
 - Current head is 9 commits ahead / 0 behind that validated commit, with source changes in `authority_v2.rs`; no exact-current-head workflow runs were returned. Rerun Rust Core Tests and Contract Validation before marking this integration validated.
 - PR #196 declares PR #195 base at old SHA `7293cbf8f31137babd39ba4d9be76e8d406d1e28`; live PR #195 head is now `d20bd3f39bb1624351735c09124cdabdfe0c97ab`. Compare shows #196 14 ahead / 6 behind and diverged from current #195. Reconcile the child stack onto the corrected parent before merge-readiness claims; do not silently treat the stale base as current.
 - Formal reviews and inline threads remain empty. Keep PR #196 draft/open; no privileged capability is added by this parser change.
+
+
+## Current-head scoped source review — PR #196 — 2026-12-08
+
+Reviewed current PR head `e458ec399719a8dc0635f566d4fbde121e850703`, including the three-file diff, raw JSON scanner, protocol subprocess regressions, and the live parent PR #195 state.
+
+- No concrete blocking defect was confirmed in the scoped parser implementation. The pre-materialization visitor scans the initial hello before version dispatch and all subsequent frames for both v2.0/v2.1; decoded duplicate keys are rejected in nested structures while repeated keys in sibling objects remain valid.
+- Limits remain: 12 MiB raw frame, 128 nesting levels, 4,096 members/object, 16,384 total object members/frame, and 16,384 total array elements/frame. Checked counters reject limit-plus-one before ordinary `Value` construction. The full-input check rejects trailing data.
+- Parser unit and subprocess regressions cover duplicate and escaped-equivalent hello keys, duplicate follow-up envelope and nested action keys, sibling positive controls, nesting, trailing input, object-member boundaries, total-member boundaries, and nested-array boundaries.
+- Exact-current-head Actions lookup returned no runs for `e458ec399719a8dc0635f566d4fbde121e850703`. Historical Rust Core Tests #47626242562 and Contract Validation #47626242604 apply to older source head `01e67d7940e61c2eaf4998812109e9fe94393063`; fresh exact-head Rust/Contract CI is required.
+- PR #196's declared base `7293cbf8f31137babd39ba4d9be76e8d406d1e28` is stale against live PR #195 head `d20bd3f39bb1624351735c09124cdabdfe0c97ab`; compare is 15 ahead / 6 behind, diverged, mergeable=false. Reconcile with a Git-enabled checkout and inspect the resolved tree before integration.
+- Formal review submissions and inline review threads are absent. This is a scoped first-pass review, not independent security approval.
+
+**Disposition:** keep PR #196 draft/open pending parent-stack reconciliation, fresh exact-head Rust Core Tests and Contract Validation, and independent security review. The parser change does not add human approval or privileged operation authority.
