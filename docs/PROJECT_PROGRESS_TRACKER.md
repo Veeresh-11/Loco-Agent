@@ -9814,3 +9814,10 @@ Execution result: PR #184 positive-control handle assertion gap fixed and docume
 - The 201-row register covers all live branch names, but many branches remain pending exact-current-head source review, inherited-finding disposition, ancestry/resolved-tree verification, applicable CI and independent review. **All branches reviewed: NO.**
 - No PR merged/closed and no branch deleted.
 - **Next queued branch:** `ci/pin-rust-toolchain-version`. Refresh its exact live head and PR association; inspect its compiler-version input and interaction with the reconciled #187 action-validator/Cargo-lock stack, exact-head Rust/Contract/native CI, and ancestry against its declared parent and main. Preserve the no-merge/no-cleanup rule.
+
+
+
+### Final live-head reconciliation — PR #143 review documentation
+- After recording the security review, the branch advanced to `b2f839cd8d3a27a324955797de896258f085b3a2` through the documentation-only update to `docs/security/CONTROLLED_WRITE_DESIGN.md`; the workflow source was not changed by that commit.
+- Re-fetched the live branch and PR #143: both point to `b2f839cd8d3a27a324955797de896258f085b3a2`; PR remains open/draft. Updated the canonical Coding Review row to this exact live SHA.
+- Tracker update commit: this entry records the post-review reconciliation. The tracker branch's own row may trail its just-created commit by one update, as expected for a self-referential tracker.
