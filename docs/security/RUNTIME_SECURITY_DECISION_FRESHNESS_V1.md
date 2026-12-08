@@ -231,3 +231,19 @@ Current declared parent branch head is 605717709c163751231baf09cfb1a4a4a4c7bc70.
 
 **Disposition:** scoped exact-current-head design review complete; implementation remains blocked. Do not select TTL or trusted-time policy on behalf of the policy owner, and do not wire the timestamp DTO into the live protocol until all four blockers and independent policy/security decisions are resolved.
 
+
+
+## Current-head design review refresh — 2026-12-08
+
+Re-fetched PR #198 at exact head `cb50e0298e5837de041d157ea2e177000998402f` and reviewed the complete one-file design diff. No runtime/schema/DTO/handler/clock/TypeScript implementation changed in this PR.
+
+The four previously identified blocking decisions remain unresolved:
+
+1. **Process-epoch wire/session binding:** specify the epoch field and exact handshake/response placement, entropy/encoding, lifetime/rotation, parent pinning to the active child generation, and rejection of late responses from a replaced child.
+2. **UTC versus monotonic time:** UTC timestamps cannot be informational-only in one section while also enforcing expiry, skew or future-time checks elsewhere. Choose monotonic-only TTL enforcement within one process epoch, or a separately reviewed persistent trusted-time model; align Rust and TypeScript responsibilities.
+3. **One-shot/replay ownership:** freshness metadata and duplicate request-ID rejection do not make a decision single-use. Rust-owned state must define consumption and invalidation on use, revoke, session end and restart before any privileged consumer exists.
+4. **Shared decision/challenge deadline:** calculate both from one Rust-owned monotonic instant and approved policy duration; challenge expiry must not exceed decision expiry. Do not enforce this by comparing UTC strings.
+
+Positive scope remains: `allow` is policy-only; client/proposal timestamps are not authority time; TTL and trust model remain explicitly unselected; versioned rollout and fail-closed behavior are required. No policy value is selected by this review.
+
+PR #198 remains design-only and draft/open. Functional Rust/TypeScript CI is not applicable to this documentation-only change. Formal review submissions, inline threads and independent policy-owner/security approval are absent. Runtime implementation remains blocked until the four decisions above are resolved and independently reviewed. No runtime freshness, human authentication, write, patch or command authority is implemented.
