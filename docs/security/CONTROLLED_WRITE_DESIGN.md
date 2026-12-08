@@ -77,3 +77,16 @@ The current review reconciles the original validator defect with its descendant 
 ### Documentation-head refresh — 2026-12-07
 
 This addendum is a documentation-only successor commit `80ea2945adc6478fa912ab31c64534bc34745d54`. The workflow source remains unchanged from code head `bc774e6ccbc6bb9861e922486feb72972d80af18`; exact-head run #47486102461 validates that workflow source. The child branch is now 5 commits ahead / 0 behind PR #144's head. The docs-only commit did not trigger the native artifact workflow because its path filters do not include `docs/**`. Do not describe #47486102461 as a workflow execution on the documentation commit itself.
+
+
+## Current-head stack review refresh — PR #144/#145 — 2026-12-08
+
+Revalidated the parent/child immutable-action validator stack against live PR metadata and the current descendant workflow.
+
+- Parent PR #144 head `bfcac60fac94875c3c369c585ecc6980ae3a4855` remains incomplete as a standalone branch: it does not checkout the repository before reading the workflow file, and its regex does not parse all valid YAML mapping forms. Its exact-head run #45589370471 failed at the missing file; do not merge #144 alone.
+- Child PR #145 live head is `2de0951605cbc523dcc4e731d5dc21e7267ffc54`, six commits ahead / zero behind PR #144. The workflow code head is `fa4141816e1397aa609cc3b275ce489e66001cf2`; the latest head is documentation-only. The workflow uses a pinned checkout with `persist-credentials: false`, Ruby YAML safe-load plus recursive `uses` mapping traversal, quoted-key and flow-style fixtures, full lowercase 40-character external SHA validation, and build dependency on the validator.
+- Exact workflow code-head Authority Native Artifact Builds run #47485799079 passed: 15 action refs and both fixtures, Linux/Windows/macOS arm64/macOS Intel builds, artifact staging/uploads, VSIX compilation/package and executable archive-membership checks. The exact-head workflow lookup for the latest documentation-only SHA returned run #47834380331 success, but the workflow's `paths` filters exclude `docs/**`; this does not represent a fresh native workflow execution on that docs commit. Continue to attribute native build validation to code head `fa4141816e1397aa609cc3b275ce489e66001cf2`.
+- PR #145 remains open/draft and GitHub reports mergeable=true against its declared PR #144 base. Compare is six ahead / zero behind. The full comparison against current main is 504 ahead / 106 behind and diverged; this is a historical feature branch stack, not mainline integration evidence.
+- No new blocking defect found in the descendant implementation. The self-validator remains PR-controlled and is not an independent trust boundary. SHA syntax does not review pinned action sources/dependencies. Rust compiler selection still uses moving `stable`; trusted-main attestation was not exercised by PR CI. Formal reviews remain owner-authored COMMENTED only; inline threads absent; independent review outstanding.
+
+**Disposition:** parent #144 is not merge-ready alone; child #145's workflow fix is source-reviewed and code-head CI-validated, but the stack remains pending independent security review, explicit compiler pin, action-source/dependency review, trusted-main attestation validation and deliberate ancestry reconciliation.
