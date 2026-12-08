@@ -292,3 +292,17 @@ Refreshed PR #184 at current head b755cda86acdd74b870f55391904fe3fe1d1487b. This
 - Runtime evidence is limited to Windows Server 2022 build 20348 and Windows Server 2025 build 26100, x64/NTFS. It is not a universal user-mode NtCreateFile contract and does not resolve the documented SDK/API support-scope caveat.
 
 Disposition: scoped source review complete for unchanged probe code; exact code/docs-head Rust/Contract evidence is green and Windows raw statuses match the intended control behavior. Keep PR #184 draft/open pending live-parent ancestry reconciliation, mergeability refresh and independent Windows/native security review. No merge, close, branch deletion or capability promotion.
+
+
+## Current-head scoped review — PR #184 positive-handle controls — 2026-12-08
+
+- Reviewed PR #184 at source head 6d5e7deb1166dde974b93ac29bc5abb75908c272. The source blob for windows_root_handle.rs was 4c29d756a2009878d2be523a7331e7215f1f1c52 before this follow-up.
+- The exact-status strengthening is appropriate: unflagged final and intermediate junction opens must succeed; the intermediate open reads the outside sentinel; flagged final and intermediate opens must return STATUS_REPARSE_POINT_ENCOUNTERED (0xC000050B) and no handle.
+- Review finding: ordinary-directory and ordinary-file positive controls asserted NTSTATUS success but then dropped Option<File> without asserting Some. A malformed probe result could therefore pass the positive-control checks without returning a handle.
+- Remediation committed to the PR branch at 7548f707f4082e236d4123f82442f5f0090e013e: both ordinary positive controls now require a returned handle with expect() before dropping it. The final/intermediate junction controls already required handles.
+- Re-fetched the updated source and PR diff; the new assertions are present exactly in both ordinary controls. This remains a test-only change; production adapter behavior is unchanged.
+- Exact-head Rust Core Tests and Contract Validation lookup for 7548f707f4082e236d4123f82442f5f0090e013e currently returns no runs. Earlier green runs #47471470006/#47471470022 and #47475335390/#47475335404 predate this additional positive-handle assertion and do not validate the latest source head.
+- PR #184 remains open/draft and GitHub reports mergeable=false. Current base branch test/macos-15-firmlink-matrix is 3 commits ahead of the declared base; comparison is 12 ahead / 3 behind, diverged at merge base 5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0. Resolve ancestry and inspect the resolved tree before integration.
+- One owner-authored COMMENTED review exists; no inline review threads or independent Windows-native approval. The runtime evidence remains limited to Windows Server 2022/2025 x64 NTFS and does not resolve the user-mode NtCreateFile / OBJ_DONT_REPARSE documentation-scope caveat.
+
+Disposition: positive-control handle omission corrected at source level; exact-head CI pending; no new production defect identified. Keep PR #184 draft/open pending exact-head CI, ancestry reconciliation and independent Windows-native review.
