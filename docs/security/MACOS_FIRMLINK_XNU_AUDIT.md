@@ -112,3 +112,22 @@ Issue #74 remains open for supported-platform/version bounds and independent rev
 4. exact-head validation passes for the reviewed stack.
 
 The observed `SF_FIRMLINK` discrepancy is documented but is no longer a prerequisite for the adapter's authorization decision because the adapter uses descriptor-derived `f_fsid` as the boundary check. No PR in this stack should be merged solely because CI is green.
+
+
+## Exact-current-head PR #110 review refresh — opened-handle firmlink identity and beneath probe — 2026-12-08
+
+Re-fetched PR #110 / branch `test/macos-openat-resolve-beneath-firmlink` at head `9786b155d7716fdf9699fd86fc593f4b90307d2e`, six changed files, draft/open. The current declared base is `903f736a9f60b7cfef411b3c3d1a36b136e249e7`; live parent `docs/macos-firmlink-xnu-security-audit` is `eac0b15c7aec023f4240aaed18ca2f1ea194019a`. Comparison with the live parent is **20 ahead /1 behind**, diverged at the declared base; GitHub reports mergeable=true. Treat the ancestry divergence as a resolved-tree review gate despite the mergeability flag.
+
+### Scoped source and probe review
+
+- Production `capture()` performs `preflight_entry_path` as an early denial, then opens each intermediate directory and checks descriptor-derived no-firmlink path, root containment, `st_dev`, and descriptor-derived `f_fsid` against the retained root before continuing. The final file descriptor receives the corresponding path, containment, device and `f_fsid` checks before any content read.
+- The new native regression deliberately bypasses the bulk preflight, opens OS-provided root and nested System/Data firmlinks relative to retained parent descriptors, asserts the parent `f_fsid` equals System and the opened target `f_fsid` equals Data, and asserts the runner's System/Data `st_dev` equality. This validates the descriptor identity distinction on the tested host.
+- The `O_RESOLVE_BENEATH` diagnostic establishes its lexical `..` control and an unflagged baseline for each exact mapping. Ordinary controls must open; mapped-entry denial is only attributed to the flag when the errno matches the per-runner control; successful opens must yield `F_GETPATH_NOFIRMLINK` paths. The recorded macOS 26.7.2 result shows the flag blocks lexical `..` escape but still opens root and nested firmlink mappings. It is not a firmlink authorization control.
+- Exact-head Rust Core Tests #45999849332 and Contract Validation #45999849329 passed on `9786b15...`. Existing PR review comment #7454099441 records the source review. Formal review submissions and inline threads are empty; independent macOS/native approval is absent.
+- Support-matrix scope is explicitly narrow: macOS 26.7.2 arm64 System/Data APFS is the empirically tested configuration; other versions, architectures, volume layouts and filesystems remain unverified/unsupported until tested.
+
+### Inherited security boundary
+
+The `f_fsid` check addresses the tested System-to-Data volume transition and runs on the actual opened descriptor before file content is read. It does **not** solve F-10: same-volume rename-out of an already-open intermediate directory can preserve the same filesystem identity. Descriptor path/containment checks can detect a move observed before their check, but they do not establish an atomic ancestry lock against a concurrent rename after the check. Keep security-sensitive workspace capture blocked until the same-volume rename-out race is addressed with a race-resistant primitive or explicitly excluded from the capability claim.
+
+**Disposition:** scoped source/probe review complete with no new blocking defect in this PR's tested System/Data firmlink delta. Keep PR #110 draft/open pending live-parent ancestry reconciliation, supported-platform matrix, F-10 resolution or a narrowed capability guarantee, and independent native security review. Do not treat GitHub mergeable=true or green CI as approval.
