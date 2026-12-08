@@ -122,3 +122,11 @@ This is a scoped author-associated review, not independent approval. The PR-even
 - Exact current-head Rust Core Tests #47500729500 passed all nine configured Ubuntu/Windows/macOS jobs; Contract Validation #47500729564 passed; Authority Native Artifact Builds #47500729541 passed all seven jobs, including immutable-action validation, Linux x86_64, Windows x86_64, macOS arm64, macOS Intel builds, VSIX packaging and archive-membership checks. Trusted-main attestation was skipped as expected on the PR event.
 - PR #153's lockfile and manifest were compared byte-for-byte with this branch and are identical. Its old workflow still uses a line-oriented Python regex and does not contain the current YAML-aware validator; the lockfile/build delta is therefore superseded by this PR #187 stack.
 - This is an author-associated scoped review, not independent approval. PR #187 remains draft/open; PR-run artifacts are not trusted-main provenance, and compiler/lock pinning does not make runners, SDKs/linkers, registries or action dependencies hermetic.
+
+
+
+## PR #152 supersession cross-reference — 2026-12-08
+
+PR #152's isolated Rust `1.100.0` toolchain pin is preserved in this reconciled branch, but PR #152 itself is not the integration target: it is based on the old regex action validator and lacks Cargo.lock/`--locked`. The reconciled PR #187 stack includes the YAML-aware recursive Ruby validator with quoted-key/flow-style fixtures, immutable action pins, checkout credential persistence disabled, Rust `1.100.0`, the 59-package Cargo.lock and `cargo build --locked`.
+
+At PR #187 head `57e7c982fb6f7a192318cb84c3bee8d064cb2217`, exact-head Contract Validation #47784625851, Rust Core Tests #47784625760 (9/9) and Authority Native Artifact Builds #47784625759 (four native targets + VSIX packaging/archive checks) passed. PR-event attestation was skipped. Current GitHub PR metadata reports #187 open/draft and mergeable=false, despite a 10-ahead/0-behind comparison to its declared base; investigate current mergeability rather than relying on ancestry counts. No independent approving review or trusted-main attestation/consumer verification is recorded. This cross-reference is documentation only; no runtime capability or release trust is enabled.
