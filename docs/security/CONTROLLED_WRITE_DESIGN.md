@@ -64,3 +64,28 @@ Re-review of the pinned native-artifact workflow found that its two `actions/che
 Both pinned checkout steps now explicitly set `persist-credentials: false` in workflow commit `89b8fb9ae78b7b8832532b546e698e3be4d366e0`. This retains immutable action references while preventing checkout from persisting the token in Git configuration. Exact-head Authority Native Artifact Builds CI must pass after this change; the prior successful run is pre-fix and does not validate this correction.
 
 Separate gates remain: the Rust toolchain action is pinned but defaults to moving `stable`; immutable action SHAs do not replace source/bundled-dependency review; and trusted-main provenance attestation has not yet been exercised under a protected-main trust policy.
+
+
+
+## PR #143 current-head permission, action-pin and ancestry review — 2026-12-08
+
+Reviewed `ci/pin-authority-workflow-actions` at live branch head `5385c688eb3abd14a39a61425b56d51de48bbc4d`; current workflow file blob is `1ab409349e2f0adcc84e6455af868392978df9bb`. The branch is five commits ahead / zero behind PR #141 head `171f3c3d4197b463135baf8fd0b018c39a2d3ec5`; its unique delta touches the authority artifact workflow and this security document. Current-main comparison is 501 ahead / 106 behind, diverged; do not infer mergeability with main.
+
+The current workflow retains the parent PR #141 least-privilege boundary:
+- Workflow-wide permissions are `contents: read`.
+- Native build and VSIX packaging jobs explicitly retain `contents: read`.
+- Only `attest-release-artifacts` receives `id-token: write` and `attestations: write`, and its condition requires both a push event and `refs/heads/main`.
+- The attestation job downloads build/package artifacts; it does not rebuild them.
+- All six external action references use full lowercase 40-character commit SHAs.
+- Both checkout steps explicitly set `persist-credentials: false`, so checkout does not persist the read-only token in local Git configuration for later PR-controlled build/package scripts.
+
+No new blocking defect was found in this scoped workflow review. PR #141 exact-head run #45588125878 passed the native build and VSIX packaging jobs, but it validates the parent before PR #143's action pin and checkout-credential changes. PR #143 run #47491495866 was cancelled on workflow-code head `48f2271547afc422a8faccff7a2c46f3c1b7aa89`; it is not a passing result. Earlier PR #143 green run #45589239943 predates the credential hardening. Fresh applicable CI for the credential-hardened workflow remains required.
+
+Remaining gates:
+- The Rust toolchain action is SHA-pinned but its `toolchain` input is omitted, so it still selects moving `stable`; explicit compiler pinning is tracked in #152 and the reconciled #187 stack.
+- Resolving pinned `action.yml` manifests and refs does not complete an audit of action source, bundled code, transitive dependencies, runner images or build inputs.
+- PR-event CI intentionally skips trusted-main attestation. A protected-main attestation and downstream structured-claim verification against the approved repository/ref/workflow/subject/digest policy remain unvalidated.
+- PR #142 is a separate runtime-verification design PR, not an ancestor of PR #143. Its hybrid platform-signing plus provenance design remains a gate; the document itself says runtime launch must stay disabled until independent review and implementation exit criteria pass.
+- PR #143 has owner-authored COMMENTED review submissions only; no independent approval or inline review threads were found.
+
+Disposition: scoped current-head workflow review complete; no new blocking defect confirmed. Keep PR #143 draft/open pending fresh CI, independent action-source/dependency review, explicit compiler pin, trusted-main attestation/consumer verification, and deliberate stack/mainline ancestry reconciliation. No merge, close, branch deletion, or runtime capability enablement.
