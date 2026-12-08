@@ -796,3 +796,8 @@ Validation-target clarification: the four runs above were triggered on exact PR 
 ### Cancelled native jobs retried — 2026-12-08
 
 The first attempt's final macOS 15 Intel Rust job and VSIX packaging job were cancelled (Rust run #48123917448; Artifact run #48123917492). All other Rust platform jobs and all four native target builds had succeeded. Successfully requested a retry of the two cancelled jobs; GitHub reports run attempt 2 pending for both workflow runs. Do not count the initial cancelled jobs as passes. Recheck attempt 2 before declaring exact-head CI complete.
+
+
+### Final retry disposition — 2026-12-08
+
+Correction to the preceding retry note: attempt 2 of Rust Core Tests #48123917448 and Authority Native Artifact Builds #48123917492 also ended cancelled before any jobs were created. The rerun API accepted the requests, but the attempts did not execute. The last completed attempt therefore remains partial: 8/9 Rust jobs and 4/5 Artifact jobs succeeded, with macOS 15 Intel and VSIX packaging cancelled; Contract Validation #48123917658 and TypeScript CI #48123917508 passed on source-fix head `31705bd...`. The current PR head includes only subsequent documentation/comment clarification commits and has no workflow runs. Exact-head Rust/Artifact validation remains outstanding; do not mark the gate green.
