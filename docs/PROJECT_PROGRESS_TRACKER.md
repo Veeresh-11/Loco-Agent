@@ -7727,8 +7727,8 @@ Scoped source review complete; exact-head hosted CI passed, but privileged mount
 
 | Branch | PR association | Branch-level coding-review status | Next review |
 |---|---|---|---|
-| `ci/harden-rust-core-tests-workflow` | #199 | Scoped exact-current-head workflow review complete; exact-head Rust CI retry running (8/9 jobs passed, macOS 15 queued); artifact workflow passed; ancestry/independent review pending | Verify retry completion, inspect any failure, reconcile 5-ahead/1-behind live parent divergence, obtain independent CI/security review and protected-main enforcement evidence |
-| `design/runtime-security-decision-freshness-v1` | #198 | Pending exact-head design review | Verify freshness/version binding, monotonic time, replay/stale-decision handling, Rust/TypeScript contract parity and integration gaps |
+| `ci/harden-rust-core-tests-workflow` | #199 | Scoped exact-current-head workflow review complete; artifact workflow passed; Rust CI 8/9 passed and macOS 15 retry was cancelled; latest docs-only head has no exact-head runs; ancestry/independent review pending | Resolve why macOS 15 retry was cancelled, obtain a complete exact-head Rust matrix on latest PR head, reconcile 5-ahead/1-behind live parent divergence, obtain independent CI/security review and protected-main enforcement evidence |
+| `design/runtime-security-decision-freshness-v1` | #198 | Scoped exact-live-head design review complete; four implementation blockers remain; live-parent divergence 7 ahead/13 behind; independent policy/security review absent | Resolve epoch wire/session binding, UTC/monotonic semantics, Rust-owned one-shot replay consumption, shared monotonic decision/challenge deadline; reconcile live-parent ancestry and obtain policy-owner/independent review |
 | `fix/approval-registration-generation-lifecycle` | #194 | Scoped review recorded; current-head/ancestry/independent review pending | Verify current source head, old-generation challenge isolation, registration/revocation lifecycle, exact-head 9-job CI and stack ancestry |
 | `fix/protocol-v21-fail-stop-contract` | #195 | Scoped review recorded; current-head/ancestry/independent review pending | Verify current source head, fail-stop behavior, parser prerequisites, exact-head CI and parent stack |
 | `fix/rust-authority-json-member-budgets` | #192 | Scoped review recorded; current-head/ancestry/independent review pending | Verify current parser source and object/member/array budgets, checked arithmetic, nested boundary tests, exact-head Rust/Contract/Native CI and ancestry |
@@ -8060,3 +8060,35 @@ The two cancelled workflow retries did not execute: Rust Core Tests #48123917448
 4. Keep **All branches reviewed: NO** until all 201 current branches have evidence-backed source and ancestry review, applicable CI and independent security disposition.
 
 **Execution result:** PR #199's scoped workflow review completed; immutable action validator/native artifact/VSIX workflow passed. Rust Core Tests retry was accepted and 8/9 jobs have passed while macOS 15 remains queued. Parent ancestry is diverged 5 ahead / 1 behind; no formal/independent reviews. Register row updated in place; 201 branch names remain inventoried. **All branches reviewed: NO.**
+
+
+## Execution update — 2026-12-08: PR #198 runtime freshness design review; PR #199 CI retry correction
+
+### PR #199 — Rust Core Tests workflow hardening
+- Scoped current-head review completed for the workflow changes: immutable full-SHA action pins, checkout credential persistence disabled, fixed Rust 1.100.0, `--locked` on all Cargo test/build invocations, unchanged nine-runner matrix, and YAML-aware recursive pin validation across both workflows.
+- Authority Native Artifact Builds run #47859223659 passed action-pin validation, all four native builds and VSIX packaging; trusted-main attestation was skipped on the PR event as expected.
+- Rust Core Tests run #47859223758 finished **cancelled**, with eight of nine matrix jobs successful and macOS 15 cancelled. A direct retry of the cancelled macOS 15 job was accepted, but the retry job was subsequently cancelled as well. Therefore the retry did not complete and no full nine-job success is claimed.
+- The PR roadmap document was updated in commit `43ada36c32c014f14d5681274beea85b8bd47438`, advancing PR #199 to docs-only head `43ada36c32c014f14d5681274beea85b8bd47438`; no exact-head workflow runs are present for that new head. The eight-success/one-cancelled result belongs to code head `3b5425756305bf2408eaf1f93de77d3f3f9ec5d9`, not the new docs-only head.
+- Parent comparison remains 5 ahead / 1 behind, diverged at `57e7c982fb6f7a192318cb84c3bee8d064cb2217`; main comparison 517 ahead / 106 behind. No formal reviews/inline threads or independent CI/security approval exist. Keep PR #199 draft/open and stacked; do not merge.
+- The workflow's concurrency group uses `cancel-in-progress: true`; the cancelled macOS job needs investigation against overlapping runs/ref activity before claiming a successful retry.
+
+### PR #198 — runtime security-decision freshness design
+- Re-fetched exact PR head `484f76bfb3d36de55db82a2a00df1ddb910f679a` and reviewed the complete one-file patch. It remains documentation-only; no runtime/schema/DTO/handler/clock/TypeScript changes.
+- Reconfirmed four blockers: (1) process epoch lacks explicit wire/handshake location and parent active-child generation pinning/late-response rejection; (2) UTC fields are described as informational but elsewhere used for expiry/skew/future checks, conflicting with process-monotonic TTL enforcement; (3) freshness and duplicate request IDs do not provide one-shot consumption, which must be owned by Rust state; (4) decision and challenge deadlines must derive from one Rust monotonic instant and approved duration.
+- Updated `docs/security/RUNTIME_SECURITY_DECISION_FRESHNESS_V1.md` with this exact-live-head review in commit `3f2b751c0159c69e9cc1d91992a94f6e191d789d`. The document now records the four blockers and the live dependency comparison.
+- Live parent PR #197 head is `f13df4a95dc9d89b51d507ca48f691969af6186a`. PR #198 is 7 ahead / 13 behind the live parent, diverged at `5120d7de0354537ae329b0b4645160fdb18e9d9d`; against main it is 573 ahead / 106 behind. GitHub's mergeable=true flag against declared base does not resolve live-parent divergence.
+- Formal review submissions and inline threads are empty; independent policy-owner/security review is absent. Runtime CI is not applicable to this docs-only change and is not claimed. Keep PR #198 draft/open; implementation remains blocked.
+
+### Branch census and coding-review register
+- Live branch census: 201 unique names across pages 100 + 100 + 1, with pagination exhausted and no duplicate names.
+- Updated existing coding-review rows for `ci/harden-rust-core-tests-workflow` (#199) and `design/runtime-security-decision-freshness-v1` (#198) in place; no duplicate rows created. The active register remains 201 unique branch rows with zero missing/stale/duplicate names at the previous full reconciliation; this pass did not discover a new branch name.
+- **All branches reviewed: NO.** #199 has scoped workflow review but incomplete Rust exact-head CI, live-parent divergence and no independent approval. #198 has scoped design review but four unresolved policy/design blockers, live-parent divergence and no independent review. Other branch rows still require their own evidence-backed review.
+- No PRs merged/closed and no branches deleted.
+
+### Next execution
+1. Investigate the cancelled PR #199 macOS 15 retry and obtain a complete Rust Core Tests matrix on the latest PR head without assuming the cancellation is a test pass.
+2. Continue the next pending branch in dependency order after #198; refresh exact head, diff, live-parent ancestry, applicable CI, formal reviews and inline threads.
+3. Keep runtime freshness implementation blocked until the policy owner resolves the four design decisions and independent review accepts the resulting contract.
+4. Keep **All branches reviewed: NO** until all 201 branches have current-head source review, ancestry/resolved-tree audit, applicable CI and independent security disposition.
+
+**Execution result:** PR #199 scoped workflow review complete; artifact build/validator/VSIX passed; Rust Core Tests remains incomplete (8/9 passed, macOS 15 retry cancelled; latest docs-only head has no CI). PR #198 scoped design review complete with four blockers documented in its design file. Active coding-review rows updated in place; branch name census remains 201. **All branches reviewed: NO.**
