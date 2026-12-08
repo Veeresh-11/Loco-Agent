@@ -64,7 +64,18 @@ struct SecurityDecisionContractWire {
     message: String,
     issued_at: String,
     expires_at: String,
+    #[serde(default, deserialize_with = "deserialize_present_challenge")]
     approval_challenge: Option<ApprovalChallengeContract>,
+}
+
+
+// A missing challenge is represented by None, but an explicitly present JSON
+// null is not equivalent to an omitted property in the published schema.
+fn deserialize_present_challenge<'de, D>(deserializer: D) -> Result<Option<ApprovalChallengeContract>, D::Error>
+where
+    D: Deserializer<'de>,
+{
+    ApprovalChallengeContract::deserialize(deserializer).map(Some)
 }
 
 #[derive(Serialize)]
@@ -328,6 +339,12 @@ mod tests {
             json["decision"] = serde_json::json!(decision);
             json["approvalChallenge"] = serde_json::to_value(valid_challenge()).unwrap();
             assert!(serde_json::from_value::<SecurityDecisionContract>(json).is_err());
+
+            let mut explicit_null = wire_json("explanation");
+            explicit_null["decision"] = serde_json::json!(decision);
+            explicit_null["approvalChallenge"] = serde_json::Value::Null;
+            assert!(serde_json::from_value::<SecurityDecisionContract>(explicit_null).is_err(),
+                "an explicitly present null challenge must not be treated as an omitted property");
         }
 
         let wire = SecurityDecisionContract::from_evaluation(
