@@ -248,3 +248,20 @@ Reviewed exact PR #196 head `b605d06b051d2472fe4996fce4b66e4c69fb3963`, includin
 - Formal review submissions and inline review threads are empty. This is a scoped review, not independent security approval.
 
 **Disposition:** PR #196 remains draft/open pending independent security review and parent-stack reconciliation. The parser change adds no approval, write, patch-apply or command capability. Do not merge/close PR #178/#192 or retarget parent branches based on this review.
+
+
+## Current-head parser integration review — 2026-12-08
+
+Reviewed PR #196 live head `8c65894613b86618b9d3dbd8b8d607273e8f3858` across `authority_v2.rs`, `sidecar_stdio.rs`, and this design record.
+
+- `parse_frame_value` validates UTF-8, scans with a `DeserializeSeed` visitor, requires full input consumption, and only then materializes `serde_json::Value`. The first frame is parsed before protocol-version dispatch; subsequent v2.0 and v2.1 frames use the same parser before request-ID extraction/dispatch.
+- Object keys are decoded to `String` before per-object `HashSet` comparison, so escaped-equivalent names collide. The set is scoped to each object, allowing the same key in sibling objects and distinct array elements.
+- Checked counters enforce 128 nesting levels, 4,096 members per object, 16,384 object members per frame, and 16,384 total array elements per frame. The 12 MiB frame limit remains in the frame reader. Tests include exact/over object, total-member and nested-array limits, escaped duplicates, nested duplicates, positive controls, trailing-input rejection, and actual v2.1 fail-stop subprocess cases.
+- Resource-boundary nuance retained for follow-up: array-element accounting increments after the child value has been scanned. Thus the first over-limit element's subtree is traversed before rejection. This does not construct `Value` during the scanner pass and remains bounded by the 12 MiB frame, depth and object/member limits, but an adversarial over-limit element can consume the remaining bounded scan work before rejection. Consider pre-incrementing/reserving the element count before `next_element_seed` so rejection occurs before traversing the first over-budget subtree; add a nested oversized-element regression if changed.
+- No source blocker was found in the current scoped review. This does not establish exhaustive parser correctness or independent security approval.
+
+### Exact-head validation and stack disposition
+- The latest previously recorded green Rust Core Tests #47626242562 and Contract Validation #47626242604 are on older head `01e67d7940e61c2eaf4998812109e9fe94393063`, not current head `8c65894613b86618b9d3dbd8b8d607273e8f3858`.
+- Current head is 9 commits ahead / 0 behind that validated commit, with source changes in `authority_v2.rs`; no exact-current-head workflow runs were returned. Rerun Rust Core Tests and Contract Validation before marking this integration validated.
+- PR #196 declares PR #195 base at old SHA `7293cbf8f31137babd39ba4d9be76e8d406d1e28`; live PR #195 head is now `d20bd3f39bb1624351735c09124cdabdfe0c97ab`. Compare shows #196 14 ahead / 6 behind and diverged from current #195. Reconcile the child stack onto the corrected parent before merge-readiness claims; do not silently treat the stale base as current.
+- Formal reviews and inline threads remain empty. Keep PR #196 draft/open; no privileged capability is added by this parser change.
