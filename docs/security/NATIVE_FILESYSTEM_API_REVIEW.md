@@ -170,3 +170,17 @@ Reviewed PR #173 at current head cc18d013ef4f535844cbb2411749c48c3e8ebc09; revie
 Exact code-head Rust Core Tests #46566005736 passed Ubuntu/Windows/macOS and Contract Validation #46566005741 passed. The macOS test ran; suite reported 130 passed, 0 failed, 1 ignored. APFS fixture preparation, boundary verification and cleanup passed.
 
 The live parent feat/macos-bulk-firmlink-preflight is 8eb89c3e26f4f4f727d1dfad0c18b1ed8064b37a; PR #173 is 5 ahead / 3 behind, diverged at a52d5b64929c10c3596b45db38ca902ac8f88ecc. Parent changes include the unaligned-reference regression and evidence docs. GitHub mergeability is unresolved. This test is limited to /System/Library mappings; independent native security review remains required.
+
+
+## Exact-current-head PR #173 review refresh — nested System/Data firmlink preflight — 2026-12-08
+
+Re-fetched PR #173 / branch `test/macos-nested-system-data-mappings` at head `b432bb3b801863fa1801e034e5f5395eb5744347`. Its latest head commit is documentation-only; the unique source delta remains the macOS regression added in code head `9e36e45b46f4becf4e84fb18d3a465ce84a26257`.
+
+- The regression reads `/usr/share/firmlinks`, filters mappings beneath `/System/Library/`, opens each mapping's parent, asks `bulk_entry_path_no_firmlink` for the physical Data-volume path, compares it to `/System/Volumes/Data/<target>`, and requires `preflight_entry_path` to return `FirmlinkBoundary`. A zero-match fixture fails.
+- Evidence boundary: the test invokes `preflight_entry_path` directly. It does not call `MacOsWorkspaceSnapshotAdapter::capture()`, instrument the subsequent `openat`, or prove that target bytes are never read. The review/PR claim must remain “preflight rejects the mapped entry,” not an end-to-end no-open/no-read guarantee. This limitation was already called out in PR discussion and is retained.
+- Exact code-head Rust Core Tests [#46566005736](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46566005736) passed Ubuntu, Windows and macOS; Contract Validation [#46566005741](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46566005741) passed. The macOS job executed the test and reported 130 passed, 0 failed, 1 ignored. The current PR head `b432bb3...` is documentation-only after that tested code head; current-head workflow lookups returned no runs.
+- Current parent branch `feat/macos-bulk-firmlink-preflight` is `5f782bd942afd182fc13eb9f810008c366b72b62`. PR #173 declares stale base `a52d5b64929c10c3596b45db38ca902ac8f88ecc`; comparison with the live parent is **6 ahead /9 behind**, diverged at the declared base. GitHub reports PR #173 mergeable=false. Parent updates include parser/API hardening and evidence changes; a Git-enabled resolved-tree review is required before integration.
+- No formal independent review submission or inline review thread exists. Existing author-associated COMMENT reviews are not independent native security approval.
+- Inherited macOS confinement finding F-10 remains separate and unresolved: retained intermediate directory descriptors plus `O_NOFOLLOW` and `st_dev` do not prove continued workspace ancestry after a same-volume rename-out. This test does not address that race. Issue #74 and independent native review remain open.
+
+**Disposition:** scoped test review complete; no blocking defect found in the test itself. Keep PR #173 draft/open. Do not merge/rebase/retarget until parent ancestry is reconciled and F-10 / independent native security gates are resolved. Do not overstate the test's no-open/no-read evidence.
