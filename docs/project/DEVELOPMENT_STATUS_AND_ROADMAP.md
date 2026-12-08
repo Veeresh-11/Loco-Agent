@@ -318,3 +318,24 @@ Until then, preserve the existing TypeScript implementation and keep the new sta
 - Re-fetched the branch source and verified the new channels/timeouts and removal of the old setup barriers. This is source-level evidence only.
 - Exact-head Rust Core Tests and Contract Validation runs were not found for this commit. Windows runtime validation remains pending. PR #57 remains draft/open and non-mergeable; compare with PR #56 head is 7 ahead/11 behind, diverged at `459c3f723a88da3fd34f858233ef50bff50f44d7`.
 - Independent Windows-native review is outstanding. Do not accept the test until exact-head Windows CI passes and a reviewer validates junction creation/cleanup semantics.
+
+
+## Exact-current-head PR #57 review refresh — Windows intermediate junction race — 2026-12-08
+
+Re-fetched PR #57 / branch `test/windows-intermediate-reparse-race` at current head `4f1aab2c01b05f34fa5f8c5bea0ba8bff0eead01`. The latest commit is documentation-only; the current source fix is `f9a61759ce4344782cfb9e3b72fc9f7bd40c72b1` (file blob `e5749a3a6b0826bb490487727bc72b762a673765`).
+
+### Review result
+
+- The prior deadlock/test-hang finding on head `83361a5...` is addressed at source level: the deterministic setup handoff now uses a setup-result channel, release channel and cleanup-result channel with 10-second receive timeouts. The writer reports directory-rename errors; junction creation is wrapped in `catch_unwind`; partial setup cleanup and original-directory restoration are attempted.
+- The reader waits for successful junction installation before capture, attempts capture while the junction is held, then releases and joins the writer before asserting `AcquisitionFailed`. It also requires cleanup/restoration to succeed. This is stronger than the prior barrier-only test and closes the previously identified setup-failure deadlock path for the ordinary rename/junction-creation errors.
+- The bounded stress phase remains: 200 replacement attempts and 600 capture attempts; successful snapshots must contain only the in-workspace bytes and pass digest validation; at least one replacement and a final successful capture are required.
+- The change is test-only; no production Windows adapter behavior changed. The helper creates a real NTFS mount-point reparse point with `IO_REPARSE_TAG_MOUNT_POINT` using `FSCTL_SET_REPARSE_POINT`.
+- Residual test limitation: the 10-second receive timeouts do not bound a subsequent synchronous `JoinHandle::join()` if the writer thread itself were stuck inside a native call. No such hang is evidenced in the reviewed code or prior CI, but the test should not be described as providing a hard upper bound on all OS-level stalls.
+
+### Validation and ancestry
+
+- Current branch source head `f9a6175...` and docs head `4f1aab2...` have no exact-head Rust Core Tests or Contract Validation runs. Historical green runs #47470314309/#47470314314 apply to the earlier source head `679138d...` / docs head `c73b14b...`, before the setup failure-path correction. Do not treat those runs as validation of the fix.
+- Live parent PR #56 branch `test/macos-intermediate-directory-swap-race` is `2c3f8e1b4761080a586e0cf94e3f099d6c0e32bc`. PR #57 declares base `459c3f723a88da3fd34f858233ef50bff50f44d7`; comparison to live parent is **8 ahead /11 behind**, diverged at the declared base. GitHub reports PR #57 mergeable=false.
+- No formal review submissions or inline review threads exist. Existing discussion comments are author-associated source reviews, not independent Windows-native approval.
+
+**Disposition:** the previously identified test-hang issue is source-remediated, but acceptance remains blocked by missing exact-head Windows/full-matrix CI, 8/11 parent divergence and independent Windows-native review. Keep PR #57 draft/open. Do not merge or retarget until a Git-enabled resolved-tree audit preserves current parent changes and exact-head CI executes the new setup-failure handling.
