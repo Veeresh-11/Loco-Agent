@@ -115,3 +115,23 @@ Consequently, the approval prototype is not yet in the production request path. 
 7. Obtain independent security review before considering any executor.
 
 **Acceptance criterion for this milestone:** the sidecar can register a selected workspace root, retain it in Rust, capture a file through the platform adapter, and bind an approval challenge to that capture — while still performing no file read on behalf of a proposal, no writes, and no command execution.
+
+## Current implementation alignment and review — 2026-12-08
+
+This design remains a staged target, not an implemented authority path. The live `loco-authority` binary still accepts only `hello`, `evaluate`, and `shutdown`; its evaluate branch calls the pure policy function and does not invoke the workspace registry, native adapter factory, snapshot adapters, or approval store. The process-local registry (PR #130) and platform adapter factory (PR #131) exist on separate branches, but are not yet wired into the sidecar.
+
+### Blocking source findings before issue/consume integration
+
+1. **Capture freshness is sampled after acquisition.** The Linux, macOS and Windows adapters call `CapturedWorkspaceSnapshot::new(...)` after reading the file. `new` assigns `process_monotonic_now()` when the payload object is constructed, while ApprovalStore enforces a 30-second maximum age. A slow acquisition therefore starts its freshness budget only at completion. Capture monotonic start before opening/reading, pass the timestamp through `new_at`, and add deterministic delayed-acquisition tests on all three adapters.
+2. **Challenges are not bound to a workspace registration.** SQLite `approval_challenges` stores challenge ID, action digest, snapshot digest, expiry, consumed timestamp and process epoch; it has no registration identifier. Registry `revoke()` drops its adapter entry but cannot invalidate associated stored challenges. Add a Rust-owned registration ID, persist/check it with each challenge, and invalidate challenges atomically on revoke, replacement, session EOF and shutdown. Add re-register-same-root and concurrent revoke/consume tests.
+3. **The authority integration path is absent.** Keep adapter factory/registry registration, capture, and approval issue/consume as explicit sequential milestones. Do not use a proposal path as a root-selection input or return caller-provided snapshot metadata to Rust.
+4. **Version and error semantics remain gates.** Preserve protocol 2.0; require explicit fail-closed 2.1 capability negotiation before accepting new messages. Normalize unknown, expired and consumed challenge outcomes, and ensure a binding mismatch is checked before the single-use state transition.
+
+These findings do not change the intended separation between binding verification and authenticated human approval. A successful registry lookup or binding check is not human approval, a read result, or execution authority. Platform authenticator, IPC peer identity, SQLite tamper resistance, native filesystem acceptance, and independent review remain separate gates.
+
+### Review evidence and disposition
+
+- Scoped source/design review completed against PR #129 head `17ab28990bda36fd223cecf7e543ddd40bd1251b` on 2026-12-08.
+- PR #129 is documentation-only, so no runtime CI result is applicable to this commit.
+- The sidecar, registry and factory findings above are source alignment observations, not a claim that the three components were integrated or independently certified.
+- Keep PR #129 open/draft until blockers are addressed and an independent security reviewer accepts the design. No workspace writes, patch application, command execution, authenticated approval or execution tokens are enabled.
