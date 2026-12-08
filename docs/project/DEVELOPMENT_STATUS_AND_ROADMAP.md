@@ -329,3 +329,16 @@ This is an explicit APFS-only baseline, not a claim that HFS+, firmlinks, networ
 - Exact-head Rust Core Tests and Contract Validation lookups for current PR head `5c5ed8d73a749271b096d285ddcab7430eb15c12` returned no runs. Historical PR #68 CI on older head `d8efb184...` does not validate this current head.
 - Against latest PR #67 head `2af0ee11de3c3ecacf948ccd0961b94e1f4cf93f`, PR #68 is 6 ahead / 12 behind and diverged at `468a248f26b3a4c8c989739caa570db1ba7bf285`. No formal review submissions/threads exist; independent macOS-native review is absent.
 - **Disposition:** scoped APFS root-admission source review complete; acceptance blocked by F-10, stale inherited Windows fixes, no current-head CI and major ancestry divergence. Keep PR #68 draft/open; no merge/rebase/cherry-pick/force update.
+
+
+## Exact-current-head PR #68 status refresh — 2026-12-08
+
+PR #68 current head is `ca263e55e8222b6ffd7cf6da810c5042ab586f3b`. The APFS-only root-admission delta remains scoped to `fstatfs` on the retained root descriptor, exact `apfs` allowlisting, fail-closed query/encoding behavior and an APFS runner test. No blocking defect was confirmed in that isolated source delta.
+
+Acceptance remains blocked:
+- Critical F-10: same-volume rename-out of an already-open intermediate directory can defeat the current descriptor-relative ancestry assumption; a deterministic pause-after-open rename-out regression and race-resistant confinement primitive are still required. Until then, security-sensitive macOS snapshot capture must remain unavailable.
+- The branch's inherited Windows source is stale: it uses path-based `GetVolumeInformationW` and lacks handle-bound `GetVolumeInformationByHandleW` plus `validate_file_id` sentinel checks now present on live PR #67.
+- Compared with live PR #67 head `2af0ee11de3c3ecacf948ccd0961b94e1f4cf93f`, PR #68 is 8 ahead / 12 behind and diverged; GitHub reports mergeable=false.
+- No exact-current-head Rust Core Tests or Contract Validation runs were returned. Independent macOS-native review and APFS firmlink/nested-mount evidence are also outstanding.
+
+Keep PR #68 draft/open. Do not rebase, retarget, merge or cherry-pick without a Git-enabled resolved-tree audit that preserves all current Windows fixes and addresses F-10. No atomic snapshot or privileged authority is implied.
