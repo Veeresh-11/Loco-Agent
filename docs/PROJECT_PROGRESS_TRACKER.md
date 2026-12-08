@@ -9406,3 +9406,25 @@ Final status reconciliation (2026-12-07): PR #56 current head `0ca05b785b5d1d9bf
 - PR #194 remains open/draft, mergeable against declared base `impl/authority-approval-protocol-v21`; compare is 21 ahead / 0 behind with clean declared-base ancestry. No independent review submission or inline review thread exists. Do not merge on CI alone.
 - The tracker Coding Review register has been reconciled for both remaining rows on the authority design chain; they remain scoped reviews, not independent approvals.
 - **All branches reviewed: NO.** 201 unique refs (200 non-main) remain in the live census; exact-head review/disposition is not complete for all.
+
+## Continuation — PR #193 freshness review and PR #195 fail-stop regression — 2026-12-08
+
+### PR #193 — pre-acquisition freshness review refreshed
+- Rechecked exact current head `f3295ae69947dcccb39aeb7414b37d75864162d5`; PR #193 remains open/draft and the only code changes remain the Linux, macOS and Windows adapter timestamp hunks. Each samples `process_monotonic_now()` at capture entry and passes it to `CapturedWorkspaceSnapshot::new_at`.
+- Exact current-head workflows were found: Rust Core Tests #47794731603 passed and Contract Validation #47794731578 passed. The diff still has no test file; the deterministic delayed-acquisition regression remains outstanding.
+- Declared base compare: 12 ahead /0 behind against `fix/typescript-portable-path-c1-controls`; compare against main remains diverged (522 ahead /106 behind, merge base `270ff96...`). Keep draft/open pending deterministic adapter latency regression and stack/security gates.
+
+### PR #195 — exact-current-head fail-stop test review
+- Rechecked exact head `0aac840b563025d3862bab6abdc881b8c33645d1`, base `impl/authority-approval-protocol-v21`, compare 9 ahead /0 behind declared base, and all two changed files (`core/loco-core/tests/sidecar_stdio.rs`, `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`).
+- Source/patch review found the newly added fatal-path tests exercise the intended process exit/no-extra-response behavior, but **two diagnostic assertions are reversed**:
+  - `protocol_v21_unknown_message_type_is_session_fatal` sends `unsupportedOperation`; handler's wildcard arm emits stderr `unknown protocol v2.1 message type`, while test asserts `duplicate or unexpected handshake`.
+  - `protocol_v21_duplicate_hello_is_session_fatal` sends a second `hello`; handler's dedicated hello arm emits `duplicate or unexpected handshake`, while test asserts `unknown protocol v2.1 message type`.
+- Exact-head Rust Core Tests #47863341282 failed: the same two integration tests failed on Linux and Windows; remaining platform jobs also reported failure/cancellation. Contract Validation #47863341378 failed because it runs the same Rust integration suite. Logs confirm assertion-only mismatch, not an actual process-lifecycle implementation failure. Fix by swapping the expected stderr strings, retain the nonzero exit and single-handshake-output assertions, then rerun both workflows on exact new head.
+- Review finding posted to PR #195 discussion comment #7514629131. No formal submitted review or inline thread exists; this is a scoped author-associated review, not independent approval.
+- PR #195 explicitly relies on PR #196 for strict raw-frame parser duplicate-key/member-budget validation; don't infer parser integrity from #195's tests.
+
+### Branch and PR review status
+- Latest complete branch census remains 201 unique refs including `main` (200 non-main), no duplicate names.
+- **All branches reviewed: NO.** Branch inventory coverage is complete for this snapshot; exact-head review and final dispositions are not complete across all non-main branches.
+- No PR was merged or closed, no branch was deleted, and no privileged runtime operation was enabled.
+- Next: fix the two PR #195 test diagnostic assertions and rerun exact-head validation; keep PR #193 deterministic freshness regression separately queued. Then review the combined PR #195/#196 parser+fail-stop resolved tree once exact heads/ancestry are reconciled.
