@@ -7926,3 +7926,33 @@ Scoped source review complete; exact-head hosted CI passed, but privileged mount
 2. Poll PR #197 Rust/Artifact jobs and record final exact-head results.
 3. Review the live parent PR #178 and remaining dependent branches; do not merge any stacked branch until ancestry and independent review are complete.
 
+
+
+## Execution update — 2026-12-08: PR #196 current-head parser integration review and branch census refresh
+
+### PR #196 — bounded raw JSON parser integration into protocol v2.1
+- Re-fetched current PR head `9f7625e2e063f1b432ae15ecf3eb9d6ce2eb11c6`, full patch, changed-file list, review submissions, inline threads and parent comparison.
+- Reviewed the complete unique diff in `core/loco-core/src/bin/loco_authority/authority_v2.rs`, `core/loco-core/tests/sidecar_stdio.rs` and `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`. The strict raw-frame `DeserializeSeed`/`Visitor` scanner runs before protocol version dispatch and before `serde_json::Value`/DTO materialization; the parser is applied to initial hello and subsequent frames for v2.0 and v2.1. It compares decoded object keys (including escaped-equivalent spellings), recursively scans nested objects/arrays, enforces checked counters for 4,096 members/object, 16,384 total object members/frame, 16,384 total array elements/frame, 128 nesting levels and the 12 MiB frame bound, and requires full input consumption.
+- Regression coverage reviewed includes duplicate/escaped-equivalent keys, nested duplicate keys, sibling/array positive controls, exact/over object and array budgets, nesting boundary, trailing input and v2.1 subprocess fail-stop checks for hello/envelope/action frames. No concrete blocking parser correctness defect was confirmed in this scoped first-pass review.
+- **Validation is not current-head green:** exact-current-head Actions lookup for `9f7625e2e063f1b432ae15ecf3eb9d6ce2eb11c6` returned no workflow runs. Historical runs cited by earlier PR descriptions are for older code heads and are not attributed to this head. Fresh Rust Core Tests and Contract Validation must run on the exact current head. No TypeScript CI is claimed for this Rust dispatcher/test change.
+- **Ancestry blocker:** PR #196 declares base SHA `7293cbf8f31137babd39ba4d9be76e8d406d1e28`, but live PR #195 head is `938a1c99237ef8a58b9ade91db9730cd88f19e9a`. Compare reports 16 ahead / 7 behind, diverged at the old declared base; GitHub reports mergeable=false. Do not rebase/retarget/merge without a Git-enabled unique-commit and resolved-tree review preserving both parent lifecycle changes and parser changes.
+- Formal review submissions: 0; inline review threads: 0. Independent security approval remains absent. PR #196 remains draft/open. No approval, write, patch-apply or command capability is enabled.
+
+### PR #195 — current parent validation confirmation
+- Live PR #195 head is `938a1c99237ef8a58b9ade91db9730cd88f19e9a`. Exact-head Rust Core Tests run #48048105754 and Contract Validation run #48048105765 both completed successfully. This validates the parent lifecycle test/documentation head only; it does not validate the diverged PR #196 child tree.
+- PR #195 remains draft/open, with no formal review submission or inline thread. Independent review remains required.
+
+### Repository-wide branch/Coding Review register
+- Live branch pagination returned 100 + 100 + 1 = **201 unique refs** (200 non-main plus `main`). The existing canonical Coding Review register already contains 201 rows at the last complete reconciliation; no new name delta was verified in this pass, so no speculative rows were added.
+- **All branches reviewed: NO.** Branch-name inventory is complete, but this does not establish unique-delta source review, inherited-finding disposition, exact-head CI, ancestry/resolved-tree verification or independent review for every branch. Advanced heads and unreviewed branches remain pending in the existing register.
+- Open PR pagination returned 100 + 77 = **177 open PRs** in the live snapshot. Selected active stack review remains sampled; the final secondary PR/branch audit is still pending.
+- No PR merged/closed and no branch deleted.
+
+### Next execution
+1. Reconcile PR #196 with the live PR #195 head in a Git-enabled checkout; preserve both histories and inspect the resolved tree before making any ref update.
+2. Trigger and verify fresh Rust Core Tests and Contract Validation on the exact resulting PR #196 head; inspect all platform jobs and parser/fail-stop test execution.
+3. Obtain independent security review of the combined raw-frame parser and fail-stop session lifecycle.
+4. Continue the Coding Review register at the next pending exact-live-head branch after PR #196, refreshing branch SHA, unique diff, ancestry, reviews and applicable CI. Keep **All branches reviewed: NO** until every branch has evidence-backed review/disposition.
+5. Schedule the secondary branch/PR audit and cleanup only after implementation and first-pass reviews are complete.
+
+**Execution result:** PR #196 scoped parser review completed with no blocking parser defect confirmed; exact-current-head CI absent; parent ancestry diverged and non-mergeable. PR #195 exact-head Rust/Contract workflows passed. Live branch census remains 201 refs; 177 open PRs. **All branches reviewed: NO.**
