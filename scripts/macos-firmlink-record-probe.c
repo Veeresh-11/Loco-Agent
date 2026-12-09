@@ -183,6 +183,37 @@ static void print_path_api_flags(int rootfd, const char *path) {
     close(childfd);
 }
 
+#define MAX_DARWIN_NAME_BYTES (NAME_MAX * 3 + 1)
+
+/* Validate Darwin attrreference layout before using a payload pointer.
+ * XNU requires both the reference field and its payload to be 4-byte aligned.
+ */
+static int attr_reference_range_is_valid(size_t record_len, size_t reference_offset,
+                                         attrreference_t reference,
+                                         size_t minimum_payload_len,
+                                         size_t maximum_payload_len,
+                                         size_t *payload_start_out,
+                                         size_t *payload_end_out) {
+    if (payload_start_out == NULL || payload_end_out == NULL ||
+        reference_offset % sizeof(uint32_t) != 0 ||
+        reference_offset > record_len ||
+        sizeof(reference) > record_len - reference_offset) return 0;
+
+    int64_t start_signed = (int64_t)reference_offset +
+                           (int64_t)reference.attr_dataoffset;
+    if (start_signed < 0) return 0;
+    size_t start = (size_t)start_signed;
+    size_t length = (size_t)reference.attr_length;
+    size_t reference_end = reference_offset + sizeof(reference);
+    if (start % sizeof(uint32_t) != 0 || start < reference_end ||
+        length < minimum_payload_len || length > maximum_payload_len ||
+        start > record_len || length > record_len - start) return 0;
+
+    *payload_start_out = start;
+    *payload_end_out = start + length;
+    return 1;
+}
+
 static int probe_nested_firmlink(const char *parent_path, const char *entry_name, const char *expected_path) {
     int dirfd = open(parent_path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     if (dirfd < 0) {
@@ -254,23 +285,17 @@ static int probe_nested_firmlink(const char *parent_path, const char *entry_name
             }
             memcpy(&name_ref, record + offset, sizeof(name_ref));
             size_t name_ref_end = offset + sizeof(name_ref);
-            int64_t name_start = (int64_t)offset + (int64_t)name_ref.attr_dataoffset;
-            if (name_start < 0 || name_ref.attr_length < 2 ||
-                name_ref.attr_length > NAME_MAX + 1 ||
-                (uint64_t)name_start + name_ref.attr_length > record_len ||
-                record[name_start + name_ref.attr_length - 1] != '\0') {
+            size_t name_start = 0, name_end = 0;
+            if (!attr_reference_range_is_valid(record_len, offset, name_ref, 2,
+                                                MAX_DARWIN_NAME_BYTES, &name_start, &name_end) ||
+                record[name_end - 1] != '\0') {
                 printf("nested_firmlink parent=%s name=%s invalid_name_ref\n", parent_path, entry_name);
                 close(dirfd);
                 return 1;
             }
 
-            char name[NAME_MAX + 1];
-            memcpy(name, record + (size_t)name_start, name_ref.attr_length);
-            if (memchr(name, '\0', name_ref.attr_length) != name + name_ref.attr_length - 1) {
-                printf("nested_firmlink parent=%s name=%s invalid_name\n", parent_path, entry_name);
-                close(dirfd);
-                return 1;
-            }
+            char name[MAX_DARWIN_NAME_BYTES];
+            memcpy(name, record + name_start, name_ref.attr_length);
             if (strcmp(name, entry_name) != 0) {
                 cursor += record_len;
                 continue;
@@ -288,15 +313,15 @@ static int probe_nested_firmlink(const char *parent_path, const char *entry_name
             attrreference_t path_ref;
             memcpy(&path_ref, record + offset, sizeof(path_ref));
             size_t path_ref_end = offset + sizeof(path_ref);
-            int64_t path_start = (int64_t)offset + (int64_t)path_ref.attr_dataoffset;
-            if (path_start < 0 || path_start < (int64_t)path_ref_end ||
-                path_ref.attr_length < 2 || path_ref.attr_length > PATH_MAX ||
-                (uint64_t)path_start + path_ref.attr_length > record_len ||
-                name_start < (int64_t)path_ref_end ||
-                (uint64_t)name_start + name_ref.attr_length > (uint64_t)path_start ||
-                record[path_start + path_ref.attr_length - 1] != '\0' ||
-                memchr(record + (size_t)path_start, '\0', path_ref.attr_length) !=
-                    record + (size_t)path_start + path_ref.attr_length - 1) {
+            size_t path_start = 0, path_end = 0;
+            if (!attr_reference_range_is_valid(record_len, offset, path_ref, 2,
+                                                PATH_MAX, &path_start, &path_end) ||
+                path_start < path_ref_end ||
+                name_start < path_ref_end ||
+                name_end > path_start ||
+                record[path_end - 1] != '\0' ||
+                memchr(record + path_start, '\0', path_ref.attr_length) !=
+                    record + path_end - 1) {
                 printf("nested_firmlink parent=%s name=%s invalid_path_ref_or_overlap\n", parent_path, entry_name);
                 close(dirfd);
                 return 1;
