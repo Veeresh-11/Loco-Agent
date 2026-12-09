@@ -209,3 +209,22 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 - Review comment: [#7554773395](https://github.com/Veeresh-11/Loco-Agent/pull/66#issuecomment-7554773395).
 
 **Disposition:** scoped source review complete with no new direct defect confirmed; exact-head CI, live-parent reconciliation and independent native approval remain pending. Keep PR #66 draft/open. No merge, close, rebase, retarget, cherry-pick, force-update or branch deletion.
+
+
+## PR #66 exact-current-head review refresh — Windows FILE_ID_INFO identity — 2026-12-09
+
+## Exact-current-head review refresh — PR #66 Windows FILE_ID_INFO identity (2026-12-09)
+
+Reviewed current PR head `77cbc3a05ad13989c5d3faa4e263345c9bf76596`. The latest commit is documentation-only: compare with prior docs-inclusive head `3b5c1f6987003415e3a2ac55fcbbcfb91acda222` is 1 ahead / 0 behind and changes only `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`. Current Rust source blob remains `b9c44065841a702507c68c3152b14c91b9859e04` (source head recorded as `ee7fde1054ba7a3d26216362801078fbb1b42a54`).
+
+### Source review
+- The opened directory and regular-file handles obtain identity using `GetFileInformationByHandleEx` with `FileIdInfo` class 18; the declared 24-byte x64 layout has size/alignment/offset assertions.
+- Identity is the 64-bit volume serial plus the full 128-bit file ID. There is no fallback to the legacy 32-bit serial/64-bit file index.
+- API failure maps to a fail-closed metadata error. All-zero and all-0xFF 128-bit file IDs are rejected; tests cover both sentinels, a valid ID, repeat-open stability and distinct files on one volume.
+- No new direct defect was confirmed in this scoped identity change. This does not make a file ID a durable approval token; fresh handle reacquisition and digest verification remain necessary at any later enforcement point.
+
+### CI and ancestry
+- Exact-head Rust Core Tests and Contract Validation lookups for the current head `77cbc3a...` and recorded source head `ee7fde1...` returned no runs. Do not claim current-head CI; the Windows-native identity regression is not evidenced as executed on this head.
+- Against declared base `6b101dee9dcad77d048812c2311b4970c15f5030`: 18 ahead / 0 behind, merge base equals base.
+- Against live parent PR #65 head `49eb4abae0e1a1fd784e72fb8b0a13ab44c67530`: 18 ahead / 7 behind, diverged at `6b101dee9dcad77d048812c2311b4970c15f5030`; GitHub reports mergeable=false. A Git-enabled unique-commit/ordered-parent/resolved-tree audit is required.
+- No independent Windows SDK/FFI approval is recorded. NTFS-only admission, real secondary-volume mountpoint tests, `OBJ_DONT_REPARSE` support scope, IOSB/NTSTATUS semantics and inherited platform findings remain separate gates. Keep PR #66 draft/open.
