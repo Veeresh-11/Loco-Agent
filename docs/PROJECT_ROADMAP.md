@@ -2590,6 +2590,7 @@ The review/status commits advanced the PR heads after the code/design review:
 | `integration/approval-sqlite-bounds-reconciled` | `035337853037ea786be4c6cb5a540f8d8053609b` | #190 (open, head match) | PENDING — exact-current-head source/delta review |
 | `integration/security-decision-contract-resolved` | `1f59c981e6db79f1128f860338f1a4d0a8e6d434` | #197 (open, head match) | PENDING — exact-current-head source/delta review |
 | `integration/snapshot-approval-native-stack` | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | #128 (open, head match) | PENDING — exact-current-head source/delta review |
+| `integration/v21-approval-snapshot-freshness` | `22b725bca79175ab9ffbf9251aea28129704293f` | #201 (open, head match) | SCOPED FIRST-PASS REVIEW — corrected-head CI pending; independent review outstanding |
 | `integration/v21-parser-registration-lifecycle` | `8da3301325bb7617a3eda54773aa29610137fea7` | #200 (open, head match) | PENDING — exact-current-head source/delta review |
 | `investigate/macos-apfs-volume-identity` | `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` | #76 (open, head match) | PENDING — exact-current-head source/delta review |
 | `investigate/macos-fcntl-nofirmlink` | `cdaf70e0fa835f8df61ae13148721f782bcbe779` | #102 (open, head match) | PENDING — exact-current-head source/delta review |
@@ -2745,3 +2746,21 @@ The review/status commits advanced the PR heads after the code/design review:
 - PR #200 has no formal review submissions or inline threads. Independent security review remains outstanding.
 
 **Next action:** create a corrected integration successor/commit on a new branch based on the actual intended resolved parent graph, port the PR #190 post-lock changes and PR #193 pre-acquisition wrapper without dropping #194/#195/#196 behavior, then exact-head CI. Do not overwrite the current PR #200 branch or rebase blindly until its three-parent history and unique commit set are reconciled.
+
+
+## PR #201 corrected integration successor — execution and review status (2026-12-09)
+
+- Created draft PR [#201](https://github.com/Veeresh-11/Loco-Agent/pull/201), branch `integration/v21-approval-snapshot-freshness`, current head `22b725bca79175ab9ffbf9251aea28129704293f`.
+- The integration commit retains the current PR #200 head `8da3301325bb7617a3eda54773aa29610137fea7`, PR #190 head `035337853037ea786be4c6cb5a540f8d8053609b`, and PR #193 head `6d9adcc0465c380b317fb1f4a917eab8dfb485a4` as ordered parents. It is a new successor; PR #200, #190 and #193 remain unchanged/open.
+- Ported the PR #190 post-lock timing contract into the current snapshot- and registration-aware store: `BEGIN IMMEDIATE` and active-epoch validation precede wall/monotonic clock sampling in issue and consume; snapshot freshness is checked after the lock wait. The PR #200 storage/page/WAL bounds and registration digest/lifecycle code remain in place.
+- Ported PR #193's shared `capture_snapshot_with_start_time` wrapper and used it from Linux, macOS and Windows capture adapters. Added deterministic wrapper and 30,000/30,001 ms approval freshness tests, plus two-connection SQLite busy-handler tests adapted to the current API.
+- The first candidate head `05249eb695b9d85e224b2e42638225db4bb26b48` exposed a Rust test compile error: the `action` value was moved into the issue worker and then borrowed for the post-wait consume assertion (Contract Validation run [#48261303399](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48261303399)). Fixed by cloning the action for the worker; correction commit is `22b725bca79175ab9ffbf9251aea28129704293f`.
+- Corrected-head workflows: Rust Core Tests [#48261493183](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48261493183), TypeScript CI [#48261493179](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48261493179), Contract Validation [#48261493705](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48261493705). At this tracker update, all are queued/in progress; no corrected-head pass is claimed. The first Contract Validation failure is not treated as a pass.
+- Scoped source review confirms the five-file delta against PR #200 is limited to the approval-store ordering/tests, shared snapshot wrapper/test, and the three platform adapter call paths. The candidate preserves the PR #200 parser/client/registration source tree. Formal review submissions and inline review threads on PR #201 are empty; independent security review remains outstanding. The candidate was created through GitHub's Git object API; do not accept it until all exact-head workflows pass and the full resolved tree is independently reviewed.
+- No merge/close action, branch deletion, or privileged capability activation was performed.
+
+### Refreshed branch inventory and coding-review completion
+
+- Refreshed all pages of the GitHub REST branch endpoint after creating the successor: **203 branches total**, including `main`; **202 non-main feature branches**. The new branch row is included in the existing Coding Review register.
+- **All branches reviewed: NO.** Two feature branches have received scoped exact-head reviews in this continuation (`fix/snapshot-pre-acquisition-freshness` / PR #193 and `integration/v21-approval-snapshot-freshness` / PR #201). The other **200 non-main branches remain pending** exact-current-head source/delta, ancestry/resolved-tree, applicable CI and review-disposition checks. PR association and branch inventory do not count as code review.
+- Keep the new row's status scoped/in-progress until corrected-head CI passes and independent security review is obtained. Do not merge/close/delete any component PR or branch before the secondary audit.
