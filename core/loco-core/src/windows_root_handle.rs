@@ -523,68 +523,74 @@ impl crate::snapshot_payload::WorkspaceSnapshotAdapter for WindowsWorkspaceSnaps
         &self,
         request: &crate::snapshot_payload::SnapshotCaptureRequest,
     ) -> Result<crate::snapshot_payload::CapturedWorkspaceSnapshot, crate::snapshot_payload::SnapshotPayloadError> {
-        use crate::snapshot_payload::{build_snapshot_contract, CapturedWorkspaceSnapshot, SnapshotPayloadError, MAX_SNAPSHOT_BYTES};
-
-        let components: Vec<&str> = request.relative_path().split('/').collect();
-        if components.is_empty() || components.iter().any(|part| validate_component(part).is_err()) {
+        crate::snapshot_payload::capture_snapshot_with_start_time(
+            crate::approval_clock::process_monotonic_now,
+            || {
+            use crate::snapshot_payload::{build_snapshot_contract, SnapshotPayloadError, MAX_SNAPSHOT_BYTES};
+            
+            let components: Vec<&str> = request.relative_path().split('/').collect();
+            if components.is_empty() || components.iter().any(|part| validate_component(part).is_err()) {
             return Err(SnapshotPayloadError::AcquisitionFailed);
-        }
-
-        let mut parent = self.workspace.handle.try_clone().map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
-        for component in &components[..components.len() - 1] {
+            }
+            
+            let mut parent = self.workspace.handle.try_clone().map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+            for component in &components[..components.len() - 1] {
             let child = open_relative_directory(&parent, component)
-                .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+            .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
             let identity = checked_directory_identity(&child, Some(self.volume_serial))
-                .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+            .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
             if identity.volume_serial != self.volume_serial {
-                return Err(SnapshotPayloadError::AcquisitionFailed);
+            return Err(SnapshotPayloadError::AcquisitionFailed);
             }
             parent = child;
-        }
-
-        let mut file = open_relative_file(&parent, components[components.len() - 1])
+            }
+            
+            let mut file = open_relative_file(&parent, components[components.len() - 1])
             .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
-        if file.metadata.identity.volume_serial != self.volume_serial {
+            if file.metadata.identity.volume_serial != self.volume_serial {
             return Err(SnapshotPayloadError::AcquisitionFailed);
-        }
-        let before = file.metadata;
-        if before.links != 1 {
+            }
+            let before = file.metadata;
+            if before.links != 1 {
             return Err(SnapshotPayloadError::HardLinkNotAllowed);
-        }
-        let limit = MAX_SNAPSHOT_BYTES.min(request.max_bytes());
-        if before.size > limit as u64 {
+            }
+            let limit = MAX_SNAPSHOT_BYTES.min(request.max_bytes());
+            if before.size > limit as u64 {
             return Err(SnapshotPayloadError::LimitExceeded);
-        }
-
-        let mut bytes = Vec::with_capacity(before.size as usize);
-        (&mut file.handle).take(limit as u64 + 1).read_to_end(&mut bytes)
+            }
+            
+            let mut bytes = Vec::with_capacity(before.size as usize);
+            (&mut file.handle).take(limit as u64 + 1).read_to_end(&mut bytes)
             .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
-        if bytes.len() > limit {
+            if bytes.len() > limit {
             return Err(SnapshotPayloadError::LimitExceeded);
-        }
-        if bytes.len() as u64 != before.size {
+            }
+            if bytes.len() as u64 != before.size {
             return Err(SnapshotPayloadError::AcquisitionFailed);
-        }
-
-        let after = query_regular_file_metadata(&file.handle)
+            }
+            
+            let after = query_regular_file_metadata(&file.handle)
             .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
-        if before != after {
+            if before != after {
             return Err(SnapshotPayloadError::AcquisitionFailed);
-        }
-
-        let identity = format!(
+            }
+            
+            let identity = format!(
             "windows:volume:{:016x}:file:{}:captured_len:{}",
             before.identity.volume_serial,
             before.identity.file_id.iter().map(|byte| format!("{byte:02x}")).collect::<String>(),
             bytes.len()
-        );
-        let snapshot = build_snapshot_contract(
+            );
+            let snapshot = build_snapshot_contract(
             &self.workspace_id,
             request.relative_path(),
             &identity,
             &bytes,
-        )?;
-        CapturedWorkspaceSnapshot::new(snapshot, bytes)
+            )?;
+            Ok((snapshot, bytes))
+            },
+        )
+
     }
 }
 

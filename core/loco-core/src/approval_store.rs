@@ -298,6 +298,17 @@ impl ApprovalStore {
             return Err(StoreError::InvalidChallenge);
         }
         let challenge_id = generate_challenge_id().map_err(StoreError::Entropy)?;
+        let digest = action_digest(action).map_err(|_| StoreError::InvalidChallenge)?;
+        let snapshot_digest = canonical_snapshot_binding_digest(snapshot.snapshot());
+
+        // Acquire SQLite's write reservation before sampling any clock or
+        // checking snapshot freshness. A busy wait must count against both the
+        // captured snapshot's age and the newly issued challenge TTL.
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
+
+        // Clock and binding failures happen before any row/cache mutation;
+        // dropping the transaction rolls back the write reservation.
         let now = self.clock.now_unix_seconds().map_err(StoreError::Clock)?;
         let monotonic_now = self.clock.monotonic_now().map_err(StoreError::Clock)?;
         ensure_snapshot_fresh(snapshot, monotonic_now)?;
@@ -307,18 +318,12 @@ impl ApprovalStore {
         if expires_at_unix > i64::MAX as u64 {
             return Err(StoreError::InvalidChallenge);
         }
-        let digest = action_digest(action).map_err(|_| StoreError::InvalidChallenge)?;
-        let snapshot_digest = canonical_snapshot_binding_digest(snapshot.snapshot());
         let challenge = ApprovalChallenge {
             challenge_id,
             action_digest: digest,
             snapshot_digest,
             expires_at_unix,
         };
-        // Always acquire SQLite's write reservation before the shared deadline
-        // mutex. consume follows the same lock order, preventing lock inversion.
-        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
         prune_persistent_challenges(&tx, now, &self.process_epoch)?;
         if persistent_capacity_reached(&tx)? {
             // Commit bounded cleanup even when admission is denied, allowing
@@ -442,17 +447,18 @@ impl ApprovalStore {
         if !is_valid_challenge_id(challenge_id) {
             return Err(StoreError::InvalidChallenge);
         }
+        // Acquire SQLite's write reservation before sampling clocks, checking
+        // snapshot freshness, or reading challenge state. A busy wait cannot
+        // make a stale timestamp authorize a consume.
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
+
         let now_unix = self.clock.now_unix_seconds().map_err(StoreError::Clock)?;
         let monotonic_now = self.clock.monotonic_now().map_err(StoreError::Clock)?;
         ensure_snapshot_fresh(snapshot, monotonic_now)?;
         if now_unix > i64::MAX as u64 {
             return Err(StoreError::InvalidChallenge);
         }
-
-        // Acquire the write reservation before reading challenge state. This
-        // serializes concurrent consumers across independent SQLite connections.
-        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
         let record: Option<(String, String, u64, Option<u64>, String, String)> = tx.query_row(
             "SELECT action_digest, snapshot_digest, expires_at, consumed_at, process_epoch, registration_digest FROM approval_challenges WHERE challenge_id=?1",
             params![challenge_id],
@@ -553,6 +559,45 @@ mod tests {
         CapturedWorkspaceSnapshot::new_at(contract, bytes.to_vec(), captured_at).unwrap()
     }
 
+    #[test]
+    fn issue_rejects_snapshot_when_acquisition_consumes_freshness_budget() {
+        let (mut store, clock) = test_store_at(100);
+        let bytes = b"captured".to_vec();
+        let snapshot = crate::snapshot_payload::capture_snapshot_with_start_time(
+            || clock.monotonic_now().unwrap(),
+            || {
+                clock.advance_monotonic(30_001);
+                let contract = crate::snapshot_payload::build_snapshot_contract(
+                    "workspace-test", "src/lib.rs", "opaque-file-id", &bytes,
+                )?;
+                Ok((contract, bytes))
+            },
+        ).unwrap();
+
+        assert!(matches!(
+            store.issue(&sample_action(), &snapshot, 10),
+            Err(StoreError::Binding(ApprovalError::SnapshotStale))
+        ));
+    }
+
+    #[test]
+    fn issue_accepts_snapshot_at_exact_freshness_boundary_after_acquisition() {
+        let (mut store, clock) = test_store_at(100);
+        let bytes = b"captured".to_vec();
+        let snapshot = crate::snapshot_payload::capture_snapshot_with_start_time(
+            || clock.monotonic_now().unwrap(),
+            || {
+                clock.advance_monotonic(30_000);
+                let contract = crate::snapshot_payload::build_snapshot_contract(
+                    "workspace-test", "src/lib.rs", "opaque-file-id", &bytes,
+                )?;
+                Ok((contract, bytes))
+            },
+        ).unwrap();
+
+        assert!(store.issue(&sample_action(), &snapshot, 10).is_ok());
+    }
+
     fn issue(store: &mut ApprovalStore, action: &ProposedAction, ttl: u64) -> Result<ApprovalChallenge, StoreError> {
         let captured_at = store.clock.monotonic_now().unwrap();
         let snapshot = sample_snapshot_at(captured_at);
@@ -571,6 +616,124 @@ mod tests {
             clock.clone(),
         ).unwrap();
         (store, clock)
+    }
+
+    fn test_store_pair_at(now: u64) -> (tempfile::TempDir, ApprovalStore, ApprovalStore, Arc<TestClock>) {
+        let directory = tempfile::tempdir().unwrap();
+        let database = directory.path().join("approval-lock-wait.sqlite");
+        let clock = Arc::new(TestClock::new(now));
+        let epoch = "shared-test-process-epoch".to_string();
+        let first = ApprovalStore::initialize_with_epoch(
+            Connection::open(&database).unwrap(), clock.clone(), epoch.clone(),
+        ).unwrap();
+        let second = ApprovalStore::initialize_with_epoch(
+            Connection::open(&database).unwrap(), clock.clone(), epoch,
+        ).unwrap();
+        (directory, first, second, clock)
+    }
+
+    struct TestBusyHook {
+        entered: std::sync::mpsc::Sender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+        notified: bool,
+    }
+
+    static TEST_BUSY_HOOK: OnceLock<Mutex<Option<TestBusyHook>>> = OnceLock::new();
+    static TEST_BUSY_HOOK_LOCK: Mutex<()> = Mutex::new(());
+
+    fn test_busy_handler(_retry_count: i32) -> bool {
+        let hook = TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None));
+        let mut guard = hook.lock().unwrap();
+        let Some(state) = guard.as_mut() else { return false; };
+        if !state.notified {
+            state.notified = true;
+            let _ = state.entered.send(());
+        }
+        state.release.recv().is_ok()
+    }
+
+    fn install_lock_wait_handshake(
+        store: &ApprovalStore,
+        entered: std::sync::mpsc::Sender<()>,
+        release: std::sync::mpsc::Receiver<()>,
+    ) {
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() =
+            Some(TestBusyHook { entered, release, notified: false });
+        store.conn.busy_handler(Some(test_busy_handler)).unwrap();
+    }
+
+    #[test]
+    fn consume_rechecks_expiry_after_waiting_for_immediate_transaction() {
+        use std::sync::mpsc;
+        use std::time::Duration as StdDuration;
+
+        let _busy_guard = TEST_BUSY_HOOK_LOCK.lock().unwrap();
+        let (_directory, mut issuer, mut consumer, clock) = test_store_pair_at(100);
+        let action = sample_action();
+        let challenge = issuer.issue(&action, &sample_snapshot_at(Duration::ZERO), 10).unwrap();
+
+        let blocker = issuer.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        install_lock_wait_handshake(&consumer, entered_tx, release_rx);
+
+        let challenge_id = challenge.challenge_id.clone();
+        let worker = std::thread::spawn(move || {
+            let snapshot = sample_snapshot_at(Duration::ZERO);
+            consumer.consume(&challenge_id, &action, &snapshot)
+        });
+        entered_rx.recv_timeout(StdDuration::from_secs(5))
+            .expect("consumer must signal that SQLite is waiting for the write lock");
+
+        clock.set(110);
+        clock.advance_monotonic(10_000);
+        drop(blocker);
+        release_tx.send(()).unwrap();
+
+        assert!(matches!(
+            worker.join().unwrap(),
+            Err(StoreError::AlreadyConsumedOrExpired)
+        ));
+        assert!(!issuer.is_consumed(&challenge.challenge_id).unwrap());
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() = None;
+    }
+
+    #[test]
+    fn issue_starts_wall_and_monotonic_ttl_after_lock_wait() {
+        use std::sync::mpsc;
+        use std::time::Duration as StdDuration;
+
+        let _busy_guard = TEST_BUSY_HOOK_LOCK.lock().unwrap();
+        let (_directory, mut blocker_store, mut issuer, clock) = test_store_pair_at(100);
+        let blocker = blocker_store.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        install_lock_wait_handshake(&issuer, entered_tx, release_rx);
+
+        let action = sample_action();
+        let snapshot = sample_snapshot_at(Duration::ZERO);
+        let worker = std::thread::spawn(move || {
+            let result = issuer.issue(&action, &snapshot, 10);
+            (issuer, result)
+        });
+        entered_rx.recv_timeout(StdDuration::from_secs(5))
+            .expect("issuer must signal that SQLite is waiting for the write lock");
+
+        clock.set(110);
+        clock.advance_monotonic(10_000);
+        drop(blocker);
+        release_tx.send(()).unwrap();
+
+        let (mut issuer, challenge) = {
+            let (issuer, result) = worker.join().unwrap();
+            (issuer, result.unwrap())
+        };
+        assert_eq!(challenge.expires_at_unix, 120);
+        clock.set(119);
+        clock.advance_monotonic(9_999);
+        let fresh_snapshot = sample_snapshot_at(clock.monotonic_now().unwrap());
+        assert!(issuer.consume(&challenge.challenge_id, &action, &fresh_snapshot).is_ok());
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() = None;
     }
 
     #[test]
