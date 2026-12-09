@@ -98,3 +98,16 @@ Reviewed the current helper/workflow implementation on PR #185. The reviewed cod
 
 ### Disposition
 Scoped first-pass review: no blocking defect found in the current helper/workflow code. Record the mount-state query regression and nine-runner evidence as validated on the exact workflow-code head, not as production filesystem security acceptance. PR #185 remains draft/open pending independent native security review and the wider Order 2 gates. This change does not resolve macOS firmlink issue #74 or the Windows native API support-contract question.
+
+
+## PR #185 exact-current-head review and validation refresh — 2026-12-09
+
+- Re-reviewed exact PR head `ad5d077fc0b8827c55ea69a29dcb6a0da888e108`: complete five-file delta, `scripts/mount-state-query.sh`, `scripts/test-mount-state-query.sh`, Rust Core Tests workflow and both support/evidence documents.
+- Linux mount-state helper distinguishes `mountpoint -q` status 0 (mounted) from status 32 (not a mountpoint); other statuses propagate as errors. Linux cleanup confirms unmounted state after teardown before removing fixture directories.
+- macOS helper captures the full `mount` table through a checked command substitution; query failure aborts cleanup. APFS teardown rechecks the table after detach before removing workspace/image.
+- Mock regression covers Linux statuses 0/32/1/127 and macOS successful output/failures 1/127.
+- Exact-current-head Rust Core Tests [run #47526693077](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47526693077) completed successfully on all nine jobs: Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 arm64/Intel and macOS 26 arm64/Intel.
+- Step-level evidence: the new mount-state regression passed on all three Ubuntu jobs; Linux bind-mount boundary and cleanup passed; nested APFS boundary and detach passed on all four macOS jobs; NTFS VHDX fixture/boundary/cleanup passed on both Windows jobs.
+- Compare against declared base `fac19f4c2aaef0bfd5e570dd3b93ff741760db61`: 9 ahead / 0 behind; merge base equals base. This does not replace a full unique-commit/resolved-tree review.
+- Review comment posted: [#7554534032](https://github.com/Veeresh-11/Loco-Agent/pull/185#issuecomment-7554534032). No new blocking defect found in this scoped CI-fixture review. Prior inline threads refer to superseded code; no independent native security approval is recorded.
+- PR #185 remains draft/open pending independent native review and broader native filesystem/security stack acceptance. This CI-fixture work does not authorize production filesystem capability enablement.
