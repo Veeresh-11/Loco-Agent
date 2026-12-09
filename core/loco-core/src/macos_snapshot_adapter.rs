@@ -16,25 +16,26 @@ fn metadata_matches(a:&std::fs::Metadata,b:&std::fs::Metadata)->bool {
  && a.ctime()==b.ctime() && a.ctime_nsec()==b.ctime_nsec()
 }
 
-fn open_dir(parent:&File,name:&str)->Result<File,MacOsSnapshotAdapterError>{
- let fd=openat(parent,name,OFlags::RDONLY|OFlags::DIRECTORY|OFlags::CLOEXEC|OFlags::NOFOLLOW,Mode::empty())
-  .map_err(|_|MacOsSnapshotAdapterError::InvalidRoot)?;
- let file=File::from(fd);
- if !file.metadata().map_err(|_|MacOsSnapshotAdapterError::InvalidRoot)?.is_dir(){return Err(MacOsSnapshotAdapterError::InvalidRoot)}
- Ok(file)
-}
-
 pub struct MacOsWorkspaceSnapshotAdapter { root:File, root_device:u64, workspace_id:String, canonical_root:PathBuf }
 impl MacOsWorkspaceSnapshotAdapter {
- /// Opens an absolute workspace path from /, one component at a time.
- /// O_NOFOLLOW rejects symlinks; the retained final descriptor is the capability.
+ /// Opens the absolute workspace root in one kernel-enforced beneath-root
+ /// resolution from "/". No intermediate directory descriptor is retained.
  pub fn new(root_path:impl AsRef<Path>,workspace_id:impl Into<String>)->Result<Self,MacOsSnapshotAdapterError>{
+  Self::new_with_before_open_hook(root_path, workspace_id, || {})
+ }
+
+ fn new_with_before_open_hook<F>(
+  root_path:impl AsRef<Path>,
+  workspace_id:impl Into<String>,
+  before_open:F,
+ )->Result<Self,MacOsSnapshotAdapterError>
+ where F:FnOnce() {
   use std::os::unix::fs::MetadataExt;
   let path=root_path.as_ref();
   if !path.is_absolute(){return Err(MacOsSnapshotAdapterError::InvalidRoot)}
   let workspace_id=workspace_id.into();
   if workspace_id.trim().is_empty(){return Err(MacOsSnapshotAdapterError::InvalidWorkspaceId)}
-  let mut current=File::open("/").map_err(|_|MacOsSnapshotAdapterError::InvalidRoot)?;
+  let mut relative_components=Vec::new();
   let mut canonical=PathBuf::from("/");
   let mut seen=false;
   for component in path.components(){
@@ -43,13 +44,29 @@ impl MacOsWorkspaceSnapshotAdapter {
     Component::Normal(name)=>{
      let name=name.to_str().ok_or(MacOsSnapshotAdapterError::InvalidRoot)?;
      if name.is_empty()||name=="."||name==".."{return Err(MacOsSnapshotAdapterError::InvalidRoot)}
-     current=open_dir(&current,name)?; canonical.push(name); seen=true;
+     relative_components.push(name.to_owned());
+     canonical.push(name);
+     seen=true;
     },
     _=>return Err(MacOsSnapshotAdapterError::InvalidRoot),
    }
   }
   if !seen{return Err(MacOsSnapshotAdapterError::InvalidRoot)}
+  let relative_path=relative_components.join("/");
+  let filesystem_root=File::open("/").map_err(|_|MacOsSnapshotAdapterError::InvalidRoot)?;
+  // Resolve the complete absolute path in one operation. O_RESOLVE_BENEATH
+  // prevents traversal through a renamed intermediate descriptor; O_NOFOLLOW_ANY
+  // rejects symlinks in every component.
+  before_open();
+  let fd=openat(
+   &filesystem_root,
+   &relative_path,
+   OFlags::RDONLY|OFlags::DIRECTORY|OFlags::CLOEXEC|MACOS_CONFINED_OPEN_FLAGS,
+   Mode::empty(),
+  ).map_err(|_|MacOsSnapshotAdapterError::InvalidRoot)?;
+  let current=File::from(fd);
   let meta=current.metadata().map_err(|_|MacOsSnapshotAdapterError::InvalidRoot)?;
+  if !meta.is_dir(){return Err(MacOsSnapshotAdapterError::InvalidRoot)}
   // Capability probe: opening ".." relative to the retained root must be
   // rejected by Darwin's O_RESOLVE_BENEATH with ENOTCAPABLE (107). If the
   // kernel ignores either required flag, this open succeeds or fails with a
@@ -57,11 +74,11 @@ impl MacOsWorkspaceSnapshotAdapter {
   match openat(
    &current,
    "..",
-   OFlags::RDONLY | OFlags::DIRECTORY | OFlags::CLOEXEC | MACOS_CONFINED_OPEN_FLAGS,
+   OFlags::RDONLY|OFlags::DIRECTORY|OFlags::CLOEXEC|MACOS_CONFINED_OPEN_FLAGS,
    Mode::empty(),
   ) {
-   Err(error) if error.raw_os_error() == 107 => {},
-   _ => return Err(MacOsSnapshotAdapterError::InvalidRoot),
+   Err(error) if error.raw_os_error()==107=>{},
+   _=>return Err(MacOsSnapshotAdapterError::InvalidRoot),
   }
   Ok(Self{root:current,root_device:meta.dev(),workspace_id,canonical_root:canonical})
  }
@@ -179,6 +196,29 @@ mod tests {
  use super::*;
  use crate::snapshot_payload::SnapshotCaptureRequest;
  use std::os::unix::fs::symlink;
+ #[test]
+ fn rejects_root_acquisition_if_selected_root_is_renamed_before_confined_open() {
+  use std::os::unix::fs::MetadataExt;
+
+  let parent = tempfile::tempdir().unwrap();
+  let selected = parent.path().join("selected-workspace");
+  let moved = parent.path().join("moved-out-workspace");
+  std::fs::create_dir(&selected).unwrap();
+  assert_eq!(
+   std::fs::metadata(parent.path()).unwrap().dev(),
+   std::fs::metadata(&selected).unwrap().dev(),
+   "rename-out fixture must stay on the same device",
+  );
+
+  let result = MacOsWorkspaceSnapshotAdapter::new_with_before_open_hook(
+   &selected,
+   "workspace",
+   || std::fs::rename(&selected, &moved).unwrap(),
+  );
+  assert!(matches!(result, Err(MacOsSnapshotAdapterError::InvalidRoot)));
+  assert!(moved.is_dir(), "the fixture must prove the selected root was moved");
+ }
+
  #[test] fn captures_regular_and_empty_files(){
   let d=tempfile::tempdir().unwrap(); std::fs::write(d.path().join("a"),b"macOS capture").unwrap(); std::fs::write(d.path().join("e"),b"").unwrap();
   let a=MacOsWorkspaceSnapshotAdapter::new(std::fs::canonicalize(d.path()).unwrap(),"workspace").unwrap();
