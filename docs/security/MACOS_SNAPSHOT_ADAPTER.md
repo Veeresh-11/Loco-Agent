@@ -84,3 +84,26 @@ PR #107 contains the 766-byte name bound, 4-byte attrreference/payload alignment
 - No PR is associated with this branch. Compare with `feat/macos-bulk-firmlink-preflight`: 25 ahead / 10 behind, diverged at `5b78582e99230302ee2936f87c60b5ff7a0d1988`. Compare with parser branch `test/macos-bulk-record-parser-hardening-v2`: 9 ahead / 20 behind, diverged at `fd586e2dacbd978fc95f5ea27f34e578013c3fbe`.
 - Preserve the historical CI result, but do not call the current source fully reviewed/accepted. The source findings remain on this branch; parser fixes exist only in the downstream branch and have no exact-current-head CI yet. No rebase/merge/branch deletion performed.
 - Issue #74's documented `SF_FIRMLINK` discrepancy and independent macOS-native security review remain unresolved. Keep workspace-read capability fail-closed.
+
+
+## Nested firmlink probe parser hardening and macOS CI failure remediation — 2026-12-09
+
+### Exact-head failure evidence
+- Re-fetched PR #108 at head `eb86b09a0708b670f244e44f711ac9e758b81fdb`. Contract Validation run [#48286223622](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48286223622) passed. Rust Core Tests run [#48286223561](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48286223561) failed only on the macOS job; Ubuntu and Windows jobs passed.
+- The macOS job reported 130 passed, 2 failed, 1 ignored. Failure 1: `bulk_entry_record_parser_accepts_unpadded_final_record` constructed `b"System\\0"` and `b"/X\\0"` (literal backslash plus zero) instead of NUL-terminated byte strings, so its parser expectation was invalid. Failure 2: `nofirmlink_path_record_parser_fails_closed_on_malformed_records` panicked while building a synthetic record because the aligned record allocation included trailing padding but the helper copied into the entire remaining slice rather than only the payload range.
+- APFS fixture teardown completed successfully in that run; the failing job step was the core unit test command, not fixture cleanup.
+
+### Corrective commits
+- On dependency branch `test/macos-bulk-record-parser-hardening-v2`, commit `94210f3ac3b05c503bd97249d0f72e58750c4715` corrects the final-record fixture to use actual NUL bytes.
+- On the same dependency branch, commit `2e1218a894d0749e7f1005b7d1725ab3b86d758e` changes the padded synthetic no-firmlink builder to copy exactly `path.len()` bytes, preserving zero-filled trailing alignment padding rather than treating it as payload.
+- On `test/macos-nested-firmlink-preflight`, commit `542320452e73881201deba3eefa31934e4d705f3` adds a shared checked `attrreference` range validator to the nested C probe. It rejects misaligned reference fields, misaligned payload starts, overlap, undersized/oversized payloads and out-of-record ranges. The filename limit is now `NAME_MAX * 3 + 1` bytes (766 on Darwin), not `NAME_MAX + 1`.
+- Commit `f9eb798ef21a5abc92fd06cd832d4de78e0a2dd5` adds synthetic C tests for the maximum UTF-8 filename payload, over-limit rejection, reference/payload alignment, overlap and bounds.
+- Commit `13aed4e209ef4b8383d7753486b474ec6a0ed8fc` wires the synthetic tests into the macOS Rust Core Tests job with `clang -Wall -Wextra -Werror`.
+
+### Current validation and disposition
+- Re-fetched the changed files after writes. PR #107 dependency source blob is `8027195204eff130e66530c4889a2dd84f7a0c3a`; PR #108 C probe blob is `f59ff1b31ce9e0d484aa6b89c0816d5a12b2dce2`; new C test blob is `8d0c71f8d70343e4849b7283c7d68916dabbcda4`; PR #108 workflow blob is `e6dd30d65c319114805610998e2f1e5c02b76d77`.
+- PR #107 current head after the two test-fixture corrections is `2e1218a894d0749e7f1005b7d1725ab3b86d758e`. PR #108 current head after the C probe, tests and workflow changes is `13aed4e209ef4b8383d7753486b474ec6a0ed8fc`.
+- Exact-head workflow lookups immediately after the commits returned no runs for either new head. These corrections are committed but **not yet CI-validated**; no green result is claimed.
+- PR #108 remains open/draft and non-mergeable. Compare against its current PR #107 base is diverged (10 commits ahead / 25 behind, merge base `fd586e2dacbd978fc95f5ea27f34e578013c3fbe`). The branch's previous direct-preflight evidence remains scoped; this does not prove an atomic no-open/no-read property. Issue #74 and independent macOS-native security review remain unresolved.
+
+Disposition: the two observed macOS test failures have targeted source/test corrections committed, and the nested C parser's name-bound/alignment weaknesses have synthetic coverage. Wait for exact-head Rust Core Tests and Contract Validation; inspect the macOS job logs before marking the corrections validated. Keep PR #108 draft/open and do not merge or retarget the diverged dependency stack without a Git-enabled resolved-tree audit.
