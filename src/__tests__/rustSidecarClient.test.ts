@@ -2,6 +2,8 @@ import { EventEmitter } from 'events';
 import { PassThrough } from 'stream';
 import type * as cp from 'child_process';
 import { RustSidecarClient } from '../core/rustSidecarClient';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 class FakeChild extends EventEmitter {
   stdin = new PassThrough();
@@ -88,6 +90,22 @@ describe('RustSidecarClient protocol v2', () => {
   });
 
   afterEach(async () => client.shutdown());
+
+  it('keeps the shared versioned hello fixtures aligned with client protocol selection', async () => {
+    const v20 = JSON.parse(readFileSync(join(__dirname, '../../contracts/examples/sidecar-stdio-v2.0.hello.json'), 'utf8'));
+    const v21 = JSON.parse(readFileSync(join(__dirname, '../../contracts/examples/sidecar-stdio-v2.1.hello.json'), 'utf8'));
+    expect(v20).toMatchObject({ protocolVersion: '2.0', messageType: 'hello' });
+    expect(v21).toMatchObject({
+      protocolVersion: '2.1', messageType: 'hello', supportedProtocolVersions: ['2.0', '2.1']
+    });
+    expect(v20.client.name).toBe(v21.client.name);
+    client = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority', extensionVersion: '0.1.0', protocolVersion: v21.protocolVersion,
+      spawnProcess: () => child as unknown as cp.ChildProcessWithoutNullStreams, sleep: async () => undefined
+    });
+    await client.start();
+    expect(client.hasCapability('approval_binding_challenge')).toBe(true);
+  });
 
   it('negotiates protocol 2.1 and issues/consumes a binding verification result', async () => {
     client = new RustSidecarClient({
