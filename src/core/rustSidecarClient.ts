@@ -11,6 +11,7 @@ const MAX_STARTS = 3;
 const MAX_REQUESTS_PER_PROCESS = 4096;
 const MAX_CAPTURE_BYTES = 10 * 1024 * 1024;
 const MAX_RELATIVE_PATH_BYTES = 4096;
+const MAX_PATH_COMPONENT_BYTES = 255;
 
 type JsonObject = Record<string, unknown>;
 type SpawnSidecar = (executable: string) => cp.ChildProcessWithoutNullStreams;
@@ -416,7 +417,8 @@ function isSafePortableRelativePath(value: string): boolean {
     'LPT¹', 'LPT²', 'LPT³'
   ]);
   return value.split('/').every(component => {
-    if (!component || component === '.' || component === '..' || component.endsWith('.') ||
+    if (!component || Buffer.byteLength(component, 'utf8') > MAX_PATH_COMPONENT_BYTES ||
+        component === '.' || component === '..' || component.endsWith('.') ||
         component.endsWith(' ') || hasForbiddenPathCharacter(component)) return false;
     const stem = (component.split('.')[0] ?? component).toUpperCase();
     return !reserved.has(stem);
