@@ -228,3 +228,28 @@ Revalidated PR #194 at head 894417790c15d1a9155659da5ff6c34d07cca366, including 
 ### Disposition
 
 PR #194's registration-generation lifecycle and fail-closed revocation/EOF cleanup are scoped-reviewed, and exact-head Rust/Contract CI is green. The source branch is **not integration-complete**: post-lock expiry, pre-acquisition capture freshness and duplicate-aware raw-frame parsing are absent from this branch. Keep PR #194 draft/open; reconcile #190/#193/#196 in a single resolved tree and rerun exact-head CI before independent security approval. Do not enable authenticated approval, writes, patch application or command execution.
+
+
+## Current-head continuation review — PR #194 registration-generation lifecycle — 2026-12-09
+
+- Re-fetched current PR #194 head `5970c6492bd0d89cdaf7931812891d754d6eb224`, including WorkspaceRegistry, v2.1 authority handler, ApprovalStore, same-root re-registration, revoke failure and EOF subprocess tests.
+- Each registration stores a separate Rust-minted 256-bit internal generation ID alongside its opaque wire handle. Challenge issue/consume/revoke resolve the current live generation ID from the Rust registry; no client-supplied generation ID is accepted.
+- The same-root re-registration test now keeps both registrations live, rejects the old challenge against the new handle, accepts the new challenge against the new generation, confirms the old challenge still succeeds against the old live registration, then explicitly revokes the old generation.
+- Revoke resolves the generation ID and transactionally deletes its challenge rows before removing the adapter. A SQLite trigger injects a deterministic DELETE failure; transaction rollback preserves both the persistent challenge and monotonic deadline, and the handler retains the adapter on the error path.
+- v2.1 EOF and graceful shutdown invalidate registration-bound challenge rows before dropping registry/store state. The store deletes persistent rows transactionally, then prunes in-memory monotonic deadlines. If the deadline mutex is poisoned after commit, persisted rows are already unavailable and cleanup reports an error; this is a fail-closed availability caveat, not a persistence rollback claim.
+- The handler is sequential; no concurrent revoke/consume atomicity is claimed. v2.0 remains unchanged and does not expose registration-bound challenge operations.
+
+### Cross-stack requirements
+
+- PR #190 post-SQLite-lock clock sampling remains absent from this branch: issue/consume still sample clocks and check snapshot freshness before SQLite IMMEDIATE lock acquisition.
+- PR #193 pre-acquisition monotonic snapshot timestamp wrapper remains absent from this branch.
+- PR #196 duplicate-aware raw-frame parser and TypeScript child-response scanner remain absent from this branch.
+- Preserve all three changes in the resolved #200 tree together with this #194 generation identity, fail-closed revoke ordering and EOF/shutdown cleanup.
+
+### Validation and disposition
+
+- Exact current head `5970c6492bd0d89cdaf7931812891d754d6eb224`: Rust Core Tests and Contract Validation workflow lookups both returned completed/success. The compare from prior source/test checkpoint `adca3053909c0c3b05e52c1591e1df55698442a7` is 9 commits ahead / 0 behind, including subprocess test and design-record changes.
+- PR #194 remains open/draft and mergeable against its declared base only. Formal review submissions: 0; inline review threads: 0; independent security approval absent.
+- Review comment: #7542823034. This is a scoped author-associated source review, not independent approval.
+
+**Disposition:** registration-generation lifecycle, fail-closed revoke and EOF/shutdown cleanup are scoped-reviewed and exact-head Rust/Contract CI-validated. PR #194 remains a component branch and is not integration-complete until #190/#193/#196 are reconciled into the resolved tree and independent security review is complete. No merge, close or branch deletion is authorized.
