@@ -118,3 +118,10 @@ Reviewed current branch/PR head f13df4a95dc9d89b51d507ca48f691969af6186a, the 14
 - PR #198 is a design-only downstream proposal. Its process-epoch wire binding, UTC/monotonic semantics, one-shot/replay ownership and shared decision/challenge deadline remain explicit policy/design blockers. No TTL or trusted-time model is selected here.
 
 **Disposition:** scoped contract/consumer review complete. Unicode scalar message-length parity is correct; runtime freshness remains absent; timestamp format parity and v2 schema coverage remain incomplete; exact-head Rust matrix is not yet green because two macOS jobs were cancelled and rerun is in progress. Keep PR #197 draft/open and do not wire the v1 timestamp DTO into the live handler until the PR #198 design decisions and resolved-stack review are complete.
+
+
+### Rust matrix rerun completion — 2026-12-09
+
+The rerun of Rust Core Tests workflow #48124888709 completed successfully on exact code head f13df4a95dc9d89b51d507ca48f691969af6186a (run attempt 2). All nine platform jobs passed, including the previously cancelled macOS 15 and macOS 26 jobs. Together with exact-head Contract Validation #48124888639, TypeScript CI #48124888566 (Node 20/22), and Authority Native Artifact Builds #48124888710 (four native targets plus VSIX), the four required workflow categories are now green on the current code candidate. The later commit 47113041eb11d075e12cd2794cf5b0e0ef65a892 changes only this documentation record; it does not change the validated source tree.
+
+This closes the CI-pending item only. It does not close the live v2 decision-freshness gap, schema coverage gap, timestamp-format DTO mismatch, divergent approval lifecycle stacks, independent security review, or PR mergeability=false.
