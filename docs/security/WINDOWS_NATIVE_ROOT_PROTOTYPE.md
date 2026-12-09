@@ -206,3 +206,14 @@ Reviewed current PR head `e211123ac9ec4146f2288a502393a7d0f6aeb36a` and its five
 - The live PR remains open/draft at head `undefined`. Formal reviews show one author-associated COMMENT review, no independent approval; inline review-thread list is empty.
 - The outstanding FFI/ABI assertion and architecture gate, ignored `IO_STATUS_BLOCK.Status/Information` contract, independent Windows-native review, and absence of final-file snapshot capability remain unchanged. This PR is not accepted and must not be used to enable Windows workspace capture.
 - No production code was changed in this review refresh. Keep the PR draft/open; do not merge or close it.
+
+
+## Current review update — PR #53 Windows bounded snapshot adapter — 2026-12-09
+
+- Reviewed current PR #53 head `undefined`, the complete three-file patch, current PR metadata and review history.
+- Source-level positives: x86_64-only compile guard and local ABI layout assertions; `FILE_ID_INFO` 128-bit identity with invalid sentinel rejection; handle-bound NTFS admission; handle-relative directory and final-file opens; reparse/type/hard-link rejection; request/global 10 MiB ceiling and cap+1 bounded read; exact-length validation; before/after metadata comparison; shared snapshot digest validation; and Windows secondary-NTFS VHDX mountpoint tests/cleanup.
+- Exact-current-head CI remains unverified: no successful current-head Rust Core Tests or Contract Validation result was found in the checked evidence. Do not infer that prior PR #52 base runs validate this implementation.
+- GitHub reports PR non-mergeable. A complete compare/unique-commit/resolved-tree result was not available in this pass; do not guess branch divergence counts. A Git-enabled ancestry/conflict audit remains required.
+- Formal review submissions: 0; inline review threads: 0. No independent approval is evidenced.
+- Review findings retained: unresolved user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` supported-contract/scope ambiguity; unexamined `IO_STATUS_BLOCK.Status/Information` with no explicit synchronous contract rationale; bounded metadata checks do not prove an atomic snapshot or cover every filter-driver/kernel mutation; independent Windows-native review is not evidenced.
+- No new direct memory-safety defect was confirmed in this scoped source pass. Keep PR #53 draft/open and do not promote Windows snapshot capture. No code changed in this review update; no merge/close/rebase/branch deletion.
