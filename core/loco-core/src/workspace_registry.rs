@@ -54,9 +54,14 @@ impl From<SnapshotPayloadError> for WorkspaceRegistryError {
 /// authority handles one request at a time. If request concurrency is added,
 /// synchronization and per-workspace capture serialization must be designed
 /// explicitly rather than silently sharing adapters.
+struct RegisteredWorkspace {
+    registration_id: String,
+    adapter: Box<dyn WorkspaceSnapshotAdapter>,
+}
+
 #[derive(Default)]
 pub struct WorkspaceRegistry {
-    adapters: HashMap<WorkspaceHandle, Box<dyn WorkspaceSnapshotAdapter>>,
+    adapters: HashMap<WorkspaceHandle, RegisteredWorkspace>,
 }
 
 #[derive(Debug)]
@@ -102,7 +107,11 @@ impl WorkspaceRegistry {
         for _ in 0..HANDLE_GENERATION_ATTEMPTS {
             let handle = WorkspaceHandle(generate_handle_id()?);
             if !self.adapters.contains_key(&handle) {
-                self.adapters.insert(handle.clone(), adapter);
+                let registration_id = generate_handle_id()?;
+                self.adapters.insert(handle.clone(), RegisteredWorkspace {
+                    registration_id,
+                    adapter,
+                });
                 return Ok(handle);
             }
         }
@@ -117,9 +126,9 @@ impl WorkspaceRegistry {
         handle: &WorkspaceHandle,
         request: &SnapshotCaptureRequest,
     ) -> Result<CapturedWorkspaceSnapshot, WorkspaceRegistryError> {
-        let adapter = self.adapters.get(handle)
+        let registered = self.adapters.get(handle)
             .ok_or(WorkspaceRegistryError::UnknownOrRevokedHandle)?;
-        adapter.capture(request).map_err(WorkspaceRegistryError::Capture)
+        registered.adapter.capture(request).map_err(WorkspaceRegistryError::Capture)
     }
 
     /// Capture using the opaque wire handle without allowing callers to
@@ -129,11 +138,23 @@ impl WorkspaceRegistry {
         wire_handle: &str,
         request: &SnapshotCaptureRequest,
     ) -> Result<CapturedWorkspaceSnapshot, WorkspaceRegistryError> {
-        let (handle, adapter) = self.adapters.iter()
+        let registered = self.adapters.iter()
             .find(|(handle, _)| handle.as_str() == wire_handle)
+            .map(|(_, registered)| registered)
             .ok_or(WorkspaceRegistryError::UnknownOrRevokedHandle)?;
-        let _ = handle;
-        adapter.capture(request).map_err(WorkspaceRegistryError::Capture)
+        registered.adapter.capture(request).map_err(WorkspaceRegistryError::Capture)
+    }
+
+    /// Return the Rust-minted generation identity for a currently live wire handle.
+    /// This identifier is internal lifecycle state and must never be accepted from IPC.
+    pub fn registration_id_by_wire_handle(
+        &self,
+        wire_handle: &str,
+    ) -> Result<&str, WorkspaceRegistryError> {
+        self.adapters.iter()
+            .find(|(handle, _)| handle.as_str() == wire_handle)
+            .map(|(_, registered)| registered.registration_id.as_str())
+            .ok_or(WorkspaceRegistryError::UnknownOrRevokedHandle)
     }
 
     /// Revoke using an opaque wire handle. Unknown and already-revoked values
@@ -253,6 +274,20 @@ mod tests {
             Err(WorkspaceRegistryError::CapacityExceeded)
         ));
         assert_eq!(registry.registered_count(), MAX_REGISTERED_WORKSPACES);
+    }
+
+    #[test]
+    fn registration_generations_are_distinct_from_handles_and_each_other() {
+        let mut registry = WorkspaceRegistry::new();
+        let first = registry.register(adapter()).unwrap();
+        let second = registry.register(adapter()).unwrap();
+        let first_id = registry.registration_id_by_wire_handle(first.as_str()).unwrap();
+        let second_id = registry.registration_id_by_wire_handle(second.as_str()).unwrap();
+
+        assert_ne!(first.as_str(), first_id);
+        assert_ne!(second.as_str(), second_id);
+        assert_ne!(first_id, second_id);
+        assert!(registry.registration_id_by_wire_handle("a".repeat(64).as_str()).is_err());
     }
 
     #[test]

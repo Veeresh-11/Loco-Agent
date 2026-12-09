@@ -407,9 +407,10 @@ export class RustSidecarClient implements vscodeDisposable {
       let parsed: unknown;
       try {
         const text = new TextDecoder('utf-8', { fatal: true }).decode(frame);
+        assertNoDuplicateJsonKeys(text);
         parsed = JSON.parse(text);
       } catch {
-        this.fail(new Error('Sidecar emitted an invalid UTF-8 or JSON frame.'));
+        this.fail(new Error('Sidecar emitted an invalid UTF-8, JSON, Unicode-scalar, or duplicate-key frame.'));
         return;
       }
       if (!isObject(parsed) || parsed.protocolVersion !== this.protocolVersion ||
@@ -462,6 +463,119 @@ interface vscodeDisposable { dispose(): void; }
 function protocolError(response: JsonObject): Error {
   const error = response.error as JsonObject;
   return new Error(`Sidecar request denied (${String(error.code)}).`);
+}
+
+/**
+ * Reject duplicate decoded object keys before JSON.parse materializes objects.
+ * This mirrors the Rust raw-frame scanner's structural resource ceilings.
+ */
+function hasValidUnicodeScalars(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      index += 1;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function assertNoDuplicateJsonKeys(text: string): void {
+  let index = 0;
+  let totalMembers = 0;
+  let totalArrayElements = 0;
+  const whitespace = () => {
+    while (index < text.length) {
+      const code = text.charCodeAt(index);
+      if (code !== 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d) break;
+      index += 1;
+    }
+  };
+  const stringToken = (): string => {
+    const start = index;
+    if (text[index] !== '"') throw new Error('Expected JSON string.');
+    index += 1;
+    while (index < text.length) {
+      const code = text.charCodeAt(index);
+      if (code === 0x22) {
+        index += 1;
+        const decoded = JSON.parse(text.slice(start, index)) as string;
+        if (!hasValidUnicodeScalars(decoded)) throw new Error('Invalid Unicode scalar sequence in JSON string.');
+        return decoded;
+      }
+      if (code < 0x20) throw new Error('Invalid JSON string.');
+      if (code === 0x5c) {
+        index += 1;
+        if (index >= text.length) throw new Error('Incomplete JSON escape.');
+        const escaped = text[index];
+        if (escaped === 'u') {
+          if (!/^[0-9a-fA-F]{4}$/.test(text.slice(index + 1, index + 5))) {
+            throw new Error('Invalid JSON unicode escape.');
+          }
+          index += 5;
+          continue;
+        }
+        if (!['"', '\\', '/', 'b', 'f', 'n', 'r', 't'].includes(escaped)) {
+          throw new Error('Invalid JSON escape.');
+        }
+      }
+      index += 1;
+    }
+    throw new Error('Unterminated JSON string.');
+  };
+  const value = (depth: number): void => {
+    whitespace();
+    if (depth > 128) throw new Error('JSON nesting limit exceeded.');
+    const token = text[index];
+    if (token === '{') {
+      index += 1;
+      whitespace();
+      const keys = new Set<string>();
+      let objectMembers = 0;
+      if (text[index] === '}') { index += 1; return; }
+      while (true) {
+        whitespace();
+        const key = stringToken();
+        objectMembers += 1;
+        totalMembers += 1;
+        if (objectMembers > 4096 || totalMembers > 16384) throw new Error('JSON object member limit exceeded.');
+        if (keys.has(key)) throw new Error('Duplicate JSON object key.');
+        keys.add(key);
+        whitespace();
+        if (text[index] !== ':') throw new Error('Expected JSON colon.');
+        index += 1;
+        value(depth + 1);
+        whitespace();
+        if (text[index] === '}') { index += 1; return; }
+        if (text[index] !== ',') throw new Error('Expected JSON object separator.');
+        index += 1;
+      }
+    }
+    if (token === '[') {
+      index += 1;
+      whitespace();
+      if (text[index] === ']') { index += 1; return; }
+      while (true) {
+        totalArrayElements += 1;
+        if (totalArrayElements > 16384) throw new Error('JSON array element limit exceeded.');
+        value(depth + 1);
+        whitespace();
+        if (text[index] === ']') { index += 1; return; }
+        if (text[index] !== ',') throw new Error('Expected JSON array separator.');
+        index += 1;
+      }
+    }
+    if (token === '"') { stringToken(); return; }
+    const primitive = /^(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/.exec(text.slice(index));
+    if (!primitive) throw new Error('Invalid JSON value.');
+    index += primitive[0].length;
+  };
+  value(0);
+  whitespace();
+  if (index !== text.length) throw new Error('Trailing JSON input.');
 }
 
 function hasExactKeys(value: JsonObject, expected: string[]): boolean {
