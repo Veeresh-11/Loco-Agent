@@ -290,3 +290,8 @@ The deterministic acceptance test remains outstanding: invoke the same capture w
 - This fixes the timestamp ordering and regression gap only. It does not prove atomic filesystem snapshots, bind capture to a registration generation, authenticate human approval, or authorize writes/patches/commands. The PR #194 registration-generation lifecycle and PR #190 post-lock SQLite semantics are separate branches and remain uncombined.
 
 **Disposition:** the shared pre-acquisition timestamp seam and deterministic stale/exact-boundary tests are now implemented. Exact-head Rust/Contract CI is still running at the last check; keep PR #193 draft/open pending those results, independent security review, and integration with the approval-store/registration-generation stack.
+
+
+### CI completion update — 2026-12-09
+
+The exact-current-head PR #193 workflows on docs/source head eaeeb489c29fa21cb02cc56f3a11eeda2e5f448d have now completed successfully: Rust Core Tests #48235305399 and Contract Validation #48235305403 both report success. The code source head for the shared capture wrapper and deterministic regression is 7fa25ca141d4abe755d318e5b24f095a5b62fd65; the current PR head is a documentation-only successor. This closes the immediate CI-pending status for the submitted PR #193 change, but not independent review or integration with #190/#194/#196.
