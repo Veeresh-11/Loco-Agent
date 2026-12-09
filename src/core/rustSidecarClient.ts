@@ -536,7 +536,7 @@ function assertNoDuplicateJsonKeys(text: string): void {
       const keys = new Set<string>();
       let objectMembers = 0;
       if (text[index] === '}') { index += 1; return; }
-      while (true) {
+      while (index < text.length) {
         whitespace();
         const key = stringToken();
         objectMembers += 1;
@@ -553,12 +553,13 @@ function assertNoDuplicateJsonKeys(text: string): void {
         if (text[index] !== ',') throw new Error('Expected JSON object separator.');
         index += 1;
       }
+      throw new Error('Unterminated JSON object.');
     }
     if (token === '[') {
       index += 1;
       whitespace();
       if (text[index] === ']') { index += 1; return; }
-      while (true) {
+      while (index < text.length) {
         totalArrayElements += 1;
         if (totalArrayElements > 16384) throw new Error('JSON array element limit exceeded.');
         value(depth + 1);
@@ -567,6 +568,7 @@ function assertNoDuplicateJsonKeys(text: string): void {
         if (text[index] !== ',') throw new Error('Expected JSON array separator.');
         index += 1;
       }
+      throw new Error('Unterminated JSON array.');
     }
     if (token === '"') { stringToken(); return; }
     const primitive = /^(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/.exec(text.slice(index));
