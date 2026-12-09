@@ -2494,3 +2494,228 @@ The review/status commits advanced the PR heads after the code/design review:
 
 **Execution result:** PR #50 scoped source review and exact-head CI evidence were reconciled into this roadmap. No production code was changed in this pass; no uncompiled patch was published. All-branches-reviewed remains NO. No PR was merged/closed, no branch deleted, and no privileged capability was enabled.
 
+
+
+## Coding Review register — live branch-head reconciliation (2026-12-09)
+
+### Census and completion status
+- Refreshed from all pages of the GitHub REST branch endpoint: **202 branches total**, including `main`; **201 non-main branches**. The search index independently returned 100 + 100 + 2 names, with no fourth page.
+- Queried all 198 pull-request records returned by the three REST pages and matched PR heads to branch names/SHA where possible. A PR association is metadata only; it does not count as code review. Branches without a matching PR are explicitly marked.
+- **All branches reviewed: NO.** Only `fix/snapshot-pre-acquisition-freshness` received the scoped exact-head coding review in this execution. `main` is a baseline, not a feature branch. The other 200 feature branches remain pending exact-current-head source/delta review, ancestry/resolved-tree review, relevant exact-head CI, review-thread/independent-review checks and safe disposition.
+- This table supersedes older branch census counts and older head SHAs in the historical register below. Keep the historical review notes because they document prior findings, but do not treat them as proof that a branch's current head is reviewed.
+- Do not merge/close PRs or delete branches based on inventory matching. Final secondary audit remains required after all implementation work and code reviews.
+
+| Branch | Current live head SHA | PR association | Current coding-review status |
+|---|---|---|---|
+| `architecture/action-contracts` | `c0dc08949f75d055f48c2b68cf2e67d490123136` | #10 (open, head match) | PENDING — exact-current-head source/delta review |
+| `architecture/polyglot-foundation` | `e3f9ff1f8af34d33373d97da10d47a325efff16e` | #9 (open, head match) | PENDING — exact-current-head source/delta review |
+| `build/authority-native-artifact-matrix` | `937b0ba6b826db4049e2d23871734b701c1a11e9` | #140 (open, head match) | PENDING — exact-current-head source/delta review |
+| `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | #2 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | #144 (open, head match) | PENDING — exact-current-head source/delta review |
+| `ci/harden-rust-core-tests-workflow` | `43ada36c32c014f14d5681274beea85b8bd47438` | #199 (open, head match) | PENDING — exact-current-head source/delta review |
+| `ci/lock-authority-cargo-dependencies` | `1fbbf40d7f5d02f1c12543664bfda77067c3a44e` | #153 (open, head match) | PENDING — exact-current-head source/delta review |
+| `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | #113 (closed, PR head differs) | PENDING — exact-current-head source/delta review |
+| `ci/pin-authority-workflow-actions` | `b2f839cd8d3a27a324955797de896258f085b3a2` | #143 (open, head match) | PENDING — exact-current-head source/delta review |
+| `ci/pin-rust-toolchain-version` | `b30294c31d0dbae5a81ae946ef3c0f956ed3b836` | #152 (open, head match) | PENDING — exact-current-head source/delta review |
+| `ci/pin-rust-toolchain-version-reconciled` | `5c2c149e5f24d85842315ee63ce4bd36f1e8de94` | #187 (open, head match) | PENDING — exact-current-head source/delta review |
+| `ci/rust-core-tests` | `3df285889d0cb4215c614fd13bf60d69314bac76` | #14 (open, head match) | PENDING — exact-current-head source/delta review |
+| `ci/ubuntu-version-matrix` | `5b981fd4cd91c636dc8a8720ed593b5e2b6671f6` | #115 (closed, PR head differs) | PENDING — exact-current-head source/delta review |
+| `ci/vsix-package-boundary` | `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` | #154 (open, head match) | PENDING — exact-current-head source/delta review |
+| `consolidation/validated-feature-stack` | `f52649e2a0338193b69bb493fa4bd2fc0c5853c3` | #6 (open, head match) | PENDING — exact-current-head source/delta review |
+| `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | #96 (open, head match) | PENDING — exact-current-head source/delta review |
+| `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | #124 (open, head match) | PENDING — exact-current-head source/delta review |
+| `design/authenticated-approval-boundary` | `10102fa6bca5eedd92839f098e921dadd57ab210` | #81 (open, head match) | PENDING — exact-current-head source/delta review |
+| `design/authority-approval-binding-v1` | `b810895b2773b5abc33fb5badd8588702a24a49c` | #149 (open, head match) | PENDING — exact-current-head source/delta review |
+| `design/authority-approval-issue-consume-contract` | `25c15b442f1afa2994caed2039b7735a5cff9bfa` | NO PR MATCH — preserve and inspect unique commits | PENDING — exact-current-head source/delta review |
+| `design/authority-workspace-protocol-v1` | `b693065618e5f308c8f2c6d3dfcd7b22e546ecae` | #132 (open, head match) | PENDING — exact-current-head source/delta review |
+| `design/runtime-security-decision-freshness-v1` | `76a4e512fb489b2e53abbe49ee6fb7fd3a985e00` | #198 (open, head match) | PENDING — exact-current-head source/delta review |
+| `design/rust-authority-snapshot-integration` | `f0066ed5043c013f40aca578026d3f83f460e6c7` | #129 (open, head match) | PENDING — exact-current-head source/delta review |
+| `design/rust-handle-relative-write-commit-v1` | `2fa53fb7e11c0178262c806368882dbdc30a201b` | #188 (open, head match) | PENDING — exact-current-head source/delta review |
+| `design/rust-sidecar-stdio-protocol` | `4040958a9744d67799cceeacd12bd57ff410e0e6` | #92 (open, head match) | PENDING — exact-current-head source/delta review |
+| `design/secure-workspace-read-acquisition` | `4acbee29e26fc93896c9f74c6adffe89f4c555cc` | #97 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/accurate-capabilities-and-limitations` | `bd561a604a29aa52f5fca8c938419ba683c20d74` | #1 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `docs/authority-attestation-verification-readiness` | `71523ae58a98a8faf168094b38ab98cd8fefee68` | #146 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/authority-runtime-verification-contract` | `71e64e8ce84da231c0222b20fca987d30b6543d1` | #142 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/complete-typescript-operation-inventory` | `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` | #98 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/local-storage-ipc-security-boundary` | `621ebcdc346f77048a3c8a76a89738ec833006a1` | #91 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | #109 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | #78 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | #123 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `docs/project-progress-tracker` | `d3412c4a9cc8fc4fbf57cef4b3beb31a2d788560` | #148 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | #139 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | #122 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | #167 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/roadmap-snapshot-approval-status-2026-11-24` | `3374c1eeba68962f5413ef9039cfa5b494b23e7b` | #126 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `docs/tracker-mainline-reconciliation` | `d8b44702a1450fdef86c00e83db41886ed4a3bf7` | #172 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/typescript-privileged-operation-inventory` | `c953b8ccc4cb729a70c2281b5de6324f7c8946dd` | #95 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/update-authority-roadmap-stages` | `ac326d40baacbab266dc5f06ca7c8da62862c7a9` | #134 (open, head match) | PENDING — exact-current-head source/delta review |
+| `docs/windows-nt-ffi-sdk-audit` | `2c878152d06301f5cd84ab0d14083bf04d3f3e09` | #114 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `feat/macos-bulk-firmlink-preflight` | `5f782bd942afd182fc13eb9f810008c366b72b62` | #104 (open, head match) | PENDING — exact-current-head source/delta review |
+| `feat/macos-bulk-firmlink-preflight-rebase` | `fdd70d28c27bb982e7c76b09175e402c1c5592a8` | NO PR MATCH — preserve and inspect unique commits | PENDING — exact-current-head source/delta review |
+| `feat/macos-firmlink-runtime-capability` | `5d86763b7fad3c32b4f1682c2f328a1a8bb0c0cb` | #103 (open, head match) | PENDING — exact-current-head source/delta review |
+| `feat/real-streaming-provider-tests` | `7ce37bbc8ef3d46a57487f5c251be2ccb8f571aa` | #4 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `feat/retrieval-evaluation-baseline` | `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614` | #5 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `feat/rust-sidecar-stdio-server` | `4d70f8ee12c063347fbaa712c1c80d0371e00e4c` | #93 (open, head match) | PENDING — exact-current-head source/delta review |
+| `feat/safe-patch-preview-rollback` | `d75ddc50268f24665106c99eb5390a5dee0a442c` | #3 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `feat/typescript-rust-sidecar-client` | `a5a9744ab6c268a5b5ba02fe173592c6fcbbb0d8` | #94 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/approval-registration-generation-lifecycle` | `6bba39b2e726b67d3002f0d90ab11b96b481dbe1` | #194 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/audit-event-contract-parity` | `464ef26e124f660a4a6dfb476caf71cb5c32c709` | #181 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/authority-action-pin-validation-checkout` | `25b3f3c503a1c0cadd39fd034363ab8ae160cdcb` | #145 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/canonical-proposal-id-validation` | `93804740750a37d364361691ff040afb49ab46cb` | #179 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/linux-snapshot-exact-read-length` | `dd8233b72ccf156148f5fed140ae1b2dc20bd13b` | #62 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/macos-diagnostic-probe-record-bounds` | `14471ad8bdf5b0b4c84c6134398d621bb1e9fb08` | #174 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/macos-diagnostic-probe-record-bounds-v2` | `8e27b53a034ff23e897b294ff888eef5a9330894` | #175 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/native-filesystem-fixture-cleanup` | `ad5d077fc0b8827c55ea69a29dcb6a0da888e108` | #185 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | #186 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `fix/protocol-v21-fail-stop-contract` | `144def842ec0b6049d62fa86539b26fc97f3995f` | #195 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/retrieval-evaluation-dedup` | `c9de1650dc383dceaf9288d119ba077b585067fc` | #7 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/rust-authority-duplicate-json-key-rejection` | `8216b84eccb2c7ab6682c70282fe1615fa556a65` | #178 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/rust-authority-json-member-budgets` | `a1e653bb20f8cfdfa81bdfe53126450b5dc3c5ea` | #192 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/security-decision-required-message` | `e4e9e719802cbc0d988b6c4f54333e419ad337be` | #183 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/snapshot-pre-acquisition-freshness` | `6d9adcc0465c380b317fb1f4a917eab8dfb485a4` | #193 (open, head match) | SCOPED REVIEW COMPLETED — independent security review and integration gates pending |
+| `fix/typescript-portable-path-c1-controls` | `7477b4146be22b75d39c5096d22256018710b4a0` | #138 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/typescript-sidecar-ci-scope` | `fd04945b710be2a40bda9da079749ac5b6295534` | NO PR MATCH — preserve and inspect unique commits | PENDING — exact-current-head source/delta review |
+| `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `0dbdf565491cb003da9f183ed5c7a4da8c257594` | #177 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/v2-relative-path-byte-limit` | `8b4c6c38419f1a8ed9cad0597d0dd11a4ae86675` | #180 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/v21-raw-json-parser-integration` | `2e59c49950a4b375f01cb4de2e71d44c20296a14` | #196 (open, head match) | PENDING — exact-current-head source/delta review |
+| `fix/windows-ffi-abi-push-trigger` | `219219c61bf2caf056d83c3782f4f494361170d5` | #191 (open, head match) | PENDING — exact-current-head source/delta review |
+| `hardening-path-boundary-tests` | `238999e998ceb818b9457a4ac6d2d54d541dd482` | #8 (open, head match) | PENDING — exact-current-head source/delta review |
+| `impl/authority-approval-protocol-v21-rebased` | `290ca4b136727381563169657f9823212468d530` | NO PR MATCH — preserve and inspect unique commits | PENDING — exact-current-head source/delta review |
+| `impl/authority-approval-protocol-v21` | `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` | #151 (open, head match) | PENDING — exact-current-head source/delta review |
+| `impl/authority-approval-registration-binding` | `387ea67fc6bae0d8352e566890f0b7b195c6dbcf` | #150 (open, head match) | PENDING — exact-current-head source/delta review |
+| `impl/authority-protocol-v2-dtos` | `805c4fb3cbacfd8f79da87faa06c06342ff3a269` | #133 (open, head match) | PENDING — exact-current-head source/delta review |
+| `impl/authority-protocol-v2-session-state` | `d75cdf81b8e6b372def6cde9a63830ddccc7e620` | #135 (open, head match) | PENDING — exact-current-head source/delta review |
+| `impl/typescript-authority-protocol-v2-client` | `328ad3d338f7da9cf31ec3aa72be531ad4a2e615` | #136 (open, head match) | PENDING — exact-current-head source/delta review |
+| `integration/approval-retention-reconciled` | `fb7a24d0696b27d4643e4a227b77fdb1d29d2fc8` | #189 (open, head match) | PENDING — exact-current-head source/delta review |
+| `integration/approval-sqlite-bounds-reconciled` | `035337853037ea786be4c6cb5a540f8d8053609b` | #190 (open, head match) | PENDING — exact-current-head source/delta review |
+| `integration/security-decision-contract-resolved` | `1f59c981e6db79f1128f860338f1a4d0a8e6d434` | #197 (open, head match) | PENDING — exact-current-head source/delta review |
+| `integration/snapshot-approval-native-stack` | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | #128 (open, head match) | PENDING — exact-current-head source/delta review |
+| `integration/v21-parser-registration-lifecycle` | `8da3301325bb7617a3eda54773aa29610137fea7` | #200 (open, head match) | PENDING — exact-current-head source/delta review |
+| `investigate/macos-apfs-volume-identity` | `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` | #76 (open, head match) | PENDING — exact-current-head source/delta review |
+| `investigate/macos-fcntl-nofirmlink` | `cdaf70e0fa835f8df61ae13148721f782bcbe779` | #102 (open, head match) | PENDING — exact-current-head source/delta review |
+| `investigate/macos-firmlink-native-records` | `09d9e66718589ae1e10fc36d8adcf001cc74873d` | #75 (open, head match) | PENDING — exact-current-head source/delta review |
+| `investigate/macos-stat-firmlink-flags` | `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` | #100 (open, head match) | PENDING — exact-current-head source/delta review |
+| `main` | `09b4964a4056b326bdbfba19f0069a6c03c602f5` | NO PR MATCH — preserve and inspect unique commits | MAINLINE BASELINE — not counted as a feature-branch review |
+| `security/action-approval-binding` | `73c59fe3141f568ae48144793e10a76f671541ba` | #15 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/approval-monotonic-deadlines` | `9a7c4f38ccb8bf5c067d741e386fcf87d6eb52bc` | #86 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/approval-snapshot-binding` | `809294f0f7616df2c1f5fa5f436d74f76a49217e` | NO PR MATCH — preserve and inspect unique commits | PENDING — exact-current-head source/delta review |
+| `security/approval-store-concurrent-consumption` | `d2aa4476c85337b64376b4b9eafae101c3173e0c` | #80 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/approval-store-input-bounds` | `a92416b43e1a4755c20ea3b264130848770c10c6` | #79 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/audit-event-contract-validation` | `9acfc09f1da6cab86cce9a9701a8be24a7a79426` | #20 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/authority-build-provenance-attestations` | `171f3c3d4197b463135baf8fd0b018c39a2d3ec5` | #141 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/azure-identity-4131-msal51-node20-candidate` | `96dda1f0ddb81dbc6b4f7ce56b023bef55cfdd47` | #170 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/azure-identity-4141-msal71-candidate` | `3e002b0d49383fd2515cc2389d4981753f8a1b4f` | #169 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/azure-msal-uuid-remediation` | `3350ef8c336efa11a37e81a21c65d3c141bb6f0d` | #159 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/azure-node20-compatible-candidate` | `6025b8ffed313db2828161687c5359a38bf2b814` | #166 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/bound-approval-challenge-cache` | `12fe399c5c59cda18a5bb41ee26c28c130970e4b` | #88 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/bounded-filesystem-ops` | `cd4b1093d673851ea9cccafea06ed93399477f79` | #13 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/brace-expansion-node20-candidate` | `513f4a640c277a146f59c43da017512af233d52d` | #164 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/canonical-action-digest-v1` | `ac55ef066da67ac41bc67237b2533c5b99f3f15b` | #17 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/controlled-write-design` | `943ea8f04a806416e693facd647d5278b7cd098d` | #24 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/cross-language-contract-verification` | `5ef4882985f94fcbeaf683cf0115bbf027626227` | #18 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/fifo-snapshot-rejection-test` | `c2463a09fca71234328affc363bb8f08130a09a7` | #39 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/glob-minimatch-node20-candidate` | `562bad242a10ce0dadddfa980441dd8572a4d943` | #165 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/invalidate-approval-challenges-on-restart` | `055a36b0a6eb8a3696c549f821c3b02e819e82dd` | #85 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/isolate-vsce-node22-toolchain` | `a57073ec581cd15ff022c63429f7c760fe1ef709` | #171 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/linux-intermediate-directory-race-tests` | `48ae3085481e5b8e82302a00cf5d954346cc7d4a` | #55 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/linux-no-mount-crossing` | `e65ce2defce56328ac02446d67ad7b67d179b4b1` | #63 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/linux-openat2-acquisition-design` | `ec0d8041d68a451df3b33077579c74b69df0c533` | #33 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/linux-openat2-snapshot-adapter` | `42d76f27538fa0610b4762d0fbc15ccb945a3b83` | #34 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/linux-root-handle-acquisition` | `03c07d372193a38c5e40d34bb00da791fb52897b` | #50 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/linux-snapshot-adversarial-tests` | `114b769dc50875ce9cf798a16145bbe8cf27a818` | #35 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/macos-apfs-filesystem-admission` | `498cd49bfe8b1fb2b1fe42c380f11208f57260fd` | #68 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/macos-firmlink-volume-identity` | `cfe0510ea6deff4f74476b622ceffd9d5d6da82b` | #77 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/macos-handle-snapshot-adapter` | `8b9b6a6ca77d4739c01528bd701ea16a0ee8011d` | #54 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/msal-uuid-11-node20-candidate` | `f718d30afa0d2571fdd5110ce9ed029cad59c80c` | #168 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/native-filesystem-api-review` | `31a2619fdfe1b1abaf0b43ba9eab2b3f0997c06f` | #61 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/native-workspace-adapter-factory-v1` | `f7693d3739db00de7784e7415d2e68ef71decfe1` | #131 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/nonblocking-snapshot-open` | `696269c5d081c0ea2828e97cf0079abf2674995d` | #38 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/npm-audit-report` | `96bf0598bb15fc0b9e76f92ad55ff97055f030e8` | #155 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/npm-lockfile-reconciliation` | `29f6d2a62608f9b57a15b97ba5f0e9fd8850f07c` | #156 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/npm-semver-remediation` | `30964e93f1e6523ef0c6466a9208df9e1e5c4aed` | #157 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/patch-proposal-validation` | `a646eaaaa349a34e7742c4dff287f580aa4067e5` | #22 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/persistent-approval-replay-store` | `4b8b7fe42c7ce2ab7398951dd77006d6772d0995` | #16 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/persistent-approval-retention` | `a92c56678eaa9dfb11826cb04b04c96c8b2c3252` | #89 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/platform-authenticator-review` | `a53dc3190b7ef6c00243d997e432355f164e04aa` | #87 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/portable-invalid-character-tests` | `92870126190dbafab247cb05957e6f7e6e748f0d` | #46 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/portable-snapshot-path-hardening` | `8f39a0a618cd2af3b3bfbc780fe027deb6416321` | #31 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/random-approval-challenge-nonce` | `f4cc7426cf7e7f2be06f87cb9249a00ccbd95a0f` | #84 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/reject-hardlinked-snapshot-targets` | `8d5b5ef91b59704655b05632caf062d31dc9fa67` | #37 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/remove-unused-uuid` | `62c46a0fab38dc40affc0eacff0040fda3bac835` | #158 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/rust-audit-event-dto` | `d5e82fd5130671ea739a52519a1e0331efc3186d` | #21 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/rust-core-policy-prototype` | `a69941d7bd540e5524e5d3750c55a6346225518b` | #11 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/rust-owned-approval-clock` | `2b19247d975ba7800ec2a030d0d94366aeaf2665` | #83 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/rust-workspace-path-validation` | `76e770b305a7433e493c037853c571f466e5006a` | #12 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/rust-workspace-registry-v1` | `4142b0dd89fab1dff745865104d4f4aefe9c9ee1` | #130 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/security-decision-contract-alignment` | `b68b459c170d10d15aaf67051e8d30a4d482050c` | #19 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/semver-safe-audit-remediation` | `61493bd36f945a7992979ffafc5862b606cd05fd` | #160 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/semver-safe-transitive-audit-remediation` | `c14f500eef2c05d62ea975a010c9ff05d87214f1` | #163 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/shared-portable-path-validator` | `93b42540956ff531d99c3c7a8abddbff425d401b` | #49 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-adapter-request-integration` | `1983d07773d6d09b1c20abe11a799caa1669fd7c` | #32 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-bound-approval-store-v1` | `9730e5621b3219f5b84c3be992ed72fdd110f1f4` | #125 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-capture-request` | `341c0435d9482337f13ed11afc05e0903daa160b` | #30 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-capture-trust-boundary-audit` | `a969d583b2cbd831c1ca44c312d4cd14a399f8c3` | #127 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-contract-builder` | `2f8e10a5eb39f5150f1f3b61a75d1029eb37d2d6` | #28 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-identity-captured-length` | `7a0e9c90d009c36fa76dfb345ba1e1ad267bcfda` | #36 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-mutation-detection` | `6212b7509463dcd9d665667cb69b5b6ff97c62d4` | #40 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-mutation-detection-tests` | `3358b6d5c315efbb347ea62b62ea83945b399642` | #41 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-payload-validation` | `9e01a987b8677ba7904fff9900a43b84d1a49a8c` | #27 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-rename-race-assert-success` | `66112e485cc11a3bc1008306c45120432b62018c` | #43 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/snapshot-rename-race-tests` | `461fde34878570099e4d1016b59ae29b50475c24` | #42 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/sqlite-storage-bounds` | `28b6dedb25fc01037208891d717f6aead8bd07b0` | #90 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/strict-unified-diff-validation` | `91bd2980d5e0f2f0d47e2aa0ec3df6d19f6ee0cb` | #23 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/typescript-eslint-v7-remediation` | `8ad8004ca57bf1ac0bef86abd4f3d1f69a7561c0` | #161 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/typescript-eslint-v8-remediation` | `198645acb8639362c28032387044ff9ace5b930b` | #162 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/typescript-operation-regression-gate` | `c259f411f233d8ccdc915eb3feb94c8841daab3b` | #99 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-bounded-file-snapshot` | `3c0bb55030ae6293758417db71eaded65003da9e` | #53 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-ffi-x64-abi` | `ed3044526d0cb3ca3008361080ed807ec771112f` | #64 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-file-id-info` | `ee7fde1054ba7a3d26216362801078fbb1b42a54` | #66 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-native-root-prototype` | `4147eddd19641e8bfa5843db61f22fd6ef9eecfa` | #52 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-ntfs-allowlist` | `2af0ee11de3c3ecacf948ccd0961b94e1f4cf93f` | #67 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-path-validation-cases` | `bcd3fc27c00bf2adc60cf4c6c2f323930750c5d9` | #45 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-root-handle-acquisition-gate` | `a4479cdf55f4d1147c38e23d1cfdfade132e9519` | #47 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-root-handle-proof` | `25fad5b61eea19113c4e2f11b216765024cf07ad` | #51 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-snapshot-acquisition-design` | `94ce517b222be04dd331958f2135c7d681904dad` | #44 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-superscript-device-names` | `2339ed37f53022e183706cd8759414080ac709f6` | #48 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/workspace-snapshot-adapter-contract` | `4076270879db1d72ac4eed345fbc6a3ad0d7511c` | #29 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/workspace-snapshot-adapter-research` | `995642104207e7f67b1ceba1ac654430cb87c170` | #26 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/workspace-snapshot-contract-v1` | `28bd2ed3d63fbc0b83e8b18bebf503d972b58709` | #25 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/authority-artifact-verification-contract` | `71bfe8cda54cc58f60f0028e970f70fa6819e428` | #147 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/authority-v2-adversarial-handler` | `d8d3c0fe7bd941eb64d89676b4f7fe0ca03f076f` | #137 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/canonical-action-digest-edge-vectors` | `475efa74d9fff10dbb04e836eca667e3e26010ce` | #182 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/linux-bind-mounted-workspace-root` | `ddee8b86b00debbf55912540df986b273ec832dd` | #121 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `test/linux-distinct-filesystem-mount-boundary` | `a816d32c01b9bc910d0345f7648b74e823299e69` | #72 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/linux-real-bind-mount-boundary` | `ac19c827db104bc7258c6be439bca90a18527d10` | #71 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/linux-tmpfs-mount-boundary` | `143587fcd6394dea41f886d9a7957f147761711d` | #116 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `test/linux-tmpfs-workspace-root` | `27e565bd3da80b797766ad2cb27aad648e7416b3` | #118 (closed, PR head differs) | PENDING — exact-current-head source/delta review |
+| `test/macos-15-firmlink-matrix` | `d53e8168d9b982c27a5c8f98021e8236258830b6` | #112 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-26-intel-firmlink-matrix` | `6f0979aa9a78030d8cc29d44c799a37bb3a6b5d1` | #111 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-bulk-record-parser-hardening` | `e5aa965e1e994012a3d766c720acf541c533b387` | #105 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-bulk-record-parser-hardening-v2` | `f1d312c05bf94b083472864472eae0369f7636da` | #107 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-diagnostic-c-record-fixtures` | `52742a9fc61144b6a5356a632a02292cad39a111` | #176 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-firmlink-extended-bulk-evidence` | `bee16c6261bbe614010d407626f3b8b8292bd586` | #106 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-firmlink-volume-boundary` | `eb0928ff1519b6c3606823ff41433fbc8ecf2004` | #73 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-intermediate-directory-swap-race` | `2c3f8e1b4761080a586e0cf94e3f099d6c0e32bc` | #56 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-nested-apfs-mount-boundary` | `898dac526c047d330f0d17451ab940f491e9b865` | #69 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-nested-firmlink-preflight` | `db225ce9e29b73d92afd095b7b028d2fa45f29d8` | #108 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-nested-system-data-mappings` | `a464b84c21fba92fe4707281848392a4416ea105` | #173 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/macos-openat-resolve-beneath-firmlink` | `4a1b05c562adc066b4a6edd82e6c07991f34dd1a` | #110 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/windows-final-file-mutation-race` | `36f6ee94a76176da57b10453ae28218340b0344b` | #59 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/windows-intermediate-reparse-race` | `96d7a24dc342d32dfd78be81d88ca30bdeb2c7b4` | #57 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | #119 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `test/windows-obj-dont-reparse-runtime-probe` | `50f6843a20de31a7af6f9e5b0033affbde30c375` | #184 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/windows-preexisting-share-conflict` | `bbed8326c04f438280534c421712b7374b425bc0` | #65 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/windows-real-volume-mountpoint` | `a28bf48072b2cd7ae5598c1f2a64c81d6cfa176f` | #70 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/windows-sdk-abi-probe` | `e8ad9e7925d31c399d00e16d8d586fd27d176520` | #117 (closed, PR head differs) | PENDING — exact-current-head source/delta review |
+| `test/windows-symlink-reparse-coverage` | `d2123b5182a62f982897b57b92937a6c5def2ef3` | #58 (open, head match) | PENDING — exact-current-head source/delta review |
+| `test/windows-volume-mountpoint-coverage` | `2fd4b08019b35471916885ad223f7b2024c00c98` | #60 (open, head match) | PENDING — exact-current-head source/delta review |
+
+## PR #193 deterministic freshness regression — execution result (2026-12-09)
+
+- Current branch: `fix/snapshot-pre-acquisition-freshness`; current head: `6d9adcc0465c380b317fb1f4a917eab8dfb485a4`.
+- Verified the shared pre-acquisition clock wrapper is called by Linux, macOS and Windows adapters. Deterministic tests advance a fake clock during acquisition, assert the pre-acquisition timestamp is retained, reject 30,001 ms age, and accept exactly 30,000 ms.
+- Exact-head Rust Core Tests [#48235738563](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48235738563) and Contract Validation [#48235738415](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48235738415) passed.
+- Scoped coding review found no blocking defect in this change. Review recorded in PR #193 discussion. Formal review submissions and inline threads were empty; independent security review remains outstanding.
+- PR #193 remains draft/open pending independent security review and workspace-registration/session identity binding in the parent stack. No merge/close/delete action taken; no privileged capability enabled.
+- **Next task:** PR #198 policy-owner decisions for the runtime security-decision freshness design, while continuing the 200 pending feature-branch exact-head review queue. Preserve the separate PR #54 macOS same-volume rename-out confinement blocker and Windows native FFI/OBJ_DONT_REPARSE acceptance gates.
+
