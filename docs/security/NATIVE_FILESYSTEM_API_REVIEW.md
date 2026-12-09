@@ -221,3 +221,13 @@ Reviewed current branch head `05ef674b88cb0440a95cf63f4e896e41f4cefe56`. The lat
 - Declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`: 13 ahead / 0 behind; merge base equals declared base.
 - Live parent PR #63 head `e65ce2defce56328ac02446d67ad7b67d179b4b1`: 13 ahead / 3 behind, diverged at `31f7bc93702ba393d87ce9650f339c92d327ba68`. PR #64 is open/draft and GitHub reports mergeable=false.
 - Formal reviews and inline threads remain absent. Keep PR #64 draft/open pending Git-enabled unique-commit/ordered-parent/resolved-tree reconciliation, independent Windows SDK/FFI review and the inherited platform security gates. No merge/close/rebase/retarget/deletion.
+
+
+## PR #64 exact-live-head re-review — Windows x64 FFI ABI gate — 2026-12-09
+
+- Re-fetched branch `security/windows-ffi-x64-abi` and PR #64 at current head `c380b9a2d2b3d5c3edf144ca222e80ab0f476149`. The commit message and parent show this is a documentation-only update on top of previously reviewed head `05ef674b88cb0440a95cf63f4e896e41f4cefe56`; the current Rust source blob remains `09835f510d1a1f6432d3bf502b4c576c1541f541`.
+- Re-read the complete PR diff: the only Rust source delta remains the x86_64-only Windows compile gate and compile-time size/alignment/offset assertions for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`. No new runtime code or source defect was found in this scoped refresh.
+- Exact-head Rust Core Tests and Contract Validation lookups for `c380b9a...` returned no workflow runs for either `pull_request` or `push`. Historical green runs are tied to older source heads and are not attributed to this SHA.
+- Compared with live parent PR #63 head `e65ce2defce56328ac02446d67ad7b67d179b4b1`, PR #64 is 14 ahead / 2 behind, diverged at `31f7bc93702ba393d87ce9650f339c92d327ba68`; GitHub reports PR #64 non-mergeable. PR #63 itself is open/draft/non-mergeable. The current PR #65 child still targets stale PR #64 base SHA `624a106af15542a7863f10a04a38d5e550c1c28c`; PR #66 targets stale PR #65 base SHA `6b101dee9dcad77d048812c2311b4970c15f5030`. The stack requires a Git-enabled unique-commit/ordered-parent/resolved-tree audit before reconciliation.
+- Formal review submissions and inline threads for PR #64 are empty. Independent Windows SDK/FFI review, NtCreateFile parameter semantics, IOSB/NTSTATUS behavior, OBJ_DONT_REPARSE runtime/support scope and handle ownership remain outstanding. x86/ARM64 remain unsupported. Inherited macOS F-10 remains a separate critical capture blocker.
+- Disposition: scoped current-head refresh complete, no new source defect; keep PR #64 draft/open. No merge, close, rebase, retarget or branch deletion.
