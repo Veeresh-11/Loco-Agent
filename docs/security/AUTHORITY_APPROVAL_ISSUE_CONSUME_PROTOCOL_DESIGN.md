@@ -293,3 +293,35 @@ Reviewed current PR head `e458ec399719a8dc0635f566d4fbde121e850703`, including t
 - Formal review submissions and inline review threads are empty. Keep PR #196 draft/open. Do not rebase/merge/close or retarget the branch without an explicit Git-enabled stack plan. No human approval, authorization, privileged write or command capability is enabled.
 
 **Disposition:** parser implementation receives a scoped review with no confirmed parser correctness blocker; acceptance is blocked by missing exact-head CI, live-parent divergence and the concrete #194/#196 sibling-stack lifecycle mismatch. The post-parse array-budget check is a non-blocking hardening recommendation. Independent security review remains outstanding.
+
+
+## Exact-current-head parser hardening and contract-parity review — PR #196 — 2026-12-09
+
+### Current source and parser behavior
+- Re-fetched PR #196 (`fix/v21-raw-json-parser-integration`) at source head `5ca9d0fef64700750b4511f5024a6fa076547379`. Relevant source blob: `core/loco-core/src/bin/loco_authority/authority_v2.rs` `799fe4b2edc073c08f6d85b1a349bfeef5744b6a`; subprocess regression blob: `core/loco-core/tests/sidecar_stdio.rs` `0b9e9686380dee15173b4eeb6d8ac4cba9c24171`.
+- The common pre-materialization parser is invoked on the first frame before protocol-version dispatch and on subsequent v2.0/v2.1 frames before request-ID extraction/DTO dispatch. It validates UTF-8, decoded duplicate keys (including escaped-equivalent names), nested object/array structure, 128-level depth, 4,096 members/object, 16,384 total object members/frame, 16,384 array elements/frame, full input consumption and the 12 MiB frame bound before ordinary `serde_json::Value` construction.
+- Existing tests cover duplicate/escaped hello keys, duplicate follow-up envelope and nested action keys, valid repeated names in sibling objects, nesting/trailing input, exact/over object/member/array budgets and v2.1 fail-stop subprocess behavior.
+
+### Hardening change made on this branch
+- Found that `visit_seq` previously incremented the array-element counter only after `next_element_seed` had scanned the element. A first over-budget element could therefore have its entire nested subtree traversed before the parser rejected it.
+- Added `ArrayElementSeed`, which reserves the shared array-element budget inside the seed's `deserialize` method before delegating to the nested value visitor. Added a regression with 16,384 valid prefix elements followed by an over-budget object containing duplicate keys; it asserts the array-budget error wins, proving the nested object is not scanned first.
+- Commit: `5ca9d0fef64700750b4511f5024a6fa076547379`. This is a source change, not yet CI-validated. The exact-head workflow lookup returned no runs; do not reuse historical green runs for this commit.
+
+### Contract and client parity findings — open
+- `contracts/sidecar-stdio.schema.json` at blob `533375e7a633958cd5143eb4d95b27c7c5ab4116` describes only the legacy protocol `1.0` hello/evaluate/shutdown messages and responses. No machine-readable protocol 2.0/2.1 schema is present in the `contracts/` tree at this head, despite the Rust DTO/handler and TypeScript client supporting 2.0 and 2.1. The existing schema therefore cannot serve as the authoritative contract or parity gate for the current sidecar protocol.
+- `src/core/rustSidecarClient.ts` blob `8c586191b08cdd3b1835699454b8981743de7833` advertises protocol 2.0 by default and an opt-in 2.1 mode, sends 2.1 version negotiation fields, and checks exact response key sets and capability sets. However, `onStdout` decodes UTF-8 then calls `JSON.parse`; duplicate response keys are collapsed before those exact-key checks. This is a parser-asymmetry gap on the child-to-parent boundary. It is not the same trust direction as inbound request validation, but the protocol contract should explicitly decide whether child responses also require duplicate-key rejection and, if so, use a duplicate-aware parser before object construction.
+- The TypeScript client has its own 12 MiB stdout frame bound, strict UTF-8 decoding, request-ID correlation, exact envelope/response keys and fail-stop behavior on malformed/mismatched responses. Its runtime checks are not generated from the legacy 1.0 schema, and no v2.0/v2.1 shared fixture/schema test currently establishes cross-language DTO parity.
+- Do not silently widen or repurpose the legacy 1.0 schema. The follow-up should add versioned v2.0 and v2.1 schema definitions (or explicitly versioned separate files), derive them from the live Rust DTOs and TypeScript methods, add shared valid/invalid fixtures, and test both language implementations against those fixtures. Keep raw-frame duplicate detection as a separate parser-level rule because JSON Schema validation occurs after ordinary JSON object materialization and cannot detect duplicate source members.
+
+### PR stack and validation disposition
+- PR #196 remains open/draft, head `5ca9d0fef64700750b4511f5024a6fa076547379`, declared base PR #195 at stale SHA `7293cbf8f31137babd39ba4d9be76e8d406d1e28`. Live PR #195 head is `3e9851ca4fc1648c9ac07c648bcf4210e2b3a9cf`; compare PR #196 against that live parent is **18 ahead / 8 behind**, merge base remains the stale declared base, and GitHub reports mergeable=false. A Git-enabled stack reconciliation and resolved-tree review are required; do not merge/retarget blindly.
+- Exact-head workflow lookup for `5ca9d0f...` returned no runs. Prior green runs recorded for PR #196 are on older source commits and do not validate the new ArrayElementSeed change. Rust Core Tests and Contract Validation must run on the exact new head. No TypeScript CI is claimed.
+- PR #196 has no formal review submissions and no inline review threads. This is a scoped first-pass review, not independent security approval. Keep PR #196 draft/open; no approval, writes, patch application or command execution is enabled.
+
+### Next work
+1. Obtain exact-head Rust Core Tests and Contract Validation for `5ca9d0f...`; if the PR Actions workflows do not trigger, use the repository's normal authorized CI path rather than treating absence of runs as success.
+2. Reconcile PR #196 onto the current PR #195 head and audit the resolved combined tree, including registration-generation identity, fail-closed revocation ordering and EOF/shutdown challenge invalidation requirements already recorded in this design history.
+3. Add versioned protocol 2.0/2.1 schemas and shared Rust/TypeScript fixtures; decide and test whether child-to-parent duplicate-key rejection is part of the protocol contract.
+4. Only after those gates, request independent security review. Do not merge or close PRs #178/#192/#195/#196 as part of this scoped review.
+
+**Disposition:** array-budget pre-reservation hardening implemented but not CI-validated; parser source review scoped; protocol schema/client parity remains open; PR stack is divergent from its live parent; independent security approval remains absent.
