@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `b8f889c02b82b8c62d120de8adda759ae85f3e89` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-09. |
+| `docs/project-progress-tracker` | `47d4d3159f5ba8d44e4df66badd3b5c28880a9da` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-09. |
 
 **Last reconciled:** 2026-12-09  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4603,7 +4603,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
-| `docs/project-progress-tracker` | `b8f889c02b82b8c62d120de8adda759ae85f3e89` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-09. |
+| `docs/project-progress-tracker` | `47d4d3159f5ba8d44e4df66badd3b5c28880a9da` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-09. |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
@@ -5213,7 +5213,7 @@ Reconciled the complete paginated GitHub branch API snapshot (pages 1–3) again
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/project-progress-tracker` | `b8f889c02b82b8c62d120de8adda759ae85f3e89` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-09. |
+| `docs/project-progress-tracker` | `47d4d3159f5ba8d44e4df66badd3b5c28880a9da` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-09. |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -8778,7 +8778,7 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry; live head advanced; exact-head delta review pending |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
-| `docs/project-progress-tracker` | `b8f889c02b82b8c62d120de8adda759ae85f3e89` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-09. |
+| `docs/project-progress-tracker` | `47d4d3159f5ba8d44e4df66badd3b5c28880a9da` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-09. |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -10968,3 +10968,18 @@ The canonical review register's latest full snapshot records 201 unique live bra
 4. Continue the remaining branch Coding Review register and complete the secondary audit before any merge/close/delete action.
 
 **All branches reviewed: NO.** The 203-name inventory remains complete, but repository-wide current-head code review and independent acceptance are incomplete.
+
+
+## Continuation — PR #6 remaining full-review findings — 2026-12-09
+
+Additional review of the remaining PR #6 paths identified follow-up items beyond the syntax and history-cap fixes:
+
+- `LOCOAgent.readFile()` still calls `vscode.workspace.fs.readFile()` and materializes the entire active-file contents without a byte cap before adding them to the prompt. Bound this read (e.g. retained handle + max bytes + 1) and test the exact limit/one-over case.
+- The non-streaming `CloudProvider.ask()` and `AzureProvider.ask()` error branches still call `response.text()` before slicing to 500 characters. The streaming path's bounded error-prefix helper does not protect these non-streaming branches. Reuse a bounded prefix reader and cancel the body after the cap.
+- The webview streaming client stores only one global `streamingNode` and leaves Send enabled while a stream is in flight. Multiple concurrent prompts can overwrite the node reference and interleave chunks into the wrong response. Either enforce single-flight submission until `stream-end`/`stream-error` or correlate messages with request IDs and per-request nodes.
+- The ESLint config disables core `no-unused-vars` and `no-explicit-any`; the TypeScript unused-vars rule is warning-only. This is a quality-gate weakness, not a confirmed runtime vulnerability.
+- These are review findings only; no further source changes were made for them in this pass. PR #6 remains partially reviewed, not fully accepted. Preserve the fail-closed TypeScript patch-write gate.
+
+The current exact-head CI lookup remains empty for PR #6 head `f674fefc40a00696b55c584a80059119d43b2c59`. Do not merge on the basis of the corrected source lines alone. The next PR #6 task is to address bounded active-file and non-streaming error reads, add focused tests, then establish compile/test/lint CI and complete the remaining 20-file review. PR #7 path normalization must be reconciled separately before accepting the evaluator.
+
+**Global review status remains: All branches reviewed — NO.** Live branch inventory and unique Coding Review register remain 203/203 names; no missing or stale branch names. The only head-SHA mismatch is the tracker self-row, which now records the immediately preceding tracker commit by convention.
