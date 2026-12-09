@@ -11233,3 +11233,11 @@ After committing the review records, re-fetched PR metadata. The current docs-in
 2. Repeat the #52/#51 and #53/#52 ancestry review in a Git-enabled checkout; inspect unique commits, ordered parents and actual resolved trees before any base change.
 3. Obtain independent Windows-native ABI/FFI and `NtCreateFile` / `OBJ_DONT_REPARSE` contract review; keep the adapter test-only/fail-closed until every acceptance gate passes.
 4. Continue all remaining Coding Review rows and the independent secondary audit. **All branches reviewed: NO** until all live branches have evidence-backed current-head review and disposition.
+
+
+### Post-review write verification — PR #53 documentation-inclusive head — 2026-12-09
+
+- Re-fetched PR #53 after the security review record was committed. Its new documentation-inclusive head is `10ee8ac8bb440b7ba1bf67af1d0419d7ec611904`; the Rust adapter source remains blob `8f2036c0ced772d4748ea3ab7869d301dd8364d5`, and the workflow remains blob `c2be67e7d5bfca73076071cfda4b4b96bbc875af`.
+- Rechecked `pull_request`, `push`, and `workflow_dispatch` run lookups for `10ee8ac...`: no runs; combined commit status has zero contexts. Exact-head CI remains **BLOCKED / UNVERIFIED**.
+- Re-fetched `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md` on `security/windows-bounded-file-snapshot` and verified the new ancestry/CI section; its blob is `7ad9ef07c050c48a1d27099b5bf2c73af1932d7e`.
+- PR #53 remains open/draft/non-mergeable. No source changes, PR state changes, base changes, rebases, merges or branch deletions occurred. **All branches reviewed: NO.**
