@@ -267,3 +267,20 @@ Current parent PR #197 head is `f13df4a95dc9d89b51d507ca48f691969af6186a`. PR #1
 Formal review submissions and inline threads are empty. No independent policy-owner/security approval is present. As this is documentation-only, functional Rust/TypeScript CI is not expected and none is claimed.
 
 **Disposition:** scoped exact-live-head design review complete; runtime implementation remains blocked pending policy-owner decisions and independent review of all four items. Keep PR #198 draft/open; do not retarget/rebase blindly or connect timestamp DTOs to the live handler.
+
+
+## Exact-live-parent revalidation — 2026-12-09
+
+Revalidated this design against the current PR #197 contract/runtime source review. PR #197's source candidate f13df4a95dc9d89b51d507ca48f691969af6186a now has successful Contract Validation, TypeScript Node 20/22, Authority Native Artifact Builds (four targets plus VSIX), and Rust Core Tests 9/9 after rerunning the two cancelled macOS jobs. Those passes validate the candidate build and structural DTO tests; they do not create a runtime freshness boundary.
+
+The live v2 handler still emits the five-field SecurityDecision and the TypeScript client still consumes that shape. The v1 SecurityDecisionContract is unused by the handler. Its Rust validator only requires non-empty timestamp strings, while the JSON Schema uses date-time format; Rust does not parse RFC3339 or compare issuedAt/expiresAt. This is consistent with the deliberate design non-decision, but the implementation must close format/semantic parity once the time model is selected.
+
+The four design blockers remain:
+1. Define the process-epoch wire/handshake field, entropy/encoding, rotation, parent pinning to the active child generation, and rejection of late responses from a replaced child.
+2. Choose one UTC/monotonic contract. If process-epoch monotonic TTL is authoritative, UTC is display/audit-only and neither Rust nor TypeScript may use UTC strings as an authorization predicate. A persistent trusted-time model needs its own rollback/corruption/recovery design.
+3. Define Rust-owned one-shot consumption/replay prevention and invalidation on use, revoke, session end and restart. Freshness fields and protocol request-ID uniqueness are not one-shot execution authorization.
+4. Calculate decision and challenge deadlines from one Rust-owned monotonic instant and one approved policy duration; challenge expiry must not exceed decision expiry.
+
+Current live PR #197 parent head is 1f59c981e6db79f1128f860338f1a4d0a8e6d434. This design branch at 3f2b751c0159c69e9cc1d91992a94f6e191d789d is 8 ahead / 15 behind and diverged at merge base 5120d7de0354537ae329b0b4645160fdb18e9d9d; GitHub reports mergeable=false. Formal review submissions and inline threads remain empty. No policy-owner or independent security approval is present.
+
+**Disposition:** design-only, implementation blocked. Do not select TTL/time trust, connect the timestamp DTO to the live handler, or treat any decision as a replayable execution capability until all four decisions are recorded and independently reviewed.
