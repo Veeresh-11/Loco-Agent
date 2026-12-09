@@ -8738,7 +8738,7 @@ Execution result: PR #66 exact-current-head source review completed with no new 
 ### Live branch review register
 - Active register remains 203 rows / 203 live branches, with 0 missing and 0 stale names from the latest census.
 - **All branches reviewed: NO.** PR #106 is now recorded as reviewed-with-finding, not accepted. Other rows still need their current-head source/ancestry/CI/independent-review gates.
-- Updated PR #106, #111 and #112 active register rows with refreshed head/CI/ancestry state. PR #111 compare is now 5 ahead / 11 behind after its docs-only successor; PR #112 compare is now 70 ahead / 3 behind after its base branch advanced.
+- Updated PR #106, #107, #108, #111 and #112 active register rows with refreshed head/CI/ancestry state. PR #107 dependency branch has two synthetic-fixture test corrections committed but no exact-head CI. PR #108 nested-firmlink branch has two prior macOS failures corrected, C attrreference bounds/alignment hardened and synthetic tests wired, but no exact-head CI; it remains 10 ahead / 27 behind its live PR #107 base and diverged. PR #111 compare is 5 ahead / 11 behind after its docs-only successor; PR #112 remains 70 ahead / 3 behind after its base branch advanced, with exact-head CI still pending.
 - No PRs merged/closed and no branches deleted.
 
 ### Next execution
@@ -8861,3 +8861,33 @@ Current branch: `test/macos-bulk-record-parser-hardening-v2`.
 - PR #112's changed-file inventory was re-fetched (11 paths: workflow, Linux and Windows adapter files, macOS probes, and native filesystem/security matrices). The tracker already contains scoped reviews for the Windows identity/SDK and macOS 15/26 test matrix. This follow-up records exact-head validation status only; it does not convert previous review notes into a new independent approval.
 - **Next action:** obtain a new exact-head run for PR #112 (or a new PR head that triggers its path-filtered workflow), inspect all nine OS jobs and Contract Validation if applicable, then continue the next unreviewed branch in the existing 203-row register.
 - Live branch inventory remains 203 unique names and the canonical register remains 203 rows. **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
+
+
+## Execution update — 2026-12-09: PR #108 nested firmlink CI failure remediation and parser hardening
+
+### Existing Coding Review register — PR #107 / PR #108 rows refreshed
+- Re-fetched all live branch pages: 100 + 100 + 3 = **203 results, 203 unique branch names**. The active Coding Review register remains 203 rows with 0 missing and 0 stale names. Updated the existing PR #107 and PR #108 branch records in the active review register; no duplicate branch rows were created.
+- **All branches reviewed: NO.** Complete branch-name coverage is not full source, ancestry/resolved-tree, applicable exact-head CI and independent security review. Many rows remain pending. Re-review every branch whose head advances.
+- PR #107 current head is `2e1218a894d0749e7f1005b7d1725ab3b86d758e`, open/draft, non-mergeable. Its two test-fixture corrections are committed; exact-head Rust Core Tests/Contract Validation and status lookups returned no runs or status contexts.
+- PR #108 current head is `8cb4f43e036291296c13d69033cd31e38465db9d`, open/draft, non-mergeable. Its new C parser/test/workflow fixes are committed; exact-head Rust Core Tests/Contract Validation and status lookups returned no runs or status contexts.
+
+### PR #108 — exact-head macOS CI failure review
+- Inspected the failed macOS job log for Rust Core Tests run [#48286223561](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48286223561), associated with prior PR #108 head `eb86b09a0708b670f244e44f711ac9e758b81fdb`. Ubuntu and Windows jobs passed; the macOS job failed at core unit tests with **130 passed, 2 failed, 1 ignored**. Contract Validation [#48286223622](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48286223622) passed.
+- Failure 1: inherited `bulk_entry_record_parser_accepts_unpadded_final_record` fixture used literal backslash-zero strings instead of actual NUL terminators. Corrected on PR #107 dependency branch in `94210f3ac3b05c503bd97249d0f72e58750c4715`.
+- Failure 2: inherited synthetic no-firmlink builder copied a path into a destination slice that included trailing alignment padding, causing a source/destination length mismatch. Corrected in PR #107 dependency branch commit `2e1218a894d0749e7f1005b7d1725ab3b86d758e` by copying exactly the payload length and preserving zero-filled padding.
+- The nested C probe had an additional source-level weakness: it limited UTF-8 filename payload to `NAME_MAX + 1` (256 bytes) and did not require 4-byte alignment of attrreference fields/payload starts. Corrected in PR #108 branch commit `542320452e73881201deba3eefa31934e4d705f3`: shared checked range validator enforces bounds, non-overlap and 4-byte alignment; filename payload limit is `NAME_MAX * 3 + 1` (766 bytes on Darwin).
+- Added synthetic C regression cases in `f9eb798ef21a5abc92fd06cd832d4de78e0a2dd5` for max/oversized name payload, misaligned reference/payload, overlap and out-of-bounds data. Wired strict `clang -Wall -Wextra -Werror` compile/execute in the macOS workflow in `13aed4e209ef4b8383d7753486b474ec6a0ed8fc`.
+- Updated `docs/security/MACOS_SNAPSHOT_ADAPTER.md` with failed-job evidence, remediation commits and validation limits in `8cb4f43e036291296c13d69033cd31e38465db9d`. Posted detailed remediation comments to PR #108 (#7549244638) and PR #107 (#7549245593).
+
+### PR #108 ancestry, CI and disposition
+- Live compare of PR #108 head against its current declared PR #107 base: **10 ahead / 27 behind**, diverged at merge base `fd586e2dacbd978fc95f5ea27f34e578013c3fbe`; GitHub reports non-mergeable. No Git-enabled checkout/merge-tree facility is available in this session; do not rebase, retarget, merge or claim a resolved tree from ahead/behind counts.
+- The prior failed macOS run was on the older merged head. New PR #107/108 exact-head workflow and status lookups returned no runs/status contexts after the corrections. Source and regression changes are committed but **not yet CI-validated**. Do not mark the prior failure resolved until the next exact-head macOS job passes and all platform jobs are inspected.
+- The earlier PR #108 test only calls `preflight_entry_path()` directly; it does not independently instrument `capture()`, `openat` or content reads. Keep the evidence claim scoped to direct preflight rejection, not an atomic no-open/no-read guarantee.
+- Issue #74's firmlink semantics discrepancy and independent macOS-native security review remain unresolved. PR #108 remains draft/open; no PRs were merged/closed and no branches deleted.
+
+### PR #112 and next execution
+- PR #112 remains the earlier queued exact-head validation target: branch `test/macos-15-firmlink-matrix`, head `2b0257924d1293a7c37e4110bc31789b6f96e1ce`. Pull-request/push workflow lookups and commit-status lookup returned no exact-head run/status; prior green runs belong to earlier code/tree heads. Keep the nine-job matrix marked pending.
+- Next: obtain exact-head CI for PR #107 and PR #108 and inspect the macOS regression/test logs; reconcile the PR #107/#108 dependency stack using a Git-enabled unique-commit/resolved-tree audit; then return to PR #112 exact-head CI and continue the next unreviewed branch row.
+- Branch inventory/register parity: **203/203 names, 0 missing, 0 stale. All branches reviewed: NO.** No PRs merged/closed; no branches deleted.
+
+**Execution result:** two observed macOS test-fixture failures were corrected on the PR #107 dependency branch; nested C attrreference bounds/alignment defects were corrected and synthetic tests added on PR #108. Security doc and PR discussion updated. Exact-head CI remains absent; dependency ancestry remains diverged; independent security review and issue #74 remain open. Full branch review remains incomplete.
