@@ -10857,3 +10857,11 @@ The canonical review register's latest full snapshot records 201 unique live bra
 2. Reconcile PR #8's base/dependency ancestry against the new PR #7 head, rerun applicable CI, and retain the lexical-versus-symlink/race limitation.
 3. Resume the tracker-priority PR #180 Git-enabled ancestry/resolved-tree reconciliation and its four exact-head workflows.
 4. Continue current-head reviews from the refreshed 203-row Coding Review register; keep **All branches reviewed: NO** until every branch has an evidence-backed disposition.
+
+
+### Follow-up validation check — PR #180 exact-head CI and live ancestry — 2026-12-09
+- Re-fetched PR #180: current branch head remains `8b4c6c38419f1a8ed9cad0597d0dd11a4ae86675`; open/draft; GitHub reports `mergeable=false`.
+- Queried exact-head Actions for both code/test head `23e0b6d89d50f74bbfae96b6be607b98d3425836` and current documentation head `8b4c6c38419f1a8ed9cad0597d0dd11a4ae86675`, for both `pull_request` and `push` events. All four lookups returned **zero workflow runs**. No exact-head Rust Core Tests, Contract Validation, TypeScript CI or Native Artifact Builds are evidenced; do not infer results from earlier heads.
+- Compared against live parent branch head `build/authority-native-artifact-matrix` at `937b0ba6b826db4049e2d23871734b701c1a11e9`: **27 ahead / 14 behind**, `diverged`, merge base `82953692479ca20939cdb38f45dbdb28c7f140cf`. Comparing against the PR's stored base SHA `82953692479ca20939cdb38f45dbdb28c7f140cf` yields 27 ahead / 0 behind, but that is the historical merge base, not the live parent tip. Use the live-parent result for integration planning.
+- This connector provides GitHub source/metadata inspection but no Git-enabled checkout/merge-tree. Resolved-tree conflict inspection and ancestry reconciliation remain blocked; no rebase/merge/cherry-pick performed.
+- PR #180's 255-byte per-component source/test implementation remains in place, but exact-head CI and independent security review are absent. Keep draft/open and not merge-ready.
