@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `9a98f7c37d9adb643cc003ad778f9caec3f5badb` | Tracker self-row refreshed to immediately preceding canonical tracker head during 2026-12-07 review continuation. |
+| `docs/project-progress-tracker` | `157f290636ea4bc20b7b9d7e01569cc0721a9d74` | Tracker self-row refreshed to immediately preceding canonical tracker head during 2026-12-07 review continuation. |
 
 **Last reconciled:** 2026-12-09  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
