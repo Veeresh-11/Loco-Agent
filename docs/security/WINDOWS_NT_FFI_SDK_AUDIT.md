@@ -317,3 +317,25 @@ Disposition: positive-control handle omission corrected at source level; exact-h
 - Live declared-base comparison `test/macos-15-firmlink-matrix` -> `test/windows-obj-dont-reparse-runtime-probe`: 13 ahead / 12 behind, diverged at merge base `5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0`. GitHub reports non-mergeable. Full unique-commit/resolved-tree audit is required; do not rebase/merge from aggregate counts.
 - Review comment: [#7554570295](https://github.com/Veeresh-11/Loco-Agent/pull/184#issuecomment-7554570295). One author-associated COMMENTED review; no inline threads or independent Windows-native approval.
 - Keep PR #184 draft/open pending exact-head Rust/Contract CI, ancestry reconciliation and independent Windows-native review. Runtime evidence remains bounded to the tested Windows Server/NTFS configurations and does not resolve the universal user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` support-contract question.
+
+
+## Exact-current-head review refresh — PR #184 (2026-12-09)
+
+## Scoped current-head source review — PR #184 OBJ_DONT_REPARSE positive controls
+
+Reviewed the current code change at `7548f707f4082e236d4123f82442f5f0090e013e`; the current PR/branch head `50f6843a20de31a7af6f9e5b0033affbde30c375` adds a documentation-only successor.
+
+### Source review
+- Ordinary directory and file controls now require both NTSTATUS success and a returned handle.
+- The unflagged final-junction control requires success and a handle.
+- The unflagged intermediate-junction control requires success, a handle, and the expected outside sentinel bytes.
+- Flagged final/intermediate junction opens require exactly `STATUS_REPARSE_POINT_ENCOUNTERED` and no handle.
+- The fixture verifies the junction target through the Win32 path API before interpreting the native probe result. This is a test-only change; production acquisition/authorization code is unchanged.
+- No new blocking defect was confirmed in this narrow source delta.
+
+### Validation and integration gates
+- Exact-head pull_request workflow lookup for source head `7548f707...` returned no runs; current docs-only head `50f6843...` also has no runs. Earlier green Rust/Contract runs predate the latest `Some(File)` positive-control assertions and do not validate this source change.
+- Against the declared base `test/macos-15-firmlink-matrix` at `5c4de73f...`, compare is 14 ahead / 0 behind, merge base equal to declared base. Against the live base branch tip `6bce0058...`, compare is 14 ahead / 12 behind and diverged. GitHub reports mergeable=false. Git-enabled unique-commit and resolved-tree review remains required.
+- No independent Windows-native review/approval is present. The probe evidence, when rerun, remains limited to the specified Windows Server/NTFS configurations and does not establish a universal user-mode NtCreateFile contract.
+
+Keep PR #184 draft/open. Required next gates: exact-head Rust Core Tests (including both Windows raw-status jobs), Contract Validation, live-base ancestry/resolved-tree reconciliation, and independent Windows-native review.
