@@ -194,6 +194,20 @@ describe('RustSidecarClient protocol v2', () => {
     expect(client.hasCapability('workspace_registration')).toBe(false);
   });
 
+  it('terminates the child on an unsolicited response with no pending request', async () => {
+    await client.start();
+    expect(client.hasCapability('workspace_registration')).toBe(true);
+    child.stdout.write(Buffer.from(JSON.stringify({
+      protocolVersion: '2.0',
+      messageType: 'decision',
+      requestId: 'unsolicited-response',
+      decision: { contractVersion: '1.0', proposalId: 'unsolicited', decision: 'deny',
+        reasonCode: 'MALFORMED_MESSAGE', message: 'Unsolicited response.' }
+    }) + '\\n'));
+    expect(child.killed).toBe(true);
+    expect(client.hasCapability('workspace_registration')).toBe(false);
+  });
+
   it('fails closed on a mismatched response ID', async () => {
     child.mode = 'wrong-id';
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
