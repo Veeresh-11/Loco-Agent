@@ -476,3 +476,16 @@ The current PR head advanced to `cce272ffff95726d4926a95f9b61bdb744e79ed8` with 
 ### Validation and disposition
 - Exact-head pull_request workflow lookup for `52ea687...` currently returns no Rust Core Tests or Contract Validation runs and the commit status is pending with zero contexts. Do not claim CI success. Re-trigger or obtain exact-head Rust/Contract validation before considering this fix complete.
 - Independent Windows-native review remains absent; formal PR reviews and inline threads are empty. Best-effort metadata checks are not an atomic snapshot guarantee. PR #53 remains draft/open and the adapter remains test-only/fail-closed.
+
+## PR #53 scoped review — IOSB completion validation — 2026-12-09
+
+- Reviewed PR #53 at head `3c0bb55030ae6293758417db71eaded65003da9e`; its current source delta makes both directory and final-file native opens validate the function NTSTATUS, `IO_STATUS_BLOCK.Status`, and `IO_STATUS_BLOCK.Information == FILE_OPENED`.
+- Confirmed the directory-open path transfers any non-null returned handle into an owned `File` before validating status/IOSB, so a rejected completion closes the handle through normal drop.
+- The pure helper tests cover successful `FILE_OPENED`, failing IOSB status, unexpected `FILE_CREATED` disposition, and failing function status.
+- The helper reads the IOSB union status only after the native call returns. The open flags include `FILE_SYNCHRONOUS_IO_NONALERT`, and the helper rejects every function status other than `STATUS_SUCCESS`; document explicitly that `STATUS_PENDING`/asynchronous completion is unsupported and rejected, and verify the synchronous completion assumption for the supported Windows baseline.
+- A remaining test-quality opportunity is a targeted ownership test proving a non-null handle is closed when a deliberately inconsistent completion is rejected. Avoid fabricating invalid kernel handles; use a narrow injectable ownership seam or a Windows-native controlled test.
+- Exact-head workflow lookup for `3c0bb55030ae6293758417db71eaded65003da9e` returned no pull-request workflow runs. No exact-head Rust Core Tests or Contract Validation pass is established.
+- PR #53 remains open/draft and GitHub reports non-mergeable. Its formal review submissions and inline review threads are empty.
+- Existing acceptance blockers remain: the user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` documentation-scope ambiguity; best-effort/non-atomic snapshot semantics; independent Windows-native review; exact-head CI; and Git-enabled unique-commit/resolved-tree ancestry reconciliation.
+
+**Disposition:** scoped source review complete; no new direct defect confirmed in the IOSB validation change. Exact-head CI, explicit synchronous/pending completion policy, independent review and ancestry audit remain blockers. Keep the adapter test-only/fail-closed. No merge, rebase, close or branch deletion.
