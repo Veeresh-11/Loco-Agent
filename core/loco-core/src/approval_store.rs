@@ -411,6 +411,45 @@ mod tests {
         CapturedWorkspaceSnapshot::new_at(contract, bytes.to_vec(), captured_at).unwrap()
     }
 
+    #[test]
+    fn issue_rejects_snapshot_when_acquisition_consumes_freshness_budget() {
+        let (mut store, clock) = test_store_at(100);
+        let bytes = b"captured".to_vec();
+        let snapshot = crate::snapshot_payload::capture_snapshot_with_start_time(
+            || clock.monotonic_now().unwrap(),
+            || {
+                clock.advance_monotonic(30_001);
+                let contract = crate::snapshot_payload::build_snapshot_contract(
+                    "workspace-test", "src/lib.rs", "opaque-file-id", &bytes,
+                )?;
+                Ok((contract, bytes))
+            },
+        ).unwrap();
+
+        assert!(matches!(
+            store.issue(&sample_action(), &snapshot, 10),
+            Err(StoreError::Binding(ApprovalError::SnapshotStale))
+        ));
+    }
+
+    #[test]
+    fn issue_accepts_snapshot_at_exact_freshness_boundary_after_acquisition() {
+        let (mut store, clock) = test_store_at(100);
+        let bytes = b"captured".to_vec();
+        let snapshot = crate::snapshot_payload::capture_snapshot_with_start_time(
+            || clock.monotonic_now().unwrap(),
+            || {
+                clock.advance_monotonic(30_000);
+                let contract = crate::snapshot_payload::build_snapshot_contract(
+                    "workspace-test", "src/lib.rs", "opaque-file-id", &bytes,
+                )?;
+                Ok((contract, bytes))
+            },
+        ).unwrap();
+
+        assert!(store.issue(&sample_action(), &snapshot, 10).is_ok());
+    }
+
     fn issue(store: &mut ApprovalStore, action: &ProposedAction, ttl: u64) -> Result<ApprovalChallenge, StoreError> {
         let captured_at = store.clock.monotonic_now().unwrap();
         let snapshot = sample_snapshot_at(captured_at);
