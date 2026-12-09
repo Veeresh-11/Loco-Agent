@@ -145,6 +145,14 @@ struct BulkEntryRecord {
  no_firmlink_path: PathBuf,
 }
 
+
+#[cfg(target_os="macos")]
+fn bulk_record_boundary_is_valid(cursor: usize, record_len: usize, is_last: bool) -> bool {
+ // XNU aligns each record header to 8 bytes, but may omit trailing padding when
+ // the remaining output buffer cannot fit the rounded-up final record.
+ cursor % 8 == 0 && (is_last || record_len % 8 == 0)
+}
+
 #[cfg(target_os="macos")]
 fn parse_bulk_entry_record(record: &[u8]) -> Result<BulkEntryRecord, MacOsSnapshotAdapterError> {
  use std::ffi::OsString;
@@ -159,7 +167,7 @@ fn parse_bulk_entry_record(record: &[u8]) -> Result<BulkEntryRecord, MacOsSnapsh
  let record_len = u32::from_ne_bytes(
   record[..4].try_into().map_err(|_| MacOsSnapshotAdapterError::InvalidRoot)?
  ) as usize;
- if record_len != record.len() || record_len % 8 != 0 {
+ if record_len != record.len() {
   return Err(MacOsSnapshotAdapterError::InvalidRoot);
  }
  let returned = unsafe {
@@ -302,7 +310,7 @@ fn bulk_entry_path_no_firmlink(parent: &File, name: &std::ffi::OsStr) -> Result<
   }
 
   let mut cursor = 0usize;
-  for _ in 0..count as usize {
+  for index in 0..count as usize {
    scanned = scanned.checked_add(1).ok_or(MacOsSnapshotAdapterError::InvalidRoot)?;
    if scanned > MAX_DIRECTORY_ENTRIES || cursor > buffer.len() || buffer.len() - cursor < 4 {
     return Err(MacOsSnapshotAdapterError::InvalidRoot);
@@ -313,6 +321,7 @@ fn bulk_entry_path_no_firmlink(parent: &File, name: &std::ffi::OsStr) -> Result<
    let record_end = cursor.checked_add(record_len).ok_or(MacOsSnapshotAdapterError::InvalidRoot)?;
    if record_len < 4 + std::mem::size_of::<libc::attribute_set_t>()
     || record_end > buffer.len()
+    || !bulk_record_boundary_is_valid(cursor, record_len, index + 1 == count as usize)
    {
     return Err(MacOsSnapshotAdapterError::InvalidRoot);
    }
@@ -613,6 +622,31 @@ mod tests {
   assert_eq!(parsed.no_firmlink_path, PathBuf::from("/System/Volumes/Data/Users"));
  }
 
+
+ #[test]
+ fn bulk_entry_record_parser_accepts_unpadded_final_record() {
+  let mut record = synthetic_bulk_entry_record(
+   b"System\\0", b"/X\\0", 0, 0, true,
+  );
+  // XNU may omit 8-byte trailing padding when this is the final record in
+  // the returned batch and the caller's remaining buffer cannot fit padding.
+  record.truncate(record.len() - 4);
+  let record_len = record.len() as u32;
+  record[..4].copy_from_slice(&record_len.to_ne_bytes());
+  assert_eq!(record.len() % 8, 4);
+  let parsed = parse_bulk_entry_record(&record).unwrap();
+  assert_eq!(parsed.name, b"System");
+  assert_eq!(parsed.no_firmlink_path, PathBuf::from("/X"));
+ }
+
+ #[test]
+ fn bulk_record_boundaries_require_aligned_starts_and_nonfinal_lengths() {
+  assert!(bulk_record_boundary_is_valid(0, 60, true));
+  assert!(!bulk_record_boundary_is_valid(0, 60, false));
+  assert!(bulk_record_boundary_is_valid(64, 64, false));
+  assert!(!bulk_record_boundary_is_valid(4, 64, true));
+ }
+
  #[test]
  fn bulk_entry_record_parser_accepts_maximum_utf8_name_payload_and_rejects_larger() {
   let mut maximum_name = vec![b'a'; MAX_ENTRY_NAME_BYTES - 1];
@@ -651,12 +685,6 @@ mod tests {
   let len = truncated.len() as u32;
   truncated[..4].copy_from_slice(&len.to_ne_bytes());
   assert!(parse_bulk_entry_record(&truncated).is_err());
-
-  let mut unaligned_group = valid.clone();
-  unaligned_group.pop();
-  let unaligned_len = unaligned_group.len() as u32;
-  unaligned_group[..4].copy_from_slice(&unaligned_len.to_ne_bytes());
-  assert!(parse_bulk_entry_record(&unaligned_group).is_err());
 
   let mut oversized = valid.clone();
   oversized[..4].copy_from_slice(&((MAX_BULK_RECORD_BYTES as u32) + 1).to_ne_bytes());
