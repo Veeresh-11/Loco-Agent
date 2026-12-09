@@ -10254,3 +10254,33 @@ The canonical review register's latest full snapshot records 201 unique live bra
 1. Resolve PR #65 against the current PR #64 head in a Git-enabled checkout; inspect unique commits and the full resolved tree, preserving both ABI-gate and share-conflict test changes.
 2. Reconcile PR #66 against the refreshed PR #65 head and rerun exact-head Rust Core Tests plus Contract Validation, including Windows execution of the FILE_ID_INFO test.
 3. Continue the next pending Windows-native branch and independent SDK/FFI review; keep **All branches reviewed: NO** until every live branch has evidence-backed review/disposition.
+
+
+## Continuation — PR #67 Windows NTFS-only admission current-head review — 2026-12-09
+
+### Task reviewed: `security/windows-ntfs-allowlist` / PR #67
+
+- Re-fetched PR #67 at exact current head `2af0ee11de3c3ecacf948ccd0961b94e1f4cf93f`; draft/open, GitHub mergeable=false, declared base branch `security/windows-file-id-info` at SHA `f79c1c381ce0ac2657373b0ad7927c103bd885be`. The declared-base comparison is 15 ahead / 0 behind (merge base equals declared base); this is not a comparison against the current live parent head.
+- Reviewed the unique four-file delta: `core/loco-core/src/windows_root_handle.rs`, `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md`, `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`, and `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`.
+- Confirmed filesystem admission is queried using `GetVolumeInformationByHandleW` on the retained root handle after open and handle identity validation; only case-insensitive `NTFS` is admitted. Query failure, empty/unterminated output, invalid UTF-16 and unsupported filesystem names fail closed. The preliminary `GetDriveTypeW` fixed-volume check remains path-based and should stay documented as a preliminary classification, not filesystem proof.
+- Confirmed the later branch version also carries FILE_ID_INFO reserved-sentinel rejection for all-zero and all-0xFF IDs, with tests. Pure policy tests reject ReFS/FAT32/exFAT and malformed-name tests reject empty/unterminated/invalid UTF-16 values. The native Windows fixture demonstrates the hosted test volume is NTFS; it does not demonstrate behavior on a real ReFS/FAT/exFAT volume or a real secondary-volume mounted-folder traversal.
+- **No new direct defect was confirmed in this scoped current-head review.** This review does not prove full Windows root resolver confinement, ABI correctness, universal NTFS semantics, or the inherited macOS/Linux stack.
+- Exact-head workflow lookup for the current PR #67 head returned no workflow runs; therefore Rust Core Tests and Contract Validation are **pending/unverified**. Historical runs on earlier commits do not validate this current head. Formal review submissions: 0; inline review threads: 0; independent Windows-native review is absent.
+- Live branch head `security/windows-file-id-info` is `ee7fde1054ba7a3d26216362801078fbb1b42a54`; comparison of PR #67 against this live parent is stale/diverged (15 ahead / 7 behind, merge base `f79c1c381ce0ac2657373b0ad7927c103bd885be`) and GitHub reports non-mergeable. PR #66 itself is diverged from its live PR #65 parent (16 ahead / 4 behind); PR #65 is diverged from current PR #64 (7 ahead / 8 behind). These parent-child stacks require a Git-enabled unique-commit and resolved-tree audit; do not rebase/cherry-pick/merge/force-update from aggregate comparisons alone.
+- **Disposition:** scoped current-head review recorded; keep PR #67 draft/open. Acceptance remains blocked on exact-head CI, live-parent resolved-tree reconciliation, real secondary-volume/mounted-folder fixture coverage, independent Windows SDK/FFI review and disposition of `OBJ_DONT_REPARSE` plus synchronous NTSTATUS/IOSB semantics. No merge, close, rebase, retarget, cherry-pick or branch deletion.
+
+### Repository-wide branch census and review status
+
+- Fresh paginated GitHub branch inventory: **201 live refs / 201 unique names** (100 + 100 + 1, including `main`).
+- Canonical Coding Review register: **201 branch rows / 201 unique names** in the latest parsed full register snapshot; this PR #67 row was refreshed to the current SHA above. The register is name-complete for the last snapshot, but it is not evidence that every exact current branch head is reviewed.
+- **All branches reviewed: NO.** Many current branch heads still need unique-delta source review, inherited-finding disposition, ancestry/resolved-tree review, applicable exact-head CI and independent approval where required. No branch was marked reviewed solely because it appeared in the inventory.
+- No PR merged or closed; no branch deleted. Final secondary audit and cleanup remain deferred until roadmap implementation and first-pass reviews are complete.
+
+### Next execution order
+
+1. Use a Git-enabled checkout to reconcile PR #65 against current PR #64, then PR #66 against refreshed #65, and PR #67 against refreshed #66. Enumerate unique commits and inspect each resolved tree; preserve parent tests, ABI assertions, FILE_ID_INFO validation and NTFS admission without losing inherited fixes.
+2. Run exact-head Rust Core Tests (including Windows-native tests) and Contract Validation on the reconciled stack; do not reuse older runs as evidence for newer heads.
+3. Obtain independent Windows-native SDK/FFI review and explicitly disposition `OBJ_DONT_REPARSE`, NTSTATUS/IOSB semantics, filesystem support, and real secondary-volume mounted-folder coverage.
+4. Continue the next pending exact-live-head branch in the existing Coding Review register. Keep **All branches reviewed: NO** until all live branch heads have evidence-backed review and disposition.
+
+**Execution result:** PR #67 current-head scoped review complete; no new direct defect found. Exact-head CI, ancestry reconciliation and independent Windows-native acceptance remain pending. Branch census: 201/201 refs; **All branches reviewed: NO.**
