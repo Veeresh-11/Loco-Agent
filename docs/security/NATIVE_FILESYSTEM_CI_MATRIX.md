@@ -85,3 +85,29 @@ The nested APFS fixture teardown previously used `if mount | grep ...`; under `s
 - Workflow commit: `e7a200631580871e484c3b32f1275df3493d6938`.
 - This is a cleanup-safety change only; it does not alter the APFS adapter or production filesystem policy.
 - Exact-head Rust Core Tests and Contract Validation for the new head are pending; no success is claimed until all nine platform jobs and applicable contract checks finish. PR #112 remains draft/open pending dependency ancestry, authoritative Windows API contract resolution and independent native security review.
+
+
+## PR #112 current-head cleanup review — 2026-12-09
+
+Reviewed current branch head `74ee69908761e82cd5a63bddf6a58fb6473c3d86` and workflow blob `c27813a40fd3fed50d850cb8ed029717d43a2938`.
+
+### Confirmed scoped result
+
+- The APFS teardown captures the mount table, fails while preserving the workspace/image when inspection fails, detaches only when the mount is present, rechecks after detach, and removes fixture paths only after the mount is absent.
+- The macOS resolve-beneath probe now verifies that the unguarded parent traversal succeeds before checking that the guarded traversal is denied. It accepts the observed EACCES and ENOTCAPABLE denial codes.
+- The Linux tmpfs/bind-root tests assert the mounted-root capture and mount-crossing behavior; teardown steps use strict shell error handling and refuse removal while a mount remains.
+
+### Finding — Windows mount-state query can fail open
+
+The Windows secondary NTFS cleanup runs `mountvol $mountpoint /L` twice. It records `$LASTEXITCODE`, but does not fail when the query itself returns a non-zero status. In the first query this skips `mountvol /D`; in the second it skips the “mount remains” guard. The script then proceeds to delete the workspace and VHDX. An unsuccessful/ambiguous mount-state inspection is not proof that the mount is absent.
+
+**Required correction:** explicitly distinguish a documented “not mounted” outcome from an inspection/command failure for the supported Windows runners. Fail and preserve fixture paths on an ambiguous or failed query. Apply the same fail-closed rule to post-detach verification. Add regression coverage for query failure and a still-mounted volume. Do not assume all non-zero `mountvol /L` results mean “not mounted” without verifying that contract.
+
+Review comment: [PR #112 comment #7552421091](https://github.com/Veeresh-11/Loco-Agent/pull/112#issuecomment-7552421091).
+
+### Validation and disposition
+
+- PR #112 remains open/draft and GitHub reports non-mergeable.
+- Exact-head pull_request/push workflow lookups for `74ee69908761e82cd5a63bddf6a58fb6473c3d86` returned no workflow runs; exact-head status contexts were not available. Historical green runs are for earlier commits and do not validate this head.
+- The Windows `OBJ_DONT_REPARSE` user-mode contract caveat, macOS firmlink semantics, dependency ancestry/resolved-tree reconciliation, and independent native security review remain open.
+- **Disposition:** scoped current-head review completed with one actionable Windows cleanup finding. Not CI-validated and not merge-ready. Keep draft/open until corrected and exact-head matrix validation passes.
