@@ -10,7 +10,7 @@ class FakeChild extends EventEmitter {
   exitCode: number | null = null;
   signalCode: NodeJS.Signals | null = null;
   killed = false;
-  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
+  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' | 'duplicate-response' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation', 'approval_binding_challenge'];
   workspaceHandle = 'a'.repeat(64);
   lastShutdownProtocolVersion?: string;
@@ -56,7 +56,10 @@ class FakeChild extends EventEmitter {
       }
       const frame = this.mode === 'oversized' && request.messageType === 'evaluate'
         ? Buffer.concat([Buffer.alloc(12 * 1024 * 1024 + 1, 0x61), Buffer.from('\n')])
-        : Buffer.from(JSON.stringify(response) + '\n');
+        : this.mode === 'duplicate-response' && request.messageType === 'evaluate'
+          ? Buffer.from(JSON.stringify({ protocolVersion, messageType: 'decision', requestId: request.requestId }) +
+              ',"requestId":"shadow"}\n')
+          : Buffer.from(JSON.stringify(response) + '\n');
       this.stdout.write(frame);
     });
   }
@@ -176,6 +179,13 @@ describe('RustSidecarClient protocol v2', () => {
     child.mode = 'wrong-id';
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
       .rejects.toThrow(/response ID/i);
+  });
+
+  it('fails closed on duplicate response envelope keys before JSON materialization', async () => {
+    child.mode = 'duplicate-response';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/duplicate-key/i);
+    expect(child.killed).toBe(true);
   });
 
   it('rejects oversized stdout frames', async () => {
