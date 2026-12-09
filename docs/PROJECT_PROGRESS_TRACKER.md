@@ -10728,3 +10728,10 @@ The canonical review register's latest full snapshot records 201 unique live bra
 1. Recheck PR #8 mergeability against its live declared base and run exact-head TypeScript CI/Jest if the repository workflow is available; preserve the `fs.realpath()` caller precondition.
 2. Continue with the next pending branch in the Coding Review register, `impl/authority-approval-protocol-v21`, after refreshing its live head and unique delta.
 3. Keep **All branches reviewed: NO** until every live branch has exact-head review, ancestry/CI evidence and final disposition.
+
+
+### Priority clarification — unresolved PR #180 dependency remains first
+- PR #8 was reviewed as the next pending Coding Review register row while the PR #180 Git-enabled reconciliation capability remained unavailable. This is an additional scoped branch review; it does **not** supersede the ordered PR #180 dependency gate.
+- The next implementation/integration priority remains PR #180: reconcile its 14-behind parent ancestry in a Git-enabled checkout, inspect the resolved tree, then run Rust Core Tests, Contract Validation, TypeScript CI and Native Artifact Builds on the resulting exact code/test head. Obtain independent security review after CI.
+- PR #8 remains separately open pending exact-head CI and a fresh mergeability check. Do not merge either PR based only on the source review or ahead/behind comparison.
+- The available GitHub connector supports source/commit/PR inspection and file updates, but this session has no Git-enabled checkout/merge-tree operation or workflow-dispatch action. No ancestry merge or CI execution is claimed.
