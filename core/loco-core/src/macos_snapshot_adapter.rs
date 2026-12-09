@@ -210,8 +210,9 @@ mod tests {
    "rename-out fixture must stay on the same device",
   );
 
+  let selected_canonical = std::fs::canonicalize(&selected).unwrap();
   let result = MacOsWorkspaceSnapshotAdapter::new_with_before_open_hook(
-   &selected,
+   &selected_canonical,
    "workspace",
    || std::fs::rename(&selected, &moved).unwrap(),
   );
