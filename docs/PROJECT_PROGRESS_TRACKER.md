@@ -4765,7 +4765,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `test/windows-intermediate-reparse-race` | `83361a5232c890b5872a388b800973b47d5c41a2` | Current-head review complete: no source delta since deterministic code `679138d...`; exact-head Rust #47470314309 and Contract #47470314314 passed; Windows logs confirm both junction tests executed, 99 passed/0 failed/0 ignored; ancestry 4 ahead / 2 behind live base; GitHub mergeable=false; independent native review pending |
 | `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `test/windows-obj-dont-reparse-runtime-probe` | `6d5e7deb1166dde974b93ac29bc5abb75908c272` |  Current-head delta reviewed: one docs-only commit after `5316e2a...`; code head `43192fe...` exact Rust matrix #47475335390 and Contract #47475335404 passed; Windows Server 2022/2025 raw probe, SDK ABI, real NTFS mount-boundary and cleanup passed; current head has no new CI; 8 ahead / 0 behind declared base, GitHub mergeable=false; independent native review pending | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending. |
-| `test/windows-preexisting-share-conflict` | `94cf0ee88fb34b211b6ba373a0dd78dae854e880` | Pending: refresh exact-head review |
+| `test/windows-preexisting-share-conflict` | `bbed8326c04f438280534c421712b7374b425bc0` | **Scoped exact-live-head test review complete 2026-12-09.** Reviewed source at `cc10b0ca35e78cd436a95ac32abd0afb8e676945`; current head is documentation-only review/roadmap successor. Test retains a pre-existing GENERIC_WRITE/share-mode-zero handle and asserts snapshot capture fails closed; no weaker-share retry or pathname fallback. No defect in this scoped test. Exact-head Rust/Contract CI absent; no formal reviews/threads. Declared-base compare 7 ahead / 0 behind; live PR #64 head `ed3044526d0cb3ca3008361080ed807ec771112f` compare 7 ahead / 8 behind, diverged at `624a106...`. PR #65 open/draft/non-mergeable. Independent native review and resolved-tree audit pending. |
 | `test/windows-real-volume-mountpoint` | `cefa258e8255bd79d4ce0fdf583fb70db097c210` | Cleanup masking finding remediated at workflow `9f0fbc8...`; Contract Validation #47553923034 passed; Rust Core Tests #47553923039 attempt 3 passed Ubuntu/macOS/Windows; Windows dedicated secondary-volume test passed and detach, residual-mount, workspace-delete and VHDX-delete checks all passed; independent native review pending |
 | `test/windows-sdk-abi-probe` | `e8ad9e7925d31c399d00e16d8d586fd27d176520` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `test/windows-symlink-reparse-coverage` | `2a7df8bf2d89d95609e78791af262a0bb4b9d2a8` | Pending: refresh exact-head review |
@@ -10227,3 +10227,30 @@ The canonical review register's latest full snapshot records 201 unique live bra
 2. Reconcile PR #65/#66 ancestry and resolved tree in a Git-enabled checkout; preserve the parent test and child FILE_ID_INFO changes.
 3. Obtain independent Windows SDK/FFI review and close the filesystem, mountpoint, `OBJ_DONT_REPARSE`, IOSB/NTSTATUS and approval freshness gates.
 4. Continue the next pending exact-live-head branch in the existing Coding Review register. Keep **All branches reviewed: NO** until all live branches have evidence-backed review and disposition.
+
+
+## Continuation — PR #65 Windows pre-existing share-conflict review — 2026-12-09
+
+### Task executed: `test/windows-preexisting-share-conflict` / PR #65
+
+- Re-fetched PR #65 at current head `bbed8326c04f438280534c421712b7374b425bc0` and reviewed the complete three-file unique delta. The Windows-only test creates a workspace file, opens it first with `GENERIC_WRITE` and share mode zero, retains the conflicting handle in `OwnedHandle`, and asserts that adapter capture returns `SnapshotPayloadError::AcquisitionFailed`.
+- Confirmed the handle remains alive through the assertion and is released by RAII. No weaker-sharing retry, pathname fallback or production acquisition change is introduced. This complements existing tests for the inverse contention direction.
+- **No defect found in this scoped test change.** This is not a universal filesystem/filter-driver guarantee.
+- Exact-head Rust Core Tests and Contract Validation lookup for source head `cc10b0ca35e78cd436a95ac32abd0afb8e676945` returned no runs; combined status is empty. Exact-head CI is pending/unverified.
+- PR #65 remains open/draft and non-mergeable. Declared-base compare: 7 ahead / 0 behind at `624a106af15542a7863f10a04a38d5e550c1c28c`. Current live parent PR #64 head `ed3044526d0cb3ca3008361080ed807ec771112f`; compare against live parent is 7 ahead / 8 behind, diverged at `624a106...`. Git-enabled unique-commit/resolved-tree audit is required.
+- Formal review submissions: 0; inline threads: 0. Independent Windows-native review, exact-head Windows execution and inherited SDK/FFI, IOSB/NTSTATUS, `OBJ_DONT_REPARSE`, filesystem and mountpoint gates remain pending.
+- Updated existing Coding Review row, `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`, and `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md`. No source code changed; no merge, close, rebase, retarget, cherry-pick or branch deletion.
+
+**Execution result:** PR #65 scoped current-head test review complete with no defect found. Exact-head CI, independent native review and ancestry reconciliation remain pending.
+
+### Branch-review census
+
+- Latest complete paginated census: **201 live branches / 201 unique names**; Coding Review table: **201 rows / 201 unique names**, with 0 missing and 0 stale branch names.
+- **All branches reviewed: NO.** The register's complete name coverage does not establish exact-head code review across all branches. Source, ancestry, inherited findings, applicable CI and independent review remain incomplete.
+- No PR merged or closed; no branch deleted.
+
+### Next execution order
+
+1. Resolve PR #65 against the current PR #64 head in a Git-enabled checkout; inspect unique commits and the full resolved tree, preserving both ABI-gate and share-conflict test changes.
+2. Reconcile PR #66 against the refreshed PR #65 head and rerun exact-head Rust Core Tests plus Contract Validation, including Windows execution of the FILE_ID_INFO test.
+3. Continue the next pending Windows-native branch and independent SDK/FFI review; keep **All branches reviewed: NO** until every live branch has evidence-backed review/disposition.
