@@ -21,6 +21,8 @@ export interface AgentTask {
 }
 
 const MAX_STREAMED_HISTORY_BYTES = 2 * 1024 * 1024;
+const STREAMED_HISTORY_TRUNCATION_MARKER = '\n\n[Response truncated in stored history at 2 MiB; live stream was not truncated.]';
+const MAX_STREAMED_HISTORY_CONTENT_BYTES = MAX_STREAMED_HISTORY_BYTES - Buffer.byteLength(STREAMED_HISTORY_TRUNCATION_MARKER, 'utf8');
 
 export class LOCOAgent {
   private readonly providerManager: ProviderManager;
@@ -76,7 +78,7 @@ export class LOCOAgent {
         await addHistoryEntry(this.context, {
           id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
           role: 'agent',
-          text: response,
+          text: historyTruncated ? `${response}${STREAMED_HISTORY_TRUNCATION_MARKER}` : response,
           timestamp: Date.now()
         });
       } catch {
@@ -102,7 +104,9 @@ export class LOCOAgent {
 
     await this.jobQueue.enqueue(normalizedTask, async (queuedJob) => {
       const prompt = queuedJob.prompt ?? '';
-      let response = '';\n      let responseBytes = 0;
+      let response = '';
+      let responseBytes = 0;
+      let historyTruncated = false;
       try {
         await addHistoryEntry(this.context, {
           id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
@@ -119,7 +123,24 @@ export class LOCOAgent {
       const fullPrompt = this.composePrompt(queuedJob, plan, workspaceContext, fileText, shellStatus);
 
       await this.providerManager.generateStream(fullPrompt, chunk => {
-        response += chunk;
+        if (!historyTruncated) {
+          const chunkBytes = Buffer.from(chunk, 'utf8');
+          const remainingBytes = MAX_STREAMED_HISTORY_CONTENT_BYTES - responseBytes;
+          if (chunkBytes.length <= remainingBytes) {
+            response += chunk;
+            responseBytes += chunkBytes.length;
+          } else {
+            if (remainingBytes > 0) {
+              let prefix = chunkBytes.subarray(0, remainingBytes).toString('utf8');
+              while (Buffer.byteLength(prefix, 'utf8') > remainingBytes) {
+                prefix = prefix.slice(0, -1);
+              }
+              response += prefix;
+              responseBytes += Buffer.byteLength(prefix, 'utf8');
+            }
+            historyTruncated = true;
+          }
+        }
         onChunk(chunk);
       }, {
         complexity: queuedJob.complexity,
