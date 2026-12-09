@@ -339,3 +339,29 @@ Reviewed the current code change at `7548f707f4082e236d4123f82442f5f0090e013e`; 
 - No independent Windows-native review/approval is present. The probe evidence, when rerun, remains limited to the specified Windows Server/NTFS configurations and does not establish a universal user-mode NtCreateFile contract.
 
 Keep PR #184 draft/open. Required next gates: exact-head Rust Core Tests (including both Windows raw-status jobs), Contract Validation, live-base ancestry/resolved-tree reconciliation, and independent Windows-native review.
+
+
+## Exact-current-head review — PR #184 OBJ_DONT_REPARSE positive-handle controls — 2026-12-10
+
+Reviewed live PR #184 head `b0a7a7df8f663d785106836aa4f2e68010acdb99`, source blob `90614cca45b9e7130077e4a31695107f22b57da4` (1,664 lines), and current audit-document blob `298373279f963a9e9b7c911f092f17c4d4fa6cc3`. The PR's scoped source delta strengthens the test-only runtime probe; it does not change production acquisition or authorization behavior.
+
+### Source review result
+
+- Ordinary directory and ordinary file opens with `OBJ_DONT_REPARSE` must return NTSTATUS success and a non-null handle; the test now requires `Some(File)` rather than merely dropping an optional handle.
+- The fixture creates a real junction with Windows `cmd.exe mklink /J`, then independently confirms ordinary Win32 path resolution reaches the outside sentinel before native status values are interpreted.
+- Unflagged final-junction open must succeed and return a handle.
+- Unflagged intermediate-junction open must succeed, return a handle, and read the expected outside sentinel bytes.
+- Flagged final and intermediate opens must return exactly `STATUS_REPARSE_POINT_ENCOUNTERED` (`0xC000050B`) and no handle. This prevents an unrelated negative NTSTATUS from satisfying the test.
+- No new blocking defect was confirmed in this narrow test-only change. The probe's raw NTSTATUS result is useful runtime evidence for the tested environment, but it does not establish a universal user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` contract.
+
+### Exact-head CI and ancestry
+
+- Exact current head `b0a7a7df8f663d785106836aa4f2e68010acdb99`: pull_request, push and workflow_dispatch run lookups returned no runs; combined commit status has zero contexts. **Exact-head CI is UNVERIFIED**, not passed or failed. Prior green runs predate this source correction and are not attributed to this head.
+- The workflow includes `core/loco-core/**` in its pull-request path filter and has Windows Server 2022/2025 jobs that run the raw probe. No authorized workflow-dispatch action was available in this pass; no artificial source edit was made to force a run.
+- Declared base `test/macos-15-firmlink-matrix` SHA `5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0`: compare reports 15 ahead / 0 behind, merge base equal to declared base.
+- Live base branch now points to `6bce0058cf2caba55478c7d9c398c5cc1cc20e4f`: compare reports 15 ahead / 12 behind, diverged at `5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0`. GitHub reports PR `mergeable=false` / `dirty`. A Git-enabled unique-commit, ordered-parent and resolved-tree audit is required before any base change or integration.
+- Formal review history contains one owner-associated COMMENTED review; independent approvals: 0; inline review threads: 0.
+
+### Disposition
+
+**Scoped source review complete; validation and integration acceptance blocked.** Keep PR #184 open/draft. Obtain fresh exact-head Rust Core Tests and Contract Validation, inspect both Windows raw-status logs, reconcile the 12-commit live-base divergence in a Git-enabled checkout, and obtain independent Windows-native review. Keep the broader `NtCreateFile` / `OBJ_DONT_REPARSE` support-scope caveat explicit; this test does not resolve it. No production code, PR state, base ref or branch history was changed in this review.
