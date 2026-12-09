@@ -118,3 +118,9 @@ Added `scripts/macos-firmlink-record-probe-tests.c`, a synthetic, host-independe
 
 **Validation boundary:** the source and regression harness are committed, but this update has not yet passed exact-head macOS CI. The change improves diagnostic evidence integrity only. It does not resolve the `SF_FIRMLINK` / observed `SF_NOUNLINK` discrepancy, does not establish firmlink confinement, and does not authorize workspace reads. Issue #74 and independent native security review remain open.
 
+### Validation result — returned-flags diagnostic correction (2026-12-09)
+
+The implementation and synthetic harness passed exact-code-head Rust Core Tests run [#48341053741](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48341053741) on code head `4be4a30818c5b9f3bbf3601835525e6bce477b07`. Ubuntu, macOS and Windows jobs all completed successfully. The macOS job compiled both the native probe and the synthetic harness with `clang -Wall -Wextra -Werror`; the returned-flags present/omitted/truncated and descriptor-query continuation fixtures passed. The native metadata probe, sandbox capability check, nested APFS volume preparation, real mount-boundary test and detach/cleanup also passed.
+
+This validates the diagnostic parser/test change on the hosted macOS runner and the Rust matrix on this exact code head. It does not validate the documented `SF_FIRMLINK` semantics discrepancy, establish a general firmlink confinement guarantee, or replace independent native security review. The subsequent evidence-document update is documentation-only.
+
