@@ -9025,3 +9025,10 @@ Continued the queued PR #112 / `test/macos-15-firmlink-matrix` review after the 
 - No PRs merged/closed; no branches deleted.
 
 **Execution result:** PR #112's next scoped workflow review is complete and one fail-open Windows cleanup finding was posted and recorded in the branch security document and existing Coding Review row. Exact-head CI remains unavailable; ancestry and independent security review remain pending. Live inventory/register parity is 203/203 names, 0 missing/stale. **All branches reviewed: NO.**
+
+
+### PR #112 latest documentation-head validation recheck
+- After updating the branch security evidence, re-fetched PR #112: live head is `6bce0058cf2caba55478c7d9c398c5cc1cc20e4f`; PR remains open/draft, non-mergeable, and still records stale base SHA `1e143c...`.
+- Repeated exact-SHA pull_request and push workflow lookups on this latest head: **no workflow runs**. Commit status endpoint returns `state=pending`, `total_count=0`, no status contexts. This is not a pass. The commit only changes documentation, and earlier code/workflow head `74ee699...` also had no exact-head run.
+- Live base branch remains `96ec65f74c64974d1e1abbae10f4865d071e4111`; latest head compare remains 73 ahead / 3 behind, diverged at `1e143c564937b59c7b5cac301de1f840c43a911b`.
+- PR #112 stays blocked on the Windows mount-query finding, exact-head native CI for the code/workflow head, ancestry/resolved-tree reconciliation, the documented platform API caveats and independent native review.
