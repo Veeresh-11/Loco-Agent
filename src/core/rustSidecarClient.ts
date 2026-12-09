@@ -437,6 +437,11 @@ export class RustSidecarClient implements vscodeDisposable {
     this.pending = undefined;
     this.started = false;
     this.serverCapabilities.clear();
+    // A protocol-integrity failure invalidates the entire child session, even
+    // when no request is currently pending (for example, an unsolicited frame).
+    // terminate() clears the process reference before killing, so exit handlers
+    // and request-level cleanup can safely call it again.
+    void this.terminate();
   }
 
   private async terminate(): Promise<void> {
