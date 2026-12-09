@@ -459,3 +459,20 @@ The corrected Windows test source from commit `e78c1adda11b941a18b53d6fdb89bde6e
 ## PR #53 docs-inclusive head refresh — 2026-12-09
 
 The current PR head advanced to `cce272ffff95726d4926a95f9b61bdb744e79ed8` with a documentation-only commit (`docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`, +11 lines). Its parent source head is `c7e3412b33292c6081a1ce5b0014558b4cb4b97e`; the Windows adapter source blob `5bddfddb65b5c981582c1677e4e1d56e8f1eba99` and Rust Core Tests workflow blob `784645307ac77a95f4692e0c501280881f5bf81e` are unchanged. Exact current-head pull_request/push/workflow_dispatch lookups returned no runs and commit status is pending with zero contexts. Earlier source-head CI does not constitute exact docs-inclusive-head evidence. PR #53 remains draft/open and test-only/fail-closed; no merge, rebase or branch cleanup is authorized by this review.
+
+
+## PR #53 IOSB validation remediation — 2026-12-09
+
+### Source change
+- At source commit `52ea687316588cea9d5844cf30581b7b0874c4ce` (Windows adapter source blob `8f2036c0ced772d4748ea3ab7869d301dd8364d5`), both directory and final-file `NtCreateFile` paths now validate the native completion contract before accepting a handle.
+- For `FILE_OPEN`, acceptance requires function NTSTATUS `STATUS_SUCCESS`, `IO_STATUS_BLOCK.Status == STATUS_SUCCESS`, and `IO_STATUS_BLOCK.Information == FILE_OPENED`. Any inconsistent result fails closed. A non-null handle is transferred into an owned `File` before status/IOSB validation so a rejected completion closes the handle rather than leaking it.
+- Added a pure helper regression for the successful `FILE_OPENED` case, IOSB failure status, unexpected `FILE_CREATED` disposition, and failing function NTSTATUS.
+
+### Published API contract review
+- Microsoft Learn's user-mode [NtCreateFile](https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-ntcreatefile) page documents the `IO_STATUS_BLOCK.Information` completion values and identifies `NtCreateFile` as the user-mode equivalent of `ZwCreateFile`.
+- The general [OBJECT_ATTRIBUTES](https://learn.microsoft.com/en-us/windows/win32/api/ntdef/ns-ntdef-_object_attributes) page documents `OBJ_DONT_REPARSE` and its fail-on-reparse behavior. However, the function-specific `NtCreateFile` description of `OBJECT_ATTRIBUTES.Attributes` lists only zero or `OBJ_CASE_INSENSITIVE`. This leaves a documentation-scope ambiguity for the combination used by this user-mode adapter; do not state that the full combination is authoritatively guaranteed solely from the general structure page. Obtain authoritative Microsoft clarification or keep the feature bounded/test-only with explicit support policy.
+- Microsoft documentation describes the IOSB as the final completion status and information output, and the driver contract notes that `STATUS_FILE_LOCK_CONFLICT` can be returned in the function status or IOSB status. This supports validating both fields and the `FILE_OPEN` disposition; it does not by itself prove every filesystem/filter-driver behavior.
+
+### Validation and disposition
+- Exact-head pull_request workflow lookup for `52ea687...` currently returns no Rust Core Tests or Contract Validation runs and the commit status is pending with zero contexts. Do not claim CI success. Re-trigger or obtain exact-head Rust/Contract validation before considering this fix complete.
+- Independent Windows-native review remains absent; formal PR reviews and inline threads are empty. Best-effort metadata checks are not an atomic snapshot guarantee. PR #53 remains draft/open and the adapter remains test-only/fail-closed.
