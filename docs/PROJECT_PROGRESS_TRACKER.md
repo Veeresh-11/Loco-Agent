@@ -11339,3 +11339,11 @@ After committing the review records, re-fetched PR metadata. The current docs-in
 1. Review the next pending Windows path/reparse/mount-point test branch in the Coding Review register at its exact live head; refresh its unique source delta, inherited findings, CI and parent ancestry.
 2. Keep PR #51/#52/#53 Windows adapter stack blocked pending handle-bound NTFS admission, selected-mounted-folder rejection, real mounted-folder/rename tests, `NtCreateFile` / `OBJ_DONT_REPARSE` and IOSB/NTSTATUS independent review, exact-head CI and Git-enabled resolved-tree reconciliation.
 3. Continue the remaining 203-branch Coding Review register and perform the independent secondary audit only after primary implementation/security gates. **All branches reviewed: NO.**
+
+
+### Post-write verification — PR #47 design review and complete branch-head census — 2026-12-10
+
+- Re-fetched the design document and tracker after the writes; both appended review sections are present. Design document blob: `718365aac8759a21563ceba5f1b8604175a721c4`; tracker blob before this verification note: `1222e4f8481681883cddda493aa350f84c93d38e`.
+- The design-document review commit advanced PR #47 / branch `security/windows-root-handle-acquisition-gate` to documentation-inclusive head `43896f8af58805d012664ceefac3be8e0bb314e2`. The source/design delta reviewed remains docs-only; no runtime source changed. PR #47 remains open/draft/non-mergeable.
+- Re-fetched all three REST branch pages with commit objects: 100 + 100 + 3 = **203 live branch records / 203 unique branch names, each with a current head SHA**. This is a stronger inventory than the connector's names-only search result. It does not mean all 203 heads were source-reviewed or that the tracker register's SHA rows have all been reconciled in this turn.
+- **All branches reviewed: NO.** Exact-current-head review remains incomplete for many branches; the full secondary audit, exact-head CI and independent security reviews remain open. No PR merged/closed, no branch deleted, no rebase/force update or base change.
