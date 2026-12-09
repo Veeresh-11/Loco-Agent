@@ -201,3 +201,11 @@ The hosted-runner labels remain moving targets. These records improve reproducib
 - PR #72 still declares base SHA `dc5f51419261011d4971076693457bcec7562e17`, while current PR #71 head is `a46e384c0c890becd054d038fb1c68f29bd7c043`. Compare is **10 ahead / 4 behind**, diverged at `dc5f514...`; GitHub reports non-mergeable. The PR #72 branch is therefore not yet reconciled with the parent remediation history. Do not infer integration from the matching cleanup content; perform a Git-enabled unique-commit and resolved-tree audit before any history operation.
 - No formal review submissions or inline review threads exist. The author-authored discussion note is not independent approval. Independent Linux/native filesystem security review remains outstanding. Hosted CI evidence is specific to the recorded runner and ext4 fixture; it does not establish all kernel/filesystem/mount-namespace combinations or atomic snapshot semantics.
 - **Disposition:** scoped PR #72 source/workflow review completed; no new defect in the ext4 fixture/test was confirmed. The inherited cleanup defect was corrected in the branch, but new-head CI, parent ancestry reconciliation and independent review remain gates. Keep PR #72 draft/open; no merge/close/rebase/force-push/branch deletion.
+
+
+## PR #72 exact-current-head review refresh — 2026-12-09
+
+- Current head `ce8d99b9e6ad4cb8bc208d149aff45f4ccacfd9d` retains the 128 MiB ext4 loop-mount fixture, sentinel, distinct `st_dev` assertion and explicit adapter rejection test. `RESOLVE_NO_XDEV` remains the relevant descendant mount-boundary control.
+- The inherited bind-mount cleanup correction is present in the workflow: fail-visible unmount, fixture preservation on failure, mount recheck and post-removal assertions. Exact-head CI for this corrected workflow was not discoverable for commit `9c85efca6009bda67384f4647b7e3aa9e4fd0d9c` or current head; historical run #45342942931/#45342942935 predates it.
+- Against current PR #71 head `a46e384c0c890becd054d038fb1c68f29bd7c043`, PR #72 is 13 ahead / 4 behind, diverged at `dc5f51419261011d4971076693457bcec7562e17`; GitHub reports non-mergeable. Git-enabled resolved-tree/unique-commit audit is required before ancestry changes.
+- No formal reviews/inline threads or independent Linux-native review. Keep draft/open; exact-head CI and ancestry reconciliation remain mandatory.
