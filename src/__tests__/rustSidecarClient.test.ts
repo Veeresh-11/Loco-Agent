@@ -57,7 +57,7 @@ class FakeChild extends EventEmitter {
       const frame = this.mode === 'oversized' && request.messageType === 'evaluate'
         ? Buffer.concat([Buffer.alloc(12 * 1024 * 1024 + 1, 0x61), Buffer.from('\n')])
         : this.mode === 'duplicate-response' && request.messageType === 'evaluate'
-          ? Buffer.from(JSON.stringify({ protocolVersion, messageType: 'decision', requestId: request.requestId }) +
+          ? Buffer.from(JSON.stringify({ protocolVersion, messageType: 'decision', requestId: request.requestId }).slice(0, -1) +
               ',"requestId":"shadow"}\n')
           : Buffer.from(JSON.stringify(response) + '\n');
       this.stdout.write(frame);
