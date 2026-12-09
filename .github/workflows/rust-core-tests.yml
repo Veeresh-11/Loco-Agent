@@ -86,7 +86,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $workspace = Join-Path $env:RUNNER_TEMP 'loco-windows-workspace'
-          $mountpoint = (Join-Path $workspace 'mounted') + '\\'
+          $mountpoint = Join-Path $workspace 'mounted'
           $vhd = Join-Path $env:RUNNER_TEMP 'loco-ntfs-mount-test.vhdx'
           $attachScriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-attach.txt'
           $detachScriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-detach.txt'
