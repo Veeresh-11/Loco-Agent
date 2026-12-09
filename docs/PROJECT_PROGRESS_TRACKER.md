@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `2c128797f034fa21926941ccebcfb387e54bcaca` | Tracker self-row intentionally points to the immediately preceding canonical tracker commit. |
+| `docs/project-progress-tracker` | `1f73d3edc7bdc4e80d3df4c485d5c8ca41d71705` | Tracker self-row intentionally points to the immediately preceding canonical tracker commit. |
 
 **Last reconciled:** 2026-12-09  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4620,7 +4620,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `feat/rust-sidecar-stdio-server` | `4d70f8ee12c063347fbaa712c1c80d0371e00e4c` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `feat/safe-patch-preview-rollback` | `d75ddc50268f24665106c99eb5390a5dee0a442c` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `feat/typescript-rust-sidecar-client` | `a5a9744ab6c268a5b5ba02fe173592c6fcbbb0d8` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
-| `fix/approval-registration-generation-lifecycle` | `5970c6492bd0d89cdaf7931812891d754d6eb224` | PR #194 current head; registration-generation and revoke/EOF cleanup source review recorded; Rust Core Tests + Contract Validation passed on code/test head `adca3053909c0c3b05e52c1591e1df55698442a7`; current docs-only successor has no new CI; independent security review pending; draft/open Live SHA refreshed 2026-12-07; prior review/CI evidence does not automatically transfer; exact-head delta review pending. Live SHA refreshed 2026-12-09; prior source-review/CI evidence does not automatically transfer; exact-head unique-delta review and applicable CI/ancestry refresh pending. |
+| `fix/approval-registration-generation-lifecycle` | `6bba39b2e726b67d3002f0d90ab11b96b481dbe1` | **Current-head scoped lifecycle review refreshed 2026-12-09 (PR #194).** Source/test head `5970c6492bd0d89cdaf7931812891d754d6eb224`; current branch head `6bba39b2e726b67d3002f0d90ab11b96b481dbe1` adds review documentation. Rust-minted generation ID is internal; issue/consume/revoke resolve it from the live registry. Same-root re-registration test proves old/new challenges remain generation-bound. Revoke invalidates persistent rows before adapter removal; SQLite trigger test proves DELETE failure rolls back and handler retains adapter. EOF/shutdown invalidate registration-bound rows. Exact-head Rust Core Tests and Contract Validation passed; no TypeScript workflow claimed. PR #190 post-lock clock sampling, PR #193 pre-acquisition freshness and PR #196 raw parser remain absent from this component branch and must be preserved in #200 resolved tree. Formal reviews/threads: 0. Review comment #7542823034; design review appended to `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`. Keep draft/open pending full-stack reconciliation and independent security review. |
 | `fix/audit-event-contract-parity` | `464ef26e124f660a4a6dfb476caf71cb5c32c709` |  Scoped current-head Rust/schema/Python/workflow review complete at code head `68d32499cd14fea21fd93a4efd143625576ce19d`; no additional confirmed defect; exact-head Rust/Contract CI pending; ancestry 21 ahead / 4 behind; independent security review pending | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending. Live SHA refreshed 2026-12-09; prior source-review/CI evidence does not automatically transfer; exact-head unique-delta review and applicable CI/ancestry refresh pending. |
 | `fix/authority-action-pin-validation-checkout` | `25b3f3c503a1c0cadd39fd034363ab8ae160cdcb` | Scoped source review complete; exact-head CI green; independent review/stack integration pending Live SHA refreshed 2026-12-09; prior source-review/CI evidence does not automatically transfer; exact-head unique-delta review and applicable CI/ancestry refresh pending. |
 | `fix/canonical-proposal-id-validation` | `93804740750a37d364361691ff040afb49ab46cb` | Live head advanced from 33171e7eb3 to 93804740750a37d364361691ff040afb49ab46cb; pending exact-head unique-delta review, CI and ancestry refresh |
@@ -10516,3 +10516,32 @@ The canonical review register's latest full snapshot records 201 unique live bra
 3. Reconcile PR #196's declared parent against live PR #195 and preserve the #194 lifecycle contract in the final integration; run exact-head Rust, Contract and TypeScript CI.
 4. Continue PR #180 parent ancestry and per-component path-length policy/tests.
 5. Continue exact-current-head reviews for the remaining Coding Review register entries. **All branches reviewed: NO** until all 202 branches have evidence-backed current-head review and disposition.
+
+
+## Continuation — PR #194 registration-generation lifecycle current-head review — 2026-12-09
+
+### Repository-wide branch inventory
+
+- Re-fetched all three live GitHub branch pages: **202 live branches / 202 unique names**.
+- Reconciled the canonical Coding Review table: **202 rows / 202 unique names**, no missing or extra branch names.
+- **All branches reviewed: NO.** Branch registration is complete; current-head source review, unique-delta and ancestry disposition, applicable exact-head CI and independent security approval remain incomplete across the full register.
+- No PR merged/closed and no branch deleted.
+
+### PR #194 — Rust-owned registration-generation lifecycle
+
+- Re-fetched current PR head `5970c6492bd0d89cdaf7931812891d754d6eb224`; after the design-document review update, current branch head is `6bba39b2e726b67d3002f0d90ab11b96b481dbe1`.
+- Re-reviewed WorkspaceRegistry, v2.1 handler, ApprovalStore, same-root re-registration regression, revoke failure injection and EOF cleanup test.
+- Confirmed: separate Rust-minted 256-bit registration generation per registration; challenge issue/consume/revoke bind to the internal ID resolved from the live wire handle; same-root old/new registrations remain distinct; old challenge fails on new registration and succeeds only against old live registration; revoke deletes registration-bound challenge rows before removing the adapter; a SQLite trigger deterministically forces DELETE failure and proves rollback preserves the challenge/deadline; EOF and graceful shutdown transactionally invalidate registration-bound challenge rows before dropping registry/store.
+- Cleanup commits persisted deletion before pruning the process-global monotonic deadline map. A poisoned mutex can cause cleanup to report failure after persisted rows have already been deleted; this is fail-closed for challenge use with an availability caveat. The handler is sequential; no concurrent revoke/consume atomicity is claimed.
+- Exact current source/test head `5970c6492bd0d89cdaf7931812891d754d6eb224`: Rust Core Tests and Contract Validation workflow lookups returned completed/success. No TypeScript workflow is claimed for this Rust-only lifecycle change.
+- **Cross-stack blockers:** PR #190 post-lock clock sampling, PR #193 pre-acquisition snapshot freshness and PR #196 duplicate-aware raw-frame parsing are absent from this branch. They must all be preserved in the resolved #200 tree.
+- PR #194 is open/draft and mergeable against its declared base only. Formal review submissions: 0; inline review threads: 0; no independent security approval.
+- Review comment posted: [PR #194 review #7542823034](https://github.com/Veeresh-11/Loco-Agent/pull/194#issuecomment-7542823034). The current-head result was appended to `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on the PR #194 branch.
+- **Disposition:** generation-binding and fail-closed revoke/EOF/shutdown lifecycle are scoped-reviewed and exact-head Rust/Contract CI-validated. PR #194 remains a component branch, not an integration-complete approval stack. Keep draft/open pending #190/#193/#196 reconciliation and independent security review.
+
+### Next execution order
+
+1. Resolve PR #200's missing #190 post-lock and #193 pre-acquisition source/test deltas in a Git-enabled checkout; retain #194 generation binding and revoke/EOF/shutdown semantics plus #195 fail-stop and #196 parser behavior.
+2. Run exact-head Rust Core Tests, Contract Validation and TypeScript CI on the final #200 resolved tree, then obtain formal independent security review.
+3. Continue exact-current-head reviews for the remaining Coding Review register rows; record current SHA, unique delta, inherited findings, ancestry and CI for each.
+4. Keep **All branches reviewed: NO** until all 202 branches have evidence-backed review and disposition.
