@@ -301,16 +301,30 @@ jobs:
         if: always() && runner.os == 'Linux'
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           workspace="$RUNNER_TEMP/loco-linux-workspace"
           mountpoint="$workspace/mounted"
+          external="$RUNNER_TEMP/loco-linux-external"
+
           if mountpoint -q "$mountpoint"; then
-            sudo umount "$mountpoint"
+            if ! sudo umount -- "$mountpoint"; then
+              echo "::error::Failed to unmount the Linux bind-mount fixture; preserving both fixture directories."
+              findmnt --target "$mountpoint" || true
+              mount || true
+              exit 1
+            fi
           fi
-          if ! mountpoint -q "$mountpoint"; then
-            rm -rf "$workspace" "$RUNNER_TEMP/loco-linux-external"
+
+          if mountpoint -q "$mountpoint"; then
+            echo "::error::The Linux bind mount remains attached after the unmount attempt; refusing fixture deletion."
+            findmnt --target "$mountpoint" || true
+            mount || true
+            exit 1
           fi
-          exit 0
+
+          rm -rf -- "$workspace" "$external"
+          test ! -e "$workspace" || { echo "::error::Workspace fixture remains after cleanup."; exit 1; }
+          test ! -e "$external" || { echo "::error::External fixture remains after cleanup."; exit 1; }
       - name: Verify distinct Linux filesystem mount boundary
         if: runner.os == 'Linux'
         run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_distinct_filesystem_mount_crossing
