@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://loco-agent.dev/contracts/authority-protocol-v2-capture-request.schema.json",
   "title": "LOCO Authority Protocol v2 captureWorkspaceFile request",
-  "description": "Strict v2.0 capture request. relativePath has a normative UTF-8 encoded byte ceiling of 4096 bytes; maxLength is a character-level guard only, and implementations MUST enforce the byte ceiling before native path processing.",
+  "description": "Strict v2.0 capture request. relativePath has a normative UTF-8 encoded byte ceiling of 4096 bytes and a per-component UTF-8 byte ceiling of 255 bytes; maxLength is a character-level guard only, and implementations MUST enforce both byte ceilings before native path processing.",
   "type": "object",
   "additionalProperties": false,
   "required": ["protocolVersion", "messageType", "requestId", "workspaceHandle", "relativePath", "maxBytes"],
