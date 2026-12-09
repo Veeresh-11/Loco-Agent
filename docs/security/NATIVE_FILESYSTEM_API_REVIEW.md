@@ -160,3 +160,17 @@ Reviewed PR #69 head `63d7392d014630044312ccd6297a40cfab3d3407`, including the c
 - No formal review submissions or inline review threads exist. Independent macOS-native security review remains absent.
 - The distinct-volume test proves only the `st_dev` boundary for a separate APFS sparse-image mount. It does not prove firmlink semantics or same-volume rename-out confinement. **Critical F-10 remains unresolved**; this PR does not close the retained-descriptor ancestry race. Keep macOS security-sensitive capture blocked until F-10 is fixed or the feature is disabled.
 - **Disposition:** scoped source review complete with no new direct defect confirmed in the nested-volume fixture or cleanup logic; exact-head CI, current-parent ancestry/resolved-tree review, F-10 and independent native review remain blockers. Keep PR #69 draft/open. No merge, close, rebase, force update or branch deletion.
+
+
+## Exact-current-head review refresh — PR #69 nested APFS fixture — 2026-12-09
+
+Reviewed PR #69 current head `73541ba0c9f9a5e871924198d4d78f8f750aa6de`, including the complete four-file diff, workflow blob `cb43e701cafefbd9d6c02c2cdf14a82e0664d3c2`, macOS adapter source blob `8fc1b2e6476462360db92f3bc02b69381fa6c0b8`, and existing supporting review material.
+
+- The explicitly invoked ignored native test requires the workflow-provided workspace path, verifies both workspace and nested volume report APFS, verifies their device IDs differ, writes a sentinel on the mounted volume, and requires workspace-relative adapter capture to fail with `AcquisitionFailed`.
+- Teardown was statically reviewed: strict shell mode; mount-table check; checked detach; failure diagnostics and preservation of the image on detach failure; second mount-table check; refusal to remove fixtures while mounted; removal only after absence; and backing-image absence verification. No new direct defect was confirmed in the scoped fixture/cleanup code.
+- Exact-head Rust Core Tests / Contract Validation were not found for PR head `73541ba...`; pull-request and push run lookups returned no runs, and combined commit status returned zero contexts. **No exact-head CI pass is claimed.**
+- Current parent PR #68 head is `3df123aff0aa331c0ad454f40380ef876986d2e2`; compare is 13 ahead / 7 behind, diverged at `b15e48ec836b7713e90d461f00d2010544265d44`; GitHub reports non-mergeable. Git-enabled unique-commit and resolved-tree reconciliation is required before integration.
+- Formal reviews and inline threads are absent. Independent macOS-native security review remains required.
+- This separate-volume test does not prove firmlink semantics or same-volume rename-out confinement. **Critical F-10 remains unresolved:** a retained descriptor plus `O_NOFOLLOW`/same-device checks does not by itself establish continued ancestry beneath the root after a same-volume rename. Keep security-sensitive macOS capture unavailable until a race-resistant guarantee is demonstrated or the capability is disabled.
+
+**Disposition:** scoped source review complete with no new direct defect confirmed; exact-head CI, parent ancestry/resolved-tree audit, F-10 remediation and independent native review remain blockers. PR #69 stays draft/open. No merge, close, rebase, force update or branch deletion.
