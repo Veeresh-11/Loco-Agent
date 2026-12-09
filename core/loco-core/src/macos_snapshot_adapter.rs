@@ -538,7 +538,7 @@ mod tests {
     },
    );
   }
-  buffer[path_offset..].copy_from_slice(path);
+  buffer[path_offset..path_offset + path.len()].copy_from_slice(path);
   buffer
  }
  fn synthetic_bulk_entry_record(
