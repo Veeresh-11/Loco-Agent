@@ -284,3 +284,8 @@ The four design blockers remain:
 Current live PR #197 parent head is 1f59c981e6db79f1128f860338f1a4d0a8e6d434. This design branch at 3f2b751c0159c69e9cc1d91992a94f6e191d789d is 8 ahead / 15 behind and diverged at merge base 5120d7de0354537ae329b0b4645160fdb18e9d9d; GitHub reports mergeable=false. Formal review submissions and inline threads remain empty. No policy-owner or independent security approval is present.
 
 **Disposition:** design-only, implementation blocked. Do not select TTL/time trust, connect the timestamp DTO to the live handler, or treat any decision as a replayable execution capability until all four decisions are recorded and independently reviewed.
+
+
+### Mergeability metadata correction — 2026-12-09
+
+After the documentation-only refresh, GitHub PR metadata currently reports mergeable=true for PR #198 against its declared base integration/security-decision-contract-resolved at 5120d7de0354537ae329b0b4645160fdb18e9d9d. This does not make it current-parent aligned: comparing latest PR #198 head dfd9833b81c562ca0c94ffde86039cd745660322 with the updated live PR #197 head 1f59c981e6db79f1128f860338f1a4d0a8e6d434 remains 9 ahead / 15 behind and diverged at that same merge base. Treat the declared-base mergeable flag and live-parent ancestry as separate facts; reconcile the live parent before any integration.
