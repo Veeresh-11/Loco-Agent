@@ -416,16 +416,24 @@ jobs:
           workspace="$RUNNER_TEMP/loco-apfs-workspace"
           mountpoint="$workspace/mounted"
           image="$RUNNER_TEMP/loco-apfs-mount-test.sparseimage"
-          if mount | grep -F " on $mountpoint (" >/dev/null; then
+          mount_table="$(mount)" || {
+            echo "::error::Unable to inspect the mount table; preserving the APFS workspace and image." >&2
+            exit 1
+          }
+          if [[ "$mount_table" == *" on $mountpoint ("* ]]; then
             if ! sudo hdiutil detach -force "$mountpoint"; then
               echo "::error::Failed to detach the nested APFS fixture; preserving workspace and image." >&2
-              mount | grep -F " on $mountpoint (" || true
+              mount || true
               exit 1
             fi
           fi
-          if mount | grep -F " on $mountpoint (" >/dev/null; then
+          mount_table="$(mount)" || {
+            echo "::error::Unable to re-check the mount table after detach; preserving the APFS workspace and image." >&2
+            exit 1
+          }
+          if [[ "$mount_table" == *" on $mountpoint ("* ]]; then
             echo "::error::Nested APFS volume remains mounted; refusing fixture deletion." >&2
-            mount | grep -F " on $mountpoint (" || true
+            printf '%s\n' "$mount_table" >&2
             exit 1
           fi
           if [ -d "$mountpoint" ]; then rmdir "$mountpoint"; fi
