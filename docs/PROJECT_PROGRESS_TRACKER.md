@@ -10093,3 +10093,29 @@ Execution result: PR #184 positive-control handle assertion gap fixed and docume
 - Code/test head 6959f8606f29d9095fb7d3fb5909aadf75444d3e; docs-only successor/current PR head 86da836e5b31a467e37ef13c5516a9e5288b0d3a. Exact-head workflow lookup for the code/test head returned no pull_request or push runs and no commit statuses. No test pass is claimed.
 - PR #196 remains open/draft and divergent from live PR #195. Current compare: 36 ahead / 8 behind, merge base 7293cbf8f31137babd39ba4d9be76e8d406d1e28; no independent review. Keep parser/schema work pending exact CI and resolved-stack audit.
 
+
+
+## Continuation — Windows root-handle prototype current-head review — 2026-12-09
+
+### PR #52 — current source and validation disposition
+
+- Re-fetched live PR #52. Current head is `undefined`; the PR remains open/draft. The source review already recorded in the branch security note covers the Windows root and relative-directory-handle prototype. Review history contains only an author-associated COMMENT review, with no independent reviewer approval and no inline review threads.
+- Current implementation boundary: `GetVolumeInformationByHandleW` queries the opened root/descendant handles and permits NTFS only; `NtCreateFile` opens one validated component against a retained parent handle using `OBJ_DONT_REPARSE`, followed by reparse/type/volume checks. Descendant handles deny delete sharing. The Windows workflow provisions a secondary NTFS VHDX and runs the selected-mounted-folder-root rejection test with detach/cleanup.
+- Exact-head validation: Contract Validation [#47815763006](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815763006) passed. Rust Core Tests [#47815763306](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815763306) did **not** pass as a complete matrix: Ubuntu and Windows succeeded, but macOS was cancelled. Windows VHDX setup, selected-mounted-root test, and detach/cleanup succeeded. Do not label the cross-platform matrix green.
+- Formal GitHub review history: one author-associated COMMENT review; no independent approval and no inline review threads. This does not satisfy the independent Windows-native review gate.
+
+### Findings and acceptance gates retained
+
+1. **High assurance — native ABI/architecture boundary:** the implementation contains hand-written `repr(C)` declarations for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, and `IO_STATUS_BLOCK`, plus a hand-declared `NtCreateFile` signature. This PR's tree still lacks local compile-time size/alignment/offset assertions and an explicit architecture gate. Restrict the supported target to the tested Windows x64 configuration and add assertions or use independently reviewed SDK-backed declarations before accepting the FFI.
+2. **Medium — `IO_STATUS_BLOCK` result contract:** the code initializes/populates the block but consumes only the returned NTSTATUS and handle; `Status` and `Information` are not validated or explicitly justified. Define the expected `FILE_OPEN` result contract, check the IOSB consistently with NTSTATUS, and exercise unexpected/inconsistent outcomes via an injectable wrapper where practical. This is an unresolved native-contract gate, not a proven exploit.
+3. **Independent review:** obtain a reviewer other than the implementation author for structure layout, calling convention/signature, NTSTATUS/IOSB semantics, `OwnedHandle` conversion/close ownership, and the declared x64 support boundary.
+4. **Capability scope:** this is root/directory-handle groundwork, not a `WorkspaceSnapshotAdapter`; there is no final-file open/read, byte bound, digest, before/after mutation check, or snapshot construction. Windows workspace capture remains unavailable from this PR alone.
+5. **Evidence scope:** evidence is limited to the tested hosted Windows runner and NTFS VHDX fixture. Do not infer Windows ARM64/x86, other Windows releases, ReFS/FAT/exFAT, network/removable media, or arbitrary filesystem filter-driver support.
+
+**Disposition:** scoped source review refreshed; acceptance remains blocked by the incomplete Rust matrix, ABI/IOSB gates, independent native review, and missing snapshot capability. Keep PR #52 open/draft. No merge, close, branch deletion, or privilege promotion.
+
+### Repository-wide coding review inventory
+
+The latest canonical tracker section records 201 live branches / 201 unique names in its last full paginated snapshot, with zero missing/stale names in that snapshot. **All branches reviewed: NO.** Inventory coverage is not exact-current-head code review; every branch still requires current SHA/diff/ancestry/PR/CI/finding disposition, and independent approval where security-sensitive. Refresh the paginated live inventory again before final cleanup; do not carry forward historical counts as current without a new census.
+
+**Next review slice:** after #52, continue the Windows native implementation dependency chain with the next code-bearing descendant (PR #53 bounded snapshot adapter), explicitly checking whether it resolves final-file acquisition, size enforcement, digest/mutation checks, and whether it inherits/fixes #52's ABI and filesystem-admission gates. Keep downstream capture disabled until those requirements are demonstrated.
