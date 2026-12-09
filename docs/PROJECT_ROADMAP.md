@@ -2516,7 +2516,7 @@ The review/status commits advanced the PR heads after the code/design review:
 | `ci/lock-authority-cargo-dependencies` | `1fbbf40d7f5d02f1c12543664bfda77067c3a44e` | #153 (open, head match) | REVIEWED — superseded; lockfile/locked-build delta already ported to #187; legacy validator/ancestry block standalone merge |
 | `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | #113 (closed, PR head differs) | SCOPED REVIEW COMPLETE — nine-runner matrix verified; cleanup remediation #185 green; Windows contract gap remains |
 | `ci/pin-authority-workflow-actions` | `b2f839cd8d3a27a324955797de896258f085b3a2` | #143 (open, head match) | SCOPED REVIEW COMPLETE — 14 action refs pinned; moving stable/path-trigger gaps and current-head cancellation remain |
-| `ci/pin-rust-toolchain-version` | `b30294c31d0dbae5a81ae946ef3c0f956ed3b836` | #152 (open, head match) | PENDING — exact-current-head source/delta review |
+| `ci/pin-rust-toolchain-version` | `b30294c31d0dbae5a81ae946ef3c0f956ed3b836` | #152 (open, head match) | REVIEWED — superseded; compiler pin preserved in #187; stale validator/lockfile ancestry blocks standalone integration |
 | `ci/pin-rust-toolchain-version-reconciled` | `5c2c149e5f24d85842315ee63ce4bd36f1e8de94` | #187 (open, head match) | PENDING — exact-current-head source/delta review |
 | `ci/rust-core-tests` | `3df285889d0cb4215c614fd13bf60d69314bac76` | #14 (open, head match) | PENDING — exact-current-head source/delta review |
 | `ci/ubuntu-version-matrix` | `5b981fd4cd91c636dc8a8720ed593b5e2b6671f6` | #115 (closed, PR head differs) | PENDING — exact-current-head source/delta review |
@@ -2875,3 +2875,16 @@ The review/status commits advanced the PR heads after the code/design review:
 ### Updated branch-review totals after PR #143 review
 - Live inventory: **203 total branches** including `main`; **202 non-main feature branches**.
 - **All branches reviewed: NO.** **189 branches remain pending** exact-current-head branch review; **1 branch is partially reviewed** (`build/authority-native-artifact-matrix`); **12 branches have scoped exact-head reviews recorded** (`architecture/polyglot-foundation`, `architecture/action-contracts`, `ci/automated-quality-gates`, `ci/enforce-immutable-authority-action-pins`, `ci/harden-rust-core-tests-workflow`, `ci/lock-authority-cargo-dependencies`, `ci/native-filesystem-platform-matrix`, `ci/pin-authority-workflow-actions`, `fix/authority-action-pin-validation-checkout`, `fix/native-filesystem-fixture-cleanup`, `fix/snapshot-pre-acquisition-freshness`, `integration/v21-approval-snapshot-freshness`). Review progress is not independent approval or security acceptance.
+
+
+## Branch review continuation — PR #152 Rust compiler pin supersession (2026-12-09)
+
+- Re-fetched PR #152 at exact branch head `b30294c31d0dbae5a81ae946ef3c0f956ed3b836`. Its workflow code head remains `d2a574aaf3446a092c2106a082cbf166ea6c963a`; later commit is documentation-only.
+- Re-reviewed the unique workflow change: immutable `dtolnay/rust-toolchain` action receives explicit `toolchain: 1.100.0`. Exact code-head Authority Native Artifact Builds [#45592636656](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45592636656) passed all four native targets, VSIX packaging/archive membership and uploads. Trusted-main attestation was skipped on the PR event.
+- No defect found in the isolated compiler-pin line. However, PR #152 is superseded: it is based on old PR #145 head `e439dd86ae40aed01cf348bc32bc051bef7a74f6`, retains the line-oriented action-pin regex instead of the current YAML-aware validator, and does not contain the Cargo.lock / `cargo build --locked` changes. These are preserved in newer PR #187.
+- PR #152 current branch comparison against live PR #143 parent is 6 ahead / 5 behind and diverged at `ec744f4ca9a7ea4dad6c72b15b702c9eb7d08206`. Keep open/draft until secondary audit; do not merge as-is. Current-head review comment posted. No independent approval or trusted-main provenance verification.
+- Register row updated from PENDING to REVIEWED — SUPERSEDED.
+
+### Updated branch-review totals after PR #152 review
+- Live inventory: **203 total branches** including `main`; **202 non-main feature branches**.
+- **All branches reviewed: NO.** **188 branches remain pending** exact-current-head branch review; **1 branch is partially reviewed** (`build/authority-native-artifact-matrix`); **13 branches have scoped exact-head reviews recorded** (`architecture/polyglot-foundation`, `architecture/action-contracts`, `ci/automated-quality-gates`, `ci/enforce-immutable-authority-action-pins`, `ci/harden-rust-core-tests-workflow`, `ci/lock-authority-cargo-dependencies`, `ci/native-filesystem-platform-matrix`, `ci/pin-authority-workflow-actions`, `ci/pin-rust-toolchain-version`, `fix/authority-action-pin-validation-checkout`, `fix/native-filesystem-fixture-cleanup`, `fix/snapshot-pre-acquisition-freshness`, `integration/v21-approval-snapshot-freshness`). Review progress is not independent approval or security acceptance.
