@@ -381,3 +381,11 @@ The PR #61 source-level review and its follow-up implementation stack (#62–#72
 6. Independent security review before changing the draft/merge state of the snapshot stack.
 
 **Status:** priority 2 is materially advanced by implementation and native hosted-runner tests, but remains partially complete pending the SDK/version matrix and independent review. The exact-head evidence above must not be described as universal filesystem certification.
+
+## PR #72 current-head review — 2026-12-09
+
+- The distinct ext4 loop-mount fixture is a genuine different-device mount: the test compares workspace/mountpoint `st_dev`, validates a mounted sentinel, and asserts `LinuxWorkspaceSnapshotAdapter::capture` fails closed. The adapter's `openat2` descendant flags include `RESOLVE_NO_XDEV`; no pathname fallback is introduced.
+- Exact implementation head `a816d32c01b9bc910d0345f7648b74e823299e69` passed Rust Core Tests [#45342942931](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45342942931) and Contract Validation [#45342942935](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45342942935). Ubuntu job `138270635278` explicitly passed both same-device bind and distinct-device ext4 fixture setup, boundary tests and cleanup. The matrix's APFS and NTFS platform fixtures also passed.
+- Review identified that this branch still carried PR #71's earlier fail-open bind cleanup. Corrected it on PR #72 in commit `9c85efca6009bda67384f4647b7e3aa9e4fd0d9c`: cleanup now fails visibly on unmount errors, preserves fixture paths until unmounted, verifies the mount is absent, then removes and asserts fixture paths. Exact-head CI for this correction is pending.
+- **Dependency blocker:** PR #72 base SHA `dc5f51419261011d4971076693457bcec7562e17` is behind current PR #71 head `a46e384c0c890becd054d038fb1c68f29bd7c043`; compare is 10 ahead / 4 behind, diverged at `dc5f514...`, GitHub non-mergeable. Git-enabled unique-commit/resolved-tree audit required before ancestry changes.
+- No formal review submissions/inline threads; independent Linux-native review remains pending. Keep PR #72 draft/open. No merge, close, rebase, force update or branch deletion.
