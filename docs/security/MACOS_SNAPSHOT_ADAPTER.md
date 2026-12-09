@@ -107,3 +107,8 @@ PR #107 contains the 766-byte name bound, 4-byte attrreference/payload alignment
 - PR #108 remains open/draft and non-mergeable. Compare against its current PR #107 base is diverged (10 commits ahead / 25 behind, merge base `fd586e2dacbd978fc95f5ea27f34e578013c3fbe`). The branch's previous direct-preflight evidence remains scoped; this does not prove an atomic no-open/no-read property. Issue #74 and independent macOS-native security review remain unresolved.
 
 Disposition: the two observed macOS test failures have targeted source/test corrections committed, and the nested C parser's name-bound/alignment weaknesses have synthetic coverage. Wait for exact-head Rust Core Tests and Contract Validation; inspect the macOS job logs before marking the corrections validated. Keep PR #108 draft/open and do not merge or retarget the diverged dependency stack without a Git-enabled resolved-tree audit.
+
+
+### Final-record fixture correction follow-up
+- The initial NUL-literal correction exposed a second fixture issue: truncating four bytes from a padded record with only one byte of trailing padding also truncated the path payload. Corrected the synthetic final record to use an eight-byte `/Longer\0` path payload, so the padded record has four trailing padding bytes and the test removes padding only. Dependency branch commit: `6594a8ce7e0d049bc94cb36beeb9d66c7a8bd935`.
+- This later correction is on the current PR #107 base branch; PR #108's recorded base SHA and merge ref may still be stale. The current PR #108 mergeability remains false and the branch is diverged. A Git-enabled resolved-tree reconciliation and a fresh PR event CI run are still required before claiming this final fixture passes.
