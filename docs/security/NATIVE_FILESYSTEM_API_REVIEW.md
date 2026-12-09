@@ -180,3 +180,14 @@ The gate remains limited to x86_64 Windows. It does not establish x86/ARM64 supp
 - Inherited cross-platform findings remain in force, including the macOS same-volume intermediate-directory rename-out confinement issue recorded as F-10. This PR's ABI gate does not remediate that finding.
 
 **Disposition:** scoped ABI-gate review complete; PR #64 remains draft/open and unaccepted pending independent native review, current parent-stack reconciliation and full platform security gates. No source change, merge, close, rebase, retarget or branch deletion was made in this review.
+
+
+## PR #64 exact-live-head scoped review — Windows x64 FFI layout gate — 2026-12-09
+
+- Re-fetched PR #64 at source head `ed3044526d0cb3ca3008361080ed807ec771112f`, declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`; the PR is open/draft and GitHub reports `mergeable=false`.
+- Reviewed the complete unique three-file PR diff. The only unique Rust source delta is the 53-line Windows x86_64-only compile gate and adjacent compile-time size/alignment/offset assertions for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`. The other two files update the development roadmap and this review record.
+- The x64 layouts are internally consistent with the declared pointer-sized `repr(C)` fields. Non-x86_64 Windows targets fail compilation. **No defect was confirmed in this scoped ABI-gate delta.** This is not a full audit of the inherited Windows adapter or proof of all SDK versions.
+- Exact-head Rust Core Tests lookups for both `pull_request` and `push` events returned no runs for `ed3044526d0cb3ca3008361080ed807ec771112f`; Contract Validation likewise has no exact-head evidence. Earlier successful runs belong to older source heads and are not attributed to this SHA.
+- Declared-base comparison is 11 ahead / 0 behind, with merge base equal to the declared base. This REST comparison does not replace a Git-enabled unique-commit/resolved-tree audit. GitHub reports non-mergeable.
+- Formal review submissions: 0; inline review threads: 0. Independent Windows SDK/FFI review remains absent. The ABI gate does not resolve `NtCreateFile` parameter semantics, IOSB/NTSTATUS behavior, `OBJ_DONT_REPARSE` runtime/support scope, handle ownership, or the separate PR #53 documentation-contract ambiguity. Windows support remains x86_64 only; x86/ARM64 are unsupported.
+- **Disposition:** scoped source review complete with no new defect confirmed; exact-head CI, independent native review and Git-enabled ancestry/resolved-tree audit remain pending. Keep PR #64 draft/open. No merge, close, rebase, retarget or branch deletion.
