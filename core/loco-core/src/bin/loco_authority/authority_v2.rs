@@ -168,6 +168,9 @@ impl<'de> Visitor<'de> for DuplicateKeyVisitor {
 fn parse_frame_value(frame: &[u8]) -> Result<Value, String> {
     let text = std::str::from_utf8(frame).map_err(|_| "frame is not UTF-8".to_string())?;
     let mut deserializer = serde_json::Deserializer::from_str(text);
+    // The custom visitor enforces the 128-level limit itself. Disable serde_json's
+    // independent recursion ceiling so the declared exact boundary is consistent.
+    deserializer.disable_recursion_limit();
     DuplicateKeySeed {
         depth: 0,
         total_members: Rc::new(Cell::new(0)),
@@ -176,7 +179,15 @@ fn parse_frame_value(frame: &[u8]) -> Result<Value, String> {
         .deserialize(&mut deserializer)
         .map_err(|error| error.to_string())?;
     deserializer.end().map_err(|error| error.to_string())?;
-    serde_json::from_str(text).map_err(|error| error.to_string())
+
+    // The raw visitor has already rejected nesting above MAX_JSON_NESTING, so
+    // materialization can use the same bounded input without a second lower limit.
+    let mut value_deserializer = serde_json::Deserializer::from_str(text);
+    value_deserializer.disable_recursion_limit();
+    let value = Value::deserialize(&mut value_deserializer)
+        .map_err(|error| error.to_string())?;
+    value_deserializer.end().map_err(|error| error.to_string())?;
+    Ok(value)
 }
 
 #[derive(Deserialize)]
