@@ -1212,7 +1212,10 @@ mod tests {
         let action = sample_action();
         let clock: Arc<dyn ApprovalClock> = Arc::new(TestClock::new(499));
         let mut issuer = ApprovalStore::initialize(Connection::open(&database).unwrap(), clock.clone()).unwrap();
-        let challenge = issue(&mut issuer, &action, 1).unwrap();
+        // TestClock instances use independent synthetic monotonic timelines.
+        // Keep this deadline beyond the 30-second fake-clock advances used by
+        // other freshness tests sharing the process-global deadline map.
+        let challenge = issue(&mut issuer, &action, 120).unwrap();
         let first = ApprovalStore::initialize(Connection::open(&database).unwrap(), clock.clone()).unwrap();
         let second = ApprovalStore::initialize(Connection::open(&database).unwrap(), clock).unwrap();
         let barrier = Arc::new(Barrier::new(3));
