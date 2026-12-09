@@ -607,6 +607,17 @@ mod raw_frame_parser_tests {
     }
 
     #[test]
+    fn shared_protocol_hello_fixtures_deserialize_with_rust_dtos() {
+        let v20 = include_str!("../../../../../contracts/examples/sidecar-stdio-v2.0.hello.json");
+        let request: HelloRequestV2 = serde_json::from_str(v20).expect("v2.0 fixture DTO");
+        assert!(request.validate().is_ok());
+
+        let v21 = include_str!("../../../../../contracts/examples/sidecar-stdio-v2.1.hello.json");
+        let request: HelloRequestV21 = serde_json::from_str(v21).expect("v2.1 fixture DTO");
+        assert!(request.validate().is_ok());
+    }
+
+    #[test]
     fn rejects_duplicate_and_escaped_equivalent_keys_before_value_materialization() {
         assert!(parse_frame_value(br#"{"requestId":"a","requestId":"b"}"#).is_err());
         assert!(parse_frame_value(br#"{"requestId":"a","request\u0049d":"b"}"#).is_err());
