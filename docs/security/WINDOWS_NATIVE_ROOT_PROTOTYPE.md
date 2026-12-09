@@ -237,3 +237,31 @@ Reviewed PR #52 at exact current head `7f0ad725738c4e960a3e6d41f58e72baa3c4dfa4`
 
 ### Disposition
 The source review and exact-head CI gates are complete for this scoped prototype, but security acceptance remains blocked by ABI/IOSB proof and independent review. Keep PR #52 open/draft. Do not merge, enable Windows snapshot capture, or treat the green CI as security approval. PR #53 remains the separate downstream snapshot workstream.
+
+
+## Exact-current-head review refresh — PR #52 — 2026-12-10
+
+Reviewed the live PR #52 head `4147eddd19641e8bfa5843db61f22fd6ef9eecfa`. The Windows implementation blob remains `8d25d5e3d398f6f5179ed56a92f08df5a173e3b7` (818 lines); the Rust Core Tests workflow blob is `542773779170ce784500691139f56a4ebc914abe`. The source and workflow blobs match the previously inspected implementation; this refresh confirms their exact current-head identity and validation rather than claiming a new source change.
+
+### Current-head source and workflow findings
+
+- The root is opened from a syntactically validated volume-GUID path, retained as an owned handle, and checked for directory/reparse metadata plus handle-bound NTFS filesystem identity.
+- Descendants are opened one validated component at a time with `NtCreateFile`, `OBJECT_ATTRIBUTES.RootDirectory` set to the retained parent handle, `OBJ_DONT_REPARSE`, and post-open directory/reparse/volume checks. Descendant handles omit delete sharing.
+- The implementation still uses hand-written `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK` and `NtCreateFile` declarations. This branch has no local compile-time size/alignment/offset assertions or explicit architecture gate. Do not infer that a separate ABI-probe branch validates these declarations unless the reviewed definitions and assertions are actually integrated into this tree.
+- `IO_STATUS_BLOCK.Status` and `Information` are populated but not inspected. The expected `FILE_OPEN` result contract and relationship to the returned NTSTATUS remain to be documented and validated fail-closed.
+- Root acquisition uses path-based `GetDriveTypeW` only as a preliminary fixed-volume filter; the actual filesystem allowlist is subsequently checked against the retained root and descendant handles with `GetVolumeInformationByHandleW`. Do not describe the preliminary drive-type check as handle-bound evidence.
+- Directory identity still uses `BY_HANDLE_FILE_INFORMATION` and its 64-bit file index in this prototype. Reconcile this diagnostic identity representation with the later full `FILE_ID_INFO` identity contract before composing it with the bounded snapshot adapter; do not assume the separate file-ID branch is inherited by this PR's tree.
+- This remains directory-root/traversal code only. It does not open/read final files, enforce read bounds, hash content, compare file metadata before/after capture, or construct a `WorkspaceSnapshot`.
+
+### Exact-head validation and repository state
+
+- Current PR head: `4147eddd19641e8bfa5843db61f22fd6ef9eecfa`; source blob and workflow blob are recorded above.
+- Rust Core Tests [#48247971424](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48247971424): exact-head run succeeded. Ubuntu and macOS core-test jobs passed; the Windows job passed fixture preparation, core tests, selected-mounted-folder-root rejection, and VHDX detach/cleanup.
+- Contract Validation [#48247971362](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48247971362): exact-head run succeeded.
+- Exact-head push and workflow_dispatch lookups returned no runs; combined commit status has no contexts. The required PR-triggered checks above are the evidence for this head.
+- GitHub compare against the live declared base `security/windows-root-handle-proof` (`07d4ab0415061f93d0be32cac8d0aeda0c364313`) reports 35 ahead / 0 behind, with the base itself as merge base. GitHub reports mergeable=true. This is consistent with an ancestor relationship, but it is not a local Git-enabled ordered-parent/resolved-tree audit and is not independent security approval.
+- Formal review history contains one author-associated COMMENTED review and no independent approval; inline review threads: 0. PR #52 remains open/draft.
+
+### Disposition
+
+**Current-head scoped source and CI review refreshed; security acceptance remains blocked.** No new direct source defect was confirmed in this refresh. Keep PR #52 draft/open. Require independent Windows-native ABI/FFI review, explicit supported-architecture assertions or SDK-backed definitions, validated IOSB semantics, reconciliation with the full file-ID contract, and downstream final-file snapshot acceptance before any Windows capture capability is enabled. No source code, PR state, base ref or branch history was changed by this review.
