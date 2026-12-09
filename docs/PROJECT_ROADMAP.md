@@ -2590,7 +2590,7 @@ The review/status commits advanced the PR heads after the code/design review:
 | `integration/approval-sqlite-bounds-reconciled` | `035337853037ea786be4c6cb5a540f8d8053609b` | #190 (open, head match) | PENDING — exact-current-head source/delta review |
 | `integration/security-decision-contract-resolved` | `1f59c981e6db79f1128f860338f1a4d0a8e6d434` | #197 (open, head match) | PENDING — exact-current-head source/delta review |
 | `integration/snapshot-approval-native-stack` | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | #128 (open, head match) | PENDING — exact-current-head source/delta review |
-| `integration/v21-approval-snapshot-freshness` | `99e595db09383f78f131c5deb30b024036aa3cae` | #201 (open, head match) | SCOPED SOURCE REVIEW + EXACT-HEAD CI GREEN — independent security review/ancestry audit pending |
+| `integration/v21-approval-snapshot-freshness` | `99e595db09383f78f131c5deb30b024036aa3cae` | #201 (open, head match) | SCOPED SOURCE REVIEW + EXACT-HEAD CI GREEN — 135 ahead/0 behind live base; independent security review pending |
 | `integration/v21-parser-registration-lifecycle` | `8da3301325bb7617a3eda54773aa29610137fea7` | #200 (open, head match) | PENDING — exact-current-head source/delta review |
 | `investigate/macos-apfs-volume-identity` | `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` | #76 (open, head match) | PENDING — exact-current-head source/delta review |
 | `investigate/macos-fcntl-nofirmlink` | `cdaf70e0fa835f8df61ae13148721f782bcbe779` | #102 (open, head match) | PENDING — exact-current-head source/delta review |
@@ -3003,3 +3003,9 @@ The review/status commits advanced the PR heads after the code/design review:
 ### Updated branch-review totals after PR #6 review
 - Live inventory: **203 total branches** including `main`; **202 non-main feature branches**.
 - **All branches reviewed: NO.** **180 branches remain pending** exact-current-head branch review; **1 branch is partially reviewed** (`build/authority-native-artifact-matrix`); **21 branches have scoped exact-head reviews recorded** (`architecture/polyglot-foundation`, `architecture/action-contracts`, `ci/automated-quality-gates`, `ci/enforce-immutable-authority-action-pins`, `ci/harden-rust-core-tests-workflow`, `ci/lock-authority-cargo-dependencies`, `ci/native-filesystem-platform-matrix`, `ci/pin-authority-workflow-actions`, `ci/pin-rust-toolchain-version`, `ci/pin-rust-toolchain-version-reconciled`, `ci/rust-core-tests`, `ci/ubuntu-version-matrix`, `ci/vsix-package-boundary`, `consolidation/validated-feature-stack`, `design/authority-approval-issue-consume-contract`, `design/authority-workspace-protocol-v1`, `design/runtime-security-decision-freshness-v1`, `fix/authority-action-pin-validation-checkout`, `fix/native-filesystem-fixture-cleanup`, `fix/snapshot-pre-acquisition-freshness`, `integration/v21-approval-snapshot-freshness`). Review progress is not independent approval or security acceptance.
+
+
+### PR #201 live-base ancestry verification — 2026-12-09
+- Re-fetched live base branch `impl/authority-approval-protocol-v21`: head remains `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`, matching PR #201's declared base SHA.
+- Current PR #201 branch head `99e595db09383f78f131c5deb30b024036aa3cae` compares **135 ahead / 0 behind** with that live base; merge base equals the base SHA. The three-way integration commit retains the exact reviewed PR #200, PR #190 and PR #193 heads as parents. GitHub reports mergeable=true.
+- This resolves the live-base ancestry drift for PR #201; it does not replace the independent security review, formal approval, or final resolved-tree audit. PR #201 remains draft/open and unmerged.
