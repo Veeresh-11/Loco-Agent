@@ -8787,3 +8787,34 @@ Execution result: PR #66 exact-current-head source review completed with no new 
 4. Return to PR #112 exact-head validation (still no runs/status contexts), then continue remaining active branch rows. Keep **All branches reviewed: NO** until every live branch has complete evidence.
 
 **Execution result:** nested branch review refreshed with exact historical Rust/Contract evidence and four source findings. Docs-only review record committed. Branch is divergent from both feature and parser branches; downstream fixes are not integrated. No PRs merged/closed and no branches deleted.
+
+
+## Execution update — 2026-12-09: PR #107 current-head returned-attribute diagnostic review
+
+### Live branch census and Coding Review register
+- Re-fetched the live branch search pages: **203 unique branches** (100 + 100 + 3). Reconciled the names with the canonical active Coding Review register on `docs/tracker-mainline-reconciliation`: **203 registered names, 0 missing, 0 stale**.
+- **All branches reviewed: NO.** Complete name coverage is not a completed code review. Many rows still need exact-current-head source review, unique-commit/ancestry and resolved-tree inspection, applicable exact-head CI, inherited-finding disposition and independent security review.
+- Updated the existing `test/macos-bulk-record-parser-hardening-v2` row's latest review status in this execution log. No duplicate branch row was created. No branch was deleted; no PR was merged or closed.
+
+### PR #107 — current-head review finding
+- Re-fetched PR #107 at head `83a8ed1c5b7f5c1763be14e047ea16c1f153abc7`, branch `test/macos-bulk-record-parser-hardening-v2`. The Rust bulk-record parser contains the previously recorded optional-error handling, checked offsets, 766-byte Darwin filename bound, attrreference alignment, non-overlap and the unpadded-final-record correction. The current head includes the review evidence document update.
+- **Finding 1 — returned bitmap not checked by `fgetattrlist`:** the C diagnostic probe's successful `fgetattrlist` branch validates response length but does not verify `returned.commonattr & ATTR_CMN_FLAGS` before decoding the following 32-bit value. If that attribute is omitted but the response is long enough, unrelated bytes can be misreported as flags.
+- **Finding 2 — omitted `getattrlistat` flags skip descriptor cross-check:** the successful `getattrlistat` branch prints `NOT_RETURNED` and returns early when the returned bitmap omits `ATTR_CMN_FLAGS`. It should continue to an independent descriptor-based `fgetattrlist` observation; omission is not the same as malformed data.
+- PR #176 has a downstream correction pattern: shared `read_returned_flags()` checks the returned bitmap before copying, distinguishes present/omitted/malformed, and preserves the output sentinel when omitted; the path API continues to the descriptor query after syscall error or omitted field while retaining a stop on malformed successful data. Its synthetic tests cover present, omitted and truncated flag results. This is **not integrated into PR #107**. A selective port plus focused tests is required; do not copy the entire divergent PR #176 tree without resolved-tree review.
+- Review note posted in PR #107 discussion: [#7549042869](https://github.com/Veeresh-11/Loco-Agent/pull/107#issuecomment-7549042869).
+- Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` on the PR #107 branch, commit `d07f0b3895caf2a1f1a75e8c00e5646638bd6507`. It records the findings, PR #176 candidate pattern, exact validation boundary and required follow-up tests.
+
+### CI, ancestry and security disposition
+- Exact-current-head workflow lookup for PR #107 head `83a8ed1c5b7f5c1763be14e047ea16c1f153abc7` returned **no pull_request/push workflow runs and no commit-status contexts**. The last code correction is `ce5d417f9dc9a332b3dc911aaf8193366e71eb70`; historical successful PR #107 runs predate that final-record correction and do not validate the current head. **Exact-head Rust Core Tests and Contract Validation are unverified, not passed.**
+- Live PR #106 base branch head is `62d07e4bbc52907a4911cb7274e9b3902b7cb401`. Compare against PR #107 is **24 ahead / 2 behind**, diverged at `c3f35dae2c628ff795869f7c62f26fb38913de2f`; GitHub reports non-mergeable. No Git-enabled checkout/merge-tree capability is available in this session, so no rebase, retarget, merge or resolved-tree claim was made.
+- Issue #74 and the documented/observed macOS firmlink flag discrepancy remain unresolved. Diagnostic flag/path observations are not an authorization proof. Independent macOS-native security review is absent.
+- **Disposition:** PR #107 is reviewed with two open diagnostic correctness findings; it is not accepted or merge-ready. Keep draft/open until selective returned-flags remediation and tests are committed, exact-head strict clang/Rust CI passes, ancestry is reconciled with a resolved-tree audit, and an independent reviewer approves.
+
+### Next execution order
+1. Selectively port the PR #176 returned-flags helper and continuation rule into PR #107; add C fixtures for present, omitted, truncated/malformed responses and descriptor-query continuation. Keep the change diagnostic-only.
+2. Run strict `clang -Wall -Wextra -Werror` on the probe and synthetic fixtures, then obtain exact-head Rust Core Tests; run Contract Validation if applicable to the resulting paths. Inspect all job logs.
+3. Reconcile PR #107 with live PR #106 base in a Git-enabled checkout, inspect unique commits and the resolved tree, preserve both histories and retest the resolved head.
+4. Return to PR #112 exact-head validation (latest recorded workflow cleanup head `31f2c15b802ecc0a2fc11c992e95c5ab1457210c` had no workflow runs/status contexts). Continue remaining rows in the 203-branch register.
+5. Keep **All branches reviewed: NO** until every live branch has evidence-backed current-head review and final disposition. Independent native review, issue #74 and final secondary audit remain required.
+
+**Execution result:** PR #107's returned-flags diagnostic gap and skipped descriptor cross-check were confirmed and documented; review comment #7549042869 posted; PR-branch security document updated at commit `d07f0b3`. Current-head CI remains unverified; branch ancestry remains diverged; no code fix was silently claimed or transplanted. Live inventory/register: 203/203 names, 0 missing, 0 stale. **All branches reviewed: NO.** No PRs merged/closed; no branches deleted.
