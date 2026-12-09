@@ -203,3 +203,24 @@ Reviewed PR #191 at exact head e167e1395b5feb541c81f341a64c3b02b04bf799. The bra
 
 ### Disposition
 No defect was found in the path-filter correction. Keep PR #191 draft/open pending an authorized push-only trigger verification after integration and independent review of the broader Windows native stack. The branch does not resolve the separate OBJ_DONT_REPARSE documentation-contract limitation or establish broad Windows support. No runtime privilege is added.
+
+
+## Exact-current-head review refresh — PR #191 Windows SDK ABI push trigger (2026-12-09)
+
+## Exact-current-head review — PR #191 Windows SDK ABI push path filter (2026-12-09)
+
+Reviewed current branch head `219219c61bf2caf056d83c3782f4f494361170d5`; the scoped code delta is one workflow line plus the audit documentation.
+
+### Source result
+- `.github/workflows/rust-core-tests.yml` includes `scripts/windows-*.c` under both `pull_request.paths` and `push.paths`; the push event is correctly restricted to `main`.
+- The added path closes the omission for a main push changing only a Windows C probe. This is trigger configuration only; no C probe, Rust FFI declaration, filesystem behavior, or runtime authority changed.
+- No defect found in this narrow workflow/documentation delta.
+
+### Exact-head CI
+- Rust Core Tests run [#47621018217](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621018217) completed successfully on the exact head; all nine matrix jobs passed, including Windows Server 2022/2025 and macOS 15/26 arm64/Intel.
+- This pull_request run validates the workflow and test matrix, but it does not exercise the `push` trigger itself. No push-event run exists for this non-main branch. The push-only path behavior remains unverified until an authorized main integration followed by a push changing only `scripts/windows-*.c`.
+
+### Ancestry and disposition
+- Against declared base `fac19f4c2aaef0bfd5e570dd3b93ff741760db61`: 3 ahead / 0 behind.
+- Against live `test/macos-15-firmlink-matrix` head `6bce0058cf2caba55478c7d9c398c5cc1cc20e4f`: 3 ahead / 11 behind, diverged. GitHub reports mergeable=false.
+- No formal independent review/approval is present. Keep PR #191 draft/open pending live-base ancestry/resolved-tree reconciliation, authorized push-only trigger verification after integration, and independent Windows-native review. This does not resolve the separate `OBJ_DONT_REPARSE` API-contract limitation or authorize production capability changes.
