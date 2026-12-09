@@ -61,3 +61,26 @@ The sidecar advertises `macos_attr_cmnex_nofirmlinkpath` only when the extended 
 The extended attribute query is a metadata/path query performed before the adapter opens the child descriptor; it does not acquire the target file descriptor or read target content. Kernel path resolution still evaluates the requested directory entry, so this is not a claim that the kernel performs no vnode/name-cache traversal.
 
 Apple's WWDC19 filesystem session describes firmlinks as traversal points from a directory on the System volume to a directory on the Data volume, with one-to-one mappings that cannot cross a volume-group boundary; Apple also states that firmlinks are created by the installer. Apple Developer Forums guidance says end users cannot create firmlinks. A same-volume fixture is therefore not the right acceptance criterion. The hosted runner's `/usr/share/firmlinks` includes nested System/Data mappings below `/System/Library` (for example `Caches`, `Assets`, and `Speech`); the nested-preflight test now enumerates all OS-provided mappings beneath `/System/Library`, including deeper entries such as `/System/Library/CoreServices/CoreTypes.bundle/Contents/Library`, and requires rejection before `openat`. Supported macOS versions/filesystems, sandbox profiles, long-path limits and independent security review remain release gates. The path attribute supplements, and does not replace, handle-relative opens, post-open descriptor comparison, `f_fsid` checks, or metadata revalidation. Sources: [Apple WWDC19 session 710](https://developer.apple.com/videos/play/wwdc2019/710/) and [Apple Developer Forums filesystem lab notes](https://developer.apple.com/forums/thread/117521).
+
+
+## Branch review follow-up — test/macos-nested-firmlink-preflight — 2026-12-09
+
+Reviewed live branch head `db225ce9e29b73d92afd095b7b028d2fa45f29d8`, including the macOS adapter, nested-firmlink C probe, workflow and this document.
+
+### Existing evidence
+- Rust Core Tests [#45347343947](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45347343947) passed Ubuntu, Windows and macOS; Contract Validation [#45347343935](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45347343935) passed.
+- The macOS 26.7.2 arm64 job compiled and ran the native C probe, enumerated seven nested entries from the OS firmlink map (including the deeper CoreTypes bundle mapping), passed `bulk_preflight_rejects_nested_system_data_firmlinks`, and passed nested APFS fixture setup/test/cleanup. These are exact runner observations, not general support guarantees.
+
+### Current-head source findings
+1. **UTF-8 filename bound is too small:** the Rust bulk parser passes 256 as the maximum name payload; the C nested probe caps at `NAME_MAX + 1` (256). XNU's public `getattrlist(2)` contract allows UTF-8 name payloads up to `NAME_MAX * 3 + 1` bytes (766 on Darwin). Valid multibyte names can therefore be rejected.
+2. **Attribute-reference alignment is not enforced:** Rust `attr_reference_range` and the C nested probe check bounds/overlap but do not require the attrreference offset and payload start to be 4-byte aligned, as required by XNU's `getattrlist(2)` layout contract.
+3. **Bulk buffer alignment is not guaranteed by the Rust type:** the kernel output buffer is `Vec<u8>`; the type only promises byte alignment, while the bulk ABI requires each record header to begin on an 8-byte boundary. Use explicitly aligned storage (as in the downstream parser branch's `Vec<u64>` buffer) and validate batch record starts/non-final lengths.
+4. **Diagnostic returned-flags defect is inherited:** the C probe's `fgetattrlist` success path reads flags after checking length but without checking that the returned bitmap includes `ATTR_CMN_FLAGS`. This can print unrelated bytes as flags if the attribute is omitted.
+
+### Downstream parser status
+PR #107 contains the 766-byte name bound, 4-byte attrreference/payload alignment checks, aligned `Vec<u64>` buffer and batch record-boundary validation. Its follow-up code commit `ce5d417f9dc9a332b3dc911aaf8193366e71eb70` also permits an unpadded final record while preserving aligned starts and non-final record lengths. Exact-head CI for the new PR #107 code/docs head has not run; PR #107 remains diverged from this branch and the fix is not integrated here. PR #176 separately contains the tested shared returned-flags decoder, also not integrated into this branch.
+
+### Branch disposition
+- No PR is associated with this branch. Compare with `feat/macos-bulk-firmlink-preflight`: 25 ahead / 10 behind, diverged at `5b78582e99230302ee2936f87c60b5ff7a0d1988`. Compare with parser branch `test/macos-bulk-record-parser-hardening-v2`: 9 ahead / 20 behind, diverged at `fd586e2dacbd978fc95f5ea27f34e578013c3fbe`.
+- Preserve the historical CI result, but do not call the current source fully reviewed/accepted. The source findings remain on this branch; parser fixes exist only in the downstream branch and have no exact-current-head CI yet. No rebase/merge/branch deletion performed.
+- Issue #74's documented `SF_FIRMLINK` discrepancy and independent macOS-native security review remain unresolved. Keep workspace-read capability fail-closed.
