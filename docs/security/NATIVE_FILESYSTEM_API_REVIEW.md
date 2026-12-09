@@ -209,3 +209,12 @@ The hosted-runner labels remain moving targets. These records improve reproducib
 - The inherited bind-mount cleanup correction is present in the workflow: fail-visible unmount, fixture preservation on failure, mount recheck and post-removal assertions. Exact-head CI for this corrected workflow was not discoverable for commit `9c85efca6009bda67384f4647b7e3aa9e4fd0d9c` or current head; historical run #45342942931/#45342942935 predates it.
 - Against current PR #71 head `a46e384c0c890becd054d038fb1c68f29bd7c043`, PR #72 is 13 ahead / 4 behind, diverged at `dc5f51419261011d4971076693457bcec7562e17`; GitHub reports non-mergeable. Git-enabled resolved-tree/unique-commit audit is required before ancestry changes.
 - No formal reviews/inline threads or independent Linux-native review. Keep draft/open; exact-head CI and ancestry reconciliation remain mandatory.
+
+
+## PR #72 ext4 fixture teardown remediation — 2026-12-09
+
+- Re-reviewed the current branch workflow and corrected the distinct ext4 loop-mount teardown in commit `490f6a6e27820559b2d1409ae7d96339531e5f7d`.
+- The cleanup now classifies `mountpoint -q` exit status explicitly: 0 = mounted, 32 = confirmed not-mounted, and all other statuses = unknown/error. It includes deterministic shell assertions for 0, 32, 1 and 127 before fixture cleanup.
+- If the initial state is unknown, unmount fails, or the post-unmount state is anything other than confirmed not-mounted, the job fails and preserves the workspace/image. Removal occurs only after confirmed absence; both workspace and image are checked absent afterward.
+- This addresses the permissive cleanup path identified in the prior PR #72 review. It does not by itself validate runtime behavior; exact-head CI remains required, and the classifier assertions execute only when the Linux cleanup step runs.
+- PR #72 remains draft/open and diverged from its parent. Do not merge/rebase/retarget until Git-enabled unique-commit and resolved-tree reconciliation is complete. Independent Linux-native security review remains outstanding.
