@@ -7,6 +7,11 @@
 ///
 /// The grammar rejects ambiguous separators and names that are invalid or
 /// reserved on supported Windows filesystems, even when evaluated on Unix.
+/// Each component is capped at 255 UTF-8 bytes, a conservative cross-platform
+/// ceiling for common Windows and POSIX filesystems. Some mounted filesystems
+/// impose smaller limits; native adapters must still handle those failures.
+pub const MAX_PORTABLE_PATH_COMPONENT_BYTES: usize = 255;
+
 /// Platform adapters must still enforce containment during acquisition.
 pub fn is_safe_portable_relative_path(path: &str) -> bool {
     if path.is_empty()
@@ -22,7 +27,8 @@ pub fn is_safe_portable_relative_path(path: &str) -> bool {
 }
 
 fn is_safe_component(component: &str) -> bool {
-    if component.is_empty()
+    if component.len() > MAX_PORTABLE_PATH_COMPONENT_BYTES
+        || component.is_empty()
         || component == "."
         || component == ".."
         || component.ends_with('.')
@@ -77,6 +83,29 @@ mod tests {
             "src/new\nline",
         ] {
             assert!(!is_safe_portable_relative_path(path), "should reject: {path:?}");
+        }
+    }
+
+    #[test]
+    fn enforces_shared_per_component_utf8_byte_vectors() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../contracts/authority-protocol-v2-relative-path-vectors.json"
+        )).unwrap();
+        let cases = fixture["componentCases"].as_array().unwrap();
+        assert_eq!(
+            fixture["maxComponentUtf8Bytes"].as_u64(),
+            Some(MAX_PORTABLE_PATH_COMPONENT_BYTES as u64)
+        );
+        for case in cases {
+            let path = case["path"].as_str().unwrap();
+            let component = case["component"].as_str().unwrap();
+            assert_eq!(component.len(), case["componentUtf8Bytes"].as_u64().unwrap() as usize);
+            assert_eq!(
+                is_safe_portable_relative_path(path),
+                case["valid"].as_bool().unwrap(),
+                "{}",
+                case["name"].as_str().unwrap()
+            );
         }
     }
 
