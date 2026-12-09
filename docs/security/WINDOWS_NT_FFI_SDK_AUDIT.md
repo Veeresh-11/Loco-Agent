@@ -306,3 +306,14 @@ Disposition: scoped source review complete for unchanged probe code; exact code/
 - One owner-authored COMMENTED review exists; no inline review threads or independent Windows-native approval. The runtime evidence remains limited to Windows Server 2022/2025 x64 NTFS and does not resolve the user-mode NtCreateFile / OBJ_DONT_REPARSE documentation-scope caveat.
 
 Disposition: positive-control handle omission corrected at source level; exact-head CI pending; no new production defect identified. Keep PR #184 draft/open pending exact-head CI, ancestry reconciliation and independent Windows-native review.
+
+## Current-head scoped review — PR #184 positive-handle controls — 2026-12-09
+
+- Re-fetched PR #184 at documentation-inclusive head `50f6843a20de31a7af6f9e5b0033affbde30c375`; source blob for `core/loco-core/src/windows_root_handle.rs` is `90614cca45b9e7130077e4a31695107f22b57da4`.
+- Reviewed the current test source. Ordinary directory and file controls require NTSTATUS success and a returned handle; unflagged final/intermediate junction opens require success and handles; the intermediate open reads the outside sentinel; flagged final/intermediate opens require exactly `STATUS_REPARSE_POINT_ENCOUNTERED` (`0xC000050B`) and no handle. The fixture confirms ordinary Win32 resolution reaches the sentinel before interpreting native status.
+- No new blocking defect found in this scoped test-only change. Production acquisition/authorization code is unchanged.
+- Latest source correction is commit `7548f707f4082e236d4123f82442f5f0090e013e`. Exact-head pull_request workflow lookup and combined commit status returned no CI runs/contexts. Earlier green runs predate the ordinary positive-control `Some(File)` assertions and do not validate this source commit. No CI pass is claimed.
+- Current PR head `50f6843a20de31a7af6f9e5b0033affbde30c375` is documentation-inclusive and also has no workflow runs/status contexts.
+- Live declared-base comparison `test/macos-15-firmlink-matrix` -> `test/windows-obj-dont-reparse-runtime-probe`: 13 ahead / 12 behind, diverged at merge base `5c4de73f0e7aac4150025e9a6f1b0dfd343f97d0`. GitHub reports non-mergeable. Full unique-commit/resolved-tree audit is required; do not rebase/merge from aggregate counts.
+- Review comment: [#7554570295](https://github.com/Veeresh-11/Loco-Agent/pull/184#issuecomment-7554570295). One author-associated COMMENTED review; no inline threads or independent Windows-native approval.
+- Keep PR #184 draft/open pending exact-head Rust/Contract CI, ancestry reconciliation and independent Windows-native review. Runtime evidence remains bounded to the tested Windows Server/NTFS configurations and does not resolve the universal user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` support-contract question.
