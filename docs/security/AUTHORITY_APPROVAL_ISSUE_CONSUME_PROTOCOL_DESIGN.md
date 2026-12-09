@@ -204,3 +204,16 @@ PR #195's declared parent dispatcher still parses raw frames directly into `serd
 - Current declared parent compare is 11 ahead / 0 behind with merge base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`; compare with main is 529 ahead / 106 behind and diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. GitHub reports mergeable=true against the declared base; this does not establish mainline integration.
 - **Integration blocker remains:** the parent v2.1 dispatcher materializes raw frames into `serde_json::Value` before DTO dispatch; duplicate-key and member-budget rejection require the separate strict raw-frame parser integration in PR #196 and a combined resolved-tree validation. PR #195 alone does not establish parser-integrity coverage.
 - Formal review submissions and inline threads are empty; independent security approval is absent. Keep PR #195 draft/open pending independent review and parser-stack integration/resolved-tree audit. No production capability, approval authority, privileged write or command execution is enabled.
+
+
+## Current-head fail-stop review continuation — PR #195 — 2026-12-09
+
+- Re-fetched PR #195 current head `3e9851ca4fc1648c9ac07c648bcf4210e2b3a9cf`, including Rust subprocess tests, v2.1 handler and TypeScript session lifecycle.
+- Rust subprocess coverage at this head includes fatal unknown message types, malformed JSON, invalid UTF-8, blank/unterminated frames, duplicate request IDs, duplicate hello and terminal shutdown with later queued frames ignored. The fail-stop distinction remains: parser/session-integrity failures terminate without correlated responses; valid request-scoped operational denials remain recoverable.
+- Exact-head Rust Core Tests and Contract Validation returned completed/success. Formal review submissions and inline review threads remain empty.
+- **Inherited TypeScript client gap:** `RustSidecarClient.fail()` clears capabilities and sets `started=false`, but does not itself terminate the child. An unsolicited response received while no request is pending has no request-promise catch path to invoke `terminate()`, so an invalid child can remain alive while a later start spawns another process.
+- Fixed in the combined PR #200 branch (not backported to this component): source commit `65b6102c67d82bd53a06aadd70ff5eb40f4308d3` makes `fail()` always terminate the child; regression commit `4493fb24f626e11453c1a8e28fca0a15287c21c6` verifies an unsolicited no-pending response kills the child and clears capabilities. Exact-head CI for the #200 correction remains pending.
+- PR #195 does not contain the #196 raw duplicate-key parser or #194 generation-bound revoke/EOF lifecycle. Preserve both in the resolved #200 tree.
+- Review comment #7542 (current conversation comment ID recorded on PR #195); this is a scoped author-associated review, not independent approval.
+
+**Disposition:** Rust fail-stop tests and exact-head Rust/Contract CI are scoped-reviewed and green. PR #195 remains draft/open as a component branch pending integrated parser/lifecycle resolution and independent security review.
