@@ -20,9 +20,21 @@ def _validate_max_utf8_bytes(validator, max_bytes, instance, schema):
         )
 
 
+def _validate_max_utf8_component_bytes(validator, max_bytes, instance, schema):
+    if isinstance(instance, str):
+        for component in instance.split("/"):
+            if len(component.encode("utf-8")) > max_bytes:
+                yield ValidationError(
+                    f"UTF-8 encoded path component exceeds the {max_bytes}-byte contract limit"
+                )
+
+
 Utf8ByteLimitedValidator = validators.extend(
     Draft202012Validator,
-    {"x-maxUtf8Bytes": _validate_max_utf8_bytes},
+    {
+        "x-maxUtf8Bytes": _validate_max_utf8_bytes,
+        "x-maxUtf8ComponentBytes": _validate_max_utf8_component_bytes,
+    },
 )
 
 
@@ -66,6 +78,21 @@ def test_capture_request_schema_enforces_shared_utf8_byte_vectors():
         path = case["path"]
         assert len(path.encode("utf-8")) == case["utf8Bytes"], case["name"]
         errors = list(validator.iter_errors(_request(path)))
+        assert (not errors) is case["valid"], (
+            case["name"],
+            "; ".join(error.message for error in errors),
+        )
+
+
+
+def test_capture_request_schema_enforces_shared_component_utf8_byte_vectors():
+    validator = Utf8ByteLimitedValidator(SCHEMA, format_checker=FormatChecker())
+    byte_limit = SCHEMA["properties"]["relativePath"]["x-maxUtf8ComponentBytes"]
+    assert byte_limit == FIXTURE["maxComponentUtf8Bytes"] == 255
+
+    for case in FIXTURE["componentCases"]:
+        assert len(case["component"].encode("utf-8")) == case["componentUtf8Bytes"], case["name"]
+        errors = list(validator.iter_errors(_request(case["path"])))
         assert (not errors) is case["valid"], (
             case["name"],
             "; ".join(error.message for error in errors),
