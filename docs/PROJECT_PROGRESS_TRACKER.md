@@ -11118,3 +11118,37 @@ The current exact-head CI lookup remains empty for PR #6 head `f674fefc40a00696b
 2. Obtain exact-head Windows CI for PR #66 and reconcile its live parent PR #65 in a Git-enabled resolved-tree audit.
 3. Continue the repository-wide Coding Review register and independent native security review. **All branches reviewed: NO** until all 203 live branches have evidence-backed current-head review and disposition.
 
+
+
+## Continuation — Windows root gate and bounded snapshot review reconciliation — 2026-12-09
+
+### PR #51 — trusted Windows root acquisition design
+- Current PR head after this review-document update: `b9f203a8377d8842848edb5df855af40e6d273b7` on `security/windows-root-handle-proof`; base `security/linux-root-handle-acquisition` at `03c07d372193a38c5e40d34bb00da791fb52897b`. The PR remains open/draft and GitHub reports mergeable=true.
+- The current source delta is documentation-only. The specification retains handle-bound `GetVolumeInformationByHandleW` filesystem admission, exact NTFS-only initial allowlist, fail-closed query handling, component-wise handle-relative traversal, post-open reparse/volume checks, explicit rejection of a selected mounted-folder root, bounded file capture requirements and no path fallback.
+- No exact-head CI is claimed or needed for this docs-only design update; no formal independent review/inline thread is present. The two earlier findings are closed at specification level only; implementation proof remains in #52/#53.
+- Review record appended to `docs/security/WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md`, blob `6610ba88f350baa3f397e2c665af434dd2f05e9f`.
+
+### PR #52 — trusted Windows root / directory-handle prototype
+- Current PR head remains `4147eddd19641e8bfa5843db61f22fd6ef9eecfa`; base branch `security/windows-root-handle-proof` currently points to `b9f203a8377d8842848edb5df855af40e6d273b7`, while PR #52's stored base SHA is `07d4ab0415061f93d0be32cac8d0aeda0c364313`. PR #52 is open/draft; GitHub currently reports mergeable=false (reconcile dependency ancestry before integration).
+- The latest inspected implementation is still a directory-root prototype: handle-bound NTFS admission and component-relative opens are present, but it does not implement final-file capture. Current review documentation keeps the handwritten FFI/ABI, `IO_STATUS_BLOCK.Status/Information`, `NtCreateFile`/ `OBJ_DONT_REPARSE` support semantics and independent Windows-native review as acceptance blockers.
+- Historical exact-source Rust/Contract runs passed on the earlier tested source head, including the selected-mounted-root VHDX test; do not attribute those runs to the current latest documentation head. One author-associated COMMENT review exists; no independent approval is evidenced.
+
+### PR #53 — bounded Windows file snapshot adapter and fixture teardown
+- Current PR head after this review-document update: `c0c63cb520e31f74f13d7d95acae005849d9b3e1` on `security/windows-bounded-file-snapshot`; source head reviewed `cfab1eb3f90cc18cc2e63610e85121136d5eb705`, source blob `8f2036c0ced772d4748ea3ab7869d301dd8364d5`. PR remains open/draft/non-mergeable.
+- Source review confirmed x86_64 compile gating and in-branch ABI layout assertions; handle-bound NTFS admission; full 128-bit `FILE_ID_INFO` with reserved all-zero/all-FF rejection; handle-relative directory/final-file opens; reparse/type/hard-link rejection; `NTSTATUS` + IOSB status/disposition validation; `min(request.max_bytes(), MAX_SNAPSHOT_BYTES)` cap+1 read; exact byte-length check; before/after handle-metadata comparison; and shared snapshot digest validation. No new direct source defect was confirmed in this scoped re-review. Before/after metadata comparison is mutation detection, not an atomic filesystem snapshot.
+- The Windows workflow teardown correction is present: it rejects nonzero mount-query exit codes, stderr and unknown output; classifies only a successful empty query as not mounted; checks detach; requires a successful post-detach absence query before deleting fixtures; and contains negative classifier cases. This was source-reviewed and re-fetched, but not executed by a hosted Windows run in this turn.
+- Exact-current-head workflow lookup and combined commit status for prior cleanup head `532427d14a08a486234c5a3fcac1488df980f80d` returned no workflow runs/status contexts. The new review-document head `c0c63cb...` likewise has no CI evidence yet. **No exact-head CI pass is claimed.** A fresh Rust Core Tests run, inspection of the Windows VHDX setup / both mount tests / detach / residual-mount query / absence assertions, and Contract Validation are required.
+- Compared with live PR #52 parent `4147eddd19641e8bfa5843db61f22fd6ef9eecfa`, PR #53 is 56 ahead / 23 behind, diverged at `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. Compared with live `main`, it is 182 ahead / 129 behind, diverged. GitHub reports non-mergeable. These compare counts are not a resolved-tree audit; use a Git-enabled checkout to review unique commits and the resolved tree before any reconciliation.
+- Independent Windows-native review and accepted support decision for user-mode `NtCreateFile` / `OBJ_DONT_REPARSE`, ABI/FFI/status/handle ownership, and the x86_64/NTFS evidence boundary remain open. No formal review submission or inline thread is recorded. Keep the adapter test-only/fail-closed; do not enable Windows workspace capture.
+- Review record appended to `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`, blob `27a89625487521fcf224fc44268df5a83564d34d`.
+
+### Live branch census and Coding Review register
+- Re-fetched all three live branch-search pages: **203 branches / 203 unique names** (100 + 100 + 3). The canonical Coding Review register's latest reconciliation lists 203 unique names with no missing/stale names. The branch search endpoint returns names but not current commit SHAs; this is a name-level census, not proof that all 203 current heads have been reviewed.
+- **All branches reviewed: NO.** Branches still require current-head/source review, inherited-finding disposition, applicable exact-head CI, live-parent ancestry/resolved-tree checks and independent approval where security-sensitive. Do not count inventory or historical PR review as review of an advanced branch head.
+- No PRs were merged or closed, no branches were deleted, and no privileged workspace write/patch/command or approval capability was enabled.
+
+### Next execution order
+1. Obtain fresh exact-head Rust Core Tests and Contract Validation for PR #53 head `c0c63cb...`; inspect the real Windows-hosted execution of the PowerShell mount classifier, both secondary-volume tests, detach and post-detach absence checks.
+2. Perform a Git-enabled unique-commit and resolved-tree ancestry audit for #53 against live #52, and #52 against its updated #51 parent. Do not rebase/merge from compare counts or GitHub mergeability alone.
+3. Obtain independent Windows-native API/FFI review and resolve the supported user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` contract/scope decision. Keep Windows snapshot capture disabled until this gate and #53 CI pass.
+4. Continue the existing Coding Review backlog by exact live head SHA. **All branches reviewed: NO** until every one of the 203 live branches has evidence-backed review and disposition; complete the secondary audit before merge/close/delete cleanup.
