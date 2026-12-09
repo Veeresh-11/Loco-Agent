@@ -270,7 +270,7 @@ jobs:
         if: always() && runner.os == 'Windows'
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Continue'
+          $ErrorActionPreference = 'Stop'
           $workspace = Join-Path $env:RUNNER_TEMP 'loco-windows-workspace'
           $mountpoint = (Join-Path $workspace 'mounted') + '\'
           $vhd = Join-Path $env:RUNNER_TEMP 'loco-ntfs-mount-test.vhdx'
@@ -286,14 +286,22 @@ jobs:
             $detachOutput | Write-Host
             if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX' }
           }
-          & mountvol $mountpoint /D
+          $existingMount = & mountvol $mountpoint /L 2>$null
+          $lookupExit = $LASTEXITCODE
+          if ($lookupExit -eq 0 -and $existingMount) {
+            & mountvol $mountpoint /D
+            if ($LASTEXITCODE -ne 0) { throw 'mountvol failed to remove the secondary NTFS mountpoint' }
+          }
           $remainingMount = & mountvol $mountpoint /L 2>$null
-          if ($LASTEXITCODE -eq 0 -and $remainingMount) {
-            throw 'secondary NTFS volume mountpoint remains; refusing to delete its directory'
+          $lookupExit = $LASTEXITCODE
+          if ($lookupExit -eq 0 -and $remainingMount) {
+            throw 'secondary NTFS volume mountpoint remains; refusing fixture deletion'
           }
           if (Test-Path $workspace) { Remove-Item -Recurse -Force $workspace }
+          if (Test-Path $workspace) { throw 'Windows workspace fixture remains after cleanup' }
           if (Test-Path $vhd) { Remove-Item -Force $vhd }
-          exit 0
+          if (Test-Path $vhd) { throw 'Windows VHDX fixture remains after cleanup' }
+          if (Test-Path $scriptPath) { Remove-Item -Force $scriptPath }
       - name: Verify real Linux bind mount boundary
         if: runner.os == 'Linux'
         run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_real_bind_mount_crossing
@@ -404,16 +412,25 @@ jobs:
         if: always() && runner.os == 'macOS'
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           workspace="$RUNNER_TEMP/loco-apfs-workspace"
           mountpoint="$workspace/mounted"
           image="$RUNNER_TEMP/loco-apfs-mount-test.sparseimage"
           if mount | grep -F " on $mountpoint (" >/dev/null; then
-            sudo hdiutil detach -force "$mountpoint"
+            if ! sudo hdiutil detach -force "$mountpoint"; then
+              echo "::error::Failed to detach the nested APFS fixture; preserving workspace and image." >&2
+              mount | grep -F " on $mountpoint (" || true
+              exit 1
+            fi
           fi
-          if ! mount | grep -F " on $mountpoint (" >/dev/null; then
-            rmdir "$mountpoint" 2>/dev/null
-            rmdir "$workspace" 2>/dev/null
+          if mount | grep -F " on $mountpoint (" >/dev/null; then
+            echo "::error::Nested APFS volume remains mounted; refusing fixture deletion." >&2
+            mount | grep -F " on $mountpoint (" || true
+            exit 1
           fi
-          rm -f "$image"
-          exit 0
+          rmdir "$mountpoint"
+          rmdir "$workspace"
+          rm -f -- "$image"
+          test ! -e "$mountpoint" || { echo "::error::APFS mountpoint directory remains."; exit 1; }
+          test ! -e "$workspace" || { echo "::error::APFS workspace remains."; exit 1; }
+          test ! -e "$image" || { echo "::error::APFS image remains."; exit 1; }
