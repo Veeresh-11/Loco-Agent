@@ -210,15 +210,51 @@ jobs:
           workspace="$RUNNER_TEMP/loco-linux-loop-workspace"
           mountpoint="$workspace/mounted"
           image="$RUNNER_TEMP/loco-linux-ext4-mount-test.img"
-          if mountpoint -q "$mountpoint"; then
-            sudo umount "$mountpoint"
-          fi
-          if mountpoint -q "$mountpoint"; then
-            echo "loop-mounted filesystem is still active; refusing to remove fixture" >&2
+
+          classify_mountpoint_status() {
+            case "$1" in
+              0) printf 'mounted' ;;
+              32) printf 'not-mounted' ;;
+              *) printf 'unknown' ;;
+            esac
+          }
+
+          # Exercise the status classifier before touching the fixture. util-linux
+          # mountpoint returns 0 for mounted and 32 for confirmed not-a-mountpoint;
+          # all other statuses are errors/unknown and must fail closed.
+          test "$(classify_mountpoint_status 0)" = mounted
+          test "$(classify_mountpoint_status 32)" = not-mounted
+          test "$(classify_mountpoint_status 1)" = unknown
+          test "$(classify_mountpoint_status 127)" = unknown
+
+          get_mount_state() {
+            local status=0
+            mountpoint -q -- "$1" || status=$?
+            classify_mountpoint_status "$status"
+          }
+
+          state="$(get_mount_state "$mountpoint")"
+          if [[ "$state" = unknown ]]; then
+            echo "Could not determine loop-mount state; preserving fixture and image." >&2
             exit 1
           fi
-          rm -rf "$workspace"
-          rm -f "$image"
+          if [[ "$state" = mounted ]]; then
+            if ! sudo umount -- "$mountpoint"; then
+              echo "Failed to unmount ext4 fixture; preserving workspace and image." >&2
+              exit 1
+            fi
+          fi
+
+          state="$(get_mount_state "$mountpoint")"
+          if [[ "$state" != not-mounted ]]; then
+            echo "Ext4 mount state after teardown is '$state'; preserving workspace and image." >&2
+            exit 1
+          fi
+
+          rm -rf -- "$workspace"
+          rm -f -- "$image"
+          test ! -e "$workspace" || { echo "Ext4 workspace fixture remains after cleanup." >&2; exit 1; }
+          test ! -e "$image" || { echo "Ext4 image remains after cleanup." >&2; exit 1; }
       - name: Verify nested APFS mount boundary
         if: runner.os == 'macOS'
         run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_nested_apfs_volume_mount
