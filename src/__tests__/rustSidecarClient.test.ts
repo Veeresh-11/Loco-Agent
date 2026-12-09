@@ -15,6 +15,7 @@ class FakeChild extends EventEmitter {
   mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' | 'duplicate-response' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation', 'approval_binding_challenge'];
   workspaceHandle = 'a'.repeat(64);
+  decisionMessage = 'Policy result only.';
   lastShutdownProtocolVersion?: string;
 
   constructor() {
@@ -36,7 +37,7 @@ class FakeChild extends EventEmitter {
         response = {
           protocolVersion, messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
-          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
+          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: this.decisionMessage }
         };
       } else if (request.messageType === 'registerWorkspace') {
         response = { protocolVersion, messageType: 'workspaceRegistered', requestId: request.requestId, workspaceHandle: this.workspaceHandle };
