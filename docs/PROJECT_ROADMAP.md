@@ -2513,7 +2513,7 @@ The review/status commits advanced the PR heads after the code/design review:
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | #2 (closed, head match) | SCOPED REVIEW COMPLETE — CI config reviewed; closed unmerged, ancestry reconciliation pending |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | #144 (open, head match) | REVIEWED — BLOCKED standalone: validator fails without checkout; child #145 carries fix; live-parent ancestry stale |
 | `ci/harden-rust-core-tests-workflow` | `43ada36c32c014f14d5681274beea85b8bd47438` | #199 (open, head match) | SCOPED REVIEW COMPLETE — exact-head Rust/native CI green; artifact workflow trigger coverage gap remains |
-| `ci/lock-authority-cargo-dependencies` | `1fbbf40d7f5d02f1c12543664bfda77067c3a44e` | #153 (open, head match) | PENDING — exact-current-head source/delta review |
+| `ci/lock-authority-cargo-dependencies` | `1fbbf40d7f5d02f1c12543664bfda77067c3a44e` | #153 (open, head match) | REVIEWED — superseded; lockfile/locked-build delta already ported to #187; legacy validator/ancestry block standalone merge |
 | `ci/native-filesystem-platform-matrix` | `480ac803f27096606724b09a6cb49918a32ca53e` | #113 (closed, PR head differs) | PENDING — exact-current-head source/delta review |
 | `ci/pin-authority-workflow-actions` | `b2f839cd8d3a27a324955797de896258f085b3a2` | #143 (open, head match) | PENDING — exact-current-head source/delta review |
 | `ci/pin-rust-toolchain-version` | `b30294c31d0dbae5a81ae946ef3c0f956ed3b836` | #152 (open, head match) | PENDING — exact-current-head source/delta review |
@@ -2835,3 +2835,16 @@ The review/status commits advanced the PR heads after the code/design review:
 ### Updated branch-review totals after PR #199 review
 - Live inventory remains **203 total branches** including `main`, or **202 non-main feature branches**.
 - **All branches reviewed: NO.** **193 branches remain pending** exact-current-head branch review; **1 branch is partially reviewed** (`build/authority-native-artifact-matrix`); **8 branches have scoped exact-head reviews recorded** (`architecture/polyglot-foundation`, `architecture/action-contracts`, `ci/automated-quality-gates`, `ci/enforce-immutable-authority-action-pins`, `ci/harden-rust-core-tests-workflow`, `fix/authority-action-pin-validation-checkout`, `fix/snapshot-pre-acquisition-freshness`, `integration/v21-approval-snapshot-freshness`). Review progress is not independent approval or security acceptance.
+
+
+## Branch review continuation — PR #153 Cargo lockfile stack supersession (2026-12-09)
+
+- Re-fetched exact PR/branch head `1fbbf40d7f5d02f1c12543664bfda77067c3a44e`. Compared with prior reviewed head `823fd21c1ca59579c847720b91e5fa4c00fc6f5f`, only `docs/security/CONTROLLED_WRITE_DESIGN.md` changed (+12 lines); lockfile and workflow source are unchanged.
+- Revalidated the 520-line format-v4 `core/loco-core/Cargo.lock` (registry checksums, colocated with the crate manifest) and the native release command `cargo build --locked`. The lockfile blob is byte-identical on current PR #187; the same locked-build command is also present there.
+- PR #153 retains the older line-oriented Python action-pin regex. The current PR #187 stack carries the YAML-aware Ruby validator, Rust 1.100.0 pin, full-SHA action references and `persist-credentials: false`. PR #153's exact historical code-head Contract Validation #45595708190, Rust Core Tests #45595708243 and Native Artifact Builds #45595708957 passed, but those runs validate the old source head and do not resolve its current ancestry.
+- Current comparison against PR #187 head `5c2c149e5f24d85842315ee63ce4bd36f1e8de94` is 9 ahead / 13 behind, diverged at `e439dd86ae40aed01cf348bc32bc051bef7a74f6`. PR #153 is open/draft and mergeable=false. The lockfile/locked-build content is already present on the newer stack; PR #153 is superseded as an integration candidate. Current-head review comment posted. Do not close/delete until secondary audit confirms no unique content and cleanup is explicitly authorized.
+- Register row updated from PENDING to REVIEWED — SUPERSEDED. No independent review approval is present.
+
+### Updated branch-review totals after PR #153 review
+- Live inventory: **203 total branches** including `main`; **202 non-main feature branches**.
+- **All branches reviewed: NO.** **192 branches remain pending** exact-current-head branch review; **1 branch is partially reviewed** (`build/authority-native-artifact-matrix`); **9 branches have scoped exact-head reviews recorded** (`architecture/polyglot-foundation`, `architecture/action-contracts`, `ci/automated-quality-gates`, `ci/enforce-immutable-authority-action-pins`, `ci/harden-rust-core-tests-workflow`, `ci/lock-authority-cargo-dependencies`, `fix/authority-action-pin-validation-checkout`, `fix/snapshot-pre-acquisition-freshness`, `integration/v21-approval-snapshot-freshness`). Review progress is not independent approval or security acceptance.
