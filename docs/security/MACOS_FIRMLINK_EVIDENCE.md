@@ -141,3 +141,23 @@ Validation boundary:
 - Issue #74's documented/observed firmlink flag discrepancy remains unresolved. Diagnostic flags and no-firmlink path observations are not authorization evidence.
 
 Disposition: **reviewed with an open diagnostic correctness finding; not accepted**. Keep PR #107 draft/open pending the targeted correction, exact-head CI, ancestry/resolved-tree reconciliation and independent macOS-native security review. This self-review is not independent approval.
+
+
+## Returned-attribute diagnostic remediation — 2026-12-09
+
+Implemented the targeted follow-up on PR #107 branch `test/macos-bulk-record-parser-hardening-v2`:
+
+- Commit `ddd3b00e38ca04b1c871f87e32476fa68f4ab0d9`: added `read_returned_flags()`, which validates the response length and returned `ATTR_CMN_FLAGS` bitmap before decoding. It returns distinct present/omitted/malformed states and leaves the output flags unchanged when omitted.
+- The `getattrlistat` path now records the path result and proceeds to the independent descriptor-based `fgetattrlist` query after a syscall error or omitted attribute. A malformed successful path response remains a hard stop for that sample.
+- The `fgetattrlist` path uses the same decoder, so it cannot interpret unrelated bytes as flags when the returned bitmap omits the attribute.
+- Commit `4f80b1ea0f79e6fd16f91e1973e4bea54c304c40`: added `scripts/macos-firmlink-record-probe-tests.c` with synthetic tests for present flags, omitted flags (including unchanged sentinel), truncated flags, truncated returned-attribute header, and descriptor-query continuation policy.
+- Commit `c82fbfde5837d7dac65415582e57d997b9adc9df`: wired the fixture harness into the macOS Rust Core Tests workflow using `clang -Wall -Wextra -Werror`, and executes it after compilation. The workflow already watches `scripts/macos-*.c`, so the test source is within the trigger scope.
+
+### Validation status and remaining gates
+- Re-fetched the PR and files after the commits. Current PR #107 head is `c82fbfde5837d7dac65415582e57d997b9adc9df`; source blob `cc07b712dc4a17d048b5b550699ef5bd6e766531`; test blob `eee0f3c6832aee15a07816b175b9032b420ba6a9`; workflow blob `3d4def04b73176593fe191e3ee748119a91146fb`.
+- The current workflow contains the strict compile and test execution steps.
+- Exact-head workflow lookup and commit-status lookup for `c82fbfd...` returned **no runs and no status contexts** at the time of this update. Therefore the code and tests are implemented, but **not yet CI-validated**. No claim of successful native macOS compilation or test execution is made.
+- The current environment did not provide a macOS SDK/runtime, so local native compilation was not possible. The committed macOS CI job is the required validation.
+- PR #107 remains draft/open and GitHub reports it non-mergeable. The previously recorded base-branch divergence and resolved-tree reconciliation requirement remain open. Issue #74 and independent native security review remain blockers.
+
+Disposition: the two returned-attribute diagnostic findings are **remediated in source and covered by committed synthetic tests**, pending exact-head macOS CI. Keep the PR draft/open until CI, ancestry/resolved-tree review and independent security review complete.
