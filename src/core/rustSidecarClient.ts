@@ -474,8 +474,11 @@ function assertNoDuplicateJsonKeys(text: string): void {
   let totalMembers = 0;
   let totalArrayElements = 0;
   const whitespace = () => {
-    while (index < text.length && (text[index] === ' ' || text[index] === '\\n' ||
-      text[index] === '\\r' || text[index] === '\\t')) index += 1;
+    while (index < text.length) {
+      const code = text.charCodeAt(index);
+      if (code !== 0x20 && code !== 0x09 && code !== 0x0a && code !== 0x0d) break;
+      index += 1;
+    }
   };
   const stringToken = (): string => {
     const start = index;
@@ -491,14 +494,17 @@ function assertNoDuplicateJsonKeys(text: string): void {
       if (code === 0x5c) {
         index += 1;
         if (index >= text.length) throw new Error('Incomplete JSON escape.');
-        if (text[index] === 'u') {
+        const escaped = text[index];
+        if (escaped === 'u') {
           if (!/^[0-9a-fA-F]{4}$/.test(text.slice(index + 1, index + 5))) {
             throw new Error('Invalid JSON unicode escape.');
           }
           index += 5;
           continue;
         }
-        if (!'"\\\\/bfnrt'.includes(text[index])) throw new Error('Invalid JSON escape.');
+        if (!['"', '\\', '/', 'b', 'f', 'n', 'r', 't'].includes(escaped)) {
+          throw new Error('Invalid JSON escape.');
+        }
       }
       index += 1;
     }
@@ -547,7 +553,7 @@ function assertNoDuplicateJsonKeys(text: string): void {
       }
     }
     if (token === '"') { stringToken(); return; }
-    const primitive = /^(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/.exec(text.slice(index));
+    const primitive = /^(?:true|false|null|-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)/.exec(text.slice(index));
     if (!primitive) throw new Error('Invalid JSON value.');
     index += primitive[0].length;
   };
