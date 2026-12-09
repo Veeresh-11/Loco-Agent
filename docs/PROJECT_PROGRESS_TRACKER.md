@@ -9374,3 +9374,8 @@ Continued the queued PR #112 / `test/macos-15-firmlink-matrix` review after the 
 3. Continue the firmlink investigation separately: issue #74's authoritative signal discrepancy remains unresolved, so keep firmlink authorization unsupported/unverified.
 4. Continue the existing 203-row branch review register and retain **All branches reviewed: NO** until every branch satisfies full review criteria.
 
+### PR #106 exact-head Rust CI update — 2026-12-09
+- A subsequent poll found exact-head Rust Core Tests run [#48341053741](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48341053741) on head `4be4a30818c5b9f3bbf3601835525e6bce477b07`. At this update, Ubuntu completed successfully; macOS and Windows jobs were still in progress.
+- The macOS job's combined “Inspect native macOS firmlink metadata” step completed successfully. That step compiles/runs the native metadata probe **and** compiles/runs `scripts/macos-firmlink-record-probe-tests.c` under `set -euo pipefail`; therefore the synthetic returned-flags and descriptor-continuation fixtures passed on the hosted macOS runner. The nested APFS fixture preparation, sandbox capability check, boundary verification and detach/cleanup steps also completed successfully. The job's final completion marker was still in progress at the poll.
+- Keep overall exact-head matrix status **in progress** until the run and Windows job complete. Do not claim the full matrix green from the successful macOS step alone.
+
