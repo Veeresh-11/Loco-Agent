@@ -439,50 +439,56 @@ impl MacOsWorkspaceSnapshotAdapter {
 
 impl WorkspaceSnapshotAdapter for MacOsWorkspaceSnapshotAdapter {
  fn capture(&self,request:&SnapshotCaptureRequest)->Result<CapturedWorkspaceSnapshot,SnapshotPayloadError>{
-  use std::os::unix::fs::MetadataExt;
-  let parts:Vec<&str>=request.relative_path().split('/').collect();
-  if parts.is_empty()||parts.iter().any(|p|p.is_empty()||*p=="."||*p==".."){return Err(SnapshotPayloadError::AcquisitionFailed)}
-  let mut parent=self.root.try_clone().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  for part in &parts[..parts.len()-1]{
-   let expected_child_path=preflight_entry_path(&parent,part)?;
-   let fd=openat(&parent,*part,OFlags::RDONLY|OFlags::DIRECTORY|OFlags::CLOEXEC|OFlags::NOFOLLOW,Mode::empty())
-    .map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-   let child=File::from(fd);
-   let m=child.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-   let child_path=descriptor_path_no_firmlink(&child).map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-   if !m.is_dir()||m.dev()!=self.root_device
-    || filesystem_id(&child).map_err(|_|SnapshotPayloadError::AcquisitionFailed)? != self.root_filesystem_id
-    || child_path!=expected_child_path
-    || !path_is_within_root(&self.canonical_root,&child_path)
-   {return Err(SnapshotPayloadError::AcquisitionFailed)}
-   parent=child;
-  }
-  let file_name=parts[parts.len()-1];
-  let expected_file_path=preflight_entry_path(&parent,file_name)?;
-  let fd=openat(&parent,file_name,OFlags::RDONLY|OFlags::CLOEXEC|OFlags::NOFOLLOW|OFlags::NONBLOCK,Mode::empty())
-   .map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  let mut file=File::from(fd);
-  let before=file.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  let file_path=descriptor_path_no_firmlink(&file).map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  if file_path!=expected_file_path || !path_is_within_root(&self.canonical_root,&file_path){
-   return Err(SnapshotPayloadError::AcquisitionFailed);
-  }
-  if !before.is_file(){return Err(SnapshotPayloadError::InvalidFileType)}
-  if before.dev()!=self.root_device
-   || filesystem_id(&file).map_err(|_|SnapshotPayloadError::AcquisitionFailed)? != self.root_filesystem_id
-  {return Err(SnapshotPayloadError::AcquisitionFailed)}
-  if before.nlink()!=1{return Err(SnapshotPayloadError::HardLinkNotAllowed)}
-  let limit=MAX_SNAPSHOT_BYTES.min(request.max_bytes());
-  if before.len()>limit as u64{return Err(SnapshotPayloadError::LimitExceeded)}
-  let mut bytes=Vec::with_capacity(before.len() as usize);
-  (&mut file).take(limit as u64+1).read_to_end(&mut bytes).map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  if bytes.len()>limit{return Err(SnapshotPayloadError::LimitExceeded)}
-  if bytes.len() as u64!=before.len(){return Err(SnapshotPayloadError::AcquisitionFailed)}
-  let after=file.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
-  if !metadata_matches(&before,&after){return Err(SnapshotPayloadError::AcquisitionFailed)}
-  let identity=format!("dev:{}:ino:{}:captured_len:{}",before.dev(),before.ino(),bytes.len());
-  let contract=build_snapshot_contract(&self.workspace_id,request.relative_path(),&identity,&bytes)?;
-  CapturedWorkspaceSnapshot::new(contract,bytes)
+        crate::snapshot_payload::capture_snapshot_with_start_time(
+            crate::approval_clock::process_monotonic_now,
+            || {
+            use std::os::unix::fs::MetadataExt;
+            let parts:Vec<&str>=request.relative_path().split('/').collect();
+            if parts.is_empty()||parts.iter().any(|p|p.is_empty()||*p=="."||*p==".."){return Err(SnapshotPayloadError::AcquisitionFailed)}
+            let mut parent=self.root.try_clone().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
+            for part in &parts[..parts.len()-1]{
+            let expected_child_path=preflight_entry_path(&parent,part)?;
+            let fd=openat(&parent,*part,OFlags::RDONLY|OFlags::DIRECTORY|OFlags::CLOEXEC|OFlags::NOFOLLOW,Mode::empty())
+            .map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
+            let child=File::from(fd);
+            let m=child.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
+            let child_path=descriptor_path_no_firmlink(&child).map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
+            if !m.is_dir()||m.dev()!=self.root_device
+            || filesystem_id(&child).map_err(|_|SnapshotPayloadError::AcquisitionFailed)? != self.root_filesystem_id
+            || child_path!=expected_child_path
+            || !path_is_within_root(&self.canonical_root,&child_path)
+            {return Err(SnapshotPayloadError::AcquisitionFailed)}
+            parent=child;
+            }
+            let file_name=parts[parts.len()-1];
+            let expected_file_path=preflight_entry_path(&parent,file_name)?;
+            let fd=openat(&parent,file_name,OFlags::RDONLY|OFlags::CLOEXEC|OFlags::NOFOLLOW|OFlags::NONBLOCK,Mode::empty())
+            .map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
+            let mut file=File::from(fd);
+            let before=file.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
+            let file_path=descriptor_path_no_firmlink(&file).map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
+            if file_path!=expected_file_path || !path_is_within_root(&self.canonical_root,&file_path){
+            return Err(SnapshotPayloadError::AcquisitionFailed);
+            }
+            if !before.is_file(){return Err(SnapshotPayloadError::InvalidFileType)}
+            if before.dev()!=self.root_device
+            || filesystem_id(&file).map_err(|_|SnapshotPayloadError::AcquisitionFailed)? != self.root_filesystem_id
+            {return Err(SnapshotPayloadError::AcquisitionFailed)}
+            if before.nlink()!=1{return Err(SnapshotPayloadError::HardLinkNotAllowed)}
+            let limit=MAX_SNAPSHOT_BYTES.min(request.max_bytes());
+            if before.len()>limit as u64{return Err(SnapshotPayloadError::LimitExceeded)}
+            let mut bytes=Vec::with_capacity(before.len() as usize);
+            (&mut file).take(limit as u64+1).read_to_end(&mut bytes).map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
+            if bytes.len()>limit{return Err(SnapshotPayloadError::LimitExceeded)}
+            if bytes.len() as u64!=before.len(){return Err(SnapshotPayloadError::AcquisitionFailed)}
+            let after=file.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
+            if !metadata_matches(&before,&after){return Err(SnapshotPayloadError::AcquisitionFailed)}
+            let identity=format!("dev:{}:ino:{}:captured_len:{}",before.dev(),before.ino(),bytes.len());
+            let contract=build_snapshot_contract(&self.workspace_id,request.relative_path(),&identity,&bytes)?;
+            Ok((contract, bytes))
+            },
+        )
+
  }
 }
 
