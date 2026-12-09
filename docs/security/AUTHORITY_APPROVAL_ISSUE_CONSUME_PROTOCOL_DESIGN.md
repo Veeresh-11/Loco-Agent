@@ -426,3 +426,21 @@ This candidate tree combines the raw duplicate-aware parser and TypeScript respo
 - PR #200 remains open/draft. GitHub reports mergeable=true against the shared protocol base. Do not merge until an independent reviewer has reviewed the three-parent tree, including the parser's bounded use of `unbounded_depth`, lifecycle invalidation failure paths and all protocol fixtures.
 
 **Disposition:** candidate integration source and cross-platform CI gates now pass at exact code head `e86fc8d...`. The stack reconciliation is **implemented and CI-validated as a candidate**, but it is not approved or merge-ready because independent security review and formal approval are outstanding.
+
+
+## Current-head fail-stop client review continuation — PR #200 — 2026-12-09
+
+A current-head review of the TypeScript child-response path found a lifecycle gap in `RustSidecarClient.fail()`: when a protocol-integrity failure arrived with no request pending (for example, an unsolicited response between operations), the client cleared capabilities and marked itself not started but left the child process attached/alive. A later start could spawn a replacement while the invalid session process remained alive.
+
+### Correction committed to the integration branch
+
+- Source commit `65b6102c67d82bd53a06aadd70ff5eb40f4308d3`: `fail()` now always invokes `terminate()`, including no-pending protocol-integrity failures. `terminate()` clears the process reference before killing; repeated cleanup from exit and request-level handlers is safe.
+- Regression test commit `4493fb24f626e11453c1a8e28fca0a15287c21c6`: after a successful handshake, the fake child emits an unsolicited valid-shaped response with no pending request; the test asserts the child is killed and capabilities are cleared.
+- Finding/fix discussion: PR #200 comment #7542859474.
+
+### Validation and disposition
+
+- Current integration head after the correction: `4493fb24f626e11453c1a8e28fca0a15287c21c6`.
+- Exact-head workflow lookup currently returns no runs. Run TypeScript CI, Rust Core Tests and Contract Validation on this exact head; prior green results do not cover the new fail-stop correction.
+- This correction closes the no-pending unsolicited-frame process-retention gap only. It does not reconcile PR #190's post-SQLite-lock time sampling or PR #193's pre-acquisition snapshot freshness into the resolved tree.
+- Keep PR #200 draft/open pending exact-head CI, #190/#193 integration, full resolved-tree review and independent security approval. This is a scoped author-associated review/fix, not independent approval.
