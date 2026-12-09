@@ -11285,3 +11285,27 @@ After committing the review records, re-fetched PR metadata. The current docs-in
 - Re-fetched PR metadata after documentation commits: PR #66 head `dbac5f301b3ef1e96c2bafd535bc0b5e1da56d07`; PR #67 head `b5e83827a53e0af5abe903cf5291fc5c2a6648e2`; PR #68 head `6b3fdcb974ef104751e1fd41d441da07759132dd`. All remain open/draft/non-mergeable.
 - Exact-head `pull_request`, `push`, `workflow_dispatch` and combined-status checks for the latest docs-inclusive PR #66/#67/#68 heads returned no runs or status contexts. Exact-head CI remains **unverified**; no historical run was promoted to current-head evidence.
 - Re-fetched this tracker and verified the PR #66/#67/#68 continuation, next-task order and **All branches reviewed: NO** status. No source code or PR state was changed.
+
+
+## Continuation — PR #69 nested APFS fixture current-head review — 2026-12-09
+
+### PR #69 — source review and validation disposition
+- Re-fetched PR #69 current head `73541ba0c9f9a5e871924198d4d78f8f750aa6de`, complete four-file diff, workflow blob `cb43e701cafefbd9d6c02c2cdf14a82e0664d3c2`, and macOS adapter source blob `8fc1b2e6476462360db92f3bc02b69381fa6c0b8`.
+- Scoped review confirms the ignored native test requires the workflow workspace variable, checks that both roots report APFS and have distinct `st_dev`, writes a sentinel in the mounted volume, and requires adapter capture through the nested mount to fail closed. The workflow explicitly invokes the ignored test on macOS.
+- Teardown was rechecked: strict shell mode; detects the expected mount before detach; fails and preserves the sparse image on detach failure; rechecks mount absence; refuses cleanup while mounted; then removes empty mountpoint/workspace and backing image and verifies image removal. No new direct defect was confirmed in this scoped fixture/cleanup delta.
+- Exact PR-head checks for `73541ba...`: pull-request workflow lookup = no runs; push workflow lookup = no runs; combined commit status = zero contexts. **Exact-head CI is UNVERIFIED**, not passed. Previous green runs do not validate this current head.
+- Current parent PR #68 head is `3df123aff0aa331c0ad454f40380ef876986d2e2`. Compare #68 -> #69 reports 13 ahead / 7 behind, diverged at merge base `b15e48ec836b7713e90d461f00d2010544265d44`; GitHub reports non-mergeable. A Git-enabled unique-commit/ordered-parent/resolved-tree audit remains required before any base repair or integration.
+- Formal PR reviews = 0; inline review threads = 0. Independent macOS-native security review remains absent.
+- Scope limit: this test covers a separate APFS volume/device boundary only. It does not test firmlink traversal or same-volume rename-out of an already-open intermediate directory. **Critical F-10 remains unresolved**; `O_NOFOLLOW` and `st_dev` do not prove that an opened directory remains beneath the workspace after rename.
+- Disposition: scoped first-pass source review complete, no new direct defect confirmed; PR #69 is not validated or merge-ready. Keep draft/open. Do not merge, close, rebase, force-update or delete the branch; keep macOS security-sensitive capture unavailable until F-10 is addressed or the affected feature is disabled.
+
+### Coding Review register and branch census
+- Existing latest census/register recorded 203 branch names with 0 missing and 0 stale/extra names. This turn did not obtain a complete current name-to-head-SHA census; GitHub branch search returns names only.
+- **All branches reviewed: NO.** PR #69 is one scoped review; many live branch heads still need exact-SHA source review, inherited-finding disposition, applicable exact-head CI, ancestry/resolved-tree review, and independent approval where security-sensitive.
+- No PRs merged/closed and no branches deleted.
+
+### Next execution order
+1. Obtain an authorized exact-head Rust Core Tests and Contract Validation run for PR #69; inspect macOS fixture creation, nested APFS assertion, detach, post-detach mount absence and guarded image deletion.
+2. Perform a Git-enabled unique-commit/ordered-parent/resolved-tree audit for PR #69 against the live PR #68 parent before changing ancestry.
+3. Resolve critical macOS F-10 with a deterministic pause-after-open / same-volume rename-out / resume test and a defensible beneath-root guarantee, or keep security-sensitive macOS capture disabled; obtain independent native review.
+4. Continue the existing Coding Review register. **All branches reviewed: NO** until every live branch has evidence-backed current-head review and disposition; secondary audit and PR/branch cleanup remain deferred until implementation acceptance.
