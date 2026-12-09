@@ -8852,3 +8852,12 @@ Current branch: `test/macos-bulk-record-parser-hardening-v2`.
 5. After all TODO tasks are complete, perform the planned secondary audit before closing obsolete PRs/branches or consolidating the final mainline.
 
 **Execution result:** PR #107 returned-attribute validation and descriptor-query continuation were implemented; synthetic tests and strict macOS CI steps were added; security evidence updated. Exact-head CI remains pending, ancestry remains unreconciled, and independent security review remains outstanding. Branch census/register: 203/203 names, 0 missing, 0 stale. **All branches reviewed: NO.** No PRs merged/closed; no branches deleted.
+
+
+## Follow-up verification — 2026-12-09: PR #107 remediation head and PR #112 next queue item
+
+- Re-fetched PR #107 after the security-evidence update. Its latest head is `20d4fc578652e09941be3e5fb8601f2e616ea9e4`; it remains open/draft and non-mergeable. Both `pull_request` and `push` workflow-run lookups returned no runs, and commit status is empty. The remediation is committed, but exact-head CI is still pending. PR discussion update #7549125392 records the remediation and pending gates.
+- The next queued PR #112 validation target is branch `test/macos-15-firmlink-matrix`, exact head `2b0257924d1293a7c37e4110bc31789b6f96e1ce` (docs-only APFS setup-failure cleanup refinement, parent `31f2c15b802ecc0a2fc11c992e95c5ab1457210c`). Both `pull_request` and `push` workflow-run lookups returned no runs for this exact head; no commit status contexts were returned. Earlier green runs cited in the PR description are for earlier heads and do not validate this docs-only successor. PR #112 remains open/draft and non-mergeable.
+- PR #112's changed-file inventory was re-fetched (11 paths: workflow, Linux and Windows adapter files, macOS probes, and native filesystem/security matrices). The tracker already contains scoped reviews for the Windows identity/SDK and macOS 15/26 test matrix. This follow-up records exact-head validation status only; it does not convert previous review notes into a new independent approval.
+- **Next action:** obtain a new exact-head run for PR #112 (or a new PR head that triggers its path-filtered workflow), inspect all nine OS jobs and Contract Validation if applicable, then continue the next unreviewed branch in the existing 203-row register.
+- Live branch inventory remains 203 unique names and the canonical register remains 203 rows. **All branches reviewed: NO.** No PRs merged/closed and no branches deleted.
