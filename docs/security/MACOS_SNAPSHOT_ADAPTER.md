@@ -101,3 +101,22 @@ The latest source head is `7a873148d99dbd42c39876487f5b81a3306d7aa2` (adapter so
 
 The same-device rename-out inter-call gap is now covered by a deterministic regression and passes on the hosted macOS runner. This does not constitute independent macOS-native review, does not pin a minimum supported macOS release, and does not establish a no-descendant-mount guarantee. The capability probe fails closed when the Darwin flags are unavailable; the adapter remains a prototype and is not accepted for security-sensitive production use until those remaining gates and resolved-tree ancestry audit pass. PR #54 stays draft/open.
 
+
+
+## Exact-current-head security review — PR #54 root-acquisition race — 2026-12-09
+
+### Reviewed code and validation
+- PR #54 latest docs head `7120c491be33375aad2525f0e1bf97e0d3dea11b`; code head `7a873148d99dbd42c39876487f5b81a3306d7aa2`; adapter source blob `a40d34aa80e71d0560776d7f0ae58f2810a2acd5`.
+- Confirmed capture resolves the complete requested relative path in one `openat` from the retained root with `O_RESOLVE_BENEATH | O_NOFOLLOW_ANY`, rather than retaining intermediate descriptors during capture. The same-device rename-out and intermediate-symlink regressions passed in Rust Core Tests [#47859106129](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47859106129); Contract Validation [#47859106223](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47859106223) passed.
+
+### Blocking finding: root acquisition still uses a multi-open walk
+`MacOsWorkspaceSnapshotAdapter::new` opens `/`, then iterates the absolute `root_path` components using `open_dir(&current, name)`. `open_dir` uses `openat(parent, name, O_DIRECTORY | O_NOFOLLOW | ...)`, but does not apply `O_RESOLVE_BENEATH`; each intermediate descriptor is retained and used for the next component. A concurrent rename can move an already-open ancestor outside its parent after acquisition and before the next component is opened. The walk then continues from the moved descriptor and can produce a final root handle outside the intended lexical root. The later `..` capability probe and capture-time beneath-root open do not repair a root handle that was acquired from the wrong directory tree.
+
+**Required remediation:** add a deterministic constructor test that synchronizes after an ancestor descriptor is opened, moves that ancestor outside the intended parent on the same device, resumes root acquisition, and proves construction fails closed or resolves only beneath the original trusted root. Replace the multi-open walk with one kernel-enforced beneath-root resolution from `/` (using a carefully validated relative path) or another primitive with equivalent race-resistant ancestry semantics. Preserve symlink rejection and no-fallback behavior. Do not substitute canonical-path prefix checks or post-open pathname reconstruction.
+
+### Separate boundary and review gates
+- `capture()` checks the final file's `st_dev` against `root_device`; this does not prove that no intermediate mount point was traversed. Descendant mount/firmlink behavior needs its own adversarial evidence or an explicit unsupported scope.
+- Verify the raw Darwin flag values and minimum supported SDK/runtime contract. Apple XNU's current `vfs_vnops.c` documents `O_RESOLVE_BENEATH` as returning `ENOTCAPABLE` when resolution escapes the starting directory; XNU `fcntl.h` documents `O_NOFOLLOW_ANY` as rejecting symlink components. These source references support the intended semantics but do not establish the project's minimum OS support matrix.
+- Independent macOS-native review and Git-enabled unique-commit/resolved-tree ancestry review are absent. PR #54 remains draft/open and not accepted for security-sensitive confinement.
+
+**Disposition:** the capture-time rename-out remediation is supported by passing source-head CI, but root acquisition has a new blocking race. Keep the adapter unavailable for security-sensitive workspace capture until constructor-time confinement, mount/firmlink scope, exact-head validation and independent review are complete.
