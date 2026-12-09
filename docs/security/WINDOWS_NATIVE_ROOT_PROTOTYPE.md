@@ -217,3 +217,23 @@ Reviewed current PR head `e211123ac9ec4146f2288a502393a7d0f6aeb36a` and its five
 - Formal review submissions: 0; inline review threads: 0. No independent approval is evidenced.
 - Review findings retained: unresolved user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` supported-contract/scope ambiguity; unexamined `IO_STATUS_BLOCK.Status/Information` with no explicit synchronous contract rationale; bounded metadata checks do not prove an atomic snapshot or cover every filter-driver/kernel mutation; independent Windows-native review is not evidenced.
 - No new direct memory-safety defect was confirmed in this scoped source pass. Keep PR #53 draft/open and do not promote Windows snapshot capture. No code changed in this review update; no merge/close/rebase/branch deletion.
+
+
+## Exact-head scoped review — PR #52 — 2026-12-09
+
+Reviewed PR #52 at exact current head `7f0ad725738c4e960a3e6d41f58e72baa3c4dfa4`. Source blob `8d25d5e3d398f6f5179ed56a92f08df5a173e3b7` (818 lines), workflow blob `542773779170ce784500691139f56a4ebc914abe`, five-file PR diff and review metadata were inspected.
+
+### Confirmed
+- `WindowsWorkspaceRoot::open` validates the canonical volume-GUID form, obtains and retains a root handle, then validates its directory identity and requires NTFS using `GetVolumeInformationByHandleW` against the opened handle.
+- Every descendant is opened as one validated component relative to the retained parent handle using `NtCreateFile` and `OBJ_DONT_REPARSE`. The resulting handle is checked for directory/reparse/volume identity; descendant opens deny delete sharing.
+- The workflow's selected-mounted-root test is backed by a real secondary NTFS VHDX fixture. Exact-head Rust Core Tests [#48237980045](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48237980045) passed all three jobs; the Windows job passed VHDX setup, core tests, selected-mounted-root rejection, and detach/cleanup. Exact-head Contract Validation [#48237980109](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48237980109) passed.
+
+### Residual findings / acceptance gates
+1. **Native ABI proof is incomplete in this branch.** `UnicodeString`, `ObjectAttributes` and `IoStatusBlock` are handwritten `repr(C)` declarations, and `NtCreateFile` is handwritten FFI. This branch contains no compile-time size/alignment/offset assertions or architecture gate. Another branch's ABI probe does not automatically protect this branch. Pin the explicitly supported target (current test evidence is Windows x64 only) and bring reviewed assertions/SDK-derived bindings into this source tree before use.
+2. **IOSB result is not validated.** `NtCreateFile` populates `io_status`, but only the returned NTSTATUS and non-null handle are checked. `IoStatusBlock.Status` and `Information` are ignored. Specify and validate the `FILE_OPEN` result contract and status relationship fail-closed; add wrapper-level negative tests for unexpected/inconsistent IOSB results.
+3. **Independent native review is absent.** Formal reviews contain only the author-associated COMMENT review; there are no independent approvals or inline review threads. Obtain independent Windows-native review of ABI, calling convention, status semantics and handle ownership.
+4. **Prototype scope remains directory-only.** There is no final-file open/read, byte-bound enforcement, digest or snapshot payload in this module. Windows workspace capture remains unavailable until the descendant adapter is reconciled and accepted.
+5. **Evidence is bounded.** CI establishes behavior on the hosted Windows runner with the NTFS VHDX fixture plus Ubuntu/macOS regression jobs; it does not claim support for other Windows releases, architectures, or filesystems.
+
+### Disposition
+The source review and exact-head CI gates are complete for this scoped prototype, but security acceptance remains blocked by ABI/IOSB proof and independent review. Keep PR #52 open/draft. Do not merge, enable Windows snapshot capture, or treat the green CI as security approval. PR #53 remains the separate downstream snapshot workstream.
