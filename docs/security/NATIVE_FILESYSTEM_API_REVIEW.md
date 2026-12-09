@@ -204,3 +204,20 @@ The gate remains limited to x86_64 Windows. It does not establish x86/ARM64 supp
 - Review comment: [#7554692646](https://github.com/Veeresh-11/Loco-Agent/pull/64#issuecomment-7554692646).
 
 **Disposition:** scoped ABI-gate source review complete with no new defect confirmed; exact-head CI, independent native review and parent-stack ancestry audit remain pending. Keep PR #64 draft/open. No merge, close, rebase, retarget or branch deletion.
+
+
+## PR #64 exact-live-head review refresh — 2026-12-09
+
+## Exact-live-head review refresh — PR #64 Windows x64 FFI ABI gate (2026-12-09)
+
+Reviewed current branch head `05ef674b88cb0440a95cf63f4e896e41f4cefe56`. The latest commit is a documentation-only update to this review record; the Rust source blob remains `09835f510d1a1f6432d3bf502b4c576c1541f541`, previously reviewed at source head `87d97215e4a054f803ceeaef55d9bb32669566ee`.
+
+### Source and validation
+- Reconfirmed the x86_64-only Windows compile gate and adjacent compile-time size/alignment/offset assertions for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`. The asserted layouts are internally consistent with the declared x64 `repr(C)` fields. Non-x86_64 Windows targets fail compilation. No new source defect was found; no production source change occurred in the latest docs-only commit.
+- Exact source-head Rust Core Tests [#47484483920](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483920) and Contract Validation [#47484483916](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47484483916) passed on source head `87d97215...`. No exact-head CI is claimed for documentation-inclusive head `05ef674...`.
+- This scoped ABI layout gate does not establish correctness of every `NtCreateFile` parameter, `IO_STATUS_BLOCK`/NTSTATUS behavior, `OBJ_DONT_REPARSE` runtime/support scope, handle ownership, or all SDK versions. Windows support remains x86_64 only; x86/ARM64 remain unsupported. Inherited macOS F-10 remains a separate critical capture blocker.
+
+### Ancestry and disposition
+- Declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`: 13 ahead / 0 behind; merge base equals declared base.
+- Live parent PR #63 head `e65ce2defce56328ac02446d67ad7b67d179b4b1`: 13 ahead / 3 behind, diverged at `31f7bc93702ba393d87ce9650f339c92d327ba68`. PR #64 is open/draft and GitHub reports mergeable=false.
+- Formal reviews and inline threads remain absent. Keep PR #64 draft/open pending Git-enabled unique-commit/ordered-parent/resolved-tree reconciliation, independent Windows SDK/FFI review and the inherited platform security gates. No merge/close/rebase/retarget/deletion.
