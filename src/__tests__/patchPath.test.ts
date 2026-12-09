@@ -1,3 +1,4 @@
+import * as path from 'path';
 import { isPathWithinWorkspace } from '../core/patchPath';
 
 describe('isPathWithinWorkspace', () => {
@@ -32,10 +33,14 @@ describe('isPathWithinWorkspace', () => {
   test('rejects empty roots, empty candidates, and absolute escape paths', () => {
     expect(isPathWithinWorkspace('', '/work/project/file.ts')).toBe(false);
     expect(isPathWithinWorkspace(root, '')).toBe(false);
+    expect(isPathWithinWorkspace('   ', '/work/project/file.ts')).toBe(false);
+    expect(isPathWithinWorkspace(root, '   ')).toBe(false);
     expect(isPathWithinWorkspace(root, '/tmp/outside.txt')).toBe(false);
   });
 
   test('supports relative roots and candidates when they resolve inside', () => {
-    expect(isPathWithinWorkspace('/work/project', '/work/project/src/main.ts')).toBe(true);
+    const relativeRoot = path.relative(process.cwd(), root);
+    const relativeCandidate = path.join(relativeRoot, 'src/main.ts');
+    expect(isPathWithinWorkspace(relativeRoot, relativeCandidate)).toBe(true);
   });
 });
