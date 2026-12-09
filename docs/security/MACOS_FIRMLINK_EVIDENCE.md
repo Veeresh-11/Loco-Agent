@@ -115,3 +115,29 @@ Correction:
 Exact-head Rust Core Tests and Contract Validation were queried for `ce5d417f9dc9a332b3dc911aaf8193366e71eb70`; no workflow runs or status contexts were returned. The code change is implemented but **not CI-validated**. PR #107 remains draft/open and its live comparison with the advanced #106 base is 23 ahead / 2 behind, diverged; no ancestry reconciliation was performed.
 
 Inherited diagnostic issue remains: this branch's C `fgetattrlist` success path still needs to verify returned `ATTR_CMN_FLAGS` before decoding the flags word. The tested correction exists downstream in PR #176 but is not yet integrated into this branch. Do not treat this diagnostic output as authoritative until reconciled.
+
+
+## Current-head scoped review follow-up — PR #107 returned-attribute diagnostics — 2026-12-09
+
+Reviewed branch `test/macos-bulk-record-parser-hardening-v2` at current head `83a8ed1c5b7f5c1763be14e047ea16c1f153abc7`. The parser correction in the Rust adapter and its unpadded-final-record test are present, but the separate C diagnostic probe still has an inherited returned-attribute integrity gap:
+
+- In `print_path_api_flags()`, the `fgetattrlist` success path validates the buffer length and copies the returned `attribute_set_t`, but it does not require `returned.commonattr & ATTR_CMN_FLAGS` before reading the following 32-bit value as flags. If the filesystem omits the requested attribute while the returned buffer is otherwise long enough, unrelated bytes can be presented as flags.
+- In the `getattrlistat` success path, an omitted `ATTR_CMN_FLAGS` currently prints `NOT_RETURNED` and returns before the independent descriptor-based `fgetattrlist` query. Omission is diagnostic evidence, not a reason to skip the descriptor observation.
+- The same output should distinguish present, omitted and malformed/truncated results. The requested bitmap is not proof that an attribute was returned.
+
+A downstream implementation pattern exists in PR #176: `read_returned_flags()` validates the returned bitmap before decoding and distinguishes present (1), omitted (0) and malformed (-1); `should_probe_descriptor_after_path_result()` allows the descriptor query to proceed after a syscall error or omitted field while retaining a stop for malformed successful data. Its synthetic harness tests present, omitted and truncated flag fields. This is evidence of a candidate correction, **not** evidence that the fix is integrated into PR #107.
+
+Required follow-up on this branch:
+1. Port the small returned-flags helper and descriptor-continuation behavior into this branch without importing unrelated PR #176 changes.
+2. Add synthetic C coverage for `getattrlistat` and `fgetattrlist`: returned, omitted (sentinel unchanged), truncated/malformed, and descriptor-query continuation.
+3. Run the strict macOS clang fixture harness and exact-head Rust Core Tests on the resulting commit; run Contract Validation only if the changed paths make that workflow applicable.
+4. Reconcile the branch with the live PR #106 base in a Git-enabled checkout and inspect the resolved tree before any merge/rebase/retarget.
+
+Validation boundary:
+- PR #107 source branch head: `83a8ed1c5b7f5c1763be14e047ea16c1f153abc7`.
+- The last source commit containing the unpadded-final-record correction is `ce5d417f9dc9a332b3dc911aaf8193366e71eb70`; the current head adds this evidence document.
+- No exact-head Rust Core Tests or Contract Validation run/status context was found for `83a8ed1...`. The historical #107 runs on earlier heads do not validate the final-record correction or this current branch head.
+- Live PR #106 base branch head is `62d07e4bbc52907a4911cb7274e9b3902b7cb401`; compare is 24 ahead / 2 behind and diverged at `c3f35dae2c628ff795869f7c62f26fb38913de2f`. No ancestry operation was performed.
+- Issue #74's documented/observed firmlink flag discrepancy remains unresolved. Diagnostic flags and no-firmlink path observations are not authorization evidence.
+
+Disposition: **reviewed with an open diagnostic correctness finding; not accepted**. Keep PR #107 draft/open pending the targeted correction, exact-head CI, ancestry/resolved-tree reconciliation and independent macOS-native security review. This self-review is not independent approval.
