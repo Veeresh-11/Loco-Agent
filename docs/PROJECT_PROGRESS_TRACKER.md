@@ -2936,7 +2936,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/macos-firmlink-extended-bulk-evidence` | PR #106 scoped source review completed; full branch-level review pending |
 | `test/macos-firmlink-volume-boundary` | Ancestry/diff checked: 0 ahead / 127 behind current feature base, no unique changes; inherited source review pending |
 | `test/macos-intermediate-directory-swap-race` | Ancestry/diff checked: 0 ahead / 210 behind current feature base, no unique changes; inherited source review pending |
-| `test/macos-nested-apfs-mount-boundary` | Ancestry/diff checked: 0 ahead / 159 behind current feature base, no unique changes; inherited source review pending |
+| `test/macos-nested-apfs-mount-boundary` | PR #69 implementation head `898dac526c047d330f0d17451ab940f491e9b865` (workflow blob `cb43e701cafefbd9d6c02c2cdf14a82e0664d3c2`, adapter blob `8fc1b2e6476462360db92f3bc02b69381fa6c0b8`); native test creates separate APFS sparse-image mount, asserts APFS + distinct `st_dev`, writes sentinel and requires adapter capture fail closed; workflow explicitly invokes ignored test; cleanup re-reviewed (`set -euo pipefail`, detach/mount-state verification, preserve image on failure, remove only after detach). No new direct defect in scoped code. Current PR head after docs updates `73541ba0c9f9a5e871924198d4d78f8f750aa6de`. Exact-head Rust/Contract runs absent for implementation head; prior green runs predate cleanup fix. Current PR #68 head `3df123aff0aa331c0ad454f40380ef876986d2e2`: 11 ahead / 7 behind, diverged at `b15e48ec836b7713e90d461f00d2010544265d44`; non-mergeable. F-10 same-volume rename-out remains critical; no formal reviews/threads or independent macOS-native review. Keep draft/open; no integration |
 | `test/macos-nested-firmlink-preflight` | Next branch scoped review: 25 ahead / 1 behind updated PR #104 (merge base old #104 head); nested C probe lacks attrreference alignment and UTF-8 max-name bound; adapter parser still has 256-byte cap; docs' same-volume-fixture rationale conflicts with PR #104 acceptance note; no PR, full branch review pending |
 | `test/macos-openat-resolve-beneath-firmlink` | PR #110 scoped source review and probe hardening completed; head 5f6aed9 exact-head Rust matrix + Contract Validation passed; full branch review/independent security review pending |
 | `test/windows-final-file-mutation-race` | PR #59 scoped test review completed; finding remains: shared-start barrier does not prove writer/capture overlap; exact-head Rust matrix + Contract Validation passed; full branch ancestry pending |
@@ -8486,3 +8486,30 @@ Execution result: PR #66 exact-current-head source review completed with no new 
 3. Continue the 203-branch review backlog. Keep **All branches reviewed: NO** until every current head has source and ancestry review, applicable exact-head CI and independent security disposition.
 
 **Execution result:** PR #68's APFS allowlist hunk was reviewed; no defect found in that narrow change, but F-10 is not tested/fixed and the inherited Windows tree is stale. PR #53 current source was refreshed with no new direct defect; exact-head CI and Windows API contract review remain pending. Branch inventory/register: 203/203 names, zero missing/stale. **All branches reviewed: NO.** No PRs merged/closed; no branches deleted.
+
+
+
+
+## Execution update — 2026-12-09: PR #69 nested APFS mount-boundary current-head review
+
+### Branch inventory and coding-review register
+- Re-fetched live branch pages: 100 + 100 + 3 = **203 unique live branches**. Compared against the coding-review register: **203 unique registered names, zero missing and zero stale**.
+- **All branches reviewed: NO.** The inventory is complete by name only. Current-head source review, unique-commit/resolved-tree ancestry, applicable exact-head CI and independent review remain incomplete across the repository. Branches whose heads advance must be re-reviewed.
+- Updated the existing `test/macos-nested-apfs-mount-boundary` row in place; no duplicate branch row was added.
+
+### PR #69 — `test/macos-nested-apfs-mount-boundary`
+- Re-reviewed implementation head `898dac526c047d330f0d17451ab940f491e9b865`, all four changed paths, workflow blob `cb43e701cafefbd9d6c02c2cdf14a82e0664d3c2`, and adapter blob `8fc1b2e6476462360db92f3bc02b69381fa6c0b8`.
+- The explicitly invoked ignored macOS test verifies both roots report APFS, their `st_dev` values differ, writes a sentinel on the mounted volume, and requires the actual adapter capture to fail with `AcquisitionFailed`. The fixture setup and assertion are mandatory in the macOS workflow.
+- Re-reviewed cleanup: it uses `set -euo pipefail`, inspects mount state, fails visibly on detach failure or a residual mount, preserves the sparse image for diagnostics, and only removes the mountpoint/workspace/image after confirming detachment. No new direct defect was confirmed in this scoped source review.
+- No exact-head Rust Core Tests or Contract Validation runs were found for implementation head `898dac5...` through `pull_request`, `push`, or `workflow_dispatch`. Earlier green runs predate cleanup hardening and do not validate the current implementation. No CI pass is claimed.
+- Current PR head after documentation-only review updates: `73541ba0c9f9a5e871924198d4d78f8f750aa6de`. Current PR #68 parent head: `3df123aff0aa331c0ad454f40380ef876986d2e2`. Compare is **11 ahead / 7 behind**, diverged at `b15e48ec836b7713e90d461f00d2010544265d44`; GitHub reports non-mergeable.
+- No formal review submissions or inline review threads exist; independent macOS-native review remains absent. The distinct-volume test does not resolve critical F-10 same-volume rename-out of an already-open intermediate directory, nor firmlink/all-mount semantics.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` (commit `eb4b02dedf9a19ec07369f6ee70afc65c88780d1`) and `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` (commit `73541ba0c9f9a5e871924198d4d78f8f750aa6de`) on the PR branch. Updated PR description and discussion (comment #7547820926).
+- **Disposition:** source review complete, no new direct defect confirmed; validation and security acceptance remain blocked. Keep PR #69 draft/open. No merge, close, rebase, force update or branch deletion.
+
+### Next execution
+1. Proceed to PR #70 / `test/windows-real-volume-mountpoint`: refresh the live source head, review the VHDX/mounted-folder fixture and native test, check inherited FILE_ID_INFO and NTFS allowlist behavior, exact-head CI, cleanup, current-parent ancestry and formal reviews.
+2. Keep PR #69 exact-head macOS CI, current-parent Git-enabled ancestry/resolved-tree audit, F-10 and independent macOS-native review open.
+3. Continue the 203-branch review register; retain **All branches reviewed: NO** until every branch satisfies source, ancestry, applicable CI and independent-review gates.
+
+**Execution result:** PR #69's nested APFS mount test and guarded cleanup were reviewed at current implementation head; no new direct defect was confirmed. Exact-head CI is absent; the PR is diverged/non-mergeable and F-10 remains critical. Tracker branch inventory/register remains 203/203 with zero missing/stale names. **All branches reviewed: NO.** No PRs merged/closed; no branches deleted.
