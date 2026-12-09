@@ -428,8 +428,8 @@ jobs:
             mount | grep -F " on $mountpoint (" || true
             exit 1
           fi
-          rmdir "$mountpoint"
-          rmdir "$workspace"
+          if [ -d "$mountpoint" ]; then rmdir "$mountpoint"; fi
+          if [ -d "$workspace" ]; then rmdir "$workspace"; fi
           rm -f -- "$image"
           test ! -e "$mountpoint" || { echo "::error::APFS mountpoint directory remains."; exit 1; }
           test ! -e "$workspace" || { echo "::error::APFS workspace remains."; exit 1; }
