@@ -11179,3 +11179,29 @@ The current exact-head CI lookup remains empty for PR #6 head `f674fefc40a00696b
 2. Perform Git-enabled unique-commit/ordered-parent/resolved-tree reconciliation for PRs #63/#64/#65/#66; correct stacked base refs only after resolved-tree review.
 3. Continue next dependent review at PR #65 (`test/windows-preexisting-share-conflict`) current head, then PR #66 (`security/windows-file-id-info`), preserving all inherited Windows API and macOS F-10 blockers.
 4. Continue every remaining Coding Review row and independent secondary security audit. **All branches reviewed: NO** until all 203 live branch heads have evidence-backed review and disposition.
+
+
+## Continuation — PR #65 current-head review and Coding Review register refresh — 2026-12-09
+
+### PR #65 — pre-existing Windows share-conflict test
+- Current head `49eb4abae0e1a1fd784e72fb8b0a13ab44c67530`; source blob `245a1df0b0293be8eddaba7e04d30b77624e4917`. Re-read all three changed files and the full source diff. The only runtime addition is the Windows-only regression test that opens a pre-existing `GENERIC_WRITE` handle with share mode zero, retains it through `OwnedHandle`, and asserts snapshot capture fails closed with `AcquisitionFailed`. No weaker-sharing retry, pathname fallback or production behavior change. No defect found in this scoped test.
+- Exact-head pull_request workflow lookup returned no runs; no exact-head CI pass is claimed.
+- Declared base `624a106af15542a7863f10a04a38d5e550c1c28c`: 10 ahead / 0 behind. Against current live PR #64 head `c380b9a2d2b3d5c3edf144ca222e80ab0f476149`: 10 ahead / 11 behind, diverged at `624a106...`; PR #65 remains open/draft/non-mergeable. PR #66's stored base is also stale at `6b101dee9dcad77d048812c2311b4970c15f5030`. Do not use the declared-base comparison as proof of current stack ancestry.
+- Formal reviews: 0; inline threads: 0. Independent Windows-native review and inherited SDK/FFI, NTSTATUS/IOSB, OBJ_DONT_REPARSE, filesystem allowlist/mount-boundary and macOS F-10 gates remain open.
+- Review record appended to `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`, commit `595c40abe44478c378520475077437725c1b3d7d`.
+
+### PR #66 — current dependent identity branch state
+- Re-fetched PR #66 at head `6e06f42807877716b91b22076f0df230e60a4602`, branch `security/windows-file-id-info`, base PR #65 at stale SHA `6b101dee9dcad77d048812c2311b4970c15f5030`. Source blob `b9c44065841a702507c68c3152b14c91b9859e04` still contains the previously reviewed `FILE_ID_INFO` implementation, full 128-bit ID, x64 layout assertions, all-zero/all-FF sentinel rejection, no legacy fallback and same-file/distinct-file tests. No new source change was identified in this refresh.
+- Exact-head Rust Core Tests lookup returned no run; keep CI pending/unverified. PR #66 remains open/draft/non-mergeable, and its parent base must be reconciled after #65.
+- Existing PR #66 current-head review entry remains in the native API review record; independent SDK/FFI and broader filesystem/API acceptance gates remain open.
+
+### Coding Review register and branch inventory
+- The three live branch-search pages still return **203 branches / 203 unique names** (100 + 100 + 3). The canonical register records 203 unique names with 0 missing and 0 stale/extra names.
+- **All branches reviewed: NO.** This is a name-level inventory match, not a completed current-head review. Current-head SHAs, unique source deltas, inherited finding dispositions, CI evidence, ancestry/resolved-tree checks and independent reviews are still outstanding across multiple rows. Continue to update the existing Coding Review section as each branch is actually reviewed; do not mark the full register complete.
+- No PRs merged/closed and no branches deleted.
+
+### Next execution order
+1. Resolve the stale PR #64/#65/#66 stack ancestry with a Git-enabled unique-commit/ordered-parent/resolved-tree audit before changing bases or refs.
+2. Obtain exact-head Rust Core Tests and Contract Validation for #65 and #66; no exact-head runs were returned in this review.
+3. Continue with the next unreviewed Windows/native branch from the existing Coding Review register, preserving independent Windows SDK/FFI and macOS F-10 blockers.
+4. Continue every remaining branch review and the secondary audit. **All branches reviewed: NO** until all 203 live branch heads have evidence-backed review and disposition.
