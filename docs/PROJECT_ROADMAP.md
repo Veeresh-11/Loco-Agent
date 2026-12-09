@@ -2507,9 +2507,9 @@ The review/status commits advanced the PR heads after the code/design review:
 
 | Branch | Current live head SHA | PR association | Current coding-review status |
 |---|---|---|---|
-| `architecture/action-contracts` | `c0dc08949f75d055f48c2b68cf2e67d490123136` | #10 (open, head match) | PENDING — exact-current-head source/delta review |
-| `architecture/polyglot-foundation` | `e3f9ff1f8af34d33373d97da10d47a325efff16e` | #9 (open, head match) | PENDING — exact-current-head source/delta review |
-| `build/authority-native-artifact-matrix` | `937b0ba6b826db4049e2d23871734b701c1a11e9` | #140 (open, head match) | PENDING — exact-current-head source/delta review |
+| `architecture/action-contracts` | `c0dc08949f75d055f48c2b68cf2e67d490123136` | #10 (open, head match) | SCOPED REVIEW COMPLETE — schema/contract findings and CI gaps tracked; independent review pending |
+| `architecture/polyglot-foundation` | `e3f9ff1f8af34d33373d97da10d47a325efff16e` | #9 (open, head match) | SCOPED REVIEW COMPLETE — docs-only delta; independent architecture/security decision pending |
+| `build/authority-native-artifact-matrix` | `937b0ba6b826db4049e2d23871734b701c1a11e9` | #140 (open, head match) | PARTIAL SCOPED REVIEW — four-path delta checked; cumulative 83-path ledger/inherited findings remain open |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | #2 (closed, head match) | PENDING — exact-current-head source/delta review |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | #144 (open, head match) | PENDING — exact-current-head source/delta review |
 | `ci/harden-rust-core-tests-workflow` | `43ada36c32c014f14d5681274beea85b8bd47438` | #199 (open, head match) | PENDING — exact-current-head source/delta review |
@@ -2590,7 +2590,7 @@ The review/status commits advanced the PR heads after the code/design review:
 | `integration/approval-sqlite-bounds-reconciled` | `035337853037ea786be4c6cb5a540f8d8053609b` | #190 (open, head match) | PENDING — exact-current-head source/delta review |
 | `integration/security-decision-contract-resolved` | `1f59c981e6db79f1128f860338f1a4d0a8e6d434` | #197 (open, head match) | PENDING — exact-current-head source/delta review |
 | `integration/snapshot-approval-native-stack` | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | #128 (open, head match) | PENDING — exact-current-head source/delta review |
-| `integration/v21-approval-snapshot-freshness` | `22b725bca79175ab9ffbf9251aea28129704293f` | #201 (open, head match) | SCOPED FIRST-PASS REVIEW — corrected-head CI pending; independent review outstanding |
+| `integration/v21-approval-snapshot-freshness` | `99e595db09383f78f131c5deb30b024036aa3cae` | #201 (open, head match) | SCOPED SOURCE REVIEW — Rust CI rerun pending after concurrency-test correction; independent review outstanding |
 | `integration/v21-parser-registration-lifecycle` | `8da3301325bb7617a3eda54773aa29610137fea7` | #200 (open, head match) | PENDING — exact-current-head source/delta review |
 | `investigate/macos-apfs-volume-identity` | `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` | #76 (open, head match) | PENDING — exact-current-head source/delta review |
 | `investigate/macos-fcntl-nofirmlink` | `cdaf70e0fa835f8df61ae13148721f782bcbe779` | #102 (open, head match) | PENDING — exact-current-head source/delta review |
@@ -2764,3 +2764,26 @@ The review/status commits advanced the PR heads after the code/design review:
 - Refreshed all pages of the GitHub REST branch endpoint after creating the successor: **203 branches total**, including `main`; **202 non-main feature branches**. The new branch row is included in the existing Coding Review register.
 - **All branches reviewed: NO.** Two feature branches have received scoped exact-head reviews in this continuation (`fix/snapshot-pre-acquisition-freshness` / PR #193 and `integration/v21-approval-snapshot-freshness` / PR #201). The other **200 non-main branches remain pending** exact-current-head source/delta, ancestry/resolved-tree, applicable CI and review-disposition checks. PR association and branch inventory do not count as code review.
 - Keep the new row's status scoped/in-progress until corrected-head CI passes and independent security review is obtained. Do not merge/close/delete any component PR or branch before the secondary audit.
+
+
+## Branch review continuation — PRs #9, #10, #140 and #201 (2026-12-09)
+
+### Previously reviewed branch rows reconciled with the live register
+- `architecture/polyglot-foundation` / PR #9: rechecked exact head `e3f9ff1f8af34d33373d97da10d47a325efff16e`. Relative to the prior reviewed head `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8`, only `docs/security/POLYGLOT_THREAT_MODEL.md` changed (+9 lines). Architecture and migration-roadmap content is unchanged. No new actionable issue in the documentation-only delta. PR #9 remains draft/open; it is 6 ahead / 111 behind main and diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. Independent architecture/security decision remains outstanding. Current-head review note posted to PR discussion.
+- `architecture/action-contracts` / PR #10: exact current head `c0dc08949f75d055f48c2b68cf2e67d490123136` was re-fetched. Its seven-file schema/example/README diff has an existing exact-head scoped review comment (2026-12-06). Findings remain: schema does not require `message` while the downstream Rust DTO expects it; schema `expiresAt` is stricter than the current optional Rust DTO serialization in the downstream stack; path regex is only an early lexical filter and does not handle all platform-specific names; Draft 2020-12 format assertion and cross-language consumer matrix are not proven on this head. Its parent branch has advanced, so the stack requires explicit ancestry and resolved-tree reconciliation. PR #10 remains draft/open; no independent approval. Register row corrected from PENDING to SCOPED REVIEW COMPLETE with findings still open.
+- `build/authority-native-artifact-matrix` / PR #140: exact head `937b0ba6b826db4049e2d23871734b701c1a11e9` checked. The four-path PR delta is the native artifact workflow, portable-path/Windows regression additions, and controlled-write review record. Exact-head workflows all succeeded: Native Artifact Builds #48240682375 (four target builds plus VSIX archive checks), Rust Core Tests #48240682468, Contract Validation #48240682382. No new direct defect in this four-path delta. However, this is **partial**, not full branch review: cumulative 83-path unique-delta ledger and inherited security findings remain open (duplicate JSON-key loss before typed parsing; relative-path byte bound absent before clone; selected-root provenance not authenticated by the sidecar handler; Linux root filesystem admission policy; mutable workflow action refs/floating Rust stable; no signing/attestation/runtime integrity). PR #140 remains draft/open. Live parent branch comparison is 38 ahead / 3 behind and diverged at `e2758126ba567ec0eb4a7a0a818d949bfa83a15a`. Current-head scoped comment posted.
+- PR #9/#10/#140 were not newly merged, closed or rebased. The register now distinguishes prior scoped review evidence from unreviewed branches instead of leaving already-reviewed rows marked PENDING.
+
+### PR #201 corrected-head CI failure and remediation
+- Failed corrected candidate SHA: `22b725bca79175ab9ffbf9251aea28129704293f`.
+- Contract Validation #48261493705: success. TypeScript CI #48261493179: success.
+- Rust Core Tests #48261493183: failed on Ubuntu 24.04 and Windows 2025 in `approval_store::tests::concurrent_connections_can_consume_a_challenge_only_once`; both observed zero successful consumers. Other completed Rust matrix jobs passed; macOS 15 was still running at the last inspection. The logs show the test uses a 1-second challenge while other parallel tests use independent fake clocks and the same process-global monotonic-deadline map; the freshness-boundary tests advance their own fake clocks by 30 seconds. This is the suspected cross-test clock-domain interference.
+- Remediation commit: `99e595db09383f78f131c5deb30b024036aa3cae` changes that concurrency test's TTL to 120 seconds and documents why it must outlive the 30-second fake-clock advances. This is a test-isolation adjustment, not a production expiry-policy change.
+- New exact-head runs: TypeScript CI #48262600504, Rust Core Tests #48262600500, Contract Validation #48262600599. At this update, they have been queued/in progress; no new-head pass is claimed. The failed old-head run remains recorded and is not overwritten.
+- PR #201 remains draft/open. Do not merge until all new-head workflows pass, the test-isolation diagnosis is confirmed, the resolved tree is reviewed, and independent security review is obtained.
+
+### Updated branch-review counts
+- Live inventory remains **203 branches total** including `main`, or **202 non-main feature branches**.
+- Exact-head scoped reviews now recorded for PR #9, #10, #193 and #201. PR #140 has a partial scoped review; its 83-path ledger is not complete.
+- **All branches reviewed: NO.** **197 branches remain pending** exact-current-head branch review; **1 branch is partially reviewed** (`build/authority-native-artifact-matrix`); 4 branches have scoped exact-head reviews recorded. These are review-progress counts, not independent approvals or security acceptance.
+- Do not close/delete PRs or branches and do not merge based only on successful CI, mergeability, or author-associated comments.
