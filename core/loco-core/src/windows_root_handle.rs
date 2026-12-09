@@ -526,7 +526,7 @@ impl crate::snapshot_payload::WorkspaceSnapshotAdapter for WindowsWorkspaceSnaps
         crate::snapshot_payload::capture_snapshot_with_start_time(
             crate::approval_clock::process_monotonic_now,
             || {
-            use crate::snapshot_payload::{build_snapshot_contract, CapturedWorkspaceSnapshot, SnapshotPayloadError, MAX_SNAPSHOT_BYTES};
+            use crate::snapshot_payload::{build_snapshot_contract, SnapshotPayloadError, MAX_SNAPSHOT_BYTES};
             
             let components: Vec<&str> = request.relative_path().split('/').collect();
             if components.is_empty() || components.iter().any(|part| validate_component(part).is_err()) {
