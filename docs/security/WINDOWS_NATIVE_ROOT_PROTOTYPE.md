@@ -265,3 +265,8 @@ Reviewed the live PR #52 head `4147eddd19641e8bfa5843db61f22fd6ef9eecfa`. The Wi
 ### Disposition
 
 **Current-head scoped source and CI review refreshed; security acceptance remains blocked.** No new direct source defect was confirmed in this refresh. Keep PR #52 draft/open. Require independent Windows-native ABI/FFI review, explicit supported-architecture assertions or SDK-backed definitions, validated IOSB semantics, reconciliation with the full file-ID contract, and downstream final-file snapshot acceptance before any Windows capture capability is enabled. No source code, PR state, base ref or branch history was changed by this review.
+
+
+### Live parent comparison refresh — PR #52 — 2026-12-10
+
+The declared base SHA remains `07d4ab0415061f93d0be32cac8d0aeda0c364313`, but the live PR #51 parent branch `security/windows-root-handle-proof` is now `b9f203a8377d8842848edb5df855af40e6d273b7`. Comparing that live parent to PR #52 code head `4147eddd19641e8bfa5843db61f22fd6ef9eecfa` reports **35 ahead / 2 behind**, diverged at the old declared-base SHA. GitHub PR metadata currently reports mergeable=true / unstable; do not treat that as proof that the two newer parent commits have been reconciled in a resolved tree. A Git-enabled ordered-parent/resolved-tree audit remains required before integration.
