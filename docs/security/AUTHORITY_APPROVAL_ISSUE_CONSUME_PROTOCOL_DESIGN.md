@@ -444,3 +444,26 @@ A current-head review of the TypeScript child-response path found a lifecycle ga
 - Exact-head workflow lookup currently returns no runs. Run TypeScript CI, Rust Core Tests and Contract Validation on this exact head; prior green results do not cover the new fail-stop correction.
 - This correction closes the no-pending unsolicited-frame process-retention gap only. It does not reconcile PR #190's post-SQLite-lock time sampling or PR #193's pre-acquisition snapshot freshness into the resolved tree.
 - Keep PR #200 draft/open pending exact-head CI, #190/#193 integration, full resolved-tree review and independent security approval. This is a scoped author-associated review/fix, not independent approval.
+
+## PR #201 scoped security review — approval lock ordering and snapshot freshness — 2026-12-09
+
+### Reviewed source
+- Reviewed PR #201 at exact head `99e595db09383f78f131c5deb30b024036aa3cae`, including ApprovalStore, v2.1 authority handler, workspace registry, all three platform snapshot adapters, shared snapshot payload wrapper, raw-frame parser, TypeScript sidecar client/tests and v2.0/v2.1 contract fixtures.
+- `issue_inner` and `consume_inner` acquire SQLite `TransactionBehavior::Immediate` and validate the active process epoch before sampling wall/monotonic time or checking snapshot freshness. Thus time spent waiting for the write reservation is included in challenge TTL/expiry and snapshot age. Clock/binding errors occur before row/cache mutation; transaction drop rolls back the reservation.
+- Linux, macOS and Windows adapters sample `process_monotonic_now` through `capture_snapshot_with_start_time` before platform-specific acquisition. The resulting `CapturedWorkspaceSnapshot` carries that start instant, so acquisition duration consumes the freshness budget.
+- v2.1 issue/consume/revoke resolve the opaque wire handle to the registry's Rust-minted registration ID and bind ApprovalStore records to that ID. Revocation deletes registration-bound challenge rows before dropping the adapter. EOF and graceful shutdown invalidate registration-bound challenges before dropping session state.
+- Rust raw-frame parsing still rejects duplicate decoded keys, invalid UTF-8, trailing input and configured nesting/member/array budget violations before `Value` materialization. TypeScript response handling retains duplicate-key and Unicode-scalar validation and terminates the child on protocol-integrity failure.
+
+### Exact-head validation
+- Rust Core Tests #48262600500 passed all 9 configured jobs: Ubuntu 22.04/24.04/26.04, Windows 2022/2025 and macOS 15/15 Intel/26/26 Intel.
+- Contract Validation #48262600599 passed.
+- TypeScript CI #48262600504 passed on Node 20 and Node 22.
+- PR #201 is 135 commits ahead / 0 behind its declared v2.1 base and 51 commits ahead / 0 behind PR #200's current head. The declared base merge point matches the live base SHA. Aggregate compare results are not a substitute for a full Git-enabled resolved-tree and ordered-parent audit.
+
+### Review findings and disposition
+- The two-connection busy-handler tests are important: they verify consume expiry is rechecked after lock wait and issue TTL begins after lock wait. The wrapper test confirms snapshot acquisition time is included in freshness age.
+- Scoped review found no new direct source defect. Review is not independent approval: PR #201 has no formal GitHub review submissions or inline review threads.
+- Retain explicit failure semantics: if SQLite challenge invalidation fails during revoke/session cleanup, do not drop a live registration while leaving its outstanding challenges valid. The current revoke path reports failure and retains the adapter; EOF/shutdown cleanup errors fail the session rather than reporting successful shutdown.
+- This is still a prototype integration candidate. No human-presence authentication is implied by challenge binding; no write, patch or command capability is authorized.
+
+**Disposition:** first-pass scoped review complete and exact-head CI green. Keep PR #201 draft/open pending independent Rust/security review, full resolved-tree/parent audit and policy acceptance. No merge or branch cleanup.
