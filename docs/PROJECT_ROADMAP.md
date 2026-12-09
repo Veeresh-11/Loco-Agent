@@ -2732,3 +2732,16 @@ The review/status commits advanced the PR heads after the code/design review:
 
 **Next coding-review task:** reconcile PR #195/#196/#200 against their current live parent heads and inspect the resolved v2.1 registration/parser tree, while preserving the separate PR #193 pre-acquisition freshness behavior. The 200 pending feature branches in the live register still require exact-current-head review.
 
+
+
+## PR #200 exact-current-head integration review — 2026-12-09
+
+- Reviewed live PR/branch head `8da3301325bb7617a3eda54773aa29610137fea7`, not the older validation heads mentioned in its PR body/comments.
+- **Blocking regression 1 — PR #190 post-lock freshness missing:** `approval_store.rs` samples wall and monotonic time in `issue_inner` and `consume_inner` before acquiring SQLite `BEGIN IMMEDIATE`. A lock wait can make those timestamps stale. The PR #190 post-lock sampling and deterministic two-connection busy-handler tests are absent.
+- **Blocking regression 2 — PR #193 pre-acquisition freshness missing:** `snapshot_payload.rs` lacks `capture_snapshot_with_start_time`; Linux, macOS and Windows adapters still call `CapturedWorkspaceSnapshot::new` after filesystem acquisition. PR #193's shared wrapper and deterministic 30,000/30,001 ms tests are absent.
+- Confirmed TypeScript raw-frame duplicate-key/Unicode scanner and session-fatal `fail() -> terminate()` path are present; registration-generation scoping and invalidation paths are present in the reviewed tree.
+- Exact current-head TypeScript CI [#48246367754] and Contract Validation [#48246367771] passed. Rust Core Tests [#48246367916] was cancelled; no Rust pass is claimed for this head. PR description's older source/documentation SHAs do not match current head.
+- Findings posted in PR #200 discussion. Keep open/draft; reconcile PR #190 and PR #193 into this resolved tree, rerun all three workflows on exact integrated head, then repeat source and ancestry review. No merge/close/delete action taken; no privileged capability enabled.
+- PR #200 has no formal review submissions or inline threads. Independent security review remains outstanding.
+
+**Next action:** create a corrected integration successor/commit on a new branch based on the actual intended resolved parent graph, port the PR #190 post-lock changes and PR #193 pre-acquisition wrapper without dropping #194/#195/#196 behavior, then exact-head CI. Do not overwrite the current PR #200 branch or rebase blindly until its three-parent history and unique commit set are reconciled.
