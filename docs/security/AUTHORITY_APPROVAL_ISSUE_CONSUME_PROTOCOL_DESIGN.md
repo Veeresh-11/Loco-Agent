@@ -338,3 +338,14 @@ Reviewed current PR head `e458ec399719a8dc0635f566d4fbde121e850703`, including t
 - PR #196 is open/draft, latest source head 1c9847a..., 32 commits ahead / 8 behind live PR #195 head 3e9851c..., diverged at stale base 7293cbf...; GitHub reports mergeable=false. No formal review submissions or inline threads exist. No independent security approval. Do not merge/retarget blindly; reconcile ancestry and audit the combined tree first.
 
 Disposition: child-response duplicate-key rejection and versioned schema/fixture scaffolding are implemented on PR #196, but exact-head CI is absent, fixture coverage is incomplete, schema-to-DTO parity needs expansion, parent-stack ancestry is divergent, and independent security review is outstanding. Keep PR #196 draft/open; privileged writes, patches and commands remain disabled.
+
+
+### Child-response Unicode-scalar parser parity follow-up — 2026-12-09
+
+- A follow-up source review found that JavaScript JSON.parse accepts escaped unpaired UTF-16 surrogate values such as \uD800. The raw duplicate-key scanner previously used JSON.parse to decode string tokens for key comparison and therefore could allow an invalid Unicode scalar sequence to reach the materialized response object, unlike the Rust serde_json parser.
+- Added hasValidUnicodeScalars() to the TypeScript raw-frame scanner and validate every decoded JSON string token (both object keys and string values) before returning it. The scanner now rejects unpaired high/low surrogate escapes before ordinary response object materialization.
+- Added a fake-child regression that emits a decision message containing an escaped lone high surrogate; the client must fail closed and terminate the child. This complements the separate decision-message scalar-length checks in PR #197; it is raw JSON parser parity, not a replacement for DTO message bounds.
+- Source commit 87bc3ba9cf966f466464decbdc6285457743dd82; regression test commit 6959f8606f29d9095fb7d3fb5909aadf75444d3e; current branch head 6959f8606f29d9095fb7d3fb5909aadf75444d3e.
+- Exact-head workflow lookup for 6959f8606f29d9095fb7d3fb5909aadf75444d3e returned no pull_request or push runs and no commit statuses. No test pass is claimed. The parser/schema changes remain CI-unvalidated and the PR #196 stack remains divergent from the approval-generation and decision-contract branches.
+
+**Disposition update:** decoded string-token Unicode scalar validity is now checked before materialization on the TypeScript child-response path. Exact-head CI, complete shared fixtures, DTO/schema parity expansion, parent-stack reconciliation and independent review remain open.
