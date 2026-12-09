@@ -92,6 +92,8 @@ describe('RustSidecarClient relative path UTF-8 byte limit', () => {
     return JSON.parse(fs.readFileSync(fixturePath, 'utf8')) as {
       maxUtf8Bytes: number;
       cases: Array<{ name: string; path: string; utf8Bytes: number; valid: boolean }>;
+      maxComponentUtf8Bytes: number;
+      componentCases: Array<{ name: string; path: string; component: string; componentUtf8Bytes: number; valid: boolean }>;
     };
   };
 
@@ -103,6 +105,22 @@ describe('RustSidecarClient relative path UTF-8 byte limit', () => {
       expect(Buffer.byteLength(vector.path, 'utf8')).toBe(vector.utf8Bytes);
       await expect(client.captureWorkspaceFile(handle, vector.path, 1))
         .resolves.toEqual({ captured: true, byteLength: 1 });
+    }
+  });
+
+  it('accepts and rejects shared per-component UTF-8 boundary vectors', async () => {
+    const fixture = loadVectors();
+    expect(fixture.maxComponentUtf8Bytes).toBe(255);
+    const handle = 'a'.repeat(64);
+    for (const vector of fixture.componentCases.filter(item => item.valid)) {
+      expect(Buffer.byteLength(vector.component, 'utf8')).toBe(vector.componentUtf8Bytes);
+      await expect(client.captureWorkspaceFile(handle, vector.path, 1))
+        .resolves.toEqual({ captured: true, byteLength: 1 });
+    }
+    for (const vector of fixture.componentCases.filter(item => !item.valid)) {
+      expect(Buffer.byteLength(vector.component, 'utf8')).toBe(vector.componentUtf8Bytes);
+      await expect(client.captureWorkspaceFile(handle, vector.path, 1))
+        .rejects.toThrow(/relative path is invalid/i);
     }
   });
 
