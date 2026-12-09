@@ -71,3 +71,8 @@ Reviewed the native fixture cleanup in the current PR #112 workflow and correcte
 Workflow commit: `f6ad3baaaa06e47028b523e208af464db22766fd`.
 
 No exact-head Rust Core Tests or Contract Validation run/status was found for this commit. Historical successful matrices in this document apply to earlier trees only and do not validate this workflow correction. Keep the cleanup validation pending until exact-head CI completes. This is implementation-author review, not independent platform security approval.
+
+
+### PR #112 APFS setup-failure cleanup refinement
+
+The APFS teardown now removes the mountpoint/workspace directories only when they exist, so an earlier fixture-setup failure does not create a secondary `rmdir` error. Final absence assertions remain mandatory. Workflow follow-up commit: `31f2c15b802ecc0a2fc11c992e95c5ab1457210c`. Exact-head CI remains pending.
