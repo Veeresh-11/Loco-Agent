@@ -93,3 +93,22 @@ The Windows test branch adds a real secondary-volume boundary fixture rather tha
 - Current PR #69 head is `73541ba0c9f9a5e871924198d4d78f8f750aa6de`. PR #70 is **18 ahead / 7 behind**, diverged at `b9159e4f41f4338c0386022f293743e41b45c94a`; GitHub reports non-mergeable. Against live PR #67 head `48a888016d34c1914a30346c9726f0c58ae57074`, PR #70 is **28 ahead / 13 behind**, diverged at `468a248f26b3a4c8c989739caa570db1ba7bf285`. Git-enabled unique-commit/resolved-tree audit is required; do not merge/rebase from compare counts alone.
 - No formal review submissions or inline review threads exist. Independent Windows SDK/FFI/security review remains absent. The workflow leaves its DiskPart attach/detach script files in runner temp; this is minor ephemeral-runner residue and can be cleaned in a future workflow-only change, but the tested mount/VHDX teardown succeeded.
 - **Disposition:** exact-head native boundary test and CI are validated; no new direct defect was confirmed in the scoped fixture/test. Overall integration remains blocked by stale path-based filesystem admission, divergent parallel ancestry, and independent native review. Keep PR #70 draft/open; no merge, close, rebase, force update or branch deletion.
+
+
+## PR #70 fail-closed VHDX fixture teardown — 2026-12-09
+
+A follow-up review found that the Windows VHDX cleanup treated an empty `mountvol /L` response as proof of absence even when the command had failed; stderr was suppressed and the `mountvol /D` result was unchecked. The cleanup could therefore delete the workspace without proving the mounted volume was gone.
+
+The workflow was hardened on `test/windows-real-volume-mountpoint`:
+
+- `Invoke-MountVol` captures stdout, stderr and exit code separately.
+- `Get-MountState` classifies a volume-GUID response as mounted and successful empty output as not mounted; nonzero exit, stderr and unknown output throw and preserve the fixture.
+- Inline classifier regressions cover mounted, absent, query failure, unknown output and stderr.
+- After DiskPart detach, the workflow checks mount state. If still mounted, it calls `mountvol /D`, checks the command result, and queries again. Workspace/VHDX deletion is reached only after successful confirmation that the mount is absent.
+- The workflow removes and verifies the attach/detach DiskPart helper scripts after the fixture is removed.
+
+Commits: `6c4efb49b3bf9cf3e7db557ffdd4dd9bc8472f4e` and `23f90bdb9a3b8f8aa3711aa5fb4323d9a4d64243`.
+
+Static source inspection confirms the fail-closed classifier and post-detach verification are present. Exact-head Rust Core Tests and Contract Validation have not yet run for `23f90b...`; the remediation remains **runtime-unvalidated** until hosted Windows CI executes the VHDX setup, native mount-boundary test and cleanup.
+
+The branch still lacks PR #67's handle-bound NTFS root-admission implementation. The Windows mountpoint test is scoped to its hosted NTFS fixture and does not replace that integration requirement or independent Windows-native review. Keep PR #70 draft/open.
