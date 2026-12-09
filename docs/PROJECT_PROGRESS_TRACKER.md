@@ -2926,7 +2926,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `test/authority-v2-adversarial-handler` | Pending — branch-level source review not yet completed |
 | `test/linux-bind-mounted-workspace-root` | Pending — branch-level source review not yet completed |
 | `test/linux-distinct-filesystem-mount-boundary` | Pending — branch-level source review not yet completed |
-| `test/linux-real-bind-mount-boundary` | Pending — branch-level source review not yet completed |
+| `test/linux-real-bind-mount-boundary` | PR #71 current head `ac19c827db104bc7258c6be439bca90a18527d10` (docs-only successor); implementation/workflow remediation `3f8225e99fe758516b008ac1cbd50e8b978db9e9`; Linux `openat2` uses `RESOLVE_NO_XDEV`; real same-device bind-mount sentinel test explicitly invoked; fail-visible unmount cleanup. Exact remediation-head Rust Core Tests #47823529444 passed Ubuntu/macOS/Windows and Contract Validation #47823529449 passed; Ubuntu job confirmed bind test + cleanup. No formal reviews/threads; independent Linux-native review pending. Against live PR #70 `ff4584f5b3bdb19509e6e9144ce5c7d09df5cb1d`: 5 ahead/10 behind, diverged at `f07175b...`; GitHub non-mergeable. Keep draft/open pending Git-enabled ancestry/resolved-tree audit and independent review |
 | `test/linux-tmpfs-mount-boundary` | Pending — branch-level source review not yet completed |
 | `test/linux-tmpfs-workspace-root` | Pending — branch-level source review not yet completed |
 | `test/macos-15-firmlink-matrix` | PR #112 scoped source review completed; exact-head Rust matrix + Contract Validation passed; full branch/history review and independent security review pending |
@@ -8540,3 +8540,29 @@ Execution result: PR #66 exact-current-head source review completed with no new 
 3. Continue reviewing the 203-branch register. Preserve **All branches reviewed: NO** until every live branch has current-head source, ancestry/resolved-tree, applicable exact-head CI and independent security evidence.
 
 **Execution result:** PR #70's real secondary NTFS mount-boundary test and exact-head Rust/Contract CI are verified. The FILE_ID_INFO sentinel guard is present. The branch still lacks PR #67's handle-bound NTFS admission and is diverged from both PR #69 and PR #67; independent Windows-native review is absent. Branch register remains 203/203 names, zero missing/stale. **All branches reviewed: NO.** No PRs merged/closed; no branches deleted.
+
+
+
+## Execution update — 2026-12-09: PR #71 Linux same-device bind-mount boundary review
+
+### Branch inventory and coding-review register
+- Current full live branch inventory remains **203 unique branch names**; the coding-review register has **203 unique names**, zero missing and zero stale.
+- **All branches reviewed: NO.** Complete branch-name coverage does not mean all branch heads have source review, ancestry/resolved-tree reconciliation, applicable exact-head CI and independent security approval.
+- Updated the existing `test/linux-real-bind-mount-boundary` row in place; no duplicate branch row was added.
+
+### PR #71 — `test/linux-real-bind-mount-boundary`
+- Reviewed current PR head `ac19c827db104bc7258c6be439bca90a18527d10`, all three changed paths, Linux adapter blob `3a269c044839dcdc14c3bb0bd9cf129e70d0643c`, and workflow blob `fb67df871bd4028cd5d8d94635e2045826e4a0ba`. The latest PR commit is documentation-only; implementation/workflow remediation is at `3f8225e99fe758516b008ac1cbd50e8b978db9e9`.
+- The adapter's acquisition path uses `openat2` with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV`. The dedicated ignored test confirms the bind mount shares the workspace `st_dev`, confirms an external sentinel is visible, and requires adapter capture to fail closed. The workflow explicitly invokes the test and does not silently skip it on permission failure.
+- Cleanup uses `set -euo pipefail`; unmount failure emits diagnostics, preserves both fixture directories and exits nonzero; it rechecks mount state and removes directories only after the bind mount is absent.
+- Exact remediation-head Rust Core Tests [#47823529444](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47823529444) passed Ubuntu/macOS/Windows. Ubuntu job `146643835335` explicitly passed fixture setup, core tests, the bind-mount test and fail-visible cleanup. Exact Contract Validation [#47823529449](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47823529449) passed. Current PR head is docs-only and leaves the tested workflow/source blobs unchanged.
+- Current PR #70 parent head is `ff4584f5b3bdb19509e6e9144ce5c7d09df5cb1d`. PR #71 is **5 ahead / 10 behind**, diverged at `f07175b81f7e6c0526f08c829adb18b6db22dc43`; GitHub reports non-mergeable. A Git-enabled unique-commit/resolved-tree audit is required before ancestry changes; preserve the parent-side Windows mountpoint and identity fixes.
+- No formal review submissions or inline threads exist. Independent Linux/native filesystem review remains outstanding. The test is scoped to the hosted Ubuntu runner and exercised bind-mount behavior; it does not establish support for every kernel/namespace or atomic snapshot semantics.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on the PR branch (commit `a46e384c0c890becd054d038fb1c68f29bd7c043`), PR description and discussion (comment #7547887474).
+- **Disposition:** scoped source/workflow review and exact remediation-head CI are complete with no new direct defect confirmed. Ancestry and independent-review gates remain. Keep PR #71 draft/open. No merge, close, rebase, force update or branch deletion.
+
+### Next execution
+1. Proceed to PR #72 / `test/linux-distinct-filesystem-mount-boundary`: verify the fixture is a real distinct-filesystem mount (not just same-device bind), confirm device identity differs, the adapter rejects traversal, and cleanup is fail-visible; inspect exact-head CI and ancestry.
+2. Keep PR #70/PR #67 Windows resolved-tree reconciliation and PR #69 F-10/macOS review blockers visible; do not integrate parallel stacks based only on compare counts.
+3. Continue the 203-branch register and preserve **All branches reviewed: NO** until every live branch meets source, ancestry, exact-head CI and independent-review requirements.
+
+**Execution result:** PR #71 same-device bind-mount test and cleanup remediation were source-reviewed; exact remediation-head Rust matrix and Contract Validation passed. PR remains non-mergeable due to diverged parent ancestry; independent Linux-native review is absent. Branch register remains 203/203 names with zero missing/stale. **All branches reviewed: NO.** No PRs merged/closed; no branches deleted.
