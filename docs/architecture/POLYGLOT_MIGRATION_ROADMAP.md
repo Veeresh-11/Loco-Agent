@@ -242,3 +242,13 @@ Re-fetched PR #199 current head `43ada36c32c014f14d5681274beea85b8bd47438`, sour
 - The validator is PR-controlled self-checking, not independent enforcement. Hosted runner images, SDK/linker contents, registries and action source/dependencies remain outside the pinning controls. PR-run attestation is not trusted-main release provenance.
 
 **Disposition:** scoped current-head source/workflow review complete; exact-head CI green; one actionable workflow path-filter parity finding; independent review, ancestry reconciliation, protected-main enforcement and trusted-main provenance remain pending. Keep PR #199 draft/open.
+
+
+## PR #199 native-artifact trigger coverage correction — 2026-12-09
+
+- Re-fetched the live `.github/workflows/authority-native-artifact-builds.yml` at the PR branch head and compared its triggers with `rust-core-tests.yml`. The artifact workflow did not include either native C-probe glob; the earlier review note that only the Windows glob was absent was incomplete for the fetched live file.
+- Added both `scripts/macos-*.c` and `scripts/windows-*.c` to both `pull_request.paths` and `push.paths` in the native-artifact workflow. The updated file was fetched again and verified to contain each glob in both trigger blocks.
+- Change commit: `b19ba31e14c4623e6ad8c1d5875d0bbb19f3891a`. Workflow blob: `0a1776b39e0a46d4ac05c4942ff1517a560936df`.
+- Exact-head workflow lookup for both `push` and `pull_request` returned no run for this commit at the time of verification. Therefore YAML/action validation, native builds and VSIX packaging have **not yet been rerun** for this correction. Do not treat the earlier #48128584830 run as validation of this newer head.
+- PR #199 remains open/draft. Its declared-base compare is now 8 ahead / 1 behind (diverged); main compare is 519 ahead / 129 behind (diverged). GitHub mergeability currently reports false. Keep the branch stacked and do not merge/rebase without Git-enabled ancestry and resolved-tree review.
+- Remaining review scope: expand/justify the inherited artifact trigger paths for Cargo/toolchain/extension packaging inputs identified in the prior PR review; obtain independent security review; verify protected-main and trusted-main provenance gates. This correction only closes the two native C-probe glob omissions.
