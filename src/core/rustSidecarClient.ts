@@ -410,7 +410,7 @@ export class RustSidecarClient implements vscodeDisposable {
         assertNoDuplicateJsonKeys(text);
         parsed = JSON.parse(text);
       } catch {
-        this.fail(new Error('Sidecar emitted an invalid UTF-8, JSON, or duplicate-key frame.'));
+        this.fail(new Error('Sidecar emitted an invalid UTF-8, JSON, Unicode-scalar, or duplicate-key frame.'));
         return;
       }
       if (!isObject(parsed) || parsed.protocolVersion !== this.protocolVersion ||
@@ -469,6 +469,20 @@ function protocolError(response: JsonObject): Error {
  * Reject duplicate decoded object keys before JSON.parse materializes objects.
  * This mirrors the Rust raw-frame scanner's structural resource ceilings.
  */
+function hasValidUnicodeScalars(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;
+      index += 1;
+    } else if (code >= 0xdc00 && code <= 0xdfff) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function assertNoDuplicateJsonKeys(text: string): void {
   let index = 0;
   let totalMembers = 0;
@@ -488,7 +502,9 @@ function assertNoDuplicateJsonKeys(text: string): void {
       const code = text.charCodeAt(index);
       if (code === 0x22) {
         index += 1;
-        return JSON.parse(text.slice(start, index)) as string;
+        const decoded = JSON.parse(text.slice(start, index)) as string;
+        if (!hasValidUnicodeScalars(decoded)) throw new Error('Invalid Unicode scalar sequence in JSON string.');
+        return decoded;
       }
       if (code < 0x20) throw new Error('Invalid JSON string.');
       if (code === 0x5c) {
