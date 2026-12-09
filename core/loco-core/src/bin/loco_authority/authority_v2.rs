@@ -709,7 +709,7 @@ mod raw_frame_parser_tests {
             .take(MAX_JSON_TOTAL_ARRAY_ELEMENTS)
             .collect::<Vec<_>>()
             .join(",");
-        let frame = format!("[{prefix},{{\\"duplicate\\":1,\\"duplicate\\":2}}]");
+        let frame = format!(r#"[{prefix},{{"duplicate":1,"duplicate":2}}]"#);
         let error = parse_frame_value(frame.as_bytes()).unwrap_err();
         assert!(
             error.contains("total JSON array element limit exceeded"),
