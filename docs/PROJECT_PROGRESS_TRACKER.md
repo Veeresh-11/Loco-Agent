@@ -11317,3 +11317,25 @@ After committing the review records, re-fetched PR metadata. The current docs-in
 - Re-fetched `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on `test/macos-nested-apfs-mount-boundary` (blob `4bf2ae481c51af320e0ea14d1801cf4431a4828a`) and verified the appended current-head review.
 - PR #69 remains open/draft/non-mergeable. The native-review document update advanced its head to `798e69ef2a0b6749a51d0b4296c03a8f88094cb8`; this is documentation-only and has no new CI evidence. The implementation source head reviewed remains `898dac526c047d330f0d17451ab940f491e9b865`; earlier check lookups for PR head `73541ba...` returned no runs/contexts. Do not attribute prior CI to either later head.
 - Live branch search on this pass returned 203 branch names (203 records, 203 unique). The connector does not expose branch-head SHAs in this listing, and the tracker Coding Review register is not reconciled to the full current name set in this final verification step. Therefore **All branches reviewed: NO**; treat the older 203-name register baseline as historical until a complete name-and-head-SHA refresh is performed.
+
+
+## Continuation — PR #47 / Windows root-acquisition design branch exact-head review — 2026-12-10
+
+### Task executed: `security/windows-root-handle-acquisition-gate` / PR #47
+- Re-fetched the live branch API and confirmed exact branch head `a4479cdf55f4d1147c38e23d1cfdfade132e9519`. PR #47 is open/draft, branch head matches, declared base is `security/windows-snapshot-acquisition-design`, and GitHub reports non-mergeable.
+- Reviewed the complete PR #47 diff and current design document blob `18becb15f722255ff2f3a7da507cd412bd03606b`. The exact unique delta is docs-only: 44 additions to `docs/security/WINDOWS_SNAPSHOT_ACQUISITION_DESIGN.md`; no runtime source, workflow, build or test changes.
+- The design correctly separates trusted initial-root acquisition from later relative traversal; specifies one validated component per `NtCreateFile` call from pinned parent handles; combines reparse flags with post-open inspection; requires handle-bound filesystem admission, final regular-file validation, bounded reads, before/after metadata checks and no path fallback. It explicitly disclaims implementation and security parity. No direct defect was confirmed in this documentation-only delta. Independent Windows SDK/FFI validation remains outstanding.
+- Exact PR-head pull_request/push workflow lookups returned no runs and combined commit status returned zero contexts. This docs-only delta does not itself trigger code workflows; dependent adapter PRs remain subject to their own exact-head CI gates.
+- Live base `security/windows-snapshot-acquisition-design` is `94ce517b222be04dd331958f2135c7d681904dad`; compare is 2 ahead / 6 behind, diverged at `5df9f48048005a15234e18dc2dd6ded35c2e8ac5`. Git-enabled ordered-parent/resolved-tree reconciliation is still required before integration.
+- Formal reviews = 0; inline threads = 0. PR #47 remains open/draft/non-mergeable. No PR merged/closed, no base changed, no branch rebased/force-updated/deleted.
+- Detailed review appended to `docs/security/WINDOWS_SNAPSHOT_ACQUISITION_DESIGN.md` on `security/windows-root-handle-acquisition-gate`; this tracker entry records the review result and preserves dependent implementation blockers.
+
+### Coding Review register and live branch inventory
+- Re-fetched all three GitHub branch API pages: 203 live branches / 203 unique names. The existing Coding Review register's latest census records 203 unique names; inventory coverage is not code-review completion.
+- The reviewed branch `security/windows-root-handle-acquisition-gate` now has an exact-head documentation review. This does not mark the dependent implementation branch or all Windows branches accepted.
+- **All branches reviewed: NO.** Many branches still require exact-live-head source review, inherited-finding disposition, applicable exact-head CI, live-parent ancestry/resolved-tree review and independent security approval.
+
+### Next execution order
+1. Review the next pending Windows path/reparse/mount-point test branch in the Coding Review register at its exact live head; refresh its unique source delta, inherited findings, CI and parent ancestry.
+2. Keep PR #51/#52/#53 Windows adapter stack blocked pending handle-bound NTFS admission, selected-mounted-folder rejection, real mounted-folder/rename tests, `NtCreateFile` / `OBJ_DONT_REPARSE` and IOSB/NTSTATUS independent review, exact-head CI and Git-enabled resolved-tree reconciliation.
+3. Continue the remaining 203-branch Coding Review register and perform the independent secondary audit only after primary implementation/security gates. **All branches reviewed: NO.**
