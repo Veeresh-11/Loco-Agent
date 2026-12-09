@@ -628,3 +628,8 @@ After the review-document commit, re-fetched PR #53 metadata. The live documenta
 ### Final PR metadata refresh — PR #53 — 2026-12-10
 
 A subsequent GitHub PR metadata read returned `mergeable=null` and `mergeable_state=unknown` for current head `8f0483e5808b29708a9f457534b102fd987f6743` (the preceding post-write read had returned false/dirty while GitHub recalculated). Treat mergeability as **unknown**; the stable ancestry evidence remains 59 ahead / 23 behind the live PR #52 parent, diverged at the declared base. No integration action is appropriate until a Git-enabled resolved-tree audit and fresh validation are available.
+
+
+### Latest observed PR metadata — 2026-12-10
+
+The subsequent final verification read returned `mergeable=false` / `mergeable_state=dirty` for current head `20f59cc8e142c00536d29acd17b8ba3aec7acee8`. Earlier reads alternated between false/dirty and null/unknown while GitHub recalculated. Treat the PR as **not mergeable** until GitHub reports otherwise and, independently, the 59-ahead / 23-behind live-parent divergence has been reconciled in a Git-enabled resolved-tree audit.
