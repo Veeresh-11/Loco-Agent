@@ -36,6 +36,8 @@ const FILE_FLAG_BACKUP_SEMANTICS_VALUE: u32 = 0x0200_0000;
 const OBJ_CASE_INSENSITIVE: u32 = 0x0000_0040;
 const OBJ_DONT_REPARSE: u32 = 0x0000_1000;
 const FILE_OPEN: u32 = 1;
+const STATUS_SUCCESS: i32 = 0;
+const FILE_OPENED_INFORMATION: usize = 1;
 const FILE_DIRECTORY_FILE: u32 = 0x0000_0001;
 const FILE_SYNCHRONOUS_IO_NONALERT: u32 = 0x0000_0020;
 const STATUS_REPARSE_POINT_ENCOUNTERED: i32 = 0xC000_050B_u32 as i32;
@@ -101,6 +103,15 @@ union IoStatusValue {
 struct IoStatusBlock {
     value: IoStatusValue,
     information: usize,
+}
+
+/// FILE_OPEN must complete successfully and report that an existing object
+/// was opened. Never accept a successful NTSTATUS with an inconsistent IOSB.
+fn validate_ntcreatefile_open_result(status: i32, io_status: &IoStatusBlock) -> bool {
+    let completion_status = unsafe { io_status.value.status };
+    status == STATUS_SUCCESS
+        && completion_status == STATUS_SUCCESS
+        && io_status.information == FILE_OPENED_INFORMATION
 }
 
 // Compile-time Windows x64 SDK ABI checks for the manually declared native
@@ -364,15 +375,23 @@ fn open_relative_directory(parent: &File, component: &str) -> Result<File, Windo
         )
     };
 
+    if raw_handle.is_null() {
+        return if status == STATUS_REPARSE_POINT_ENCOUNTERED {
+            Err(WindowsRootError::ReparsePointRejected)
+        } else {
+            Err(WindowsRootError::RelativeOpenFailed)
+        };
+    }
+
+    // SAFETY: a non-null handle returned by NtCreateFile is transferred into
+    // OwnedHandle immediately; any rejected status/IOSB below closes it.
+    let child = unsafe { File::from(OwnedHandle::from_raw_handle(raw_handle as RawHandle)) };
     if status == STATUS_REPARSE_POINT_ENCOUNTERED {
         return Err(WindowsRootError::ReparsePointRejected);
     }
-    if status < 0 || raw_handle.is_null() {
+    if !validate_ntcreatefile_open_result(status, &io_status) {
         return Err(WindowsRootError::RelativeOpenFailed);
     }
-
-    // SAFETY: successful NtCreateFile returns a uniquely owned kernel handle.
-    let child = unsafe { File::from(OwnedHandle::from_raw_handle(raw_handle as RawHandle)) };
     checked_directory_identity(&child, None)?;
     Ok(child)
 }
@@ -679,13 +698,22 @@ fn open_relative_file(parent: &File, component: &str) -> Result<WindowsFileHandl
             0,
         )
     };
+    if raw_handle.is_null() {
+        return if status == STATUS_REPARSE_POINT_ENCOUNTERED {
+            Err(WindowsRootError::ReparsePointRejected)
+        } else {
+            Err(WindowsRootError::RelativeOpenFailed)
+        };
+    }
+    // Transfer ownership before validating the completion block so every
+    // rejected result closes any handle the native call unexpectedly returned.
+    let handle = unsafe { File::from(OwnedHandle::from_raw_handle(raw_handle as RawHandle)) };
     if status == STATUS_REPARSE_POINT_ENCOUNTERED {
         return Err(WindowsRootError::ReparsePointRejected);
     }
-    if status < 0 || raw_handle.is_null() {
+    if !validate_ntcreatefile_open_result(status, &io_status) {
         return Err(WindowsRootError::RelativeOpenFailed);
     }
-    let handle = unsafe { File::from(OwnedHandle::from_raw_handle(raw_handle as RawHandle)) };
     let metadata = query_regular_file_metadata(&handle)?;
     Ok(WindowsFileHandle { handle, metadata })
 }
@@ -720,6 +748,28 @@ fn query_regular_file_metadata(file: &File) -> Result<WindowsFileMetadata, Windo
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ntcreatefile_file_open_requires_consistent_success_iosb() {
+        let success = IoStatusBlock {
+            value: IoStatusValue { status: STATUS_SUCCESS },
+            information: FILE_OPENED_INFORMATION,
+        };
+        assert!(validate_ntcreatefile_open_result(STATUS_SUCCESS, &success));
+
+        let failed_completion = IoStatusBlock {
+            value: IoStatusValue { status: -1 },
+            information: FILE_OPENED_INFORMATION,
+        };
+        assert!(!validate_ntcreatefile_open_result(STATUS_SUCCESS, &failed_completion));
+
+        let unexpected_disposition = IoStatusBlock {
+            value: IoStatusValue { status: STATUS_SUCCESS },
+            information: 2, // FILE_CREATED is invalid for FILE_OPEN.
+        };
+        assert!(!validate_ntcreatefile_open_result(STATUS_SUCCESS, &unexpected_disposition));
+        assert!(!validate_ntcreatefile_open_result(-1, &success));
+    }
 
     #[test]
     fn file_id_validation_rejects_reserved_sentinel_values() {
