@@ -363,3 +363,34 @@ Disposition: child-response duplicate-key rejection and versioned schema/fixture
 - Formal review submissions: 0; inline review threads: 0. No independent security approval is recorded. Keep PR #196 and sibling PRs #194/#195 open/draft; no merge, close, rebase, retarget or branch deletion is authorized by this review. Workspace writes, patch application and command execution remain disabled.
 
 **Disposition:** the duplicate-aware bounded raw-frame parser and child-response parser parity are implemented and received a scoped current-source review with no new parser defect confirmed. The task is **partially complete**, not accepted: exact-head CI is absent, v2.0/v2.1 fixture/DTO parity is incomplete, PR #196 is diverged from its live parent, and the #194 registration-generation/revoke/EOF lifecycle changes are not present in #196's current resolved source. Independent security review remains required.
+
+
+## Current-head review continuation — PR #196 bounded parser and sibling-stack lifecycle audit — 2026-12-09
+
+### Current source reviewed
+
+- PR #196 head: `3248ffa3c9ff60bc63584d6c433ad16c7528bf0f`.
+- Re-fetched `core/loco-core/src/bin/loco_authority/authority_v2.rs`, `core/loco-core/tests/sidecar_stdio.rs`, `src/core/rustSidecarClient.ts`, `src/__tests__/rustSidecarClient.test.ts`, the v2.0/v2.1 JSON schemas and `contracts/tests/test_sidecar_v2_schemas.py`.
+- The Rust raw scanner validates UTF-8 and the complete raw frame before materializing `serde_json::Value`; the first hello is scanned before version dispatch and all subsequent v2.0/v2.1 frames are scanned before message/request-ID dispatch. Decoded key strings are compared per object, nested objects/arrays are traversed, and the scanner enforces checked limits: depth 128, 4,096 members/object, 16,384 total object members/frame, 16,384 total array elements/frame and the 12 MiB frame ceiling.
+- The current `ArrayElementSeed` reserves an array slot before descending into the element. This closes the earlier performance nuance where the first over-budget nested element could be traversed before rejection. Exact/over nested-array boundaries and an over-budget nested-subtree regression are present.
+- TypeScript scans raw response text before `JSON.parse`, compares decoded keys, validates full input consumption and Unicode scalar validity, and enforces matching depth/member/array/frame limits. The client clears capabilities and rejects the in-flight request when the response parser fails. Tests cover duplicate response keys and escaped lone-surrogate responses.
+- Separate v2.0/v2.1 schemas and hello fixtures are present. Current fixtures and schema checks are not exhaustive coverage of every DTO/request/response variant; do not mark full contract/DTO parity complete.
+
+### Sibling-stack lifecycle gap confirmed
+
+PR #196 remains a parser-focused branch based on the fail-stop lifecycle parent, not the complete v2.1 authority lifecycle. Its current handler still:
+- uses the caller-supplied wire workspace handle directly for registration-bound challenge operations instead of resolving the Rust-minted registration generation ID;
+- removes the registry adapter before invalidating persistent registration-bound challenges on revoke, so a storage failure can leave challenge state after adapter removal; and
+- returns on EOF/shutdown without the explicit registration-generation challenge invalidation implemented by the sibling PR #194.
+
+PR #194 supplies the required Rust-owned generation ID, invalidate-before-remove ordering, retain-adapter-on-storage-failure behavior and EOF/shutdown invalidation. The resolved #200 tree must preserve these semantics. This is an integration/lifecycle blocker, not a new duplicate-parser defect.
+
+### CI and ancestry state
+
+- Exact current head `3248ffa3c9ff60bc63584d6c433ad16c7528bf0f`: pull_request and push workflow lookups returned no runs; combined commit status is empty. No exact-head pass is claimed. Run Rust Core Tests, Contract Validation and TypeScript CI on the resolved current source head.
+- Current live PR #195 head: `3e9851ca4fc1648c9ac07c648bcf4210e2b3a9cf`; PR #196 declares stale base `7293cbf8f31137babd39ba4d9be76e8d406d1e28`. Compare: 37 ahead / 8 behind, diverged; GitHub reports mergeable=false. Resolve unique commits and source conflicts using Git-enabled reconciliation; compare counts do not prove a safe merge.
+- Formal review submissions: 0; inline review threads: 0. Independent security approval is absent.
+
+### Disposition
+
+The bounded raw-frame and child-response parsers received a scoped current-head source review with no new parser correctness defect confirmed. PR #196 is **partially complete, not merge-ready**: exact-head CI is absent, its parent ancestry is diverged, full schema/DTO parity remains incomplete, and the #194 registration-generation/revoke/EOF lifecycle must be preserved in the resolved #200 tree. Keep PR #196 draft/open. No merge, close, retarget or branch deletion is authorized by this review.
