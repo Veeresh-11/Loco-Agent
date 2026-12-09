@@ -2510,7 +2510,7 @@ The review/status commits advanced the PR heads after the code/design review:
 | `architecture/action-contracts` | `c0dc08949f75d055f48c2b68cf2e67d490123136` | #10 (open, head match) | SCOPED REVIEW COMPLETE — schema/contract findings and CI gaps tracked; independent review pending |
 | `architecture/polyglot-foundation` | `e3f9ff1f8af34d33373d97da10d47a325efff16e` | #9 (open, head match) | SCOPED REVIEW COMPLETE — docs-only delta; independent architecture/security decision pending |
 | `build/authority-native-artifact-matrix` | `937b0ba6b826db4049e2d23871734b701c1a11e9` | #140 (open, head match) | PARTIAL SCOPED REVIEW — four-path delta checked; cumulative 83-path ledger/inherited findings remain open |
-| `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | #2 (closed, head match) | PENDING — exact-current-head source/delta review |
+| `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | #2 (closed, head match) | SCOPED REVIEW COMPLETE — CI config reviewed; closed unmerged, ancestry reconciliation pending |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | #144 (open, head match) | PENDING — exact-current-head source/delta review |
 | `ci/harden-rust-core-tests-workflow` | `43ada36c32c014f14d5681274beea85b8bd47438` | #199 (open, head match) | PENDING — exact-current-head source/delta review |
 | `ci/lock-authority-cargo-dependencies` | `1fbbf40d7f5d02f1c12543664bfda77067c3a44e` | #153 (open, head match) | PENDING — exact-current-head source/delta review |
@@ -2787,3 +2787,11 @@ The review/status commits advanced the PR heads after the code/design review:
 - Exact-head scoped reviews now recorded for PR #9, #10, #193 and #201. PR #140 has a partial scoped review; its 83-path ledger is not complete.
 - **All branches reviewed: NO.** **197 branches remain pending** exact-current-head branch review; **1 branch is partially reviewed** (`build/authority-native-artifact-matrix`); 4 branches have scoped exact-head reviews recorded. These are review-progress counts, not independent approvals or security acceptance.
 - Do not close/delete PRs or branches and do not merge based only on successful CI, mergeability, or author-associated comments.
+
+
+### Scoped branch review — PR #2 / `ci/automated-quality-gates` (2026-12-09)
+- Re-fetched exact branch head `a86ab0488cda6d67fae63e6a3c881bbef4e97936`, PR #2 and both changed paths (`.eslintrc.json`, `.github/workflows/quality.yml`). The branch has an existing exact-head scoped review comment; no source changes since that review were identified.
+- The workflow runs locked `npm ci`, TypeScript compilation, Jest and ESLint on Node 20/22, with `contents: read`, concurrency cancellation and a 15-minute timeout. Exact-head Actions run #44119059326: `completed/success` on SHA `a86ab0488cda6d67fae63e6a3c881bbef4e97936`.
+- No blocking defect found in this scoped CI/config delta. ESLint remains deliberately permissive (`no-undef` and explicit-any disabled; unused vars warn-only), so this is not a security static-analysis boundary. Workflow action references are mutable major tags; immutable action pinning remains a separate follow-up.
+- PR #2 is closed unmerged. Current main comparison is 5 ahead / 112 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`; its workflow/config are not integrated into main. Preserve for ancestry and unique-commit audit; do not merge/delete automatically.
+- Register row updated from PENDING to SCOPED REVIEW COMPLETE. This is not independent security approval.
