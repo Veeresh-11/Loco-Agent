@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
-import * as path from 'path';\nimport * as fs from 'fs';
+import * as path from 'path';
+import * as fs from 'fs';
 import { TextDecoder } from 'util';
 import { LOCOAgent } from './core/locoAgent';
 import { clearHistory, getAllHistory, pruneHistory } from './utils/historyStore';
@@ -153,7 +154,30 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (!selected?.[0]) return;
 
       try {
-        const proposedHandle = await fs.promises.open(selected[0].fsPath, 'r');\n        let proposedBytes: Buffer;\n        try {\n          const before = await proposedHandle.stat();\n          if (!before.isFile() || before.size > 2 * 1024 * 1024) {\n            vscode.window.showWarningMessage('The proposed file must be a regular file no larger than 2 MiB.');\n            return;\n          }\n          const buffer = Buffer.alloc(2 * 1024 * 1024 + 1);\n          let offset = 0;\n          while (offset < buffer.length) {\n            const { bytesRead } = await proposedHandle.read(buffer, offset, buffer.length - offset, offset);\n            if (!bytesRead) break;\n            offset += bytesRead;\n          }\n          const after = await proposedHandle.stat();\n          if (offset > 2 * 1024 * 1024 || before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ctimeMs !== after.ctimeMs || before.ino !== after.ino || before.dev !== after.dev) {\n            vscode.window.showWarningMessage('The proposed file changed during bounded reading or exceeds 2 MiB.');\n            return;\n          }\n          proposedBytes = buffer.subarray(0, offset);\n        } finally {\n          await proposedHandle.close();\n        }
+        const proposedHandle = await fs.promises.open(selected[0].fsPath, 'r');
+        let proposedBytes: Buffer;
+        try {
+          const before = await proposedHandle.stat();
+          if (!before.isFile() || before.size > 2 * 1024 * 1024) {
+            vscode.window.showWarningMessage('The proposed file must be a regular file no larger than 2 MiB.');
+            return;
+          }
+          const buffer = Buffer.alloc(2 * 1024 * 1024 + 1);
+          let offset = 0;
+          while (offset < buffer.length) {
+            const { bytesRead } = await proposedHandle.read(buffer, offset, buffer.length - offset, offset);
+            if (!bytesRead) break;
+            offset += bytesRead;
+          }
+          const after = await proposedHandle.stat();
+          if (offset > 2 * 1024 * 1024 || before.size !== after.size || before.mtimeMs !== after.mtimeMs || before.ctimeMs !== after.ctimeMs || before.ino !== after.ino || before.dev !== after.dev) {
+            vscode.window.showWarningMessage('The proposed file changed during bounded reading or exceeds 2 MiB.');
+            return;
+          }
+          proposedBytes = buffer.subarray(0, offset);
+        } finally {
+          await proposedHandle.close();
+        }
         if (proposedBytes.includes(0)) {
           vscode.window.showWarningMessage('The proposed file appears to be binary and cannot be applied.');
           return;
