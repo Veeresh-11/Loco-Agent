@@ -11309,3 +11309,11 @@ After committing the review records, re-fetched PR metadata. The current docs-in
 2. Perform a Git-enabled unique-commit/ordered-parent/resolved-tree audit for PR #69 against the live PR #68 parent before changing ancestry.
 3. Resolve critical macOS F-10 with a deterministic pause-after-open / same-volume rename-out / resume test and a defensible beneath-root guarantee, or keep security-sensitive macOS capture disabled; obtain independent native review.
 4. Continue the existing Coding Review register. **All branches reviewed: NO** until every live branch has evidence-backed current-head review and disposition; secondary audit and PR/branch cleanup remain deferred until implementation acceptance.
+
+
+### Post-write verification — PR #69 review records — 2026-12-09
+
+- Re-fetched the canonical tracker on `docs/project-progress-tracker` (blob `a18792e086ead5d5ba1a29257c972bfcf15c649e`) and verified the new PR #69 review section and **All branches reviewed: NO** disposition.
+- Re-fetched `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on `test/macos-nested-apfs-mount-boundary` (blob `4bf2ae481c51af320e0ea14d1801cf4431a4828a`) and verified the appended current-head review.
+- PR #69 remains open/draft/non-mergeable. The native-review document update advanced its head to `798e69ef2a0b6749a51d0b4296c03a8f88094cb8`; this is documentation-only and has no new CI evidence. The implementation source head reviewed remains `898dac526c047d330f0d17451ab940f491e9b865`; earlier check lookups for PR head `73541ba...` returned no runs/contexts. Do not attribute prior CI to either later head.
+- Live branch search on this pass returned 203 branch names (203 records, 203 unique). The connector does not expose branch-head SHAs in this listing, and the tracker Coding Review register is not reconciled to the full current name set in this final verification step. Therefore **All branches reviewed: NO**; treat the older 203-name register baseline as historical until a complete name-and-head-SHA refresh is performed.
