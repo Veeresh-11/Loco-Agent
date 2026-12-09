@@ -52,3 +52,15 @@ Until the unverified rows are tested and independently reviewed:
 3. Keep all other macOS versions/architectures and non-APFS filesystems unsupported or unverified; fail closed when the runtime contract cannot be met.
 4. Require exact-head CI on every newly claimed OS/architecture/filesystem combination.
 5. Require independent security review before enabling the workspace-read capability in a production release.
+
+
+## PR #111 exact-head macOS 26 Intel/arm64 matrix review — 2026-12-09
+
+Reviewed PR #111 at head `6f0979aa9a78030d8cc29d44c799a37bb3a6b5d1` and its two-file unique diff. The workflow explicitly schedules `macos-26` and `macos-26-intel`, prints `uname -m`, and compiles/runs the native firmlink-record, `O_RESOLVE_BENEATH`, and APFS identity probes. The support matrix limits the evidence claims to the exact hosted builds.
+
+Exact PR-head Rust Core Tests [run #46000189983](https://github.com/Veeresh-11/Loco-Agent/actions/runs/46000189983) passed all four jobs (Ubuntu, Windows, macOS 26 arm64, macOS 26 Intel). The macOS job logs confirm:
+- arm64: macOS 26.7.2, build 25G332, `uname -m=arm64`;
+- Intel: macOS 26.6.1, build 25G76, `uname -m=x86_64`.
+Both macOS jobs compiled and executed the three native C probes, reported seven nested firmlink entries, blocked the parent-escape control with errno 107, and passed nested APFS fixture preparation, rejection test and teardown. Linux bind/distinct-filesystem and Windows secondary-NTFS fixture/test/cleanup steps also passed on their respective jobs.
+
+No production adapter/runtime source changed in this PR. No Contract Validation run, formal review submission or inline thread was returned. Compare against declared base `test/macos-openat-resolve-beneath-firmlink`: 3 ahead / 11 behind, diverged at the declared base, although GitHub reports mergeable=true. Treat this as scoped workflow/documentation review only; independent macOS-native security review and Git-enabled ancestry/resolved-tree audit remain required. These results do not generalize beyond the two exact runner builds.
