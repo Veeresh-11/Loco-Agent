@@ -2590,7 +2590,7 @@ The review/status commits advanced the PR heads after the code/design review:
 | `integration/approval-sqlite-bounds-reconciled` | `035337853037ea786be4c6cb5a540f8d8053609b` | #190 (open, head match) | PENDING — exact-current-head source/delta review |
 | `integration/security-decision-contract-resolved` | `1f59c981e6db79f1128f860338f1a4d0a8e6d434` | #197 (open, head match) | PENDING — exact-current-head source/delta review |
 | `integration/snapshot-approval-native-stack` | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | #128 (open, head match) | PENDING — exact-current-head source/delta review |
-| `integration/v21-approval-snapshot-freshness` | `99e595db09383f78f131c5deb30b024036aa3cae` | #201 (open, head match) | SCOPED SOURCE REVIEW — Rust CI rerun pending after concurrency-test correction; independent review outstanding |
+| `integration/v21-approval-snapshot-freshness` | `99e595db09383f78f131c5deb30b024036aa3cae` | #201 (open, head match) | SCOPED SOURCE REVIEW + EXACT-HEAD CI GREEN — independent security review/ancestry audit pending |
 | `integration/v21-parser-registration-lifecycle` | `8da3301325bb7617a3eda54773aa29610137fea7` | #200 (open, head match) | PENDING — exact-current-head source/delta review |
 | `investigate/macos-apfs-volume-identity` | `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` | #76 (open, head match) | PENDING — exact-current-head source/delta review |
 | `investigate/macos-fcntl-nofirmlink` | `cdaf70e0fa835f8df61ae13148721f782bcbe779` | #102 (open, head match) | PENDING — exact-current-head source/delta review |
@@ -2809,3 +2809,14 @@ The review/status commits advanced the PR heads after the code/design review:
 ### Updated branch-review totals after PR #2, #144 and #145 reviews
 - Live inventory: **203 total branches**, including `main`; **202 non-main feature branches**.
 - **All branches reviewed: NO.** **194 branches remain pending** exact-current-head branch review; **1 branch is partially reviewed** (`build/authority-native-artifact-matrix`); **7 branches have scoped exact-head reviews recorded** (`architecture/polyglot-foundation`, `architecture/action-contracts`, `ci/automated-quality-gates`, `ci/enforce-immutable-authority-action-pins`, `fix/authority-action-pin-validation-checkout`, `fix/snapshot-pre-acquisition-freshness`, `integration/v21-approval-snapshot-freshness`). These counts describe review progress only, not independent approvals or security acceptance.
+
+
+## PR #201 exact-head validation completion — 2026-12-09
+
+- Current branch/PR #201 head: `99e595db09383f78f131c5deb30b024036aa3cae`.
+- Exact-head Rust Core Tests [#48262600500](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48262600500): **success, all nine platform jobs passed** (Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15 arm64/Intel and macOS 26 arm64/Intel).
+- Exact-head TypeScript CI [#48262600504](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48262600504): **success**.
+- Exact-head Contract Validation [#48262600599](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48262600599): **success**.
+- Superseded SHA `22b725bca79175ab9ffbf9251aea28129704293f` had Rust failures on Ubuntu 24.04 and Windows 2025 in the concurrent approval-consumption test. The correction commit `99e595d` increases that test's TTL to 120 seconds and explains the synthetic-clock isolation rationale. The new exact-head nine-platform matrix passed, so the previous failure is retained as historical and not treated as a current-head failure.
+- Current-head CI completion and review comment posted to PR #201. This closes the CI gate for the current candidate but **does not** constitute independent security approval, final resolved-tree approval or merge readiness. PR #201 remains draft/open.
+- Branch review counts unchanged: **194 pending**, **1 partial**, **7 scoped exact-head reviews**; **All branches reviewed: NO**.
