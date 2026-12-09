@@ -252,3 +252,12 @@ Re-fetched PR #199 current head `43ada36c32c014f14d5681274beea85b8bd47438`, sour
 - Exact-head workflow lookup for both `push` and `pull_request` returned no run for this commit at the time of verification. Therefore YAML/action validation, native builds and VSIX packaging have **not yet been rerun** for this correction. Do not treat the earlier #48128584830 run as validation of this newer head.
 - PR #199 remains open/draft. Its declared-base compare is now 8 ahead / 1 behind (diverged); main compare is 519 ahead / 129 behind (diverged). GitHub mergeability currently reports false. Keep the branch stacked and do not merge/rebase without Git-enabled ancestry and resolved-tree review.
 - Remaining review scope: expand/justify the inherited artifact trigger paths for Cargo/toolchain/extension packaging inputs identified in the prior PR review; obtain independent security review; verify protected-main and trusted-main provenance gates. This correction only closes the two native C-probe glob omissions.
+
+
+## PR #199 inherited artifact workflow trigger coverage reconciliation — 2026-12-09
+
+- Compared the current PR #199 artifact workflow with the earlier PR #140 native-artifact matrix workflow. PR #140's intended artifact validation surface included Rust manifests/lockfiles/toolchain and .cargo config, extension source/resources, package manifests/lockfile, VS Code ignore/config, README/changelog/license packaging inputs, and the artifact workflow itself.
+- Expanded both PR #199 pull_request.paths and main push.paths to include **/Cargo.toml, **/Cargo.lock, **/rust-toolchain*, **/.cargo/**, src/**, resources/**, package.json, package-lock.json, .vscodeignore, tsconfig*.json, README.md, CHANGELOG.md, LICENSE*, both scripts/macos-*.c and scripts/windows-*.c, and both workflow files.
+- Re-fetched the committed workflow at code head d54144c60e34631eb537b29fadfd7062b82c5871 (blob d3ecd7348de66dc4e4ab0681af9336e590e70f6a) and verified each intended filter appears in both trigger blocks.
+- Exact-head pull_request workflow lookup returned no run for d54144c60e34631eb537b29fadfd7062b82c5871 at verification time. The prior exact-head successes predate these filter edits and do not validate this code head. Fresh CI is pending.
+- This restores the broader inherited PR #140 trigger coverage and includes the two native C-probe globs. It does not close the separate independent review, ancestry/resolved-tree, protected-main or trusted-main provenance gates. Keep PR #199 open/draft.
