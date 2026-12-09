@@ -206,6 +206,13 @@ describe('RustSidecarClient protocol v2', () => {
     expect(child.killed).toBe(true);
   });
 
+  it('rejects escaped unpaired surrogates before response object materialization', async () => {
+    child.decisionMessage = '\uD800';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/Unicode-scalar/i);
+    expect(child.killed).toBe(true);
+  });
+
   it('rejects oversized stdout frames', async () => {
     child.mode = 'oversized';
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
