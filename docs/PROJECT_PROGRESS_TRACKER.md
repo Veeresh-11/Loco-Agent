@@ -8899,3 +8899,30 @@ Current branch: `test/macos-bulk-record-parser-hardening-v2`.
 - Current PR #108 vs live PR #107 base compare is **14 ahead / 28 behind**, diverged at `fd586e2dacbd978fc95f5ea27f34e578013c3fbe`; PR #107 vs live PR #106 base is **31 ahead / 2 behind**, diverged at `c3f35dae2c628ff795869f7c62f26fb38913de2f`. Neither stack is resolved. Do not infer integration from current base names or ahead/behind counts.
 - The PR #108 merge ref still exposed the older `/X\0` fixture when last fetched, while the PR #107 branch itself now contains `/Longer\0`; this indicates the PR merge ref/base snapshot has not refreshed to the latest dependency head at this observation. Re-fetch the merge ref and exact-head CI after GitHub refreshes it; do not call the dependent merge tree fixed until it contains the corrected dependency source and tests pass.
 - **All branches reviewed: NO.** Inventory and register remain 203/203 names, but full branch-level source/ancestry/CI/independent review remains incomplete. PR #112 exact-head validation is still queued and pending.
+
+
+## Execution update — 2026-12-09: PR #112 APFS teardown inspection hardening
+
+### Existing Coding Review register — PR #112 row refreshed
+- Re-fetched PR #112 and its branch history. Latest head is `74ee69908761e82cd5a63bddf6a58fb6473c3d86`, draft/open and non-mergeable; declared base remains `test/macos-26-intel-firmlink-matrix` at `1e143c564937b59c7b5cac301de1f840c43a911b`. Live compare remains **70 ahead / 3 behind**, diverged at that base commit.
+- Branch history confirms the latest code-bearing cleanup commit `31f2c15b802ecc0a2fc11c992e95c5ab1457210c` follows the fail-visible APFS/Windows teardown commit `f6ad3baaaa06e47028b523e208af464db22766fd`; current `2b025792...` was docs-only. The new workflow hardening below is a fresh code-bearing commit.
+- Exact-head workflow and commit-status lookups for the new workflow commit `e7a200631580871e484c3b32f1275df3493d6938` and current docs-inclusive head `74ee699...` returned **no runs and no status contexts**. Therefore this correction is committed but **not yet CI-validated**. Historical green runs do not validate it.
+
+### PR #112 — APFS cleanup source finding and correction
+- Re-read the nested APFS teardown in `.github/workflows/rust-core-tests.yml`. The previous `if mount | grep ...` conditional treated any nonzero pipeline result as “no matching mount”; if the `mount` inspection command itself failed, cleanup could proceed as though the APFS volume were absent.
+- Fixed in workflow commit `e7a200631580871e484c3b32f1275df3493d6938`: capture the mount table and fail while preserving the workspace/image if inspection fails; detach only when the captured output confirms the fixture mount; re-inspect after detach and fail if the second inspection fails or the mount remains; only then remove mountpoint/workspace/image and assert absence.
+- Updated `docs/security/NATIVE_FILESYSTEM_CI_MATRIX.md` in commit `74ee69908761e82cd5a63bddf6a58fb6473c3d86`. Posted PR discussion comment #7549329333.
+- This is a CI fixture teardown hardening change only. It does not change production APFS admission or snapshot behavior. PR #112 remains draft/open pending exact-head nine-job Rust matrix, Contract Validation where applicable, ancestry reconciliation, authoritative Windows `OBJ_DONT_REPARSE` contract resolution, firmlink review and independent native security review.
+
+### PR #107 / #108 follow-through
+- PR #107 current head after security-document update: `aa6b99f7df3ecdef2cc97700bc6d2e4fab54f58b`; PR #108 current head: `dfc70278c6e31c379cf3ca8dcee332a5dde89dca`. Both remain open/draft/non-mergeable; exact-head workflow/status lookups returned no runs/status contexts.
+- PR #107 final-record synthetic fixture now uses actual NUL bytes and a payload length that leaves exactly four bytes of removable alignment padding (`6594a8ce7e0d049bc94cb36beeb9d66c7a8bd935`). PR #108 nested C probe now enforces the 766-byte Darwin UTF-8 name limit and 4-byte attrreference/payload alignment with synthetic tests and strict macOS clang integration. Security docs and PR comments were updated.
+- Current live PR #108 vs PR #107 base comparison is **14 ahead / 28 behind**, merge base `fd586e2dacbd978fc95f5ea27f34e578013c3fbe`. The PR #108 recorded base SHA/merge ref was stale at last fetch and still showed the earlier `/X\0` fixture while the live PR #107 base branch had `/Longer\0`; no resolved-tree claim or merge action is safe without Git-enabled ancestry reconciliation.
+
+### Inventory and next execution
+- Live branch census re-fetched: **203 unique branches** (100 + 100 + 3); active Coding Review register remains **203 rows, 0 missing, 0 stale**.
+- **All branches reviewed: NO.** Full branch-by-branch current-head source, unique-commit/resolved-tree ancestry, applicable exact-head CI and independent review are not complete. Preserve this status.
+- Next: obtain exact-head CI for PR #107/#108 after resolving their base/merge-ref drift; obtain exact-head nine-job CI for PR #112; inspect every job and logs; reconcile each dependency stack with a Git-enabled resolved-tree audit; then continue the next unreviewed branch in the active register. Do not merge/close PRs or delete branches until gates and the secondary audit are complete.
+- No PRs merged/closed; no branches deleted.
+
+**Execution result:** PR #112 APFS teardown now fails closed if mount-table inspection is unavailable; workflow and security matrix updates committed. PR #107/#108 fixture/parser corrections are committed with synthetic tests. Exact-head CI remains unavailable for all three latest heads; dependency ancestry is still diverged/stale; independent security reviews remain outstanding. Live inventory/register parity 203/203 names, 0 missing/stale. **All branches reviewed: NO.**
