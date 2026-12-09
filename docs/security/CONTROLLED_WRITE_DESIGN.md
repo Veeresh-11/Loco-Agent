@@ -735,3 +735,24 @@ Disposition: scoped current-head review refreshed; keep PR #180 draft/open pendi
 - The shared 4,096-byte total-path fixture currently includes a single 4,096-byte ASCII component, which the lexical validator accepts. The DTO total-path guard therefore does not prove that each component fits the target filesystem's component rules.
 - This is not by itself a demonstrated traversal or authorization bypass: native OS calls/adapters may reject unsupported component lengths. It is a cross-platform policy/test gap. Define supported per-platform component semantics (including Windows UTF-16 code-unit behavior and POSIX NAME_MAX variation) before selecting a portable maximum; add single-component and multi-component ASCII/multibyte boundary tests.
 - Posted the scoped finding to PR #180 conversation comment [#7544567357](https://github.com/Veeresh-11/Loco-Agent/pull/180#issuecomment-7544567357). No code changed in this follow-up.
+
+
+## Implementation continuation — portable path component byte ceiling — 2026-12-09
+
+### Change scope and policy
+- PR #180 implementation branch `fix/v2-relative-path-byte-limit`; total-path ceiling remains 4,096 UTF-8 bytes and the new per-component ceiling is **255 UTF-8 bytes**.
+- The shared lexical validator now rejects any slash-delimited component whose UTF-8 encoding exceeds 255 bytes. Rust uses `str::len()` (UTF-8 bytes); TypeScript uses `Buffer.byteLength(component, 'utf8')`.
+- Rationale: 255 UTF-8 bytes is a conservative common ceiling for filesystems with 255-byte POSIX component limits and Windows components limited to 255 UTF-16 code units. UTF-8 byte count is never smaller than UTF-16 code-unit count for valid Unicode scalar strings, so the 255-byte bound also stays within that Windows code-unit ceiling. This is not a promise that every filesystem accepts every component: mounted filesystems may expose smaller `NAME_MAX` values and native adapter operations must continue to handle OS rejection.
+- The total 4,096-byte path limit and protocol v2.0 wire fields remain unchanged. No write, patch, command or authority capability was added.
+
+### Implemented and tested in source
+- Rust `portable_path.rs` now exports `MAX_PORTABLE_PATH_COMPONENT_BYTES = 255` and enforces it in the common component predicate. The same predicate is used by `SnapshotCaptureRequest::new()` and the v2 DTO validation path.
+- TypeScript `RustSidecarClient` applies the same 255-byte component guard in `isSafePortableRelativePath()` before starting or sending to the sidecar.
+- Extended the shared `contracts/authority-protocol-v2-relative-path-vectors.json` with component vectors: ASCII 255/256 bytes, three-byte BMP characters 255/258 bytes, and supplementary characters 252/256 bytes. Each case includes a multi-component path (`dir/...`).
+- Rust unit tests consume the shared fixture through `include_str!`; TypeScript boundary tests consume the same fixture; the JSON Schema documents `x-maxUtf8ComponentBytes: 255`, and the contract test validates that extension against the shared component vectors.
+
+### Review and validation status
+- Source-level review confirms Rust and TypeScript use UTF-8 byte counts consistently, the over-limit vectors are rejected, the exact-limit vectors are accepted, and the schema test covers the same cases. The crate declares `serde_json` as a normal dependency, so the Rust fixture test parser is available.
+- No test suite has been executed in this session. Exact code/test head `23e0b6d89d50f74bbfae96b6be607b98d3425836`; current PR head after schema wording-only update `861dd48a22eba9e36a7576f6d353fee02a2a0235`. Workflow lookups for current PR/push head returned no runs; do not claim Rust, TypeScript, Contract or Native Artifact CI green.
+- PR #180 remains draft/open and GitHub reports non-mergeable. Compared with live parent `build/authority-native-artifact-matrix`, branch is **26 ahead / 14 behind**, diverged at merge base `82953692479ca20939cdb38f45dbdb28c7f140cf`. Git-enabled ancestry and resolved-tree reconciliation remain required.
+- Independent security review is still absent. This implementation closes the previously identified shared component-length policy gap at the lexical layer; it does not close platform-specific lower filesystem limits, parent ancestry, CI or approval gates.
