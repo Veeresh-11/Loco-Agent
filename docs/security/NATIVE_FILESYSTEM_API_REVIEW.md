@@ -173,3 +173,25 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 - Formal review submissions: 0; inline review threads: 0. Independent Windows SDK/FFI/security approval remains absent. Existing NTFS allowlist, real secondary-volume mountpoint, `OBJ_DONT_REPARSE`, IOSB/NTSTATUS and independent native-review gates remain separate blockers. Identity does not resolve approval freshness or content binding by itself.
 
 **Disposition:** scoped source review complete with no new direct defect confirmed; exact-head CI, live-parent reconciliation and independent native approval remain pending. Keep PR #66 draft/open and do not merge, close, rebase, retarget, cherry-pick or delete branches.
+
+
+## PR #66 exact-live-head scoped review — Windows FILE_ID_INFO identity — 2026-12-09
+
+- Re-fetched PR #66 at exact current head ee7fde1054ba7a3d26216362801078fbb1b42a54; the Windows adapter source blob is b9c44065841a702507c68c3152b14c91b9859e04. Reviewed the complete three-file PR diff: core/loco-core/src/windows_root_handle.rs, the development roadmap, and this native API review.
+- Confirmed GetFileInformationByHandleEx is imported from Kernel32 and called with information class 18 (FileIdInfo) on already-opened directory and final-file handles. The repr(C) structure is 24 bytes on the explicitly supported x64 target, with compile-time size/alignment/offset assertions.
+- WindowsFileIdentity contains the 64-bit volume serial and complete 128-bit file ID. Both directory identity and regular-file metadata use the handle-derived query. The legacy 32-bit volume serial / 64-bit file-index fallback is not used as identity.
+- API failure returns an error (fail closed); all-zero and all-0xFF 128-bit sentinel IDs are rejected before identity construction. Deterministic tests cover both sentinels and a valid value; the Windows-native regression checks same-file repeat-open stability and distinct-file IDs on the same volume.
+- The identity is a filesystem/volume/host-scoped handle identity, not a globally durable approval token. File-ID reuse and volume restore/clone/reformat/migration remain relevant. Any future enforcement must reacquire the target handle and revalidate identity plus content digest immediately before the operation.
+- No new direct defect was confirmed in the scoped FILE_ID_INFO identity delta. This is not a full audit of the inherited Windows adapter, independent SDK/FFI certification, or proof of behavior on filesystems beyond the tested support scope.
+
+### Exact-head validation and ancestry
+
+- Exact-head workflow lookups for pull_request, push, and workflow_dispatch returned no runs for ee7fde1054ba7a3d26216362801078fbb1b42a54. No exact-head Rust Core Tests or Contract Validation pass is established. The Windows-native identity regression has not been evidenced as executed on this SHA. Older green runs on earlier commits do not validate this head.
+- PR #66 remains open/draft and GitHub reports mergeable=false. Against declared base 6b101dee9dcad77d048812c2311b4970c15f5030, it is 16 ahead / 0 behind with merge base equal to the declared base.
+- Current live parent PR #65 head is bbed8326c04f438280534c421712b7374b425bc0. Compared with that live parent, PR #66 is 16 ahead / 6 behind and diverged at 6b101dee9dcad77d048812c2311b4970c15f5030. This is a material live-parent reconciliation blocker; REST ahead/behind counts do not identify a safe rebase or establish a correct combined tree. Require a Git-enabled unique-commit and resolved-tree audit before any ancestry operation.
+- Formal review submissions: 0; inline review threads: 0. Independent Windows SDK/FFI/security approval remains absent.
+
+### Remaining inherited gates and disposition
+
+- Independent SDK/header and native FFI review; Windows filesystem allowlist (NTFS-only until broader evidence); real secondary-volume mount-point tests; OBJ_DONT_REPARSE support contract; IOSB/NTSTATUS synchronous-completion semantics; and non-atomic snapshot limitations remain separate blockers.
+- Disposition: scoped source review complete with no new direct defect confirmed; exact-head CI, live-parent reconciliation and independent native approval remain pending. Keep PR #66 draft/open. Do not merge, close, rebase, retarget, cherry-pick, force-update or delete branches.
