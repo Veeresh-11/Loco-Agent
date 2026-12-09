@@ -107,3 +107,14 @@ Reviewed PR #106 at code head bee16c6261bbe614010d407626f3b8b8292bd586, includin
 The correction is present downstream in PR #176: shared read_returned_flags validates the returned bitmap before decoding for both path and descriptor APIs, with synthetic present/omitted/truncated fixtures. Tested code head 8d828b37d1c951611276fdd1e7d7d6385c141c20 passed Rust Core Tests #47501765259 and TypeScript CI #47501765254; current PR #176 head 52742a9fc61144b6a5356a632a02292cad39a111 is one commit ahead and has no new workflow run. The downstream correction is not integrated into PR #106.
 
 PR #106 compare against feat/macos-bulk-firmlink-preflight: 13 ahead / 10 behind, diverged at 5b78582e99230302ee2936f87c60b5ff7a0d1988; GitHub reports mergeable=true. No formal review submissions/threads. This is implementation-author review only; issue #74 and independent native security review remain open.
+
+## Follow-up — returned-attribute validation in descriptor diagnostics (2026-12-09)
+
+A current-head review found that the `fgetattrlist` success path checked only the returned buffer length before reading the next four bytes as `ATTR_CMN_FLAGS`. Buffer length alone does not establish that the kernel returned that attribute. The probe now uses one shared `read_returned_flags` helper for both `getattrlistat` and `fgetattrlist`: it validates the fixed header and reported length, checks the returned `commonattr` bitmap before reading the flags word, distinguishes an omitted attribute from malformed/truncated data, and leaves the caller's output value unchanged when omitted.
+
+The path-API diagnostic also continues to the independent descriptor query when the path syscall fails or the returned bitmap omits `ATTR_CMN_FLAGS`; a malformed successful response remains a hard stop. This prevents an inconclusive path observation from suppressing the descriptor observation without accepting malformed data.
+
+Added `scripts/macos-firmlink-record-probe-tests.c`, a synthetic, host-independent harness for present, omitted and truncated flags fields, truncated returned-attribute headers, and descriptor-query continuation policy. The macOS Rust Core Tests job compiles and runs it with `clang -Wall -Wextra -Werror`.
+
+**Validation boundary:** the source and regression harness are committed, but this update has not yet passed exact-head macOS CI. The change improves diagnostic evidence integrity only. It does not resolve the `SF_FIRMLINK` / observed `SF_NOUNLINK` discrepancy, does not establish firmlink confinement, and does not authorize workspace reads. Issue #74 and independent native security review remain open.
+
