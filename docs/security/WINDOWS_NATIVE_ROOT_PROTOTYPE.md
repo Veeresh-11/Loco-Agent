@@ -589,3 +589,32 @@ Review comment posted: [#7554352955](https://github.com/Veeresh-11/Loco-Agent/pu
 - No safe rebase, retarget, cherry-pick, merge, force update or branch deletion is authorized by this audit. Preserve all three PRs open/draft. Keep the Windows snapshot adapter test-only/fail-closed; do not enable workspace capture.
 - Obtain an authorized exact-SHA Rust Core Tests and Contract Validation run for PR #53, with explicit Windows VHDX setup, both mount tests, classifier negatives, detach, post-detach absence and fixture-deletion results.
 - Repeat the ancestry audit in a Git-enabled checkout and inspect the actual resolved trees for #52 against #51 and #53 against #52 before changing any base refs. Independent Windows-native ABI/FFI and `NtCreateFile` / `OBJ_DONT_REPARSE` contract review remain separate acceptance gates.
+
+
+## Exact-current-head review refresh — PR #53 bounded Windows snapshot adapter — 2026-12-10
+
+Reviewed current PR #53 head `10ee8ac8bb440b7ba1bf67af1d0419d7ec611904`. Current Rust source blob is `8f2036c0ced772d4748ea3ab7869d301dd8364d5` (1,380 lines); workflow blob is `c2be67e7d5bfca73076071cfda4b4b96bbc875af`. The current head's source and workflow are the same blobs previously inspected at source head `cfab1eb3f90cc18cc2e63610e85121136d5eb705`; the latest head is documentation-inclusive. This is a current-object verification and scoped review refresh, not a claim of new implementation changes.
+
+### Source review result
+
+- Windows target is explicitly x86_64-only, with compile-time size/alignment/offset assertions for the hand-declared x64 native structures and `FILE_ID_INFO`.
+- Root and descendant admission use retained handles, handle-bound NTFS checks, component-relative `NtCreateFile` opens, `OBJ_DONT_REPARSE`, post-open metadata checks, 128-bit file IDs, and all-zero/all-0xFF file-ID sentinel rejection. No fallback to the legacy 64-bit file index is present in this source.
+- The final-file path opens one validated component relative to the pinned parent handle, requests read-only access, shares only read access, validates the native function NTSTATUS and IOSB status/disposition, then checks regular-file type, reparse attributes, full file identity and link count.
+- Capture rejects hard-linked files, enforces `min(request.max_bytes(), MAX_SNAPSHOT_BYTES)`, reads at most cap+1 bytes, rejects over-limit or short reads, compares the before/after handle metadata, builds the shared snapshot contract, and validates the captured payload.
+- Tests cover regular/empty files, size limit, hard links, directories, rename/write sharing conflicts, stable/distinct file IDs, selected-mounted-root rejection and traversal across a real secondary NTFS volume mount point.
+- No new direct source defect was confirmed in this scoped refresh. Before/after metadata comparison is best-effort mutation detection, not an atomic filesystem snapshot or proof against every memory-mapped/kernel/filter-driver mutation. Keep this limitation explicit.
+- The preliminary `GetDriveTypeW` remains a path-based fixed-volume precheck; actual filesystem admission is bound to opened handles. The `NtCreateFile` / `OBJ_DONT_REPARSE` public support-scope caveat remains unresolved and requires independent Windows-native review.
+
+### Workflow and exact-head validation
+
+- The workflow statically includes the secondary NTFS VHDX fixture, selected-mounted-root and cross-volume traversal tests, a mount-state classifier that rejects nonzero exit/stderr/unknown output, detach validation, a successful post-detach `NotMounted` query, and guarded workspace/VHDX/script deletion with classifier negative cases.
+- Exact current head `10ee8ac8...`: `pull_request`, `push` and `workflow_dispatch` run lookups returned no runs; combined commit status has zero contexts. **Exact-head CI is UNVERIFIED.** Prior CI on older heads is not attributed to this head.
+- Formal review submissions: 0; inline review threads: 0; independent Windows-native approval: absent.
+
+### Live parent ancestry and disposition
+
+- Declared base SHA `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`: GitHub compare reports 59 ahead / 0 behind, with the declared base as merge base.
+- Live parent PR #52 head is `4147eddd19641e8bfa5843db61f22fd6ef9eecfa`. Compare from that live parent to PR #53 is **59 ahead / 23 behind**, diverged at `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. The current PR API reports mergeability as unknown; do not infer mergeable or non-mergeable from this response. A Git-enabled unique-commit, ordered-parent and resolved-tree audit is required before integration.
+- PR #53 remains open/draft. No merge, close, rebase, force-update, base change or branch deletion occurred.
+
+**Disposition:** scoped source/workflow review refreshed; no new direct defect confirmed. Exact-head CI, independent Windows-native review, explicit API support-scope acceptance, non-atomic snapshot limitation and live-parent resolved-tree reconciliation remain blockers. Keep the adapter test-only/fail-closed and do not enable Windows workspace capture.
