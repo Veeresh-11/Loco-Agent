@@ -315,3 +315,13 @@ Until then, preserve the existing TypeScript implementation and keep the new sta
 - Compared with current PR #65 head `cc10b0ca35e78cd436a95ac32abd0afb8e676945`, PR #66 is 12 ahead / 4 behind and diverged at `6b101dee9dcad77d048812c2311b4970c15f5030`. Require a git-enabled graph/resolved-tree audit before any history operation. Independent Windows SDK/FFI review remains outstanding.
 - Propagated PR #61 F-10 macOS retained-descriptor rename-out blocker into this branch's inherited native API review document. Documentation-only; Windows source unchanged.
 - **Disposition:** scoped source review complete; validation pending. Keep PR #66 draft/open pending exact-head Rust/Contract CI, live-parent ancestry reconciliation and independent native review.
+
+
+## PR #66 exact-live-head review update — 2026-12-09
+
+- Re-reviewed the exact current PR head `4490963b7df48b1729bb7da6e928af83088a1eba` and its FILE_ID_INFO implementation. The adapter uses `GetFileInformationByHandleEx(FileIdInfo)` on opened handles, retains the 64-bit volume serial and full 128-bit file ID, asserts the 24-byte x64 structure layout, rejects all-zero/all-0xFF sentinel IDs, and has no legacy file-index fallback. The same-file repeat-open and distinct-file tests are present. No new direct defect was confirmed in this scoped delta.
+- Exact-head Rust Core Tests and Contract Validation are absent; CI is pending/unverified. No Windows execution claim is made for the identity test at this SHA.
+- PR #66 is open/draft/non-mergeable. Against declared base `6b101dee9dcad77d048812c2311b4970c15f5030`: 14 ahead / 0 behind. Against live PR #65 head `cc10b0ca35e78cd436a95ac32abd0afb8e676945`: 14 ahead / 4 behind, diverged at the declared base. A Git-enabled resolved-tree audit is required.
+- No formal reviews or inline threads exist. Independent Windows SDK/FFI review, filesystem support validation, mountpoint tests, native API contract review and approval freshness/digest binding remain outstanding.
+
+**Status:** scoped source review complete; exact-head CI and integration acceptance pending. Keep PR #66 draft/open.
