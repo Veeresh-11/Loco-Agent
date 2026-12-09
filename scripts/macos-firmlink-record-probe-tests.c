@@ -1,0 +1,79 @@
+/*
+ * Synthetic tests for returned-attribute handling in the macOS diagnostic probe.
+ * No host filesystem layout or native firmlink fixture is required.
+ */
+#define main firmlink_record_probe_main
+#include "macos-firmlink-record-probe.c"
+#undef main
+
+static void fail(const char *message) {
+    fprintf(stderr, "FAIL: %s\n", message);
+    exit(1);
+}
+
+static void test_returned_flags(void) {
+    const size_t header = sizeof(uint32_t) + sizeof(attribute_set_t);
+    unsigned char buffer[sizeof(uint32_t) + sizeof(attribute_set_t) + sizeof(uint32_t)] = {0};
+    uint32_t length = (uint32_t)sizeof(buffer);
+    uint32_t expected_flags = 0x00100000u;
+    uint32_t flags = 0;
+    attribute_set_t returned = {0}, actual = {0};
+
+    returned.commonattr = ATTR_CMN_FLAGS;
+    memcpy(buffer, &length, sizeof(length));
+    memcpy(buffer + sizeof(length), &returned, sizeof(returned));
+    memcpy(buffer + header, &expected_flags, sizeof(expected_flags));
+    if (read_returned_flags(buffer, sizeof(buffer), &actual, &flags) != 1 ||
+        flags != expected_flags) {
+        fail("present ATTR_CMN_FLAGS must be decoded");
+    }
+    puts("PASS returned ATTR_CMN_FLAGS is decoded");
+
+    returned.commonattr = 0;
+    memcpy(buffer + sizeof(length), &returned, sizeof(returned));
+    flags = 0xdeadbeefu;
+    if (read_returned_flags(buffer, sizeof(buffer), &actual, &flags) != 0 ||
+        flags != 0xdeadbeefu) {
+        fail("omitted ATTR_CMN_FLAGS must not overwrite output");
+    }
+    puts("PASS omitted ATTR_CMN_FLAGS is not decoded");
+
+    returned.commonattr = ATTR_CMN_FLAGS;
+    memcpy(buffer + sizeof(length), &returned, sizeof(returned));
+    length = (uint32_t)(header + sizeof(uint16_t));
+    memcpy(buffer, &length, sizeof(length));
+    if (read_returned_flags(buffer, sizeof(buffer), &actual, &flags) != -1) {
+        fail("truncated ATTR_CMN_FLAGS must be rejected");
+    }
+    puts("PASS truncated ATTR_CMN_FLAGS is rejected");
+
+    length = (uint32_t)(header - 1u);
+    memcpy(buffer, &length, sizeof(length));
+    if (read_returned_flags(buffer, sizeof(buffer), &actual, &flags) != -1) {
+        fail("truncated returned-attribute header must be rejected");
+    }
+    puts("PASS truncated returned-attribute header is rejected");
+}
+
+static void test_descriptor_probe_continuation(void) {
+    if (should_probe_descriptor_after_path_result(0, 1) != 1) {
+        fail("descriptor query must continue when path flags are returned");
+    }
+    if (should_probe_descriptor_after_path_result(0, 0) != 1) {
+        fail("descriptor query must continue when path flags are omitted");
+    }
+    if (should_probe_descriptor_after_path_result(-1, -1) != 1) {
+        fail("descriptor query must continue after path syscall error");
+    }
+    if (should_probe_descriptor_after_path_result(0, -1) != 0) {
+        fail("malformed successful path response must stop this sample");
+    }
+    puts("PASS descriptor query continuation policy");
+}
+
+int main(void) {
+    test_returned_flags();
+    test_descriptor_probe_continuation();
+    puts("All returned-attribute diagnostic tests passed.");
+    return 0;
+}
