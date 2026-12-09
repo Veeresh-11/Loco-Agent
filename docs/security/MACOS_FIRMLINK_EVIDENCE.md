@@ -161,3 +161,10 @@ Implemented the targeted follow-up on PR #107 branch `test/macos-bulk-record-par
 - PR #107 remains draft/open and GitHub reports it non-mergeable. The previously recorded base-branch divergence and resolved-tree reconciliation requirement remain open. Issue #74 and independent native security review remain blockers.
 
 Disposition: the two returned-attribute diagnostic findings are **remediated in source and covered by committed synthetic tests**, pending exact-head macOS CI. Keep the PR draft/open until CI, ancestry/resolved-tree review and independent security review complete.
+
+
+## Synthetic macOS fixture corrections — 2026-12-09
+- `94210f3ac3b05c503bd97249d0f72e58750c4715`: corrected the unpadded-final-record regression to use actual NUL terminators rather than literal backslash-zero bytes.
+- `2e1218a894d0749e7f1005b7d1725ab3b86d758e`: fixed the aligned synthetic no-firmlink record builder to copy only the path payload length and preserve trailing padding.
+- `6594a8ce7e0d049bc94cb36beeb9d66c7a8bd935`: adjusted the final-record fixture's path payload to eight bytes so truncating four bytes removes padding only and leaves the full path. This is the intended 4-mod-8 final record case.
+- These commits were prompted by the macOS job failures in dependent PR #108 run #48286223561. Exact-head CI for the latest dependency head is still absent; these fixture corrections are committed but not validated. Do not treat the old successful PR #107 runs as evidence for these commits.
