@@ -8818,3 +8818,37 @@ Execution result: PR #66 exact-current-head source review completed with no new 
 5. Keep **All branches reviewed: NO** until every live branch has evidence-backed current-head review and final disposition. Independent native review, issue #74 and final secondary audit remain required.
 
 **Execution result:** PR #107's returned-flags diagnostic gap and skipped descriptor cross-check were confirmed and documented; review comment #7549042869 posted; PR-branch security document updated at commit `d07f0b3`. Current-head CI remains unverified; branch ancestry remains diverged; no code fix was silently claimed or transplanted. Live inventory/register: 203/203 names, 0 missing, 0 stale. **All branches reviewed: NO.** No PRs merged/closed; no branches deleted.
+
+
+## Execution update — 2026-12-09: PR #107 returned-attribute remediation and regression coverage
+
+### Existing Coding Review register — branch status refresh
+- Re-fetched the live branch inventory across all pages: **203 results, 203 unique branch names** (100 + 100 + 3).
+- Canonical Coding Review register remains **203 branch rows / 203 live branches / 0 missing / 0 stale**. No branch names were added or removed by this task; the existing row for `test/macos-bulk-record-parser-hardening-v2` is continued below rather than duplicated.
+- **All branches reviewed: NO.** The inventory is complete, but source review and final disposition are incomplete for many branches. Current-head CI, unique-commit/ancestry and resolved-tree inspection, inherited-finding closure and independent review are not complete across the full register.
+
+### PR #107 — targeted diagnostic fix implemented
+Current branch: `test/macos-bulk-record-parser-hardening-v2`.
+
+- `ddd3b00e38ca04b1c871f87e32476fa68f4ab0d9` — added shared `read_returned_flags()`. It validates response length and the returned `ATTR_CMN_FLAGS` bit before decoding, distinguishes present/omitted/malformed responses, and leaves the output value unchanged when the attribute is omitted.
+- The path API result no longer returns early on an omitted flags attribute or syscall error; it continues to the independent descriptor-based `fgetattrlist` query. Malformed successful path data remains a hard stop for that sample.
+- The descriptor API now uses the same returned-bitmap-aware decoder, preventing unrelated bytes from being interpreted as flags.
+- `4f80b1ea0f79e6fd16f91e1973e4bea54c304c40` — added `scripts/macos-firmlink-record-probe-tests.c` synthetic tests for present flags, omitted flags with unchanged sentinel, truncated flags, truncated returned-attribute header, and descriptor-query continuation policy.
+- `c82fbfde5837d7dac65415582e57d997b9adc9df` — updated Rust Core Tests workflow to compile the test harness with `clang -Wall -Wextra -Werror` and execute it on macOS. The workflow's existing `scripts/macos-*.c` path filter includes the new fixture.
+- Re-fetched source, test and workflow after writes. Source blob `cc07b712dc4a17d048b5b550699ef5bd6e766531`; test blob `eee0f3c6832aee15a07816b175b9032b420ba6a9`; workflow blob `3d4def04b73176593fe191e3ee748119a91146fb`.
+
+### Validation, ancestry and disposition
+- PR #107 head at the first post-code verification was `c82fbfde5837d7dac65415582e57d997b9adc9df`. Exact-head workflow-run lookup and commit-status lookup returned **no runs and no status contexts**. The source correction and fixtures are committed, but strict native macOS compilation and execution remain **pending CI; not passed**. This environment did not provide a macOS SDK/runtime for local compilation.
+- PR #107 remains open/draft and GitHub reports mergeable=false. Existing base divergence/resolved-tree reconciliation requirements remain outstanding. No rebase, retarget, merge or branch deletion was performed.
+- Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` on the PR branch to record the remediation, test coverage, exact commits and validation boundary (docs commit `20d4fc578652e09941be3e5fb8601f2e616ea9e4`).
+- Issue #74's firmlink semantics discrepancy and independent macOS-native security review remain unresolved. The diagnostic probe remains evidence-only; no authorization claim is derived from flags or path strings.
+- **Disposition:** the two previously recorded returned-attribute diagnostic findings are remediated in source and covered by synthetic tests, pending exact-head CI. PR #107 is not merge-ready until CI, ancestry/resolved-tree review and independent security review are complete.
+
+### Next execution order
+1. Re-fetch PR #107's latest head after the evidence-document commit; trigger/obtain exact-head Rust Core Tests and inspect the macOS strict-clang + fixture logs as well as Linux/Windows jobs. Do not treat missing runs as success.
+2. Reconcile PR #107 with the live PR #106/#104 dependency chain in a Git-enabled checkout; inspect unique commits and the resolved tree, then retest the resolved head.
+3. Return to PR #112's latest native filesystem fixture cleanup follow-up and obtain exact-head CI; its cleanup correction was previously recorded as pending.
+4. Continue the existing 203-row Coding Review register, selecting the next unreviewed live branch after PR #112. Maintain **All branches reviewed: NO** until every live branch satisfies current-head source, ancestry, CI applicability and independent-review criteria.
+5. After all TODO tasks are complete, perform the planned secondary audit before closing obsolete PRs/branches or consolidating the final mainline.
+
+**Execution result:** PR #107 returned-attribute validation and descriptor-query continuation were implemented; synthetic tests and strict macOS CI steps were added; security evidence updated. Exact-head CI remains pending, ancestry remains unreconciled, and independent security review remains outstanding. Branch census/register: 203/203 names, 0 missing, 0 stale. **All branches reviewed: NO.** No PRs merged/closed; no branches deleted.
