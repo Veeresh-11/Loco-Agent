@@ -8348,3 +8348,17 @@ Execution result: PR #53 exact source/workflow review refreshed; no new direct s
 - Updated the existing PR #53 branch review row and this security document. PR #53 remains draft/open, Windows capture test-only/fail-closed. No merges, closures or deletions.
 
 **Execution result:** IOSB status and FILE_OPEN disposition validation implemented in both native open paths with regression coverage. Exact-head CI and independent native review remain pending; OBJ_DONT_REPARSE documentation scope unresolved.
+
+## Coding-review update — 2026-12-09: PR #53 IOSB completion contract
+
+- Reviewed current PR #53 head `3c0bb55030ae6293758417db71eaded65003da9e`, its full three-path diff and current Windows adapter/security-document changes.
+- Scoped review of the new `validate_ntcreatefile_open_result` helper found the intended fail-closed checks: function NTSTATUS must be `STATUS_SUCCESS`, IOSB status must be success, and `Information` must equal `FILE_OPENED` for the `FILE_OPEN` disposition. Both the directory and final-file opens use this helper.
+- The directory path transfers a non-null native handle into an owned `File` before validating completion; a rejected handle is dropped. The final-file path requires the same ownership ordering to be maintained; confirm this with a Windows-native controlled ownership test.
+- Review note: explicitly document that `STATUS_PENDING` is unsupported and rejected; do not inspect the IOSB as complete for a pending/asynchronous operation. Confirm the synchronous-call contract with independent Windows-native review. A helper-only unit test does not exercise real kernel completion or handle closure.
+- Exact-head PR workflow lookup returned no workflow runs for `3c0bb55030ae6293758417db71eaded65003da9e`. Exact-head Rust Core Tests and Contract Validation are not verified. No CI pass is claimed.
+- Formal GitHub review submissions and inline review threads: none. Independent Windows-native review remains absent. GitHub reports PR #53 non-mergeable; a Git-enabled unique-commit/resolved-tree audit remains outstanding.
+- Current live repository census: 202 unique branches (100 + 100 + 2) and 178 open PRs (100 + 78). The tracked branch register has pending exact-head/review work; this pass did not inspect all 202 branch source trees.
+- **All branches reviewed: NO.** Branch inventory completeness is not code review. Preserve every unreviewed/changed-head branch in the existing register; only mark a branch reviewed after current-head code, ancestry/resolved tree, applicable CI and independent review are evidenced.
+- No PRs merged/closed and no branches deleted. No privileged capability enabled.
+
+**Next task:** obtain exact-head Rust Core Tests and Contract Validation for #53 (including Windows VHDX setup, both real-volume tests and cleanup); then continue PR #64/#66 current-head review and dependency/ancestry reconciliation. Keep PR #53 draft/open and test-only/fail-closed.
