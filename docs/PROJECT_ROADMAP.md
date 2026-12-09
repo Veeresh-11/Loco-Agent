@@ -2465,3 +2465,32 @@ The review/status commits advanced the PR heads after the code/design review:
 - Corrected the double-escaped Rust byte-string fixtures in code commit `98bd7631b330d047d421cd09659ee43656162a1e`: both the embedded NUL and final terminator now use the actual Rust `\0` escape. Added a valid `System` / `/System` positive control, then negative name- and path-interior-NUL cases. Production parser code is unchanged.
 - The immediate exact-head Actions lookup returned no push or pull-request runs yet. Rust Core Tests across Ubuntu/Windows/macOS and Contract Validation are still pending; no CI pass is claimed.
 - PR #104 remains draft/open and non-mergeable. The native firmlink semantics/support-boundary, issue #74, ancestry and independent-review blockers remain. Keep the adapter unavailable for security-sensitive confinement.
+
+
+## PR #50 Linux workspace-root acquisition — current-head review reconciliation (2026-12-09)
+
+- Revalidated PR #50 at exact head `03c07d372193a38c5e40d34bb00da791fb52897b`; current branch `security/linux-root-handle-acquisition`, declared base `security/shared-portable-path-validator` at `93b42540956ff531d99c3c7a8abddbff425d401b`. Compare is 1 ahead / 0 behind with merge base equal to the base; GitHub reports mergeable.
+- Reviewed its sole changed file, `core/loco-core/src/linux_snapshot_adapter.rs`. Root admission uses `openat2(CWD, ... O_DIRECTORY | O_CLOEXEC, RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS)`, validates the opened descriptor as a directory, and compares its device/inode with the canonical diagnostic path metadata. Later capture uses the retained root descriptor and does not reopen via the stored canonical path.
+- Existing tests reject symlink and non-directory roots and verify that after constructor completion, renaming the workspace and replacing its former path with a symlink does not redirect reads from the retained descriptor. Bounded read, file-type, hard-link, FIFO, path traversal and metadata revalidation tests remain.
+- Scoped review finding/follow-up: the constructor's secure descriptor open and subsequent `canonicalize`/path-metadata comparison are separate operations. The identity comparison detects a mismatched target at comparison time, but the diagnostic path can become stale immediately afterward. The retained descriptor remains the capture authority, so `canonical_root` must remain display-only and must never become an authorization/fallback path. Existing replacement test occurs after construction; it is not a deterministic constructor-time rename/swap race test. Add a controlled acquisition hook/race regression if the diagnostic path is retained as a requirement; otherwise explicitly make it display-only and avoid implying a race-free canonical path.
+- Exact-head Rust Core Tests [#45165725994](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45165725994) and Contract Validation [#45165725952](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45165725952) passed on this exact head. This is historical exact-head evidence for this commit only.
+- Existing PR discussion contains the scoped review and caveats. Formal review submissions and inline review threads are empty; no independent Linux-native security approval is recorded. Keep PR #50 draft/open pending independent review and downstream Linux mount-boundary/support acceptance. No merge/close/delete action taken.
+
+### Branch inventory and coding-review status — 2026-12-09
+
+- Live GitHub branch search pagination returned 100 + 100 = **200 refs including `main`**, hence **199 non-main branches** in this query snapshot. This differs from the roadmap's older 201-ref snapshot; the newest live result is authoritative for this update.
+- PR #50 is one scoped PR/branch review; it does not establish review of every live branch head or all unique commits. The current default-branch roadmap still contains a 201-row historical Coding Review inventory from the earlier census; refresh that table's SHAs and reconcile its names against the 200 current refs before relying on row-level status.
+- **All branches reviewed: NO.** Branch enumeration is not code review. Every non-main branch still requires exact-current-head source/delta inspection, PR association, parent/merge-base and resolved-tree comparison, relevant exact-head CI, review-thread status, and safe disposition. Branches with stale SHAs or no matched PR remain pending.
+- The old `docs/PROJECT_PROGRESS_TRACKER.md` is not on `main`; it remains a branch/PR artifact. This `docs/PROJECT_ROADMAP.md` is the current default-branch status record and is the place future mainline progress must be updated unless the tracker is deliberately merged later.
+
+### Next coding-review execution order
+
+1. **PR #193:** implement the shared injected-clock/acquisition seam actually used by all three native adapters and a deterministic delayed-acquisition freshness regression. No test-file change exists in its current PR diff; earlier green CI does not cover this missing regression.
+2. **PR #198:** obtain policy-owner decisions for epoch/session wire binding, UTC versus monotonic semantics, TTL, one-shot/replay ownership and deadline derivation before runtime implementation.
+3. **PR #195/#196/#200:** reconcile exact live parent heads and verify current fail-stop/raw-frame parser integration in the resolved tree; preserve PR #190 post-lock and PR #193 pre-acquisition freshness behavior.
+4. **PR #178/#192:** reconcile parser parent/child ancestry and preserve per-object/total-member/array budgets; do not merge or close branches based on stale parent SHA.
+5. Continue native acceptance review for **PRs #50–#56** plus macOS firmlink and Windows FFI/OBJ_DONT_REPARSE blockers. PR #54's retained-descriptor same-volume rename-out issue remains unresolved and blocks macOS security-sensitive confinement.
+6. Continue exact-current-head review of all other non-main refs and refresh the review register against live SHAs.
+
+**Execution result:** PR #50 scoped source review and exact-head CI evidence were reconciled into this roadmap. No production code was changed in this pass; no uncompiled patch was published. All-branches-reviewed remains NO. No PR was merged/closed, no branch deleted, and no privileged capability was enabled.
+
