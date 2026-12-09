@@ -99,3 +99,19 @@ Audited the complete unique diff of closed PR #105 at head `e5aa965e1e994012a3d7
 PR #107 is not an ancestry descendant of #105 (35 ahead / 4 behind from common base `87ddb5e136f104007d7192af5acab38144c8b97c`), but independently replaces the parser with optional error handling, the 766-byte name bound and alignment validation. Thus #105 is semantically superseded, not commit-integrated. Keep the closed branch in the register until final secondary unique-diff/ancestry audit; do not delete it yet.
 
 Reference contracts: [XNU getattrlistbulk(2)](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/getattrlistbulk.2) and [XNU getattrlist(2)](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/getattrlist.2).
+
+
+## PR #107 bulk-record final-alignment correction — 2026-12-09
+
+At code head `ce5d417f9dc9a332b3dc911aaf8193366e71eb70`, corrected an over-restrictive record-length check in the live macOS bulk parser.
+
+The prior parser required every record length to be divisible by eight. XNU's public `getattrlistbulk(2)` contract says each record's leading length word begins at an 8-byte-aligned address; it does not say every record length is always a multiple of eight. The XNU implementation rounds a bulk record's allocated length up to eight bytes only when the caller's remaining buffer can fit the padding; otherwise it retains the unrounded length and copies the record. Therefore a valid final record in a returned batch can be unpadded. References: [XNU getattrlistbulk(2)](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/getattrlistbulk.2) and [XNU vfs_attrlist.c](https://github.com/apple-oss-distributions/xnu/blob/main/bsd/vfs/vfs_attrlist.c).
+
+Correction:
+- Parser now validates record length equality, fixed header, bounds and payload alignment without requiring the final record length to be 8-byte divisible.
+- The batch loop validates that every record starts at an 8-byte boundary and that every non-final record length preserves alignment for the next record. Only the final record may omit trailing 8-byte padding.
+- Added a synthetic unpadded final-record positive regression and explicit boundary tests rejecting unaligned starts/non-final lengths. Existing malformed-record and overflow checks remain.
+
+Exact-head Rust Core Tests and Contract Validation were queried for `ce5d417f9dc9a332b3dc911aaf8193366e71eb70`; no workflow runs or status contexts were returned. The code change is implemented but **not CI-validated**. PR #107 remains draft/open and its live comparison with the advanced #106 base is 23 ahead / 2 behind, diverged; no ancestry reconciliation was performed.
+
+Inherited diagnostic issue remains: this branch's C `fgetattrlist` success path still needs to verify returned `ATTR_CMN_FLAGS` before decoding the flags word. The tested correction exists downstream in PR #176 but is not yet integrated into this branch. Do not treat this diagnostic output as authoritative until reconciled.
