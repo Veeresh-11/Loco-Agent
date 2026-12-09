@@ -130,3 +130,13 @@ The same-device rename-out inter-call gap is now covered by a deterministic regr
 - Implementation commit `5d7d7f3f851df7b298c571e1f374cd4224dc334a`; fixture canonicalization commit `4c11035a3467656fd9c1d7b21a97dcde56e93201` (current source blob `7729e76bfd1d7e05a8aa0c4299cff4dd93f5a138`).
 - **Validation pending:** exact-head Rust Core Tests and Contract Validation have not yet appeared for the latest source commit. The previous green run #47859106129 validates the earlier source head only; it does not validate this constructor change. The adapter remains unavailable for security-sensitive use until exact-head macOS execution confirms the flags, rename-out test and existing capture tests; Windows/Ubuntu regressions and Contract Validation also pass.
 - The descendant mount/firmlink boundary, minimum supported macOS SDK/runtime, independent macOS-native review and Git-enabled resolved-tree ancestry remain separate acceptance gates.
+
+
+## Exact-head validation result — constructor-time root confinement — 2026-12-09
+
+Latest source head `50ebc3b15d3492f59843fcb567107e52fae6127a` (source blob `305a89b74916627dcb98a9584a9b14f5a457cb44`) passed both exact-head workflows:
+
+- Rust Core Tests [#48248730613](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48248730613): Ubuntu, macOS and Windows jobs all succeeded. The macOS core-test step passed with the one-call root acquisition and constructor-time rename regression. Windows VHDX setup, core tests, selected-mounted-root rejection, real secondary-volume crossing rejection and detach/cleanup all succeeded.
+- Contract Validation [#48248730506](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48248730506): schema/example validation, TypeScript digest vectors and Rust core tests succeeded.
+
+This validates the tested hosted runner matrix and the new constructor path. It does not close the separate descendant mount/firmlink boundary, establish the minimum supported macOS release, replace independent macOS-native review, or resolve the Git-enabled ancestry/resolved-tree audit. PR #54 remains draft/open and is not accepted for security-sensitive production use until those gates are resolved.
