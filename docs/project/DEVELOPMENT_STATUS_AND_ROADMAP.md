@@ -345,3 +345,12 @@ Acceptance is still blocked:
 - Independent macOS-native review remains outstanding.
 
 Keep PR #69 draft/open pending exact-head macOS workflow evidence, parent-stack reconciliation, F-10 resolution and independent review. Do not claim macOS security-sensitive snapshot confinement is accepted.
+
+
+## Exact-current-head PR #69 review refresh — 2026-12-09
+
+PR #69 current head `898dac526c047d330f0d17451ab940f491e9b865` was re-reviewed across the workflow, native macOS test and supporting documentation. The explicitly invoked ignored test validates a separate nested APFS volume by checking APFS filesystem names, distinct `st_dev` values, a sentinel file and fail-closed adapter capture. The workflow teardown now fails visibly on detach failure or a residual mount, preserves the backing image on failure, and only removes the image after confirming the mount is gone. No new direct defect was confirmed in this scoped source review.
+
+Exact-head Rust Core Tests and Contract Validation were not found for the current head through `pull_request`, `push`, or `workflow_dispatch` lookups. Earlier green results predate the cleanup hardening and are not applicable. Current PR #68 head is `3df123aff0aa331c0ad454f40380ef876986d2e2`; PR #69 is 11 ahead / 7 behind, diverged at `b15e48ec836b7713e90d461f00d2010544265d44`, and GitHub reports non-mergeable. Formal reviews/threads and independent macOS-native review are absent.
+
+This test covers a distinct APFS volume/device boundary only. It does not resolve critical F-10 same-volume rename-out of an already-open intermediate directory, firmlink behavior, or every APFS mount arrangement. Keep PR #69 draft/open; do not merge until exact-head macOS CI, Git-enabled ancestry/resolved-tree audit, F-10 resolution and independent native review are complete.
