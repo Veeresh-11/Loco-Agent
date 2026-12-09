@@ -271,3 +271,22 @@ The deterministic acceptance test remains outstanding: invoke the same capture w
 6. Continue the remaining native filesystem gates (#112/#113/#114/#117/#118, #194/#195/#196/#197), including macOS bulk attribute layout and Windows `OBJ_DONT_REPARSE` contract; note #113/#114/#117/#118 are already merged and should be tracked as integrated history, not open PRs.
 
 **Execution result:** revalidated PR #193 exact-head CI and source diff; confirmed the required deterministic regression is still absent; refreshed the current branch census to 201 refs (200 non-main); recorded that repository-wide branch review remains incomplete. No uncompiled code change, merge, close, branch deletion or privileged activation was performed.
+
+## Deterministic pre-acquisition freshness regression — PR #193 — 2026-12-09
+
+### Source defect found and corrected
+
+- Re-reviewed all three native adapter implementations. Linux and Windows passed the entry timestamp to CapturedWorkspaceSnapshot::new_at. The macOS adapter sampled capture_started_at at method entry but still called CapturedWorkspaceSnapshot::new at the end, which sampled a second timestamp after acquisition and discarded the earlier value. The macOS implementation therefore did not actually include acquisition latency in the freshness budget. This was a source defect, not merely a missing test.
+- Added shared capture_snapshot_with_start_time(clock, acquire) in snapshot_payload.rs. It samples the monotonic clock before invoking the acquisition closure, then constructs the validated snapshot with that saved timestamp. Linux, macOS and Windows adapter capture methods now all use this same wrapper; platform-specific open/traverse/read/metadata work runs inside the closure. This also removes the divergent timestamp plumbing that allowed the macOS omission.
+- Added a deterministic shared-wrapper test using an atomic fake clock advanced inside the acquisition closure. It asserts the resulting snapshot retains the pre-acquisition instant.
+- Added ApprovalStore regressions that use the same wrapper and injected TestClock: a simulated 30,001 ms acquisition must be rejected as SnapshotStale; exactly 30,000 ms remains accepted, preserving the existing strict-greater-than-30-second boundary.
+- Relevant code commits include helper/test commit fca39cea881c78fd224058167ffc7051e22f8d2f, Linux wrapper commit c7b614eb2fef3879812f2fbc448a3ce76d28d463, macOS correction commit 9a4984b23ce888e3972ec39ea97f0f4a2f7200c8, Windows wrapper commit b894074d40d7ec1c5ef37e927e0516a96b728e17, and freshness regression commit 4f7ada2cdb67853a0b2347e6d9230852541e3fa1. Latest code head is 7fa25ca141d4abe755d318e5b24f095a5b62fd65.
+
+### Validation and review status
+
+- Exact-head Rust Core Tests #48235227071 and Contract Validation #48235227089 were in progress on code head 7fa25ca141d4abe755d318e5b24f095a5b62fd65 at the time of this update. No pass is claimed until both complete successfully.
+- The PR now changes the three adapters, shared snapshot payload helper, approval-store tests and this design record. The deterministic regression covers the shared helper and the actual ApprovalStore freshness check; all three adapters use the helper by source inspection.
+- PR #193 is 19 commits ahead / 0 behind its declared parent fix/typescript-portable-path-c1-controls at 7477b4146be22b75d39c5096d22256018710b4a0; merge base equals base and GitHub reports mergeable=true. This is declared-base ancestry, not integration into main. No formal review submissions or inline threads are present.
+- This fixes the timestamp ordering and regression gap only. It does not prove atomic filesystem snapshots, bind capture to a registration generation, authenticate human approval, or authorize writes/patches/commands. The PR #194 registration-generation lifecycle and PR #190 post-lock SQLite semantics are separate branches and remain uncombined.
+
+**Disposition:** the shared pre-acquisition timestamp seam and deterministic stale/exact-boundary tests are now implemented. Exact-head Rust/Contract CI is still running at the last check; keep PR #193 draft/open pending those results, independent security review, and integration with the approval-store/registration-generation stack.
