@@ -59,3 +59,15 @@ The following merged test-only changes were source-reviewed against their unique
 Reviewing PR #121's stacked workflow exposed that the earlier **nested bind-mount fixture teardown** still used `set +e` and unconditional `exit 0`, unlike the newer tmpfs/ext4/root fixture cleanup steps. A failed unmount could therefore be hidden. Corrected the shared workflow on the current PR #112 branch in commit `a6a7c0f07392fdd71db6570819286d60bcf75ddf`: it now fails on unmount errors, preserves both fixture directories, rechecks that the mount is absent, and asserts cleanup. Exact-head CI for this correction is pending; no run was returned at the time of this update.
 
 These are scoped fixture/code reviews, not independent security approval. All results remain limited to the named hosted runner builds; no general filesystem support expansion or production authorization change is implied.
+
+
+## PR #112 workflow teardown follow-up — 2026-12-09
+
+Reviewed the native fixture cleanup in the current PR #112 workflow and corrected two fail-open/incompletely verified paths:
+
+- **macOS nested APFS:** replaced `set +e` and unconditional `exit 0` with `set -euo pipefail`; a failed `hdiutil detach` now reports failure and preserves the workspace/image. The workflow verifies the mount is absent before removing the mountpoint, workspace and sparse image, then asserts cleanup.
+- **Windows secondary NTFS volume:** changed PowerShell to Stop semantics; checks DiskPart and mountvol exit codes; verifies the mountpoint is absent before workspace deletion; and asserts workspace and VHDX removal.
+
+Workflow commit: `f6ad3baaaa06e47028b523e208af464db22766fd`.
+
+No exact-head Rust Core Tests or Contract Validation run/status was found for this commit. Historical successful matrices in this document apply to earlier trees only and do not validate this workflow correction. Keep the cleanup validation pending until exact-head CI completes. This is implementation-author review, not independent platform security approval.
