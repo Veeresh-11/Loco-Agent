@@ -8837,7 +8837,7 @@ The existing prototype still lacks authenticated challenge integrity (signature/
 | `fix/typescript-sidecar-ci-scope` | `fd04945b710be2a40bda9da079749ac5b6295534` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry Live SHA refreshed 2026-12-07; prior review/CI evidence does not automatically transfer; exact-head delta review pending. |
 | `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `0dbdf565491cb003da9f183ed5c7a4da8c257594` | Live head advanced; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. Live SHA refreshed 2026-12-07; prior review/CI evidence does not automatically transfer; exact-head delta review pending. |
 | `fix/v2-relative-path-byte-limit` | `aa9b9718dcfe947cb4f60c6b9c5b656f9bbf3888` | Newly reconciled live branch; pending exact-head unique-delta code review, inherited-finding disposition, CI and ancestry audit. |
-| `fix/v21-raw-json-parser-integration` | `2ef162250ad3c39bbfd99c738e78ba2e9f61d4aa` | **Scoped current-source review and hardening update 2026-12-09.** PR #196 parser code head `5ca9d0f...` re-reviewed: pre-Value duplicate decoded-key scanner applies to first frame and all v2.0/v2.1 follow-ups; bounds 12 MiB frame, depth 128, 4,096 members/object, 16,384 object members/frame and 16,384 array elements/frame. Added `ArrayElementSeed` to reserve array budget before scanning an element, plus an over-budget nested-duplicate regression; source commit `5ca9d0f...`, docs-only successor `2ef1622...`. No exact-head workflow runs or statuses returned for the code commit; prior green runs are stale and do not validate this change. PR #196 is 18 ahead / 8 behind live PR #195 head `3e9851c...`, diverged, mergeable=false; no formal reviews/threads. Contract gap: only legacy 1.0 JSON schema exists; TypeScript client supports 2.0/2.1 but `JSON.parse` collapses duplicate child-response keys. Versioned schemas, shared cross-language fixtures and explicit child-response duplicate-key policy remain open. Keep draft/open pending exact CI, stack reconciliation and independent security review. |
+| `fix/v21-raw-json-parser-integration` | `8d119e09a0e0722ac5ff3db54425ce101ac63977` | **Scoped parser/contract parity implementation submitted 2026-12-09 (PR #196); exact-head validation and independent review pending.** Reviewed the Rust pre-Value scanner and array-slot pre-reservation regression; added TypeScript child-response duplicate-key/depth/member/array/trailing-input scanning before JSON.parse plus duplicate requestId regression; added separate v2.0/v2.1 JSON Schemas, hello fixtures, Python schema tests, Rust DTO fixture deserialization and TypeScript fixture/2.1 handshake test. Code head `1c9847a...`; latest branch head is docs-only successor `8d119e0...`. Exact-head Rust Core Tests, Contract Validation and TypeScript CI for the new code returned no runs/statuses; no tests are claimed passed. Schemas are first-pass: byte-length limits remain Rust-authoritative, duplicate raw keys remain parser-level, and all-message cross-language fixture coverage/DTO parity still need expansion. PR #196 is 33 ahead / 8 behind live PR #195 head `3e9851c...`, diverged at stale base `7293cbf...`, mergeable=false; no formal reviews or inline threads. Keep draft/open pending exact CI, ancestry/resolved-tree reconciliation and independent security review. |
 | `fix/windows-ffi-abi-push-trigger` | `219219c61bf2caf056d83c3782f4f494361170d5` | Newly added from the live branch census on 2026-12-06; pending exact-head unique-delta source review, inherited-finding disposition, CI applicability and ancestry review. Do not count name/head registration as completed code review. |
 | `hardening-path-boundary-tests` | `392cd82af24d9bb34fcaf8a992cfbc8e4a8dea09` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
 | `impl/authority-approval-protocol-v21` | `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` | Pending: add to exact-head code review queue; inspect unique delta, inherited findings, CI and ancestry |
@@ -9955,3 +9955,38 @@ Execution result: PR #184 positive-control handle assertion gap fixed and docume
 5. Complete remaining branch reviews and the independent secondary audit before any merge/close/delete cleanup.
 
 **Execution result:** Parser array-budget pre-reservation hardening was committed to PR #196 and the protocol design/tracker were updated. The change is not yet CI-validated; contract/client parity and parent-stack reconciliation remain open. **201 branches inventoried; All branches reviewed: NO.**
+
+
+## Continuation — protocol v2.0/v2.1 schema and child-response parser parity — 2026-12-09
+
+### Implemented on PR #196
+
+- Added versioned contracts without changing the legacy 1.0 schema: contracts/sidecar-stdio-v2.0.schema.json and contracts/sidecar-stdio-v2.1.schema.json. The v2.1 schema adds explicit supported-version negotiation and binding-challenge issue/consume/response messages.
+- Added shared hello request fixtures for both versions. Rust tests deserialize them into HelloRequestV2/HelloRequestV21 and run DTO validation; TypeScript tests load the same fixtures and exercise the 2.1 client handshake path; Python tests validate both schemas and selected negative handshake cases.
+- Explicitly chose strict duplicate-key rejection in both protocol directions. The TypeScript stdout path now runs a recursive raw-frame scanner before JSON.parse, rejecting decoded duplicate keys, nesting beyond 128, more than 4,096 members/object, more than 16,384 total object members, more than 16,384 array elements, and trailing input. Added a fake-child duplicate requestId response regression. The scanner also retains the existing fatal UTF-8 and 12 MiB frame checks.
+- Latest code head: 1c9847a9635dcd133b8be35b69440c86d5b3ee15. Security design record commit: 8d119e09a0e0722ac5ff3db54425ce101ac63977. PR #196 latest branch/PR head is 8d119e09a0e0722ac5ff3db54425ce101ac63977 (documentation-only successor to the code changes).
+
+### Validation and limitations
+
+- Exact-head lookup for code head 1c9847a9635dcd133b8be35b69440c86d5b3ee15 returned no pull_request or push workflow runs and no commit statuses. Rust Core Tests, Contract Validation and TypeScript CI are therefore **not validated**. The submitted tests are not described as passing.
+- The new Python schema tests currently cover hello fixtures and selected negative handshake cases; expand shared valid/invalid fixtures to all request/response variants and test the same corpus through Rust and TypeScript before claiming complete cross-language parity.
+- JSON Schema character maxLength cannot express Rust UTF-8 byte ceilings. Rust DTO validation, path validation, session checks and raw-frame bounds remain authoritative. JSON Schema cannot detect duplicate raw members after object materialization; duplicate detection remains a separate parser requirement.
+- The legacy 1.0 schema remains unchanged. No privileged write, patch, or command capability is enabled by these contract changes.
+
+### PR ancestry and review status
+
+- PR #196 remains open/draft, 33 commits ahead / 8 behind live PR #195 head 3e9851ca4fc1648c9ac07c648bcf4210e2b3a9cf, diverged at stale merge base 7293cbf8f31137babd39ba4d9be76e8d406d1e28; GitHub reports mergeable=false.
+- PR #196 has no formal review submissions and no inline review threads. No independent security approval. The combined stack still requires a Git-enabled unique-commit and resolved-tree reconciliation preserving registration-generation identity, fail-closed revocation ordering, and EOF/shutdown challenge invalidation. Do not merge, retarget or close parent/child PRs blindly.
+
+### Live branch inventory and review accounting
+
+- Re-fetched all three GitHub branch pages: 201 live branches / 201 unique names (100 + 100 + 1). Compared the canonical Coding Review table: 201 unique rows, 0 missing live names, 0 stale names.
+- **All branches reviewed: NO.** The table is an inventory and review ledger; many branches still need exact-current-head source review, inherited-finding disposition, ancestry/resolved-tree verification, applicable CI and independent approval. Name registration does not count as source review.
+- No PRs merged/closed and no branches deleted.
+
+### Next task
+
+- Continue the approval-store freshness/expiry and capture-to-approval integration review on the current live approval-store/integration branches. Verify post-lock expiry semantics, monotonic vs UTC deadline consistency, process epoch/registration generation binding, one-shot consumption, bounded persistence and revocation ordering against the exact current Rust/TypeScript integration tree. Do not attribute fixes across branches until their ancestry and resolved tree prove they are present together.
+- Keep the protocol work pending exact-head CI and parent-stack reconciliation while progressing independent review slices. Preserve the final independent secondary audit and no-cleanup-before-acceptance rule.
+
+**Execution result:** v2.0/v2.1 schema scaffolding and shared hello fixtures were added; duplicate child-response keys are now rejected before JavaScript object materialization. This remains submitted/unvalidated pending exact-head CI and full cross-language fixture coverage. **201 branches inventoried; All branches reviewed: NO.**
