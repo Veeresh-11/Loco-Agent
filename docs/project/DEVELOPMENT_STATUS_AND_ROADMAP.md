@@ -311,3 +311,13 @@ Until then, preserve the existing TypeScript implementation and keep the new sta
 - Against latest PR #64 head `1e9ebe7631babe63a9627194af5025553e705a09`, PR #65 is diverged 5 ahead / 7 behind at merge base `624a106af15542a7863f10a04a38d5e550c1c28c`; GitHub reports non-mergeable. No formal reviews/threads exist. Independent Windows-native review remains outstanding.
 - Propagated PR #61 F-10 macOS retained-descriptor rename-out blocker into this branch's inherited native API review document. Documentation-only; Windows source unchanged.
 - **Disposition:** scoped source review complete; keep PR #65 draft/open pending exact-head CI, live-parent ancestry reconciliation and independent Windows-native review.
+
+
+## PR #65 exact-live-head review update — 2026-12-09
+
+- Reviewed current head `cc10b0ca35e78cd436a95ac32abd0afb8e676945`. Its unique Windows source change adds a native test that holds a pre-existing `GENERIC_WRITE` handle with share mode zero and verifies snapshot capture fails closed with `AcquisitionFailed`. RAII retains the conflicting handle through the assertion; no weaker-sharing retry or pathname fallback is introduced. No defect found in this scoped test.
+- Exact-head Rust Core Tests and Contract Validation are absent; no exact-head CI pass is claimed.
+- Against declared base `624a106af15542a7863f10a04a38d5e550c1c28c`: 7 ahead / 0 behind. Against live PR #64 head `ed3044526d0cb3ca3008361080ed807ec771112f`: 7 ahead / 8 behind, diverged at `624a106...`. PR #65 remains open/draft/non-mergeable; Git-enabled resolved-tree reconciliation is required.
+- No formal reviews or inline threads. Independent Windows-native review and inherited native/filesystem gates remain pending.
+
+**Status:** scoped test review complete; exact-head CI, parent-stack reconciliation and independent native review pending. Keep PR #65 draft/open.
