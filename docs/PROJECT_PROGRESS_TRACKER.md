@@ -11152,3 +11152,30 @@ The current exact-head CI lookup remains empty for PR #6 head `f674fefc40a00696b
 2. Perform a Git-enabled unique-commit and resolved-tree ancestry audit for #53 against live #52, and #52 against its updated #51 parent. Do not rebase/merge from compare counts or GitHub mergeability alone.
 3. Obtain independent Windows-native API/FFI review and resolve the supported user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` contract/scope decision. Keep Windows snapshot capture disabled until this gate and #53 CI pass.
 4. Continue the existing Coding Review backlog by exact live head SHA. **All branches reviewed: NO** until every one of the 203 live branches has evidence-backed review and disposition; complete the secondary audit before merge/close/delete cleanup.
+
+
+## Continuation — exact-head CI gate and Windows x64 ABI review — 2026-12-09
+
+### PR #53 — exact-head CI execution disposition
+- Rechecked current PR head `c0c63cb520e31f74f13d7d95acae005849d9b3e1`; both pull_request and push workflow-run lookups returned no runs.
+- Re-read the branch's `.github/workflows/rust-core-tests.yml`: pull_request is path-filtered to `core/loco-core/**` and the workflow file; push is restricted to `main` and those paths. The current PR-head commit is documentation-only and cannot itself trigger Rust Core Tests. The connected GitHub capability exposes run lookup and rerun of existing failed jobs, but no workflow-dispatch action. No source change was manufactured just to force a CI run.
+- Result: exact-head CI remains **BLOCKED / UNVERIFIED**. Historical source-head runs do not validate current docs-inclusive head `c0c63cb...`. Obtain an authorized workflow dispatch/manual exact-SHA run or wait for a legitimate source/workflow change; then verify Windows VHDX fixture creation, both ignored mount tests, cleanup classifier negatives, detach and post-detach absence checks, plus Ubuntu/macOS and Contract Validation. PR #53 remains draft/open/non-mergeable; adapter remains test-only/fail-closed.
+- Corresponding detail recorded in `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`, new review commit 2d5fdf7d44561523dbb806fec667ff0d48ef0e32.
+
+### PR #64 — Windows x64 FFI ABI current-head review
+- Re-fetched branch `security/windows-ffi-x64-abi` and PR #64 at head `c380b9a2d2b3d5c3edf144ca222e80ab0f476149`. The latest commit is documentation-only; Rust source blob `09835f510d1a1f6432d3bf502b4c576c1541f541` is unchanged. Re-read all three changed paths and the full Rust diff. The x64 compile gate and adjacent layout assertions remain internally consistent; no new source defect was found in this scoped refresh.
+- Exact-head Rust Core Tests / Contract Validation lookups returned no runs for pull_request or push. Older passing runs are not attributed to current head.
+- Against live parent PR #63 head `e65ce2defce56328ac02446d67ad7b67d179b4b1`, PR #64 is 14 ahead / 2 behind, diverged at `31f7bc93702ba393d87ce9650f339c92d327ba68`; GitHub reports non-mergeable. PR #65 targets stale PR #64 base SHA `624a106af15542a7863f10a04a38d5e550c1c28c`; PR #66 targets stale PR #65 base SHA `6b101dee9dcad77d048812c2311b4970c15f5030`. Git-enabled unique-commit and resolved-tree reconciliation remains required.
+- Formal PR reviews/inline threads are absent. Independent Windows SDK/FFI review and NtCreateFile / IOSB / OBJ_DONT_REPARSE semantics remain open. Inherited macOS F-10 remains a critical separate capture blocker. Keep #64 draft/open; no merge, close, rebase, retarget or branch deletion.
+- Corresponding detail recorded in `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`, new review commit 290001cc745ba85792a65a421d8ee1f8add4305b.
+
+### Live branch inventory and Coding Review status
+- Re-fetched all three live branch pages: **203 branches / 203 unique names** (100 + 100 + 3). The latest tracker Coding Review register has 203 unique names, 0 missing and 0 stale/extra names.
+- **All branches reviewed: NO.** The census is name-level only; branch search does not return head SHAs. Current-head review, inherited findings, applicable exact-head CI, live-parent ancestry/resolved-tree evidence and independent review are not complete for every branch. The review register remains open and must not be marked complete based on branch-name reconciliation alone.
+- No PR was merged or closed and no branch was deleted.
+
+### Next execution order
+1. Obtain authorized exact-SHA CI for PR #53 and verify the Windows VHDX/mount/cleanup path; no workflow dispatch was available through this connection and no fake source change was introduced.
+2. Perform Git-enabled unique-commit/ordered-parent/resolved-tree reconciliation for PRs #63/#64/#65/#66; correct stacked base refs only after resolved-tree review.
+3. Continue next dependent review at PR #65 (`test/windows-preexisting-share-conflict`) current head, then PR #66 (`security/windows-file-id-info`), preserving all inherited Windows API and macOS F-10 blockers.
+4. Continue every remaining Coding Review row and independent secondary security audit. **All branches reviewed: NO** until all 203 live branch heads have evidence-backed review and disposition.
