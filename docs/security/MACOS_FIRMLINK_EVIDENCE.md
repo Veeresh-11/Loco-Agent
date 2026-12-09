@@ -96,3 +96,14 @@ PR #107 has been reconciled onto the validated #106 head in merge commit `e013d8
 Scoped review of the path-API diagnostic in PR #106 found an asymmetry: the `getattrlistat` branch checks the returned attribute bitmap for `ATTR_CMN_FLAGS` before reading the flags word, but the `fgetattrlist` branch only checks the reported buffer length and then reads the next 4 bytes unconditionally. A sufficiently long result with `ATTR_CMN_FLAGS` omitted could therefore be printed as a flags value even though the field was not returned.
 
 Follow-up: require `returned.commonattr & ATTR_CMN_FLAGS` in the `fgetattrlist` branch before copying/printing the field; otherwise report `flags=NOT_RETURNED`. This is a diagnostic evidence-integrity issue, not a production authorization signal. Review finding posted in PR #106 comment [#7298334650](https://github.com/Veeresh-11/Loco-Agent/pull/106#issuecomment-7298334650). Keep issue #74 open and do not infer `SF_FIRMLINK` from `SF_NOUNLINK`.
+
+
+## PR #106 current-head review refresh — 2026-12-09
+
+Reviewed PR #106 at code head bee16c6261bbe614010d407626f3b8b8292bd586, including the complete three-file diff. Rust Core Tests #46559187250 passed Ubuntu, Windows and macOS; the macOS job compiled and ran the native probe and passed nested APFS fixture preparation, boundary test and cleanup.
+
+**Branch-local finding remains open:** the fgetattrlist success path reads the flags word after checking only the buffer length; it does not first require returned.commonattr & ATTR_CMN_FLAGS. This can misreport bytes as flags when the attribute was not returned. The current branch still contains this defect; it is diagnostic evidence-integrity, not a production authorization bypass. Keep the probe output non-authoritative for this field until fixed.
+
+The correction is present downstream in PR #176: shared read_returned_flags validates the returned bitmap before decoding for both path and descriptor APIs, with synthetic present/omitted/truncated fixtures. Tested code head 8d828b37d1c951611276fdd1e7d7d6385c141c20 passed Rust Core Tests #47501765259 and TypeScript CI #47501765254; current PR #176 head 52742a9fc61144b6a5356a632a02292cad39a111 is one commit ahead and has no new workflow run. The downstream correction is not integrated into PR #106.
+
+PR #106 compare against feat/macos-bulk-firmlink-preflight: 13 ahead / 10 behind, diverged at 5b78582e99230302ee2936f87c60b5ff7a0d1988; GitHub reports mergeable=true. No formal review submissions/threads. This is implementation-author review only; issue #74 and independent native security review remain open.
