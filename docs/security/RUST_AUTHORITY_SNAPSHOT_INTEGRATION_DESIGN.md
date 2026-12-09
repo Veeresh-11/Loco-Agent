@@ -135,3 +135,24 @@ These findings do not change the intended separation between binding verificatio
 - PR #129 is documentation-only, so no runtime CI result is applicable to this commit.
 - The sidecar, registry and factory findings above are source alignment observations, not a claim that the three components were integrated or independently certified.
 - Keep PR #129 open/draft until blockers are addressed and an independent security reviewer accepts the design. No workspace writes, patch application, command execution, authenticated approval or execution tokens are enabled.
+
+
+## Follow-up status and source alignment review — 2026-12-09
+
+The 2026-12-08 blocker list above is historically accurate for the source tree inspected at PR #129 head `17ab289...`, but it must not be read as a description of the newest candidate implementation across all branches.
+
+### Re-check against this branch's current source
+
+- This branch's current authority executable remains protocol 1.0 and accepts only the hello/evaluate/shutdown lifecycle. Its evaluate path invokes the pure policy evaluator; it does not call the workspace registry, snapshot adapter or ApprovalStore. The ApprovalStore on this branch still samples clocks and checks snapshot freshness before acquiring the SQLite IMMEDIATE transaction, and its challenge rows are not registration-bound.
+- This branch's `WorkspaceSnapshot` module is a metadata contract only; it explicitly does not acquire or read files. It is not a substitute for the native adapters.
+- The current branch head is `f0066ed5043c013f40aca578026d3f83f460e6c7`. Its latest commit changes this design document only. Compare against live `main`: 452 ahead / 129 behind, diverged at merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. This is not a safe integration or resolved-tree claim.
+
+### Newer candidate implementation on a separate branch
+
+- PR #201 (`integration/v21-approval-snapshot-freshness`) now contains a candidate implementation of the previously identified freshness and registration-lifecycle fixes: it samples clocks after acquiring the SQLite write reservation; timestamps snapshot acquisition before native capture on Linux/macOS/Windows; resolves opaque wire handles to Rust-owned registration-generation IDs; and invalidates registration-bound challenges on revoke/session cleanup.
+- PR #201 remains draft/open and is not integrated into this branch or `main`. Its current head is `ae4dfb7a6cf91b5b53244a1eb029c844eed1a0f0`. TypeScript CI and Contract Validation pass for that exact head. Rust Core Tests initially had one cancelled macOS 26 job; that job has been explicitly re-run and is currently in progress. Do not mark the candidate green until all nine platform jobs complete successfully.
+- This branch's design document should therefore be treated as a staged design and historical blocker record, while PR #201 is a separate implementation candidate undergoing validation and independent review.
+
+### Review disposition
+
+The latest documentation-only commit and the current source alignment were reviewed in scope. No new defect was found in the added documentation text itself; however, the historical statements above are now superseded by the separate #201 candidate for two of the blockers. The full inherited branch diff, commit ancestry and resolved tree have not been independently audited. Keep this branch's review status **SCOPED REVIEW ONLY — FULL BRANCH REVIEW PENDING**. Do not merge or delete it based on this review. No authenticated human approval, workspace write, patch, or command authority is enabled.
