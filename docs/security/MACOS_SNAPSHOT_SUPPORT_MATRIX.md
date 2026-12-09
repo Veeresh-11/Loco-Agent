@@ -64,3 +64,8 @@ Exact PR-head Rust Core Tests [run #46000189983](https://github.com/Veeresh-11/L
 Both macOS jobs compiled and executed the three native C probes, reported seven nested firmlink entries, blocked the parent-escape control with errno 107, and passed nested APFS fixture preparation, rejection test and teardown. Linux bind/distinct-filesystem and Windows secondary-NTFS fixture/test/cleanup steps also passed on their respective jobs.
 
 No production adapter/runtime source changed in this PR. No Contract Validation run, formal review submission or inline thread was returned. Compare against declared base `test/macos-openat-resolve-beneath-firmlink`: 3 ahead / 11 behind, diverged at the declared base, although GitHub reports mergeable=true. Treat this as scoped workflow/documentation review only; independent macOS-native security review and Git-enabled ancestry/resolved-tree audit remain required. These results do not generalize beyond the two exact runner builds.
+
+
+### PR #111 documentation-head clarification — 2026-12-09
+
+The exact code/workflow review and Rust Core Tests evidence refer to code head `6f0979aa9a78030d8cc29d44c799a37bb3a6b5d1`. This support-matrix note is a docs-only successor; current branch head is `69d555ca750e752a058c485fbe85289773bae4ce`. The successful Rust Core Tests run #46000189983 used PR merge ref `5122542f2465fa1da1743f452c15ed34a099463f` (merge of the code head into base snapshot `9786b155d7716fdf9699fd86fc593f4b90307d2e`), not a rerun on this docs-only successor or proof of the current PR merge-base tree. The 4/4 result and exact runner evidence remain valid for the reviewed code head and tested merge snapshot only.
