@@ -702,3 +702,29 @@ The shared ASCII-at-limit fixture uses one 4,096-character component. The curren
 - Two submitted reviews are author-associated COMMENTs; no independent approval or inline review threads are present.
 
 Disposition: scoped current-head review refreshed; keep PR #180 draft/open pending exact-head Contract Validation, TypeScript, Rust Core Tests and Native Artifact Builds, parent ancestry reconciliation, the separate per-component portability decision, and independent protocol/security review. No privileged capability is enabled.
+
+
+## Current-head scoped coding review — PR #180 UTF-8 path ceiling and typed v2 responses — 2026-12-09
+
+### Exact source reviewed
+- Live PR #180 head: `aa9b9718dcfe947cb4f60c6b9c5b656f9bbf3888`; branch `fix/v2-relative-path-byte-limit`; draft/open; GitHub reports non-mergeable.
+- Reviewed current Rust DTO validation, Rust v2 handler serialization, TypeScript client guard, shared ASCII/multibyte vectors, JSON Schema, schema-validation test, TypeScript boundary test and this design document.
+- Current Rust DTO enforces `relative_path.len() <= 4096` before portable-path validation and before constructing `SnapshotCaptureRequest`; Rust `String::len()` counts UTF-8 bytes. TypeScript rejects non-string input and checks `Buffer.byteLength(..., 'utf8') <= 4096` before transport.
+- Shared vectors include ASCII and multibyte values at the 4096-byte boundary and over the limit; both Rust and TypeScript tests consume them. The schema test validates Draft 2020-12 shape and the repository-specific `x-maxUtf8Bytes` extension against the shared vectors. The schema's `maxLength` remains character-based and cannot independently express the byte ceiling.
+- Typed Rust response DTOs are serialized with camelCase fields; exact serialized-shape tests cover workspace registered/captured/revoked and error responses. Hello/shutdown responses use local typed structs.
+
+### Findings and residual risks
+- No new blocking defect confirmed in the scoped 4096-byte guard or typed response serialization.
+- The shared 4096-byte maximum is a protocol-level ceiling, not a guarantee that every operating system accepts every 4096-byte path. Per-component and platform-native limits still apply in the existing portable-path and native adapter layers.
+- `SnapshotCaptureRequest::new()` remains an internal lexical/size-boundary constructor without its own 4096-byte check. The public v2 wire path is guarded in `CaptureWorkspaceFileRequestV2::validate()` before construction; other internal callers must not bypass the protocol DTO when they rely on this protocol limit. Consider centralizing the limit at the request constructor in a later focused change if all internal callers should share the same invariant.
+- No runtime code was changed in this review pass. No new test execution is claimed.
+
+### Exact-head validation and ancestry
+- Workflow lookup for exact head `aa9b9718dcfe947cb4f60c6b9c5b656f9bbf3888` returned no pull_request or push workflow runs. Prior CI at earlier heads does not validate this head.
+- Compare against live parent `build/authority-native-artifact-matrix`: **17 ahead / 14 behind**, status `diverged`, merge base `82953692479ca20939cdb38f45dbdb28c7f140cf`; GitHub reports `mergeable=false`. Parent workflow and security-document changes must be reconciled in a Git-enabled checkout.
+- Existing PR review submissions are author-associated COMMENTED reviews only; no independent approval and no inline threads. The previous comments do not count as independent security review.
+
+### Disposition
+- Scoped source review of the current PR #180 path-byte guard, shared vectors, schema test and typed response DTOs completed with no new blocking defect confirmed.
+- PR #180 remains **not merge-ready**: exact-head Rust Core Tests, Contract Validation, TypeScript CI and Native Artifact Builds are absent; parent ancestry is diverged; independent security review remains outstanding.
+- Keep PR #180 draft/open. Protocol 2.0 field shapes remain unchanged. No write, patch, command or authenticated-approval capability is introduced.
