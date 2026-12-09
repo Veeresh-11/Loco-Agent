@@ -10735,3 +10735,43 @@ The canonical review register's latest full snapshot records 201 unique live bra
 - The next implementation/integration priority remains PR #180: reconcile its 14-behind parent ancestry in a Git-enabled checkout, inspect the resolved tree, then run Rust Core Tests, Contract Validation, TypeScript CI and Native Artifact Builds on the resulting exact code/test head. Obtain independent security review after CI.
 - PR #8 remains separately open pending exact-head CI and a fresh mergeability check. Do not merge either PR based only on the source review or ahead/behind comparison.
 - The available GitHub connector supports source/commit/PR inspection and file updates, but this session has no Git-enabled checkout/merge-tree operation or workflow-dispatch action. No ancestry merge or CI execution is claimed.
+
+
+
+## Continuation — PR #201 approval/snapshot freshness resolved candidate review — 2026-12-09
+
+### Current repository and branch-review status
+- Repository: `Veeresh-11/Loco-Agent`; default branch: `main`; canonical tracker branch: `docs/project-progress-tracker`.
+- Current branch search was paginated across three pages: **203 live branches / 203 unique names** (100 + 100 + 3). This is a newer inventory than the 202-branch snapshot previously recorded above. The existing Coding Review register must be reconciled to these live names and current head SHAs before the next census is treated as complete.
+- **All branches reviewed: NO.** Branch inventory is not source review. Many branches still lack exact-current-head unique-delta review, ancestry disposition, inherited-finding disposition, applicable exact-head CI and independent approval. Do not promote stale-SHA reviews to current-head status.
+- No PR was merged or closed, and no branch was deleted.
+
+### PR #201 — successor candidate and scoped current-head review
+- PR: [#201](https://github.com/Veeresh-11/Loco-Agent/pull/201), branch `integration/v21-approval-snapshot-freshness`, current head `ae4dfb7a6cf91b5b53244a1eb029c844eed1a0f0`; open/draft; GitHub reports mergeable=true against declared base `impl/authority-approval-protocol-v21` at `17a34db9cf961337c1a8e28fca0a15287c21c6` (base commit: `17a34db9cf961337aeda9c637ea9aa6e`).
+- PR #201 is the corrected successor to #200. Its stated parents are #200 head `8da3301325bb7617a3eda54773aa29610137fea7`, #190 head `035337853037ea786be4c6cb5a540f8d8053609b`, and #193 head `6d9adcc0465c380b317fb1f4a917eab8dfb485a4`. It ports #190 post-lock clock sampling into the current registration/snapshot-aware store and #193 pre-acquisition monotonic snapshot timing into all three native adapters.
+- Scoped source review re-fetched current branch versions of `approval_store.rs`, `snapshot_payload.rs`, `authority_protocol_v21.rs`, `authority_v2.rs`, `workspace_registry.rs`, Linux/macOS/Windows snapshot adapter sources and `rustSidecarClient.ts`.
+- Confirmed in `ApprovalStore::issue_for_registration` and `consume_for_registration`: SQLite `TransactionBehavior::Immediate` and active process-epoch validation occur before wall/monotonic clock sampling; snapshot freshness is checked after lock wait; challenge digest and snapshot digest remain bound; registration digest is persisted with the row. Challenge invalidation is performed transactionally for registration revocation and session shutdown.
+- Confirmed `capture_snapshot_with_start_time` samples the monotonic clock before the acquisition closure and constructs the captured snapshot with the saved instant. Linux, macOS and Windows adapters use this common wrapper; the shared helper has a deterministic clock-advance test. This addresses the prior macOS timestamp omission recorded in the #193 history.
+- Confirmed registry state owns a Rust-minted registration identity distinct from the opaque wire handle, and the authority handler invalidates registration-bound approvals before removing an adapter and invalidates all registration challenges during graceful shutdown/EOF cleanup.
+- TypeScript response parsing retains strict UTF-8/raw JSON duplicate-key scanning and fail-stop termination on malformed/unsolicited responses. This review pass did not identify a new concrete blocker in these scoped merged semantics.
+- Important scope limitation: source-level inspection of selected files is not a complete independent review of the 18-file / 136-commit resolved integration tree. GitHub's mergeable flag is not ancestry/conflict acceptance.
+
+### Exact-head CI — PR #201
+- Current code head: `ae4dfb7a6cf91b5b53244a1eb029c844eed1a0f0`.
+- Rust Core Tests run [#48274299148](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48274299148): **9/9 configured matrix jobs passed** — Ubuntu 22.04/24.04/26.04, Windows Server 2022/2025, macOS 15 arm64/Intel and macOS 26 arm64/Intel. Platform-specific mount/firmlink/NTFS setup and cleanup steps applicable to each runner passed.
+- TypeScript CI run [#48274299126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48274299126): **Node 20 and Node 22 passed** install, compile, Jest and lint.
+- Contract Validation run [#48274299232](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48274299232): **passed**, including schema/example validation, digest vectors and Rust core tests.
+- CI verifies this exact PR head. It does not replace independent review, policy decisions or security acceptance.
+
+### Mainline ancestry and integration gate
+- Compared PR #201 head `integration/v21-approval-snapshot-freshness` with live `main`: GitHub reports **654 ahead / 129 behind**, `diverged`, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`; PR metadata shows mergeable=true against its declared feature base, not against main.
+- The candidate is therefore **not ready to merge to main**. It requires a Git-enabled ancestry reconciliation and resolved-tree inspection against the intended dependency stack; do not synthesize or infer a merge from the connector's comparison summary.
+- Formal PR #201 review submissions: **0**; inline review threads: **0**; requested independent reviewers: none. Independent security approval is outstanding.
+- Related dependency status: #190 remains open/draft and GitHub reports mergeable=false against its declared retention base (compare is 10 ahead / 1 behind). #193's deterministic pre-acquisition change has its own Rust/Contract CI evidence, but is not independently approved. #200's earlier exact-head Rust retry was incomplete/cancelled; #201 is the newer successor and supersedes it as the candidate for integration review, not as a reason to close #190/#193/#200 before final reconciliation.
+
+### Disposition and next task
+- **PR #201 status: scoped source review complete; exact-head CI green; integration candidate only. Not independently reviewed or merge-ready.**
+- Keep #190, #193, #200 and #201 open/draft for traceability until a Git-enabled resolved-tree reconciliation, independent security review and final disposition are completed. No merge/closure/deletion in this pass.
+- Next task: obtain independent review of the exact PR #201 tree, reconcile its 136-commit branch ancestry against the agreed protocol stack and main using a Git-enabled checkout, inspect the complete resolved tree, then rerun exact-head Rust Core Tests (9/9), Contract Validation and TypeScript CI after any changes.
+- Continue the Coding Review register using current exact branch heads. Refresh the register from the 203-name census; **All branches reviewed remains NO** until every current branch has evidence-backed review and disposition.
+- Privileged operations remain disabled: no authenticated human approval, workspace writes, patch application or command execution is authorized by this candidate.
