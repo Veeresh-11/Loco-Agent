@@ -197,3 +197,12 @@ Reviewed current PR head `e211123ac9ec4146f2288a502393a7d0f6aeb36a` and its five
 5. Do not expand support claims beyond the tested hosted Windows runner and NTFS VHDX fixture.
 
 **Disposition:** scoped current-head review recorded; acceptance blocked by cancelled macOS matrix leg, FFI/IOSB gates, independent review, and missing file-snapshot capability. Keep PR #52 draft/open. No merge or runtime capability promotion.
+
+
+## Current-head review refresh — PR #52 Windows root-handle prototype (2026-12-09)
+
+- Reviewed the current PR description, exact current head `undefined`, formal review history, and latest current-head CI evidence. The detailed five-file source review and prior line-level findings are preserved in this document; this refresh does not misattribute the previous source review to a newly changed source SHA.
+- Current-head Contract Validation run [#47815763006](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815763006) passed. Rust Core Tests [#47815763306](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47815763306) was incomplete/failed as an overall matrix because macOS was cancelled; Ubuntu and Windows passed. Windows' secondary NTFS VHDX setup, selected-mounted-root test, and detach/cleanup succeeded.
+- The live PR remains open/draft at head `undefined`. Formal reviews show one author-associated COMMENT review, no independent approval; inline review-thread list is empty.
+- The outstanding FFI/ABI assertion and architecture gate, ignored `IO_STATUS_BLOCK.Status/Information` contract, independent Windows-native review, and absence of final-file snapshot capability remain unchanged. This PR is not accepted and must not be used to enable Windows workspace capture.
+- No production code was changed in this review refresh. Keep the PR draft/open; do not merge or close it.
