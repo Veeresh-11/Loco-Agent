@@ -728,3 +728,10 @@ Disposition: scoped current-head review refreshed; keep PR #180 draft/open pendi
 - Scoped source review of the current PR #180 path-byte guard, shared vectors, schema test and typed response DTOs completed with no new blocking defect confirmed.
 - PR #180 remains **not merge-ready**: exact-head Rust Core Tests, Contract Validation, TypeScript CI and Native Artifact Builds are absent; parent ancestry is diverged; independent security review remains outstanding.
 - Keep PR #180 draft/open. Protocol 2.0 field shapes remain unchanged. No write, patch, command or authenticated-approval capability is introduced.
+
+
+### Review follow-up — per-component path-length policy remains open
+- Re-opened `core/loco-core/src/portable_path.rs` at PR #180 head and the live parent. `is_safe_component()` checks empty/dot/traversal, trailing dot/space, control/forbidden characters and Windows reserved device stems, but has no component-length check. This is an inherited finding already noted in the earlier PR #180 review record.
+- The shared 4,096-byte total-path fixture currently includes a single 4,096-byte ASCII component, which the lexical validator accepts. The DTO total-path guard therefore does not prove that each component fits the target filesystem's component rules.
+- This is not by itself a demonstrated traversal or authorization bypass: native OS calls/adapters may reject unsupported component lengths. It is a cross-platform policy/test gap. Define supported per-platform component semantics (including Windows UTF-16 code-unit behavior and POSIX NAME_MAX variation) before selecting a portable maximum; add single-component and multi-component ASCII/multibyte boundary tests.
+- Posted the scoped finding to PR #180 conversation comment [#7544567357](https://github.com/Veeresh-11/Loco-Agent/pull/180#issuecomment-7544567357). No code changed in this follow-up.
