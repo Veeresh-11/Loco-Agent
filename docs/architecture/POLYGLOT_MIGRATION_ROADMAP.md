@@ -227,3 +227,18 @@ Residual scope: runner images, SDK/linker contents and registry availability are
 - Rust Core Tests #47859223758 initially had 8/9 jobs successful and macOS 15 cancelled. The cancelled macOS 15 job was explicitly re-run (job ID `146768466536`); the new job ID is `147697586563`. At this update the retry is queued and the remaining eight matrix jobs have succeeded. Do not claim full Rust matrix success until macOS 15 completes.
 - Live declared-parent comparison is 5 ahead / 1 behind (diverged at `57e7c982fb6f7a192318cb84c3bee8d064cb2217`). Compare to main is 517 ahead / 106 behind. Keep the branch stacked; no blind rebase or direct main merge.
 - No formal review submissions or inline threads exist. Scoped workflow review is complete; independent CI/security review, protected-main enforcement and trusted-main provenance gates remain open.
+
+
+
+## PR #199 current-head CI and supply-chain review refresh — 2026-12-09
+
+Re-fetched PR #199 current head `43ada36c32c014f14d5681274beea85b8bd47438`, source workflow blobs and exact-head workflow evidence.
+
+- `rust-core-tests.yml` now uses full commit SHAs for checkout/toolchain actions, disables checkout credential persistence, pins Rust 1.100.0, and uses `--locked` for all Cargo test/build invocations.
+- `authority-native-artifact-builds.yml` recursively validates both workflow YAML documents with Ruby's YAML parser and quoted-key/flow-map fixtures; both action workflows currently use full-SHA external action references.
+- Exact-head Rust Core Tests [run #48128584664](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48128584664) succeeded. Exact-head Authority Native Artifact Builds [run #48128584830](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48128584830) succeeded, including immutable-action validation, four target builds and VSIX package/archive checks. Trusted-main attestation skipped for PR event as expected.
+- Scoped review comment posted to PR #199: [#7553176206](https://github.com/Veeresh-11/Loco-Agent/pull/199#issuecomment-7553176206). Current source review found a workflow trigger parity gap: `rust-core-tests.yml` watches both `scripts/macos-*.c` and `scripts/windows-*.c`; `authority-native-artifact-builds.yml` watches only macOS script paths and omits the Windows script glob. A Windows-only native probe edit will not run the artifact workflow's validator/build. Add the Windows glob to both artifact-workflow pull_request and main-push path filters, or document the intentional boundary.
+- Formal review submissions and inline threads remain empty. PR #199 compare to its declared #187 base is 6 ahead / 1 behind (diverged); compare to main is 518 ahead / 129 behind. It is not a mainline merge candidate until Git-enabled ancestry/resolved-tree reconciliation.
+- The validator is PR-controlled self-checking, not independent enforcement. Hosted runner images, SDK/linker contents, registries and action source/dependencies remain outside the pinning controls. PR-run attestation is not trusted-main release provenance.
+
+**Disposition:** scoped current-head source/workflow review complete; exact-head CI green; one actionable workflow path-filter parity finding; independent review, ancestry reconciliation, protected-main enforcement and trusted-main provenance remain pending. Keep PR #199 draft/open.
