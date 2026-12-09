@@ -618,3 +618,8 @@ Reviewed current PR #53 head `10ee8ac8bb440b7ba1bf67af1d0419d7ec611904`. Current
 - PR #53 remains open/draft. No merge, close, rebase, force-update, base change or branch deletion occurred.
 
 **Disposition:** scoped source/workflow review refreshed; no new direct defect confirmed. Exact-head CI, independent Windows-native review, explicit API support-scope acceptance, non-atomic snapshot limitation and live-parent resolved-tree reconciliation remain blockers. Keep the adapter test-only/fail-closed and do not enable Windows workspace capture.
+
+
+### Post-review PR metadata verification — 2026-12-10
+
+After the review-document commit, re-fetched PR #53 metadata. The live documentation-inclusive head is `13d9c9644cdfbfad568bd8e3877c6a66232841a7`; PR remains open/draft and GitHub now reports `mergeable=false`, `mergeable_state=dirty`. This is consistent with the 59-ahead / 23-behind divergence from the live PR #52 parent recorded above. Exact-head CI remains unverified; no merge or ancestry repair was attempted.
