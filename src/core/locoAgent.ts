@@ -78,7 +78,7 @@ export class LOCOAgent {
         await addHistoryEntry(this.context, {
           id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
           role: 'agent',
-          text: historyTruncated ? `${response}${STREAMED_HISTORY_TRUNCATION_MARKER}` : response,
+          text: response,
           timestamp: Date.now()
         });
       } catch {
@@ -153,7 +153,7 @@ export class LOCOAgent {
         await addHistoryEntry(this.context, {
           id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
           role: 'agent',
-          text: response,
+          text: historyTruncated ? `${response}${STREAMED_HISTORY_TRUNCATION_MARKER}` : response,
           timestamp: Date.now()
         });
       } catch { /* History storage is optional. */ }
