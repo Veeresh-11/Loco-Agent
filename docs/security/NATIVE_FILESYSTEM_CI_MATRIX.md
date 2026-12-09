@@ -76,3 +76,12 @@ No exact-head Rust Core Tests or Contract Validation run/status was found for th
 ### PR #112 APFS setup-failure cleanup refinement
 
 The APFS teardown now removes the mountpoint/workspace directories only when they exist, so an earlier fixture-setup failure does not create a secondary `rmdir` error. Final absence assertions remain mandatory. Workflow follow-up commit: `31f2c15b802ecc0a2fc11c992e95c5ab1457210c`. Exact-head CI remains pending.
+
+
+## APFS cleanup mount-table inspection hardening — 2026-12-09
+
+The nested APFS fixture teardown previously used `if mount | grep ...`; under `set -euo pipefail`, a failed `mount` command could be interpreted by the conditional as “no matching mount” and allow cleanup to continue. The cleanup now captures the complete mount-table output and explicitly fails while preserving the workspace/image if the initial inspection or post-detach inspection fails. It uses a shell substring check against the captured output, detaches only when the mountpoint is present, rechecks after detach, and refuses fixture deletion if still mounted.
+
+- Workflow commit: `e7a200631580871e484c3b32f1275df3493d6938`.
+- This is a cleanup-safety change only; it does not alter the APFS adapter or production filesystem policy.
+- Exact-head Rust Core Tests and Contract Validation for the new head are pending; no success is claimed until all nine platform jobs and applicable contract checks finish. PR #112 remains draft/open pending dependency ancestry, authoritative Windows API contract resolution and independent native security review.
