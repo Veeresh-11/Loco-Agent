@@ -191,3 +191,16 @@ The gate remains limited to x86_64 Windows. It does not establish x86/ARM64 supp
 - Declared-base comparison is 11 ahead / 0 behind, with merge base equal to the declared base. This REST comparison does not replace a Git-enabled unique-commit/resolved-tree audit. GitHub reports non-mergeable.
 - Formal review submissions: 0; inline review threads: 0. Independent Windows SDK/FFI review remains absent. The ABI gate does not resolve `NtCreateFile` parameter semantics, IOSB/NTSTATUS behavior, `OBJ_DONT_REPARSE` runtime/support scope, handle ownership, or the separate PR #53 documentation-contract ambiguity. Windows support remains x86_64 only; x86/ARM64 are unsupported.
 - **Disposition:** scoped source review complete with no new defect confirmed; exact-head CI, independent native review and Git-enabled ancestry/resolved-tree audit remain pending. Keep PR #64 draft/open. No merge, close, rebase, retarget or branch deletion.
+
+
+## PR #64 exact-live-head re-review — Windows x64 FFI ABI gate — 2026-12-09
+
+- Re-fetched PR #64 at current docs-inclusive head `6e53f7384d09a8c50569d2a7343833761ccfcf6b`; current source blob remains `09835f510d1a1f6432d3bf502b4c576c1541f541`.
+- Reviewed the complete three-file PR delta. The only unique Rust source change is the Windows x86_64-only compile gate and adjacent compile-time size/alignment/offset assertions for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`. The asserted x64 layouts are internally consistent with the declared `repr(C)` fields. **No defect was found in this scoped ABI-gate delta.**
+- Compared prior source-review head `ed3044526d0cb3ca3008361080ed807ec771112f` with current head: one commit ahead, zero behind; the only changed path is this document (11 additions). The Rust source is unchanged.
+- Exact-head Rust Core Tests, Contract Validation and combined commit status lookups returned no runs/status contexts for `6e53f738...`. Historical green runs belong to older heads and are not attributed to this SHA.
+- Declared-base comparison: 12 ahead / 0 behind, merge base equals declared base. Against live parent PR #63 head `e65ce2defce56328ac02446d67ad7b67d179b4b1`: 12 ahead / 3 behind, diverged at `31f7bc93702ba393d87ce9650f339c92d327ba68`; GitHub reports non-mergeable. Aggregate REST counts do not replace a Git-enabled unique-commit/ordered-parent/resolved-tree audit.
+- Formal review submissions: 0; inline review threads: 0. Independent Windows SDK/FFI review remains outstanding. The ABI assertions do not validate `NtCreateFile` parameter semantics, IOSB/NTSTATUS behavior, `OBJ_DONT_REPARSE` support scope, handle ownership or SDK-version compatibility. Windows support remains x86_64 only; x86/ARM64 are unsupported. Inherited macOS F-10 remains a separate security-sensitive capture blocker.
+- Review comment: [#7554692646](https://github.com/Veeresh-11/Loco-Agent/pull/64#issuecomment-7554692646).
+
+**Disposition:** scoped ABI-gate source review complete with no new defect confirmed; exact-head CI, independent native review and parent-stack ancestry audit remain pending. Keep PR #64 draft/open. No merge, close, rebase, retarget or branch deletion.
