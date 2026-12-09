@@ -329,3 +329,36 @@ Reviewed PR #190 branch `integration/approval-sqlite-bounds-reconciled` at exact
 - Keep PRs #189/#190 draft/open and prototype-only. Do not enable production approval, writes, patch apply/restore or command execution.
 
 **Disposition:** PR #190's post-lock expiry, bounded retention and tested restart-epoch changes are source-reviewed and exact-head Rust/Contract CI green. This does not close the listed storage, authentication, ownership, recovery, independent-review or filesystem-commit gates.
+
+
+## Exact-current-head review refresh — PR #190 — 2026-12-09
+
+Reviewed PR #190 at source/head 63f2fe2ecf424bb23951cbdd0cca677991a61c7c, including the full current approval_store.rs, the unique Windows junction-race test delta, the three-file PR patch, exact-head workflow runs, and the declared/live parent relationship.
+
+### Approval-store source review
+
+- Both issue() and consume() open an IMMEDIATE SQLite transaction and verify the persisted process epoch before sampling wall and monotonic time. The five-second busy wait therefore occurs before either expiry clock is sampled. The two-connection busy-handler tests explicitly signal lock wait, advance both clocks while blocked, release the lock, and assert the resulting expiry behavior.
+- issue() computes the action digest before the transaction, but calculates expires_at and the monotonic deadline only after acquiring the write reservation. It performs bounded persistent cleanup, checks the 4,096-row cap, then acquires the process-global monotonic-cache mutex. The transaction -> cache lock order is consistent with the consume path. Commit failure removes the inserted cache deadline.
+- consume() obtains both clocks after acquiring the transaction, verifies the process epoch, loads the persisted row, requires the registration/process epoch to match, checks the monotonic deadline and wall expiry, verifies the exact action binding, and atomically marks the row consumed. The cache entry is removed only after commit. Exact-boundary checks use now >= expiry and monotonic_now >= deadline.
+- Persistent retention is capped at 4,096 rows with deletion batches of at most 256; the in-memory deadline cache is capped at 1,024. The tests cover bounded cleanup, persistent capacity, monotonic-only expiry, clock failure rollback, post-lock issue/consume expiry and a child-process restart epoch rotation.
+- The page-aware 16 MiB max_page_count ceiling limits the main database for this configured connection. journal_size_limit=1 MiB and wal_autocheckpoint=128 are WAL checkpoint/retention controls, not a hard instantaneous aggregate database/WAL/SHM quota; pinned readers can delay reset. Other processes or connections outside this store can also bypass a per-connection max_page_count policy. The PR body correctly records that this is not an aggregate quota or a same-user tamper boundary.
+- No blocking defect was found in the reviewed issue/consume clock ordering or transaction/cache lock order.
+
+### Windows junction-race test evidence limitation
+
+- The revised writer counts raw OS error 32 (ERROR_SHARING_VIOLATION) as a blocked rename and fails on other errors; successful replacements must also occur. The adapter's retained descendant directory opens omit FILE_SHARE_DELETE, so this is a plausible expected outcome.
+- However, the test's start barrier only starts reader and writer concurrently. It does not provide a per-attempt handshake proving that a specific ERROR_SHARING_VIOLATION occurred while the adapter held the relevant descendant handle; the error is classified by code alone. Treat this as concurrent stress evidence, not a deterministic proof of the handle's share-mode cause. A test-only synchronization/observation hook or another direct assertion is needed before upgrading that claim to deterministic race evidence.
+
+### Exact-head validation
+
+- Contract Validation run #47619088094 passed on exact head 63f2fe2ecf424bb23951cbdd0cca677991a61c7c.
+- Rust Core Tests run #47619088111 passed on that exact head on Ubuntu, macOS and Windows; the platform-specific Linux mount, macOS APFS and Windows NTFS fixtures ran on their corresponding runners.
+- No formal review submissions or inline review threads exist. Passing CI is not independent security approval.
+
+### Parent ancestry and remaining gates
+
+- PR #189 live head is fb7a24d0696b27d4643e4a227b77fdb1d29d2fc8; PR #190 still declares base a28e8d2172774c1deb6d1ab559626a8c85c6c0d5. Comparing #190 to the live parent is 9 ahead / 1 behind and diverged at the declared base; GitHub reports mergeable=false. Reconcile the parent documentation commit and review the resolved tree before merge-readiness.
+- PR #190 remains draft/open. Keep independent security review, private storage ACL/DACL, same-user tamper/rollback defense, hard aggregate DB/WAL/SHM quota or explicit operational acceptance, backup/recovery, OS-level single-authority ownership, authenticated user presence/IPC identity, and atomic approval-to-filesystem-commit coupling as open gates.
+- Do not infer that the separate PR #194 generation-binding lifecycle or PR #193 pre-acquisition snapshot freshness is integrated into this PR #190 branch. Those branches require a resolved-tree integration review.
+
+**Disposition:** scoped approval-store source review complete at the recorded head and exact-head Rust/Contract CI green; Windows rename-blocking causality is not deterministically proven; branch ancestry is stale/divergent; no independent security approval. Keep PR #190 draft/open and all privileged capabilities disabled.
