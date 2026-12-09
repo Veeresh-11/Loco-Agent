@@ -305,6 +305,12 @@ mod tests {
   assert!(matches!(a.capture(&SnapshotCaptureRequest::new("large",4).unwrap()),Err(SnapshotPayloadError::LimitExceeded)));
   assert!(matches!(a.capture(&SnapshotCaptureRequest::new("alias",64).unwrap()),Err(SnapshotPayloadError::HardLinkNotAllowed)));
  }
+ #[test]
+ fn rejects_parent_components_and_filesystem_root_as_workspace_root() {
+  assert!(MacOsWorkspaceSnapshotAdapter::new("/", "workspace").is_err());
+  assert!(MacOsWorkspaceSnapshotAdapter::new("/tmp/../etc", "workspace").is_err());
+ }
+
  #[test] fn rejects_missing_and_relative_roots(){
   let w=tempfile::tempdir().unwrap(); let a=MacOsWorkspaceSnapshotAdapter::new(std::fs::canonicalize(w.path()).unwrap(),"w").unwrap();
   assert_eq!(a.capture(&SnapshotCaptureRequest::new("missing",64).unwrap()),Err(SnapshotPayloadError::AcquisitionFailed));
