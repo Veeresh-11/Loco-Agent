@@ -626,7 +626,7 @@ mod tests {
  #[test]
  fn bulk_entry_record_parser_accepts_unpadded_final_record() {
   let mut record = synthetic_bulk_entry_record(
-   b"System\0", b"/X\0", 0, 0, true,
+   b"System\0", b"/Longer\0", 0, 0, true,
   );
   // XNU may omit 8-byte trailing padding when this is the final record in
   // the returned batch and the caller's remaining buffer cannot fit padding.
@@ -636,7 +636,7 @@ mod tests {
   assert_eq!(record.len() % 8, 4);
   let parsed = parse_bulk_entry_record(&record).unwrap();
   assert_eq!(parsed.name, b"System");
-  assert_eq!(parsed.no_firmlink_path, PathBuf::from("/X"));
+  assert_eq!(parsed.no_firmlink_path, PathBuf::from("/Longer"));
  }
 
  #[test]
