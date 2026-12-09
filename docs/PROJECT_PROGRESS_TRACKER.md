@@ -10410,3 +10410,40 @@ The canonical review register's latest full snapshot records 201 unique live bra
 1. Obtain an independent security review of PR #200's three-parent resolved tree, especially duplicate-aware parsing with bounded `unbounded_depth`, registration-generation binding, revoke failure ordering, EOF/shutdown cleanup and all cross-language contract fixtures. Keep PR #200 draft/open until formal approval.
 2. After that review gate, continue the next planned implementation/review item: shared UTF-8 byte-length policy for workspace-relative paths across Rust, TypeScript and versioned schemas, with exact-boundary and limit-plus-one tests.
 3. Continue remaining exact-live-head branch reviews and keep **All branches reviewed: NO** until all 202 branches have evidence-backed review and disposition.
+
+
+## Continuation — live branch census, PR #200 review gate and PR #180 path-boundary follow-up — 2026-12-09
+
+### Live state refreshed
+
+- Canonical tracker branch: `docs/project-progress-tracker`; fetched tracker blob before this update: `c610bd9573e124509b76209a186db9a574222f79`.
+- Default branch: `main`.
+- Live branch enumeration via GitHub branch search completed across three pages: **202 live branches / 202 unique names** (100 + 100 + 2). REST branch pages confirmed the final two entries on page 3. The existing Coding Review register already contains all 202 names; no missing or extra branch name was identified by the latest tracker reconciliation. The tracker self-row continues to refer to the preceding tracker commit by design.
+- **All branches reviewed: NO.** Inventory is complete, but many branch heads still lack exact-head source review, unique-delta and ancestry disposition, applicable CI evidence, and independent approval where security-sensitive. A name row or a prior review does not satisfy those requirements.
+- No PR was merged or closed; no branch was deleted.
+
+### PR #200 — independent review gate remains open
+
+- Live PR #200 head: `b45e9e8bf17d5ef8c60c5ed3ee18d27ac477f2e2`; state open/draft; GitHub reports mergeable.
+- Exact-head workflow lookup returned:
+  - Rust Core Tests run [#48242993066](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48242993066): completed, success.
+  - Contract Validation run [#48242992992](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48242992992): completed, success.
+  - TypeScript CI run [#48242993049](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48242993049): completed, success.
+- GitHub review API returned **zero formal review submissions and zero inline review threads** for PR #200. Therefore the independent resolved-tree/security review gate remains unfulfilled.
+- Disposition: PR #200 is source-integrated and exact-head CI-validated as a candidate, but it is not independently accepted and must remain draft/open. Preserve the parser depth cap, duplicate-aware raw scanning, registration-generation binding, fail-closed revoke order, and EOF/shutdown invalidation. Privileged writes, patch application and command execution remain disabled.
+
+### PR #180 — UTF-8 path limit and typed workspace response DTO review refresh
+
+- Live head: `aa9b9718dcfe947cb4f60c6b9c5b656f9bbf3888`; open/draft; GitHub reports `mergeable=false`.
+- The scoped code/test review from prior records remains limited to the 4,096-byte UTF-8 ceiling, shared ASCII/multibyte boundary fixture, TypeScript pre-spawn rejection, Rust pre-native-processing check, schema consumer, and typed v2 workspace response DTO serialization.
+- Current-parent comparison against live `build/authority-native-artifact-matrix` head `937b0ba6b826db4049e2d23871734b701c1a11e9`: **17 ahead / 14 behind**, diverged at `82953692479ca20939cdb38f45dbdb28c7f140cf`. Explicit ancestry reconciliation is required before integration; GitHub reports non-mergeable.
+- No exact-head workflow runs were returned for current PR #180 head. Earlier green runs predate the schema consumer and process-spawn assertion and must not be reused as current-head validation. No independent review approval is recorded.
+- Existing review note: the 4,096-byte ASCII fixture is a single very long component. The total UTF-8 byte ceiling is not a cross-filesystem component-length policy. Track and test per-component limits separately (including Windows UTF-16 component semantics) before claiming universal path portability.
+- Disposition: keep PR #180 open/draft; no acceptance or merge claim.
+
+### Next execution order
+
+1. Obtain an independent security reviewer for PR #200's combined resolved tree and formal review submission; address any findings.
+2. Reconcile PR #180 with the current live parent, add a portable per-component length policy decision/tests as a separately scoped follow-up, and run exact-head Rust Core Tests, Contract Validation, TypeScript CI and Native Artifact Builds.
+3. Continue exact-current-head branch reviews from the 202-row Coding Review register; update only entries whose current SHA and unique delta have been inspected.
+4. Keep **All branches reviewed: NO** until all 202 branches have evidence-backed review and disposition. Final secondary audit, PR closure and branch deletion remain deferred until implementation and security gates are complete.
