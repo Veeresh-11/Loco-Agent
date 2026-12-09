@@ -140,3 +140,11 @@ This closes the design ambiguity only. It does not implement the resolver or nat
 - **Documentation defect fixed:** the adversarial acceptance matrix contained a literal escaped newline between the reparse-point row and selected-mounted-root row, corrupting the Markdown table. Replaced it with a real row break; no security policy or implementation behavior changed.
 - PR #51's live ancestry against `security/linux-root-handle-acquisition` is diverged 11 ahead / 3 behind, merge base `8d5d98f0e470f4d4dcd1fbb5c89061afcdf764ca`; GitHub reports mergeable=true. Reconcile the dependent stack before integration; do not infer conflict-free resolved-tree review from the mergeability flag alone.
 - PR #51 remains draft/open. Independent Windows-native FFI/security review and implementation evidence remain separate acceptance gates. No merge, close, or branch deletion was performed.
+
+
+## Current-head design review refresh — PR #51 — 2026-12-09
+
+- Re-fetched PR #51 at current head `25fad5b61eea19113c4e2f11b216765024cf07ad`. The current PR patch remains a single documentation file; comparing the live branch to its declared/live parent `security/linux-root-handle-acquisition` at `03c07d372193a38c5e40d34bb00da791fb52897b` reports 5 ahead / 0 behind. The latest one-commit difference from the previously reviewed documentation head `07d4ab0415061f93d0be32cac8d0aeda0c364313` only repairs the adversarial-table line break and appends a review note; no runtime code is changed.
+- The specification continues to require a retained volume-GUID root, handle-bound NTFS-only admission via `GetVolumeInformationByHandleW`, component-wise handle-relative traversal, post-open reparse and volume checks, explicit rejection of a selected mounted-folder root, bounded final-file capture, and no path fallback.
+- No exact-head workflow run is expected for this documentation-only PR; none was returned. No formal review submission or inline thread is present. Existing comments/review records are author-associated, not independent approval.
+- Disposition: the two previous design ambiguities are resolved at specification level only. PR #51 remains draft/open; the implementation proof and independent Windows-native review remain in descendant PRs #52/#53. No merge, close, or branch deletion.
