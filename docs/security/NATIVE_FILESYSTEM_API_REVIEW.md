@@ -195,3 +195,17 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 
 - Independent SDK/header and native FFI review; Windows filesystem allowlist (NTFS-only until broader evidence); real secondary-volume mount-point tests; OBJ_DONT_REPARSE support contract; IOSB/NTSTATUS synchronous-completion semantics; and non-atomic snapshot limitations remain separate blockers.
 - Disposition: scoped source review complete with no new direct defect confirmed; exact-head CI, live-parent reconciliation and independent native approval remain pending. Keep PR #66 draft/open. Do not merge, close, rebase, retarget, cherry-pick, force-update or delete branches.
+
+
+## PR #66 exact-live-head reconciliation — Windows FILE_ID_INFO identity — 2026-12-09
+
+- Current PR #66 docs-inclusive head: `3b5c1f6987003415e3a2ac55fcbbcfb91acda222`; current Rust source blob: `b9c44065841a702507c68c3152b14c91b9859e04`.
+- Re-reviewed the current source and complete three-file PR delta. `GetFileInformationByHandleEx` is called with information class 18 (`FileIdInfo`) for opened directory and regular-file handles. The 24-byte x64 `FILE_ID_INFO` layout has size/alignment/offset assertions. Identity uses the 64-bit volume serial and full 128-bit file ID; no legacy 32-bit serial/64-bit file-index fallback exists.
+- Query failure and all-zero/all-0xFF reserved IDs fail closed before identity construction. Deterministic tests cover both sentinels and a valid ID, plus same-file repeat-open stability and distinct-file IDs on one volume. Directory and final-file metadata paths use the handle-derived identity. No new direct defect was confirmed in this scoped identity delta.
+- The current docs-inclusive head is one documentation-only commit after source head `ee7fde1054ba7a3d26216362801078fbb1b42a54`; the only changed path is this document (22 additions). The Rust source is unchanged.
+- Exact-head Rust Core Tests, Contract Validation and combined status are absent for `3b5c1f...`; no current-head CI pass is claimed. The Windows-native identity regression has not been evidenced as executed on this SHA.
+- Declared-base comparison: 17 ahead / 0 behind, merge base equals declared base. Current live parent PR #65 head: `49eb4abae0e1a1fd784e72fb8b0a13ab44c67530`; comparison is 17 ahead / 7 behind, diverged at `6b101dee9dcad77d048812c2311b4970c15f5030`. GitHub reports non-mergeable. A Git-enabled unique-commit/ordered-parent/resolved-tree audit is required before any ancestry operation.
+- Formal review submissions: 0; inline review threads: 0. Independent Windows SDK/FFI review, NTFS-only admission, real secondary-volume mountpoint tests, `OBJ_DONT_REPARSE`, IOSB/NTSTATUS and broader native acceptance remain separate blockers. The ID is not a durable approval token; future enforcement requires fresh handle reacquisition and content-digest verification.
+- Review comment: [#7554773395](https://github.com/Veeresh-11/Loco-Agent/pull/66#issuecomment-7554773395).
+
+**Disposition:** scoped source review complete with no new direct defect confirmed; exact-head CI, live-parent reconciliation and independent native approval remain pending. Keep PR #66 draft/open. No merge, close, rebase, retarget, cherry-pick, force-update or branch deletion.
