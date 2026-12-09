@@ -10646,3 +10646,30 @@ The canonical review register's latest full snapshot records 201 unique live bra
 3. Independent security review of the resolved tree and formal review submission; remediate findings before acceptance.
 4. Continue the next exact-current-head branch review from the 202-row Coding Review register and refresh the inventory if new branches appear.
 5. Keep **All branches reviewed: NO** until all live branches have evidence-backed exact-head review and disposition. Final secondary audit/PR closure/branch deletion remain deferred.
+
+
+## Continuation — PR #180 current-head path-boundary coding review — 2026-12-09
+
+### Live branch census and Coding Review register
+- Re-fetched all three branch-search pages: **202 live branches / 202 unique names** (100 + 100 + 2). The latest canonical Coding Review register summary records **202 rows / 202 unique names**, with no missing or extra branch names. No additional branch-name row is required.
+- Inventory completeness is not review completion. **All branches reviewed: NO.** Exact-current-head review, unique-delta/ancestry disposition, inherited-finding disposition, applicable CI and independent approval are not complete for the entire register.
+- This pass reviewed one next queued branch, `fix/v2-relative-path-byte-limit` / PR #180. It does not change the repository-wide completion flag. No PR was merged/closed and no branch was deleted.
+
+### PR #180 — current-head scoped code review
+- Reviewed source/test head `aa9b9718dcfe947cb4f60c6b9c5b656f9bbf3888` and current PR branch head after review-document updates `a1f5fb55c2e2ce29e0cce8e22b6ce5aa1ad7f3db`.
+- Confirmed Rust `CaptureWorkspaceFileRequestV2::validate()` checks UTF-8 byte length (`String::len()`) against 4096 before portable-path validation and `SnapshotCaptureRequest` construction. TypeScript checks runtime string type and `Buffer.byteLength(..., 'utf8')` before transport.
+- Confirmed the shared ASCII/multibyte boundary vectors are consumed by Rust and TypeScript tests. The focused Draft 2020-12 schema is now covered by `contracts/tests/test_authority_protocol_v2_capture_request_schema.py`, including the custom `x-maxUtf8Bytes` behavior. TypeScript tests assert over-limit values are rejected before spawning the sidecar.
+- Confirmed workspace registered/captured/revoked/error response DTOs serialize using the existing camelCase wire shape and have exact-shape Rust tests. No protocol 2.0 wire-field change or privileged capability was added.
+- **Inherited finding remains open:** `core/loco-core/src/portable_path.rs::is_safe_component()` has no per-component length bound. A 4096-byte single ASCII component is accepted by the lexical validator. Native OS APIs may reject unsupported components, so this is a portability/policy and test-coverage gap, not a demonstrated traversal bypass. Define platform-aware behavior (Windows UTF-16 component limits and POSIX `NAME_MAX` variation) before choosing a shared portable cap; add single- and multi-component ASCII/multibyte boundary vectors.
+- The current PR #180 source review found no additional blocking defect in the total-path byte guard or typed response serialization. No code was changed in this review pass.
+- Review note posted to PR #180 conversation [#7544567357](https://github.com/Veeresh-11/Loco-Agent/pull/180#issuecomment-7544567357). Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` on the PR branch; latest documentation commit `a1f5fb55c2e2ce29e0cce8e22b6ce5aa1ad7f3db`.
+
+### PR #180 — CI and ancestry status
+- Exact source/test head `aa9b9718dcfe947cb4f60c6b9c5b656f9bbf3888`: workflow lookup returned **no pull_request or push workflow runs**. Earlier green runs at older commits do not validate this head. Rust Core Tests, Contract Validation, TypeScript CI and Native Artifact Builds are all still required.
+- Compared PR branch with live `build/authority-native-artifact-matrix`: **17 ahead / 14 behind**, `diverged`, merge base `82953692479ca20939cdb38f45dbdb28c7f140cf`; GitHub reports `mergeable=false`. Reconcile parent workflow/security-doc changes in a Git-enabled checkout; do not treat API mergeability or changed-file inspection as a resolved merge.
+- Existing PR #180 reviews are author-associated COMMENTED reviews only; no independent security approval and no inline review threads. Keep PR #180 draft/open.
+
+### Branch register disposition and next task
+- The existing `fix/v2-relative-path-byte-limit` row remains in the canonical Coding Review register; its recorded head should be refreshed to `a1f5fb55c2e2ce29e0cce8e22b6ce5aa1ad7f3db` with status **scoped review completed; per-component path-length policy, exact-head CI, ancestry reconciliation and independent review pending**. Do not mark the branch fully reviewed or independently approved.
+- Next task: define and test a platform-aware per-component path-length policy without imposing an incorrect universal byte limit; wire Rust/TypeScript shared vectors and contract documentation; then run all four workflows on the resulting exact head.
+- After that, reconcile PR #180's 14-behind parent ancestry in a Git-enabled checkout and obtain independent security review. Keep **All branches reviewed: NO** until every live branch has current-head evidence and final disposition.
