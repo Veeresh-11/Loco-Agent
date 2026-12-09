@@ -120,3 +120,13 @@ The same-device rename-out inter-call gap is now covered by a deterministic regr
 - Independent macOS-native review and Git-enabled unique-commit/resolved-tree ancestry review are absent. PR #54 remains draft/open and not accepted for security-sensitive confinement.
 
 **Disposition:** the capture-time rename-out remediation is supported by passing source-head CI, but root acquisition has a new blocking race. Keep the adapter unavailable for security-sensitive workspace capture until constructor-time confinement, mount/firmlink scope, exact-head validation and independent review are complete.
+
+
+## Constructor-time root acquisition remediation — 2026-12-09
+
+- Replaced the absolute workspace-root component-by-component `open_dir` walk with one `openat` from the filesystem root descriptor. The complete relative path is submitted in one operation with `MACOS_CONFINED_OPEN_FLAGS` (`O_RESOLVE_BENEATH | O_NOFOLLOW_ANY`) and `O_DIRECTORY`; no intermediate directory descriptor is retained.
+- Preserved strict absolute-path/component validation, retained-root metadata/device capture, the `..`/`ENOTCAPABLE` capability probe, and fail-closed behavior when the flags are unsupported.
+- Added `rejects_root_acquisition_if_selected_root_is_renamed_before_confined_open`, which moves the selected root to a same-device sibling immediately before the single root-relative open and requires constructor failure. The fixture passes a canonical absolute path so the test exercises the actual selected directory rather than a `/var` alias.
+- Implementation commit `5d7d7f3f851df7b298c571e1f374cd4224dc334a`; fixture canonicalization commit `4c11035a3467656fd9c1d7b21a97dcde56e93201` (current source blob `7729e76bfd1d7e05a8aa0c4299cff4dd93f5a138`).
+- **Validation pending:** exact-head Rust Core Tests and Contract Validation have not yet appeared for the latest source commit. The previous green run #47859106129 validates the earlier source head only; it does not validate this constructor change. The adapter remains unavailable for security-sensitive use until exact-head macOS execution confirms the flags, rename-out test and existing capture tests; Windows/Ubuntu regressions and Contract Validation also pass.
+- The descendant mount/firmlink boundary, minimum supported macOS SDK/runtime, independent macOS-native review and Git-enabled resolved-tree ancestry remain separate acceptance gates.
