@@ -16,7 +16,8 @@
       "minLength": 1,
       "maxLength": 4096,
       "x-maxUtf8Bytes": 4096,
-      "description": "Implementations MUST reject when UTF-8 byte length exceeds 4096. JSON Schema maxLength counts characters, not UTF-8 bytes."
+      "x-maxUtf8ComponentBytes": 255,
+      "description": "Implementations MUST reject when the full path exceeds 4096 UTF-8 bytes or any slash-delimited component exceeds 255 UTF-8 bytes. JSON Schema maxLength counts characters, not UTF-8 bytes."
     },
     "maxBytes": { "type": "integer", "minimum": 1, "maximum": 10485760 }
   }
