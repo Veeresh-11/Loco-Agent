@@ -10119,3 +10119,31 @@ Execution result: PR #184 positive-control handle assertion gap fixed and docume
 The latest canonical tracker section records 201 live branches / 201 unique names in its last full paginated snapshot, with zero missing/stale names in that snapshot. **All branches reviewed: NO.** Inventory coverage is not exact-current-head code review; every branch still requires current SHA/diff/ancestry/PR/CI/finding disposition, and independent approval where security-sensitive. Refresh the paginated live inventory again before final cleanup; do not carry forward historical counts as current without a new census.
 
 **Next review slice:** after #52, continue the Windows native implementation dependency chain with the next code-bearing descendant (PR #53 bounded snapshot adapter), explicitly checking whether it resolves final-file acquisition, size enforcement, digest/mutation checks, and whether it inherits/fixes #52's ABI and filesystem-admission gates. Keep downstream capture disabled until those requirements are demonstrated.
+
+
+## Continuation — Windows bounded snapshot adapter code review — 2026-12-09
+
+### PR #53 — scoped review of current implementation
+
+- Re-fetched PR #53 at current head `undefined`; base branch `undefined`, declared base SHA `undefined`. PR is open/draft and GitHub reports mergeable=false.
+- Reviewed the complete three-file change set: `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/windows_root_handle.rs`, and `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`.
+- Positive implementation controls confirmed in the submitted diff: an x86_64-only Windows compile gate; compile-time size/alignment/offset assertions for native FFI structures; 128-bit `FILE_ID_INFO` identity and sentinel rejection; handle-bound NTFS admission; component-relative directory and final-file `NtCreateFile` calls; reparse/type checks; single-link requirement; read-only file handle share policy; request/global 10 MiB bounds; cap+1 bounded read; exact-length check; before/after identity/attribute/size/link/timestamp comparison; shared snapshot-contract digest validation; and a secondary NTFS VHDX fixture for selected-root and cross-volume mountpoint rejection with cleanup verification.
+- Current CI lookup for this exact head returned no pull_request workflow run and no combined status contexts in the attempted lookup. Prior base-branch CI is not evidence for this PR's added source.
+- Formal review submissions: 0; inline review threads: 0. No independent approval is evidenced.
+
+### Findings and acceptance gates
+
+1. **Exact-head validation missing:** require Rust Core Tests on Ubuntu/macOS/Windows, including both real-volume mountpoint tests and fixture teardown, plus Contract Validation. Record exact tested SHA and inspect the Windows job steps before acceptance.
+2. **Ancestry/resolved tree not established:** PR is marked non-mergeable. A Git-enabled unique-commit and resolved-tree audit is required; do not rebase, cherry-pick, retarget or force-update from aggregate information. Preserve the x64 ABI and 128-bit file-ID safeguards in any eventual reconciliation.
+3. **OBJ_DONT_REPARSE contract/scope:** the submitted code still relies on this flag for user-mode `NtCreateFile`. The existing Windows native review record describes a mismatch between the general `OBJECT_ATTRIBUTES` documentation and the user-mode function-specific parameter description. Keep the adapter test-only/fail-closed until authoritative clarification or an explicitly accepted and bounded support policy exists.
+4. **IOSB semantics:** `IO_STATUS_BLOCK.Status` and `Information` are populated but not interpreted. Require a documented synchronous-call/NTSTATUS rationale and independent review of expected IOSB behavior; this is a native-contract gate, not a demonstrated exploit.
+5. **Snapshot semantics are not atomic:** share-mode restrictions and before/after metadata comparisons are mutation controls, but they do not prove a filesystem-wide atomic snapshot or immunity to every kernel/filter-driver mutation. Preserve this limitation in product claims.
+6. **Independent native review absent:** require a reviewer other than the implementation author for FFI/ABI, handle ownership, native status semantics, reparse behavior, filesystem admission and the tested support boundary.
+
+**Disposition:** scoped source review recorded; security acceptance blocked by absent exact-head CI, unresolved ancestry/resolved-tree review, unresolved native API contract, and absent independent review. Keep PR #53 open/draft and Windows capture unavailable for production security-sensitive use. No merge, close, rebase, cherry-pick or branch deletion.
+
+### Repository-wide branch-review register
+
+The canonical review register's latest full snapshot records 201 unique live branch names with zero missing/stale table entries, but that is a historical inventory snapshot and not proof of current source review. **All branches reviewed: NO.** Each current branch head still requires exact-SHA diff and ancestry review, PR association/review-thread/CI checks, inherited-finding disposition, and independent approval where required. Re-run full paginated branch inventory before final cleanup; do not treat branch enumeration as code review.
+
+**Next task:** reconcile the Windows root/file-snapshot dependency pair (#52/#53) in a Git-enabled environment by enumerating unique commits and producing a conflict-checked resolved tree; then rerun exact-head CI. Do not integrate until the FFI/IOSB and OBJ_DONT_REPARSE gates have independent disposition.
