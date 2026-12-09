@@ -4648,7 +4648,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `impl/authority-protocol-v2-dtos` | `805c4fb3cbacfd8f79da87faa06c06342ff3a269` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `impl/authority-protocol-v2-session-state` | `d75cdf81b8e6b372def6cde9a63830ddccc7e620` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `impl/typescript-authority-protocol-v2-client` | `328ad3d338f7da9cf31ec3aa72be531ad4a2e615` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
-| `integration/v21-parser-registration-lifecycle` | `6b3d1e783f8bfd5af3319954348e4b0e34cb1e32` | **Three-parent v2.1 parser/registration integration candidate PR #200 created 2026-12-09.** Parents preserve live #195, #194 and #196 heads. Candidate tree combines bounded raw-frame parser, TypeScript response scanner/versioned schemas, Rust-minted registration generations, invalidate-before-revoke ordering and EOF/shutdown cleanup; carries #194 EOF test and all eight #195 fail-stop tests. Scoped source inspection confirms intended call paths and 18 v2.1 subprocess tests. Exact-head Rust Core Tests, Contract Validation and TypeScript CI have not started / no runs or statuses returned. GitHub reports mergeable=true at latest checked metadata; keep draft/open pending exact CI, independent resolved-tree/security review and formal approval. Not merge-ready. |
+| `integration/v21-parser-registration-lifecycle` | `b45e9e8bf17d5ef8c60c5ed3ee18d27ac477f2e2` | **Three-parent v2.1 parser/registration integration candidate PR #200; source CI passed 2026-12-09.** Commit parents preserve PR #195 `3e9851c...`, #194 `5970c64...`, #196 `3248ffa...`. Corrected Rust raw-string test fixture, enabled serde_json `unbounded_depth` only behind custom 128-depth raw scanner and materialization, added FakeChild decisionMessage and lint-safe TS scanner loops. Exact code head `e86fc8d...`: Rust Core Tests #48242667210 passed all 9 platforms; Contract Validation #48242667031 passed; TypeScript CI #48242667122 passed Node 20/22 (compile, 45 tests, lint). Latest branch head `b45e9e8...` is docs-only after tested source. PR #200 open/draft, GitHub mergeable=true at last stable check; no formal reviews or inline threads. **Candidate CI-validated, not approved/merge-ready** pending independent resolved-tree security review and formal approval. |
 | `integration/approval-retention-reconciled` | `fb7a24d0696b27d4643e4a227b77fdb1d29d2fc8` |  Scoped snapshot integration review complete at exact code head; 2 ahead / 0 behind PR #88 current head; Rust Core Tests #47543574398 passed Ubuntu/macOS/Windows and Contract Validation #47543574371 passed; inherited freshness issue is resolved only by descendant #190; independent review pending | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending. |
 | `integration/approval-sqlite-bounds-reconciled` | `035337853037ea786be4c6cb5a540f8d8053609b` |  Scoped source integration review complete; subprocess restart regression added at code head `774fb6b...`; Rust Core Tests #47544058938 passed Ubuntu/macOS/Windows and Contract Validation #47544058940 passed; current docs-only head `6b5b39c...`; process-epoch takeover is tested but exclusive single-authority ownership, independent review and remaining storage/authentication gates are pending | Live head refreshed 2026-12-06; prior review/CI evidence does not automatically transfer to this SHA; exact-head delta review pending. Live SHA refreshed 2026-12-09; prior source-review/CI evidence does not automatically transfer; exact-head unique-delta review and applicable CI/ancestry refresh pending. |
 | `integration/security-decision-contract-resolved` | `1f59c981e6db79f1128f860338f1a4d0a8e6d434` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. Live SHA refreshed 2026-12-09; prior source-review/CI evidence does not automatically transfer; exact-head unique-delta review and applicable CI/ancestry refresh pending. |
@@ -10376,3 +10376,37 @@ The canonical review register's latest full snapshot records 201 unique live bra
 2. Complete an independent review of the three-parent resolved tree, including the combined parser, registration-generation, revoke-failure and EOF/shutdown lifecycle behavior; request formal security approval.
 3. Only after those gates pass, proceed to the shared UTF-8 byte-length policy for workspace-relative paths across Rust, TypeScript and versioned schemas, including exact-boundary and limit-plus-one tests.
 4. Continue the remaining exact-live-head branch reviews; keep **All branches reviewed: NO** until every live branch has evidence-backed review and disposition.
+
+
+## Continuation — PR #200 integration CI remediation and validation — 2026-12-09
+
+### CI defects found and fixed
+
+- First PR #200 CI exposed a malformed Rust JSON test fixture string at `authority_v2.rs:712`; corrected it to a Rust raw format string that emits a nested duplicate-key object.
+- TypeScript compilation exposed a missing `FakeChild.decisionMessage` property; added the property and made the fake decision response use it, so the escaped lone-surrogate regression exercises the intended payload.
+- Rust boundary tests showed serde_json's built-in recursion limit was lower than the declared 128-level scanner boundary. Enabled serde_json's `unbounded_depth` feature and disabled the built-in recursion ceiling for the raw scan and Value materialization only after the custom duplicate-aware scanner enforces the explicit 128-level cap. The exact 128 / limit-plus-one tests then passed across the Rust matrix.
+- TypeScript lint flagged two `while (true)` loops in the response scanner. Replaced them with bounds-checked loops and explicit unterminated-object/array errors. Node 20 and 22 then passed compilation, tests and lint.
+
+### Exact code-head CI evidence
+
+- Tested source head: `e86fc8d1ab453d74fe550c419acc86a1aee5c327`.
+- Rust Core Tests run [#48242667210](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48242667210): **all 9 platform jobs passed** — Ubuntu 22.04, 24.04, 26.04; Windows 2022, 2025; macOS 15, macOS 15 Intel, macOS 26 and macOS 26 Intel.
+- Contract Validation run [#48242667031](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48242667031): **passed**, including Python schema validation, TypeScript digest vectors and Cargo tests.
+- TypeScript CI run [#48242667122](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48242667122): **passed on Node 20 and Node 22**, including compile, 45 tests and lint.
+- Current integration branch head after the documentation-only validation record is `b45e9e8bf17d5ef8c60c5ed3ee18d27ac477f2e2`; no source/test code changed after the validated code head `e86fc8d...`.
+- PR #200 remains open/draft. Latest checked metadata before the documentation-only update reported mergeable=true; no formal review submissions and no inline review threads exist. CI success is not independent security approval. Do not merge or close PR #194/#195/#196 until the independent reviewer has reviewed the combined tree and approved.
+
+**Disposition:** the three-stack candidate is now **source-integrated and exact-code-head CI-validated**. The parser/lifecycle reconciliation implementation gate is complete as a candidate. Acceptance and merge remain blocked by independent resolved-tree/security review and formal approval. Privileged writes, patch application and command execution remain disabled.
+
+### Repository-wide branch census and Coding Review status
+
+- Re-fetched all branch pages: **202 live branches / 202 unique names**.
+- Coding Review register contains **202 rows / 202 unique names**, no missing/extra branch names. Refreshed the integration candidate row to current docs-only branch head `b45e9e8...`; source review and CI evidence remain explicitly tied to source head `e86fc8d...`.
+- **All branches reviewed: NO.** Name/head inventory is complete; exact-current-head unique-delta code review and inherited-finding disposition remain incomplete for many branches. Do not count a register row or a passing PR workflow as full branch review.
+- No PR merged/closed and no branch deleted. Final secondary audit/cleanup remains deferred.
+
+### Next execution order
+
+1. Obtain an independent security review of PR #200's three-parent resolved tree, especially duplicate-aware parsing with bounded `unbounded_depth`, registration-generation binding, revoke failure ordering, EOF/shutdown cleanup and all cross-language contract fixtures. Keep PR #200 draft/open until formal approval.
+2. After that review gate, continue the next planned implementation/review item: shared UTF-8 byte-length policy for workspace-relative paths across Rust, TypeScript and versioned schemas, with exact-boundary and limit-plus-one tests.
+3. Continue remaining exact-live-head branch reviews and keep **All branches reviewed: NO** until all 202 branches have evidence-backed review and disposition.
