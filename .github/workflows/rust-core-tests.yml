@@ -97,29 +97,94 @@ jobs:
         if: always() && runner.os == 'Windows'
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Continue'
+          $ErrorActionPreference = 'Stop'
           $workspace = Join-Path $env:RUNNER_TEMP 'loco-windows-workspace'
-          $mountpoint = (Join-Path $workspace 'mounted') + '\'
+          $mountpoint = Join-Path $workspace 'mounted'
           $vhd = Join-Path $env:RUNNER_TEMP 'loco-ntfs-mount-test.vhdx'
-          $scriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-detach.txt'
+          $attachScriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-attach.txt'
+          $detachScriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-detach.txt'
           if (Test-Path $vhd) {
             $detachCommands = @(
               "select vdisk file=`"$vhd`"",
               "detach vdisk",
               "exit"
             )
-            $detachCommands | Set-Content -Encoding ascii $scriptPath
-            $detachOutput = & diskpart /s $scriptPath 2>&1
+            $detachCommands | Set-Content -Encoding ascii $detachScriptPath
+            $detachOutput = & diskpart /s $detachScriptPath 2>&1
             $detachOutput | Write-Host
-            if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX' }
+            if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX; preserving fixture' }
           }
-          & mountvol $mountpoint /D
-          $remainingMount = & mountvol $mountpoint /L 2>$null
-          if ($LASTEXITCODE -eq 0 -and $remainingMount) {
-            throw 'secondary NTFS volume mountpoint remains; refusing to delete its directory'
+          function Invoke-MountVol {
+            param([string[]]$Arguments)
+            $mountvolPath = Join-Path $env:SystemRoot 'System32\mountvol.exe'
+            $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+            $startInfo.FileName = $mountvolPath
+            $startInfo.UseShellExecute = $false
+            $startInfo.RedirectStandardOutput = $true
+            $startInfo.RedirectStandardError = $true
+            foreach ($argument in $Arguments) { $startInfo.ArgumentList.Add($argument) }
+            $process = [System.Diagnostics.Process]::new()
+            $process.StartInfo = $startInfo
+            [void]$process.Start()
+            $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+            $stderrTask = $process.StandardError.ReadToEndAsync()
+            $process.WaitForExit()
+            $output = $stdoutTask.GetAwaiter().GetResult()
+            $errorOutput = $stderrTask.GetAwaiter().GetResult()
+            $result = [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output; Error = $errorOutput }
+            $process.Dispose()
+            return $result
           }
-          if (Test-Path $workspace) { Remove-Item -Recurse -Force $workspace }
-          if (Test-Path $vhd) { Remove-Item -Force $vhd }
+          function Get-MountState {
+            param($Result, [string]$Operation)
+            if ($Result.ExitCode -ne 0) { throw "$Operation failed (exit $($Result.ExitCode)); preserving fixture. stdout=$($Result.Output); stderr=$($Result.Error)" }
+            if (-not [string]::IsNullOrWhiteSpace($Result.Error)) { throw "$Operation wrote to stderr; preserving fixture. stderr=$($Result.Error)" }
+            if ([string]$Result.Output -match 'Volume\{[0-9a-fA-F-]+\}') { return 'Mounted' }
+            if ([string]::IsNullOrWhiteSpace([string]$Result.Output)) { return 'NotMounted' }
+            throw "$Operation returned an unknown response; preserving fixture. stdout=$($Result.Output)"
+          }
+          # Exercise the classifier before inspecting or removing the real fixture.
+          $mountedFixture = [pscustomobject]@{ ExitCode = 0; Output = 'Volume{01234567-89ab-cdef-0123-456789abcdef}'; Error = '' }
+          if ((Get-MountState $mountedFixture 'mounted classifier test') -ne 'Mounted') { throw 'mounted classifier regression failed' }
+          $absentFixture = [pscustomobject]@{ ExitCode = 0; Output = ''; Error = '' }
+          if ((Get-MountState $absentFixture 'absent classifier test') -ne 'NotMounted') { throw 'absent classifier regression failed' }
+          foreach ($badFixture in @(
+            [pscustomobject]@{ ExitCode = 1; Output = ''; Error = 'query failed' },
+            [pscustomobject]@{ ExitCode = 0; Output = 'unrecognized response'; Error = '' },
+            [pscustomobject]@{ ExitCode = 0; Output = ''; Error = 'query warning' }
+          )) {
+            $rejected = $false
+            try { [void](Get-MountState $badFixture 'negative classifier test') } catch { $rejected = $true }
+            if (-not $rejected) { throw 'ambiguous mount query was not rejected' }
+          }
+          $mountInfo = Invoke-MountVol -Arguments @($mountpoint, '/L')
+          Write-Host "mountvol /L after DiskPart detach: exit=$($mountInfo.ExitCode); output=$($mountInfo.Output); error=$($mountInfo.Error)"
+          $mountState = Get-MountState $mountInfo 'mountvol /L after DiskPart detach'
+          if ($mountState -eq 'Mounted') {
+            $detachMount = Invoke-MountVol -Arguments @($mountpoint, '/D')
+            Write-Host "mountvol /D: exit=$($detachMount.ExitCode); output=$($detachMount.Output); error=$($detachMount.Error)"
+            if ($detachMount.ExitCode -ne 0 -or -not [string]::IsNullOrWhiteSpace($detachMount.Error)) {
+              throw "mountvol /D failed; preserving fixture. exit=$($detachMount.ExitCode); stderr=$($detachMount.Error)"
+            }
+            $remainingMount = Invoke-MountVol -Arguments @($mountpoint, '/L')
+            Write-Host "mountvol /L after mountvol /D: exit=$($remainingMount.ExitCode); output=$($remainingMount.Output); error=$($remainingMount.Error)"
+            $remainingState = Get-MountState $remainingMount 'mountvol /L after mountvol /D'
+            if ($remainingState -ne 'NotMounted') { throw "mountpoint remains; refusing to delete workspace: $($remainingMount.Output)" }
+          }
+          if (Test-Path $workspace) {
+            Remove-Item -Recurse -Force $workspace
+            if (Test-Path $workspace) { throw 'workspace fixture directory remains after cleanup' }
+          }
+          if (Test-Path $vhd) {
+            Remove-Item -Force $vhd
+            if (Test-Path $vhd) { throw 'secondary NTFS VHDX file remains after cleanup' }
+          }
+          foreach ($script in @($attachScriptPath, $detachScriptPath)) {
+            if (Test-Path $script) {
+              Remove-Item -Force $script
+              if (Test-Path $script) { throw "DiskPart helper script remains after cleanup: $script" }
+            }
+          }
           exit 0
       - name: Verify real Linux bind mount boundary
         if: runner.os == 'Linux'
@@ -133,7 +198,39 @@ jobs:
           mountpoint="$workspace/mounted"
           external="$RUNNER_TEMP/loco-linux-external"
 
-          if mountpoint -q "$mountpoint"; then
+          classify_mountpoint_status() {
+            case "$1" in
+              0) printf 'mounted' ;;
+              32) printf 'not-mounted' ;;
+              *) return 1 ;;
+            esac
+          }
+          query_mount_state() {
+            local status
+            set +e
+            mountpoint -q -- "$1"
+            status=$?
+            set -e
+            classify_mountpoint_status "$status"
+          }
+
+          # Regression-check documented mountpoint exit classifications.
+          [ "$(classify_mountpoint_status 0)" = 'mounted' ] || { echo "::error::mounted status classifier regression"; exit 1; }
+          [ "$(classify_mountpoint_status 32)" = 'not-mounted' ] || { echo "::error::not-mounted status classifier regression"; exit 1; }
+          for bad_status in 1 127; do
+            if classify_mountpoint_status "$bad_status" >/dev/null 2>&1; then
+              echo "::error::unknown mountpoint exit status was accepted: $bad_status"
+              exit 1
+            fi
+          done
+
+          if ! mount_state="$(query_mount_state "$mountpoint")"; then
+            echo "::error::Unable to determine Linux bind-mount state; preserving both fixture directories."
+            findmnt --target "$mountpoint" || true
+            mount || true
+            exit 1
+          fi
+          if [ "$mount_state" = 'mounted' ]; then
             if ! sudo umount -- "$mountpoint"; then
               echo "::error::Failed to unmount the Linux bind-mount fixture; preserving both fixture directories."
               findmnt --target "$mountpoint" || true
@@ -142,7 +239,13 @@ jobs:
             fi
           fi
 
-          if mountpoint -q "$mountpoint"; then
+          if ! mount_state="$(query_mount_state "$mountpoint")"; then
+            echo "::error::Unable to verify Linux bind-mount absence after unmount; preserving both fixture directories."
+            findmnt --target "$mountpoint" || true
+            mount || true
+            exit 1
+          fi
+          if [ "$mount_state" != 'not-mounted' ]; then
             echo "::error::The Linux bind mount remains attached after the unmount attempt; refusing fixture deletion."
             findmnt --target "$mountpoint" || true
             mount || true
