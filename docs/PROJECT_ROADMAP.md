@@ -2719,3 +2719,16 @@ The review/status commits advanced the PR heads after the code/design review:
 - PR #193 remains draft/open pending independent security review and workspace-registration/session identity binding in the parent stack. No merge/close/delete action taken; no privileged capability enabled.
 - **Next task:** PR #198 policy-owner decisions for the runtime security-decision freshness design, while continuing the 200 pending feature-branch exact-head review queue. Preserve the separate PR #54 macOS same-volume rename-out confinement blocker and Windows native FFI/OBJ_DONT_REPARSE acceptance gates.
 
+
+
+## PR #198 runtime freshness design — exact-current-head review (2026-12-09)
+
+- Reviewed exact head `76a4e512fb489b2e53abbe49ee6fb7fd3a985e00`; unique diff is the one design file `docs/security/RUNTIME_SECURITY_DECISION_FRESHNESS_V1.md` (291 added lines; no runtime/schema/DTO/handler/clock/TypeScript source changes).
+- Positive: recognizes the live v2 handler/client still use the five-field response and the unused v1 timestamp DTO is not a runtime freshness boundary; keeps `allow` policy-only; rejects caller timestamps as authority time; leaves TTL/time trust unselected; requires version negotiation and fail-closed rollout.
+- Four blocking design decisions remain: (1) exact process-epoch/session wire location, entropy/encoding, lifetime/rotation, parent pinning and late-response rejection; (2) coherent UTC-versus-monotonic semantics and which component enforces TTL; (3) Rust-owned one-shot consumption/replay prevention and invalidation on use/revoke/session end/restart; (4) decision/challenge expiry derived from one Rust-owned monotonic instant and approved policy duration.
+- Live parent PR #197 head is `1f59c981e6db79f1128f860338f1a4d0a8e6d434`; PR #198 is 10 ahead / 15 behind and diverged at merge base `5120d7de0354537ae329b0b4645160fdb18e9d9d`. Reconcile ancestry before integration; do not blindly retarget or rebase.
+- No formal review submissions or inline review threads are present. This is scoped design review, not independent policy-owner/security approval. Functional runtime CI is not applicable to this docs-only diff.
+- Review findings posted to PR #198 discussion. Keep draft/open; do not connect timestamp DTOs to the live handler or begin runtime implementation until the four policy/design blockers are resolved and independently reviewed.
+
+**Next coding-review task:** reconcile PR #195/#196/#200 against their current live parent heads and inspect the resolved v2.1 registration/parser tree, while preserving the separate PR #193 pre-acquisition freshness behavior. The 200 pending feature branches in the live register still require exact-current-head review.
+
