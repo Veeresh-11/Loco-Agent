@@ -72,6 +72,30 @@ struct DuplicateKeyVisitor {
     total_array_elements: Rc<Cell<usize>>,
 }
 
+/// Reserve an array slot before walking its value. This prevents an
+/// over-budget element from consuming a full nested subtree before rejection.
+struct ArrayElementSeed {
+    inner: DuplicateKeySeed,
+}
+
+impl<'de> DeserializeSeed<'de> for ArrayElementSeed {
+    type Value = ();
+
+    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let total = self.inner.total_array_elements.get()
+            .checked_add(1)
+            .ok_or_else(|| de::Error::custom("total JSON array element limit exceeded"))?;
+        if total > MAX_JSON_TOTAL_ARRAY_ELEMENTS {
+            return Err(de::Error::custom("total JSON array element limit exceeded"));
+        }
+        self.inner.total_array_elements.set(total);
+        self.inner.deserialize(deserializer)
+    }
+}
+
 impl<'de> Visitor<'de> for DuplicateKeyVisitor {
     type Value = ();
 
@@ -92,21 +116,16 @@ impl<'de> Visitor<'de> for DuplicateKeyVisitor {
         A: SeqAccess<'de>,
     {
         loop {
-            let next = sequence.next_element_seed(DuplicateKeySeed {
-                depth: self.depth + 1,
-                total_members: Rc::clone(&self.total_members),
-                total_array_elements: Rc::clone(&self.total_array_elements),
+            let next = sequence.next_element_seed(ArrayElementSeed {
+                inner: DuplicateKeySeed {
+                    depth: self.depth + 1,
+                    total_members: Rc::clone(&self.total_members),
+                    total_array_elements: Rc::clone(&self.total_array_elements),
+                },
             })?;
             if next.is_none() {
                 break;
             }
-            let total = self.total_array_elements.get()
-                .checked_add(1)
-                .ok_or_else(|| de::Error::custom("total JSON array element limit exceeded"))?;
-            if total > MAX_JSON_TOTAL_ARRAY_ELEMENTS {
-                return Err(de::Error::custom("total JSON array element limit exceeded"));
-            }
-            self.total_array_elements.set(total);
         }
         Ok(())
     }
@@ -650,6 +669,20 @@ mod raw_frame_parser_tests {
         let second = array_with_elements(8_191);
         let frame = format!("[{first},{second}]");
         assert!(parse_frame_value(frame.as_bytes()).is_err());
+    }
+
+    #[test]
+    fn duplicate_scanner_rejects_over_budget_element_before_scanning_its_subtree() {
+        let prefix = std::iter::repeat("null")
+            .take(MAX_JSON_TOTAL_ARRAY_ELEMENTS)
+            .collect::<Vec<_>>()
+            .join(",");
+        let frame = format!("[{prefix},{{\\"duplicate\\":1,\\"duplicate\\":2}}]");
+        let error = parse_frame_value(frame.as_bytes()).unwrap_err();
+        assert!(
+            error.contains("total JSON array element limit exceeded"),
+            "the array budget must reject before inspecting the over-budget object: {error}"
+        );
     }
 
 }
