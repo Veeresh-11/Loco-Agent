@@ -10811,3 +10811,23 @@ The canonical review register's latest full snapshot records 201 unique live bra
 - PR #199 remains open/draft. Compare with declared base: 10 ahead / 1 behind, diverged. Compare with main: 522 ahead / 129 behind, diverged. GitHub reports mergeable=true, but no Git-enabled resolved-tree review or ancestry acceptance has occurred. No merge/rebase performed.
 - Current branch census was rechecked: 203 live unique branches; the Coding Review table has 203 unique names, zero missing and zero extra/stale names. The three current register occurrences for this branch now show live head `5c5233bcaa6d253c25558fb6471a59df9840841e` and distinguish the reviewed code head from its documentation-only successor.
 - **All branches reviewed: NO.** Exact-head source review, inherited finding disposition, ancestry/resolved-tree checks, applicable CI and independent security approval remain incomplete for many live branches. No PRs merged/closed and no branches deleted.
+
+## Continuation — PR #7 retrieval-evaluation deduplication review — 2026-12-09
+
+### PR #7 — scoped current-head review
+- Re-fetched PR #7 at branch head `c9de1650dc383dceaf9288d119ba077b585067fc`; it changes only `src/core/retrievalEvaluation.ts` and `src/__tests__/retrievalEvaluation.test.ts`. Its declared base is `consolidation/validated-feature-stack` at `b2fe9d203f7ee79c3c8e17af4e3e4c5c686f0614`.
+- The implementation normalizes slash direction and dot segments, deduplicates normalized retrieved paths before applying top-K, and preserves case-sensitive path distinctions. The test asserts slash/dot alias deduplication, case preservation and the resulting recall/precision/MRR values.
+- Scoped review finding: `normalizePath()` is a lexical segment normalizer, not a containment validator. On a leading `..` it silently calls `segments.pop()` on an empty array, so an outside path such as `../../src/file.ts` can normalize to `src/file.ts` and collide with an in-repository relevant path. This can inflate retrieval-evaluation metrics for malformed/out-of-root retrieval paths. The current test does not cover leading-parent escape or absolute-vs-relative alias semantics. This is an evaluation-integrity issue; it is not itself a runtime filesystem authorization bypass.
+- Recommended correction: reject absolute, empty, control-containing and workspace-escaping paths before deduplication; make the evaluator's path-root semantics explicit; reject any `..` that would escape the logical root rather than silently discarding it; add fixtures for leading and repeated parent segments, absolute paths, empty paths and equivalent valid aliases. Do not silently lowercase paths because the current test explicitly preserves case-sensitive paths.
+- PR #7 remains open and GitHub reports mergeable=false. No exact-head pull_request/push workflow run was found. Formal review submissions: 0; inline review threads: 0. This is a scoped source review only, not independent approval.
+- PR #8 depends on PR #7; its helper tests cannot be considered a replacement for retrieval-evaluation path validation. Keep #7 and #8 open pending the finding's resolution, exact-head TypeScript CI/Jest, and dependency/ancestry review. No merge/close/delete action taken.
+
+### Branch census and Coding Review status
+- Current live branch API pagination returned 203 unique branch names (100 + 100 + 3). The canonical tracker register already contains a 203-row census from the latest reconciliation, but this pass did not rebuild every row/head pair; refresh the register before final cleanup.
+- Updated the existing `fix/retrieval-evaluation-dedup` review note with this finding and current head. **All branches reviewed: NO.** A complete name inventory is not proof of review; many branches still need exact-head unique-delta, inherited-finding, CI, ancestry and independent-review disposition.
+- No PRs merged or closed and no branches deleted.
+
+### Next task
+1. Fix PR #7 retrieval-path normalization so traversal-like inputs cannot collapse into valid in-root paths; add the negative fixtures listed above.
+2. Run TypeScript CI/Jest and any retrieval-evaluation workflow on the exact corrected head.
+3. Recheck PR #8 dependency/mergeability and exact-head CI, then continue with the tracker priority PR #180 ancestry/resolved-tree gate. A Git-enabled checkout is required for that resolved-tree work; do not replace it with aggregate ahead/behind counts.
