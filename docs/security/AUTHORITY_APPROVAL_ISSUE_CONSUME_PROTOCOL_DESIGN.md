@@ -412,3 +412,17 @@ This candidate tree combines the raw duplicate-aware parser and TypeScript respo
 - This candidate is a scoped first-pass merge construction via GitHub's Git object API; no local compiler or test suite was run. A full independent resolved-tree/security review and formal independent review are still required. Keep PR #200 draft/open and do not merge or close PRs #194/#195/#196.
 
 **Disposition:** the source-level lifecycle mismatch identified between #194 and #196 has been reconciled in a single candidate tree with all three parent histories retained. This advances the stack reconciliation task to **candidate assembled / validation pending**; it does not complete acceptance.
+
+
+### Exact candidate CI result — PR #200 — 2026-12-09
+
+- After the first CI attempt identified and fixed (1) an incorrectly escaped Rust raw-frame fixture, (2) a missing `FakeChild.decisionMessage` fixture field, (3) serde_json's independent recursion ceiling conflicting with the declared 128-depth parser boundary, and (4) TypeScript scanner `while (true)` lint violations, the corrected source head is `e86fc8d1ab453d74fe550c419acc86a1aee5c327`.
+- Enabled serde_json's `unbounded_depth` feature and disabled its independent recursion ceiling only after the duplicate-aware scanner has applied the explicit 128-level bound. Both the scanner pass and subsequent `Value` materialization now use the same bounded raw input. The exact-depth test passes on all Rust CI targets.
+- Exact-source-head CI passed:
+  - Rust Core Tests run [#48242667210](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48242667210): all 9 platform jobs passed (Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15/15 Intel/26/26 Intel).
+  - Contract Validation run [#48242667031](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48242667031): passed, including schema tests, digest vectors and cargo tests.
+  - TypeScript CI run [#48242667122](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48242667122): Node 20 and Node 22 passed compile, all 45 tests and lint.
+- These are CI results for source head `e86fc8d...`. This document update is documentation-only; source/test blobs remain unchanged. No formal PR review submissions or inline review threads exist; independent security approval is still absent.
+- PR #200 remains open/draft. GitHub reports mergeable=true against the shared protocol base. Do not merge until an independent reviewer has reviewed the three-parent tree, including the parser's bounded use of `unbounded_depth`, lifecycle invalidation failure paths and all protocol fixtures.
+
+**Disposition:** candidate integration source and cross-platform CI gates now pass at exact code head `e86fc8d...`. The stack reconciliation is **implemented and CI-validated as a candidate**, but it is not approved or merge-ready because independent security review and formal approval are outstanding.
