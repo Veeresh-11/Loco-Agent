@@ -443,3 +443,14 @@ The corrected Windows test source from commit `e78c1adda11b941a18b53d6fdb89bde6e
 
 ### Disposition
 **Exact-current-head scoped source/workflow review refreshed; acceptance remains blocked.** No new direct source defect was confirmed in the unchanged adapter source. Keep PR #53 open/draft and the adapter test-only/fail-closed. Do not rebase, retarget, merge, close, cherry-pick, force-update or delete branches before exact-head CI, independent native review and a Git-enabled resolved-tree ancestry audit. No privileged write, patch, approval-consumption or command capability is enabled.
+
+
+## Exact-current-head review — PR #53 Windows bounded snapshot — 2026-12-09
+
+- Reviewed exact branch head `c7e3412b33292c6081a1ce5b0014558b4cb4b97e` and all three changed paths: Windows adapter source, Rust Core Tests workflow, and this security record.
+- Reconfirmed x64-only ABI assertions; 128-bit `FILE_ID_INFO` sentinel rejection; retained-handle NTFS admission; handle-relative directory/final-file opens; reparse/type/hard-link rejection; read-only final-file share mode; 10 MiB/request cap and cap+1 bounded read; exact-length check; before/after identity and metadata comparison; and shared snapshot digest validation.
+- Re-reviewed VHDX mountpoint workflow setup and cleanup. Cleanup explicitly checks DiskPart detach, queries mount association, conditionally removes a remaining mount association, verifies no residual mount remains before deleting the workspace, and verifies fixture files are removed. Source/workflow inspection only; no runtime success is claimed.
+- Exact-head workflow lookup returned no pull_request runs and no commit status contexts for `c7e3412b33292c6081a1ce5b0014558b4cb4b97e`. Rust Core Tests and Contract Validation remain pending/unverified.
+- PR #53 is draft/open and non-mergeable. Against declared base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`: 45 ahead / 0 behind. Against current live PR #52 head `7f0ad725738c4e960a3e6d41f58e72baa3c4dfa4`: 45 ahead / 22 behind, merge base `52cc705...`; full Git-enabled unique-commit and resolved-tree audit is required.
+- No formal review submissions or inline review threads exist. `OBJ_DONT_REPARSE` supported-contract scope, IOSB semantics, best-effort/non-atomic snapshot limitation and independent Windows-native approval remain blockers.
+- No new direct source defect confirmed in this scoped pass. Keep PR #53 draft/open and Windows capture test-only/fail-closed; do not merge, close, rebase, retarget, cherry-pick or delete branches.
