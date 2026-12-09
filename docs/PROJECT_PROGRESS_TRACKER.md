@@ -8679,6 +8679,13 @@ Execution result: PR #66 exact-current-head source review completed with no new 
 
 ## Branch inventory reconciliation — 2026-12-09
 
-- Re-fetched all three live branch pages and parsed the existing coding-review table rows. Live inventory: 203 unique branch names; tracker coding-review rows: 203 unique names; duplicate rows: 72; missing live names: 0; stale tracker names: 0.
+- Re-fetched all three live branch pages and reconciled live names with the tracker: 203 unique live names, 0 missing and 0 stale. The full tracker preserves historical register snapshots, so repeated branch mentions across historical snapshots are not counted as duplicate active-register rows. **All branches reviewed: NO**; name coverage is not source-review completion.
 - **All branches reviewed: NO.** The register covers all current branch names, but many rows still represent partial/scoped review or pending work. Full completion requires current-head source review, unique-commit/resolved-tree ancestry analysis, applicable exact-head CI and independent security review for every branch.
 - PR #112 current head is `93546a3eddb6e0045556c062afd29493ca646631` (docs-only follow-up after workflow remediation commit `f6ad3baaaa06e47028b523e208af464db22766fd`). No PRs merged/closed and no branches deleted.
+
+
+### PR #112 cleanup follow-up — setup-failure-safe directory removal
+
+- Follow-up review of the macOS APFS teardown found that unconditional `rmdir` could itself fail when fixture setup had stopped before creating one of the directories. Updated the cleanup to remove each directory only if it exists, while retaining the final absence assertions and fail-visible unmount behavior.
+- Workflow commit: `31f2c15b802ecc0a2fc11c992e95c5ab1457210c`. Exact-head Rust/Contract CI remains pending; do not infer validation from source inspection.
+- Current PR #112 head at this update: `31f2c15b802ecc0a2fc11c992e95c5ab1457210c`. Keep PR #112 draft/open and retain ancestry/API-contract/independent-review gates.
