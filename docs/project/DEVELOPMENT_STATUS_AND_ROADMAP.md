@@ -4,7 +4,7 @@
 **Repository:** https://github.com/Veeresh-11/Loco-Agent  
 **Pull requests:** https://github.com/Veeresh-11/Loco-Agent/pulls  
 **Actions:** https://github.com/Veeresh-11/Loco-Agent/actions  
-**Latest validated implementation in this follow-up:** PR #64 exact-head Rust matrix and Contract Validation passed. PR #65 exact-head Contract Validation passed; its Rust matrix was still running at the last check. PR #63 exact-head Rust matrix and Contract Validation passed. Recheck GitHub Actions before relying on this snapshot.  
+**Latest verified validation snapshot:** Earlier exact-source-head Rust/Contract passes are recorded for PRs #63 and #64. Exact-head runs/statuses were not found for the current PR #65, #66 or #67 heads in the 2026-12-09 review refresh. Recheck GitHub Actions before relying on this snapshot.  
 **Current follow-up branch:** `security/windows-ntfs-allowlist` (stacked on #66)
 
 This document consolidates the project history, current implementation state, security boundaries, validation evidence, and remaining work. It is a status record, not a production-readiness or security-certification claim. Re-check GitHub before relying on any status after the date above.
@@ -191,7 +191,7 @@ Snapshot adapters are **read-only prototypes**. Their metadata comparisons are b
 
 Native review: [PR #61 — native filesystem API review](https://github.com/Veeresh-11/Loco-Agent/pull/61) (open, draft)  
 Linux hardening: [PR #62 — reject short snapshot reads](https://github.com/Veeresh-11/Loco-Agent/pull/62) (open, draft)  
-Current top branch: `fix/linux-snapshot-exact-read-length`, stacked on PR #61.
+Current top branch: `security/windows-ntfs-allowlist`, stacked on PR #66.
 
 PR #61 records the source-level review findings in [NATIVE_FILESYSTEM_API_REVIEW.md](../security/NATIVE_FILESYSTEM_API_REVIEW.md). PR #62 implements exact Linux captured-length equality with deterministic exact, short, and over-length tests. PR #63 implements strict descendant mount rejection with `RESOLVE_NO_XDEV`. PR #64 adds the Windows x64 ABI gate; PR #65 adds pre-existing sharing-conflict coverage; PR #66 upgrades handle-derived Windows identity to `FILE_ID_INFO`; PR #67 adds an NTFS-only Windows filesystem allowlist. These checks do not provide atomic content snapshots or durable approval identity by themselves.
 
@@ -201,7 +201,7 @@ PR #60 Contract Validation passed (run `45178926525`); its Rust run `45178926550
 
 ### PR #67 — Windows NTFS-only filesystem admission (in progress)
 
-PR #67 is stacked on #66. Trusted-root acquisition now queries the actual filesystem name with `GetVolumeInformationW` and admits only NTFS, in addition to the existing fixed-volume and canonical volume-GUID checks. ReFS, FAT/exFAT, unknown filesystems, and query failures fail closed. A Windows-native test asserts the CI temp volume is NTFS and admitted. This is not validation of other filesystem types; the allowlist must remain NTFS until each additional filesystem has its own native adversarial test matrix.
+PR #67 is stacked on #66. Trusted-root acquisition opens the canonical volume-GUID root, then queries the filesystem name from that retained handle with `GetVolumeInformationByHandleW` and admits only NTFS, in addition to the preliminary fixed-volume check. ReFS, FAT/exFAT, unknown filesystems, and query failures fail closed. A Windows-native test asserts the CI temp volume is NTFS and admitted. This is not validation of other filesystem types; the allowlist must remain NTFS until each additional filesystem has its own native adversarial test matrix.
 
 ### PR #66 — Windows 128-bit handle-derived file identity (in progress; exact-head CI pending)
 
