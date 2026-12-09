@@ -88,3 +88,33 @@ Before replacing `RAGEngine` or `LOCOAgent.readFile` access, design a Rust-owned
 - Snapshot acquisition and the bytes consumed by a task must be the same trusted acquisition, not two independent path reads.
 - No workspace writes, patch application, or command execution until their Rust enforcement and approval gates are complete.
 - Same-user tampering of local SQLite state remains a documented limitation; independent security review is required.
+
+
+## Exact-current-head contract/runtime review — PR #197 — 2026-12-09
+
+Reviewed current branch/PR head f13df4a95dc9d89b51d507ca48f691969af6186a, the 14-file unique diff against its declared base, the security-decision schema/DTO, TypeScript consumer, stdio schema, exact-head workflow jobs, and PR review metadata.
+
+### Contract and consumer findings
+
+- The TypeScript decision-message limit now correctly counts Unicode scalar values and rejects lone UTF-16 surrogates. The implementation advances over a valid surrogate pair once and rejects unmatched high/low surrogates. Tests accept 2,000 supplementary-plane characters, reject 2,001, and reject an unpaired high surrogate. Rust uses str::chars().count(), which counts Unicode scalar values. This narrow cross-language message-length parity is sound.
+- SecurityDecisionContract enforces required non-empty issuedAt/expiresAt strings, conditional approvalChallenge presence, identifier/reason-code bounds, digest shape and message scalar length. Its own comments correctly state that validate() does not parse RFC3339, establish trusted time, check expiry ordering, correlate the outstanding request, or authorize the result.
+- This means DTO/schema parity is **structural only** for timestamps: security-decision.schema.json declares format=date-time, while Rust currently accepts any non-empty timestamp string. Python validation must use FormatChecker; no equivalent Rust timestamp-format parser exists here. Keep this as an explicit contract gap until the chosen runtime time model is implemented. Do not claim that required timestamp fields enforce freshness.
+- The Rust SecurityDecisionContract is not wired into the live v2 handler. authority_v2.rs still serializes the existing five-field SecurityDecision, and src/core/rustSidecarClient.ts still exposes the matching five-field SidecarDecision. The live response has no decision-level issuedAt/expiresAt/approvalChallenge or requestId/proposalId contract envelope; requestId correlation currently occurs at the outer transport envelope. No authority-owned decision TTL or challenge is issued by the evaluate handler.
+- contracts/sidecar-stdio.schema.json is explicitly protocolVersion 1.0 and contains only seven message variants: hello/evaluate/shutdown request and hello/decision/error/shutdown response. It does not describe the live v2.0 workspace register/capture/revoke messages or v2.1 challenge issue/consume messages. PR #196 adds separate v2.0/v2.1 schemas on a divergent branch; those schemas are not present in this PR #197 tree. Keep the legacy 1.0 schema distinct and integrate versioned v2 schemas from the raw-parser branch rather than treating this file as the current protocol contract.
+- The v1 decision schema's conditional approval challenge and required expiry are structurally represented, but schema format validation is not trusted-time validation. DTO construction receives timestamp strings from its caller and does not create trusted metadata itself.
+
+### Exact-head CI and review state
+
+- Contract Validation #48124888639 passed on exact head f13df4a95dc9d89b51d507ca48f691969af6186a.
+- TypeScript CI #48124888566 passed on Node 20 and Node 22.
+- Authority Native Artifact Builds #48124888710 passed four native targets and final VSIX packaging.
+- Rust Core Tests #48124888709 initially reported failure because the macOS 15 and macOS 26 matrix jobs were cancelled; the other seven platform jobs succeeded. A rerun of the failed/cancelled jobs was requested successfully and the workflow was in progress at the last check. Do not record the Rust matrix as green until both cancelled macOS jobs finish successfully.
+- PR #197 has no formal review submissions or inline review threads. Independent security review is absent.
+
+### Ancestry and integration boundary
+
+- PR #197 is 53 commits ahead / 0 behind its declared base build/authority-native-artifact-matrix at ed974bbd73d3a3725883bda62fef6e06ee722db8; GitHub currently reports mergeable=false. Its own body preserves multiple parent histories, but that does not make it the combined approval lifecycle tree.
+- Comparisons against PR #194, #190, #193 and #196 are all divergent. The contract stack does not contain the PR #190 post-lock SQLite clock semantics, PR #193 shared pre-acquisition snapshot freshness helper, PR #194 registration-generation lifecycle, or PR #196 raw-frame duplicate parser and v2.0/v2.1 schema set. These remain separate branches and require a resolved-tree integration review.
+- PR #198 is a design-only downstream proposal. Its process-epoch wire binding, UTC/monotonic semantics, one-shot/replay ownership and shared decision/challenge deadline remain explicit policy/design blockers. No TTL or trusted-time model is selected here.
+
+**Disposition:** scoped contract/consumer review complete. Unicode scalar message-length parity is correct; runtime freshness remains absent; timestamp format parity and v2 schema coverage remain incomplete; exact-head Rust matrix is not yet green because two macOS jobs were cancelled and rerun is in progress. Keep PR #197 draft/open and do not wire the v1 timestamp DTO into the live handler until the PR #198 design decisions and resolved-stack review are complete.
