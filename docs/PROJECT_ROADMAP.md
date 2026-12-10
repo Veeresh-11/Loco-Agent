@@ -3195,3 +3195,10 @@ The review/status commits advanced the PR heads after the code/design review:
 2. Complete independent review of the three-parent resolved tree and ordered ancestry; preserve the PR #200 restart fix and PR #201 freshness correction together.
 3. Resolve the canonical tracker-path migration issue in PR #172 before integrating either tracker file.
 4. Continue the next pending branch in the 203-name Coding Review register. **All branches reviewed: NO.**
+
+### PR #201 exact-head CI and ancestry update — 2026-12-10
+- Current head `2496b2415fecc75315d00c907e382f343049ab1a`: TypeScript CI #48544003232 passed Node 20/22 compile, Jest and lint; Contract Validation #48544003180 passed.
+- Rust Core Tests #48544003121 has 8/9 platform jobs completed successfully; macOS 15 remained queued at the latest poll. Do not claim the Rust matrix complete until that job passes.
+- Compare PR #201 to current PR #200 head `b2d70395...`: diverged 54 ahead / 6 behind at common base `8da3301325bb7617a3eda54773aa29610137fea7`. PR #201 compares 366 ahead / 0 behind PR #190 and 125 ahead / 0 behind PR #193; it is 138 ahead / 0 behind its declared base. This is not a substitute for Git-enabled unique-commit, ordered-parent and resolved-tree review.
+- Updated tracker branch commit: `41d1b23b435b75b35f3e3d60415044a8e6e8d288`, blob `f3049c5fdbebeef9c449316ba0d3d3fc6cc285f2`.
+- PR #201 remains draft/open. Keep both PR #200 and #201 unmerged until the final Rust job, independent security review, and three-parent tree/ancestry audit are complete.
