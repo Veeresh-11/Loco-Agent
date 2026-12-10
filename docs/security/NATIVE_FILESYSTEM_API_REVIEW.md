@@ -199,3 +199,14 @@ Reviewed PR #69 current head `73541ba0c9f9a5e871924198d4d78f8f750aa6de`, includi
 - Formal reviews: 0; inline review threads: 0; independent macOS-native review absent.
 
 **Disposition:** scoped native test review complete; the APFS mount test is useful for a distinct-volume boundary. Workflow teardown has a new attachment-state verification gap, and F-10 remains critical. Keep PR #69 draft/open; require attached-image verification, exact-head CI, F-10 resolution or disabled capture, independent macOS review and resolved-tree ancestry audit. No merge, close, rebase, retarget, force update or branch deletion.
+
+
+## PR #69 APFS image-attachment teardown remediation — 2026-12-10
+
+- Addressed the attached-but-unmounted image gap in `.github/workflows/rust-core-tests.yml` at workflow commit `4507bf9726d334e960eaf9ad7456a95a3478e53f` (workflow blob `440e3bf8b978aa2818918f85455175118bc6708a`).
+- Teardown now runs `hdiutil info -plist` and parses the image's canonical path plus `system-entities[].dev-entry`. It detaches each device associated with this exact sparse-image path, even when there is no mountpoint in the system mount table. Unknown plist/attachment state, missing device identity for a matching image, detach failure, or a device still attached after re-query fails the step and preserves the sparse image for diagnostics.
+- The workflow then independently checks the mount table for the expected mountpoint and refuses to remove fixture paths while mounted. It deletes the image only after image attachment and mount state are both positively absent.
+- This is a workflow-only remediation; `macos_snapshot_adapter.rs` and the nested-volume test remain unchanged. The test still covers a distinct APFS volume/device boundary only.
+- Exact-head Rust Core Tests and Contract Validation for commit `4507bf9726d334e960eaf9ad7456a95a3478e53f` are pending lookup/execution. Earlier green runs do not validate this workflow change; do not mark it accepted until the macOS job executes setup, ignored mount-boundary assertion, image attachment detection, detach, post-detach absence and cleanup.
+- **Critical F-10 remains unresolved:** same-volume rename-out of an already-open intermediate directory and firmlink behavior remain unproven. Keep macOS security-sensitive capture disabled pending a race-resistant guarantee or an explicitly disabled capability, plus independent macOS-native review and resolved-tree ancestry audit.
+- **Disposition:** cleanup remediation committed; exact-head validation pending. PR #69 remains open/draft; no merge, close, rebase, retarget, force update or branch deletion.
