@@ -190,3 +190,16 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 - Formal reviews: 0; inline review threads: 0; independent Windows SDK/FFI review absent. Inherited `NtCreateFile`/`OBJ_DONT_REPARSE`, IOSB/NTSTATUS and macOS F-10 gates remain.
 
 **Disposition:** exact-current-head scoped review complete; no new source defect confirmed. Keep PR #67 open/draft, NTFS-only and fail-closed. Do not claim ReFS/FAT/exFAT support or merge readiness. Exact-head CI, real native filesystem/mount fixtures, independent Windows-native review and parent/resolved-tree reconciliation remain required. No PR state or branch history changed.
+
+## PR #67 exact-current-head review refresh — NTFS-only Windows filesystem admission — 2026-12-10
+
+- Re-fetched PR #67 at docs-inclusive head `424a9b43408d12ac0d365e5870d391d4054ef746`; source blob remains `393c42c526ac80dce950d10e0937da8b1698369c`. Reviewed all four changed files and the current root-admission flow.
+- The code validates canonical volume-GUID syntax, performs a preliminary path-based `GetDriveTypeW == DRIVE_FIXED` check, opens/owns the root handle, validates directory/handle identity, then queries filesystem name through `GetVolumeInformationByHandleW` on that same retained handle. Only case-insensitive NTFS is admitted; query failure, empty/unterminated output, invalid UTF-16 and non-NTFS names fail closed.
+- Inherited FILE_ID_INFO sentinel validation remains present; there is no legacy file-index fallback. Tests cover helper-level ReFS/FAT32/exFAT rejection, malformed UTF-16 and the hosted Windows runner's NTFS volume. No real non-NTFS volume or secondary-volume mounted-folder traversal is proven. Keep the allowlist NTFS-only.
+- No new direct defect was confirmed in the scoped allowlist change. The preliminary path-based `GetDriveTypeW` check remains a separate pre-open threat-model gate, not handle-bound evidence.
+- Exact-head Rust Core Tests and Contract Validation lookups returned no runs for `424a9b43408d12ac0d365e5870d391d4054ef746`; exact-head CI is **UNVERIFIED**.
+- Live parent PR #66 head `6849135914ed13141813e618128b0e23ad70efe4`; compare is **23 ahead / 15 behind**, diverged at `f79c1c381ce0ac2657373b0ad7927c103bd885be`. GitHub reports non-mergeable. Git-enabled ordered-parent/unique-commit/resolved-tree audit remains mandatory.
+- Formal reviews: 0; inline threads: 0; independent Windows SDK/FFI review and real secondary-volume/non-NTFS evidence remain outstanding.
+
+**Disposition:** scoped review refreshed; keep PR #67 open/draft, NTFS-only and fail-closed. Do not merge, close, rebase, retarget, force-update or delete the branch. PR discussion comment ID: 7590504826
+
