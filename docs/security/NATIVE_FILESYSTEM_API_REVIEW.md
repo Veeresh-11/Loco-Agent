@@ -180,3 +180,12 @@ The test constructs an adapter directly from the root handle only inside the tes
 - Exact-head Rust/Contract CI is pending for the parser and workflow changes. Source/path-filter correction verified; no current-head CI pass claimed.
 - PR comment: https://github.com/Veeresh-11/Loco-Agent/pull/75#issuecomment-7587800665.
 - Issue #74 investigation update: https://github.com/Veeresh-11/Loco-Agent/issues/74#issuecomment-7587801822.
+
+## PR #75 parent-entry ATTR_CMN_FSID diagnostic experiment — 2026-12-10
+
+- Added ATTR_CMN_FSID to the getattrlistbulk request on the retained parent directory, alongside ATTR_CMN_NAME and ATTR_CMN_FLAGS, in source commit `636a40ce178561121e066def3a47a81ac02f8d03`.
+- The probe now prints parent-root f_fsid and each entry's returned ATTR_CMN_FSID. The getattrlistat/fgetattrlist comparisons also request FSID and FLAGS and check returned masks and lengths before reading.
+- Purpose: test whether the parent-entry record exposes a distinct filesystem ID for the firmlink object rather than its resolved Data target. Apple documents ATTR_CMN_FSID as the filesystem ID for the volume on which the object resides; getattrlistbulk documents that a firmlink's returned attributes are those of the firmlink, not its target. This is a hypothesis to test, not a confirmed signal.
+- References: XNU getattrlistbulk(2) https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/getattrlistbulk.2; getattrlist(2) https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/getattrlist.2; sys/attr.h https://github.com/apple-oss-distributions/xnu/blob/main/bsd/sys/attr.h.
+- Exact-head macOS CI has not yet run for this diagnostic commit. No security decision or production authorization is based on this field.
+- PR #75 follow-up comment: https://github.com/Veeresh-11/Loco-Agent/pull/75#issuecomment-7587868470; issue #74 update: https://github.com/Veeresh-11/Loco-Agent/issues/74#issuecomment-7587869292.
