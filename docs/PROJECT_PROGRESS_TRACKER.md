@@ -9550,3 +9550,10 @@ Continued the queued PR #112 / `test/macos-15-firmlink-matrix` review after the 
 - **Finding:** `dump_bulk_records()` does not enforce 8-byte record framing. `make_fixture()` creates potentially unpadded record lengths, and the concatenated-record test accepts such records. This contradicts the 8-byte boundary predicate already present in sibling PR #107. Posted exact-head COMMENT review #6279109826 with inline comments on the parser loop and fixture builder.
 - Historical Rust #47501765259 and TypeScript #47501765254 pass only on prior code/docs head `8d828...`; no exact-head CI claim for `52742...`. Live parent PR #175 head `8e27b53...`; compare 28 ahead / 3 behind, diverged at `53d9285...`; GitHub reports non-mergeable.
 - Keep PR #176 draft/open pending the same framing fix as #175, aligned/padded fixture cases, exact-head CI, ancestry/resolved-tree reconciliation, issue #74 and independent native security review.
+
+
+### Live branch/register reconciliation — 2026-12-10
+
+- Re-fetched all live branch pages to exhaustion (100 + 100 + 3 + 0): **203 unique live branch names**.
+- Parsed the existing repository-wide Coding Review register: **203 unique branch rows**, with **0 live branches missing** and **0 stale register rows**. No duplicate live names observed. Historical repeated snapshots elsewhere in this tracker were not counted as additional branch rows.
+- **All branches reviewed: NO.** This confirms inventory/register coverage only. Current-head source review, unique commit/ordered ancestry and resolved-tree audit, applicable exact-head CI, PR/review-thread disposition and independent security review remain incomplete for multiple branches. A branch is not complete merely because it has a register row or an earlier review on a superseded head.
