@@ -253,3 +253,14 @@ Reviewed current PR head `77cbc3a05ad13989c5d3faa4e263345c9bf76596`. The latest 
 - Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/66#issuecomment-7587207743
 
 **Disposition:** scoped FILE_ID_INFO review complete with no new direct defect confirmed; keep PR #66 open/draft. Exact-head CI, live-parent reconciliation and independent native approval remain mandatory. No merge, close, rebase, retarget, cherry-pick, force-update or branch deletion.
+
+## PR #66 exact-current-head review refresh — Windows FILE_ID_INFO identity — 2026-12-10
+
+- Re-fetched PR #66 at docs-inclusive head `9789a71dfc1d9578c61a9ebfda08362e37949b0a`; reviewed all three changed paths and source blob `b9c44065841a702507c68c3152b14c91b9859e04`.
+- The source blob is unchanged. `GetFileInformationByHandleEx` with class 18 (`FileIdInfo`) is used on opened directory and regular-file handles. The 24-byte x64 structure has size/alignment/offset assertions; identity uses the 64-bit volume serial and full 128-bit file ID; no legacy 32-bit serial/64-bit file-index fallback exists.
+- API failure and reserved all-zero/all-0xFF IDs fail closed. Tests cover sentinel/valid values, repeat-open stability and distinct files. Directory identity and final-file metadata both use the handle-derived query. This identity is not a durable approval token; later enforcement requires fresh handle reacquisition and content-digest verification. No new direct defect was confirmed in this scoped identity delta.
+- Exact-head Rust Core Tests and Contract Validation returned no runs for `pull_request`, `push` or `workflow_dispatch`. **Exact-head CI is UNVERIFIED**.
+- Live PR #65 parent head `6ad63fd3ef4db742a3eb5e1733e2df559bf643f8`; compare #65 -> #66 **21 ahead / 10 behind**, diverged at `6b101dee9dcad77d048812c2311b4970c15f5030`. PR #66 is non-mergeable; Git-enabled ordered-parent/unique-commit/resolved-tree audit is required.
+- Formal reviews: 0; inline threads: 0. Independent Windows SDK/FFI review, NTFS-only admission, real secondary-volume evidence, `NtCreateFile`/`OBJ_DONT_REPARSE`, IOSB/NTSTATUS and inherited macOS F-10 remain separate gates.
+- Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/66#issuecomment-7587538456.
+- **Disposition:** keep PR #66 open/draft; exact-head CI, live-parent reconciliation and independent native review remain pending. No merge/close/rebase/retarget/cherry-pick/force-update/branch deletion.
