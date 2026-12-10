@@ -413,10 +413,11 @@ int main(void) {
         {
             size_t final_length = f.path_payload_offset + sizeof(valid_path);
             uint32_t final_record_length = (uint32_t)final_length;
+            uint32_t padded_record_length = (uint32_t)f.length;
             memcpy(f.bytes, &final_record_length, sizeof(final_record_length));
             expect_bulk_case("valid unpadded final bulk record",
                              f.bytes, final_length, 1, 0);
-            memcpy(f.bytes, &record_length, sizeof(record_length));
+            memcpy(f.bytes, &padded_record_length, sizeof(padded_record_length));
         }
 
         /* The same unpadded length is invalid when another record follows. */
@@ -426,7 +427,8 @@ int main(void) {
                    sizeof(unaligned_nonfinal_length));
             expect_bulk_case("reject unaligned non-final bulk record length",
                              combined, combined_length, 2, 2);
-            memcpy(combined, &record_length, sizeof(record_length));
+            uint32_t padded_record_length = (uint32_t)f.length;
+            memcpy(combined, &padded_record_length, sizeof(padded_record_length));
         }
 
         expect_bulk_case("bulk count exceeds available records",
