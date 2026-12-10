@@ -348,3 +348,33 @@ The Windows intermediate-junction stress loop now retries only Win32 ERROR_SHARI
 Source commit: b166518a5938458b12216d1737dbfda0cb27c03c.
 
 This is test-only reliability hardening. It does not change production adapter behavior or weaken the fail-closed reparse checks. Exact-head Rust Core Tests and Contract Validation have not yet appeared for the updated PR head; previous passing runs apply to earlier source. PR #57 remains draft/open pending fresh exact-head CI, parent-stack ancestry reconciliation and independent Windows-native review.
+
+## Current-head scoped review — PR #57 Windows intermediate junction race — 2026-12-10
+
+### Exact scope
+
+- PR #57 current docs-inclusive head: `96d7a24dc342d32dfd78be81d88ca30bdeb2c7b4`.
+- The tip commit `96d7a24...` is documentation-only relative to source commit `b166518a5938458b12216d1737dbfda0cb27c03c` (compare: 1 ahead / 0 behind; only `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md`, +9 lines).
+- Current Windows source blob: `2d0a2854e7b1803bb5c39a3dd75e793f0b99bb86`. The source history since the previously reviewed setup-hardening commit `f9a61759ce4344782cfb9e3b72fc9f7bd40c72b1` has three commits; the source delta is the bounded junction-removal retry in `b166518...` (+21/-1). Production Windows adapter behavior is unchanged; this PR changes tests and roadmap documentation only.
+
+### Review findings and disposition
+
+- The test creates a real NTFS mount-point junction (`IO_REPARSE_TAG_MOUNT_POINT`) using `FSCTL_SET_REPARSE_POINT`, not merely a directory symlink. The reparse buffer contains the substitute-name and print-name offsets/lengths and null separators.
+- Direct coverage: `snapshot_adapter_rejects_intermediate_ntfs_junction` writes an outside sentinel and requires capture of `junction/target.txt` to fail with `AcquisitionFailed`. A lower-level root/child test also rejects opening a junction directory.
+- Deterministic attack window: writer renames the original intermediate directory, installs the junction, and reports setup through a result channel. The reader cannot capture until setup succeeds; the writer holds the junction until the capture returns and the reader releases it. The capture must fail closed. Setup/release/cleanup waits are bounded at 10 seconds; junction-creation panic is caught and partial directory removal/restoration is attempted.
+- Stress phase: 200 replacement attempts and 600 captures; successful captures must contain only the original in-workspace bytes and pass digest validation; acquisition failures are allowed; at least one replacement and a final successful capture are required.
+- Cleanup hardening: removal retries only Win32 error 32 (`ERROR_SHARING_VIOLATION`) up to 250 attempts with 2 ms delay; other errors fail immediately. Successful junction removal is required before restoring the original directory.
+- Existing `retained_directory_handle_blocks_workspace_rename` test verifies that retained directory handles deny delete-sharing needed for workspace and child-directory rename/replacement. This supports the Windows handle-pinning strategy, but is still bounded to the hosted Windows test environment.
+- No new direct source defect was confirmed in this scoped test-only review. The mandatory attack-window assertion is deterministic; the stress loop itself remains scheduler-dependent, but it supplements rather than replaces the deterministic phase.
+- Residual limitation: 10-second channel timeouts do not bound a synchronous `JoinHandle::join()` if a worker were indefinitely blocked in an OS/native call. Do not claim a hard wall-clock bound for all failure modes. Native junction behavior and `NtCreateFile`/`OBJ_DONT_REPARSE` compatibility still require independent Windows-native review.
+- This test exercises an intermediate junction present before the capture path opens it. It does not establish universal Windows filesystem/reparse semantics, atomic file-content snapshots, or production security acceptance.
+
+### Exact-head CI and ancestry
+
+- Exact PR-head `96d7a24...`: no `pull_request`, `push`, or `workflow_dispatch` runs; combined status has no contexts.
+- Source commit `b166518...`: no `pull_request`, `push`, or `workflow_dispatch` runs; combined status has no contexts. Historical passing runs #47470314309/#47470314314 are attached to earlier source/docs heads and do not validate the setup-failure or cleanup-retry changes.
+- Compare to live parent branch `test/macos-intermediate-directory-swap-race`: **11 ahead / 12 behind**, diverged at `459c3f723a88da3fd34f858233ef50bff50f44d7`. PR #57 metadata reports `mergeable=false`.
+- Compare to `main`: **156 ahead / 146 behind**, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. These REST counts are not a resolved-tree or ordered-parent audit.
+- Formal review submissions: 0; inline review threads: 0. Owner-authored comments are not independent Windows-native approval.
+
+**Disposition:** scoped current-head source review complete; exact-head CI is **UNVERIFIED**; independent Windows-native review and Git-enabled parent/resolved-tree reconciliation remain blocking. Keep PR #57 open/draft and non-mergeable. Do not merge, retarget, rebase, force-update, close or delete branches based on this review.
