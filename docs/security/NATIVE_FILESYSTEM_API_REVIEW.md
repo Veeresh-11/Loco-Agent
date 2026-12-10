@@ -163,3 +163,12 @@ The test constructs an adapter directly from the root handle only inside the tes
 - Compare with declared PR #73 base `eb0928ff1519b6c3606823ff41433fbc8ecf2004`: 4 ahead / 0 behind. Live PR #73 is open/draft/non-mergeable; PR #75 is mergeable against its declared base. Git-enabled ordered-parent/resolved-tree audit and independent macOS review remain required. Formal reviews: 0; inline threads: 0.
 - Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/75#issuecomment-7587737028.
 - **Disposition:** keep PR #75 open/draft; fix the two diagnostic parser findings before relying on it as a robust probe. No production firmlink signal is established.
+
+## PR #75 diagnostic parser remediation — 2026-12-10
+
+- Addressed the two parser findings in source commit `2efe04fcb87a7af6dd93e7e614cae29a912cb8dd`.
+- Added checked 8-byte bulk-record framing: record starts must be aligned; every non-final record length must preserve alignment for the next record; cursor/length overflow is rejected. Added deterministic self-tests for aligned framing, unaligned cursor, non-final unaligned length, final-record exception and overflow.
+- The fgetattrlist path now verifies ATTR_CMN_FLAGS is in the returned mask and that the buffer contains its value before reading; otherwise it prints NOT_RETURNED.
+- Re-fetched source blob `fd900343b305d96716af7bedb563706eafa9299d` and statically verified the guards. Exact-head Rust/Contract CI for the remediation commit is not yet available; prior run #45321068097 predates the change. **Source remediation verified; CI pending.**
+- Review follow-up comment: https://github.com/Veeresh-11/Loco-Agent/pull/75#issuecomment-7587789199.
+- Diagnostic-only scope remains unchanged: no supported production firmlink signal or containment guarantee is established.
