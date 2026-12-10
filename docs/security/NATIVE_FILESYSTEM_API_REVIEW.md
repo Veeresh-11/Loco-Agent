@@ -166,3 +166,14 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 - Live PR #66 parent head `9789a71dfc1d9578c61a9ebfda08362e37949b0a`; compare #66 -> #67 is **20 ahead / 14 behind**, diverged at `f79c1c381ce0ac2657373b0ad7927c103bd885be`. GitHub reports PR #67 non-mergeable. Git-enabled ordered-parent, unique-commit and resolved-tree audit is mandatory.
 - Formal review submissions: 0; inline review threads: 0; independent Windows SDK/FFI review remains absent. Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/67#issuecomment-7587430805.
 - **Disposition:** keep PR #67 open/draft, NTFS-only and fail-closed. Do not claim ReFS/FAT/exFAT support or perform merge/close/rebase/retarget/force-update/branch deletion. Remaining gates are exact-head cross-platform/Contract CI, real secondary-volume/mountpoint coverage, feasible native non-NTFS evidence, ancestry/resolved-tree reconciliation and independent Windows-native review.
+
+## PR #67 exact-live-head review refresh — handle-bound NTFS admission — 2026-12-10
+
+- Re-fetched PR #67 at docs-inclusive head `9a96e99a12fab0c56afb4bff9764191c50a9ecf7`; reviewed all four changed paths and source blob `393c42c526ac80dce950d10e0937da8b1698369c`.
+- Source remains unchanged. The root path is canonical-volume-GUID checked and passes a preliminary path-based `GetDriveTypeW` fixed-volume check; the root is then opened/owned, handle identity validated, and filesystem name queried through `GetVolumeInformationByHandleW` on that same retained handle. Only case-insensitive NTFS is admitted; query failure, empty/unterminated or invalid UTF-16 and unsupported names fail closed.
+- Inherited FILE_ID_INFO zero/all-0xFF sentinel rejection remains. Pure helpers reject ReFS/FAT32/exFAT and malformed UTF-16; hosted Windows coverage establishes only the runner's NTFS volume, not a real non-NTFS volume. No new direct source defect was confirmed.
+- Exact-head Rust Core Tests and Contract Validation returned no runs for `pull_request`, `push` or `workflow_dispatch`. **Exact-head CI is UNVERIFIED**.
+- Live PR #66 parent head `6849135914ed13141813e618128b0e23ad70efe4`; compare #66 -> #67 **21 ahead / 15 behind**, diverged at `f79c1c381ce0ac2657373b0ad7927c103bd885be`. PR #67 still declares stale base `f79c1c...` and is non-mergeable. Git-enabled ordered-parent/unique-commit/resolved-tree audit is required.
+- Formal reviews: 0; inline threads: 0; independent Windows SDK/FFI review absent. Preliminary path-based `GetDriveTypeW` remains a separate threat-model gate; real secondary-volume boundary coverage is on PR #70 but not integrated into this branch's resolved tree.
+- Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/67#issuecomment-7587548955.
+- **Disposition:** keep PR #67 open/draft, NTFS-only and fail-closed. No merge/close/rebase/retarget/cherry-pick/force-update/branch deletion.
