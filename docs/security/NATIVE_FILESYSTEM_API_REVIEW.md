@@ -198,3 +198,15 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 - Formal review submissions: 0; inline threads: 0; independent Windows-native review and inherited SDK/FFI, IOSB/NTSTATUS, `OBJ_DONT_REPARSE`, filesystem allowlist, secondary-volume and macOS F-10 gates remain open.
 - Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/65#issuecomment-7587528087.
 - **Disposition:** keep PR #65 open/draft; no merge, close, rebase, retarget, cherry-pick, force-update or branch deletion.
+
+
+## PR #65 exact-current-head review refresh — 2026-12-10
+
+- Current PR head before this note: `6ad63fd3ef4db742a3eb5e1733e2df559bf643f8`. Compared with prior reviewed docs head `6a14746494e1e7157f1e5bf141a92c3dc09b3a65`, the only new commit modifies this review document (+11 lines); the Windows source blob remains `245a1df0b0293be8eddaba7e04d30b77624e4917`.
+- Reconfirmed the complete Windows-only regression: create `busy.txt`, construct the retained-handle snapshot adapter, open the file first with `GENERIC_WRITE` and share mode zero via `CreateFileW`, retain the conflicting handle in `OwnedHandle`, and require capture to return `SnapshotPayloadError::AcquisitionFailed`. No weaker-sharing retry, pathname fallback, or production acquisition change is introduced. RAII keeps the incompatible handle live through the assertion.
+- No new source defect was found; this is a docs-only successor to the previously reviewed source. The test validates the expected fail-closed behavior on the Windows runner where executed, not all filesystems or filter-driver combinations.
+- Exact-head `pull_request`, `push`, and `workflow_dispatch` run lookups for `6ad63fd...` returned no workflows; combined status has no contexts. **Exact-head Rust Core Tests and Contract Validation remain UNVERIFIED.** Historical green runs are not current-head evidence.
+- Live parent PR #64 head is `77fe80258e4df0d63667cdf8366959db5dd5fb06`; compare #64 -> #65 is **13 ahead / 13 behind**, diverged at `624a106af15542a7863f10a04a38d5e550c1c28c`. PR #65 reports `mergeable=false`. Compare to main is 186 ahead / 146 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. REST counts do not establish a resolved-tree merge.
+- Formal reviews: 0; inline review threads: 0. Independent Windows-native review and inherited x64 ABI/SDK, IOSB/NTSTATUS, `OBJ_DONT_REPARSE`, NTFS allowlist, secondary-volume mountpoint and macOS F-10 gates remain outstanding.
+
+**Disposition:** scoped source review remains complete with no defect found in the test. Exact-head CI, live-parent ordered-parent/resolved-tree reconciliation and independent Windows-native review remain pending. Keep PR #65 open/draft/non-mergeable; no merge, close, rebase, retarget, cherry-pick, force-update or branch deletion.
