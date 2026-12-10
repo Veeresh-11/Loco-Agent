@@ -177,3 +177,16 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 - Formal reviews: 0; inline threads: 0; independent Windows SDK/FFI review absent. Preliminary path-based `GetDriveTypeW` remains a separate threat-model gate; real secondary-volume boundary coverage is on PR #70 but not integrated into this branch's resolved tree.
 - Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/67#issuecomment-7587548955.
 - **Disposition:** keep PR #67 open/draft, NTFS-only and fail-closed. No merge/close/rebase/retarget/cherry-pick/force-update/branch deletion.
+
+
+## PR #67 exact-current-head review refresh — Windows NTFS-only admission — 2026-12-10
+
+- Current PR head before this note: `c6a41643c3ee42176a527523d471d756100b2063`. Compared with prior reviewed docs head `9a96e99a12fab0c56afb4bff9764191c50a9ecf7`, the only unique delta is this 11-line documentation update; Windows source blob remains `393c42c526ac80dce950d10e0937da8b1698369c`.
+- Reconfirmed the source decision sequence: validate canonical volume-GUID syntax; perform the preliminary `GetDriveTypeW` fixed-volume filter; open and retain the root handle; inspect handle identity; query filesystem name from that exact handle using `GetVolumeInformationByHandleW`; admit only case-insensitive NTFS. Query failure, empty/unterminated output, invalid UTF-16 and non-NTFS names fail closed. There is no path-based filesystem-name query or fallback.
+- Reconfirmed inherited 128-bit `FILE_ID_INFO` validation rejects all-zero and all-`0xFF` sentinel IDs. The pure allowlist tests reject ReFS/FAT32/exFAT, but no real non-NTFS volume fixture or secondary-volume mounted-folder test is integrated into this branch. The fixed-volume `GetDriveTypeW` precheck remains a separate path-based classification gate; do not describe it as handle-bound. Its necessity and threat-model role still need explicit independent review.
+- No new direct source defect was confirmed in this documentation-only successor. The supported claim remains NTFS-only on the tested hosted Windows environment; it does not establish other filesystem support.
+- Exact-head `pull_request`, `push`, and `workflow_dispatch` lookups for `c6a4164...` returned no runs; combined status has no contexts. **Exact-head Rust Core Tests and Contract Validation remain UNVERIFIED.**
+- Live parent PR #66 head is `6849135914ed13141813e618128b0e23ad70efe4`; compare #66 -> #67 is **22 ahead / 15 behind**, diverged at `f79c1c381ce0ac2657373b0ad7927c103bd885be`. Compare to main is 205 ahead / 146 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. PR #67 remains open/draft/non-mergeable. Git-enabled ordered-parent/unique-commit/resolved-tree audit remains mandatory.
+- Formal reviews: 0; inline review threads: 0; independent Windows SDK/FFI review absent. Inherited `NtCreateFile`/`OBJ_DONT_REPARSE`, IOSB/NTSTATUS and macOS F-10 gates remain.
+
+**Disposition:** exact-current-head scoped review complete; no new source defect confirmed. Keep PR #67 open/draft, NTFS-only and fail-closed. Do not claim ReFS/FAT/exFAT support or merge readiness. Exact-head CI, real native filesystem/mount fixtures, independent Windows-native review and parent/resolved-tree reconciliation remain required. No PR state or branch history changed.
