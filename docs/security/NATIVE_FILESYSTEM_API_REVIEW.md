@@ -174,3 +174,16 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 - Formal review submissions: 0; inline review threads: 0. Independent Windows-native review and inherited SDK/FFI, NTSTATUS/IOSB, `OBJ_DONT_REPARSE`, NTFS/mount-boundary and macOS F-10 gates remain open.
 
 **Disposition:** scoped test review complete with no defect found; exact-head CI, live-parent reconciliation and independent Windows-native review remain pending. Keep PR #65 draft/open; do not merge, close, rebase, retarget, cherry-pick or delete branches.
+
+
+## PR #65 exact-current-head scoped review refresh — Windows pre-existing share conflict — 2026-12-10
+
+- Re-fetched PR #65 at docs-inclusive head `595c40abe44478c378520475077437725c1b3d7d`. Source blob `245a1df0b0293be8eddaba7e04d30b77624e4917` is unchanged; compared with prior docs-inclusive head `49eb4abae0e1a1fd784e72fb8b0a13ab44c67530`, the only change is this document (11 additions).
+- Reconfirmed the Windows-only test creates a workspace file, opens a pre-existing `GENERIC_WRITE` handle with share mode zero using `CreateFileW`, retains the handle in `OwnedHandle`, and requires snapshot capture to return `SnapshotPayloadError::AcquisitionFailed`. No weaker-sharing retry, pathname fallback or production acquisition change is introduced; RAII releases the conflicting handle after the assertion. No defect was found in this scoped test.
+- This is a hosted Windows behavior assertion, not a universal guarantee across all filesystems/filter drivers.
+- Exact-head `pull_request`, `push` and `workflow_dispatch` lookups returned no runs for `595c40abe44478c378520475077437725c1b3d7d`. **Exact-head Rust Core Tests and Contract Validation remain UNVERIFIED**; no pass is claimed.
+- Live parent PR #64 head `77fe80258e4df0d63667cdf8366959db5dd5fb06`; compare #64 -> #65 is **11 ahead / 13 behind**, diverged at `624a106af15542a7863f10a04a38d5e550c1c28c`. GitHub reports PR #65 non-mergeable. A Git-enabled ordered-parent, unique-commit and resolved-tree audit remains required.
+- Formal review submissions: 0; inline review threads: 0. Independent Windows-native review and inherited SDK/FFI, IOSB/NTSTATUS, `OBJ_DONT_REPARSE`, filesystem allowlist, secondary-volume mountpoint and macOS F-10 gates remain open.
+- Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/65#issuecomment-7587235373
+
+**Disposition:** scoped test review complete with no defect found; exact-head CI, live-parent reconciliation and independent native review remain pending. Keep PR #65 open/draft. No merge, close, rebase, retarget, cherry-pick, force-update or branch deletion.
