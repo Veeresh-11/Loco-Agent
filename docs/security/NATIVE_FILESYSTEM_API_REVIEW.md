@@ -197,3 +197,14 @@ The test covers the hosted runner's NTFS behavior only. It does not expand the a
 - Review comment: [#7555074322](https://github.com/Veeresh-11/Loco-Agent/pull/71#issuecomment-7555074322).
 
 **Disposition:** Linux query classification and inherited Windows cleanup are source-remediated, but exact-head runtime validation, live-parent ancestry reconciliation and independent native review remain pending. Keep PR #71 draft/open. No merge, close, rebase, cherry-pick, force update or branch deletion.
+
+## PR #71 exact-current-head review — Linux bind mount and inherited macOS teardown — 2026-12-10
+
+- Re-fetched PR #71 at head `885cc0aa5626974b8ef7524e427c6697b68712de`; reviewed all three changed paths, Linux adapter blob `3a269c044839dcdc14c3bb0bd9cf129e70d0643c` and workflow blob `8eac6c3dd4695ce1b34fe4021872286e3dfd308c`.
+- Linux test creates a real same-device bind mount, verifies equal `st_dev`, reads an external sentinel through the mount, and requires capture to fail closed. Dedicated CI setup is mandatory and explicitly invokes the ignored test. The adapter uses `openat2` with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV`. Linux cleanup classifies mountpoint exit statuses 0/32 and fails closed on unknown statuses, verifies post-unmount absence before deleting fixture directories, and checks removal. No new direct defect confirmed in the Linux adapter/test.
+- **Blocking inherited macOS cleanup finding:** the workflow's APFS teardown still uses `set +e`, does not check `hdiutil detach`, removes fixture paths best-effort and unconditionally exits 0. Failed detach/cleanup can be masked as success. Port the strict PR #69 teardown: checked detach, post-detach mount absence, preserve image on failure, and verify cleanup. Until then, cross-platform fixture cleanup is not fail-closed.
+- Windows teardown in this workflow includes the stdout/stderr/exit-aware mountvol classifier, checked detach and post-detach absence checks.
+- Exact-head Rust Core Tests and Contract Validation returned no runs for `pull_request`, `push` or `workflow_dispatch`. **Exact-head CI is UNVERIFIED**; previous #47823529444/#47823529449 runs belong to an older head.
+- Live PR #70 parent head `6538eae7a63314a3a1f6665a34966193e1aaf170`; compare #70 -> #71 **8 ahead / 16 behind**, diverged at `f07175b81f7e6c0526f08c829adb18b6db22dc43`. PR #71 declares stale base and is non-mergeable. Git-enabled ordered-parent/unique-commit/resolved-tree audit required.
+- Formal reviews: 0; inline threads: 0; independent Linux-native review absent. Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/71#issuecomment-7587612637.
+- **Disposition:** keep PR #71 open/draft. Linux bind-mount source/test scoped review complete; exact-head CI, inherited macOS teardown remediation, ancestry audit and independent Linux review remain blockers. No merge/close/rebase/retarget/cherry-pick/force-update/branch deletion.
