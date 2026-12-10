@@ -1468,4 +1468,41 @@ mod tests {
         ), "capture must fail closed when traversal reaches a real secondary-volume mountpoint");
     }
 
+
+    #[test]
+    #[ignore = "requires the real secondary NTFS mount fixture prepared by the Windows CI workflow"]
+    fn rejects_selected_secondary_ntfs_mountpoint_as_workspace_root() {
+        let workspace = std::path::PathBuf::from(
+            std::env::var("LOCO_WINDOWS_MOUNT_WORKSPACE")
+                .expect("Windows mount fixture workflow must set LOCO_WINDOWS_MOUNT_WORKSPACE"),
+        );
+        let mounted = workspace.join("mounted");
+        let mounted_volume = test_volume_root_for(&mounted);
+
+        // The selected path is the mounted-folder root itself, not a descendant
+        // inside the mounted volume. Windows resolves that path to the mountpoint,
+        // leaving no workspace-relative components beneath the volume root.
+        let selected_root_relative = test_workspace_relative_path(&mounted);
+        assert!(
+            selected_root_relative.is_empty(),
+            "fixture path must resolve to the mounted-folder root itself; got {selected_root_relative:?}"
+        );
+
+        // The NTFS volume may be admitted as a volume root in isolation, but the
+        // mounted-folder alias must not be accepted as a selected workspace root
+        // by silently treating that alias as the target volume root.
+        assert!(
+            WindowsWorkspaceRoot::open(&mounted_volume).is_ok(),
+            "secondary NTFS volume should remain independently admissible"
+        );
+        assert!(matches!(
+            WindowsWorkspaceSnapshotAdapter::new(
+                &mounted_volume,
+                &selected_root_relative,
+                "windows-selected-mounted-folder-root",
+            ),
+            Err(WindowsRootError::InvalidComponent)
+        ), "selecting the mounted-folder root itself must fail closed");
+    }
+
 }
