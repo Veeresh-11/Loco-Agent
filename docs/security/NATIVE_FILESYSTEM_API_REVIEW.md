@@ -172,3 +172,11 @@ The test constructs an adapter directly from the root handle only inside the tes
 - Re-fetched source blob `fd900343b305d96716af7bedb563706eafa9299d` and statically verified the guards. Exact-head Rust/Contract CI for the remediation commit is not yet available; prior run #45321068097 predates the change. **Source remediation verified; CI pending.**
 - Review follow-up comment: https://github.com/Veeresh-11/Loco-Agent/pull/75#issuecomment-7587789199.
 - Diagnostic-only scope remains unchanged: no supported production firmlink signal or containment guarantee is established.
+
+## PR #75 diagnostic CI path-filter correction — 2026-12-10
+
+- The Rust Core Tests workflow previously filtered only `core/loco-core/**` and the workflow file; changes limited to the native C probe under `scripts/` would not trigger its compile/run step.
+- Workflow commit `40553d7e550e574c17641bf43050d0a31509eaa1` adds `scripts/macos-*.c` to both pull_request and main push path filters. Re-fetched workflow blob `5b206a4c66cc8e2c0099db543ee75f2b544be679`; both filters verified.
+- Exact-head Rust/Contract CI is pending for the parser and workflow changes. Source/path-filter correction verified; no current-head CI pass claimed.
+- PR comment: https://github.com/Veeresh-11/Loco-Agent/pull/75#issuecomment-7587800665.
+- Issue #74 investigation update: https://github.com/Veeresh-11/Loco-Agent/issues/74#issuecomment-7587801822.
