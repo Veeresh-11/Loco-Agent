@@ -11902,3 +11902,22 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Perform a Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation for PRs #67, #69 and #70. Preserve PR #69's APFS attachment-state teardown, PR #67's handle-bound NTFS admission and PR #70's real secondary-volume test in one reviewed tree; then run exact-head Windows/macOS Rust Core Tests and Contract Validation. Do not merge/rebase from REST ahead/behind counts alone. **All branches reviewed: NO.**
+
+
+## Continuation — PR #67/#69/#70 reconciliation gate and live branch census — 2026-12-11
+
+### Live state checked
+- Default branch remains `main`. Canonical tracker branch: `docs/project-progress-tracker`; current tracker blob before this entry: `4ea477e616354866ffe342550eed36795480d136`.
+- PR #67 (handle-bound NTFS allowlist) current head: `12b214195132bfeb0bdc0d48ac9dc04be7fbd82b`; open, draft, GitHub reports non-mergeable.
+- PR #69 (nested APFS mount boundary and image teardown) current head: `7f83e904120e55f480af850c91b63e4c1caf251e`; open, draft, non-mergeable.
+- PR #70 (real Windows secondary-volume mount boundary) current head: `54532637d2444fe77d41bd471425a88576fbc678`; open, draft, non-mergeable.
+- For each of these exact heads, the GitHub Actions pull-request run lookup returned no runs and the commit status lookup returned no contexts. Exact-head CI is **UNVERIFIED**, not green. Their PR review submissions and inline review-thread lists are empty; independent Windows/macOS security review is still outstanding.
+- The PR diffs remain separate: #67 adds retained-root-handle `GetVolumeInformationByHandleW` NTFS admission; #69 hardens APFS sparse-image attachment-state discovery/detach/post-detach absence verification; #70 adds real secondary-NTFS VHDX/mountpoint coverage. #70's Windows source/workflow remains on the path-based `GetVolumeInformationW` sequence and does not include #67's handle-bound allowlist. #70's macOS teardown also remains older than #69's latest plist-based attachment-state cleanup.
+- GitHub marks the three dependent PRs non-mergeable. The documented ancestry is divergent and requires a Git-enabled ordered-parent, unique-commit and resolved-tree audit. The available GitHub connector does not expose a Git checkout/merge-tree operation; REST ahead/behind values or a synthetic contents commit cannot safely substitute for that audit. **No rebase, cherry-pick, retarget, merge or force-update was attempted.**
+- Live branch census refreshed through all pagination: **203 records / 203 unique branch names** (100 + 100 + 3). The previous tracker census of 190 is superseded for current inventory purposes. This is enumeration only, not line-by-line review.
+- **All branches reviewed: NO.** The existing Coding Review register remains the backlog; all branch names are inventoried, but many exact-current-head source deltas, ancestry, applicable CI and inherited findings remain unreviewed. Do not mark an entry complete solely from an earlier PR review when its branch head moved.
+
+### Task outcome / next execution
+- This pass completed the live-state reconciliation and identified no safe connector-only way to assemble the three divergent branches into one resolved tree.
+- Acceptance remains blocked on a Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation that preserves all three intended changes, followed by exact-head Rust Core Tests and Contract Validation on the integrated candidate, including macOS APFS setup/teardown and Windows secondary-volume mount tests.
+- Keep #67, #69 and #70 open/draft. No branch/PR closure, merge or branch deletion. Workspace writes, patch application and command execution remain disabled.
