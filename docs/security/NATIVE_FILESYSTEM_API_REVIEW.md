@@ -243,3 +243,15 @@ Reviewed current branch head `05ef674b88cb0440a95cf63f4e896e41f4cefe56`. The lat
 - Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/64#issuecomment-7587175549
 
 **Disposition:** scoped ABI-gate review complete with no new defect confirmed; keep PR #64 open/draft. Exact-head CI, independent Windows-native review and Git-enabled parent/resolved-tree reconciliation remain mandatory. No merge, close, rebase, retarget or branch deletion.
+
+
+## PR #64 exact-current-head review refresh — Windows x64 FFI ABI gate — 2026-12-11
+
+- Re-fetched PR #64 at current head `77fe80258e4df0d63667cdf8366959db5dd5fb06`; current Rust source blob is `09835f510d1a1f6432d3bf502b4c576c1541f541`. The three-file unique diff consists of the x64 ABI gate in `core/loco-core/src/windows_root_handle.rs` and related roadmap/review documentation.
+- Reconfirmed that the module explicitly fails compilation for non-x86_64 Windows targets. Compile-time assertions cover size, alignment and offsets for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`; the asserted values are internally consistent with the declared x64 `repr(C)` fields. No defect was confirmed in this scoped ABI-gate source delta.
+- Exact-head Rust Core Tests and Contract Validation: no runs or status contexts for `pull_request`, `push` or `workflow_dispatch`; exact-SHA Actions run listing also returned none. **Exact-head CI UNVERIFIED.** Historical green runs are not attributed to this head.
+- Formal review submissions: 0; inline review threads: 0; requested reviewers: none. The ABI assertions do not prove all Windows SDK variants, `NtCreateFile` desired/share/create parameter semantics, `IO_STATUS_BLOCK`/NTSTATUS behavior, `OBJ_DONT_REPARSE` supported runtime contract, or handle ownership/lifetime. The separate PR #117 C11 SDK-header probe provides complementary historical x64 SDK evidence on Windows Server 2022/2025, not independent approval of this PR's runtime semantics.
+- PR remains open/draft/non-mergeable. Declared-base comparison is 16 ahead / 0 behind with merge base equal to declared base; a stale parent branch-name comparison returned 404. Live parent PR #63 remains open/draft/non-mergeable at `e65ce2defce56328ac02446d67ad7b67d179b4b1`. Git-enabled ordered-parent, unique-commit and resolved-tree audit is still required before stack integration.
+- Windows support is explicitly x86_64 only; x86/ARM64 remain unsupported. Inherited Windows filesystem/volume integration gates and macOS F-10 same-volume retained-descriptor rename-out confinement remain unresolved.
+
+**Disposition:** scoped current-head review complete, no new source defect confirmed; keep PR #64 draft/open. Exact-head CI, independent Windows-native SDK/FFI review and parent-stack ancestry audit remain blockers. No source/PR/base/history change was made.
