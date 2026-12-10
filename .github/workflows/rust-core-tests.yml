@@ -266,21 +266,80 @@ jobs:
           workspace="$RUNNER_TEMP/loco-apfs-workspace"
           mountpoint="$workspace/mounted"
           image="$RUNNER_TEMP/loco-apfs-mount-test.sparseimage"
+          info_file="$RUNNER_TEMP/loco-apfs-hdiutil-info.plist"
+          mount_snapshot="$RUNNER_TEMP/loco-apfs-mount-snapshot.txt"
 
-          mount_output="$(mount)"
-          if printf '%s\n' "$mount_output" | grep -F " on $mountpoint (" >/dev/null; then
-            if ! sudo hdiutil detach -force "$mountpoint"; then
-              echo "hdiutil detach failed; preserving the sparse image for diagnostics" >&2
+          # Discover attachment by backing-image identity, not merely by mountpoint.
+          # hdiutil/Plist parse failures are unknown state and must block deletion.
+          attached_devices_for_image() {
+            hdiutil info -plist > "$info_file"
+            /usr/bin/python3 - "$image" "$info_file" <<'PY'
+          import os
+          import plistlib
+          import sys
+
+          image_path = os.path.realpath(sys.argv[1])
+          with open(sys.argv[2], "rb") as stream:
+              info = plistlib.load(stream)
+
+          matches = [
+              item for item in info.get("images", [])
+              if os.path.realpath(item.get("image-path", "")) == image_path
+          ]
+          devices = set()
+          for item in matches:
+              for entity in item.get("system-entities", []):
+                  device = entity.get("dev-entry")
+                  if device:
+                      devices.add(device)
+
+          if matches and not devices:
+              raise SystemExit("matching image entry has no device identity; attachment state is unknown")
+          for device in sorted(devices):
+              print(device)
+          PY
+          }
+
+          if [ -e "$image" ]; then
+            if ! devices="$(attached_devices_for_image)"; then
+              echo "Unable to determine APFS image attachment state; preserving image" >&2
+              hdiutil info || true
               mount || true
-              diskutil info "$mountpoint" || true
+              exit 1
+            fi
+
+            if [ -n "$devices" ]; then
+              while IFS= read -r device; do
+                [ -n "$device" ] || continue
+                if ! sudo hdiutil detach -force "$device"; then
+                  echo "Failed to detach attached APFS image device $device; preserving image" >&2
+                  hdiutil info || true
+                  mount || true
+                  exit 1
+                fi
+              done <<< "$devices"
+            fi
+
+            if ! devices_after="$(attached_devices_for_image)"; then
+              echo "Unable to verify APFS image detachment; preserving image" >&2
+              hdiutil info || true
+              mount || true
+              exit 1
+            fi
+            if [ -n "$devices_after" ]; then
+              echo "APFS image remains attached ($devices_after); preserving image" >&2
+              hdiutil info || true
+              mount || true
               exit 1
             fi
           fi
 
-          mount_output="$(mount)"
-          if printf '%s\n' "$mount_output" | grep -F " on $mountpoint (" >/dev/null; then
+          # Independently verify the expected mount path is gone before deleting
+          # any fixture paths. Attachment absence alone is not enough.
+          mount > "$mount_snapshot"
+          if grep -F " on $mountpoint (" "$mount_snapshot" >/dev/null; then
             echo "APFS volume remains mounted; preserving the sparse image and refusing cleanup" >&2
-            mount || true
+            cat "$mount_snapshot" >&2
             diskutil info "$mountpoint" || true
             exit 1
           fi
