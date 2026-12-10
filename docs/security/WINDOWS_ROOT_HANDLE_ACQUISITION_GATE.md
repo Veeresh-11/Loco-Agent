@@ -148,3 +148,15 @@ This closes the design ambiguity only. It does not implement the resolver or nat
 - The specification continues to require a retained volume-GUID root, handle-bound NTFS-only admission via `GetVolumeInformationByHandleW`, component-wise handle-relative traversal, post-open reparse and volume checks, explicit rejection of a selected mounted-folder root, bounded final-file capture, and no path fallback.
 - No exact-head workflow run is expected for this documentation-only PR; none was returned. No formal review submission or inline thread is present. Existing comments/review records are author-associated, not independent approval.
 - Disposition: the two previous design ambiguities are resolved at specification level only. PR #51 remains draft/open; the implementation proof and independent Windows-native review remain in descendant PRs #52/#53. No merge, close, or branch deletion.
+
+
+## Exact-current-head refresh — PR #51 trusted Windows root gate — 2026-12-10
+
+- Re-fetched PR #51 at current head `b9f203a8377d8842848edb5df855af40e6d273b7`. Compared with prior reviewed head `25fad5b61eea19113c4e2f11b216765024cf07ad`, the only unique delta is this eight-line documentation review note; no design requirement, source, workflow or build file changed.
+- Re-reviewed the full 150-line gate. It explicitly requires a retained volume-GUID root handle; handle-bound NTFS-only admission via `GetVolumeInformationByHandleW`; one-component handle-relative traversal with pinned parent handles; post-open reparse and volume identity checks; rejection of a selected workspace that is itself a mounted-folder root; bounded read/capture requirements; and no path-based fallback.
+- The two previously identified specification gaps remain resolved at the design level: filesystem admission is bound to the retained handle and the selected-mounted-root policy is reject/fail-closed. The resolver and native implementation still need to demonstrate these requirements; the design document is not proof that they work.
+- Exact-head `pull_request`, `push`, and `workflow_dispatch` lookups returned no runs; combined status has no contexts. This is documentation-only; no runtime CI claim is made.
+- Live base `security/linux-root-handle-acquisition` is `03c07d372193a38c5e40d34bb00da791fb52897b`; compare is **6 ahead / 0 behind**, merge base equals the base. GitHub PR metadata currently reports mergeable=true, but the PR remains draft/open. This REST result does not replace a Git-enabled resolved-tree audit.
+- Formal reviews: 0; inline review threads: 0. Author-associated discussion comments exist; independent Windows-native review is still absent.
+
+**Disposition:** exact-current-head design review complete; no new defect in this documentation-only delta. Keep PR #51 design-only and draft/open. Descendant implementation proof, selected-mounted-root adversarial test, native SDK/FFI validation and independent security review remain required. No merge, close, rebase, retarget, force update or branch deletion.
