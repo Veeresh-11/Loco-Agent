@@ -210,3 +210,10 @@ The test covers the hosted runner's NTFS behavior only. It does not expand the a
 - Formal review submissions: 0; inline threads: 0; independent Windows SDK/FFI review absent.
 
 **Disposition:** scoped review complete. The descendant mount-boundary fixture and static teardown are present, but selected-mounted-root coverage, handle-bound NTFS admission, exact-head CI, ancestry/resolved-tree audit and independent native review remain blockers. Keep PR #70 draft/open; no merge, close, rebase, retarget, force update or branch deletion.
+
+## Selected mounted-folder workspace-root regression test — 2026-12-10
+
+- Added a separate ignored native test, `rejects_selected_secondary_ntfs_mountpoint_as_workspace_root`, using the existing real secondary NTFS VHDX fixture. It resolves the mounted-folder path to its volume mount point, asserts that the selected root has an empty workspace-relative suffix, confirms the NTFS volume root is independently admissible, and requires `WindowsWorkspaceSnapshotAdapter::new` to reject the selected mounted-folder root with `InvalidComponent` rather than silently treating the mount alias as the volume root.
+- Added a dedicated Windows workflow step to invoke this ignored test separately from `rejects_real_secondary_ntfs_volume_mountpoint`; the existing descendant cross-volume traversal test remains unchanged.
+- Source commit: `136b271b4fc1acd18f04f3a80984ed73b9b25ecb`; workflow commit: `e2717843146fd3a65bd667e592de2a9b4472d7d7`. Windows execution and exact-head Rust Core Tests / Contract Validation are pending; no runtime pass is claimed.
+- This addresses the missing selected-root test case only. It does not integrate PR #67's handle-bound `GetVolumeInformationByHandleW` NTFS admission, resolve PR #69/#70 divergent ancestry, or replace independent Windows SDK/FFI/security review.
