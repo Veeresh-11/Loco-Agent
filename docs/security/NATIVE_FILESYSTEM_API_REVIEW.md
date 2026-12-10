@@ -174,3 +174,15 @@ Reviewed PR #69 current head `73541ba0c9f9a5e871924198d4d78f8f750aa6de`, includi
 - This separate-volume test does not prove firmlink semantics or same-volume rename-out confinement. **Critical F-10 remains unresolved:** a retained descriptor plus `O_NOFOLLOW`/same-device checks does not by itself establish continued ancestry beneath the root after a same-volume rename. Keep security-sensitive macOS capture unavailable until a race-resistant guarantee is demonstrated or the capability is disabled.
 
 **Disposition:** scoped source review complete with no new direct defect confirmed; exact-head CI, parent ancestry/resolved-tree audit, F-10 remediation and independent native review remain blockers. PR #69 stays draft/open. No merge, close, rebase, force update or branch deletion.
+
+## PR #69 exact-current-head review refresh — nested APFS mount fixture — 2026-12-10
+
+- Re-fetched PR #69 at docs-inclusive head `798e69ef2a0b6749a51d0b4296c03a8f88094cb8`; reviewed all four changed paths, workflow blob `cb43e701cafefbd9d6c02c2cdf14a82e0664d3c2` and macOS adapter blob `8fc1b2e6476462360db92f3bc02b69381fa6c0b8`.
+- The workflow creates/mounts a distinct APFS sparse-image volume under the workspace and explicitly runs the ignored native test. The test verifies both roots report APFS, their device IDs differ, writes a mounted-volume sentinel, and requires workspace-relative capture to fail closed.
+- Teardown uses strict shell mode, inspects mount state, checks detach status, emits diagnostics and preserves the image on failure, confirms the mount is absent before deleting the mountpoint/workspace/image, and verifies image removal. No new direct defect was confirmed in the scoped fixture/cleanup code.
+- Exact-head Rust Core Tests and Contract Validation returned no runs for `pull_request`, `push` or `workflow_dispatch`. **Exact-head CI is UNVERIFIED**.
+- Live PR #68 parent head `2ad4feafbd5f1b1bce16ee3a0880f77110c5058e`; compare #68 -> #69 **14 ahead / 9 behind**, diverged at `b15e48ec836b7713e90d461f00d2010544265d44`. PR #69 declares stale base `b15e48...` and is non-mergeable; Git-enabled ordered-parent/unique-commit/resolved-tree audit required.
+- **Critical F-10 remains unresolved:** this is a distinct-volume mount test. It does not test a same-volume rename-out of an already-open intermediate directory. The current stress test swaps a pathname to an outside symlink, not the already-open directory itself. Require pause-after-open/rename-out/resume regression plus race-resistant confinement, or keep macOS security-sensitive capture disabled.
+- Formal reviews: 0; inline threads: 0; independent macOS-native review absent. Firmlink and broader APFS mount behavior remain unvalidated.
+- Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/69#issuecomment-7587576750.
+- **Disposition:** keep PR #69 open/draft; exact-head CI, ancestry reconciliation, F-10 and independent review remain blockers. No merge/close/rebase/retarget/cherry-pick/force-update/branch deletion.
