@@ -208,3 +208,11 @@ The test covers the hosted runner's NTFS behavior only. It does not expand the a
 - Live PR #70 parent head `6538eae7a63314a3a1f6665a34966193e1aaf170`; compare #70 -> #71 **8 ahead / 16 behind**, diverged at `f07175b81f7e6c0526f08c829adb18b6db22dc43`. PR #71 declares stale base and is non-mergeable. Git-enabled ordered-parent/unique-commit/resolved-tree audit required.
 - Formal reviews: 0; inline threads: 0; independent Linux-native review absent. Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/71#issuecomment-7587612637.
 - **Disposition:** keep PR #71 open/draft. Linux bind-mount source/test scoped review complete; exact-head CI, inherited macOS teardown remediation, ancestry audit and independent Linux review remain blockers. No merge/close/rebase/retarget/cherry-pick/force-update/branch deletion.
+
+## PR #71 macOS fixture cleanup remediation — 2026-12-10
+
+- Found the inherited APFS teardown still used `set +e`, unchecked `hdiutil detach`, best-effort removal and unconditional `exit 0`, despite PR #69 having a strict fix.
+- Ported PR #69's strict cleanup into PR #71 workflow commit `ed9a3d208b914f6c6a15396ad3538b312af85c4c`: strict shell mode, checked detach, diagnostics and image preservation on failure, post-detach mount absence check, then guarded mountpoint/workspace/image removal with image absence verification.
+- Re-fetched workflow blob `bb50f40b2c474c51510ec491b9b2445410643d01`; APFS cleanup contains no `set +e` or unconditional `exit 0`. Linux bind and Windows cleanup steps remain unchanged.
+- Exact-head Rust Core Tests and Contract Validation are absent for this commit. **Source remediation verified; runtime CI pending.**
+- Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/71#issuecomment-7587677354.
