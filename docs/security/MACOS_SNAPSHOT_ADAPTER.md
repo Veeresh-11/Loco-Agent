@@ -275,3 +275,29 @@ XNU's `attrlist_build_path` routes this attribute through `build_path(..., BUILD
 PR #103 consumes the attribute before each descendant `openat`, compares the returned path to the parent's firmlink-free path plus the child name, and returns `FirmlinkBoundary` on mismatch. It then cross-checks the opened descriptor with `F_GETPATH_NOFIRMLINK` and retains the `f_fsid`/handle-relative checks. The macOS regression tests verify pre-open denial, ordinary-directory acceptance, a workspace rooted beneath `/Users`, malformed-record rejection, and concurrent queries without shared directory offsets.
 
 This is a pre-open metadata/path query: it does not acquire the target file descriptor or read target content. The kernel still resolves the requested directory entry and reconstructs its vnode path; the claim is not that the kernel performs zero namei/vnode traversal.
+
+
+### Current-head branch review — PR #102 / `investigate/macos-fcntl-nofirmlink` — 2026-12-10
+
+#### Reviewed scope and ancestry
+
+- Current branch/PR head: `cdaf70e0fa835f8df61ae13148721f782bcbe779`; PR #102 remains open/draft. Changed files: `.github/workflows/rust-core-tests.yml`, this security document, `scripts/macos-fcntl-sandbox-probe.c`, and `scripts/macos-firmlink-record-probe.c`.
+- The current head is one documentation-only commit beyond `e099f047cc37bdcbe19475c5358aef55d12fc737`; the PR contains 42 commits relative to its recorded base/merge base `c212b45a15053482473fb8c2e34e6dc5ecb3b3b6`.
+- Live base branch `investigate/macos-stat-firmlink-flags` has advanced to `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2`. Comparing the live base to this PR head is 42 ahead / 41 behind, diverged at the recorded merge base. The PR's base SHA is stale; Git-enabled resolved-tree reconciliation remains required.
+
+#### Static review findings
+
+- Reviewed the command-specific Seatbelt probe, the `F_GETPATH`/`F_GETPATH_NOFIRMLINK` descriptor-path and rename/concurrency experiments, and the extended `ATTR_CMNEXT_NOFIRMLINKPATH`/`getattrlistat` record parsing and workflow invocation.
+- The diagnostic correctly distinguishes command 102 from `F_GETPATH`: the sandbox profile denies `system-fcntl` then allows only `F_GETPATH`; the helper treats `EPERM`/`EACCES` for command 102 as the expected restricted-profile outcome. This proves the test profile can deny the command; it does not establish the policy of every VS Code host or production deployment.
+- The extended-path probes validate returned-attribute masks, record lengths, attribute-reference bounds, maximum path length and NUL termination, and compare mapped firmlink entries with ordinary-directory controls. The evidence supports a pre-open metadata/path observation on the tested macOS runner, not a retained ancestry capability or atomic authorization primitive.
+- **Test-harness hardening finding:** in `probe_extended_nofirmlink_path_at` (and the corresponding bulk-record path parser), the `attrreference_t` target is checked for nonnegative/in-record bounds and NUL termination, but the parser does not require the payload start to be at or after the end of the `attrreference_t` itself. A malformed offset could point back into the record header/metadata and still pass if the selected bytes happen to be NUL-terminated. Add an explicit lower bound (`path_start >= offset + sizeof(path_ref)`) before accepting the record; apply the equivalent bound to the bulk parser. This is a diagnostic parser robustness issue, not a finding in the production Rust adapter.
+- **Diagnostic assertion limitation:** the concurrent rename test accepts any returned path ending in `/left` or `/right`; it does not assert the expected temporary parent path. Strengthen it to compare the complete expected parent plus leaf so an unrelated path with the same suffix cannot satisfy the test. The two fcntl calls are separate observations and must not be described as an atomic pair.
+- The PR is diagnostic-only: it does not itself wire the path attribute into the production snapshot adapter. PR #103/#104 are separate implementation work and must be reviewed independently. Do not promote path-string prefix checks to the authorization boundary; retain handle-relative opens and post-open volume/identity checks.
+
+#### Exact-head validation and review state
+
+- Rust Core Tests run [#45343331492](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45343331492) checked out exact head `cdaf70e0fa835f8df61ae13148721f782bcbe779` and passed Ubuntu, Windows and macOS jobs. The macOS job compiled and ran the native probes, passed the explicit command-specific Seatbelt test, and completed the nested APFS mount fixture and cleanup.
+- No exact-head TypeScript CI or Contract Validation run was returned for this documentation-inclusive head. Earlier successful runs in the PR body are historical and do not replace missing current-head checks.
+- Formal PR reviews: 0; inline review threads: 0. One PR conversation comment exists, but it is not an independent approval.
+
+**Disposition:** scoped static review is complete with two diagnostic-harness hardening recommendations. PR #102 remains draft/open and not security acceptance. Before integration, fix the malformed-attribute offset lower-bound check, tighten the concurrent-path assertion, reconcile the advanced base with a Git-enabled resolved-tree audit, run all applicable exact-head workflows, and obtain independent macOS-native security review. Keep firmlink-sensitive capture disabled unless the separate production adapter enforces the pre-open signal and retains fail-closed handle-relative checks.
