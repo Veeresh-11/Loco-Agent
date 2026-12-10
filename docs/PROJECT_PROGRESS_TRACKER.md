@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `961179883cb50a208605a6d31b306714c61b18bd` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-10. |
+| `docs/project-progress-tracker` | `6fe9e890fd71224a2a79e19bef23cb87e39eb096` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-10. |
 
 **Last reconciled:** 2026-12-09  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -4620,7 +4620,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `docs/macos-volume-boundary-validation` | `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` | Exact-head three-document review refreshed; cross-volume `f_fsid` claims match PR #77 source; PR #78 CI absent; independent native review and same-volume firmlink limitation remain |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
-| `docs/project-progress-tracker` | `961179883cb50a208605a6d31b306714c61b18bd` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-10. |
+| `docs/project-progress-tracker` | `6fe9e890fd71224a2a79e19bef23cb87e39eb096` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-10. |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | Pending: refresh exact-head review; live head advanced; exact-head delta review pending |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
