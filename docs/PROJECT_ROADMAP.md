@@ -3202,3 +3202,8 @@ The review/status commits advanced the PR heads after the code/design review:
 - Compare PR #201 to current PR #200 head `b2d70395...`: diverged 54 ahead / 6 behind at common base `8da3301325bb7617a3eda54773aa29610137fea7`. PR #201 compares 366 ahead / 0 behind PR #190 and 125 ahead / 0 behind PR #193; it is 138 ahead / 0 behind its declared base. This is not a substitute for Git-enabled unique-commit, ordered-parent and resolved-tree review.
 - Updated tracker branch commit: `41d1b23b435b75b35f3e3d60415044a8e6e8d288`, blob `f3049c5fdbebeef9c449316ba0d3d3fc6cc285f2`.
 - PR #201 remains draft/open. Keep both PR #200 and #201 unmerged until the final Rust job, independent security review, and three-parent tree/ancestry audit are complete.
+
+### PR #172 latest tracker-branch ancestry refresh — 2026-12-10
+- Current PR #172 head `41d1b23b435b75b35f3e3d60415044a8e6e8d288`; current main `fe7538d2f877dd9cce22d559bf457fa8d3847f02`.
+- Live compare: **430 ahead / 134 behind**, diverged at `b402ac9f9c846418112f25f26225f355c236354b`; GitHub reports mergeable=false. This supersedes the earlier 426/130 and 425/130 snapshots.
+- Follow-up review comment #7585768932 records the current ancestry and reiterates the unresolved canonical tracker-path migration. PR #172 remains open/non-draft; do not merge or rebase before the single-source decision and Git-enabled unique-commit/resolved-tree audit.
