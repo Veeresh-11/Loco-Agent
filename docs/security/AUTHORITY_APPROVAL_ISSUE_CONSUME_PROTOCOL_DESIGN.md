@@ -444,3 +444,21 @@ A current-head review of the TypeScript child-response path found a lifecycle ga
 - Exact-head workflow lookup currently returns no runs. Run TypeScript CI, Rust Core Tests and Contract Validation on this exact head; prior green results do not cover the new fail-stop correction.
 - This correction closes the no-pending unsolicited-frame process-retention gap only. It does not reconcile PR #190's post-SQLite-lock time sampling or PR #193's pre-acquisition snapshot freshness into the resolved tree.
 - Keep PR #200 draft/open pending exact-head CI, #190/#193 integration, full resolved-tree review and independent security approval. This is a scoped author-associated review/fix, not independent approval.
+
+## Current-head lifecycle review and TypeScript restart serialization — 2026-12-10
+
+### Rust-owned registration lifecycle review
+- Reviewed the integrated v2.1 handler, `WorkspaceRegistry`, `ApprovalStore` registration-scoped methods and subprocess tests at integration source head `e86fc8d1ab453d74fe550c419acc86a1aee5c327` (the six relevant Rust source/test blobs are unchanged on the later integration branch head).
+- Confirmed the registry mints a process-local registration identity independently of the opaque wire handle and never accepts that identity from IPC. v2.1 issue/consume resolve the live registration identity from the current handle; the store persists only its digest and checks it on consume.
+- Confirmed revoke invalidates registration-bound challenges before removing the adapter; storage failure retains the adapter. EOF and graceful shutdown invoke registration-bound challenge cleanup before dropping the registry/store.
+- Existing subprocess/store tests cover same-root re-registration, old-generation challenge rejection, revocation, legacy-consumer separation, EOF cleanup, graceful shutdown and storage-delete rollback. No new defect was established in this scoped Rust lifecycle review.
+- Separate known gate remains: `ApprovalStore::issue_inner` and `consume_inner` sample wall/monotonic time before acquiring SQLite `BEGIN IMMEDIATE`. Lock wait is therefore not included in freshness/TTL sampling. The PR #201 post-lock clock correction is not present in this integration tree and must be reconciled before treating the approval freshness path as accepted.
+
+### TypeScript fail-stop/restart race — finding and correction
+- Current-head review found that the unsolicited-response `fail()` correction still allowed `start()` to spawn a replacement while the old child was asynchronously terminating: `terminate()` cleared `this.child` before awaiting exit, and `start()` did not await an in-progress termination.
+- Source commit `a4ebc1b370e22b9685d2271692ff9b23b4b68227` adds a shared termination promise; `start()` awaits it before spawning and rechecks after restart backoff. If the old child remains alive after the SIGKILL grace period, restart is permanently blocked.
+- Test commit `bdda73544adf9730668836276d50b033e155b1a0` adds a delayed-exit child regression proving a replacement is not spawned until the old child exits. Follow-up test corrections: newline framing `853e752d65153f76b51ccb3cac7abae57a59278c`; await the asynchronous fail-stop task in the original unsolicited-frame test `598c082e90e2c3e799e92bd3ae9885fb823d70e6`.
+- TypeScript CI #48543042727 failed on the initial test frame escaping; TypeScript CI #48543127523 on `853e752...` failed the old immediate-kill assertion. Both failures were test timing/fixture issues; they are corrected in `598c082...`, but fresh TypeScript CI for that exact source/test head is not yet visible. Do not claim a TypeScript pass.
+- Rust Core Tests #48242667210 (9/9) and Contract Validation #48242667031 passed at `e86fc8d...`; the relevant Rust files remain blob-identical. These runs do not validate the later TypeScript changes.
+
+**Disposition:** scoped Rust lifecycle review complete with the separate freshness gate retained; TypeScript restart race remediation committed, CI pending. Keep PR #200 open/draft pending fresh TypeScript CI, full three-parent resolved-tree review, PR #190/#193/#201 freshness integration, and independent security approval. No privileged operation is enabled.
