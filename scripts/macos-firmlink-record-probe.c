@@ -1,4 +1,5 @@
 #include <sys/attr.h>
+#include <sys/mount.h>
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <stdint.h>
@@ -74,6 +75,17 @@ static void dump_record(const unsigned char *record, size_t record_len) {
         offset += sizeof(name_ref);
     }
 
+    fsid_t entry_fsid = {{0, 0}};
+    int has_fsid = (returned.commonattr & ATTR_CMN_FSID) != 0;
+    if (has_fsid) {
+        if (offset + sizeof(entry_fsid) > record_len) {
+            fprintf(stderr, "truncated ATTR_CMN_FSID\\n");
+            exit(2);
+        }
+        memcpy(&entry_fsid, record + offset, sizeof(entry_fsid));
+        offset += sizeof(entry_fsid);
+    }
+
     uint32_t flags = 0;
     int has_flags = (returned.commonattr & ATTR_CMN_FLAGS) != 0;
     size_t flags_offset = offset;
@@ -89,6 +101,11 @@ static void dump_record(const unsigned char *record, size_t record_len) {
         strcmp(name, "Library") == 0 || strcmp(name, "System") == 0) {
         printf("entry=%s record_len=%u returned_common=0x%08x error=%u ",
                name, declared_len, returned.commonattr, entry_error);
+        if (has_fsid) {
+            printf("fsid=(%d,%d) ", entry_fsid.val[0], entry_fsid.val[1]);
+        } else {
+            printf("fsid=NOT_RETURNED ");
+        }
         if (has_flags) {
             printf("flags=0x%08x flags_offset=%zu ", flags, flags_offset);
         } else {
@@ -104,73 +121,91 @@ static void dump_record(const unsigned char *record, size_t record_len) {
 }
 
 
+static void print_identity_result(const char *api, const char *path,
+                                    const unsigned char *buffer, size_t capacity) {
+    uint32_t length = 0;
+    attribute_set_t returned;
+    if (capacity < sizeof(length) + sizeof(returned)) {
+        printf("%s path=%s malformed_capacity=%zu\\n", api, path, capacity);
+        return;
+    }
+    memcpy(&length, buffer, sizeof(length));
+    if (length < sizeof(length) + sizeof(returned) || length > capacity) {
+        printf("%s path=%s malformed_length=%u\\n", api, path, length);
+        return;
+    }
+    memcpy(&returned, buffer + sizeof(length), sizeof(returned));
+    size_t offset = sizeof(length) + sizeof(returned);
+    fsid_t fsid = {{0, 0}};
+    uint32_t flags = 0;
+    int has_fsid = (returned.commonattr & ATTR_CMN_FSID) != 0;
+    int has_flags = (returned.commonattr & ATTR_CMN_FLAGS) != 0;
+    if (has_fsid) {
+        if (offset + sizeof(fsid) > length) {
+            printf("%s path=%s fsid=TRUNCATED returned=0x%08x\\n",
+                   api, path, returned.commonattr);
+            return;
+        }
+        memcpy(&fsid, buffer + offset, sizeof(fsid));
+        offset += sizeof(fsid);
+    }
+    if (has_flags) {
+        if (offset + sizeof(flags) > length) {
+            printf("%s path=%s flags=TRUNCATED returned=0x%08x\\n",
+                   api, path, returned.commonattr);
+            return;
+        }
+        memcpy(&flags, buffer + offset, sizeof(flags));
+    }
+    printf("%s path=%s fsid=", api, path);
+    if (has_fsid) {
+        printf("(%d,%d)", fsid.val[0], fsid.val[1]);
+    } else {
+        printf("NOT_RETURNED");
+    }
+    printf(" flags=");
+    if (has_flags) {
+        printf("0x%08x", flags);
+    } else {
+        printf("NOT_RETURNED");
+    }
+    printf(" returned=0x%08x\\n", returned.commonattr);
+}
+
 static void print_path_api_flags(int rootfd, const char *path) {
     struct attrlist attrs;
     memset(&attrs, 0, sizeof(attrs));
     attrs.bitmapcount = ATTR_BIT_MAP_COUNT;
-    attrs.commonattr = ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_FLAGS;
+    attrs.commonattr = ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_FSID | ATTR_CMN_FLAGS;
 
     unsigned char buffer[256] __attribute__((aligned(8)));
     int result = getattrlistat(rootfd, path, &attrs, buffer, sizeof(buffer),
                                FSOPT_NOFOLLOW_ANY | FSOPT_RESOLVE_BENEATH);
     if (result != 0) {
-        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\n",
+        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\\n",
                path, errno);
-        return;
+    } else {
+        print_identity_result("getattrlistat", path, buffer, sizeof(buffer));
     }
-
-    uint32_t length = 0;
-    attribute_set_t returned;
-    memcpy(&length, buffer, sizeof(length));
-    if (length < sizeof(length) + sizeof(returned) ||
-        length > sizeof(buffer)) {
-        printf("getattrlistat path=%s malformed_length=%u\n", path, length);
-        return;
-    }
-    memcpy(&returned, buffer + sizeof(length), sizeof(returned));
-    if ((returned.commonattr & ATTR_CMN_FLAGS) == 0 ||
-        length < sizeof(length) + sizeof(returned) + sizeof(uint32_t)) {
-        printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n",
-               path, returned.commonattr);
-        return;
-    }
-    uint32_t flags = 0;
-    memcpy(&flags, buffer + sizeof(length) + sizeof(returned), sizeof(flags));
-    printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
-           path, flags, returned.commonattr);
 
     int childfd = openat(rootfd, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (childfd < 0) {
-        printf("openat path=%s O_NOFOLLOW error=%d\n", path, errno);
+        printf("openat path=%s O_NOFOLLOW error=%d\\n", path, errno);
         return;
     }
     memset(&attrs, 0, sizeof(attrs));
     attrs.bitmapcount = ATTR_BIT_MAP_COUNT;
-    attrs.commonattr = ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_FLAGS;
+    attrs.commonattr = ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_FSID | ATTR_CMN_FLAGS;
     memset(buffer, 0, sizeof(buffer));
     result = fgetattrlist(childfd, &attrs, buffer, sizeof(buffer), 0);
     if (result != 0) {
-        printf("fgetattrlist path=%s error=%d\n", path, errno);
+        printf("fgetattrlist path=%s error=%d\\n", path, errno);
     } else {
-        memcpy(&length, buffer, sizeof(length));
-        if (length >= sizeof(length) + sizeof(returned) &&
-            length <= sizeof(buffer)) {
-            memcpy(&returned, buffer + sizeof(length), sizeof(returned));
-            if ((returned.commonattr & ATTR_CMN_FLAGS) == 0 ||
-                length < sizeof(length) + sizeof(returned) + sizeof(uint32_t)) {
-                printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x length=%u\n",
-                       path, returned.commonattr, length);
-            } else {
-                memcpy(&flags, buffer + sizeof(length) + sizeof(returned), sizeof(flags));
-                printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n",
-                       path, flags, returned.commonattr);
-            }
-        } else {
-            printf("fgetattrlist path=%s malformed_length=%u\n", path, length);
-        }
+        print_identity_result("fgetattrlist", path, buffer, sizeof(buffer));
     }
     close(childfd);
 }
+
 
 int main(void) {
     if (!record_frame_self_test()) {
@@ -189,6 +224,14 @@ int main(void) {
         perror("open(/)");
         return 1;
     }
+
+    struct statfs parent_stat;
+    if (fstatfs(dirfd, &parent_stat) != 0) {
+        perror("fstatfs(/)");
+        close(dirfd);
+        return 1;
+    }
+    printf("parent=/ fsid=(%d,%d)\\n", parent_stat.f_fsid.val[0], parent_stat.f_fsid.val[1]);
 
     unsigned char buffer[64 * 1024] __attribute__((aligned(8)));
     for (;;) {
