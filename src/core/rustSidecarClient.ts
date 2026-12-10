@@ -464,7 +464,6 @@ export class RustSidecarClient implements vscodeDisposable {
 
     // Publish the shared promise before signaling the child. Exit handlers may
     // re-enter fail()/terminate(); start() must await this same completion.
-    let tracked: Promise<void>;
     const task = Promise.resolve().then(async () => {
       if (!child || child.exitCode !== null || child.signalCode !== null) return;
       const exited = new Promise<void>(resolve => child.once('exit', () => resolve()));
@@ -481,7 +480,7 @@ export class RustSidecarClient implements vscodeDisposable {
     }).catch(() => {
       this.terminationFailed = true;
     });
-    tracked = task.finally(() => {
+    const tracked = task.finally(() => {
       if (this.termination === tracked) this.termination = undefined;
     });
     this.termination = tracked;
