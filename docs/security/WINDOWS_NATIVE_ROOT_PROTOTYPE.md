@@ -647,3 +647,41 @@ The subsequent final verification read returned `mergeable=false` / `mergeable_s
 - Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/53#issuecomment-7587135340
 
 **Disposition:** keep PR #53 open/draft, test-only and fail-closed. Do not merge, rebase, retarget, force-update, close or delete the branch, and do not enable Windows capture. Remaining gates: authorized exact-head Rust/Contract CI including both Windows VHDX tests and cleanup; Git-enabled parent/resolved-tree audit; authoritative or explicitly accepted Windows API support scope; independent Windows-native security review.
+
+
+## Current-head coding review refresh — PR #53 (2026-12-10)
+
+Reviewed the live bounded Windows snapshot implementation and workflow from PR #53.
+
+### Scope reviewed
+
+- `core/loco-core/src/windows_root_handle.rs` (source blob `8f2036c0ced772d4748ea3ab7869d301dd8364d5`)
+- `.github/workflows/rust-core-tests.yml` (workflow blob `c2be67e7d5bfca73076071cfda4b4b96bbc875af`)
+- Existing PR #53 review/discussion state and parent/main comparison.
+
+### Controls present in reviewed source
+
+- Windows x86_64-only compile gate and local ABI layout assertions.
+- Handle-bound NTFS-only filesystem admission and retained directory handles.
+- Full 128-bit `FILE_ID_INFO` identity; all-zero and all-0xFF sentinel IDs are rejected.
+- Handle-relative directory and final-file opens; `OBJ_DONT_REPARSE` plus post-open checks.
+- NTSTATUS, IOSB status and `FILE_OPENED` disposition validation.
+- Regular-file, reparse-point and hard-link rejection.
+- Request/global bounded cap+1 reads, exact length checks and snapshot payload validation.
+- Before/after metadata comparison. This detects some mutations but is not an atomic filesystem snapshot guarantee.
+
+### Workflow review
+
+The Windows job creates a real secondary NTFS VHDX, executes selected-mounted-root and cross-volume mount tests, uses a fail-closed mount-state classifier, verifies detach and authoritative post-detach absence, then removes the workspace/VHDX/script. Negative classifier cases include command failure, unrecognized output and stderr. This is static review only; no execution on the current PR head is proven.
+
+### Validation and integration state
+
+- PR #53 current source head: `1fdc3c26925e151b8ed7b8d3aa827b2a1ddad0cd`; current source/workflow blobs listed above.
+- Exact-head workflow lookup returned no Rust Core Tests or Contract Validation runs; combined commit status has no contexts. **Exact-head CI unverified**.
+- Parent compare (PR #52 branch -> PR #53): 64 ahead / 25 behind, diverged at `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`. Main compare: 190 ahead / 146 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. A Git-enabled ordered-parent/unique-commit/resolved-tree audit remains necessary.
+- Formal review submissions: 0; inline threads: 0. Independent Windows-native ABI/FFI review is absent.
+- Public support scope for user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` remains an acceptance gate. Empirical CI behavior does not establish a universal supported contract.
+
+### Findings and disposition
+
+No new direct source defect was confirmed in this bounded static review. Keep PR #53 open/draft and Windows snapshot capture disabled until exact-head CI, ancestry reconciliation, accepted Windows API support scope and independent Windows-native review pass. Do not merge, rebase, close or delete the branch based on this review.
