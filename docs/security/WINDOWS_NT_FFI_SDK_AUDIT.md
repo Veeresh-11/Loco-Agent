@@ -97,3 +97,16 @@ This is evidence for the two listed hosted Windows Server builds and their NTFS 
 ## Review disposition
 
 The static x64 layout comparison found no field-size or offset mismatch in the declarations listed above. This is not independent approval. Keep the Windows FFI and workspace snapshot PR stack draft until the `OBJ_DONT_REPARSE` user-mode contract discrepancy, expanded Windows version matrix, and independent native security review are resolved.
+
+
+## Exact-current-head branch review — docs/windows-nt-ffi-sdk-audit — 2026-12-10
+
+- Live branch head: `2c878152d06301f5cd84ab0d14083bf04d3f3e09`; parent: `7bedd849380b1dab457310db5aad47187b8129c3`. The one-commit unique delta changes only `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` by one line, updating the Windows Server 2022/2025 evidence statement. No Rust source, workflow or build file changed.
+- Re-read this complete ABI audit and the Windows source at the branch head. The source blob is `842d53dadc146c32dd9462a0cc24ca15770bc605`; it is byte-identical to the source blob at CI-tested commit `4848f5affe1c2a0e6871b9f6f69ce47fae379ab5`. The static x64 layout assertions cover `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `FILETIME`, `BY_HANDLE_FILE_INFORMATION`, `FILE_ID_INFO`, and `IO_STATUS_BLOCK`; the module compile-gates non-x86_64 Windows targets.
+- Reconfirmed the audit correctly distinguishes static layout comparison from SDK-header compilation and runtime proof. It preserves the material `OBJ_DONT_REPARSE` mismatch: the general `OBJECT_ATTRIBUTES` page defines the flag, while the user-mode `NtCreateFile` page lists narrower Attributes wording. The two hosted Windows Server builds are evidence for those tested configurations only; they do not resolve the published contract mismatch across Windows releases.
+- The recorded Rust Core Tests run #45354176701 is a successful pull-request run at commit `4848f5a...`; its source blob exactly matches current branch source blob `842d53d...`. Jobs passed on Ubuntu, macOS 15/26 (arm64 and Intel) and Windows Server 2022/2025; the Windows jobs ran core tests and the real secondary NTFS VHDX fixture/teardown. This is source-blob-matched historical evidence, not a workflow run on the documentation-only branch head.
+- No current-head `pull_request`, `push`, or `workflow_dispatch` run is associated with branch head `2c87815...`; the only unique delta is documentation-only, so no new code CI is expected. There is no associated open PR.
+- Compare to immediate parent commit `7bedd849...`: 1 ahead / 0 behind, merge base equals parent. Compare to main: 411 ahead / 146 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. This large stack comparison is not a resolved-tree audit.
+- No PR review submissions/threads apply because no PR is associated. Independent Windows SDK/FFI review remains absent.
+
+**Disposition:** scoped documentation/source-evidence review complete; no defect in the one-line docs delta or static layout record was confirmed. Keep the `OBJ_DONT_REPARSE` contract mismatch, zero FILE_ID_INFO identifier policy, SDK-header verification, supported Windows version/filesystem scope, and independent native review explicitly open. Do not treat this branch as Windows security acceptance or merge readiness.
