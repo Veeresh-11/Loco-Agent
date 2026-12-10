@@ -1,4 +1,4 @@
-| `docs/project-progress-tracker` | `e90810104db01e034e7b369df63353cb1fc376e6` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-11. |
+| `docs/project-progress-tracker` | `a3e35b4850a3a1feb90b16783a3dc220fc9357cf` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-11. |
 
 **Last reconciled:** 2026-12-09  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -11844,7 +11844,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 - Exact-head workflow lookups for `pull_request`, `push`, and `workflow_dispatch` at `59e9377...` returned no runs; combined status has zero contexts. **Exact-head Rust Core Tests and Contract Validation are UNVERIFIED**; no Windows-native execution is claimed. Formal review submissions: 0; inline review threads: 0; independent Windows SDK/FFI approval absent.
 - Live PR #65 head is `c338ad1c37d115a7d928e0df1e9cc4ea2a65e14b`; compare #65 -> #66 is **23 ahead / 12 behind**, diverged at `6b101dee9dcad77d048812c2311b4970c15f5030`. PR #66 declared base remains the stale `6b101dee...`; GitHub reports non-mergeable. This aggregate comparison is not a safe rebase or resolved-tree proof.
 - Downstream PR #67 head `85d3048f8f4bda596aef31d4a86d027718cb42ae` compares **27 ahead / 16 behind** against #66; PR #70 head `e505774d938757ba4d9bc3a426ac274dc8e40803` compares **50 ahead / 16 behind**. Both share merge base `f79c1c381ce0ac2657373b0ad7927c103bd885be` with #66 and remain divergent. Their handle-bound NTFS allowlist and real secondary-volume mountpoint work are not integrated into #66's resolved tree. A Git-enabled ordered-parent, unique-commit and resolved-tree audit is mandatory before ancestry repair or integration.
-- Re-fetched all three branch API pages: **203 records / 203 unique names**; branch `security/windows-file-id-info` resolves to `59e9377...`. The canonical Coding Review table retains 203 unique branch rows. **All branches reviewed: NO.** The register is an inventory; other exact-current-head reviews, inherited findings, applicable CI, ancestry and independent approvals remain outstanding.
+- Re-fetched all three branch API pages: **203 records / 203 unique names**; branch `security/windows-file-id-info` resolves to `7ea1f25...`. The canonical Coding Review table retains 203 unique branch rows. **All branches reviewed: NO.** The register is an inventory; other exact-current-head reviews, inherited findings, applicable CI, ancestry and independent approvals remain outstanding.
 - No source, PR state, base or branch history was changed. No PRs merged/closed; no branches deleted; no rebase, retarget, cherry-pick or force update.
 
 ### Next task
