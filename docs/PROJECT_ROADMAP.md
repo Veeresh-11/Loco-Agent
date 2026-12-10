@@ -3009,3 +3009,34 @@ The review/status commits advanced the PR heads after the code/design review:
 - Re-fetched live base branch `impl/authority-approval-protocol-v21`: head remains `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`, matching PR #201's declared base SHA.
 - Current PR #201 branch head `99e595db09383f78f131c5deb30b024036aa3cae` compares **135 ahead / 0 behind** with that live base; merge base equals the base SHA. The three-way integration commit retains the exact reviewed PR #200, PR #190 and PR #193 heads as parents. GitHub reports mergeable=true.
 - This resolves the live-base ancestry drift for PR #201; it does not replace the independent security review, formal approval, or final resolved-tree audit. PR #201 remains draft/open and unmerged.
+
+ 
+## Branch review continuation — PR #52 / #53 Windows snapshot path (2026-12-10)
+
+### Live repository inventory
+- Repository default branch: `main`.
+- Live branch search returned at least 200 branches across the first two pages (100 + 100); the second page reports a further cursor `MjAw`, so the inventory is **not complete** in this pass. Do not reuse the historical 203-branch count as the current total.
+- **All branches reviewed: NO.** A current total and pending count are deliberately not asserted until pagination is completed and each non-main branch is reconciled by exact head SHA.
+- The existing branch-review register remains the correct place for the exhaustive census; enumerate all remaining pages before changing totals. Branch enumeration is not code review.
+
+### PR #52 — Windows trusted-root/directory prototype
+- Current PR head: `d77b48800b533928e0af8507341dcb25af907974`; its source and workflow blobs match the implementation previously reviewed at source head `4147eddd19641e8bfa5843db61f22fd6ef9eecfa` / source blob `8d25d5e3d398f6f5179ed56a92f08df5a173e3b7`.
+- Current exact-head review refresh confirmed the root is opened and retained by volume-GUID handle; NTFS is checked from the handle; descendant components are opened relative to retained parent handles with `NtCreateFile`/`OBJ_DONT_REPARSE`, followed by reparse/directory/volume checks; descendant handles deny delete sharing.
+- The current source still uses hand-written `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK` and `NtCreateFile` declarations without branch-local x64 layout assertions/architecture guard. It still does not inspect `IO_STATUS_BLOCK.Status` or `Information`; it still uses the legacy 64-bit file-index identity in this prototype. The module remains directory-only and is not a snapshot adapter.
+- The PR body records exact-head Rust Core Tests run #48247971424 and Contract Validation #48247971362 as passed for the reviewed source head. The latest current PR head advanced later; the body does not establish that those CI workflows ran on the latest documentation head. No formal independent review submission or inline review thread is present.
+- Live parent comparison is diverged: 35 ahead / 2 behind against the latest live PR #51 parent branch; the earlier compare against the prior parent is stale. Keep open/draft; require parent reconciliation and independent ABI/FFI review before integration.
+
+### PR #53 — Windows bounded snapshot adapter (next review)
+- Current PR head: `551d571f649219604da61959e5b44c9a45485251`; patch changes the Rust Windows adapter, Rust Core Tests workflow and Windows security documentation.
+- The patch adds an x86_64 compile gate; compile-time size/alignment/offset assertions for handwritten Windows structures; `FILE_ID_INFO` 128-bit identity and invalid sentinel rejection; handle-bound NTFS checks; `NtCreateFile`/IOSB success validation requiring `FILE_OPENED`; bounded cap+1 reads; regular-file/reparse/hard-link checks; exact-length checks; before/after metadata checks; and secondary-NTFS VHDX mount-point tests.
+- The latest workflow cleanup correction (commit `8bf1c0310ff2107787f821b4bc23023bd29cbf50`, review note `532427d14a08a486234c5a3fcac1488df980f80d`) classifies `mountvol` outcomes and preserves fixtures on nonzero exit, stderr, unknown output or failed absence verification. The previous cleanup logic had a fail-open inspection-failure path; the corrected branch must be exercised by exact-head Windows CI before acceptance.
+- Exact-head workflow lookup for `551d571f649219604da61959e5b44c9a45485251` returned no runs; combined status returned no contexts. Do not claim CI green. Prior successful runs apply only to earlier heads.
+- PR #53 has no formal submitted reviews or inline review threads. The previous review comments document the cleanup finding and static remediation; independent Windows-native review remains absent.
+- Live parent comparison against PR #52's current head `4147eddd19641e8bfa5843db61f22fd6ef9eecfa` is **63 ahead / 23 behind**, diverged at `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; compare against main is also diverged (**189 ahead / 129 behind**). GitHub reports the PR non-mergeable. A Git-enabled unique-commit and resolved-tree audit is required; do not rebase or merge from these counts alone.
+- Remaining security gates: exact-head Rust Core Tests and Contract Validation (including the Windows VHDX cleanup path); support-policy decision for user-mode `NtCreateFile`/`OBJ_DONT_REPARSE`; independent native ABI/FFI review; review of before/after metadata limitations (not an atomic snapshot guarantee); parent/main ancestry reconciliation. Keep PR #53 draft/open and Windows capture disabled.
+
+### Review progress and next action
+- PR #52 exact-current-source review is refreshed; PR #53 current patch has been reviewed at metadata/diff/workflow level, with the previously reported fixture-cleanup fail-open issue checked against its remediation commit. Current-head CI is absent, so PR #53 remains **reviewed with validation blocked**, not accepted.
+- **All branches reviewed: NO.** The live branch listing is still paginating; the tracker must not mark every branch complete based on PR-focused reviews.
+- Next execution: finish branch pagination and add exact current-head records; then obtain exact-head validation for PR #53, review its full current Rust source and PowerShell workflow at SHA `551d571...`, and reconcile its diverged ancestry. Do not merge/close PRs or delete branches before the planned secondary audit.
+- No PR state, branch ref, production code or privileged capability was changed in this pass.
