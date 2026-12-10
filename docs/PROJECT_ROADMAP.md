@@ -3078,3 +3078,19 @@ The review/status commits advanced the PR heads after the code/design review:
 - Next execution: correct the parser's outer framing validation and fixture padding/boundary cases; run the exact-head Rust Core Tests and TypeScript CI; inspect the macOS strict-compile/harness logs; then reconcile the branch against live PR #175 in a Git-enabled resolved-tree audit.
 - Branch census: **203 total / 202 non-main; 23 scoped-reviewed / 1 partially reviewed / 178 pending; All branches reviewed: NO**.
 - No code, branch ref, PR state or privileged capability was changed during this review pass.
+
+
+### PR #176 — 8-byte bulk-record framing implementation checkpoint — 2026-12-10
+- Re-fetched live PR #176 before editing. Starting head was `52742a9fc61144b6a5356a632a02292cad39a111`; both previously recorded blocking findings were still present.
+- Implemented the parser guard in `scripts/macos-firmlink-record-probe.c`: `bulk_record_boundary_valid(cursor, record_len, is_last)` requires an 8-byte-aligned record start and an 8-byte-aligned length for every non-final record; the final record may omit trailing padding. `dump_bulk_records()` rejects invalid framing before calling `dump_record()`.
+- Updated `scripts/macos-firmlink-record-probe-tests.c`: fixture payload offsets remain 4-byte aligned, but the declared/allocation length is rounded to 8 bytes so padding stays outside both attrreference payloads. Added predicate tests for aligned and unaligned starts/non-final lengths, a valid unpadded final-record case, and a malformed unaligned non-final-length case.
+- Verified the changed source and test files on the live PR branch. Source blob: `1a55daa0aedda168955f4e4914cd816d10683a98`; test blob: `f786bf487bcb69e961a3b5d2efb5d766e4fa561e`. Branch head after implementation: `6e652253ac6d90c788c547f953d2761e0893dc6e`; subsequent diagnostic-newline cleanup commit: `3f27bd0a2b6b0a68f20d45952f1777f8cfafc0c1` (source blob unchanged).
+- PR #176 received follow-up implementation comment #7585267348. The two original inline threads remain unresolved pending CI and follow-up confirmation; PR remains draft/open and mergeable=false. No merge, rebase, retarget, close or branch deletion was performed.
+- Exact-head Actions lookup for both `push` and `pull_request` events returned no workflow runs; combined commit status returned no contexts. Therefore Rust Core Tests, TypeScript CI and macOS strict C compile/fixture execution are **pending/unverified** for the new head. Historical successful runs in the PR body do not validate this head.
+- **Disposition:** source-level remediation committed; acceptance remains blocked pending exact-head CI (including macOS `clang -Wall -Wextra -Werror` and all framing fixtures), review-thread confirmation, and independent native security review. Issue #74 and the broader firmlink evidence gates remain open.
+
+### Branch review register — refreshed after PR #176 implementation
+- Complete live branch-name pagination remains **203 total / 202 non-main** (100 + 100 + 3; final cursor exhausted).
+- **All branches reviewed: NO.** Register remains **23 scoped-reviewed / 1 partially reviewed / 178 pending** exact-current-head review. The PR #176 branch remains one of the 23 scoped-reviewed branches; this code correction does not convert any of the 178 pending branches into reviewed branches.
+- Branch names are fully inventoried, but exact-head SHA reconciliation and scoped review for the 178 pending branches remain outstanding. Do not merge or delete branches before the planned secondary audit.
+- **Next execution:** obtain and inspect exact-head Rust Core Tests and TypeScript CI results for the new PR #176 head; if no runs are created, determine the repository's authorized CI trigger path before claiming validation. Then confirm the two framing findings are resolved and proceed to the next pending branch/PR review.
