@@ -9,6 +9,24 @@
 #include <unistd.h>
 #include <errno.h>
 
+static int valid_record_frame(size_t cursor, uint32_t record_len, int has_next) {
+    if ((cursor & 7u) != 0 || record_len > SIZE_MAX - cursor) {
+        return 0;
+    }
+    if (has_next && (record_len & 7u) != 0) {
+        return 0;
+    }
+    return 1;
+}
+
+static int record_frame_self_test(void) {
+    return valid_record_frame(0, 48, 1) &&
+           !valid_record_frame(4, 48, 0) &&
+           !valid_record_frame(0, 49, 1) &&
+           valid_record_frame(0, 49, 0) &&
+           !valid_record_frame(SIZE_MAX - 3, 8, 0);
+}
+
 static void dump_record(const unsigned char *record, size_t record_len) {
     uint32_t declared_len = 0;
     attribute_set_t returned;
@@ -135,12 +153,18 @@ static void print_path_api_flags(int rootfd, const char *path) {
         printf("fgetattrlist path=%s error=%d\n", path, errno);
     } else {
         memcpy(&length, buffer, sizeof(length));
-        if (length >= sizeof(length) + sizeof(returned) + sizeof(uint32_t) &&
+        if (length >= sizeof(length) + sizeof(returned) &&
             length <= sizeof(buffer)) {
             memcpy(&returned, buffer + sizeof(length), sizeof(returned));
-            memcpy(&flags, buffer + sizeof(length) + sizeof(returned), sizeof(flags));
-            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n",
-                   path, flags, returned.commonattr);
+            if ((returned.commonattr & ATTR_CMN_FLAGS) == 0 ||
+                length < sizeof(length) + sizeof(returned) + sizeof(uint32_t)) {
+                printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x length=%u\n",
+                       path, returned.commonattr, length);
+            } else {
+                memcpy(&flags, buffer + sizeof(length) + sizeof(returned), sizeof(flags));
+                printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n",
+                       path, flags, returned.commonattr);
+            }
         } else {
             printf("fgetattrlist path=%s malformed_length=%u\n", path, length);
         }
@@ -149,6 +173,11 @@ static void print_path_api_flags(int rootfd, const char *path) {
 }
 
 int main(void) {
+    if (!record_frame_self_test()) {
+        fprintf(stderr, "record-frame validation self-test failed\n");
+        return 3;
+    }
+
     struct attrlist attrs;
     memset(&attrs, 0, sizeof(attrs));
     attrs.bitmapcount = ATTR_BIT_MAP_COUNT;
@@ -175,17 +204,18 @@ int main(void) {
 
         size_t cursor = 0;
         for (int i = 0; i < count; ++i) {
-            if (cursor + sizeof(uint32_t) > sizeof(buffer)) {
-                fprintf(stderr, "record header outside buffer\n");
+            if ((cursor & 7u) != 0 || cursor > sizeof(buffer) - sizeof(uint32_t)) {
+                fprintf(stderr, "record header is outside buffer or not 8-byte aligned\n");
                 close(dirfd);
                 return 2;
             }
             uint32_t record_len = 0;
             memcpy(&record_len, buffer + cursor, sizeof(record_len));
             if (record_len < sizeof(uint32_t) + sizeof(attribute_set_t) ||
-                record_len > sizeof(buffer) - cursor) {
-                fprintf(stderr, "invalid bulk record length=%u remaining=%zu\n",
-                        record_len, sizeof(buffer) - cursor);
+                record_len > sizeof(buffer) - cursor ||
+                !valid_record_frame(cursor, record_len, i + 1 < count)) {
+                fprintf(stderr, "invalid bulk record framing: length=%u cursor=%zu remaining=%zu next=%d\n",
+                        record_len, cursor, sizeof(buffer) - cursor, i + 1 < count);
                 close(dirfd);
                 return 2;
             }
