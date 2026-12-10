@@ -79,7 +79,7 @@ jobs:
           $scriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-detach.txt'
           if (Test-Path $vhd) {
             $detachCommands = @(
-              "select vdisk file=`"$vhd`"",
+              ('select vdisk file="' + $vhd + '"'),
               "detach vdisk",
               "exit"
             )
@@ -88,11 +88,85 @@ jobs:
             $detachOutput | Write-Host
             if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX' }
           }
-          & mountvol $mountpoint /D
-          $remainingMount = & mountvol $mountpoint /L 2>$null
-          if ($LASTEXITCODE -eq 0 -and $remainingMount) {
-            throw 'secondary NTFS volume mountpoint remains; refusing to delete its directory'
+          function Invoke-MountVol {
+            param([string[]]$Arguments)
+            $mountvolPath = Join-Path $env:SystemRoot 'System32\mountvol.exe'
+            $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+            $startInfo.FileName = $mountvolPath
+            $startInfo.UseShellExecute = $false
+            $startInfo.RedirectStandardOutput = $true
+            $startInfo.RedirectStandardError = $true
+            foreach ($argument in $Arguments) { $startInfo.ArgumentList.Add($argument) }
+            $process = [System.Diagnostics.Process]::new()
+            $process.StartInfo = $startInfo
+            [void]$process.Start()
+            $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+            $stderrTask = $process.StandardError.ReadToEndAsync()
+            $process.WaitForExit()
+            $output = $stdoutTask.GetAwaiter().GetResult()
+            $errorOutput = $stderrTask.GetAwaiter().GetResult()
+            $result = [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output; Error = $errorOutput }
+            $process.Dispose()
+            return $result
           }
-          if (Test-Path $workspace) { Remove-Item -Recurse -Force $workspace }
-          if (Test-Path $vhd) { Remove-Item -Force $vhd }
-          exit 0
+          function Get-MountState {
+            param($Result, [string]$Operation)
+            if (-not [string]::IsNullOrWhiteSpace($Result.Error)) { throw "$Operation wrote to stderr; preserving fixture. stderr=$($Result.Error)" }
+            if ([string]$Result.Output -match 'Volume\{[0-9a-fA-F-]+\}') {
+              if ($Result.ExitCode -ne 0) { throw "$Operation reported a mounted volume with exit $($Result.ExitCode); preserving fixture." }
+              return 'Mounted'
+            }
+            # Hosted Windows runners return this exact message with exit 1
+            # after /D removes the mount-point reparse point. Accept only this
+            # observed absence result; all other errors remain fail-closed.
+            if ($Result.ExitCode -eq 1 -and ([string]$Result.Output).Trim() -ceq 'The file or directory is not a reparse point.') {
+              return 'NotMounted'
+            }
+            if ($Result.ExitCode -eq 0 -and [string]::IsNullOrWhiteSpace([string]$Result.Output)) { return 'NotMounted' }
+            throw "$Operation failed or returned an unknown response (exit $($Result.ExitCode)); preserving fixture. stdout=$($Result.Output)"
+          }
+          # Regression-check the classifier before touching the real mount.
+          $mountedFixture = [pscustomobject]@{ ExitCode = 0; Output = 'Volume{01234567-89ab-cdef-0123-456789abcdef}'; Error = '' }
+          if ((Get-MountState $mountedFixture 'mounted classifier test') -ne 'Mounted') { throw 'mounted classifier regression failed' }
+          $absentFixture = [pscustomobject]@{ ExitCode = 0; Output = ''; Error = '' }
+          if ((Get-MountState $absentFixture 'absent classifier test') -ne 'NotMounted') { throw 'absent classifier regression failed' }
+          $detachedReparseFixture = [pscustomobject]@{ ExitCode = 1; Output = ('The file or directory is not a reparse point.' + [Environment]::NewLine); Error = '' }
+          if ((Get-MountState $detachedReparseFixture 'detached reparse-point classifier test') -ne 'NotMounted') { throw 'detached reparse-point classifier regression failed' }
+          foreach ($badFixture in @(
+            [pscustomobject]@{ ExitCode = 1; Output = ''; Error = 'query failed' },
+            [pscustomobject]@{ ExitCode = 1; Output = 'Access is denied.'; Error = '' },
+            [pscustomobject]@{ ExitCode = 1; Output = 'The file or directory is not a reparse point.'; Error = 'query warning' },
+            [pscustomobject]@{ ExitCode = 0; Output = 'unrecognized response'; Error = '' },
+            [pscustomobject]@{ ExitCode = 0; Output = ''; Error = 'query warning' },
+            [pscustomobject]@{ ExitCode = 1; Output = 'Volume{01234567-89ab-cdef-0123-456789abcdef}'; Error = '' }
+          )) {
+            $rejected = $false
+            try { [void](Get-MountState $badFixture 'negative classifier test') } catch { $rejected = $true }
+            if (-not $rejected) { throw 'ambiguous mount query was not rejected' }
+          }
+          $mountInfo = Invoke-MountVol -Arguments @($mountpoint, '/L')
+          Write-Host "mountvol /L before detach: exit=$($mountInfo.ExitCode); output=$($mountInfo.Output); error=$($mountInfo.Error)"
+          $mountState = Get-MountState $mountInfo 'mountvol /L before detach'
+          if ($mountState -eq 'Mounted') {
+            $detachMount = Invoke-MountVol -Arguments @($mountpoint, '/D')
+            Write-Host "mountvol /D: exit=$($detachMount.ExitCode); output=$($detachMount.Output); error=$($detachMount.Error)"
+            if ($detachMount.ExitCode -ne 0 -or -not [string]::IsNullOrWhiteSpace($detachMount.Error)) {
+              throw "mountvol /D failed; preserving fixture. exit=$($detachMount.ExitCode); stderr=$($detachMount.Error)"
+            }
+          }
+          $remainingMount = Invoke-MountVol -Arguments @($mountpoint, '/L')
+          Write-Host "mountvol /L after detach: exit=$($remainingMount.ExitCode); output=$($remainingMount.Output); error=$($remainingMount.Error)"
+          $remainingState = Get-MountState $remainingMount 'mountvol /L after detach'
+          if ($remainingState -ne 'NotMounted') { throw "mountpoint remains; refusing to delete workspace: $($remainingMount.Output)" }
+          if (Test-Path $workspace) {
+            Remove-Item -Recurse -Force $workspace
+            if (Test-Path $workspace) { throw 'workspace fixture directory still exists after cleanup' }
+          }
+          if (Test-Path $vhd) {
+            Remove-Item -Force $vhd
+            if (Test-Path $vhd) { throw 'secondary NTFS VHDX still exists after cleanup' }
+          }
+          if (Test-Path $scriptPath) {
+            Remove-Item -Force $scriptPath
+            if (Test-Path $scriptPath) { throw 'DiskPart detach script still exists after cleanup' }
+          }
