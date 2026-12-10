@@ -236,7 +236,7 @@ describe('RustSidecarClient protocol v2', () => {
       requestId: 'unsolicited-restart-race',
       decision: { contractVersion: '1.0', proposalId: 'unsolicited', decision: 'deny',
         reasonCode: 'MALFORMED_MESSAGE', message: 'Unsolicited response.' }
-    }) + '\\n'));
+    }) + '\n'));
     await Promise.resolve();
     expect(firstChild.killed).toBe(true);
 
