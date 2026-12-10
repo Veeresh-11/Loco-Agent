@@ -187,3 +187,14 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 - Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/65#issuecomment-7587235373
 
 **Disposition:** scoped test review complete with no defect found; exact-head CI, live-parent reconciliation and independent native review remain pending. Keep PR #65 open/draft. No merge, close, rebase, retarget, cherry-pick, force-update or branch deletion.
+
+## PR #65 exact-current-head review refresh — pre-existing Windows share conflict — 2026-12-10
+
+- Re-fetched PR #65 at docs-inclusive head `6a14746494e1e7157f1e5bf141a92c3dc09b3a65`; reviewed the complete three-file diff and current source blob `245a1df0b0293be8eddaba7e04d30b77624e4917`.
+- Compared with prior docs-inclusive head `595c40abe44478c378520475077437725c1b3d7d`: source blob is unchanged. The Windows-only test creates a workspace file, opens a pre-existing `GENERIC_WRITE` handle with share mode zero using `CreateFileW`, retains it in `OwnedHandle`, and requires capture to return `SnapshotPayloadError::AcquisitionFailed`. No weaker-sharing retry, pathname fallback or production behavior change is present; RAII retains the conflicting handle through the assertion.
+- No defect was confirmed in this scoped test. It is Windows-runtime evidence only, not a universal filesystem/filter-driver guarantee.
+- Exact-head Rust Core Tests and Contract Validation returned no runs for `pull_request`, `push` or `workflow_dispatch`. **Exact-head CI is UNVERIFIED**.
+- Live PR #64 parent head `77fe80258e4df0d63667cdf8366959db5dd5fb06`; compare #64 -> #65 is **12 ahead / 13 behind**, diverged at `624a106af15542a7863f10a04a38d5e550c1c28c`. PR #65 is non-mergeable. Git-enabled ordered-parent/unique-commit/resolved-tree audit is required.
+- Formal review submissions: 0; inline threads: 0; independent Windows-native review and inherited SDK/FFI, IOSB/NTSTATUS, `OBJ_DONT_REPARSE`, filesystem allowlist, secondary-volume and macOS F-10 gates remain open.
+- Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/65#issuecomment-7587528087.
+- **Disposition:** keep PR #65 open/draft; no merge, close, rebase, retarget, cherry-pick, force-update or branch deletion.
