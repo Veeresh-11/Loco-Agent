@@ -21,6 +21,10 @@ static size_t align4(size_t value) {
     return (value + 3u) & ~(size_t)3u;
 }
 
+static size_t align8(size_t value) {
+    return (value + 7u) & ~(size_t)7u;
+}
+
 static fixture_t make_fixture(const unsigned char *name, size_t name_length,
                               const unsigned char *path, size_t path_length,
                               int include_error, uint32_t entry_error) {
@@ -33,7 +37,7 @@ static fixture_t make_fixture(const unsigned char *name, size_t name_length,
     f.path_reference_offset = flags_offset + sizeof(uint32_t);
     f.name_payload_offset = f.path_reference_offset + reference_size;
     f.path_payload_offset = align4(f.name_payload_offset + name_length);
-    f.length = f.path_payload_offset + path_length;
+    f.length = align8(f.path_payload_offset + path_length);
     f.bytes = calloc(1, f.length);
     if (f.bytes == NULL) {
         perror("calloc");
@@ -199,7 +203,19 @@ static void test_read_returned_flags(void) {
     puts("PASS truncated returned flags field rejected");
 }
 
+static void test_bulk_record_framing_predicate(void) {
+    if (!bulk_record_boundary_valid(0, 8, 0) ||
+        bulk_record_boundary_valid(0, 7, 0) ||
+        bulk_record_boundary_valid(4, 8, 1) ||
+        !bulk_record_boundary_valid(0, 7, 1)) {
+        fprintf(stderr, "FAIL bulk record 8-byte framing predicate\\n");
+        exit(1);
+    }
+    puts("PASS bulk record starts and non-final lengths use 8-byte framing");
+}
+
 int main(void) {
+    test_bulk_record_framing_predicate();
     test_read_returned_flags();
     test_descriptor_probe_continues_after_path_api_error();
     static const unsigned char valid_name[] = "System";
@@ -392,6 +408,27 @@ int main(void) {
         memcpy(combined + f.length, second.bytes, second.length);
         expect_bulk_case("two concatenated valid bulk records",
                          combined, combined_length, 2, 0);
+
+        /* A final record may omit trailing 8-byte framing padding. */
+        {
+            size_t final_length = f.path_payload_offset + sizeof(valid_path);
+            uint32_t final_record_length = (uint32_t)final_length;
+            memcpy(f.bytes, &final_record_length, sizeof(final_record_length));
+            expect_bulk_case("valid unpadded final bulk record",
+                             f.bytes, final_length, 1, 0);
+            memcpy(f.bytes, &record_length, sizeof(record_length));
+        }
+
+        /* The same unpadded length is invalid when another record follows. */
+        {
+            uint32_t unaligned_nonfinal_length = (uint32_t)(f.length - 1u);
+            memcpy(combined, &unaligned_nonfinal_length,
+                   sizeof(unaligned_nonfinal_length));
+            expect_bulk_case("reject unaligned non-final bulk record length",
+                             combined, combined_length, 2, 2);
+            memcpy(combined, &record_length, sizeof(record_length));
+        }
+
         expect_bulk_case("bulk count exceeds available records",
                          combined, combined_length, 3, 2);
         expect_bulk_case("bulk count zero", combined, combined_length, 0, 0);
