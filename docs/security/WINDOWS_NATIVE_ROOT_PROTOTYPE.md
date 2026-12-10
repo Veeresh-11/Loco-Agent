@@ -282,3 +282,26 @@ The declared base SHA remains `07d4ab0415061f93d0be32cac8d0aeda0c364313`, but th
 - Formal review history: one author-associated COMMENTED review; independent approvals: 0; inline threads: 0. No new PR review submission was made.
 
 **Disposition:** exact-current-head source and CI refresh complete; security acceptance remains blocked by independent native FFI review, IOSB/NTSTATUS semantics, identity-contract reconciliation, downstream final-file snapshot acceptance, and live-parent resolved-tree audit. Keep PR #52 open/draft; no merge, close, rebase, retarget, force update or branch deletion.
+
+## Exact-current-head scoped review refresh — PR #52 — 2026-12-10
+
+Reviewed PR #52 at docs-inclusive head `ea2ec213ddf9e6a1f4456fe496d3aa20b461527a`. Current Rust source blob: `8d25d5e3d398f6f5179ed56a92f08df5a173e3b7`; workflow blob: `542773779170ce784500691139f56a4ebc914abe`.
+
+### Exact-head validation
+- Rust Core Tests run [#48563609684](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48563609684): passed.
+- Contract Validation run [#48563609701](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48563609701): passed.
+- These runs validate this exact head only. The Windows job is hosted-runner evidence for the configured Windows/NTFS fixture, not a universal OS/filesystem support claim.
+
+### Current findings
+1. **High assurance — FFI ABI gate is absent from this branch's own tree.** The handwritten `UnicodeString`, `ObjectAttributes`, `IoStatusBlock` and `NtCreateFile` declarations have no local size/alignment/offset assertions or explicit Windows x86_64-only target gate. The separate PR #64 ABI branch is not inherited in this branch's resolved tree. Do not infer its assertions protect PR #52. Reconcile the ABI gate into this dependency before any Windows capture acceptance and obtain independent SDK/FFI review.
+2. **IOSB contract remains unvalidated.** `open_relative_directory` uses the returned NTSTATUS and checks the output handle, but does not inspect `IoStatusBlock.value.status` or `information`. Document why the function status is sufficient for the supported `FILE_OPEN` operation, or validate the expected IOSB/function-status relationship fail-closed with native tests.
+3. **High — Windows fixture cleanup treats unknown state as detached.** In `.github/workflows/rust-core-tests.yml`, the post-detach `mountvol /L` result is rejected only when exit code is zero and output is nonempty. Any nonzero query failure is therefore accepted as absence, followed by workspace and VHDX deletion. This fails to distinguish a known not-mounted response from access denied, command failure or unknown output. Replace it with an explicit typed/known-response classifier; add positive mounted/absent and negative error/stderr/unknown fixtures; preserve artifacts unless absence is positively established. The later safer classifier on PR #53 is not present in this PR #52 tree.
+4. **Prototype boundary remains narrow.** This module is directory traversal only; it has no final-file open/read, bounded content capture, digest, before/after mutation check or snapshot adapter. Keep security-sensitive Windows capture unavailable.
+5. **Independent approval is absent.** Current review history contains one author-associated review and no inline threads; no independent Windows-native approval is recorded.
+
+### Ancestry and disposition
+- Live declared base `security/windows-root-handle-proof` head: `74f128024ee678501b01b817dda31d8706f32d86`.
+- PR #52 head `ea2ec213ddf9e6a1f4456fe496d3aa20b461527a` compares **38 ahead / 3 behind**, merge base `07d4ab0415061f93d0be32cac8d0aeda0c364313`. GitHub reports mergeable=true; this does not replace Git-enabled ordered-parent/unique-commit/resolved-tree inspection.
+- Exact-head Rust Core Tests and Contract Validation passed, but the FFI/IOSB and cleanup findings remain open. Keep PR #52 draft/open. No merge, rebase, retarget, force update or branch deletion.
+- PR discussion: https://github.com/Veeresh-11/Loco-Agent/pull/52#issuecomment-7590467269
+
