@@ -102,3 +102,16 @@ Reviewed PR #47's 26-line design refinement. It correctly separates root acquisi
 - PR #47 remains open/draft/non-mergeable; formal reviews = 0 and inline threads = 0. No PR/branch state changes were made.
 
 **Disposition:** exact-current-head documentation review complete; no direct defect confirmed in the docs delta. Design-only status preserved. Dependent Windows root implementation, mounted-folder proof, native FFI/API validation, exact-head CI and live-base ancestry remain open. No merge, close, rebase, force update or branch deletion.
+
+
+## Exact-current-head refresh — PR #47 Windows root-acquisition design — 2026-12-10
+
+- Re-fetched PR #47 at docs-inclusive head `43896f8af58805d012664ceefac3be8e0bb314e2`. Compared with prior reviewed head `a4479cdf55f4d1147c38e23d1cfdfade132e9519`, the only new commit changes this document (+12 lines); no source, workflow, build or test file changed.
+- Re-reviewed the current document and complete PR diff. It remains a design-only refinement: one-component `NtCreateFile` opens relative to a trusted parent; reparse controls combined with post-open inspection; explicit sharing and file-type checks; bounded reads and metadata comparison; no path-based fallback. It correctly treats initial trusted-root acquisition as a separate dependency rather than claiming that relative opens alone prove root provenance.
+- The document's separate root-acquisition dependency calls for a canonical local volume-GUID root, handle-bound NTFS-only admission, component-by-component handle traversal, rejection of a selected workspace that is itself a mounted-folder root, and fail-closed behavior. These remain design requirements, not implementation evidence. The native prototype and independent SDK/FFI/runtime validation are separate acceptance gates.
+- No direct defect was confirmed in this docs-only successor. `OBJ_DONT_REPARSE` and native user-mode `NtCreateFile` semantics still require independent Windows SDK/runtime validation; this document cannot prove those semantics.
+- Exact-head `pull_request`, `push`, and `workflow_dispatch` lookups for `43896f8...` returned no runs; combined status has no contexts. Because the unique delta is documentation-only and does not alter workflow paths, no code CI pass is claimed or required solely for this documentation update. Dependent implementation CI remains separate.
+- Live base `security/windows-snapshot-acquisition-design` is `94ce517b222be04dd331958f2135c7d681904dad`; compare is **3 ahead / 6 behind**, diverged at `5df9f48048005a15234e18dc2dd6ded35c2e8ac5`. Compare to main is 107 ahead / 146 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. PR #47 remains open/draft/non-mergeable.
+- Formal review submissions: 0; inline review threads: 0. One author-associated discussion review comment exists; it is not independent approval.
+
+**Disposition:** exact-current-head documentation review complete; no direct defect in this design-only delta. Keep PR #47 open/draft. Trusted-root implementation, mounted-folder proof, independent native API/FFI validation and Git-enabled ordered-parent/resolved-tree reconciliation remain outstanding. No merge, close, rebase, retarget, force update or branch deletion.
