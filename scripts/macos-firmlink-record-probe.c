@@ -15,6 +15,15 @@ static int add_size(size_t left, size_t right, size_t *result) {
     return 1;
 }
 
+/* XNU bulk records begin on 8-byte boundaries. Every non-final record
+ * length also includes its 8-byte framing padding; the final record may
+ * end at its payload boundary without trailing padding.
+ */
+static int bulk_record_boundary_valid(size_t cursor, size_t record_len,
+                                      int is_last) {
+    return cursor % 8u == 0 && (is_last || record_len % 8u == 0);
+}
+
 static int get_reference_range(const unsigned char *record, size_t record_len,
                                size_t reference_offset, size_t minimum_payload_offset,
                                size_t minimum_length, size_t maximum_length,
@@ -190,6 +199,13 @@ static void dump_bulk_records(const unsigned char *buffer, size_t buffer_len,
             (size_t)record_len > remaining) {
             fprintf(stderr, "invalid bulk record length=%u remaining=%zu\n",
                     record_len, remaining);
+            exit(2);
+        }
+
+        if (!bulk_record_boundary_valid(cursor, (size_t)record_len,
+                                        i + 1 == count)) {
+            fprintf(stderr, "invalid bulk record framing: cursor=%zu length=%u last=%d\\n",
+                    cursor, record_len, i + 1 == count);
             exit(2);
         }
 
