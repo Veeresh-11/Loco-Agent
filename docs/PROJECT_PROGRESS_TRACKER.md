@@ -9938,3 +9938,20 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 2. Reconcile PR #100's live base in a Git-enabled worktree, then run exact-head Rust Core Tests on `a7b2c1a...` and verify the APFS cleanup step fails visibly on detach failure and passes after successful detach. Keep issue #74 open pending authoritative firmlink-entry semantics and independent review.
 3. Continue the next unreviewed live branch in the existing Coding Review register; keep **All branches reviewed: NO** until all 203 current refs meet the full review criteria.
 4. Complete the planned secondary PR/branch audit before closing superseded PRs or deleting branches.
+
+## Execution update — 2026-12-10: PR #64 Windows x64 ABI branch refresh
+
+- Re-read the canonical tracker and refreshed PR #64 `security/windows-ffi-x64-abi` at exact current head `77fe80258e4df0d63667cdf8366959db5dd5fb06`. PR remains open/draft and GitHub reports `mergeable=false`.
+- The current PR patch is three files: `core/loco-core/src/windows_root_handle.rs`, `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md`, and `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`. The unique Rust source change remains the explicit Windows x86_64-only compile guard and compile-time size/alignment/offset assertions for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`. Current source blob `09835f510d1a1f6432d3bf502b4c576c1541f541` is the reviewed source; this latest commit adds only documentation to the review record. No new defect was confirmed in this scoped ABI-gate review.
+- Exact-head Rust Core Tests and Contract Validation for `77fe80258e4df0d63667cdf8366959db5dd5fb06` were not found in current workflow-run lookup. **Exact-head CI remains UNVERIFIED**; previous successful runs on older SHAs are not attributed to this head.
+- Live declared-base comparison against `security/linux-no-mount-crossing`: **16 ahead / 3 behind**, merge base `31f7bc93702ba393d87ce9650f339c92d327ba68`; live PR #63 head is `e65ce2defce56328ac02446d67ad7b67d179b4b1`. The stack remains diverged and PR #64 non-mergeable. Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation is still required; do not rebase or cherry-pick blindly.
+- Formal review submissions: **0**; inline review threads: **0**. Existing PR discussion/review-document notes are author review records, not independent approval. Independent Windows SDK/FFI review remains outstanding. The ABI assertions do not settle `NtCreateFile` parameter semantics, IOSB/NTSTATUS handling, `OBJ_DONT_REPARSE` runtime/support scope, handle ownership or SDK-version compatibility. Windows support remains x86_64 only; x86/ARM64 are unsupported. Inherited macOS F-10 remains a separate critical capture blocker.
+- Updated the existing `security/windows-ffi-x64-abi` Coding Review row in place; no duplicate branch row was added. Latest live branch listing returned 100 entries on page one and 100 entries on page two, with a continuation cursor still present. **The full current branch count is not yet reconciled to terminal pagination in this pass**; the prior 203-branch count is historical, not asserted as the current total.
+- **All branches reviewed: NO.** Name inventory, exact-current-head source/ancestry/CI review, review-thread disposition and independent security review must all be complete for every current branch before this can change.
+- No PR merged/closed; no branch deleted, rebased, retargeted or force-updated; no privileged operation enabled.
+
+### Next task
+1. Continue with the next unreviewed live branch after PR #64 in the current Coding Review register, but first complete pagination to terminal cursor and reconcile the exact live set against the register so the next branch is selected from current refs, not a stale historical list.
+2. Keep PR #64 open/draft pending exact-head CI, Git-enabled ancestry/resolved-tree audit and independent Windows-native review.
+3. Preserve the secondary all-PR/all-branch audit before any mass closure or branch deletion.
+
