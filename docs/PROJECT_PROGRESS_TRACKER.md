@@ -9446,3 +9446,41 @@ Continued the queued PR #112 / `test/macos-15-firmlink-matrix` review after the 
 4. Continue the existing Coding Review register against exact current branch heads. **All branches reviewed: NO** until every live head is reviewed or has a documented justified disposition.
 
 **Disposition:** PR #201 scoped first-pass source review recorded; TypeScript and Contract CI pass; current-head Rust matrix remains incomplete because the macOS 26 job was cancelled. Keep PR #201 draft/open. No merge/closure, rebase/force update, branch deletion, human-approval claim, or privileged write/patch/command activation.
+
+
+## Continuation — PR #201 CI closure and PR #199 next coding review — 2026-12-10
+
+### Previous task closure: PR #201 exact-head Rust CI
+
+- Re-fetched PR #201 at exact head `ae4dfb7a6cf91b5b53244a1eb029c844eed1a0f0` and re-queried workflow runs. The previously cancelled macOS 26 job is now successful on the recorded Rust Core Tests run [#48274299148](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48274299148).
+- Rust Core Tests: **9/9 jobs succeeded** — macOS 26, macOS 26 Intel, macOS 15, macOS 15 Intel, Windows 2022/2025, Ubuntu 22.04/24.04/26.04.
+- TypeScript CI [#48274299126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48274299126): success. Contract Validation [#48274299232](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48274299232): success.
+- PR #201's exact-head CI gate is now complete. This does not complete its independent security review, Git-enabled ordered-parent/resolved-tree audit, or mainline acceptance. Keep PR #201 draft/open.
+
+### Next coding review executed: PR #199 Rust Core Tests workflow hardening
+
+- Re-fetched PR #199 current head `5c5233bcaa6d253c25558fb6471a59df9840841e`, base `ci/pin-rust-toolchain-version-reconciled` at `57e7c982fb6f7a192318cb84c3bee8d064cb2217`, all three changed files and the full workflow patches.
+- Reviewed `.github/workflows/rust-core-tests.yml`, `.github/workflows/authority-native-artifact-builds.yml`, and the appended migration-roadmap review history.
+- Confirmed current controls: third-party actions pinned to full commit SHAs; checkout `persist-credentials: false`; Rust toolchain fixed at 1.100.0; Cargo invocations use `--locked`; the recursive YAML action-pin validator inspects both workflow files; the nine-platform matrix remains intact.
+- **Finding 1 — actionable trigger gap:** `rust-core-tests.yml` includes `scripts/windows-*.c` in `pull_request.paths`, but omits it from `push.paths`. A Windows-only native C probe change pushed to main will not trigger Rust Core Tests. Add the Windows glob to the main-push path list.
+- **Finding 2 — redundant trigger entries:** `authority-native-artifact-builds.yml` lists `.github/workflows/rust-core-tests.yml` twice under both `pull_request.paths` and `push.paths`. This is functionally redundant, not a demonstrated security bypass; remove duplicates for clarity.
+- **Finding 3 — trust limitation:** the validator runs from the PR-controlled checkout, so a PR can modify both the workflow and the validator. It is a regression check, not an independent enforcement boundary. Protected-main policy or independently maintained enforcement remains necessary.
+- Exact-head Rust Core Tests [#48321276244](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48321276244): **9/9 jobs succeeded**. Exact-head Authority Native Artifact Builds [#48321276341](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48321276341): validator, all four native builds and VSIX packaging succeeded; trusted-main attestation was skipped on the PR event as expected.
+- PR ancestry comparison: **11 ahead / 0 behind** its declared parent, with merge base equal to the declared parent. This verifies the declared-base relation only; it does not establish suitability for direct mainline merge.
+- Posted a scoped COMMENT review on PR #199 at exact head `5c5233b...`, review ID `6278970370`, documenting the two workflow path-list findings, validator trust limitation, exact-head CI and draft/open disposition. No APPROVE was submitted.
+- PR #199 remains draft/open pending correction of the trigger gap, removal of redundant paths, exact-head rerun, independent review and full ancestry/resolved-tree/mainline reconciliation.
+
+### Live branch census and Coding Review register reconciliation
+
+- Re-ran branch pagination to exhaustion: page 1 = 100, page 2 = 100, page 3 = 3; no further cursor. **203 live branch refs** currently exist (including `main`).
+- The existing Coding Review register remains the authoritative per-branch backlog. This continuation adds PR #199's scoped current-head review and refreshes PR #201's exact-head CI status; it does not convert the inventory into 203 completed reviews. Each branch must still be reconciled to its current SHA, unique commits, ordered ancestry/resolved tree, applicable CI and PR review/disposition.
+- **All branches reviewed: NO.** The register contains scoped reviews and reconcile-current-head entries; branches whose current heads/unique changes have not been inspected remain pending. Stale historical review records do not count for changed heads.
+
+### Next tasks in execution order
+
+1. Correct PR #199: add `scripts/windows-*.c` to `rust-core-tests.yml` main-push path filters and remove duplicate `rust-core-tests.yml` entries from both artifact-workflow path lists; rerun exact-head Rust Core Tests and Authority Native Artifact Builds.
+2. Continue PR #201 independent Rust/security review and Git-enabled ordered-parent/resolved-tree audit of #200/#190/#193 plus #194/#195/#196.
+3. Continue Coding Review register from the newest unreviewed current-head entry; prioritize active security-core/CI branches and record exact SHA, unique delta, ancestry, CI, review findings and disposition.
+4. Maintain **All branches reviewed: NO** until all 203 current branch refs have a current-head review or a documented justified disposition. Then conduct the planned secondary repository/PR/branch audit before any mass closure or deletion.
+
+**Disposition:** PR #201 current-head CI gate closed successfully (9/9 Rust, TypeScript and Contract Validation green); independent review/ancestry remain open. PR #199 scoped review recorded with an actionable push-trigger gap and duplicate path entries; exact-head CI is green for the current head but must be rerun after correction. No PR merged/closed and no branch deleted.
