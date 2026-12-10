@@ -3169,3 +3169,29 @@ The review/status commits advanced the PR heads after the code/design review:
 2. Reconcile PR #201's lock-before-clock freshness fix into the v2.1 integration candidate and rerun applicable Rust/Contract/TypeScript workflows.
 3. Complete independent three-parent resolved-tree and ancestry review; keep PR #200 open/draft until formal approval.
 4. Continue the next pending branch in the 203-name Coding Review register. **All branches reviewed: NO.**
+
+## Continuation — PR #200 all-green and PR #201 successor — 2026-12-10
+
+### PR #200 — exact-head validation completed
+- Current code/test head `b2d70395ed214773c562471ecec026686ee01cfb`.
+- TypeScript CI #48543487072 passed Node 20 and 22: compile, 3 Jest suites / 47 tests, and ESLint.
+- Contract Validation #48543487005 passed.
+- Rust Core Tests #48543486991 passed all 9 platform jobs: Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15/15 Intel/26/26 Intel.
+- The sidecar termination/restart race fix is exact-head CI-validated on PR #200. Its separate approval freshness gap remains: `issue_inner`/`consume_inner` sample clocks before SQLite `BEGIN IMMEDIATE`. PR #200 remains draft/open; prefer the PR #201 successor that carries post-lock sampling rather than merging #200 standalone.
+
+### PR #201 — freshness successor with restart fix ported
+- PR #201's earlier head `ae4dfb7a6cf91b5b53244a1eb029c844eed1a0f0` had exact-head Rust Core Tests #48274299148, Contract Validation #48274299232 and TypeScript CI #48274299126 all green.
+- Ported the current PR #200 TypeScript client/test restart correction to PR #201: source commit `bd20c4d791ed58d802b43ae1a77a1a4627f2532c`, test commit `2496b2415fecc75315d00c907e382f343049ab1a`. Current PR #201 head is `2496b2415fecc75315d00c907e382f343049ab1a`.
+- New exact-head TypeScript CI #48544003232 and Contract Validation #48544003180 were in progress at the last poll; Rust Core Tests #48544003121 was queued. The prior green runs apply to the older `ae4df...` head, not this TypeScript port.
+- PR #201 remains draft/open and mergeable=true. Keep it pending exact-head CI, full three-parent resolved-tree/ordered-parent audit and independent security approval.
+
+### Tracker update and branch status
+- Updated the PR #172 branch's existing Coding Review rows for both v2.1 integration candidates; latest tracker commit `91f6712e5f2c60f1e53c055200a92e62068190c4`, blob `b9a272420e26e6e6b7d898a0c290c49c04f19a96`.
+- Live inventory remains 203 unique branches; tracker register name reconciliation is 203 unique / 0 missing / 0 stale. **All branches reviewed: NO.** Name coverage is not exact-head source/ancestry/CI/security review.
+- No PR merged/closed, no rebase or branch deletion; no privileged operation enabled.
+
+### Next execution
+1. Inspect exact-head PR #201 TypeScript/Contract/Rust run results for head `2496b2415fecc75315d00c907e382f343049ab1a`; resolve any failures.
+2. Complete independent review of the three-parent resolved tree and ordered ancestry; preserve the PR #200 restart fix and PR #201 freshness correction together.
+3. Resolve the canonical tracker-path migration issue in PR #172 before integrating either tracker file.
+4. Continue the next pending branch in the 203-name Coding Review register. **All branches reviewed: NO.**
