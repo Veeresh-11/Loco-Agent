@@ -2522,7 +2522,7 @@ The review/status commits advanced the PR heads after the code/design review:
 | `ci/ubuntu-version-matrix` | `5b981fd4cd91c636dc8a8720ed593b5e2b6671f6` | #115 (closed, PR head differs) | SCOPED REVIEW COMPLETE — nine-runner matrix merged into #113; 13-line documentation-only addendum preserved in tracker |
 | `ci/vsix-package-boundary` | `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` | #154 (open, head match) | SCOPED REVIEW COMPLETE — package CI green at code head; docs/contracts/scripts included and package path filters incomplete; stack diverged |
 | `consolidation/validated-feature-stack` | `f52649e2a0338193b69bb493fa4bd2fc0c5853c3` | #6 (open, head match) | REVIEWED — BLOCKED: literal \\n syntax error, unused 2 MiB history cap, no exact-head CI; patch writes fail-closed |
-| `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | #96 (open, head match) | PENDING — exact-current-head source/delta review |
+| `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | #96 (open, head match) | SCOPED REVIEW COMPLETE — exact-head CI green; blocking raw JSON numeric-token parity finding; #95/#94 ancestry and independent security gates pending |
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | #124 (open, head match) | PENDING — exact-current-head source/delta review |
 | `design/authenticated-approval-boundary` | `10102fa6bca5eedd92839f098e921dadd57ab210` | #81 (open, head match) | PENDING — exact-current-head source/delta review |
 | `design/authority-approval-binding-v1` | `b810895b2773b5abc33fb5badd8588702a24a49c` | #149 (open, head match) | PENDING — exact-current-head source/delta review |
@@ -3236,3 +3236,30 @@ The review/status commits advanced the PR heads after the code/design review:
 3. Obtain independent Windows-native review and resolve or formally bound the `NtCreateFile` / `OBJ_DONT_REPARSE` support contract.
 4. Continue the next pending branch in this register after exact-head refresh. **All branches reviewed: NO.**
 5. Do not merge/close PRs or delete branches before the final secondary audit.
+
+
+## Continuation — PR #96 workspace-read request contract exact-head review — 2026-12-10
+
+### PR #96 — current-head review
+- Re-fetched PR #96. Current head `22f1afa86f76e5eb57e2c3591b7b1c8244943c01`; declared base `docs/typescript-privileged-operation-inventory`; open/draft; GitHub reports mergeable=true.
+- Reviewed all 10 changed files and fetched the exact-head Rust DTO, TypeScript validator, JSON Schema and Python schema tests. Confirmed shape-only scope, unknown-field rejection, ASCII workspace-ID bounds, portable lexical path validation, C0/C1 rejection, 4,096 UTF-8-byte runtime bound and 1–10 MiB size bound.
+- Exact-current-head CI is green: TypeScript CI #47492448277, Contract Validation #47492448265 and Rust Core Tests #47492448269 all completed successfully.
+- **Blocking cross-language parity finding:** schema/Python JSON Schema treats mathematically integral numeric values such as raw JSON `1.0` as integer; TypeScript parses it as a JS number and `Number.isSafeInteger(1.0)` is true; Rust deserializes `maxBytes` as `u64` and may reject a floating-point token. Add raw JSON lexical-token vectors for `1`, `1.0`, `1e0`, `1.5`, zero and range boundaries; choose and enforce identical behavior in all validators. Existing object-level tests do not preserve lexical token representation.
+- Inherited lint-scope gap remains: package lint covers the sidecar and new workspace-contract files, not the entire TypeScript source tree. Track at the shared CI gate.
+- Compare to declared base: 29 ahead / 0 behind. Compare to live `main`: 348 ahead / 142 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. PR #94 remains open/draft/non-mergeable and PR #95 remains open/draft. Git-enabled ordered-parent/resolved-tree review of #95/#94 is required before integration.
+- Added review findings to PR #96 discussion comment #7586886310. GitHub does not permit this repository owner to submit REQUEST_CHANGES on their own PR, so the findings are recorded as a scoped review comment, not represented as a formal review submission.
+- **Disposition:** SCOPED REVIEW COMPLETE — BLOCKED by raw JSON numeric-token parity, stacked ancestry/resolved-tree and independent security review. Keep draft/open; no merge, rebase, retarget or capability enablement.
+
+### Branch census and Coding Review register
+- Re-paginated live branches: 100 + 100 + 3 = **203 unique branches**, final cursor exhausted; **202 non-main branches**. The Coding Review table contains 203 rows including `main`.
+- Updated the existing row for `contract/workspace-read-request-v1` to the current exact head and scoped-review disposition. Current register status after this update: **23 scoped-reviewed / 1 partially reviewed / 178 pending** non-main branches. **All branches reviewed: NO.** Name coverage is not a substitute for exact-head source, ancestry, CI and independent security review.
+- PR #53 remains open/draft/non-mergeable at `551d571f649219604da61959e5b44c9a45485251`; pull_request, push and workflow_dispatch exact-head workflow lookups all returned no runs. Its VHDX teardown remediation is source-reviewed but not CI-validated. Windows-native/support-contract and ancestry gates remain.
+- PR #201 remains open/draft with TypeScript CI #48544003232, Contract Validation #48544003180 and Rust Core Tests #48544003121 all green at `2496b2415fecc75315d00c907e382f343049ab1a`; independent security and three-parent resolved-tree review remain.
+- No PR merged/closed, no branch deleted or rewritten, and no privileged capability enabled.
+
+### Next code-review queue
+1. Next pending Coding Review row: `design/approval-snapshot-binding-v1` / PR #124. Refresh exact head, changed-file set, ancestry, CI and review threads before recording a disposition.
+2. Continue the policy-owner decisions for PR #198 runtime freshness design as a separate design-acceptance gate; do not infer those policy decisions from code review.
+3. Keep PR #53 blocked until exact-head Windows validation and native support-contract/ancestry reviews are complete.
+4. Preserve the final secondary audit of all PRs/branches after implementation and code review; only then close superseded PRs and remove unwanted branches.
+
