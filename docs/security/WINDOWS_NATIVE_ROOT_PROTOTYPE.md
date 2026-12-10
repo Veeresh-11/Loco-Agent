@@ -698,3 +698,12 @@ No new direct source defect was confirmed in this bounded static review. Keep PR
 - Formal review submissions: 0; inline review threads: 0. Independent Windows-native ABI/FFI/security review is absent. The `NtCreateFile`/`OBJ_DONT_REPARSE` supported-contract discrepancy remains unresolved; CI probes cannot establish universal API support.
 
 **Disposition:** current source/workflow review complete at the recorded blobs; no direct defect confirmed in this static pass. Validation and security acceptance remain blocked. Keep PR #53 open/draft and Windows workspace capture disabled until exact-head Rust/Contract CI (including Windows VHDX setup, selected-mounted-root and cross-volume tests, teardown), accepted Windows API support scope, independent native review, and Git-enabled parent/resolved-tree reconciliation are complete. No merge, rebase, retarget, force-update, close or branch deletion.
+
+
+## Windows VHDX teardown classifier correction — 2026-12-10
+
+- Reproduced the exact prior hosted Windows teardown outcome from PR #54 run [#48561026625](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48561026625): DiskPart detach succeeded, `mountvol /D` succeeded, and post-detach `mountvol /L` returned exit 1 with stdout `The file or directory is not a reparse point.` and empty stderr.
+- Updated the owning workflow on `security/windows-bounded-file-snapshot` in commit `f0326db79e1c7edd17e07f87784f293b97529da0`. The classifier accepts only this exact trimmed output with exit 1 and empty stderr as the observed detached/not-a-reparse-point state. It still accepts a successful empty response, and recognizes a volume GUID as mounted only with exit 0.
+- Added positive fixture for the exact observed detached response and negative fixtures for generic query failure, access denied, stderr, unknown text and contradictory mounted output with nonzero exit. Cleanup continues to preserve the fixture unless post-detach state is positively classified as not mounted.
+- This is a narrow compatibility response observed on the hosted Windows runner, not a general interpretation of nonzero exit codes. Localized/unknown output remains fail-closed. Exact-head CI is pending; no runtime pass is claimed.
+- PR #53 remains draft/open/non-mergeable. The Windows native API support-contract, independent Windows-native review and Git-enabled ancestry/resolved-tree audit remain blockers. PR #54 must be revalidated against this updated base workflow before its previous teardown failure can be considered resolved.
