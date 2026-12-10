@@ -3097,3 +3097,11 @@ The review/status commits advanced the PR heads after the code/design review:
 
 
 - Final branch-head verification after the implementation note: PR #176 head is now `e2c45cacebe44dc0537186aa281aeb4dd643d2e9`; source blob is `3a42111932ef917a0aac2c792c7d1d1cbc99bc45` and fixture-test blob remains `f786bf487bcb69e961a3b5d2efb5d766e4fa561e`. The framing diagnostic newline escape was normalized in commit `e2c45cacebe44dc0537186aa281aeb4dd643d2e9`. Rechecked exact-head `push` and `pull_request` workflow runs and combined status: all returned empty, so CI remains unverified.
+
+
+### Parent PR #175 — current-head review refresh — 2026-12-10
+- Re-fetched PR #175 at head `8e27b53a034ff23e897b294ff888eef5a9330894`; it remains open/draft and GitHub reports mergeable=false.
+- Reviewed the complete current PR patch and the current parser source. Its parser source blob `1a90803f6a5a0b4df6441f347d59a7c6bfa6a649` is byte-identical to the source blob at the previously validated code commit `53d9285c7b1410431c095b786f9e1434473ef6c9`. The later current-head difference is documentation-only in `docs/security/MACOS_FIRMLINK_EVIDENCE.md`; the PR's existing exact-code-head Rust Core Tests run #46455375665 remains applicable to that unchanged C source, but is not represented as a new workflow run for current PR head.
+- Current-head workflow lookup and combined status for #175 returned no runs/contexts. No new source-level blocker was found in this refresh. Existing gates remain: independent native security review, issue #74/authoritative firmlink semantics, and ancestry reconciliation before integration.
+- PR #175 and PR #176 are diverged; current compare from PR #176 branch to PR #175 branch reports PR #175's side 3 commits ahead and PR #176's side 33 commits ahead of their common base. Do not merge/rebase/retarget without Git-enabled unique-commit and resolved-tree review.
+- **Next review queue:** after exact-head CI for PR #176 is available, continue with the next pending branch in the priority order; do not treat the current PR-focused review set as completion of the remaining 178 pending branches.
