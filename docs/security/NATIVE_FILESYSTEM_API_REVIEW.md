@@ -229,3 +229,12 @@ The hosted-runner labels remain moving targets. These records improve reproducib
 - Live PR #71 parent head c16138f5207239751f0ebb55e3c91f9009966d40; compare #71 -> #72 16 ahead / 7 behind, diverged at dc5f51419261011d4971076693457bcec7562e17. PR #72 is non-mergeable and declares the stale base. Git-enabled ordered-parent/unique-commit/resolved-tree audit required.
 - Formal reviews: 0; inline threads: 0; independent Linux-native review absent. Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/72#issuecomment-7587631562.
 - Disposition: keep PR #72 open/draft; Linux ext4 boundary is scoped-reviewed, but exact-head CI, Windows/macOS teardown fixes, ancestry audit and independent Linux-native review remain blockers. No merge/close/rebase/retarget/cherry-pick/force-update/branch deletion.
+
+## PR #72 Windows/macOS fixture cleanup remediation — 2026-12-10
+
+- Found inherited fail-open teardown in both Windows and macOS workflow steps.
+- Ported the checked Windows cleanup from PR #70 and strict APFS cleanup from PR #69 in workflow commit `5339567c6a7e59ddf8fc6e0ed20445efe2d85cc5`.
+- Windows now captures mountvol stdout/stderr/exit status, classifies mounted/not-mounted/unknown, rejects query errors, checks detach and confirms absence before deletion, and verifies workspace/VHDX/helper-script cleanup. macOS now checks detach and post-detach mount absence, preserves the image on failure and verifies cleanup.
+- Re-fetched workflow blob `944f6cf334c5d28e6198fb164ea680e6d3c0780a`; both blocks are fail-visible. Linux bind and ext4 teardown blocks are unchanged.
+- Exact-head Rust Core Tests and Contract Validation are absent for this commit. **Source remediation verified; runtime CI pending.**
+- Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/72#issuecomment-7587678330.
