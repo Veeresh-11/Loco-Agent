@@ -3108,3 +3108,37 @@ The review/status commits advanced the PR heads after the code/design review:
 
 
 - CI trigger-path check: the PR #176 base branch contains `.github/workflows/rust-core-tests.yml` with a `pull_request` path filter that includes `scripts/macos-*.c`; PR #176 changes both matching C files and the workflow itself. The configured path filter therefore appears eligible, but GitHub returned no run for the exact head and this connector exposes no workflow-dispatch action for this workflow. Do not treat the missing run as a pass; CI remains a hard acceptance gate requiring an authorized trigger and exact-head log inspection.
+
+## Continuation — PR #173, PR #176 and canonical tracker review — 2026-12-10
+
+### PR #173 — nested System/Library mapping test
+- Re-fetched PR #173 at current head `a464b84c21fba92fe4707281848392a4416ea105`. The current Rust source blob `35e77ebd55ba168b2d0b778423cecc9fac63d39c` is identical to reviewed code head `9e36e45b46f4becf4e84fb18d3a465ce84a26257`; the latest head change is documentation-only.
+- Exact code-head Rust Core Tests #46566005736 passed Ubuntu/Windows/macOS; Contract Validation #46566005741 passed. No new workflow run/status exists for the docs-inclusive head; record the code-head distinction.
+- Test claim remains narrow: OS-map-driven `/System/Library/` entries are compared to the no-firmlink Data-volume path and direct `preflight_entry_path` rejection. It does not exercise the later `capture()` open/read path and does not prove no-open/no-read.
+- Live parent comparison is 7 ahead / 9 behind, diverged at `a52d5b64929c10c3596b45db38ca902ac8f88ecc`; GitHub reports mergeable=false. F-10, issue #74 and independent native security review remain blockers. PR stays draft/open.
+
+### PR #176 — framing fix and validation status
+- Branch head `e2c45cacebe44dc0537186aa281aeb4dd643d2e9`; source blob `3a42111932ef917a0aac2c792c7d1d1cbc99bc45`; fixture blob `f786bf487bcb69e961a3b5d2efb5d766e4fa561e`.
+- Implemented 8-byte record-start alignment and non-final record-length alignment, while allowing an unpadded final record. Synthetic fixture lengths are padded to 8 bytes outside referenced payloads; tests cover unaligned starts/non-final lengths and the final-record exception.
+- Exact-head Rust Core Tests and TypeScript CI lookups plus combined status are empty. The workflow path filter includes the changed C files, but no run was created; macOS strict clang compilation and fixture execution are unverified. Original inline review threads remain unresolved pending confirmation.
+- Compared with live PR #175: 33 ahead / 3 behind, diverged at `53d9285c7b1410431c095b786f9e1434473ef6c9`; GitHub reports non-mergeable. PR #176 remains draft/open. PR #175 itself still lacks the framing correction; do not infer the fix is inherited across this diverged stack.
+
+### PR #172 — tracker migration review
+- Reviewed PR #172's README and new `docs/PROJECT_PROGRESS_TRACKER.md`. The README corrections are appropriate: remove the unsupported production-ready statement and state that automatic patch application remains gated.
+- Main currently contains and actively updates `docs/PROJECT_ROADMAP.md`; PR #172 introduces a second file that declares itself canonical and changes the README link to that file. **Canonical tracker migration remains unresolved:** select one source of truth and explicitly deprecate/redirect/reconcile the other before integration.
+- PR #172's latest branch head after the tracker refresh is `a9ef994b554098e924008d7ab9929ca0efbed164`. Compare against main at `04fcc9efd378e7af05bad4b696b3d4205af277ff` was 426 ahead / 130 behind, diverged at `b402ac9f9c846418112f25f26225f355c236354b`; GitHub reports mergeable=false. Exact-head Actions/status are empty; independent review is absent. A scoped documentation review comment #7585400860 records the migration/history blockers.
+- PR #172 remains open; no merge, rebase or close until the tracker path decision and Git-enabled unique-commit/resolved-tree audit are complete.
+
+### Branch inventory and coding-review register
+- Fresh branch pagination: 100 + 100 + 3 + 0 = **203 unique live branch names**.
+- The PR #172 tracker contains 275 branch-row occurrences representing **203 unique names**; compared with the live branch set, **0 names are missing and 0 are stale**. The 72 repeated occurrences are retained historical snapshots, not extra branches.
+- Existing Coding Review rows were refreshed in place for `test/macos-nested-system-data-mappings` and `test/macos-diagnostic-c-record-fixtures`; no duplicate branch rows were added.
+- **All branches reviewed: NO.** Inventory/register name coverage does not establish exact-current-head source review, unique-commit ancestry/resolved-tree review, exact-head CI applicability, independent security review or safe disposition for every branch.
+- The older `23 scoped-reviewed / 1 partial / 178 pending` tally in the previous roadmap checkpoint is not reconciled with the newer 203-name Coding Review register and must not be repeated as a current review-progress count. Preserve the definitive status **All branches reviewed: NO** until the active register's per-branch review states are normalized by current SHA.
+
+### Next execution
+1. Obtain authorized exact-head Rust Core Tests for PR #176 and inspect macOS strict clang/harness output; confirm both framing findings and review threads are resolved.
+2. Keep PR #175 blocked until its own source includes the framing guard or the resolved-tree audit proves the fix is inherited.
+3. Resolve PR #172's canonical tracker-path migration and complete the Git-enabled 426/130 history/resolved-tree audit before any integration.
+4. Continue the next pending branch in the 203-row Coding Review register, refreshing its exact head, unique diff, ancestry, applicable CI and review disposition. **All branches reviewed: NO.**
+5. Do not merge/close PRs or delete branches before the final secondary audit.
