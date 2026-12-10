@@ -210,6 +210,7 @@ describe('RustSidecarClient protocol v2', () => {
       decision: { contractVersion: '1.0', proposalId: 'unsolicited', decision: 'deny',
         reasonCode: 'MALFORMED_MESSAGE', message: 'Unsolicited response.' }
     }) + '\n'));
+    await Promise.resolve(); // allow the serialized termination task to signal the child.
     expect(child.killed).toBe(true);
     expect(client.hasCapability('workspace_registration')).toBe(false);
   });
