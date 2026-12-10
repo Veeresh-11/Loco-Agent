@@ -428,7 +428,7 @@ Reconfirm and review the next pending branch `ci/lock-authority-cargo-dependenci
 - `ci/vsix-package-boundary` — `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c` — PR #154
 - `consolidation/validated-feature-stack` — `f52649e2a0338193b69bb493fa4bd2fc0c5853c3` — PR #6
 - `contract/workspace-read-request-v1` — `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` — PR #96
-- `design/approval-snapshot-binding-v1` — `b685ce55cbb59d6da3e215ab00f30af63ac5e703` — PR #124
+- `design/approval-snapshot-binding-v1` — `b685ce55cbb59d6da3e215ab00f30af63ac5e703` — PR #124 (scoped documentation review refreshed 2026-12-10; exact-head docs-only, no CI; base compare 2 ahead/8 behind and main compare 286 ahead/143 behind, both diverged; ancestry, vectors, implementation tests and independent review pending)
 - `design/authenticated-approval-boundary` — `10102fa6bca5eedd92839f098e921dadd57ab210` — PR #81
 - `design/authority-approval-binding-v1` — `bd72f94cf00fea272e1df9987cf60849969e30e5` — PR #149
 - `design/authority-approval-issue-consume-contract` — `25c15b442f1afa2994caed2039b7735a5cff9bfa` — no matching PR head
@@ -3263,3 +3263,13 @@ The review/status commits advanced the PR heads after the code/design review:
 3. Keep PR #53 blocked until exact-head Windows validation and native support-contract/ancestry reviews are complete.
 4. Preserve the final secondary audit of all PRs/branches after implementation and code review; only then close superseded PRs and remove unwanted branches.
 
+
+
+## Continuation — PR #124 snapshot-binding design review refresh — 2026-12-10
+
+- Refreshed PR #124 at exact head `b685ce55cbb59d6da3e215ab00f30af63ac5e703`; one documentation-only file, `docs/security/APPROVAL_SNAPSHOT_BINDING_V1.md`. Re-read the exact document and confirmed the existing safeguards remain: Rust-owned captured snapshot plus payload/10 MiB verification; namespaced/versioned adapter identity; capture-start monotonic timestamp before acquisition; exact validated UTF-8 path bytes; atomic fail-closed legacy-row migration; adversarial boundary tests. No additional documentation defect was identified. PR discussion refresh comment #7586951428.
+- Exact-head `pull_request` workflow lookup returned no runs. No CI pass is claimed for this docs-only change.
+- Live declared-base compare: **2 ahead / 8 behind**, diverged at `3a86a7337d48167970d340e082e2d8d065655d13`; base head `28b6dedb25fc01037208891d717f6aead8bd07b0`. Compare to `main`: **286 ahead / 143 behind**, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. GitHub reports mergeable=true, but this does not prove ordered ancestry or resolved-tree equivalence. Keep PR draft/open pending a Git-enabled unique-commit, ordered-parent and resolved-tree audit, fixed vectors, implementation tests and independent security review.
+- Branch pagination to exhaustion: **203 live branch refs** (100 + 100 + 3 + 0), including `main`. The existing Coding Review register has 203 unique names; the PR #124 row was updated in place on the tracker branch. **All branches reviewed: NO.** Inventory coverage is not current-head source, ancestry, CI and independent-security review completion.
+- PR #198 remains the next design-policy gate. Its latest exact head is `76a4e512fb489b2e53abbe49ee6fb7fd3a985e00`; the four previously recorded policy/design blockers remain unresolved (epoch/session binding, UTC-vs-monotonic semantics, Rust-owned one-shot/replay invalidation, and shared decision/challenge deadline). Policy-owner decisions are not inferred from this code review. Keep runtime implementation blocked until those decisions are explicitly made and independently reviewed.
+- No PR merged/closed, no branch deleted or rewritten, and no privileged capability enabled.
