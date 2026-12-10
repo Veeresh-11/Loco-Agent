@@ -125,3 +125,12 @@ The branch still lacks PR #67's handle-bound NTFS root-admission implementation.
 - Formal reviews: 0; inline review threads: 0; independent Windows SDK/FFI/security review absent.
 
 **Disposition:** scoped current-head source/workflow review complete; no new direct defect confirmed. Exact-head CI is unverified for the cleanup remediation. Keep PR #70 open/draft; require current-head Windows CI, PR #67 handle-bound NTFS allowlist integration, live-parent resolved-tree reconciliation and independent native review before acceptance. No merge, close, rebase, retarget, force update or branch deletion.
+
+
+## PR #70 exact-current-head review — selected-root and cross-volume coverage — 2026-12-10
+
+- Current PR head: `8a26af9c429502b23053c4bb6249284f96076a1a`; Windows source blob `8bbe4a43cface9fd105466765124442df2e5524e`; workflow blob `734c7edc2ba1c2a775155e8d34d85cc6ec5d3e9f`.
+- The native test proves a real secondary NTFS volume mounted beneath the workspace is rejected during workspace-relative descendant traversal. It does not prove the selected mounted-folder root is rejected: it converts the mounted child to its volume-GUID root and explicitly expects `WindowsWorkspaceRoot::open(&mounted_volume)` to succeed. PR #51 requires selected mounted-folder roots to be rejected rather than silently canonicalized to the mounted target volume. Add a distinct adversarial selected-root test.
+- The current root-admission implementation still queries filesystem type by caller-supplied path using `GetVolumeInformationW` before opening the retained root. This is not handle-bound. PR #67's `GetVolumeInformationByHandleW` allowlist is absent. Do not treat the test branch as an integrated root-admission implementation until both requirements are present in the resolved tree.
+- The workflow cleanup statically checks detach status, mountvol query status/output, optional dismount, post-dismount absence and deletion of workspace/VHDX/helper scripts. Exact-head CI is unverified for head `8a26af9...`.
+- Keep PR #70 draft/open pending handle-bound NTFS integration, selected-root adversarial coverage, exact-head CI, resolved-tree reconciliation and independent Windows-native review.
