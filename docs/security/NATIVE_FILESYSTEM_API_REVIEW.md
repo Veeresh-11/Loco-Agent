@@ -203,3 +203,17 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 
 **Disposition:** scoped review refreshed; keep PR #67 open/draft, NTFS-only and fail-closed. Do not merge, close, rebase, retarget, force-update or delete the branch. PR discussion comment ID: 7590504826
 
+
+
+## PR #67 exact-current-head review refresh — NTFS-only admission — 2026-12-10
+
+- Reviewed PR #67 at current code/docs head `0cd758ffa1539119c5aa58bbdf3e82a431aa86e4`, all four changed paths and Windows source blob `393c42c526ac80dce950d10e0937da8b1698369c`.
+- The root is opened and retained before the filesystem decision. `GetVolumeInformationByHandleW` receives that retained handle; only case-insensitive NTFS is admitted. API failure, empty/unterminated output, invalid UTF-16 and non-NTFS names fail closed. The inherited 128-bit FILE_ID_INFO zero/all-0xFF sentinel rejection remains. No direct source defect was confirmed in this scoped review.
+- Microsoft documents `GetVolumeInformationByHandleW` as obtaining filesystem/volume information from the supplied file handle (Windows Vista / Server 2008 minimum): https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-getvolumeinformationbyhandlew.
+- Exact-head Rust Core Tests and Contract Validation are **UNVERIFIED**; no pull_request run was returned for this SHA. Do not reuse historical runs on older heads.
+- The hosted Windows test establishes the runner's NTFS volume only. No real ReFS/FAT/exFAT fixture or secondary-volume mounted-folder traversal is proven in this branch. Keep the allowlist NTFS-only.
+- The preliminary `GetDriveTypeW` fixed-volume classification remains a path-based pre-open gate. The filesystem-name decision itself is handle-bound; the full admission sequence must not be described as wholly handle-bound. Its necessity and threat-model role need independent acceptance.
+- Live parent PR #66 head: `6849135914ed13141813e618128b0e23ad70efe4`. Compare: 24 ahead / 15 behind, diverged at `f79c1c381ce0ac2657373b0ad7927c103bd885be`; GitHub reports non-mergeable. A Git-enabled ordered-parent, unique-commit and resolved-tree audit is still required.
+- Formal review submissions: 0; inline review threads: 0; independent Windows SDK/FFI review absent.
+
+**Disposition:** scoped review complete; no direct source defect confirmed. Keep PR #67 open/draft, NTFS-only and fail-closed. Do not merge or rewrite history until exact-head CI, native coverage, independent review and ancestry reconciliation are complete.
