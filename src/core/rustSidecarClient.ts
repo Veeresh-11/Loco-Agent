@@ -66,6 +66,8 @@ export class RustSidecarClient implements vscodeDisposable {
   private busy = false;
   private started = false;
   private closed = false;
+  private termination?: Promise<void>;
+  private terminationFailed = false;
   private starts = 0;
   private requestsSent = 0;
   private seenRequestIds = new Set<string>();
@@ -218,9 +220,16 @@ export class RustSidecarClient implements vscodeDisposable {
 
   async start(signal?: AbortSignal): Promise<void> {
     if (this.closed) throw new Error('Sidecar client has been disposed.');
+    if (this.termination) await this.termination;
+    if (this.terminationFailed) throw new Error('Previous sidecar process did not terminate.');
     if (this.started && this.child) return;
     if (this.starts >= MAX_STARTS) throw new Error('Sidecar restart budget exhausted.');
     if (this.starts > 0) await (this.options.sleep ?? delay)(250 * (2 ** (this.starts - 1)));
+    // A process can fail while restart backoff is pending; never spawn until
+    // that child has completed the same serialized termination path.
+    if (this.termination) await this.termination;
+    if (this.terminationFailed) throw new Error('Previous sidecar process did not terminate.');
+    if (this.started && this.child) return;
     this.starts += 1;
     throwIfAborted(signal);
     const executable = this.options.resolveExecutable();
@@ -444,22 +453,38 @@ export class RustSidecarClient implements vscodeDisposable {
     void this.terminate();
   }
 
-  private async terminate(): Promise<void> {
+  private terminate(): Promise<void> {
+    if (this.termination) return this.termination;
     const child = this.child;
     this.child = undefined;
     this.started = false;
     this.serverCapabilities.clear();
     this.pending?.reject(new Error('Sidecar process terminated.'));
     this.pending = undefined;
-    if (!child) return;
-    if (child.exitCode === null && child.signalCode === null) {
+
+    // Publish the shared promise before signaling the child. Exit handlers may
+    // re-enter fail()/terminate(); start() must await this same completion.
+    const task = Promise.resolve().then(async () => {
+      if (!child || child.exitCode !== null || child.signalCode !== null) return;
+      const exited = new Promise<void>(resolve => child.once('exit', () => resolve()));
       child.kill();
-      await Promise.race([
-        new Promise<void>(resolve => child.once('exit', () => resolve())),
-        delay(1000)
-      ]);
-      if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
-    }
+      await Promise.race([exited, delay(1000)]);
+      if (child.exitCode === null && child.signalCode === null) {
+        child.kill('SIGKILL');
+        await Promise.race([exited, delay(1000)]);
+      }
+      if (child.exitCode === null && child.signalCode === null) {
+        // A still-live child must permanently block a replacement session.
+        this.terminationFailed = true;
+      }
+    }).catch(() => {
+      this.terminationFailed = true;
+    });
+    const tracked = task.finally(() => {
+      if (this.termination === tracked) this.termination = undefined;
+    });
+    this.termination = tracked;
+    return tracked;
   }
 }
 
