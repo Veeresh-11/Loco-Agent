@@ -305,3 +305,12 @@ Reviewed PR #52 at docs-inclusive head `ea2ec213ddf9e6a1f4456fe496d3aa20b461527a
 - Exact-head Rust Core Tests and Contract Validation passed, but the FFI/IOSB and cleanup findings remain open. Keep PR #52 draft/open. No merge, rebase, retarget, force update or branch deletion.
 - PR discussion: https://github.com/Veeresh-11/Loco-Agent/pull/52#issuecomment-7590467269
 
+## Windows fixture cleanup classifier remediation — 2026-12-10
+
+- Finding: the prior cleanup step treated any nonzero `mountvol /L` exit as proof that the mountpoint was absent, then removed the workspace and VHDX. This could misclassify access denied, generic command failure or unknown output as successful detach.
+- Workflow commit `8ffea579534c6b01cdec17d9ff2180faf1c11aef` replaces the permissive check with an explicit classifier that captures exit code/stdout/stderr, recognizes only a mounted volume GUID or the two observed not-mounted responses (empty output/exit 0; exact detached/not-a-reparse-point message/exit 1), rejects stderr and all unknown/contradictory results, and preserves fixtures on uncertainty.
+- Positive fixtures cover mounted and absent states plus the exact detached response. Negative fixtures cover generic failure, access denied, stderr, unknown output and a volume GUID paired with nonzero exit. Cleanup verifies absence before deleting workspace/VHDX/script.
+- Exact-current workflow lookup for the new head returned no `pull_request` or `push` runs yet. **The correction is submitted but not validated**; previous green runs apply to the pre-fix workflow.
+- This change does not resolve the separate branch-local native FFI ABI/architecture gate, unchecked `IO_STATUS_BLOCK` contract, independent Windows-native review, or missing final-file snapshot implementation. Keep PR #52 draft/open and Windows capture unavailable.
+- PR discussion: https://github.com/Veeresh-11/Loco-Agent/pull/52#issuecomment-7590566183
+
