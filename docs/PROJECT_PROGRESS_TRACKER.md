@@ -9484,3 +9484,14 @@ Continued the queued PR #112 / `test/macos-15-firmlink-matrix` review after the 
 4. Maintain **All branches reviewed: NO** until all 203 current branch refs have a current-head review or a documented justified disposition. Then conduct the planned secondary repository/PR/branch audit before any mass closure or deletion.
 
 **Disposition:** PR #201 current-head CI gate closed successfully (9/9 Rust, TypeScript and Contract Validation green); independent review/ancestry remain open. PR #199 scoped review recorded with an actionable push-trigger gap and duplicate path entries; exact-head CI is green for the current head but must be rerun after correction. No PR merged/closed and no branch deleted.
+
+
+### PR #199 review findings corrected — exact-head CI pending — 2026-12-10
+
+- Applied the two workflow corrections on `ci/harden-rust-core-tests-workflow`:
+  - Commit `40780799a3c79e3b7ff14dd581380d25d6979451`: added `scripts/windows-*.c` to `rust-core-tests.yml` main-push path filters, matching pull-request coverage.
+  - Commit `50a2c0e6ad9525112363fba2a9334af4838a16f7`: removed duplicate `.github/workflows/rust-core-tests.yml` entries from both artifact-workflow trigger path lists.
+- Re-fetched both workflow files from the branch and verified the Rust push trigger includes the Windows C-probe glob and artifact workflow has one Rust-workflow trigger entry per event block. The artifact workflow correctly still has two total entries (one for pull_request, one for push).
+- PR #199 current head is `40780799a3c79e3b7ff14dd581380d25d6979451`. Immediate exact-head `pull_request` workflow lookup returned no runs. The prior 9/9 Rust and artifact workflow successes validate the superseded head `5c5233b...` only; do not reuse them as evidence for this correction.
+- Posted follow-up PR conversation comment [#7584649843](https://github.com/Veeresh-11/Loco-Agent/pull/199#issuecomment-7584649843) with commits and pending validation state. Earlier scoped review comment/review ID `6278970370` remains attached to superseded reviewed head.
+- PR #199 remains open/draft. Next action is to verify the Actions runs for exact head `40780799...` and require all nine Rust jobs plus artifact validator, four builds and VSIX packaging to succeed. Independent review and mainline/ancestry gates remain pending.
