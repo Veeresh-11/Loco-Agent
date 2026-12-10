@@ -140,3 +140,40 @@ Latest source head `50ebc3b15d3492f59843fcb567107e52fae6127a` (source blob `305a
 - Contract Validation [#48248730506](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48248730506): schema/example validation, TypeScript digest vectors and Rust core tests succeeded.
 
 This validates the tested hosted runner matrix and the new constructor path. It does not close the separate descendant mount/firmlink boundary, establish the minimum supported macOS release, replace independent macOS-native review, or resolve the Git-enabled ancestry/resolved-tree audit. PR #54 remains draft/open and is not accepted for security-sensitive production use until those gates are resolved.
+
+
+## Current-head review refresh — PR #54 — 2026-12-10
+
+### Exact scope reviewed
+
+- PR #54 branch head at review start: `8b9b6a6ca77d4739c01528bd701ea16a0ee8011d`.
+- Adapter source blob: `305a89b74916627dcb98a9584a9b14f5a457cb44`; crate module blob: `920f9d5e795d88f49f088dcc6a768602f89f7da1`; review document blob before this entry: `e0cf70a77243ab181c7bea0b92a4d454b976a245`.
+- Re-read all four changed files: `core/loco-core/src/lib.rs`, `core/loco-core/src/macos_snapshot_adapter.rs`, `core/loco-core/src/windows_root_handle.rs`, and `docs/security/MACOS_SNAPSHOT_ADAPTER.md`.
+
+### Current source review
+
+- Root acquisition now validates an absolute path and submits its normalized relative components in one `openat` from the filesystem-root descriptor using `O_RESOLVE_BENEATH | O_NOFOLLOW_ANY | O_DIRECTORY`; no intermediate root-acquisition descriptor walk remains.
+- A fail-closed capability probe requires opening `..` from the retained workspace root to fail with `ENOTCAPABLE` (107).
+- Capture resolves the complete requested relative path in one root-relative constrained `openat`; no intermediate descendant descriptor is retained.
+- Final-file checks include regular-file type, same-device check, single-link requirement, request/global bounded `take(limit + 1)` read, exact byte length, before/after metadata equality and shared snapshot contract/digest validation.
+- Tests include constructor-time same-device root rename-out, capture-time same-device descendant rename-out, symlink root/descendant rejection, hard links, directories, oversized files, invalid roots and metadata mutation.
+- The one-line Windows module registration change is target-gated to macOS and does not alter Windows source behavior.
+
+### Exact-head validation evidence
+
+The PR #54 current head `8b9b6a6ca77d4739c01528bd701ea16a0ee8011d` has two successful `pull_request` Actions runs:
+
+- Rust Core Tests [#48248965423](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48248965423): Ubuntu, macOS and Windows jobs passed. Windows fixture setup, both selected-mounted-root and secondary-volume crossing tests, and detach/cleanup steps all completed successfully.
+- Contract Validation [#48248965327](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48248965327): schema/examples, TypeScript digest vectors and Rust core tests all passed.
+- The run metadata confirms both workflows checked out PR head `8b9b6a6...`; this is exact-head evidence, not merely an older source-head result.
+
+### Remaining security and integration gates
+
+1. **Descendant mount/firmlink boundary remains unproven.** The final-file `st_dev == root_device` check detects a final target on another device, but it does not by itself prove that no intermediate mount/firmlink traversal occurred. Add an adversarial APFS mount/firmlink test or explicitly narrow and document the supported filesystem/root scope before acceptance.
+2. Confirm the raw Darwin `O_RESOLVE_BENEATH` / `O_NOFOLLOW_ANY` flag values and semantics against the project's minimum supported macOS SDK/runtime matrix. Current hosted macOS CI proves behavior only on that runner.
+3. Independent macOS-native security review is still absent (formal reviews: 0; inline review threads: 0). Owner-authored review notes are not independent approval.
+4. Parent comparison from live PR #53 branch to PR #54 is 24 ahead / 57 behind, diverged at `4f5fa29eb301acaf6c982a80723d785c964ffd52`. Main comparison is 158 ahead / 146 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. REST compare counts do not establish ordered-parent or resolved-tree correctness; a Git-enabled audit remains mandatory.
+
+### Disposition
+
+No new direct source defect was confirmed in this scoped current-head review. Historical capture-time and constructor-time rename-out findings are addressed by the single-rooted constrained-open design and deterministic regressions, with exact-head CI green. **Do not treat this as full security acceptance:** keep PR #54 draft/open and the adapter unavailable for security-sensitive production use until descendant mount/firmlink scope, minimum OS support, independent macOS-native review and resolved-tree ancestry are closed.
