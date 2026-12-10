@@ -114,21 +114,34 @@ jobs:
           }
           function Get-MountState {
             param($Result, [string]$Operation)
-            if ($Result.ExitCode -ne 0) { throw "$Operation failed (exit $($Result.ExitCode)); preserving fixture. stdout=$($Result.Output); stderr=$($Result.Error)" }
             if (-not [string]::IsNullOrWhiteSpace($Result.Error)) { throw "$Operation wrote to stderr; preserving fixture. stderr=$($Result.Error)" }
-            if ([string]$Result.Output -match 'Volume\{[0-9a-fA-F-]+\}') { return 'Mounted' }
-            if ([string]::IsNullOrWhiteSpace([string]$Result.Output)) { return 'NotMounted' }
-            throw "$Operation returned an unknown response; preserving fixture. stdout=$($Result.Output)"
+            if ([string]$Result.Output -match 'Volume\{[0-9a-fA-F-]+\}') {
+              if ($Result.ExitCode -ne 0) { throw "$Operation reported a mounted volume with exit $($Result.ExitCode); preserving fixture." }
+              return 'Mounted'
+            }
+            # Hosted Windows runners return this exact message with exit 1
+            # after /D removes the mount-point reparse point. Accept only this
+            # observed absence result; all other errors remain fail-closed.
+            if ($Result.ExitCode -eq 1 -and ([string]$Result.Output).Trim() -ceq 'The file or directory is not a reparse point.') {
+              return 'NotMounted'
+            }
+            if ($Result.ExitCode -eq 0 -and [string]::IsNullOrWhiteSpace([string]$Result.Output)) { return 'NotMounted' }
+            throw "$Operation failed or returned an unknown response (exit $($Result.ExitCode)); preserving fixture. stdout=$($Result.Output)"
           }
           # Regression-check the classifier before touching the real mount.
           $mountedFixture = [pscustomobject]@{ ExitCode = 0; Output = 'Volume{01234567-89ab-cdef-0123-456789abcdef}'; Error = '' }
           if ((Get-MountState $mountedFixture 'mounted classifier test') -ne 'Mounted') { throw 'mounted classifier regression failed' }
           $absentFixture = [pscustomobject]@{ ExitCode = 0; Output = ''; Error = '' }
           if ((Get-MountState $absentFixture 'absent classifier test') -ne 'NotMounted') { throw 'absent classifier regression failed' }
+          $detachedReparseFixture = [pscustomobject]@{ ExitCode = 1; Output = ('The file or directory is not a reparse point.' + [Environment]::NewLine); Error = '' }
+          if ((Get-MountState $detachedReparseFixture 'detached reparse-point classifier test') -ne 'NotMounted') { throw 'detached reparse-point classifier regression failed' }
           foreach ($badFixture in @(
             [pscustomobject]@{ ExitCode = 1; Output = ''; Error = 'query failed' },
+            [pscustomobject]@{ ExitCode = 1; Output = 'Access is denied.'; Error = '' },
+            [pscustomobject]@{ ExitCode = 1; Output = 'The file or directory is not a reparse point.'; Error = 'query warning' },
             [pscustomobject]@{ ExitCode = 0; Output = 'unrecognized response'; Error = '' },
-            [pscustomobject]@{ ExitCode = 0; Output = ''; Error = 'query warning' }
+            [pscustomobject]@{ ExitCode = 0; Output = ''; Error = 'query warning' },
+            [pscustomobject]@{ ExitCode = 1; Output = 'Volume{01234567-89ab-cdef-0123-456789abcdef}'; Error = '' }
           )) {
             $rejected = $false
             try { [void](Get-MountState $badFixture 'negative classifier test') } catch { $rejected = $true }
