@@ -10081,3 +10081,35 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 1. Reconcile PR #54 against live PR #53 head `5da9c9191cf139cf1125faba151e0ef66f199a1d` in a Git-enabled worktree; inspect the full resolved tree and unique commit graph, then rerun Rust Core Tests and Contract Validation on that resolved merge tree. Do not change the base or merge based on GitHub's mergeable flag.
 2. Resolve descendant mount/firmlink support scope and obtain minimum-SDK/runtime evidence plus independent macOS-native review.
 3. Continue the existing branch Coding Review register; keep **All branches reviewed: NO** until every live branch meets the full criteria. Preserve the final secondary all-PR/all-branch audit before closure or branch deletion.
+
+
+## Execution update — 2026-12-10: PR #51/#52 Windows root-gate review refresh
+
+### PR #51 — Windows trusted-root acquisition design
+- Re-fetched PR #51 at head 74f128024ee678501b01b817dda31d8706f32d86. Its only changed path is docs/security/WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md; declared-base comparison against security/linux-root-handle-acquisition is 7 ahead / 0 behind with merge base equal to base. No workflow run is expected for this documentation-only change.
+- Scoped review confirms the design requires a retained volume-GUID root, handle-bound NTFS-only admission, one-component traversal relative to pinned parent handles, post-open reparse/type/volume checks, rejection of a selected mounted-folder root, bounded final-file capture, and no path-based fallback.
+- PR #51 has no formal review submissions or inline review threads. This remains an author-side design review, not independent Windows-native approval.
+- Cross-check against PR #52 confirms this design's implementation requirements must remain separate acceptance gates: native ABI/architecture validation, IO_STATUS_BLOCK result semantics, and downstream final-file snapshot implementation.
+
+### PR #52 — exact-head workflow cleanup validation and source-state correction
+- Current PR head: af16ec7cba3d78eec0e9b41fb8725854dd52221b; PR remains open/draft.
+- Rust Core Tests run #48577037467 completed successfully on Ubuntu, Windows, and macOS. The Windows job specifically passed real NTFS VHDX setup, core tests, selected-mounted-folder-root rejection, and detach/cleanup. Contract Validation #48577037350 passed.
+- The workflow cleanup classifier introduced in code commit 8ffea579534c6b01cdec17d9ff2180faf1c11aef is therefore validated by the exact-current PR-head workflow. Its behavior captures exit code/stdout/stderr, accepts only a mounted volume GUID or known not-mounted responses, rejects stderr/unknown/contradictory states, and verifies absence before deleting the fixture.
+- Correction to stale tracker note: prior text stated that branch-local ABI assertions/x64 gate and IOSB validation were missing. The current PR #52 diff now contains an explicit x86_64 compile gate, compile-time layout/size/alignment/offset assertions for the native structures, and validation requiring NTSTATUS success, IOSB status success, and Information == FILE_OPENED. These are present in the current patch; do not retain them as current missing-code findings.
+- These assertions and checks still require independent Windows SDK/FFI review and actual target evidence. Hosted Windows CI exercises the declared x64 runner; it does not establish other architectures or all Windows versions.
+- PR #52 remains a directory-root/relative-directory prototype, not the final file snapshot adapter. Bounded final-file read, content hashing, mutation checks and snapshot construction are not present in this component; PR #53 is the separate follow-on.
+- Formal review submissions on PR #52: one author-associated COMMENTED review; inline review threads: 0. No independent Windows-native review is recorded.
+- Disposition: workflow cleanup finding validated on this exact head; stale ABI/IOSB absence statements corrected; Windows native security acceptance remains blocked on independent FFI review and downstream snapshot requirements. Keep PR #52 open/draft. No merge, close, rebase, retarget, force-update or branch deletion.
+
+### Branch inventory and Coding Review status
+- Live branch search was paginated to cursor exhaustion: 203 unique branches (100 + 100 + 3 + terminal empty page).
+- The existing tracker register's latest recorded inventory is 203 unique names, 0 missing, 0 stale. This update did not independently compare every current branch head SHA against every register row; retain exact-head census refresh as a required step before any branch cleanup.
+- All branches reviewed: NO. Enumeration is not full current-head source review, unique-commit/ancestry review, applicable exact-head CI validation, review-thread disposition, or independent security approval.
+- Updated the existing PR #51/#52 review entries in the current tracker execution log; do not create duplicate branch inventory rows.
+- No PR merged/closed; no branch deleted, rebased, retargeted or force-updated; no privileged capability enabled.
+
+### Next task
+1. Continue the Windows native queue with PR #67's latest head and its current live parent, checking exact source state, applicable workflows, review submissions/threads, and diverged ancestry. Preserve its NTFS-only/fail-closed support boundary.
+2. Keep the FFI/ABI review independent: verify Windows SDK structure layouts, NtCreateFile signature/calling convention, NTSTATUS/IOSB semantics and handle ownership against official target SDKs and a reviewer other than the implementation author.
+3. Continue the full 203-branch exact-head review register. All branches reviewed remains NO until each branch satisfies source, ancestry, CI, discussion and independent-review criteria.
+4. Do not perform mass PR closure or branch deletion before the final secondary all-PR/all-branch audit after implementation orders 0–9.
