@@ -134,3 +134,9 @@ The branch still lacks PR #67's handle-bound NTFS root-admission implementation.
 - The current root-admission implementation still queries filesystem type by caller-supplied path using `GetVolumeInformationW` before opening the retained root. This is not handle-bound. PR #67's `GetVolumeInformationByHandleW` allowlist is absent. Do not treat the test branch as an integrated root-admission implementation until both requirements are present in the resolved tree.
 - The workflow cleanup statically checks detach status, mountvol query status/output, optional dismount, post-dismount absence and deletion of workspace/VHDX/helper scripts. Exact-head CI is unverified for head `8a26af9...`.
 - Keep PR #70 draft/open pending handle-bound NTFS integration, selected-root adversarial coverage, exact-head CI, resolved-tree reconciliation and independent Windows-native review.
+
+## Selected mounted-folder root test added — 2026-12-10
+
+A second ignored Windows-native test now treats the mounted-folder path itself as the selected workspace root. With the secondary NTFS VHDX fixture mounted beneath the workspace, it requires the path-to-volume-relative conversion to produce an empty suffix and requires adapter construction to fail with `InvalidComponent`; the same NTFS volume root remains independently admissible. This is deliberately separate from the existing test that rejects traversal into a mounted volume below a different workspace root.
+
+The Windows Rust Core Tests workflow invokes the new test in its own step. Commits: source `136b271b4fc1acd18f04f3a80984ed73b9b25ecb`, workflow `e2717843146fd3a65bd667e592de2a9b4472d7d7`. Exact-head Windows execution and Contract Validation remain pending. The branch still lacks PR #67's handle-bound NTFS filesystem query and remains non-mergeable pending ancestry/resolved-tree reconciliation and independent native review.
