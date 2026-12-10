@@ -204,7 +204,7 @@ static void dump_bulk_records(const unsigned char *buffer, size_t buffer_len,
 
         if (!bulk_record_boundary_valid(cursor, (size_t)record_len,
                                         i + 1 == count)) {
-            fprintf(stderr, "invalid bulk record framing: cursor=%zu length=%u last=%d\\n",
+            fprintf(stderr, "invalid bulk record framing: cursor=%zu length=%u last=%d\n",
                     cursor, record_len, i + 1 == count);
             exit(2);
         }
