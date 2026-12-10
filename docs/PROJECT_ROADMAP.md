@@ -2668,7 +2668,7 @@ The review/status commits advanced the PR heads after the code/design review:
 | `security/typescript-eslint-v7-remediation` | `8ad8004ca57bf1ac0bef86abd4f3d1f69a7561c0` | #161 (open, head match) | PENDING — exact-current-head source/delta review |
 | `security/typescript-eslint-v8-remediation` | `198645acb8639362c28032387044ff9ace5b930b` | #162 (open, head match) | PENDING — exact-current-head source/delta review |
 | `security/typescript-operation-regression-gate` | `c259f411f233d8ccdc915eb3feb94c8841daab3b` | #99 (open, head match) | PENDING — exact-current-head source/delta review |
-| `security/windows-bounded-file-snapshot` | `3c0bb55030ae6293758417db71eaded65003da9e` | #53 (open, head match) | PENDING — exact-current-head source/delta review |
+| `security/windows-bounded-file-snapshot` | `551d571f649219604da61959e5b44c9a45485251` | #53 (open, head match) | SCOPED REVIEW COMPLETE — current-head adapter/workflow reviewed; fail-closed VHDX teardown and x64/NTFS bounded-read controls present; exact-head CI unavailable; independent Windows-native/support-contract and ancestry review pending |
 | `security/windows-ffi-x64-abi` | `ed3044526d0cb3ca3008361080ed807ec771112f` | #64 (open, head match) | PENDING — exact-current-head source/delta review |
 | `security/windows-file-id-info` | `ee7fde1054ba7a3d26216362801078fbb1b42a54` | #66 (open, head match) | PENDING — exact-current-head source/delta review |
 | `security/windows-native-root-prototype` | `4147eddd19641e8bfa5843db61f22fd6ef9eecfa` | #52 (open, head match) | PENDING — exact-current-head source/delta review |
@@ -3207,3 +3207,32 @@ The review/status commits advanced the PR heads after the code/design review:
 - Current PR #172 head `41d1b23b435b75b35f3e3d60415044a8e6e8d288`; current main `fe7538d2f877dd9cce22d559bf457fa8d3847f02`.
 - Live compare: **430 ahead / 134 behind**, diverged at `b402ac9f9c846418112f25f26225f355c236354b`; GitHub reports mergeable=false. This supersedes the earlier 426/130 and 425/130 snapshots.
 - Follow-up review comment #7585768932 records the current ancestry and reiterates the unresolved canonical tracker-path migration. PR #172 remains open/non-draft; do not merge or rebase before the single-source decision and Git-enabled unique-commit/resolved-tree audit.
+
+
+## Continuation — PR #201 exact-head CI and PR #53 Windows snapshot review — 2026-12-10
+
+### PR #201 — exact-head validation refresh
+- Re-fetched current PR #201 metadata. Current head: `551d571f649219604da61959e5b44c9a45485251` (PR #201 details are tracked separately; see Actions below).
+- Exact-head Actions for `2496b2415fecc75315d00c907e382f343049ab1a`: TypeScript CI #48544003232 passed (Node 20 and 22 compile, Jest and lint); Contract Validation #48544003180 passed; Rust Core Tests #48544003121 completed successfully across all nine configured platform jobs. This clears the prior queued macOS 15 validation item.
+- PR #201 remains open/draft. Three-parent ordered-ancestry and resolved-tree audit, formal independent security review and integration acceptance remain pending. No merge or branch rewrite was performed.
+
+### PR #53 — Windows bounded file snapshot adapter / VHDX test workflow
+- Refreshed PR #53 at exact head `551d571f649219604da61959e5b44c9a45485251`; PR remains open/draft and GitHub reports `mergeable=false`. Its declared base is `security/windows-native-root-prototype`.
+- Reviewed the current three-file patch: `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/windows_root_handle.rs`, and `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`.
+- Source controls present: x86_64-only compile gate and explicit ABI layout assertions; retained-handle NTFS admission; 128-bit `FILE_ID_INFO` with all-zero/all-0xFF sentinel rejection; handle-relative directory/final-file opens using `OBJ_DONT_REPARSE`; NTSTATUS + IOSB `FILE_OPENED` validation; regular-file/reparse/hard-link checks; bounded cap+1 reads and exact-length check; before/after identity/metadata comparison and snapshot digest validation.
+- Workflow controls present: secondary NTFS VHDX fixture; selected-mounted-root and cross-volume tests; explicit mount-state classification; failures, stderr and unknown output reject; detach is checked; a successful post-detach query is required before workspace/VHDX deletion; cleanup verifies post-delete absence. This addresses the previously recorded fail-open teardown review finding at source level.
+- Exact-head Actions lookup for SHA `551d571f649219604da61959e5b44c9a45485251` returned no pull_request runs; no exact-head CI pass is established. Older workflow runs cited in PR history do not validate this head. The PR's parent/main ancestry remains diverged and mergeability is false; a Git-enabled unique-commit/ordered-parent/resolved-tree audit is still needed.
+- Security acceptance remains blocked by the documented user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` support/scope uncertainty and need for independent Windows-native ABI/FFI review. Before/after metadata checks are mutation detection, not an atomic filesystem snapshot. Keep Windows capture disabled and preserve fail-closed checks.
+- No concrete new source defect was confirmed in this scoped review. The workflow remediation is statically present but unvalidated on this exact head.
+
+### Coding Review register update
+- Updated the existing row for `security/windows-bounded-file-snapshot` to current head `551d571f649219604da61959e5b44c9a45485251` and recorded scoped review completion plus its outstanding CI, ancestry and independent-review gates.
+- Live branch pagination: 100 + 100 + 3 = **203 unique branches**, including `main`; **202 non-main branches**; cursor exhausted. **All branches reviewed: NO.** The live register's prior counts are historical snapshots and do not constitute an exact-current-head census of all other rows. Do not infer all remaining branches are reviewed from name coverage.
+- PR #53 remains open/draft/non-mergeable. No PR was merged or closed, no branch was deleted, and no privileged operation was enabled.
+
+### Next execution
+1. Obtain authorized exact-head Rust Core Tests and Contract Validation for PR #53 SHA `551d571f649219604da61959e5b44c9a45485251`, inspect the Windows Server 2022/2025 VHDX setup/tests/teardown logs, and confirm the fixture lifecycle passes.
+2. Complete the Git-enabled ancestry/resolved-tree audit for PR #53 against its live PR #52 base before any rebase or integration.
+3. Obtain independent Windows-native review and resolve or formally bound the `NtCreateFile` / `OBJ_DONT_REPARSE` support contract.
+4. Continue the next pending branch in this register after exact-head refresh. **All branches reviewed: NO.**
+5. Do not merge/close PRs or delete branches before the final secondary audit.
