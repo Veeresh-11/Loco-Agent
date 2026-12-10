@@ -3050,3 +3050,31 @@ The review/status commits advanced the PR heads after the code/design review:
 - Formal review submissions: 0; inline threads: 0; independent Windows-native review absent. The user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` scope decision and before/after metadata atomicity limitation remain acceptance gates.
 - PR #53 remains open/draft. Its live parent comparison is still diverged and GitHub reports non-mergeable; use a Git-enabled unique-commit/resolved-tree audit before any reconciliation. Windows capture remains disabled.
 - No PR state, branch history or production code changed. The exhaustive branch census remains incomplete: current branch search returned 100 + 100 entries and a further cursor; **All branches reviewed: NO**. Do not assert a current total or pending count until remaining pagination is completed and exact-head review rows reconciled.
+
+
+## Branch census and next code-review checkpoint — 2026-12-10
+
+### Complete live branch inventory
+- Completed branch-search pagination on the live repository: **203 branches total**, including `main`; **202 non-main branches**.
+- Pagination returned 100 + 100 + 3 entries, followed by a null cursor. This is a complete name inventory at the time of this check.
+- **All branches reviewed: NO.**
+- Branch-review register reconciliation: **23 branches have scoped exact-head reviews recorded**, **1 branch is partially reviewed** (`build/authority-native-artifact-matrix`), and **178 non-main branches remain pending** exact-current-head review. Arithmetic: 202 = 23 + 1 + 178.
+- The 23 reviewed set consists of the previously recorded 21 scoped-review branches plus `security/windows-bounded-file-snapshot` (PR #53 current-source review) and `test/macos-diagnostic-c-record-fixtures` (PR #176 current-head review). A scoped review with findings counts as reviewed, not accepted. No independent approval is implied.
+- The inventory is complete by branch name; per-branch exact-head SHA reconciliation remains necessary before declaring a branch reviewed. The list of branch names is retained in the review inventory from this audit; do not mark the 178 pending branches complete merely because they have associated PRs.
+
+### Next code review — PR #176 macOS diagnostic bulk-record parser fixtures
+- Re-fetched PR #176 current head: `52742a9fc61144b6a5356a632a02292cad39a111`; source blob `ed64be79325578299dc1b6e391206c1ef4e3f21e`; synthetic fixture blob `1cd43765ef6f0595499111eaa51bfa2305b27601`; workflow blob `3d4def04b73176593fe191e3ee748119a91146fb`.
+- Scoped review confirmed the diagnostic parser checks record/header bounds, checked reference arithmetic, negative/extreme offsets, four-byte attribute-reference/payload alignment, required returned attributes, per-entry errors, exact NUL termination, absolute no-firmlink path, name/path payload overlap, returned-flags semantics and cursor bounds. The TypeScript proposal-ID validator uses explicit ASCII code-unit validation and rejects trailing LF/CR/U+2028/U+2029. The workflow compiles and executes the C fixture harness with `clang -Wall -Wextra -Werror`.
+- **Blocking finding 1 — outer bulk-record framing:** `dump_bulk_records()` checks minimum length and remaining-buffer bounds but does not enforce the XNU 8-byte outer record framing rule: record starts must be 8-byte aligned and non-final record lengths must be 8-byte aligned. Four-byte attrreference alignment does not satisfy this separate framing rule.
+- **Blocking finding 2 — fixture builder mismatch:** `make_fixture()` aligns the path payload to four bytes but leaves `f.length` unrounded. Concatenated-record tests therefore treat unaligned non-final records as valid. Pad ordinary fixtures to 8-byte record boundaries, keeping padding outside referenced payloads; test invalid unaligned starts and non-final lengths, plus the permitted unpadded final-record case.
+- The sibling PR #107 contains the corresponding boundary predicate and fixture approach (`cursor % 8 == 0 && (is_last || record_len % 8 == 0)`); port/adapt that behavior rather than inventing a divergent rule.
+- Exact-head Actions lookup for `52742a9...` returned no pull_request runs; combined status returned no contexts. Historical successful Rust/TypeScript runs cited in the PR body apply to earlier heads and are not current-head validation.
+- Current PR #176 is 28 ahead / 0 behind its declared base `53d9285c...`, but 28 ahead / 3 behind the live PR #175 head `8e27b53a...`, diverged at the declared base. GitHub reports mergeable=false. Do not merge/rebase/retarget until a Git-enabled unique-commit and resolved-tree audit reconciles the three parent commits.
+- The current-head review findings are recorded in PR #176 inline comments #4871747504 and #4871747528. Both threads remain unresolved. PR #176 stays draft/open; diagnostic-only scope, issue #74 and independent native security review remain open.
+
+### Status and next action
+- PR #176: **SCOPED REVIEW COMPLETE — BLOCKED BY 8-BYTE RECORD-FRAMING FINDINGS AND CURRENT-HEAD CI**.
+- Branch `test/macos-diagnostic-c-record-fixtures`: reviewed at exact current head, with two unresolved blocking findings; do not count as accepted.
+- Next execution: correct the parser's outer framing validation and fixture padding/boundary cases; run the exact-head Rust Core Tests and TypeScript CI; inspect the macOS strict-compile/harness logs; then reconcile the branch against live PR #175 in a Git-enabled resolved-tree audit.
+- Branch census: **203 total / 202 non-main; 23 scoped-reviewed / 1 partially reviewed / 178 pending; All branches reviewed: NO**.
+- No code, branch ref, PR state or privileged capability was changed during this review pass.
