@@ -9411,3 +9411,38 @@ Continued the queued PR #112 / `test/macos-15-firmlink-matrix` review after the 
 ### Next dependency-ordered review
 - Continue with PR #173 / `test/macos-nested-system-data-mappings` at its live head, refreshing the current parent chain and checking the OS-map-driven preflight assertions and the explicitly limited no-open/no-read claim. Keep issue #74 and independent native security acceptance as separate blockers.
 
+
+
+## Continuation — PR #201 approval/snapshot freshness integration review — 2026-12-10
+
+### Current-head source review
+
+- Re-fetched PR #201 and its full 18-file diff at current head `ae4dfb7a6cf91b5b53244a1eb029c844eed1a0f0`. PR remains open/draft. The declared base is `impl/authority-approval-protocol-v21` at `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`; GitHub compare reports 136 ahead / 0 behind with merge base equal to the declared base. This is not a complete Git-enabled ordered-parent/resolved-tree audit of its three component histories (#200/#190/#193).
+- Re-reviewed the complete changed-file inventory: contract README, v2.0/v2.1 schemas and hello fixtures, schema tests, Cargo manifest, ApprovalStore, v2 authority handler, Linux/macOS/Windows snapshot adapters, shared snapshot payload, workspace registry, Rust sidecar integration tests, approval issue/consume design, and TypeScript sidecar client/tests.
+- `ApprovalStore::issue_inner` and `consume_inner` both acquire SQLite `TransactionBehavior::Immediate` and validate active process epoch before sampling wall/monotonic time and before snapshot freshness checks. Therefore SQLite write-lock wait is included in snapshot age and challenge TTL/expiry checks. Clock/binding failures occur before row/cache mutation and the transaction is dropped on failure.
+- Linux, macOS and Windows adapter capture paths call `capture_snapshot_with_start_time`; the helper samples monotonic time before executing native acquisition and builds the snapshot with that start instant. This ensures acquisition latency counts against freshness.
+- The v2.1 handler resolves client-visible opaque workspace handles to Rust-minted registration-generation IDs. Challenge issue/consume/revoke use that generation ID. Revoke invalidates registration-bound challenge rows before adapter removal, and retains the adapter if storage invalidation fails. EOF/graceful shutdown invalidate registration-bound challenges before dropping session state.
+- v2.0 has no challenge issue/consume messages; its revoke path removes the adapter without a per-registration ApprovalStore invalidation. Because v2.0 cannot create registration-bound challenges, this does not currently leave a v2.0-created challenge behind. v2.1 remains the only protocol path exposing the challenge feature; the version split should remain explicit in future protocol changes.
+- The shared raw-frame parser and TypeScript response parser retain duplicate decoded-key, UTF-8/Unicode-scalar, trailing-input and structural resource checks before ordinary response use. Existing protocol integration tests cover challenge registration/revocation and terminal shutdown; the new tests also exercise the post-lock busy-wait freshness boundary and pre-acquisition snapshot timestamp behavior.
+- No new direct source defect was confirmed in this scoped first-pass review. This is an author-associated review, not independent security approval.
+
+### Exact-head CI evidence and correction
+
+- TypeScript CI [#48274299126](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48274299126): success.
+- Contract Validation [#48274299232](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48274299232): success.
+- Rust Core Tests [#48274299148](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48274299148): **8/9 jobs passed; macOS 26 job was cancelled**. Do not mark the Rust matrix fully green on this head. Earlier 9/9 success #48262600500 is for superseded source SHA `99e595db09383f78f131c5deb30b024036aa3cae`, not current `ae4dfb7...`.
+- PR #201 has no formal GitHub review submissions or inline review threads and no requested independent reviewers. PR body notes the candidate was assembled through Git object API without local compilation; the hosted exact-head CI is therefore the available build/test evidence, not a substitute for full history/resolved-tree review.
+
+### Branch review census
+
+- Current live branch pagination: 100 + 100 + 3 = **203 unique branch refs** (including `main`). The canonical Coding Review register currently contains 203 unique names; this pass did not claim all exact-current-head source reviews are complete.
+- **All branches reviewed: NO.** Branch inventory coverage is not code-review completion. Branches without a review tied to their current head SHA still require unique-commit/source delta, ancestry/resolved-tree, applicable exact-head CI, review-thread and disposition checks. No PR merged/closed and no branch deleted.
+
+### Next tasks
+
+1. Rerun PR #201 Rust Core Tests on exact current head `ae4dfb7...` and verify the macOS 26 job specifically; refresh the tracker with the result.
+2. Perform a Git-enabled ordered-parent and resolved-tree audit across PR #201 and component branches #200/#190/#193, including the referenced #194/#195/#196 registration/parser/fail-stop history. Do not infer tree equivalence from ahead/behind or mergeable metadata.
+3. Obtain independent Rust/security review of the integrated ApprovalStore transaction/clock ordering, registration-generation lifecycle, cross-platform snapshot timing, raw-frame parser and client response validation.
+4. Continue the existing Coding Review register against exact current branch heads. **All branches reviewed: NO** until every live head is reviewed or has a documented justified disposition.
+
+**Disposition:** PR #201 scoped first-pass source review recorded; TypeScript and Contract CI pass; current-head Rust matrix remains incomplete because the macOS 26 job was cancelled. Keep PR #201 draft/open. No merge/closure, rebase/force update, branch deletion, human-approval claim, or privileged write/patch/command activation.
