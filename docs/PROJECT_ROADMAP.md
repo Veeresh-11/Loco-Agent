@@ -3142,3 +3142,30 @@ The review/status commits advanced the PR heads after the code/design review:
 3. Resolve PR #172's canonical tracker-path migration and complete the Git-enabled 426/130 history/resolved-tree audit before any integration.
 4. Continue the next pending branch in the 203-row Coding Review register, refreshing its exact head, unique diff, ancestry, applicable CI and review disposition. **All branches reviewed: NO.**
 5. Do not merge/close PRs or delete branches before the final secondary audit.
+
+## Continuation — PR #200 v2.1 registration lifecycle and fail-stop review — 2026-12-10
+
+### PR #200 — Rust registration lifecycle review
+- Reviewed the integrated v2.1 handler, workspace registry, approval store and subprocess tests on `integration/v21-parser-registration-lifecycle`.
+- Confirmed Rust mints a process-local registration generation separately from the opaque wire handle; v2.1 issue/consume resolve the live generation from the registry and the store checks its digest. Revoke invalidates registration-bound challenges before removing the adapter and retains the adapter on storage failure. EOF and graceful shutdown invalidate registration-bound challenges before dropping the registry/store.
+- Existing tests cover same-root re-registration, old-generation challenge rejection, revocation, legacy-consumer separation, EOF/shutdown cleanup and storage-delete rollback. No new defect was found in this scoped Rust lifecycle review.
+- Separate known gate remains: `ApprovalStore::issue_inner` and `consume_inner` sample clocks before SQLite `BEGIN IMMEDIATE`; lock wait is not included in freshness/TTL sampling. PR #201's post-lock clock correction is not integrated in this candidate.
+
+### PR #200 — TypeScript child termination/restart race
+- Current-head review found that the unsolicited-frame fix could still spawn a replacement before the previous child had exited. `fail()` fire-and-forgot termination, `terminate()` cleared the child reference while awaiting exit, and `start()` did not wait for that termination.
+- Source fix `a4ebc1b370e22b9685d2271692ff9b23b4b68227` adds a shared termination promise; `start()` awaits it and rechecks after restart backoff. If the previous child cannot be confirmed exited after SIGKILL, restart is permanently blocked. Lint fix `b2d70395ed214773c562471ecec026686ee01cfb` uses a `const` promise binding.
+- Regression test commits: delayed-exit test `bdda73544adf9730668836276d50b033e155b1a0`; newline fixture correction `853e752d65153f76b51ccb3cac7abae57a59278c`; async termination assertion correction `598c082e90e2c3e799e92bd3ae9885fb823d70e6`.
+- TypeScript CI #48543299096 on `598c082...`: compile and Jest passed 47/47 on Node 20/22, but lint failed on `prefer-const`. Fixed in `b2d7039...`; exact-head TypeScript CI for `b2d7039...` has not yet been returned. Earlier TypeScript runs #48543042727 and #48543127523 failed on superseded test revisions; do not claim a pass.
+- Rust Core Tests #48242667210 (9/9) and Contract Validation #48242667031 passed on `e86fc8d...`; all six relevant Rust source/test blobs remain identical. Those results do not validate the later TypeScript changes.
+
+### Tracker and branch review status
+- Updated the canonical Coding Review row for `integration/v21-parser-registration-lifecycle` in `docs/PROJECT_PROGRESS_TRACKER.md` on the tracker branch; latest tracker commit `aff998e37fea313802e41df06ad586afc4c30926`, blob `2b016e047c1c1d93cdd032f4bd5e92f9a0deec83`.
+- The tracker migration issue in PR #172 remains open: main's `docs/PROJECT_ROADMAP.md` and PR #172's `docs/PROJECT_PROGRESS_TRACKER.md` still compete as canonical paths. PR #172 remains diverged/non-mergeable pending path decision and Git-enabled history audit.
+- **All branches reviewed: NO.** The live 203-name branch census and tracker-name reconciliation are complete, but per-branch exact-head source/ancestry/CI/independent-security reviews are not.
+- PR #200 remains draft/open; no merge/close, rebase, branch deletion or privileged capability change. Independent three-parent resolved-tree review and PR #190/#193/#201 freshness integration remain required.
+
+### Next execution
+1. Obtain exact-head TypeScript CI for PR #200 head `b2d70395ed214773c562471ecec026686ee01cfb`; inspect Node 20/22 compile, all tests and lint.
+2. Reconcile PR #201's lock-before-clock freshness fix into the v2.1 integration candidate and rerun applicable Rust/Contract/TypeScript workflows.
+3. Complete independent three-parent resolved-tree and ancestry review; keep PR #200 open/draft until formal approval.
+4. Continue the next pending branch in the 203-name Coding Review register. **All branches reviewed: NO.**
