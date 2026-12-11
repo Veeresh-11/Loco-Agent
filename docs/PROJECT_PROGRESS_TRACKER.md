@@ -10200,3 +10200,33 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 1. Obtain a Git-enabled worktree and reconcile PR #70 with PR #67's handle-bound NTFS admission and PR #69's live parent using ordered-parent, unique-commit and complete resolved-tree inspection. Do not use REST ahead/behind counts as rebase instructions.
 2. Run exact-head Rust Core Tests and Contract Validation on the resolved tree, including both the selected-mounted-root and descendant cross-volume Windows tests; obtain independent Windows SDK/FFI/security review.
 3. Continue the existing 203-branch Coding Review register; keep **All branches reviewed: NO** until every current branch head satisfies the complete review criteria.
+
+## Execution update — 2026-12-11: PR #64 exact-live-head review and PR #65 dependency refresh
+
+### PR #64 — Windows x64 native FFI ABI gate
+- Re-fetched the live PR at head `0491e02aa6f5fd4e836da092c28d189f139a1558`; branch `security/windows-ffi-x64-abi`; declared base `security/linux-no-mount-crossing` at `31f7bc93702ba393d87ce9650f339c92d327ba68`. PR remains open/draft/non-mergeable.
+- Reviewed the complete current three-file patch. The latest commit is documentation-only; the Rust source blob remains `09835f510d1a1f6432d3bf502b4c576c1541f541`. The unique source delta is the explicit Windows x86_64-only compile guard and compile-time size/alignment/offset assertions for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`. The asserted values are internally consistent with the declared x64 `repr(C)` layouts. **No defect was confirmed in this narrow ABI-gate delta.** This is not a full inherited-adapter audit or independent SDK/FFI certification.
+- Exact-head Rust Core Tests and Contract Validation for `0491e02...` are **UNVERIFIED**: `pull_request` and `push` workflow lookups are empty and combined commit status has no contexts. Historical green runs on older heads are not attributed to this SHA.
+- PR review submissions: **0**; inline review threads: **0**; requested reviewers: none. A scoped finding/status comment was posted to PR #64 as comment [#7609997040](https://github.com/Veeresh-11/Loco-Agent/pull/64#issuecomment-7609997040). This is an author-associated review record, not independent approval.
+- Declared-base comparison: **17 ahead / 0 behind**, merge base equals declared base. Comparison to live parent PR #63 head `e65ce2defce56328ac02446d67ad7b67d179b4b1`: **17 ahead / 3 behind**, diverged at `31f7bc93702ba393d87ce9650f339c92d327ba68`. PR #64 remains non-mergeable. REST comparison counters are not ordered-parent, unique-commit or resolved-tree proof; no blind rebase/merge was attempted.
+- The existing native-filesystem review document was updated in place on `security/windows-ffi-x64-abi` with the same exact-head evidence. Documentation-only commit: `59769b4f5760b06a7210440d9d42eb24c66f637f`. This advances the PR head; no new code or CI pass is implied. Windows scope remains x86_64 only; x86/ARM64 unsupported.
+- Residual acceptance gates: independent Windows SDK/FFI review; `NtCreateFile` parameter semantics; IOSB/NTSTATUS handling; `OBJ_DONT_REPARSE` runtime scope; handle ownership/lifetime; SDK compatibility; filesystem/mount admission; inherited macOS F-10 same-volume retained-descriptor rename-out confinement. Keep PR #64 open/draft.
+
+### PR #65 — immediate dependent share-conflict test refresh
+- Refreshed PR #65 at head `c338ad1c37d115a7d928e0df1e9cc4ea2a65e14b`; branch `test/windows-preexisting-share-conflict`; declared base is stale at `624a106af15542a7863f10a04a38d5e550c1c28c`, while live PR #64 is now `0491e02...` before the documentation refresh. PR #65 remains open/draft/non-mergeable.
+- Reviewed its complete three-file diff. The unique Windows test creates a regular file, opens it first with `CreateFileW(GENERIC_WRITE, share_mode=0, OPEN_EXISTING)`, owns the returned handle with `OwnedHandle`, and requires the snapshot adapter to return `SnapshotPayloadError::AcquisitionFailed`. The incompatible handle stays alive through the assertion and is released through RAII. No weaker-sharing retry, path fallback or production behavior change is introduced. **No defect was found in this scoped test.**
+- Exact-head Rust Core Tests lookup for `c338ad1...` returned no `pull_request` runs; no exact-head CI pass is claimed. Formal reviews and inline threads are both empty; independent Windows-native review is absent.
+- The stale declared base, non-mergeable state and divergence against live PR #64 mean its source must not be treated as a resolved stack. A Git-enabled ordered-parent, unique-commit and resolved-tree audit is required before any rebase/retarget/integration. PR #65 remains draft/open.
+
+### Repository branch inventory and coding-review status
+- Re-paginated live branch search to terminal exhaustion: **203 unique branch refs** (100 + 100 + 3), including `main`.
+- The existing Coding Review register's latest exact-name reconciliation records **203 unique registered names, 0 missing and 0 stale**. This is name/inventory coverage only; it does not mean all source, ancestry, CI, discussions and independent security reviews are complete.
+- **All branches reviewed: NO.** Branches must be reviewed at their exact current SHA; stale-head reviews do not count. Every branch still needs its unique source delta, ordered-parent/unique-commit/resolved-tree analysis, applicable exact-head CI, PR comment/review-thread disposition and independent security review where the code is security-sensitive.
+- Updated existing PR #64 and PR #65 review-history entries in the tracker execution log; no new branch names or duplicate inventory rows added.
+- No PR merged or closed; no branch deleted, rebased, retargeted or force-updated; no privileged capability enabled.
+
+### Next tasks
+1. Obtain a Git-enabled worktree and reconcile PR #64 with live PR #63, then PR #65 with the refreshed PR #64 parent. Inspect ordered parents, unique commits and complete resolved trees; do not derive rebase commands from REST ahead/behind counts.
+2. Run exact-head Rust Core Tests and Contract Validation on the resolved PR #64/65 stack; verify the Windows SDK/FFI evidence and native share-conflict behavior. Keep the PRs draft pending independent Windows-native review.
+3. Continue the existing 203-branch Coding Review register using exact-current-head evidence. **All branches reviewed: NO.**
+4. Preserve the planned secondary audit of every PR/branch after implementation/review completion; only then close superseded PRs and remove unwanted branches.
