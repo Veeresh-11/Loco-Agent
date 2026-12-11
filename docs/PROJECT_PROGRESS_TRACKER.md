@@ -10891,3 +10891,40 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 - PR #201 remains open/draft, with no independent formal approval or inline review threads recorded. No merge/close/delete/rebase/retarget/force-update performed; no privileged capability enabled.
 - Rechecked the live branch pages (100 + 100 + 3 + 0 = 203 unique refs). The canonical Coding Review inventory already records the full 203-name set; no new branch-name rows were required in this pass. This is name coverage only. **All branches reviewed: NO** — per-head source, ancestry/resolved-tree, exact-head CI, discussion and independent-review criteria remain incomplete across the repository.
 - Next task: add the missing deterministic TypeScript lifecycle tests and any corresponding Rust invalid-ID/hello tests on the v2.1 integration candidate; run TypeScript CI, all nine Rust Core Tests and Contract Validation on the final exact head; then obtain independent protocol/security review and Git-enabled unique-commit/ordered-parent/resolved-tree reconciliation. Keep PR #201 and component PRs draft/open pending those gates.
+
+
+## Execution update — 2026-12-11: Protocol v2.1 lifecycle regressions — PR #202
+
+### Task and implementation
+- Added PR #202, draft/open, branch `test/v21-lifecycle-recovery-acceptance`, stacked on PR #201 (base `integration/v21-approval-snapshot-freshness`).
+- Scope is tests and security documentation only:
+  - Rust sidecar integration cases reject a v2.1 hello with a missing request ID and a hello with an invalid request ID. Both must terminate before handshake output.
+  - TypeScript client tests cover restart-budget exhaustion, refusing a replacement when the prior child does not exit after graceful/forced termination, and requiring a fresh workspace registration after a child restart.
+  - The existing TypeScript test `fails an in-flight request when the child exits unexpectedly` already covers pending-request rejection on child exit; this was rechecked and was not duplicated.
+- Hardened the FakeChild regression fixture to model process-local registrations. A pre-existing portable-path validation test now registers its mock workspace first, so the test reaches path validation instead of failing at the new registration boundary.
+- Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on the PR branch with the new test scope and explicit pending status.
+
+### Findings and CI history
+- Initial PR #202 head `8ab47c185044f301c381ead308e239373890f7b4` exposed two test-only issues:
+  1. Rust invalid-request-ID test expected the DTO-deserialization error text; actual control flow deserializes then rejects in `HelloRequestV21::validate` with `unsupported protocol v2.1 handshake`. Corrected the assertion. The test still verifies session failure and zero handshake output.
+  2. Node 22 Jest found the old portable-path test's FakeChild request was not registered in that mock process. Registered the mock workspace and switched the path assertions to the returned handle; the new process-isolation behavior is retained.
+- Initial Contract Validation #48735535368 failed on issue (1); its log showed 27/28 stdio integration tests passed, including the new missing-ID test. Initial Node 22 Jest in TypeScript CI #48735716547 failed on issue (2), with 49/50 tests passing. These are recorded as failed first attempts, not hidden or counted as validation.
+- Corrected current PR head: `f59b55c6284faf57ad16173915442874060cdc4c`.
+- Latest runs discovered on the corrected head:
+  - TypeScript CI #48735953517 — in progress (Node 20 and Node 22).
+  - Rust Core Tests #48735953525 — queued at the last poll (nine configured targets).
+  - Contract Validation #48735953529 — in progress; initial core test step passed and Cargo integration tests were running.
+- **Acceptance status: IN PROGRESS.** No successful final result is claimed until all three workflows finish successfully on the same exact head `f59b55c6284faf57ad16173915442874060cdc4c`.
+
+### Coding Review register and branch census
+- Re-enumerated live branches to terminal cursor: `100 + 100 + 4 = 204` branch records; **204 unique live branch names**. New branch `test/v21-lifecycle-recovery-acceptance` is included.
+- Add/update the live register row: `test/v21-lifecycle-recovery-acceptance` — head `f59b55c6284faf57ad16173915442874060cdc4c`; PR #202; scoped first-pass self-review of regression tests/docs; CI pending on corrected head; independent review pending.
+- The live branch inventory is now **204 unique names**. This supersedes earlier 203-name census snapshots. Branch-name inventory does not mean the source has been reviewed.
+- **All branches reviewed: NO.** Complete review still requires exact-current-head source review, Git ancestry/unique commits/ordered parents/resolved tree, relevant exact-head CI, PR discussions/inline threads and independent security review. Any head update requires re-review.
+- PR #202 has no independent review submissions or inline review threads at the time of this update. It remains draft/open; PR #201 remains draft/open. No PR merged/closed; no branch deleted/rebased/retargeted/force-updated; no privileged capability enabled.
+
+### Next execution
+1. Finish and inspect TypeScript CI, Rust Core Tests (all nine targets), and Contract Validation on corrected head `f59b55c6284faf57ad16173915442874060cdc4c`; fix any remaining failures and refresh this record with terminal outcomes.
+2. Obtain an independent protocol/security review of PRs #201/#202.
+3. Perform the required Git-enabled ancestry/unique-commit/ordered-parent/resolved-tree reconciliation across PR #149–#151 and #190/#193/#200/#201/#202.
+4. Continue the existing 204-branch Coding Review register; retain **All branches reviewed: NO**. The final secondary audit across every PR/branch remains scheduled after implementation orders 0–9.
