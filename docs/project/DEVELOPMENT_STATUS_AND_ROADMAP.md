@@ -354,3 +354,12 @@ These results establish hosted-runner coverage for the specific NTFS, APFS, Linu
 PR #73 adds a macOS-native test for the hosted runner's `/Users` firmlink into the APFS Data volume. The first run showed `/` and the runner's home directory share the same `st_dev`, and `fstat` on the opened `/Users` handle did not expose the firmlink flag. The adapter now inspects the parent directory's entries with `getattrlistbulk`, requesting `ATTR_CMN_NAME` and `ATTR_CMN_FLAGS`, and rejects a child entry carrying Apple's `SF_FIRMLINK` bit before opening it. The test uses a test-only adapter rooted at `/` to require capture through a discovered firmlink entry to fail closed.
 
 The test-only root construction does not change production root admission: the adapter's public constructor still rejects `/` as a workspace root. This exercises the host's actual firmlink directory-entry metadata; exact-head macOS CI must confirm that `getattrlistbulk` returns the expected `SF_FIRMLINK` flag and that capture rejects the entry. It does not establish behavior for every firmlink, OS release, or APFS volume arrangement.
+
+
+## PR #73 review correction — 2026-12-11
+
+The PR #73 branch is **diagnostic/research-only**, not a completed firmlink boundary implementation. Its current adapter source has no `getattrlistbulk` call, no `SF_FIRMLINK` rejection and no firmlink-specific test. The workflow only prints `ls -ldO` and `/usr/share/firmlinks`. The historical claim that the adapter rejects a firmlink entry before opening it is not supported by the current source tree and must not be used as an acceptance statement.
+
+Prior hosted-runner evidence found `ATTR_CMN_FLAGS=0x00100000`, not `SF_FIRMLINK=0x00800000`. Do not reinterpret unrelated flags. PR #75/#76 observations remain diagnostic only; the post-open descriptor `f_fsid` distinction is not yet a proven race-resistant parent-relative check.
+
+The current PR #73 workflow also retains fail-open Windows, Linux bind-mount and macOS APFS teardown inherited from its stale parent tree. Reconcile with the live PR #72 workflow before integration. Exact-head CI is unverified; PR #72 -> #73 is 15 ahead / 15 behind and non-mergeable. Keep draft/open pending a documented pre-open signal, deterministic native rejection test, inherited cleanup reconciliation, exact-head CI, Git-enabled resolved-tree audit and independent macOS review. Review: https://github.com/Veeresh-11/Loco-Agent/pull/73#issuecomment-7625368523.
