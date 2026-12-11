@@ -175,3 +175,12 @@ PR #78's three-file documentation diff was reviewed against PR #77's implementat
 **Security interpretation:** `f_fsid` equality is a volume-boundary control for the tested cross-volume cases. It does not identify every firmlink, does not reject a hypothetical same-volume firmlink on identity alone, and does not establish support for untested APFS layouts, macOS releases, HFS+, network/removable volumes, or other filesystems. The hosted `SF_NOUNLINK` observation is not a substitute for `SF_FIRMLINK`. Keep issue #74 and the general firmlink-confinement claim unresolved until supported native semantics or an explicit fail-closed platform policy and appropriate fixtures are established.
 
 **Review disposition:** no blocking inconsistency was found in the scoped documentation diff. This is a documentation review, not independent approval of the native implementation or the wider security stack; keep PR #78 draft/open and do not merge on the basis of the inherited PR #77 CI.
+
+
+## PR #78 exact-head native review documentation refresh — 2026-12-11
+
+- Current docs head reviewed: `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73`. PR #77 implementation source head is `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`; its Rust Core Tests #45322641807 passed Ubuntu, Windows and macOS, Contract Validation #45322641628 passed, and GitGuardian #138204577101 passed.
+- PR #78 current head has GitGuardian check #145644539925 successful, with no Rust Core Tests or Contract Validation run. Do not represent the PR #77 implementation checks as PR #78 validation.
+- The documented security scope is correct: `f_fsid` checks provide tested cross-volume identity confinement only; same-volume firmlink detection remains unresolved. No `SF_NOUNLINK`, `sunlnk`, or pathname-map value is used as an authorization signal.
+- PR #78 declares stale base `cfe0510...`; live PR #77 head is `dffc43b7f592c68ed3299a0ba91c7cf7ceaabccd`. Compare live base -> PR #78: 17 ahead / 2 behind, diverged; non-mergeable. Git-enabled ancestry/resolved-tree review and independent macOS-native approval remain pending.
+- Formal review comment ID `6301646409`. No blocking documentation inconsistency found. Keep open/draft; this documentation review is not independent security approval.
