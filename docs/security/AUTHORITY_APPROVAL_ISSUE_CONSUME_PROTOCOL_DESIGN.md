@@ -533,3 +533,18 @@ The current integration source supports this policy in part: `run_v21` propagate
 Before this contract can be marked validated, add/confirm deterministic tests for: invalid/missing request ID; malformed v2.1 hello; child exit while a request is pending (assert exactly one rejection); timeout/cancellation with no replay; restart-budget exhaustion; failed child termination permanently blocking replacement; and caller-level workspace re-registration/fresh capture after restart. Preserve the one-request invariant unless a separately reviewed multiplexing design is introduced.
 
 **Disposition:** policy decision and source-level alignment documented; **partially complete**, not independently security-approved. Run exact-head TypeScript CI, Rust Core Tests and Contract Validation after the missing lifecycle tests are added. Keep PR #201 draft/open; do not merge, close or delete component branches. No production authority, authenticated human approval, writes, patch application or command execution is enabled.
+
+
+## Protocol v2.1 lifecycle regression follow-up — 2026-12-11
+
+A focused regression candidate is submitted on branch `test/v21-lifecycle-recovery-acceptance` (stacked on PR #201):
+
+- Rust sidecar integration tests now exercise a v2.1 hello with a missing `requestId` and one with an invalid request ID. Both must terminate before handshake output; no correlated response is emitted.
+- TypeScript client tests exercise exhaustion of the three-start budget after repeated handshake failures.
+- TypeScript client tests exercise a child that remains alive after both termination signals; the client must permanently refuse to spawn a replacement.
+- TypeScript client tests model process-local workspace registrations: after a child restart, the old handle is rejected by the new process and a new registration is required before capture.
+- The existing `fails an in-flight request when the child exits unexpectedly` test already verifies that the pending caller rejects on child exit. This is existing coverage, not a newly added test.
+
+**Validation status:** source/test changes are committed; exact-head TypeScript CI, Rust Core Tests and Contract Validation remain pending on the candidate PR. Do not treat this test submission as passing validation or security approval.
+
+**Scope:** tests only; no production transport, approval-store, workspace adapter, write, patch or command behavior is changed. The independent protocol/security review and full ancestry/resolved-tree audit remain open gates.
