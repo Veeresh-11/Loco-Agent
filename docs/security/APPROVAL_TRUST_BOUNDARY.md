@@ -154,4 +154,24 @@ The store now prunes all expired monotonic deadlines before inserting a new chal
 - Fix commit: `9d48fdfa369f91714eb3c289daf350443f031717`.
 - Exact-head Rust Core Tests and Contract Validation have not yet been returned for this source commit; prior workflow runs predate the fix.
 - TTL pruning bounds retention time but does not impose a hard cap on the number of simultaneously live challenges. A reviewed outstanding-challenge/resource limit remains necessary.
-- The branch is 12 ahead / 1 behind its declared base and diverged at `4763e74c1e5c761e5e064d46340587188d0b3523`; ancestry reconciliation and independent review remain pending.
+- Earlier compare metadata is superseded by the refreshed branch/base check recorded below.
+
+
+## Current-head review — monotonic deadline sampling and lock wait — 2026-12-11
+
+Reviewed PR #86 at branch head `9a7c4f38ccb8bf5c067d741e386fcf87d6eb52bc` (source fix commit `9d48fdfa369f91714eb3c289daf350443f031717`; latest head is a documentation-only successor). The changed source paths are `core/loco-core/src/approval_clock.rs` and `core/loco-core/src/approval_store.rs`, plus this security note.
+
+The expired-entry retention fix is present: issuance prunes deadlines whose monotonic expiry is at or before the sampled monotonic time, and consumption removes an individual expired entry. This closes indefinite retention of expired, abandoned entries.
+
+**New blocking finding — stale clock samples across SQLite lock wait.** `ApprovalStore::consume()` samples both `now_unix_seconds()` and `monotonic_now()` before acquiring `TransactionBehavior::Immediate`. SQLite can wait up to the configured five-second busy timeout. Once the write reservation is acquired, the code compares the pre-wait samples to the expiry and monotonic deadline. With the minimum one-second TTL, a consumer that waits behind another writer can therefore continue using a stale pre-expiry monotonic value after the actual deadline has elapsed; the wall-clock sample is also stale. The deadline is not re-sampled after acquiring the transaction or immediately before committing consumption. This is a freshness/expiry bypass under lock contention, not merely a test-coverage concern. The current branch does not include a lock-wait regression. Re-sample the clocks after acquiring the write reservation (and ensure the decision remains fresh through commit), then test a held SQLite writer lock while advancing monotonic time and keeping wall time fixed.
+
+A related availability edge exists in `issue()`: it samples the monotonic time and calculates the deadline before opening/inserting the SQLite transaction. A long write-lock wait can consume some or all of the newly issued challenge TTL before the challenge is persisted and returned.
+
+### Current validation and history
+- Current head `9a7c4f38ccb8bf5c067d741e386fcf87d6eb52bc`; parent `9d48fdfa369f91714eb3c289daf350443f031717`. The latest head changes only this document.
+- PR #86 is open/draft, base `security/invalidate-approval-challenges-on-restart` at `4763e74c1e5c761e5e064d46340587188d0b3523`; live base is unchanged. Compare: 13 ahead / 0 behind, merge base equals the declared base. PR commit list is a linear single-parent chain.
+- Exact-head workflow lookup returned no runs; combined status has zero contexts. Formal PR reviews: 0; inline review threads: 0. GitHub reports PR non-mergeable.
+- Descendant PR #88 is stacked on PR #86 and adds a 1,024-entry in-memory capacity limit, but it does not resolve this stale clock sampling. Later descendants #89/#90 are the planned lock-order and post-lock clock corrections; do not assume those changes are present in PR #86 or its resolved tree without a Git-enabled stack audit.
+- The approval store remains a prototype. The process-local cache cap, trusted user approval/authenticator, IPC peer identity, SQLite same-user tamper resistance and end-to-end authorization remain separate requirements.
+
+**Disposition:** scoped current-head review complete with a blocking stale-clock/lock-wait finding. Keep PR #86 draft/open and do not treat monotonic expiry as safe for production until the fix, deterministic lock-wait test, exact-head cross-platform Rust/contract CI and independent review pass.
