@@ -338,4 +338,92 @@ mod tests {
         assert!(matches!(adapter.capture(&SnapshotCaptureRequest::new("data", 4).unwrap()),
             Err(SnapshotPayloadError::LimitExceeded)));
     }
+
+    #[test]
+    fn intermediate_directory_swap_never_escapes_retained_workspace_root() {
+        use std::sync::mpsc;
+        use std::thread;
+        use std::time::Duration;
+
+        let parent = tempfile::tempdir().unwrap();
+        let workspace = parent.path().join("workspace");
+        let outside = parent.path().join("outside");
+        let nested = workspace.join("nested");
+        std::fs::create_dir_all(&nested).unwrap();
+        std::fs::create_dir(&outside).unwrap();
+        std::fs::write(nested.join("target.txt"), b"inside-workspace").unwrap();
+        std::fs::write(outside.join("target.txt"), b"OUTSIDE-SENTINEL").unwrap();
+
+        let adapter =
+            LinuxWorkspaceSnapshotAdapter::new(&workspace, "workspace").unwrap();
+        let request = SnapshotCaptureRequest::new("nested/target.txt", 128).unwrap();
+
+        // The writer keeps the outside symlink installed until the reader has
+        // attempted capture. This handshake proves every read attempt overlaps
+        // the attacker-controlled pathname state rather than relying on timing.
+        let (installed_tx, installed_rx) = mpsc::channel::<usize>();
+        let (resume_tx, resume_rx) = mpsc::channel::<usize>();
+        let writer_workspace = workspace.clone();
+        let writer_outside = outside.clone();
+
+        let writer = thread::spawn(move || {
+            for index in 0..200 {
+                let held = writer_workspace.join(format!("nested-held-{index}"));
+                let active = writer_workspace.join("nested");
+
+                std::fs::rename(&active, &held).unwrap();
+                std::os::unix::fs::symlink(&writer_outside, &active).unwrap();
+                installed_tx.send(index).unwrap();
+
+                let acknowledged = resume_rx
+                    .recv_timeout(Duration::from_secs(5))
+                    .expect("reader did not test the installed symlink");
+                assert_eq!(acknowledged, index);
+
+                std::fs::remove_file(&active).unwrap();
+                std::fs::rename(&held, &active).unwrap();
+            }
+        });
+
+        let mut fail_closed_attempts = 0;
+        for index in 0..200 {
+            let installed = installed_rx
+                .recv_timeout(Duration::from_secs(5))
+                .expect("writer did not install the outside symlink");
+            assert_eq!(installed, index);
+
+            match adapter.capture(&request) {
+                Err(SnapshotPayloadError::AcquisitionFailed) => {
+                    fail_closed_attempts += 1;
+                }
+                Ok(captured) => panic!(
+                    "capture succeeded while the intermediate path was an outside symlink: {:?}",
+                    captured.bytes(),
+                ),
+                Err(other) => panic!("unexpected capture error during path swap: {other:?}"),
+            }
+
+            resume_tx.send(index).unwrap();
+        }
+
+        writer.join().unwrap();
+        assert_eq!(fail_closed_attempts, 200);
+        assert_eq!(
+            std::fs::read(outside.join("target.txt")).unwrap(),
+            b"OUTSIDE-SENTINEL",
+        );
+
+        // Once the original directory is restored, the workspace-relative path
+        // must still resolve to the original in-workspace bytes and digest.
+        let final_capture = adapter.capture(&request).unwrap();
+        assert_eq!(final_capture.bytes(), b"inside-workspace");
+        assert_eq!(
+            crate::snapshot_payload::validate_snapshot_payload(
+                final_capture.snapshot(),
+                final_capture.bytes(),
+            ),
+            Ok(()),
+        );
+    }
+
 }
