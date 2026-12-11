@@ -265,11 +265,17 @@ jobs:
       - name: Verify real Windows volume mount boundary
         if: runner.os == 'Windows'
         run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_real_secondary_ntfs_volume_mountpoint
+      - name: Verify selected mounted-root rejection through workspace factory
+        if: runner.os == 'Windows'
+        run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored factory_rejects_selected_secondary_volume_mountpoint_root
       - name: Detach real NTFS volume mountpoint fixture
         if: always() && runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
+          # mountvol /L returns a nonzero status when the directory has no mount association.
+          # Treat that expected native status as data and inspect $LASTEXITCODE explicitly.
+          $PSNativeCommandUseErrorActionPreference = $false
           $workspace = Join-Path $env:RUNNER_TEMP 'loco-windows-workspace'
           $mountpoint = (Join-Path $workspace 'mounted') + '\'
           $vhd = Join-Path $env:RUNNER_TEMP 'loco-ntfs-mount-test.vhdx'
@@ -285,14 +291,55 @@ jobs:
             $detachOutput | Write-Host
             if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX' }
           }
-          & mountvol $mountpoint /D
-          $remainingMount = & mountvol $mountpoint /L 2>$null
-          if ($LASTEXITCODE -eq 0 -and $remainingMount) {
-            throw 'secondary NTFS volume mountpoint remains; refusing to delete its directory'
+          function Invoke-MountVol {
+            param([string[]]$Arguments)
+            $mountvolPath = Join-Path $env:SystemRoot 'System32\mountvol.exe'
+            $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+            $startInfo.FileName = $mountvolPath
+            $startInfo.UseShellExecute = $false
+            $startInfo.RedirectStandardOutput = $true
+            $startInfo.RedirectStandardError = $true
+            foreach ($argument in $Arguments) {
+              $startInfo.ArgumentList.Add($argument)
+            }
+            $process = [System.Diagnostics.Process]::new()
+            $process.StartInfo = $startInfo
+            [void]$process.Start()
+            $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+            $stderrTask = $process.StandardError.ReadToEndAsync()
+            $process.WaitForExit()
+            $output = $stdoutTask.GetAwaiter().GetResult()
+            $errorOutput = $stderrTask.GetAwaiter().GetResult()
+            $result = [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output; Error = $errorOutput }
+            $process.Dispose()
+            return $result
           }
-          if (Test-Path $workspace) { Remove-Item -Recurse -Force $workspace }
-          if (Test-Path $vhd) { Remove-Item -Force $vhd }
-          exit 0
+          $mountInfo = Invoke-MountVol -Arguments @($mountpoint, '/L')
+          Write-Host "mountvol /L after DiskPart: exit=$($mountInfo.ExitCode); output=$($mountInfo.Output); error=$($mountInfo.Error)"
+          if ($mountInfo.Output -like '*Volume{*') {
+            $detachMount = Invoke-MountVol -Arguments @($mountpoint, '/D')
+            Write-Host "mountvol /D: exit=$($detachMount.ExitCode); output=$($detachMount.Output); error=$($detachMount.Error)"
+            if ($detachMount.ExitCode -ne 0) {
+              throw "mountvol /D failed with exit code $($detachMount.ExitCode): $($detachMount.Error)"
+            }
+          }
+          $remainingMount = Invoke-MountVol -Arguments @($mountpoint, '/L')
+          Write-Host "mountvol /L after cleanup: exit=$($remainingMount.ExitCode); output=$($remainingMount.Output); error=$($remainingMount.Error)"
+          if ($remainingMount.Output -like '*Volume{*') {
+            throw "secondary NTFS volume mountpoint remains; refusing to delete its directory: $($remainingMount.Output)"
+          }
+          if (Test-Path $workspace) {
+            Remove-Item -Recurse -Force $workspace
+            if (Test-Path $workspace) { throw 'workspace fixture directory remains after cleanup' }
+          }
+          if (Test-Path $vhd) {
+            Remove-Item -Force $vhd
+            if (Test-Path $vhd) { throw 'secondary NTFS VHDX file remains after cleanup' }
+          }
+          if (Test-Path $scriptPath) {
+            Remove-Item -Force $scriptPath
+            if (Test-Path $scriptPath) { throw 'DiskPart detach script remains after cleanup' }
+          }
       - name: Verify real Linux bind mount boundary
         if: runner.os == 'Linux'
         run: cargo test --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_real_bind_mount_crossing
