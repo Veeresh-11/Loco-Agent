@@ -138,3 +138,13 @@ This is an additional exit gate, not a selected UI or authenticator implementati
 Reviewed the current branch head `494cd5af0b46bd39918c3b92f01bd6dab83cfc35` across the three documentation paths in PR #81. The trust roles and fail-closed protocol remain consistent, and the transaction-display integrity gate above is a necessary additional condition: an authenticator assertion bound to a digest does not prove the user saw that transaction. No authenticator or production protocol is selected.
 
 Current base `security/approval-store-concurrent-consumption` is `a2cad679a5f9e8402c81c5848ff92450c5f19aa7`; the branch is 5 ahead / 0 behind. This is documentation-only, so runtime CI is not applicable. Independent platform-specific authenticator, same-user threat-model and trusted-display review remain mandatory. PR #81 stays draft and prototype-only.
+
+
+## Current dependency and review status — 2026-12-11
+
+- PR #81 documentation head reviewed: `10102fa6bca5eedd92839f098e921dadd57ab210`. GitGuardian check #145588311218 succeeded; no Rust Core Tests or Contract Validation runs exist for this docs-only PR.
+- The trust-boundary design remains proposed, not implemented. No platform authenticator or signing protocol is selected. Rust-owned clock, verified user-presence assertion, application/action binding, trusted transaction display, same-user threat model, enrollment/recovery, replay persistence, IPC identity and target freshness remain exit criteria.
+- PR #81 declares PR #80 base `a2cad679a5f9e8402c81c5848ff92450c5f19aa7`; live PR #80 branch head is `4d3593f40fa68dd15782126687ee7cbec579b546`. Compare live base -> PR #81: 6 ahead / 2 behind, diverged. PR #81 is non-mergeable pending Git-enabled ancestry/resolved-tree reconciliation.
+- PR #80 is stale relative to PR #79 and lacks the newer challenge-ID 128-byte printable-ASCII policy; PR #79's current review also found `ApprovalStore::is_consumed()` bypasses that validator. The dependent approval-store stack must not be treated as complete.
+- PR #79 source/docs head `a92416b...` has successful Rust Core Tests #47543275406 and Contract Validation #47543275453; PR #80 source head `d2aa447...` has successful Rust #47523034767 and Contract #47523034844. These exact-head results do not validate PR #81.
+- Formal documentation review comment: `6301741677`. Keep this design proposed and prototype-only; no production privileged write or command execution may rely on the current unsigned challenge DTO or caller-supplied timestamp.
