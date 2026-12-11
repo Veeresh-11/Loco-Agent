@@ -13,6 +13,8 @@ class FakeChild extends EventEmitter {
   signalCode: NodeJS.Signals | null = null;
   killed = false;
   deferExitOnKill = false;
+  neverExitOnKill = false;
+  registeredHandles = new Set<string>();
   mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' | 'duplicate-response' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation', 'approval_binding_challenge'];
   workspaceHandle = 'a'.repeat(64);
@@ -41,12 +43,20 @@ class FakeChild extends EventEmitter {
           decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: this.decisionMessage }
         };
       } else if (request.messageType === 'registerWorkspace') {
+        this.registeredHandles.add(this.workspaceHandle);
         response = { protocolVersion, messageType: 'workspaceRegistered', requestId: request.requestId, workspaceHandle: this.workspaceHandle };
       } else if (request.messageType === 'captureWorkspaceFile') {
-        response = {
-          protocolVersion, messageType: 'workspaceFileCaptured', requestId: request.requestId,
-          captured: true, byteLength: this.mode === 'bad-capture' ? request.maxBytes + 1 : 17
-        };
+        if (!this.registeredHandles.has(String(request.workspaceHandle))) {
+          response = {
+            protocolVersion, messageType: 'error', requestId: request.requestId,
+            error: { code: 'WORKSPACE_NOT_FOUND', message: 'Workspace registration is not active in this process.', retryable: false }
+          };
+        } else {
+          response = {
+            protocolVersion, messageType: 'workspaceFileCaptured', requestId: request.requestId,
+            captured: true, byteLength: this.mode === 'bad-capture' ? request.maxBytes + 1 : 17
+          };
+        }
       } else if (request.messageType === 'revokeWorkspace') {
         response = { protocolVersion, messageType: 'workspaceRevoked', requestId: request.requestId, revoked: true };
       } else if (request.messageType === 'issueBindingChallenge') {
@@ -76,6 +86,7 @@ class FakeChild extends EventEmitter {
 
   kill(signal?: NodeJS.Signals): boolean {
     this.killed = true;
+    if (this.neverExitOnKill) return true;
     if (!this.deferExitOnKill) this.finishExit(signal);
     else this.signalCode = signal ?? null;
     return true;
@@ -249,6 +260,93 @@ describe('RustSidecarClient protocol v2', () => {
     expect(spawned).toHaveLength(2);
     expect(client.hasCapability('workspace_registration')).toBe(true);
   });
+
+  it('requires a fresh workspace registration after the sidecar process restarts', async () => {
+    const firstChild = new FakeChild();
+    firstChild.workspaceHandle = 'a'.repeat(64);
+    const secondChild = new FakeChild();
+    secondChild.workspaceHandle = 'b'.repeat(64);
+    const spawned: FakeChild[] = [];
+    client = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority',
+      extensionVersion: '0.1.0',
+      spawnProcess: () => {
+        const next = spawned.length === 0 ? firstChild : secondChild;
+        spawned.push(next);
+        return next as unknown as cp.ChildProcessWithoutNullStreams;
+      },
+      sleep: async () => undefined
+    });
+
+    await client.start();
+    const oldHandle = await client.registerWorkspace('/workspace/project');
+    expect(oldHandle).toBe('a'.repeat(64));
+
+    firstChild.exitCode = 2;
+    firstChild.emit('exit', 2, null);
+
+    const newHandle = await client.registerWorkspace('/workspace/project');
+    expect(spawned).toHaveLength(2);
+    expect(newHandle).toBe('b'.repeat(64));
+    await expect(client.captureWorkspaceFile(oldHandle, 'README.md', 1024))
+      .rejects.toThrow(/WORKSPACE_NOT_FOUND/i);
+    await expect(client.captureWorkspaceFile(newHandle, 'README.md', 1024))
+      .resolves.toEqual({ captured: true, byteLength: 17 });
+  });
+
+  it('exhausts the bounded restart budget after three failed handshakes', async () => {
+    const spawned: FakeChild[] = [];
+    client = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority',
+      extensionVersion: '0.1.0',
+      handshakeTimeoutMs: 20,
+      spawnProcess: () => {
+        const next = new FakeChild();
+        next.mode = 'stall-hello';
+        spawned.push(next);
+        return next as unknown as cp.ChildProcessWithoutNullStreams;
+      },
+      sleep: async () => undefined
+    });
+
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      await expect(client.start()).rejects.toThrow(/timed out/i);
+    }
+    expect(spawned).toHaveLength(3);
+    await expect(client.start()).rejects.toThrow(/restart budget exhausted/i);
+    expect(spawned).toHaveLength(3);
+  });
+
+  it('permanently blocks restart when the old child survives graceful and forced termination', async () => {
+    const firstChild = new FakeChild();
+    firstChild.neverExitOnKill = true;
+    const spawned: FakeChild[] = [];
+    client = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority',
+      extensionVersion: '0.1.0',
+      spawnProcess: () => {
+        const next = spawned.length === 0 ? firstChild : new FakeChild();
+        spawned.push(next);
+        return next as unknown as cp.ChildProcessWithoutNullStreams;
+      },
+      sleep: async () => undefined
+    });
+
+    await client.start();
+    firstChild.stdout.write(Buffer.from(JSON.stringify({
+      protocolVersion: '2.0',
+      messageType: 'decision',
+      requestId: 'unsolicited-termination-failure',
+      decision: { contractVersion: '1.0', proposalId: 'unsolicited', decision: 'deny',
+        reasonCode: 'MALFORMED_MESSAGE', message: 'Unsolicited response.' }
+    }) + '\\n'));
+    await new Promise(resolve => setImmediate(resolve));
+    expect(firstChild.killed).toBe(true);
+
+    await expect(client.start()).rejects.toThrow(/previous sidecar process did not terminate/i);
+    expect(spawned).toHaveLength(1);
+    expect(client.hasCapability('workspace_registration')).toBe(false);
+  }, 10_000);
 
   it('fails closed on a mismatched response ID', async () => {
     child.mode = 'wrong-id';
