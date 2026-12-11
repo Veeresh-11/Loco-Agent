@@ -96,3 +96,15 @@ This audit branch was originally based on PR #125 head `13e286f29d110e96fe80e2c8
 - Corrected the duplicated item number in the acceptance list. No source defect is introduced or fixed by this documentation-only audit.
 
 **Disposition:** the audit remains valid with one additional parent fix recorded: post-lock clock sampling is now corrected in PR #125. F-1 through F-4, native acquisition/authority integration, platform authenticator, same-user tamper protection, IPC identity, independent security review and native-platform release gates remain unresolved. Keep PR #127 draft/open; no production write or command execution is enabled.
+
+
+## Current-parent refresh — PR #125 / PR #127 — 2026-12-11
+
+Rechecked this audit against PR #125's current docs-inclusive head `8d5ca6be4c44c231855074df4bf79a699c250acd`. The PR #125 source implementation remains the previously reviewed snapshot-binding and post-lock freshness correction; its latest commit adds only this review record to `APPROVAL_SNAPSHOT_BINDING_V1.md`. No runtime source changed in that documentation commit.
+
+- The four findings F-1 through F-4 remain valid and unresolved: crate-wide rather than adapter-private capture construction; separate injectable monotonic clock interface; no live target revalidation at operation time; and missing explicit clone/reuse/fresh-recapture regressions.
+- The latest parent head is now `8d5ca6be4c44c231855074df4bf79a699c250acd`. PR #127 still declares the older base `13e286f29d110e96fe80e2c87a3f75954ba20da3`; live compare is 3 ahead / 6 behind, diverged at that old merge base. GitHub reports PR #127 open/draft and non-mergeable. No rebase/retarget/merge should be performed without Git-enabled ordered-parent/unique-commit/resolved-tree review.
+- PR #127 remains documentation-only. Exact-head CI is not an acceptance requirement for its documentation change, and no workflow pass is claimed. Its formal review submissions and inline threads remain empty; independent security review remains absent.
+- PR #125 itself has no exact-head pull_request/push workflows or combined status contexts on its latest head; the older green runs do not validate the post-lock correction.
+
+**Disposition:** PR #127's trust-boundary audit remains accurate and useful. Keep F-1 through F-4 and all integration/authenticator/native-platform gates open. Keep PR #127 draft/open; no production write or command execution is enabled.
