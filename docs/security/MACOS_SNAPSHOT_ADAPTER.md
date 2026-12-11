@@ -40,3 +40,11 @@ The implementation compares the opaque eight-byte Darwin `fsid_t` representation
 **Scope remains narrow:** this is a handle-derived cross-volume boundary, not a general firmlink detector. It cannot distinguish a same-volume firmlink from an ordinary directory using volume identity alone. The observed `SF_NOUNLINK` value is not treated as `SF_FIRMLINK`; same-volume firmlink behavior, other APFS layouts, other macOS releases, and non-APFS filesystems remain unverified.
 
 PR #78's earlier head `3f62f2570cb70ec2eb333016fba62d84f06b8cf8` had GitGuardian success only. At the reviewed PR #78 head `03b2c21bb729049eadf05d14f3883dac0010b05f`, GitGuardian Security Checks succeeded; no Rust Core Tests or Contract Validation run was associated with this documentation-only PR. Recheck GitHub for the latest docs head. PR #77's CI must not be represented as CI for PR #78. No runtime behavior is changed by this documentation follow-up.
+
+
+## PR #78 documentation-head review refresh — 2026-12-11
+
+- Current docs head reviewed: `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73`. The adapter description correctly limits `f_fsid` checks to descriptor-derived cross-volume confinement and does not claim same-volume firmlink detection.
+- PR #77 implementation evidence: source head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`; Rust Core Tests #45322641807 (Ubuntu/Windows/macOS) and Contract Validation #45322641628 passed; GitGuardian check #138204577101 passed. PR #78 is documentation-only and has no Rust Core Tests or Contract Validation run at its reviewed head.
+- PR #78 head `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` has GitGuardian check #145644539925 successful. Declared base is stale at `cfe0510...`; live PR #77 base head is `dffc43b7f592c68ed3299a0ba91c7cf7ceaabccd`. Compare: 17 ahead / 2 behind, diverged; non-mergeable. Git-enabled resolved-tree reconciliation and independent macOS review remain outstanding.
+- Review comment ID `6301646409`. No blocking documentation inconsistency found; keep PR #78 open/draft. No runtime behavior changed.
