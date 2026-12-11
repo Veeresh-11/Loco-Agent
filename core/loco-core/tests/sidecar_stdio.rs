@@ -827,7 +827,7 @@ fn protocol_v21_invalid_request_id_is_session_fatal_before_handshake() {
     let output = run_with_input(&input);
     assert!(!output.status.success(), "an invalid request ID must terminate the session");
     assert!(output.stdout.is_empty(), "an invalid hello must not receive a handshake response");
-    assert!(String::from_utf8_lossy(&output.stderr).contains("invalid protocol v2.1 hello"));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("unsupported protocol v2.1 handshake"));
 }
 
 #[test]
