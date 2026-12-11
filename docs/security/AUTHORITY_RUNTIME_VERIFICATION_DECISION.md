@@ -112,7 +112,7 @@ No TypeScript code may instantiate the production sidecar client before this seq
 
 ## Explicitly disabled
 
-Until the exit criteria below are accepted, do not launch the Rust sidecar from extension activation. Keep workspace writes, patch application, command execution, approval grants, and execution tokens disabled.
+Until the exit criteria below are accepted, do not launch the Rust authority sidecar from extension activation. This gate does not disable or secure separate legacy TypeScript functionality: the current `LOCOAgent.applyPatch()` method writes workspace files through `vscode.workspace.fs.writeFile`, and `LOCOAgent.executeShell()` permits two fixed read-only Git commands. Those paths require their own policy, authorization, and fail-closed controls; do not claim this artifact-verification design disables them. The Rust authority sidecar must not be used to grant workspace writes, patch application, arbitrary command execution, approval grants, or execution tokens.
 
 ## Exit criteria
 
@@ -128,3 +128,13 @@ Until the exit criteria below are accepted, do not launch the Rust sidecar from 
 ## Follow-up task after this decision
 
 Implement a **verification-only prototype** that can inspect a staged executable and return a typed verification result without spawning it. Start with the verification policy and test fixtures; do not wire it into extension activation. Only after that prototype passes adversarial tests and independent review should launch integration be considered.
+
+
+## Current-head review update — 2026-12-11
+
+- Corrected the product-scope statement: this decision gates Rust authority sidecar launch only. The legacy TypeScript `LOCOAgent.applyPatch()` implementation currently writes files through VS Code's workspace filesystem API; `executeShell()` permits two fixed read-only Git commands. These are separate paths and require their own security controls. Artifact verification is not a control for them.
+- Revalidated the exact PR #145 workflow source (blob `98ec0274c3ef40c42f08013b6e7370409b4a2b9d`): full-SHA action references are used; workflow permission is `contents: read`; `id-token: write` and `attestations: write` are scoped to the dedicated trusted-main attestation job. The PR #142 branch itself still contains the older workflow snapshot with mutable tags and workflow-wide elevated permissions because its base is stale.
+- Corrected the CI evidence reference: current PR #145 exact-head run #48113732325 passed six validation/build/package jobs; the attestation job was skipped for the pull_request event. No trusted-main attestation has been verified. Run #45571797788 is not the current exact-head evidence.
+- Current PR #145 workflow still has no Windows Authenticode or macOS Developer ID/notarization signing steps. Signing requirements remain unmet.
+- PR #142 has no exact-head workflow runs, no formal reviews, no inline review threads and no conversation comments. It remains draft pending independent review and history reconciliation.
+- No runtime code or capability changed. The hybrid architecture remains a proposed design target, not authorization to launch.
