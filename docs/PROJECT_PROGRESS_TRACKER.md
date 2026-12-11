@@ -10961,3 +10961,36 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 2. Then reconcile the complete #149–#151 and #190/#193/#200/#201/#202 stack in a Git-enabled checkout, including unique commits, ordered parents and resolved tree. GitHub compare alone is insufficient.
 3. Obtain independent protocol/security review. Keep PRs draft/open until independent review and full ancestry/resolved-tree gates are satisfied.
 4. Continue the 204-branch Coding Review register and preserve **All branches reviewed: NO** until every current head meets all review criteria; schedule final secondary all-PR/all-branch audit after implementation orders 0–9.
+
+
+## Execution update — 2026-12-11: Coding Review continuation — PR #201 integration candidate
+
+### Live PR and exact-head validation refresh
+- PR #201 remains open/draft. Current head `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`; declared base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`.
+- Current PR diff reports 19 changed paths: contract README, v2.0/v2.1 schema and fixtures/tests, approval store, v2.1 authority handler, Linux/macOS/Windows snapshot adapters, snapshot payload, workspace registry, Rust stdio tests, architecture/security docs, and TypeScript sidecar client/tests.
+- Exact-head TypeScript CI [#48732396526](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48732396526): passed (Node 20 and Node 22).
+- Exact-head Contract Validation [#48732396563](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48732396563): passed.
+- Exact-head Rust Core Tests [#48732396627](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48732396627): passed **9/9** configured targets (Windows Server 2022/2025, Ubuntu 22.04/24.04/26.04, macOS 15 arm64/Intel, macOS 26 arm64/Intel).
+
+### Focused source and contract review
+- Re-read current-head `authority_v2.rs`, `approval_store.rs`, `authority_protocol_v21.rs`, `approval_binding.rs`, `approval_clock.rs`, `rustSidecarClient.ts`, Rust stdio integration tests and TypeScript lifecycle tests.
+- Confirmed the selected fail-stop policy is reflected in the handler: invalid/malformed known DTOs, duplicate/unexpected hello and unknown message types terminate without a correlated response; fully parsed domain/policy denials use bounded v2.1 error envelopes. This is consistent with the documented policy on PR #201.
+- Confirmed the approval flow binds the canonical action and captured snapshot, enforces the maximum TTL and snapshot freshness, checks registration scope, serializes SQLite consume with an immediate transaction, checks process epoch and monotonic deadline, and removes a challenge only after successful one-time consume. Registration revocation invalidates scoped challenges before dropping the workspace adapter; EOF/shutdown invalidates registration-bound challenges.
+- Confirmed existing tests cover malformed/unknown IPC fields, unknown message type, malformed JSON, duplicate request ID, cancellation (child termination), pending-request rejection on unexpected child exit, evaluation timeout without replay, and handshake timeout. PR #202 adds missing/invalid hello request IDs, restart-budget exhaustion, failed-termination replacement blocking and fresh workspace registration after restart.
+- Scoped outcome: **no new blocking defect confirmed in the inspected protocol/client/approval-store paths**. This is a first-party focused review, not independent Rust/security approval, and not a substitute for reviewing every one of the 19 changed paths in the final resolved tree.
+- PR #201 formal review submissions: **0**; inline review threads: **0**; no independent reviewer request is recorded. Existing PR discussion includes the fail-stop policy finding and decision; it is documented and now covered by the added lifecycle regression set, but still awaits independent review.
+
+### Ancestry and merge topology evidence
+- GitHub compare from declared base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` to head `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`: **141 ahead / 0 behind**.
+- PR commit pagination returned 141 commits, 141 unique SHAs. The commit graph is not a simple linear chain: it contains **two three-parent merge commits** (`2727aecd516169a6d93bfc35de6b9c4d2956b2f1` and `05249eb695b9d85e224b2e42638225db4bb26b48`), and multiple roots whose direct parents include the declared base and other branch commits (`25c15b442f1afa2994caed2039b7735a5cff9bfa`, `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`). The two merge commits' ordered parent lists and tree SHAs were captured from the commit API.
+- This confirms the integration stack has nontrivial multi-parent ancestry. The REST metadata is **not** a full Git-enabled ordered-parent graph audit or a local resolved-tree reconciliation. Do not infer that the 141-ahead count proves all component changes are preserved correctly. No Git-enabled worktree is available in this session; this remains a blocking merge gate.
+
+### Branch inventory
+- Fresh branch enumeration reached terminal cursor: **100 + 100 + 4 + 0 = 204** branch records, **204 unique names**, no duplicates. The PR #202 lifecycle branch is present.
+- **All branches reviewed: NO.** The 204-name register is complete, but per-head source review, Git ancestry/resolved-tree audit, exact-head CI, PR-thread disposition and independent security review are not complete for every branch. Update the existing Coding Review rows as heads are reviewed; do not mark inventory completeness as review completion.
+- No PR merged/closed, no branch deleted/rebased/retargeted/force-updated, and no privileged capability enabled.
+
+### Next task
+1. Perform the full Git-enabled ancestry/resolved-tree reconciliation for the stacked family #149–#151 and #190/#193/#200/#201/#202. Preserve all unique commits and ordered parents; inspect the actual merged tree and every inherited security-sensitive path. REST compare metadata is insufficient.
+2. Obtain independent Rust/protocol/security review of the v2.1 integration and the three-parent merge topology.
+3. Continue the 204-branch Coding Review register; keep **All branches reviewed: NO** until every live head meets the complete criteria. Run the final secondary all-PR/all-branch audit after implementation orders 0–9.
