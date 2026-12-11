@@ -202,3 +202,27 @@ No new direct source defect was confirmed in this scoped current-head review. Hi
 - Formal review submissions: **0**; inline review threads: **0**; independent macOS-native review absent. No safe Git worktree/merge-rebase capability is available in this execution environment; no rebase, merge, retarget, force-update or branch deletion was attempted.
 
 **Disposition:** the source-level rename-out remediation is present and the recorded PR-head Rust/Contract workflows passed. Parent reconciliation remains blocked; descendant mount/firmlink scope, minimum SDK/runtime support and independent macOS-native review remain acceptance gates. Keep PR #54 draft/open and the macOS adapter unavailable for security-sensitive production use.
+
+## Current-head review refresh — PR #54 — 2026-12-11
+
+### Exact source and branch state
+- PR #54 current head: `0332d509533451dcb674ed4910973e6d51fc5735`; declared base branch `security/windows-bounded-file-snapshot`, stored base SHA `dd286e0f7efc71ae2f4478ba6a1fd34ce115967c`.
+- Reviewed all four current changed paths: `core/loco-core/src/lib.rs`, `core/loco-core/src/macos_snapshot_adapter.rs`, `core/loco-core/src/windows_root_handle.rs`, and this security note.
+- macOS source blob `305a89b74916627dcb98a9584a9b14f5a457cb44` is unchanged from the previously reviewed source. This latest PR head is a documentation-only successor relative to the previously reviewed code head.
+- Reconfirmed complete-root acquisition from `/` using one constrained `openat`, whole-relative-path capture from the retained root using one constrained `openat`, no retained intermediate directory descriptor, symlink rejection, fail-closed `ENOTCAPABLE` capability probe, regular-file/same-device/single-link checks, bounded `limit+1` read, exact byte-length validation, before/after metadata comparison and shared digest contract construction.
+- Deterministic tests cover selected-root rename-out before acquisition and same-device descendant rename-out before the single root-relative open, plus symlink, hard-link, directory, oversized-file, invalid-root and mutation cases. No new direct source defect was confirmed in this scoped review.
+
+### Exact-head CI — mixed result; not green
+- Exact-head Rust Core Tests run [#48578728534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48578728534): Ubuntu passed; Windows passed, including real NTFS VHDX setup, selected-mounted-root rejection, real secondary-volume crossing rejection, and detach/cleanup. The macOS job was **cancelled**, not passed.
+- Exact-head Contract Validation run [#48578728458](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48578728458): passed.
+- Therefore the Rust matrix is **incomplete**; do not label the full cross-platform workflow green. The Windows steps did execute and succeeded in this run.
+
+### Current ancestry and approval gates
+- Live parent branch head: `5da9c9191cf139cf1125faba151e0ef66f199a1d`; PR metadata still stores base SHA `dd286e0f7efc71ae2f4478ba6a1fd34ce115967c`.
+- Compare against live parent: 27 ahead / 61 behind, diverged at `4f5fa29eb301acaf6c982a80723d785c964ffd52`. Compare against `main`: 161 ahead / 146 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`.
+- These compare results identify drift, not a safe resolved tree. The GitHub connector in this execution can inspect commits, diffs and compare metadata but does not provide a local Git worktree/merge/rebase/conflict-resolution operation. No base change or history mutation was attempted.
+- Formal review submissions: 0; inline review threads: 0; independent macOS-native review absent.
+- Remaining security gates: validate raw Darwin `O_RESOLVE_BENEATH` / `O_NOFOLLOW_ANY` flag values and behavior on the minimum supported SDK/runtime; prove or explicitly narrow descendant mount/firmlink scope (final-file `st_dev` alone is not an ancestry or no-mount-crossing proof); retain the non-atomic snapshot caveat; obtain independent macOS-native review; reconcile ordered parents, unique commits and resolved tree in a Git-enabled worktree.
+
+### Disposition
+Scoped source review refreshed; no new direct defect confirmed. Exact-head Contract Validation passed, Rust Core Tests partially passed with macOS cancelled. PR #54 remains draft/open and the adapter remains unavailable for security-sensitive production capture. Do not merge, rebase, retarget or close pending the listed gates.
