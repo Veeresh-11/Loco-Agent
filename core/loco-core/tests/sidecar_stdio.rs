@@ -808,6 +808,29 @@ fn protocol_v21_missing_frame_delimiter_is_session_fatal() {
 
 
 #[test]
+fn protocol_v21_missing_request_id_is_session_fatal_before_handshake() {
+    let input = br#"{"protocolVersion":"2.1","messageType":"hello","supportedProtocolVersions":["2.0","2.1"],"client":{"name":"loco-vscode-extension","version":"0.1.0"}}"#.to_vec();
+    let mut input = input;
+    input.push(b'\\n');
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "a missing request ID must terminate the session");
+    assert!(output.stdout.is_empty(), "an invalid hello must not receive a handshake response");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("invalid protocol v2.1 hello"));
+}
+
+#[test]
+fn protocol_v21_invalid_request_id_is_session_fatal_before_handshake() {
+    let mut input = Vec::new();
+    line(&hello_v21("bad request id"), &mut input);
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "an invalid request ID must terminate the session");
+    assert!(output.stdout.is_empty(), "an invalid hello must not receive a handshake response");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("invalid protocol v2.1 hello"));
+}
+
+#[test]
 fn protocol_v21_duplicate_hello_is_session_fatal() {
     let mut input = Vec::new();
     line(&hello_v21("fatal-first-hello"), &mut input);
