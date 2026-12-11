@@ -71,3 +71,25 @@ Do not instantiate `RustSidecarClient` in production activation until:
 - Per-platform verification behavior and failure modes are tested on supported OS/architectures.
 - Package-level tests prove there is no PATH/workspace/user-setting fallback.
 - Independent security review accepts the trust root, verifier, update/revocation, and TOCTOU design.
+
+
+## Current-head review update — 2026-12-11
+
+### Implementation alignment
+- Reviewed this branch's `src/extension.ts`, `src/core/locoAgent.ts`, `src/core/rustSidecarClient.ts`, `package.json`, and authority build workflow. The current activation path constructs `LOCOAgent`; the reviewed activation/agent files do not import or instantiate `RustSidecarClient`. The client class itself still has a direct `spawn(executable, [], { shell: false, ... })` path and only accepts a resolver callback; it contains no artifact verifier or attestation-policy gate. This class must remain unused by production activation until a verifier is implemented and its result is cryptographically bound to the launched file.
+- **Scope clarification:** this authority-sidecar launch gate does not mean all legacy TypeScript workspace mutation is disabled. `LOCOAgent.applyPatch()` currently reads and writes a workspace file through `vscode.workspace.fs.writeFile`. It is separate from the Rust authority client and is not made safe by artifact provenance. The product-level patch/write disablement claim must be tracked and enforced separately; do not represent this runtime-verification document as disabling that existing method.
+- The current `LOCOAgent.executeShell()` permits only two fixed read-only Git commands. This is not arbitrary command execution, but it is an existing child-process path distinct from the authority sidecar. Keep the threat-model boundary explicit.
+- The authority sidecar's workspace capture API returns an acknowledgement/byte length only; it does not deliver file content to the TypeScript agent. Provenance verification cannot close that separate task-content integration gap.
+
+### Workflow and source freshness
+- PR #142 head `71e64e8ce84da231c0222b20fca987d30b6543d1` is based on stale PR #141 base `0e61e1e4f4dab3a23940ba5c4f0f7efad563df2d`. The workflow file present in this branch is that older snapshot: it uses mutable action tags and grants `id-token: write` / `attestations: write` at workflow scope.
+- The later PR #145 workflow source at `98ec0274c3ef40c42f08013b6e7370409b4a2b9d` uses full-SHA action pins, workflow-level `contents: read`, and scopes OIDC/attestation write permissions to the dedicated trusted-main attestation job. Do not infer those newer workflow protections are present in PR #142's resolved tree until its base/stack is reconciled.
+- PR #145 exact-head run #48113732325 has six successful validation/build/package jobs and one expected skipped trusted-main attestation job on the pull-request event. It provides no trusted-main attestation evidence. The earlier run ID `45571797788` recorded in this branch's decision text is stale for the current PR #145 head.
+- The newer workflow does not implement Authenticode or Developer ID/notarization signing. The platform-signing requirements in the decision remain unmet.
+
+### Review disposition
+- PR #142 is open/draft; exact head `71e64e8ce84da231c0222b20fca987d30b6543d1`; two commits ahead of its declared base, and no exact-head PR or push workflow runs were returned.
+- Formal PR reviews: 0; inline review threads: 0; PR conversation comments: 0. No independent security approval.
+- Compare with current PR #141 head `171f3c3d4197b463135baf8fd0b018c39a2d3ec5`: diverged, 2 ahead / 1 behind at merge base `0e61e1e4f4dab3a23940ba5c4f0f7efad563df2d`. Compare with current PR #145 head `25b3f3c503a1c0cadd39fd034363ab8ae160cdcb`: diverged, 2 ahead / 10 behind at the same old base. REST comparisons are not an ordered-parent or resolved-tree audit.
+- No direct contradiction was found in the core exact-artifact trust-policy and fail-closed requirements. The above scope/freshness corrections are required before this document is treated as a current implementation status.
+- This is a scoped documentation/source-alignment review, not independent security approval. No code, signing, verifier, runtime launch, or authority capability was changed or enabled.
