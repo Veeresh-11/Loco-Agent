@@ -10483,3 +10483,31 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 5. Complete dependency/source reachability audit and add static privileged-API regression checks.
 6. Run exact-head CI and obtain independent review before considering PR #98 for merge.
 7. Continue the Coding Review register at the next pending branch after `docs/complete-typescript-operation-inventory`; preserve the all-branches-reviewed status as NO until every current head satisfies the full criteria.
+
+## Execution update — 2026-12-11: current Windows bounded snapshot review — PR #53
+
+### Live repository and branch census
+- Default branch `main` current head: `51b3ad3848eb89c40a4c41a94eb5cc7a0fdd69bd`. The GitHub branch endpoint reports `protected=false` and required status checks enforcement off. This is a governance blocker; no branch settings were changed.
+- Re-paginated the branch search to exhaustion: **203 unique live branches** (100 + 100 + 3; terminal cursor null). The existing Coding Review register has 203 unique branch names in its latest recorded audit, but its last census predates this live read. Name coverage must be compared again before claiming exact name parity.
+- **All branches reviewed: NO.** Name enumeration is not current-head source review, unique-commit/ordered-parent/resolved-tree audit, exact-head CI verification, PR-thread disposition, or independent approval. A branch whose SHA advances returns to pending.
+- No branch was merged, closed, deleted, rebased, retargeted or force-updated.
+
+### Next dependency-ordered review — PR #53
+- PR #53 `security/windows-bounded-file-snapshot` is open/draft; current head: `5da9c9191cf139cf1125faba151e0ef66f199a1d`; declared base PR #52 branch `security/windows-native-root-prototype`, stored base SHA `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`.
+- Reviewed the full current Rust adapter source and workflow plus the existing Windows-native design/security note. The source includes an x86_64-only compile gate; compile-time layout assertions for `UNICODE_STRING`, `OBJECT_ATTRIBUTES`, `IO_STATUS_BLOCK`, `FILE_ID_INFO` and metadata structures; handle-relative `NtCreateFile` opens; handle-bound NTFS admission; 128-bit file IDs with sentinel rejection; NTSTATUS + IOSB status + `FILE_OPENED` validation; reparse/regular-file/hard-link checks; bounded cap+1 reads; byte-length and before/after metadata checks; and shared snapshot digest validation.
+- The workflow statically contains a real secondary NTFS VHDX mount fixture, selected-mounted-root and cross-volume tests, and a fail-closed mount-state classifier that rejects unknown exit/output/stderr before deleting fixtures.
+- **Exact-head CI: UNVERIFIED.** Current-head `pull_request` workflow lookup for `5da9c919...` returned no runs. The earlier green Rust/Contract runs on older commits are not evidence for this head.
+- Formal review submissions: **0**; inline review threads: **0**; requested reviewers: none. Independent Windows-native ABI/FFI review remains absent.
+- Residual acceptance gates: (1) execute Rust Core Tests and Contract Validation on this exact head, including Windows VHDX lifecycle tests; (2) obtain an independently accepted support policy for user-mode `NtCreateFile` / `OBJ_DONT_REPARSE`; (3) independent review of native ABI, calling convention, handle ownership and IOSB contract; (4) Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation with the live PR #52 base; (5) retain the documented caveat that before/after metadata is mutation detection, not an atomic snapshot.
+- No new source change was made in this scoped review. Keep PR #53 draft/open and Windows capture unavailable until all gates pass.
+
+### Parent-chain and merge-readiness notes
+- PR #52 current head observed during this census: `af16ec7cba3d78eec0e9b41fb8725854dd52221b`; PR #53 stored base SHA remains `52cc705e...`. The live parent has advanced, so PR #53's base metadata is stale. PR #53 currently reports non-mergeable. REST compare counts/mergeability cannot replace Git-enabled ordered-parent, unique commit and resolved-tree verification.
+- PR #52 exact-head workflows on `ea2ec213...` previously passed Rust Core Tests #48563609684 and Contract Validation #48563609701, but those results do not validate PR #52's current head or PR #53's current tree. PR #52 still has an author-associated COMMENTED review only; no independent review or inline threads. Its latest workflow cleanup correction also needs exact-head execution.
+- The current `main` branch API reports branch protection disabled. Enforce required checks and independent review before security-sensitive integration; do not merge this stack based only on component CI.
+
+### Next task
+1. Obtain a Git-enabled worktree and reconcile PR #52 and #53 in ordered-parent, unique-commit and resolved-tree order; do not perform a rebase based on REST ahead/behind counts.
+2. Run exact-head Rust Core Tests + Contract Validation for the resolved #53 tree, and verify the Windows VHDX selected-root/cross-volume/teardown steps actually executed.
+3. Continue the Coding Review register with the next pending current-head branch after this Windows snapshot review; keep **All branches reviewed: NO** until the complete criteria are satisfied for every live branch.
+4. Preserve the final secondary all-PR/all-branch audit after implementation, then close only superseded PRs and delete branches only after commit preservation is demonstrated.
