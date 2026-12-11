@@ -389,3 +389,13 @@ PR #78 is a documentation-only follow-up with three changed files: this roadmap,
 - PR #78 is open/draft, eight commits ahead and zero behind its declared base `security/macos-firmlink-volume-identity`; the merge base equals PR #77 head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`. GitHub's mergeability field is currently unknown after the latest documentation commits. Keep draft/open pending review of the complete dependent stack; no runtime code changed here.
 
 The review confirms the narrow volume-identity claim and exact-head evidence, while preserving the explicit same-volume firmlink limitation and broader production-readiness gates.
+
+
+## PR #78 exact-current-head documentation review refresh — 2026-12-11
+
+- Reviewed current documentation head `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` and all three changed documentation files against PR #77's source and exact-head checks.
+- The documentation accurately describes PR #77's handle-derived `f_fsid` cross-volume boundary and its limitations. It does not claim universal or same-volume firmlink detection, and it does not treat `SF_NOUNLINK`, `sunlnk`, or pathname maps as authorization evidence.
+- PR #77 code evidence remains attached to source head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`: Rust Core Tests #45322641807 passed Ubuntu, Windows and macOS; Contract Validation #45322641628 passed; GitGuardian check #138204577101 passed. These are implementation checks for PR #77, not CI for this documentation branch.
+- PR #78 current head `f33e6bcf9a5f7bc17625afec2544b25c1e82ce73` has GitGuardian check #145644539925 successful. Exact-head workflow lookup has no Rust Core Tests or Contract Validation runs; do not carry the PR #77 runtime CI over to PR #78.
+- PR #78 declares base `security/macos-firmlink-volume-identity` at `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`; live base head is `dffc43b7f592c68ed3299a0ba91c7cf7ceaabccd`. Compare live base -> PR #78: 17 ahead / 2 behind, diverged at `cfe0510...`; GitHub reports non-mergeable. Git-enabled ordered-parent/resolved-tree reconciliation remains required.
+- Formal review comment ID `6301646409`. No blocking factual inconsistency found in the documentation-only change. This is not independent security approval of PR #77 or the wider adapter stack. Keep PR #78 open/draft; no runtime code changes or merge/close/history operations.
