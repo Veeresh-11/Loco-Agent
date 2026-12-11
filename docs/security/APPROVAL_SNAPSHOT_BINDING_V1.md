@@ -129,3 +129,28 @@ Ancestry remains unresolved: PR #125 declares `design/approval-snapshot-binding-
 No other blocking defect was identified in the reviewed unique snapshot-binding delta. The canonical digest covers contract version, workspace, path, file kind, byte length, content digest and file identity; action/path/precondition checks fail closed; RunCommand remains unsupported; legacy action-only rows remain unusable; and persistent/in-memory capacities and database/WAL controls are explicitly bounded with the documented WAL caveat.
 
 This remains a prototype, not authenticated human approval. Same-user SQLite tampering, platform authenticator/user presence, IPC peer identity, target revalidation immediately before any future operation, independent security review and release gates remain open. No production write or command execution is enabled.
+
+
+## Current-head Coding Review — PR #125 / `security/snapshot-bound-approval-store-v1` — 2026-12-11
+
+Reviewed the current PR #125 head `9730e5621b3219f5b84c3be992ed72fdd110f1f4`, all eight changed paths, the snapshot payload/capture type, canonical digest encoder, approval binding, SQLite issue/consume path, PR discussion, review submissions/threads, workflow lookups and live base comparisons.
+
+### Scoped source findings
+
+- `CapturedWorkspaceSnapshot` has private fields and crate-private constructors. Construction runs `validate_snapshot_payload`, enforcing the 10 MiB cap, exact byte length and recomputed SHA-256. The capture timestamp is set from the Rust process monotonic clock by the normal constructor; callers outside the crate cannot construct or set it. The bytes and snapshot are exposed read-only.
+- The canonical snapshot digest is domain-separated with `LOCO-SNAPSHOT-BINDING-V1\0`, uses length-prefixed UTF-8 strings, a fixed file-kind tag, big-endian byte length and explicit optional-value tags. The fixed vector and field-sensitivity tests are present.
+- `ReadFile` requires exact path equality; `ProposePatch` requires exact path plus a present expected target digest equal to the captured content digest; `RunCommand` fails closed as unsupported. Challenge action and snapshot digests are compared in constant time.
+- Legacy action-only rows are migrated with an empty snapshot digest and process-epoch rotation invalidates old rows. Issue/consume acquire an IMMEDIATE SQLite transaction and verify the active process epoch before sampling wall and monotonic clocks. Snapshot freshness and binding are checked after lock acquisition. The two-connection busy-handler regressions described in the trust-boundary note cover consume expiry during lock wait and issue TTL beginning after lock wait.
+- No new direct defect was confirmed in the scoped snapshot-bound challenge/store implementation during this review.
+
+### Acceptance blockers and limitations
+
+- Exact-head `pull_request` and `push` workflow lookups for `9730e5621b3219f5b84c3be992ed72fdd110f1f4` returned no runs; combined status has no contexts. The historical green Rust/Contract runs in the PR body predate the lock-wait source/test corrections and are not current-head evidence. **Exact-head CI is UNVERIFIED.**
+- PR #125 remains draft/open and GitHub reports `mergeable=false`. Against its declared design base, the compare is 24 ahead / 1 behind, diverged at `c990d4e086f0572a7d168ed9627875903aabda27`. Against the live `security/sqlite-storage-bounds` branch it is 25 ahead / 8 behind, diverged at `3a86a7337d48167970d340e082e2d8d065655d13`. Do not rebase, retarget or merge from REST counts; a Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation is required.
+- Formal review submissions: 0; inline review threads: 0. The single PR discussion comment is author-associated and does not constitute independent security approval.
+- The snapshot's `file_identity` remains an opaque string at this abstraction. The digest binds it but does not prove OS-handle provenance or a namespaced/versioned adapter identity. That contract must be enforced by the native adapter factory/integration layer and tested across Linux/macOS/Windows before treating the digest as a trusted object identity.
+- This remains a prototype, not authenticated human approval. Platform authenticator/user presence, same-user SQLite tamper protection, IPC peer identity, lifecycle/recovery/revocation, and immediate target revalidation before any future privileged operation remain separate gates. No production write or command execution is enabled.
+
+### Disposition
+
+**Scoped source review complete; branch not fully reviewed and not merge-ready.** The source-level snapshot binding and post-lock freshness correction look coherent in the reviewed delta, but exact-head CI, Git-enabled ancestry/resolved-tree proof, adapter identity namespace/provenance acceptance and independent security review remain open. Keep PR #125 draft/open.
