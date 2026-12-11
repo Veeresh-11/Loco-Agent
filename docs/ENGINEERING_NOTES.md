@@ -33,7 +33,7 @@ This document describes behavior verified in the current source tree. Update it 
 
 - The shell helper permits only `git rev-parse --show-toplevel` and `git status --short --branch`, with a five-second timeout. It is not a general shell execution facility.
 - `applyPatch()` reads the target file, computes a three-way merge and writes the merged text back to that file. Conflict markers may be written as part of the merged result. This method does not itself create a backup, show a preview or request user confirmation. Callers must not treat it as a safe transactional patch workflow.
-- Prompts sent to a model provider may contain active-file text, retrieved workspace snippets and Git status information. Users should only send code to endpoints approved for that data.
+- Prompts sent to a model provider may contain active-file text, retrieved workspace snippets and the Git repository root path returned by `git rev-parse --show-toplevel`. The current `runTask()` path does not include `git status` output in the prompt. Users should only send code to endpoints approved for that data.
 - API keys are stored through VS Code SecretStorage when entered through the extension commands. Environment-variable fallbacks are supported.
 
 ## Current test coverage
@@ -84,3 +84,12 @@ Accurate wording for the current code:
 - Jest unit tests.
 
 Avoid claiming advanced semantic RAG, vector database-backed hybrid retrieval, reranking, real-time token streaming, autonomous multi-agent planning, measured cost/latency optimization, production MLOps, distributed inference or production readiness unless those capabilities are implemented and validated separately.
+
+
+## Scoped branch review — 2026-12-11
+
+- Reviewed the current branch tip `bd561a604a29aa52f5fca8c938419ba683c20d74` and its one-line documentation change against `src/core/locoAgent.ts`. The revised phrase “Git repository root path” is accurate: `runTask()` calls only `git rev-parse --show-toplevel` and passes that output into prompt composition.
+- Corrected the remaining stale statement in this document: the current task prompt does not include Git status output. The helper allowlist also contains `git status --short --branch`, but that command is not called by the current `runTask()` path.
+- Cross-checked the documented retrieval limits/chunking/scoring against `src/core/ragEngine.ts`; queue concurrency against `src/core/jobQueue.ts`; routing and fallback against `src/core/routingPolicy.ts`, `src/providers/providerManager.ts` and `src/providers/providerFallback.ts`; local/cloud/Azure provider behavior against their implementations; SecretStorage against `src/utils/secrets.ts`; and patch behavior against `src/core/threeWayMerge.apply.ts`.
+- **Scoped result:** no direct contradiction found in the branch's revised execution-path statement. The stale Git-status disclosure statement is corrected above. The docs continue to label semantic/vector retrieval, true incremental streaming, provider evaluation, transactional patch safety, end-to-end provider tests and production/security readiness as absent or unverified.
+- This is a documentation/source-alignment review, not a runtime test or independent security approval. No PR is associated with this branch; exact-head push CI/status was absent before this documentation update and must be checked again at the new head. The branch is 6 commits ahead / 146 behind `main` at merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`; REST comparison is not proof of ordered-parent ancestry or a safe resolved merge tree. Full unique-commit and resolved-tree reconciliation remains pending.
