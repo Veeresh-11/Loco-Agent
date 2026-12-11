@@ -10695,3 +10695,9 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 2. Obtain exact-head Rust Core Tests and Contract Validation for PR #125 after the lock-wait correction; inspect all platform jobs.
 3. Reconcile PR #125 against PR #90 and PR #124 in a Git-enabled checkout, preserving unique commits and reviewing the resolved tree. Do not merge until ancestry, adapter identity provenance and independent security review are accepted.
 4. Keep **All branches reviewed: NO** until every one of the 203 live branches satisfies the full criteria. Preserve the final secondary all-PR/all-branch audit before cleanup.
+
+
+### PR #125 documentation-head CI and branch-register reconciliation — 2026-12-11
+- Refreshed PR #125 after the security-document update: latest head is `8d5ca6be4c44c231855074df4bf79a699c250acd`. Exact-head `pull_request` and `push` workflow lookups returned no runs; combined status has no contexts. **No CI pass is claimed on the latest docs-inclusive head.**
+- Re-paginated live branches: 100 + 100 + 3 = **203 unique live names**. Parsed the active branch table in the canonical Coding Review register: 275 preserved historical row occurrences, **203 unique names**, 0 live names missing, 0 stale registered names, 0 duplicates in the live GitHub set. The existing `security/snapshot-bound-approval-store-v1` row was updated in place.
+- **All branches reviewed: NO.** Exact name coverage is complete, but many branch heads still lack complete current-head source/ancestry/resolved-tree review, applicable exact-head CI, PR-thread disposition and independent security review.
