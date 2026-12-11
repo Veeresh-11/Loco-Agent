@@ -10511,3 +10511,35 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 2. Run exact-head Rust Core Tests + Contract Validation for the resolved #53 tree, and verify the Windows VHDX selected-root/cross-volume/teardown steps actually executed.
 3. Continue the Coding Review register with the next pending current-head branch after this Windows snapshot review; keep **All branches reviewed: NO** until the complete criteria are satisfied for every live branch.
 4. Preserve the final secondary all-PR/all-branch audit after implementation, then close only superseded PRs and delete branches only after commit preservation is demonstrated.
+
+## Execution update — 2026-12-11: current-head macOS snapshot adapter review — PR #54
+
+### Current branch inventory and coding-review register reconciliation
+- Re-enumerated the live branch search to terminal cursor exhaustion: **203 live branches, 203 unique names** (100 + 100 + 3).
+- The register parser found 205 unique backtick-labelled entries in the legacy inventory section, but that section also contains three commit-SHA entries that are not branch names. After excluding those non-branch records, **one live branch name is missing** from the branch inventory: `integration/v21-approval-snapshot-freshness`. No stale branch name is asserted from the raw parser until the legacy list's mixed branch/commit entries are normalized.
+- Add the missing live branch to the existing Coding Review backlog as **unreviewed / current-head reconciliation required**. Inventory coverage is not source review.
+- **All branches reviewed: NO.** Complete current-head source/delta review, unique-commit and ordered-parent/resolved-tree verification, exact-head CI, PR discussion disposition and independent security review are not complete for all 203 branches. Branches whose heads advance must be re-reviewed. No PR or branch was merged, closed, deleted, rebased, retargeted or force-updated.
+
+### Next coding review executed — PR #54 macOS workspace snapshot adapter
+- Re-fetched PR #54 and reviewed all four changed paths at head `0332d509533451dcb674ed4910973e6d51fc5735`. The macOS implementation source blob `305a89b74916627dcb98a9584a9b14f5a457cb44` is unchanged from the previously reviewed source; this head is a documentation-only successor.
+- Reconfirmed the single constrained root-relative `openat` design for both selected-root acquisition and complete relative-file capture; no intermediate directory descriptor is retained. Reconfirmed fail-closed `ENOTCAPABLE` capability probe, symlink rejection, regular-file/same-device/single-link checks, bounded reads, exact byte length, before/after metadata and shared digest validation.
+- Reconfirmed deterministic tests for constructor-time selected-root rename-out and capture-time same-device descendant rename-out, plus symlink, hard-link, directory, size, invalid-root and mutation cases. No new direct source defect was confirmed in this scoped review.
+- Updated `docs/security/MACOS_SNAPSHOT_ADAPTER.md` on branch `security/macos-handle-snapshot-adapter`; documentation commit `51674c5d030c490049be131a67ba385f3d63b855`. The document now records the exact current head, source blob, CI outcomes, parent drift and acceptance gates.
+
+### Exact-head CI outcome
+- Rust Core Tests [#48578728534](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48578728534): Ubuntu passed; Windows passed, including NTFS VHDX fixture setup, selected-mounted-root rejection, real secondary-volume crossing rejection and detach/cleanup. macOS job was **cancelled**.
+- Contract Validation [#48578728458](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48578728458): passed.
+- Rust matrix disposition: **incomplete / not green** because macOS was cancelled. Do not report full cross-platform validation as passed.
+
+### Ancestry, PR review and remaining security gates
+- Live parent `security/windows-bounded-file-snapshot` head `5da9c9191cf139cf1125faba151e0ef66f199a1d`; PR #54 stored base SHA `dd286e0f7efc71ae2f4478ba6a1fd34ce115967c`.
+- Compare against live parent: 27 ahead / 61 behind, diverged at `4f5fa29eb301acaf6c982a80723d785c964ffd52`. Compare against `main`: 161 ahead / 146 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. REST compare metadata does not prove the resolved tree.
+- Formal review submissions: 0; inline review threads: 0; independent macOS-native review absent.
+- Remaining gates: rerun exact-head Rust Core Tests with macOS completing; validate raw Darwin flag values/semantics against the minimum supported SDK/runtime; establish adversarial descendant mount/firmlink policy or explicitly narrow supported scope; preserve the non-atomic snapshot caveat; complete Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation; obtain independent native review.
+- No source-code change was made in this review. PR #54 remains draft/open; macOS capture remains unavailable for security-sensitive production use. No branch history or PR state was mutated.
+
+### Next task
+1. Continue the current Coding Review backlog with the missing live branch `integration/v21-approval-snapshot-freshness`: fetch its exact current head, determine whether it has an associated PR, review the full unique source delta and ancestry, inspect exact-head CI and PR threads, and update its owning security/contract document.
+2. Reconcile the #52 → #53 → #54 Windows/macOS snapshot dependency chain in a Git-enabled worktree; the connector's compare metadata is insufficient to resolve this divergent stack safely.
+3. Reconcile the entire live branch set against the Coding Review register after removing commit-SHA false positives; keep **All branches reviewed: NO** until every current head meets the complete review criteria.
+4. Preserve the secondary all-PR/all-branch audit before any mass PR closure or branch deletion.
