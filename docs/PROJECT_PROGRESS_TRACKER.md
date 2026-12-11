@@ -10278,3 +10278,32 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 2. After any reconciled stack update, run exact-head Rust Core Tests and Contract Validation, including Windows x64 tests; run privileged Linux VM bind-mount and distinct-filesystem mount tests for #63.
 3. Obtain independent Windows SDK/FFI and Linux-native reviews. Keep all three PRs draft until those gates and inherited macOS F-10 confinement are resolved.
 4. Continue the existing 203-branch Coding Review register. Keep **All branches reviewed: NO** until all current heads meet the full review criteria; preserve the planned secondary audit before closing superseded PRs or deleting branches.
+
+
+## Execution update — 2026-12-11: PR #70 exact-current-head Windows mount-boundary review
+
+### PR #70 — scoped source/workflow review refreshed
+- Re-fetched PR #70 after the review-document update. Current head: `91e766685a25fc948af5303c9ab3437aab66a332`; base: `b9159e4f41f4338c0386022f293743e41b45c94a`. PR remains open, draft and non-mergeable.
+- Reviewed the source/workflow tree at the immediately preceding code/documentation head `54532637d2444fe77d41bd471425a88576fbc678`; source blob `0687a9b9068afce7a2b0b4ff195623edcbfcc2ad`, workflow blob `19f6ce79de5611456771f5c74d193d82e40748ba`. The latest head `91e7666...` adds only the review record in `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`; the source and workflow were not changed by that documentation commit.
+- Confirmed the two native boundary tests are separate: (1) descendant traversal into a secondary NTFS volume mounted beneath the workspace must fail closed; (2) selecting the mounted-folder root itself must be rejected with `InvalidComponent` rather than being silently treated as the target volume root. The FILE_ID_INFO validator also rejects both reserved all-zero and all-0xFF identifiers. No additional direct defect was confirmed in those assertions by static review.
+- **Blocking Windows root-admission finding:** `WindowsWorkspaceRoot::open` still checks filesystem type through path-based `GetVolumeInformationW` before opening/retaining the root handle. The decision is not bound to the exact handle used for traversal. PR #67's handle-bound `GetVolumeInformationByHandleW` NTFS allowlist is not present in PR #70's source tree. Do not accept PR #70 as the integrated Windows root-admission implementation until the source trees are reconciled and the check is performed against the retained handle.
+- **Blocking inherited macOS workflow cleanup regression:** the current shared Rust workflow retains the older best-effort APFS teardown that conditionally detaches based on textual `mount` output, does not verify `hdiutil detach` success or post-detach image attachment state, and unconditionally removes the sparse image before exiting success. It does not carry the hardened image-identity/attachment-state verification and preserve-on-unknown-state behavior recorded on the live PR #69 branch. Reconcile and re-review the current PR #69 cleanup rather than treating this mixed-platform workflow as accepted.
+- **Windows fixture cleanup follow-up:** DiskPart exit and mountvol state are checked, and workspace/VHDX/helper-script removal is verified. The workflow still does not independently verify that the VHDX is detached in an attached-but-unmounted state. Add a matching virtual-disk attachment-state query and fail closed on ambiguity before deleting the VHDX.
+- Exact-head Rust Core Tests lookup for `91e766685a25fc948af5303c9ab3437aab66a332` returned no pull-request runs; combined commit status returned no contexts. **Exact-head CI is UNVERIFIED.** Historical green runs on older source/workflow heads are not transferable.
+- Formal review submissions: 0; inline review threads: 0; independent Windows SDK/FFI/security review remains absent. Posted the scoped findings in [PR #70 comment #7610214952](https://github.com/Veeresh-11/Loco-Agent/pull/70#issuecomment-7610214952).
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on `test/windows-real-volume-mountpoint`; documentation commit `91e766685a25fc948af5303c9ab3437aab66a332`; verified the appended review section on the branch.
+
+### Ancestry and integration
+- PR #70 remains non-mergeable and diverged from both required dependencies at the last refreshed comparison: live PR #69 (macOS APFS cleanup) and PR #67 (handle-bound Windows NTFS admission). REST ahead/behind counters are not an ordered-parent, unique-commit or resolved-tree audit.
+- No Git-enabled worktree is available in this session. No rebase, retarget, cherry-pick, force-update or merge was attempted. Reconcile the complete ordered-parent and resolved-tree state before combining the changes.
+
+### Live branch inventory and Coding Review completion
+- Re-paginated the live branch refs: 100 + 100 + 3 = **203 live branches**. The existing Coding Review register was already reconciled to 203 unique branch names (0 missing / 0 stale at its latest exact-name check); no new branch row is required for this review.
+- **All branches reviewed: NO.** Inventory coverage is not completed source review. Every branch still requires exact-current-head source/diff review, ordered-parent and unique-commit/resolved-tree analysis, relevant exact-head CI, PR comments/review-thread disposition and independent security review for security-sensitive code. Re-review a branch whenever its head advances.
+- No PR merged or closed; no branch deleted, rebased, retargeted or force-updated; no privileged capability enabled.
+
+### Next tasks
+1. Obtain a Git-enabled worktree and reconcile PR #63 → #64 → #65 with ordered parents, unique commits and the complete resolved tree. Do not use REST compare counts as rebase instructions.
+2. For PR #70, reconcile PR #67's handle-bound NTFS admission and PR #69's hardened APFS cleanup; add positive VHDX attachment-state teardown verification; then run exact-head Rust Core Tests and Contract Validation on the resolved tree.
+3. Obtain independent Windows SDK/FFI and native filesystem review. Keep PR #70 draft/open until all gates pass.
+4. Continue the existing 203-branch Coding Review register; keep **All branches reviewed: NO** until every current branch head satisfies the complete criteria. Preserve the secondary all-PR/all-branch audit before closing superseded PRs or deleting branches.
