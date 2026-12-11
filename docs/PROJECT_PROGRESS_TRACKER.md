@@ -10638,3 +10638,33 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 1. Continue with the next pending Coding Review branch `security/approval-snapshot-binding` (live head `809294f0f7616df2c1f5fa5f436d74f76a49217e`); refresh its head and inspect its complete source delta, parent/PR chain, exact-head CI and review discussion.
 2. Keep PR #86 draft/open and unmerged until the lock-wait freshness flaw is fixed and independently validated.
 3. Continue the Git-enabled Windows/macOS snapshot-stack reconciliation and final all-PR/all-branch audit before cleanup.
+
+
+## Execution update — 2026-12-11: Coding Review — approval snapshot-binding branch
+
+### Live branch census
+- Re-enumerated the GitHub branch list to terminal cursor exhaustion: page 1 100, page 2 100, page 3 3; **203 unique live branches**.
+- The current Coding Review inventory remains the repository-wide register; no change to the branch count was identified. Enumeration is not code review.
+- **All branches reviewed: NO.** All 203 branch names are inventoried, but current-head source/delta, ordered-parent/unique-commit/resolved-tree ancestry, exact-head CI, PR discussion disposition and independent review are not complete for every branch. A branch whose head advances returns to pending.
+- No PR was merged or closed and no branch was deleted, rebased, retargeted or force-updated.
+
+### Next Coding Review item completed — `security/approval-snapshot-binding`
+- Refreshed live branch head: `809294f0f7616df2c1f5fa5f436d74f76a49217e`; parent of its latest commit: `94f73c4163f2e9e3fa520e780b00f77cf4d65309`. Compared with the recorded source parent `c2af7f4962251b1106d51f4f929da7f9dc5cb540`, branch is 2 commits ahead / 0 behind with the parent as merge base. Its unique source delta is one line in `core/loco-core/src/approval_binding.rs`; the second commit updates `docs/security/APPROVAL_TRUST_BOUNDARY.md`.
+- Reviewed the current source and parent diff. The code correction matches `&snapshot.file_kind` instead of moving the non-`Copy` `SnapshotFileKind` from a borrowed `WorkspaceSnapshot`. The existing repeat-digest test exercises reuse of the same snapshot after digest calculation. No defect was found in this narrow ownership correction.
+- No PR is directly associated with this branch. Exact-head `pull_request` and `push` workflow lookups returned no runs and combined status has no contexts. **Exact-head CI is UNVERIFIED.** No branch-specific independent review submission exists.
+- Scoped review disposition: **one-line source correction reviewed; branch not fully reviewed**. Parent/ancestor history, full design-to-implementation conformance, CI and independent security review remain separate gates.
+
+### Related design PR #124 and trust-boundary assessment
+- PR #124 (`design/approval-snapshot-binding-v1`) remains open/draft, documentation-only, at head `b685ce55cbb59d6da3e215ab00f30af63ac5e703`. Its sole changed file is `docs/security/APPROVAL_SNAPSHOT_BINDING_V1.md`; the design specifies a separate domain-separated snapshot digest, exact action/path binding, fail-closed command rejection and Rust-owned monotonic freshness. It explicitly disclaims human authentication and production authorization.
+- The design addendum correctly requires the binding encoder to accept only a Rust-owned `CapturedWorkspaceSnapshot`, enforce the 10 MiB payload ceiling, exact byte-length and recomputed SHA-256, namespace/version adapter identity, start monotonic freshness before adapter acquisition, preserve exact validated path bytes, and migrate legacy action-only SQLite rows atomically and fail-closed.
+- The current `approval_binding.rs` helper still accepts a bare `&WorkspaceSnapshot` and calls `validate_contract()`, which validates metadata shape but does not verify bytes against digest/length or prove Rust-owned capture provenance. Therefore the source branch is not an implementation of the design's trusted-capture acceptance criteria. Keep this as a blocker before wiring it into the authority issue/consume path; do not treat the digest's use of an opaque `file_identity` string as proof of a trusted OS handle.
+- PR #124 currently reports open/draft and mergeable=true, but its live base `security/sqlite-storage-bounds` is `28b6dedb25fc01037208891d717f6aead8bd07b0`; compare is 2 ahead / 8 behind, diverged at `3a86a7337d48167970d340e082e2d8d065655d13`. GitHub mergeability does not resolve the diverged ancestry. It is documentation-only, so no workflow validation is expected; no CI pass is claimed.
+- PR #124 formal reviews: one COMMENTED review by the repository author; inline review threads: 0; no independent approval.
+- Related PR #194 remains open/draft, with no formal reviews, and binds approval challenges to Rust registration generations. Its stated security limitation is that the current sequential stdio handler does not claim concurrent registry/store revoke/consume atomicity. PR #193's freshness-before-native-acquisition work also has a missing deterministic delayed-acquisition regression. These are adjacent acceptance gates, not evidence that the snapshot-binding helper meets the trusted-capture contract.
+- No production write, patch application, command execution, approval grant or sidecar activation was enabled.
+
+### Security-document update and next task
+- The existing `docs/security/APPROVAL_TRUST_BOUNDARY.md` contains the prior scoped note for this one-line correction and the inherited trust/storage limitations. No new standalone review document was necessary; the tracker now records the current branch SHA, exact-head CI state and design-to-source gap.
+- Next implementation/review target: define a Rust-only binding API over `CapturedWorkspaceSnapshot` plus validated bytes (or an equivalent opaque Rust-owned capture handle), so caller-constructed metadata cannot reach the digest/approval store; add fixed v1 binding vectors and tests for forged digest, byte-length mismatch, oversized payload, adapter identity namespace/version, and slow acquisition freshness. Do not wire this to execution until the approval-store/session/replay gates and independent security review pass.
+- Keep PR #86's stale-clock finding open: re-sample wall/monotonic time after acquiring the SQLite write reservation and add the held-writer-lock regression before approval consumption can be accepted.
+- Preserve the final all-PR/all-branch secondary audit before cleanup; close only superseded work after proving commit preservation and recording reasons.
