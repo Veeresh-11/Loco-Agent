@@ -497,3 +497,39 @@ In either policy, validate correlation IDs before use, preserve bounded request/
 - Full unique-commit/ordered-parent/resolved-tree reconciliation across PR #151/#150/#149 and #194/#195/#196/#190/#193/#200/#201 remains outstanding; REST compare counters are not a substitute. Do not merge, rebase, close or delete branches based solely on compare metadata.
 
 **Disposition:** scoped current-source review complete with an open protocol contract / availability finding; not independently security-approved and not merge-ready.
+
+
+## Protocol v2.1 malformed-message policy — explicit fail-stop contract (2026-12-11)
+
+### Decision
+
+Adopt the **explicit fail-stop policy** for v2.1 session-invalid input rather than attempting to continue a session after malformed or unsupported requests. The current implementation already treats these conditions as fatal, and the raw-frame parser deliberately rejects ambiguous or integrity-compromised input before DTO construction. Continuing after such failures would require a more complex resynchronization and state-integrity proof. This decision documents the existing behavior; it does not claim that every client-lifecycle acceptance test is complete.
+
+### Failure classes and wire behavior
+
+| Input / condition | Required behavior | Correlated response |
+|---|---|---|
+| Invalid framing, blank/truncated/oversized frame, invalid UTF-8/JSON, duplicate decoded keys, trailing input, nesting/member/array budget violation | Terminate the v2.1 session; do not attempt resynchronization | None |
+| Missing, malformed or invalid request ID; duplicate request ID | Terminate the session; never synthesize or reflect an untrusted ID | None |
+| Unknown message type; malformed known DTO; unknown DTO fields; invalid protocol version; invalid session sequencing or duplicate hello | Terminate the session; do not process the request | None |
+| Request after accepted shutdown | Ignore subsequent input because shutdown is terminal; emit no further response and exit successfully | None |
+| Valid request rejected by policy/domain validation after successful DTO/session validation | Emit the existing bounded v2.1 `error` envelope using the validated request ID and stable error code | Yes |
+| Valid shutdown request | Emit the v2.1 shutdown acknowledgement, invalidate all registration-bound challenges, drop registry state and exit | Yes |
+
+Error messages must remain bounded and non-sensitive. Never echo attacker-controlled fields, filesystem paths, challenge contents, registration identifiers, storage details or secrets. A valid request-scoped denial must not be confused with a parser/DTO/session-integrity failure.
+
+### TypeScript client lifecycle contract
+
+- The client permits **one outstanding request per child process**; concurrent requests are rejected before they are written. Therefore a single malformed request cannot fan out across multiple in-flight request promises in the current client architecture.
+- Unexpected child exit, protocol-integrity failure, timeout or cancellation rejects the outstanding request, clears runtime capabilities, invalidates the process reference and enters the shared serialized termination path.
+- A replacement process must not spawn until the previous child has exited. If termination cannot be confirmed, restart remains blocked.
+- Restart is an explicit caller action, bounded by the client's restart budget/backoff. The client must not replay the failed request or automatically retry any operation; callers must reacquire workspace registrations and take a fresh snapshot before a new request.
+- A failed or ambiguous operation is treated as having an unknown outcome. No write, patch or command may be automatically retried. Such capabilities remain disabled in this prototype.
+
+### Source review and remaining acceptance tests
+
+The current integration source supports this policy in part: `run_v21` propagates malformed DTO, unknown-message and session-state failures; raw parsing rejects invalid/duplicate-key input; shutdown is terminal; the TypeScript client enforces one outstanding request, rejects its pending exchange on child failure, clears capabilities, serializes termination/restart and does not replay requests. Existing Rust tests cover malformed DTO, unknown message type, malformed JSON, duplicate request ID, duplicate keys and post-shutdown behavior. Existing TypeScript tests cover unexpected exit/capability clearing, unsolicited-frame termination and delayed-exit restart serialization.
+
+Before this contract can be marked validated, add/confirm deterministic tests for: invalid/missing request ID; malformed v2.1 hello; child exit while a request is pending (assert exactly one rejection); timeout/cancellation with no replay; restart-budget exhaustion; failed child termination permanently blocking replacement; and caller-level workspace re-registration/fresh capture after restart. Preserve the one-request invariant unless a separately reviewed multiplexing design is introduced.
+
+**Disposition:** policy decision and source-level alignment documented; **partially complete**, not independently security-approved. Run exact-head TypeScript CI, Rust Core Tests and Contract Validation after the missing lifecycle tests are added. Keep PR #201 draft/open; do not merge, close or delete component branches. No production authority, authenticated human approval, writes, patch application or command execution is enabled.
