@@ -10543,3 +10543,28 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 2. Reconcile the #52 → #53 → #54 Windows/macOS snapshot dependency chain in a Git-enabled worktree; the connector's compare metadata is insufficient to resolve this divergent stack safely.
 3. Reconcile the entire live branch set against the Coding Review register after removing commit-SHA false positives; keep **All branches reviewed: NO** until every current head meets the complete review criteria.
 4. Preserve the secondary all-PR/all-branch audit before any mass PR closure or branch deletion.
+
+## Execution update — 2026-12-11: missing live branch reconciliation — sidecar restart regression
+
+### Branch inventory correction
+- The live branch census remains **203 unique branches** (100 + 100 + 3; terminal cursor reached).
+- Normalized the legacy inventory's backtick entries: three entries were commit SHAs mistakenly shaped like branch rows. After excluding those false positives, the live branch missing from the register was `integration/v21-approval-snapshot-freshness`.
+- Added that branch to the existing Coding Review backlog as a scoped review entry below. This corrects name coverage only; it does not grant full branch-review completion.
+- **All branches reviewed: NO.** Exact current-head source, unique commit/ancestry, resolved tree, exact-head CI, PR-thread disposition and independent review remain incomplete for the repository-wide branch set.
+
+### Coding review executed — `integration/v21-approval-snapshot-freshness`
+- Exact branch head: `2496b2415fecc75315d00c907e382f343049ab1a`; parent: `bd20c4d791ed58d802b43ae1a77a1a4627f2532c`.
+- Branch contains one commit after its parent; sole changed file is `src/__tests__/rustSidecarClient.test.ts` (44 additions, 2 deletions). Production source `src/core/rustSidecarClient.ts` is unchanged at blob `794d43d81bad8f06f74959a26d59540bc19d94ab`.
+- Reviewed the deferred-exit fake child and new regression. It triggers an unsolicited protocol frame, verifies termination is signalled, attempts restart while exit is pending, asserts no replacement spawn occurs, then emits the exit event and verifies the replacement starts and re-establishes capabilities. This exercises the shared termination promise from parent commit `bd20c4d...`.
+- No direct defect was confirmed in this narrow test-only change. Residual scope: timeout/SIGKILL failure and dispose/restart race paths are not independently exercised by this new test; verify broader suite coverage separately.
+- No associated PR was returned by GitHub PR search for this branch. No formal PR reviews or inline threads are therefore available.
+- Exact-head push workflow lookup returned no runs; combined status returned no status contexts. CI is **UNVERIFIED**, not passed.
+- Parent-to-head compare is 1 ahead / 0 behind with the parent as merge base. Main comparison is highly diverged and does not establish safe integration ancestry.
+- Updated `docs/architecture/RUST_SIDECAR_STDIO_PROTOCOL.md` on the branch; documentation commit `f7ea9ebb17ae6a4f8720646d24aba579fca675b2`.
+- Disposition: **scoped test-only source review complete; branch not fully reviewed**. Exact-head CI, integration/PR path, full ancestry/resolved-tree audit and independent review remain pending.
+
+### Updated next-task order
+1. Reconcile the Windows/macOS snapshot stack (#52 → #53 → #54) in a Git-enabled worktree; the current REST compare results show drift and cannot safely resolve parents or trees.
+2. Continue the Coding Review register with the next unreviewed live branch after `integration/v21-approval-snapshot-freshness`, refreshing its head before review.
+3. Reconcile all 203 live branch names against the normalized register and mark individual branches complete only after full current-head source/ancestry/CI/PR-thread/independent-review criteria are met.
+4. Keep the final secondary all-PR/all-branch audit as a mandatory gate before closing superseded PRs or deleting branches.
