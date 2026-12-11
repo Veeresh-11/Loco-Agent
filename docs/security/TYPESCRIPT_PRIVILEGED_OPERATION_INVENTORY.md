@@ -109,3 +109,113 @@ Version 1.0 contains only an opaque host-issued `workspaceId`, portable workspac
 **This is a shape/lexical contract only.** A workspace ID must later be resolved through a host-owned registry; a syntactically valid relative path is not proof of containment. The contract does not open or read files, and the Rust sidecar does not advertise this capability. The existing `workspace_fs.rs` helper remains explicitly a TOCTOU-vulnerable prototype and is not used as a production implementation.
 
 The next gate is cross-language conformance testing against shared JSON fixtures, then a platform-specific handle-relative acquisition design. No live task path or default behavior changes in this checkpoint.
+
+
+## Follow-up source audit — 2026-11-24
+
+The following additional paths were inspected after the original inventory. They clarify data flow and user-selected writes; they do not make the original inventory a complete transitive dependency audit.
+
+| Location | Operation | Classification | Boundary / follow-up |
+|---|---|---|---|
+| `src/extension.ts:activate / loco.runAgent` | Reads active editor document/selection through VS Code document APIs and passes its filesystem path plus selected/full document text into `runTask` | Workspace data disclosure and path handoff | The path is subsequently read again by `LOCOAgent.readFile`; editor text is also supplied as task data. Define explicit context-disclosure and size policy. Do not treat editor URI as a Rust workspace capability. |
+| `src/ui/webview/index.ts:resolveWebviewView` | Reads active editor selection/full document and passes path/text to `runTask` on chat submission | Workspace data disclosure and path handoff | Webview message supplies prompt only; extension host chooses editor context. Bound the text and make disclosure scope visible. |
+| `src/extension.ts:loco.exportHistory` | Serializes history and writes to a URI selected through VS Code save dialog using `workspace.fs.writeFile` | Explicit user-directed export, not an agent patch write | Keep separate from the privileged workspace write API. Validate export size and report errors; do not silently route this user-selected destination through an agent-controlled target. |
+| `src/utils/historyStore.ts` | Persists chat content in VS Code `globalState` | Extension-state persistence, not workspace filesystem access | Separate privacy/retention concern. The current entry-count cap is configurable; define a serialized-byte cap and redaction/retention policy. |
+| `src/utils/secrets.ts` | Stores provider API keys through VS Code `context.secrets` | Secret-storage API, not workspace filesystem access | Retain VS Code secret storage; never copy keys into task context, logs, or the approval database. |
+| `src/providers/providerManager.ts` and provider adapters | Sends composed prompt/context to selected local/cloud provider and may fall back to another provider | Network/process boundary and data disclosure | Provider routing/fallback is not a filesystem authority. Explicitly disclose which context can be sent to each provider; provider output remains untrusted. |
+
+### Confirmed TypeScript operation details
+
+- `LOCOAgent.runTask` performs retrieval, optional `readFile(filePath)`, and fixed Git metadata query before invoking the provider. The caller-supplied filePath is currently an absolute editor path, not the v1 opaque workspace ID/relative path.
+- `LOCOAgent.readFile` has no method-level byte cap, workspace containment check, symlink/reparse policy, or stable opened-handle identity. It converts all errors to an empty string, which hides denial/error distinctions.
+- `RAGEngine.indexWorkspace` enumerates at most 300 files, stats each candidate, skips files above 1,000,000 bytes, then performs a separate read. There is no aggregate byte, chunk-count, or retained-text budget. Chunk IDs and metadata contain absolute `file.fsPath`. A 30-second in-memory cache does not bind content to a stable file identity.
+- `LOCOAgent.executeShell` permits only two exact Git argument arrays and calls `execFile` (not a shell) with a five-second timeout and 1 MiB output buffer. TypeScript still selects cwd and launches the process; repository config, hooks, environment, and Git's own behavior require separate review before moving this to Rust.
+- `LOCOAgent.applyPatch` reads a caller-supplied absolute path, computes a three-way merge, and writes directly through VS Code filesystem APIs. This remains a direct agent-controlled write bypass; it must stay unavailable in any future Rust-authority mode until the authenticated approval/write gate is complete.
+- `loco.exportHistory` is distinct: its destination is selected by the user through a save dialog. It is a deliberate export operation, not an AI-selected patch target, but still writes a file and needs bounded serialization/error handling.
+
+### Audit limitations
+
+This source audit covers the inspected TypeScript extension entry point, agent, RAG engine, webview host, provider manager, history store, and secret helper. It does not establish a complete dependency-level audit of every provider implementation, VS Code internals, native modules, or any future Python service. Any new direct filesystem/process API must be reviewed and added to this inventory. No static regression gate has been added yet.
+
+The live implementation is unchanged. In particular, this document does not claim that the Rust sidecar controls editor-context reads, RAG indexing, Git process creation, patch writes, or history export.
+
+
+## Coding review correction — RAG pre-read size check is not a hard read bound (2026-12-05)
+
+The previous inventory wording that files are “capped at 1 MB” was inaccurate. `RAGEngine.indexWorkspace` stats a candidate, skips it only when the observed size exceeds 1,000,000 bytes, and then calls a separate `readFile` operation. The read is not limited to 1 MB and is not bound to the object observed by the stat. A replacement or growth race can therefore cause the full, larger content to be allocated and indexed.
+
+Required remediation remains:
+- Perform bounded acquisition from one retained file handle, reading no more than the configured cap plus one byte.
+- Bind metadata/identity checks to that same opened object and reject mutation/replacement.
+- Add aggregate workspace byte, file-count, chunk-count and retained-text budgets with cancellation.
+- Keep the direct TypeScript path out of the trusted authority boundary until parity and adversarial tests are complete.
+
+This correction updates the security interpretation only. It does not change runtime behavior or claim that the Rust read path is already production-ready.
+
+
+## Exact-head coding review — PR #98 documentation correction (2026-12-05)
+
+Reviewed the complete PR #98 delta at head `fc35da3f3942f052795918b6f7ca9309374ec9f6`, against its declared base `4acbee29e26fc93896c9f74c6adffe89f4c555cc` (2 commits ahead, 0 behind; one changed file, 42 insertions).
+
+### Source verification
+- Re-fetched `src/core/ragEngine.ts` at the PR base. It performs `workspace.fs.stat(file)`, skips when the observed size exceeds `maxFileBytes = 1_000_000`, and then separately calls `workspace.fs.readFile(file)`. The read call has no byte limit and does not consume a retained handle bound to the stat result. The correction above accurately describes this as a pre-read filter, not a hard read cap.
+- Re-fetched `src/core/locoAgent.ts` at the same base. `readFile` reads the complete URI content and maps failures to an empty string; `applyPatch` reads then writes through `workspace.fs`; `executeShell` maps only two exact Git command strings to fixed argument arrays and invokes `execFile` without a shell. The inventory's corresponding descriptions are consistent with this source.
+- The 300-result enumeration cap, 30-second cache, absolute `fsPath` chunk IDs/metadata, and lack of aggregate byte/chunk/retained-text budgets are present in the inspected RAG implementation.
+- The PR delta is documentation-only. No runtime source or test file is changed.
+
+### Review disposition
+- No additional actionable documentation defect was established in the 42-line correction. The key correction is valid and materially important: the existing 1 MB stat check is not a read bound and does not prevent a stat/read replacement or growth race.
+- This is a scoped implementation-author-associated review, not independent security approval. It does not complete the transitive dependency audit or prove the Rust read path is production-ready.
+- Exact-head PR workflow lookup returned no runs and the commit has no status checks. No compile, test, lint or CI pass is claimed. PR #98 remains draft/open pending the broader inventory, static regression gate and secure Rust read acquisition gates.
+
+### Required follow-up
+1. Implement retained-handle bounded reads with a cap-plus-one byte check and same-object metadata/identity validation.
+2. Enforce aggregate file, byte, chunk and retained-text budgets with cancellation for RAG indexing.
+3. Add a static regression gate covering direct and transitive filesystem/process APIs, then run exact-head CI.
+4. Keep direct TypeScript reads and patch writes outside the trusted Rust-authority boundary until parity and adversarial tests are accepted.
+
+
+## Supplemental exact-head operation review — 2026-12-11
+
+**Reviewed source head:** `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` (PR #98, `docs/complete-typescript-operation-inventory`; declared base `4acbee29e26fc93896c9f74c6adffe89f4c555cc`). The review covered the existing inventory and the extension entry point, agent, RAG engine, provider manager/routing policy, local/cloud/Azure provider adapters, endpoint helpers, history/secrets, webview host, PowerShell runner, inline provider, sidecar client, package manifest and related support modules.
+
+### Additional operation inventory and findings
+
+| Location | Operation / reachability | Security significance | Required boundary |
+|---|---|---|---|
+| `src/providers/cloudProvider.ts` | Sends task prompt/context to `locoAgent.endpoint`; attaches the stored/environment OpenAI key as a Bearer token | Endpoint is configuration-controlled and is not validated here for an approved origin or HTTPS. A modified/mistyped endpoint can receive both prompt content and the credential. | Validate URL scheme and trusted origin before attaching credentials; separate custom-compatible endpoints from credential-bearing official endpoints; never forward the key to an untrusted host. |
+| `src/providers/azureProvider.ts` | Sends prompt/context and Azure key to configured `azureEndpoint` | The endpoint is concatenated into the request URL without local validation or an enforced HTTPS/trust policy. | Validate canonical HTTPS endpoint and resource identity before sending the API key; redact endpoint/credential data from errors and logs. |
+| `src/extension.ts:loco.setLocalEndpoint` and `src/providers/localProvider.ts` | Stores an explicit HTTP(S) endpoint; probes it and sends prompt content to it | The input accepts any HTTP(S) host, not only loopback. The setting called “local” can therefore route workspace-derived prompts to a remote endpoint. | Either enforce loopback for a local-only mode or explicitly label and confirm remote endpoint disclosure; reject credentials in URL and define redirect/origin policy. |
+| `src/providers/providerManager.ts`, `src/core/routingPolicy.ts`, `src/providers/providerFallback.ts` | Routes local-first tasks and retries with a fallback provider | The fallback for local/Ollama/GPT4All is OpenAI. Thus selecting/defaulting to local does not guarantee local-only processing; provider failure can disclose the composed prompt to OpenAI. Complex/high-token tasks may be routed to cloud before fallback. | Add an explicit local-only/no-cloud-fallback policy and user-visible disclosure/consent before sending workspace context to a cloud provider. Record actual destination for each request. |
+| `src/runners/powershellRunner.ts` | Defines arbitrary PowerShell script execution using `execFile('powershell.exe', ['-Command', script])`; modal confirmation precedes execution | Script is executable with the user's privileges. The 20,000-character limit and timeout are resource limits, not a command safety policy. The confirmation dialog text asks the user to review the script but does not display the script itself. No import/registration was found in the inspected active extension entry point; reachability is therefore unverified/unwired, not an active contributed command. | Keep unavailable from model/provider input. If retained, render the exact script and working directory for review, require explicit user action, and add tests for the invocation path. Prefer removal if not needed. |
+| `src/core/rustSidecarClient.ts` | Defines a child-process spawn path through injected executable resolver | The class starts a child process without an artifact-verification gate in `start()`. The inspected active activation path does not import or instantiate it. | Do not wire into production activation until packaged-artifact provenance and exact executable digest verification are implemented and independently reviewed. |
+| `src/inlineProvider.ts` | Sends the complete document text to `LOCOAgent.ask()` for inline completion | Full-document disclosure to whichever provider routing selects. The inspected `extension.ts` does not register this provider, so current activation reachability is not established. | If enabled, use explicit context scope/size controls and the same provider disclosure policy as chat. |
+| `src/core/locoAgent.ts` / `src/extension.ts` | Writes user prompt and full model response to the VS Code OutputChannel | Workspace-derived or sensitive prompt/response content may be retained in output logs beyond chat-history retention. | Log bounded operational metadata by default; make content logging opt-in and redact secrets. |
+| `src/utils/historyStore.ts` / `src/extension.ts:loco.exportHistory` | Persists chat entries and exports serialized history to user-selected URI | Existing entry-count and age limits do not impose a serialized-byte/per-entry limit; export can materialize the entire retained history before writing. | Add per-entry and total serialized-byte budgets; show export size and preserve user-selected destination semantics. |
+
+### Active-path and dormant-helper distinctions
+
+- The active extension entry point constructs `LOCOAgent` and registers `loco.runAgent`, the sidebar chat provider, settings, API-key, history and endpoint commands. The active task path calls RAG retrieval, optional absolute-path `readFile`, fixed Git status/root subprocess, provider routing, and history persistence.
+- `LOCOAgent.applyPatch()` is a direct VS Code filesystem write method on the active agent class, but no call from the inspected extension command/webview path was established in this review. It remains a callable write surface and must not be described as removed or protected by Rust.
+- `PowerShellRunner`, `RustSidecarClient`, `InlineCompletionProvider`, `HomePage`, and `WebviewHost` are present in source but are not imported/registered by the inspected `src/extension.ts`. Their presence alone does not prove production reachability. A repository-wide reference/build graph check is still required before classifying them as unreachable.
+- The active sidebar webview enables scripts, but its message handler accepts only a string prompt; the extension host, not the webview, selects active-editor path/text. The HTML appends message content using `textContent`, not HTML injection. This is a limited source observation, not a complete webview/CSP audit.
+- The active Git invocation is limited to two exact argument arrays and uses `execFile` without a shell, but process creation/cwd/environment remain TypeScript-controlled. Repository-controlled Git configuration and helper behavior require separate adversarial review.
+- `package.json`'s default `lint` script targets a small subset of sidecar/workspace-read files; `lint:legacy` exists separately. No static regression gate for newly introduced filesystem/process/network APIs is established by this review.
+
+### Review disposition and limits
+
+- **New actionable findings:** configurable provider endpoints can receive prompts and credential headers; local-first routing can silently fall back to cloud; PowerShell confirmation does not show the script being approved; output-channel content logging and history export need byte/privacy controls.
+- The existing RAG correction remains valid: the 1 MB stat check is only a pre-read filter, not a hard read bound. Direct file reads and patch writes remain TypeScript-owned.
+- This review is a scoped source/inventory review, not a full transitive dependency audit, dynamic reachability proof, independent security approval, or proof of CI. PR #98 remains draft/open; formal reviews and inline review threads are zero. The PR has existing conversation comments, but no exact-head pull_request workflow run was returned for the reviewed head.
+- No runtime code, provider routing, process execution, workspace write, verifier, signing, or authority capability was changed or enabled.
+
+### Required follow-up
+
+1. Enforce local-only routing as a real policy option; do not silently fall back to cloud when local-only is selected.
+2. Validate OpenAI/Azure endpoint origins and HTTPS before attaching credentials; separate custom endpoints from credential-bearing endpoints.
+3. Decide whether explicit remote local-model endpoints are supported; if so, present a clear disclosure and origin validation.
+4. Fix or remove `PowerShellRunner`; the current confirmation does not display the script and the helper is not part of the inspected active extension registration.
+5. Add privacy-safe output logging and history per-entry/aggregate byte limits, including export-size controls.
+6. Prove active/dormant reachability across the full source graph and dependencies; include Python/native code if present in the complete repository and package graph.
+7. Add static regression checks covering filesystem, process, network, secret and workspace APIs, then run exact-head CI.
+8. Keep `applyPatch`, direct reads, RAG acquisition, Git process creation and provider disclosure outside the trusted Rust authority boundary until parity, authorization and adversarial tests are independently accepted.
