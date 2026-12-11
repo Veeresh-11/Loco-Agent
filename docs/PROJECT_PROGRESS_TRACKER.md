@@ -2765,7 +2765,7 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 **Current snapshot — 2026-12-11**
 
 - Live GitHub branch pagination: page 1 = 100; page 2 = 100; page 3 = 4; page 4 = 0; total = **204 live branches**, 204 unique names (2026-12-11).
-- Existing coding-review table: **204 unique branch rows** after adding `test/v21-lifecycle-recovery-acceptance`; 0 live branches missing, 0 stale names, 0 duplicate branch names. Historical duplicate row occurrences remain preserved in dated snapshots.
+- Existing coding-review table: **218 preserved row occurrences / 204 unique branch names** after adding `test/v21-lifecycle-recovery-acceptance`; 0 live branches missing, 0 stale names, and 14 duplicate historical row occurrences retained (not treated as separate branches).
 - **All branches reviewed: NO.** This is a complete name inventory, not a completed source/ancestry audit. Each branch still needs current-head SHA inspection, unique-diff/source review, base/main ancestry comparison, PR/review-thread inspection, exact-head CI and reachability/staleness classification.
 - Row statuses are intentionally not collapsed into a single reviewed/unreviewed count: scoped source review, exact-head CI, ancestry, PR review submissions and independent security approval are separate gates. No row is treated as fully reviewed solely because it has a scoped PR review, green CI or a name in this table.
 - All 204 live branch names are enumerated below. Keep each branch's current-head and inherited-history status separate; branches that advance after review must be re-reviewed. Do not delete branches based on age or name alone.
