@@ -467,3 +467,33 @@ A current-head review of the TypeScript child-response path found a lifecycle ga
 - This is still a prototype integration candidate. No human-presence authentication is implied by challenge binding; no write, patch or command capability is authorized.
 
 **Disposition:** first-pass scoped review complete and exact-head CI green. Keep PR #201 draft/open pending independent Rust/security review, full resolved-tree/parent audit and policy acceptance. No merge or branch cleanup.
+
+## Current-head protocol error-handling review — PR #201 / v2.1 — 2026-12-11
+
+Reviewed the current integration branch `integration/v21-approval-snapshot-freshness` at head `f7ea9ebb17ae6a4f8720646d24aba579fca675b2`, alongside the v2.1 component branch `impl/authority-approval-protocol-v21`. This was a scoped source review of the protocol handler, DTO, integration test and current PR discussion; it is not an independent security approval.
+
+### Finding — malformed and unknown messages have inconsistent/fatal handling
+
+In `core/loco-core/src/bin/loco_authority/authority_v2.rs::run_v21`, deserialization and DTO validation failures for known messages still propagate through `?` as a process-level `Err`. The duplicate-`hello` arm returns `Err`, and the unknown-message arm returns `Err`. The extracted `requestId` is unused on these paths, so no correlated error envelope is emitted. This remains true after the PR #201 parser/freshness/registration integration. The raw-frame parser correctly rejects invalid UTF-8, duplicate decoded keys, trailing input and resource-budget violations before DTO construction, but those rejections also terminate the sidecar.
+
+The existing `protocol_v21_rejects_unknown_ipc_fields_and_exits_without_processing_request` regression explicitly expects a malformed DTO to exit the process. Existing tests similarly expect fatal handling for unknown message type and duplicate handshake. They do not define a comprehensive client-visible contract for invalid request IDs, duplicate request IDs, post-shutdown messages, or multiple pending requests when a single malformed request terminates the process.
+
+**Impact:** one malformed or unknown request can terminate the authority process, dropping all process-local workspace registrations and outstanding binding challenges. This creates an avoidable availability / restart surface unless fail-stop behavior is deliberate, documented and mirrored by a robust client lifecycle contract. Fatal termination remains appropriate for raw framing/parser-integrity failures if explicitly specified; it should not be conflated silently with ordinary DTO and session validation errors.
+
+### Required resolution
+
+Choose and document one policy before accepting the v2.1 integration:
+
+1. Recoverable protocol policy: return stable, non-sensitive v2.1 error envelopes correlated to a safely validated request ID for malformed known DTOs, unknown message types and recoverable session errors. Preserve process termination for raw framing/UTF-8/duplicate-key/resource-integrity failures. Ensure error envelopes never echo untrusted fields or disclose paths, challenge existence, storage details or secrets.
+2. Explicit fail-stop policy: specify that all malformed/unknown/session-invalid requests terminate the process; define how the TypeScript client fails all pending requests, serializes termination/restart, re-registers workspaces, and prevents retries of privileged operations. Add end-to-end tests proving the contract.
+
+In either policy, validate correlation IDs before use, preserve bounded request/session limits, invalidate outstanding challenges on teardown, and do not automatically retry a read/write/patch/command that might be replayed.
+
+### Validation and disposition
+
+- PR #201 exact head `f7ea9ebb17ae6a4f8720646d24aba579fca675b2`: Rust Core Tests #48722443711 success (9/9 platform jobs), Contract Validation #48722443833 success, TypeScript CI #48722443736 success. These CI results do not resolve the protocol contract finding.
+- PR #201 has no independent formal review submissions or inline review threads recorded. Keep PR #201 draft/open.
+- This scoped review found no reason to change the fail-closed policy for workspace writes, patch application, command execution or human approval. All remain disabled.
+- Full unique-commit/ordered-parent/resolved-tree reconciliation across PR #151/#150/#149 and #194/#195/#196/#190/#193/#200/#201 remains outstanding; REST compare counters are not a substitute. Do not merge, rebase, close or delete branches based solely on compare metadata.
+
+**Disposition:** scoped current-source review complete with an open protocol contract / availability finding; not independently security-approved and not merge-ready.
