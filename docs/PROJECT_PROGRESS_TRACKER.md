@@ -10755,3 +10755,34 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 ### PR #131 documentation-head validation completed — 2026-12-11
 - The documentation-inclusive PR head `2d0d521c2df189b45dffa2c290c89ac49cc1c513` has terminal exact-head success: Rust Core Tests [#48727731902](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48727731902) passed all 9 configured jobs, and Contract Validation [#48727731856](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48727731856) passed.
 - This validates the docs-inclusive head's configured CI. It does not resolve the inherited `NtCreateFile` IOSB/open-disposition gap, independent Windows-native review, `OBJ_DONT_REPARSE` semantics, or Git-enabled resolved-tree ancestry audit. PR #131 remains draft/open and not security-accepted.
+
+## Execution update — 2026-12-11: Coding Review — PR #72 Linux distinct-filesystem mount boundary
+
+### Live branch census and review-register status
+- Refreshed live branch pagination: **203 unique branch names** remain in the current inventory (100 + 100 + 3). The canonical register already includes the `test/linux-distinct-filesystem-mount-boundary` entry; this update records its refreshed head/status in the existing register history rather than creating a duplicate row.
+- **All branches reviewed: NO.** A complete branch-name census is not complete exact-head source review, unique-commit/ordered-parent/resolved-tree verification, applicable exact-head CI, PR-thread disposition, and independent review. Branches whose heads advance must be reviewed again.
+- No PR merged/closed; no branch deleted, rebased, retargeted or force-updated.
+
+### PR #72 — `test/linux-distinct-filesystem-mount-boundary`
+- Current PR head: `141f9df0ea45ed193a2a645e51c3211f43b3ffb1`; base branch `test/linux-real-bind-mount-boundary`, declared base SHA `dc5f51419261011d4971076693457bcec7562e17`. PR remains open/draft and GitHub reports `mergeable=false`.
+- Reviewed all four changed paths: `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/linux_snapshot_adapter.rs`, `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md`, and `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`.
+- Linux test creates a 128 MiB ext4 image, mounts it below a separate workspace, writes a sentinel, asserts workspace/mountpoint `st_dev` differ, reads the sentinel, and requires `LinuxWorkspaceSnapshotAdapter::capture` to fail with `AcquisitionFailed`. The adapter's descendant `openat2` resolution includes `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV`. This is a real distinct-device fixture and is separate from the same-device bind-mount test.
+- Linux teardown uses explicit `mountpoint -q` status classification (0 mounted, 32 confirmed not-mounted, other statuses unknown), fails closed on unknown state or unmount failure, rechecks absence, and only then removes/verifies the workspace and image.
+- Latest workflow diff also replaces the inherited Windows and macOS cleanup with fail-visible cleanup: Windows captures exit/stdout/stderr, rejects unknown/query-error states, checks detach and absence before deleting and verifies fixture removal; macOS checks detach and post-detach mount absence, preserves the image on failure, and verifies removal.
+- **Validation status: UNVERIFIED on current head.** Exact-head workflow lookup for `141f9df0ea45ed193a2a645e51c3211f43b3ffb1` returned no pull_request/push runs and combined status returned no contexts. Historical green runs predate the current Windows/macOS cleanup changes and must not be attributed to this head.
+- **Ancestry blocker:** comparing the current PR #71 parent head `6ccdcfd04e4006dbcd487c7ee56dd55dd5a0cfa4` to PR #72 head reports **19 ahead / 12 behind**, diverged at merge base `dc5f51419261011d4971076693457bcec7562e17`. GitHub reports PR #72 non-mergeable. This compare is not an ordered-parent/unique-commit/resolved-tree audit; a Git-enabled worktree is required before any rebase, retarget, cherry-pick or merge.
+- Formal review submissions: **0**; inline review threads: **0**. Author-authored discussion notes do not constitute independent Linux-native security approval.
+- Scoped result: no new direct defect confirmed in the Linux ext4 fixture/test/cleanup logic. Cross-platform teardown source remediation is present but not runtime-validated at the current head. PR #72 is **scoped-reviewed, not fully reviewed, not security-accepted and not merge-ready**. Keep it draft/open.
+- Primary review trail: PR #72 discussion includes the 2026-12-10 cleanup-remediation note; this tracker entry preserves the current-head qualification.
+
+### Native filesystem review document
+- The existing `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` already contains the PR #72 source/teardown history through commit `5339567c6a7e59ddf8fc6e0ed20445efe2d85cc5`. That note remains applicable to the current code diff, but the current PR branch has subsequently advanced to `141f9df0ea45ed193a2a645e51c3211f43b3ffb1`; no newer native-document write was necessary for this pass.
+- Exact-head CI is still outstanding and must be run after the current workflow tree is reconciled/validated.
+- Independent Linux-native review and the broader platform acceptance matrix remain outstanding.
+
+### Next task
+1. Obtain and inspect exact-head Rust Core Tests and Contract Validation for PR #72's current head; do not use historical results as current evidence.
+2. Reconcile PR #72 against the live PR #71 head in a Git-enabled worktree, preserving all unique commits and reviewing the resolved tree. Do not blindly rebase or merge based on GitHub compare counts.
+3. Obtain independent Linux/native filesystem security review of the resolved stack; keep hosted ext4 evidence limited to the tested runner/kernel/fixture.
+4. Continue the existing Coding Review inventory and retain **All branches reviewed: NO** until every current branch meets the complete criteria. Run the final secondary all-PR/all-branch audit before closing superseded PRs or deleting branches.
+5. Do not enable workspace writes, patch application or command execution based on this read-only snapshot validation.
