@@ -558,3 +558,11 @@ Before this contract can be marked validated, add/confirm deterministic tests fo
 - PR #201 remains open/draft. PR #202 is stacked directly on #201 and remains open/draft; its exact-head validation is a separate gate.
 
 **Disposition:** scoped current-source review complete; exact source-head CI green; no new blocking source defect found. Keep PR #201 draft/open pending dedicated lock-wait stale-snapshot regression, complete Git-enabled reconciliation across #149–#151 and #190/#193/#200/#201/#202, and independent Rust/protocol/native security review. No merge, rebase, close, branch deletion or authority enablement.
+
+
+## SQLite lock-wait stale-snapshot regressions added — 2026-12-11
+
+- Added `issue_rejects_snapshot_that_ages_out_while_waiting_for_immediate_transaction`: a second SQLite connection holds `BEGIN IMMEDIATE`; the issue call is synchronized at the busy handler; the fake monotonic clock advances beyond 30 seconds before releasing the lock; issue must return `SnapshotStale` and cannot insert a challenge.
+- Added `consume_rejects_snapshot_that_ages_out_while_waiting_for_immediate_transaction`: a valid 60-second challenge is issued, a second connection blocks consume, the fake monotonic clock advances beyond 30 seconds while the challenge itself remains unexpired, and consume must return `SnapshotStale` without marking the challenge consumed.
+- Source commit: `e1a461872745bcde51d5854377659011bedc5d0a`. These deterministic two-connection tests close the specific coverage gap identified in the current-head review; no production behavior changed.
+- Exact-head Rust Core Tests, TypeScript CI and Contract Validation are pending for this new source commit. Do not infer passing status from the prior source head. Keep PR #201 draft/open until the exact-head workflows complete and their results are reviewed.
