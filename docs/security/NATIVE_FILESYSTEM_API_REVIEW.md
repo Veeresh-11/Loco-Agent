@@ -238,3 +238,15 @@ The hosted-runner labels remain moving targets. These records improve reproducib
 - Re-fetched workflow blob `944f6cf334c5d28e6198fb164ea680e6d3c0780a`; both blocks are fail-visible. Linux bind and ext4 teardown blocks are unchanged.
 - Exact-head Rust Core Tests and Contract Validation are absent for this commit. **Source remediation verified; runtime CI pending.**
 - Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/72#issuecomment-7587678330.
+
+
+## PR #72 exact-current-head review — 2026-12-11
+
+- Reviewed PR #72 / `test/linux-distinct-filesystem-mount-boundary` at docs-inclusive head `141f9df0ea45ed193a2a645e51c3211f43b3ffb1`, the complete four-path diff, current Linux snapshot adapter and Rust Core Tests workflow.
+- Linux snapshot acquisition uses `openat2` with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV`. The dedicated ext4 fixture creates a 128 MiB image, mounts it beneath a separate workspace, writes a sentinel, and invokes the ignored native test. The test verifies distinct workspace/mountpoint `st_dev`, confirms sentinel visibility, and requires capture to fail closed with `AcquisitionFailed`.
+- Linux ext4 teardown classifies mountpoint exit status 0 as mounted, 32 as confirmed not-mounted, and all other statuses as unknown/error. It fails closed and preserves the fixture on unknown state or unmount failure, rechecks absence before deletion, then verifies workspace/image removal. Windows and macOS cleanup in this current PR workflow also use explicit result checks and post-detach verification.
+- No new direct defect was confirmed in this scoped ext4 test/current Linux adapter review. Evidence is limited to the fixture and hosted runner; it does not prove all Linux filesystems, kernels, mount namespaces or atomic snapshot semantics.
+- Exact-head Rust Core Tests and Contract Validation are **UNVERIFIED**: Actions lookups for `pull_request` and `push` at `141f9df...` returned no runs and the combined commit status has zero contexts. Historical successful runs in the PR description belong to earlier heads and are not transferable.
+- Live PR #71 parent head is `6ccdcfd04e4006dbcd487c7ee56dd55dd5a0cfa4`; compare #71 -> #72 is 19 ahead / 12 behind, diverged at `dc5f51419261011d4971076693457bcec7562e17`; GitHub reports PR #72 non-mergeable. Git-enabled ordered-parent, unique-commit and resolved-tree audit remains mandatory. Formal review submissions: 0; inline review threads: 0; independent Linux-native review absent.
+- Review comment posted: https://github.com/Veeresh-11/Loco-Agent/pull/72#issuecomment-7625297403.
+- Disposition: keep PR #72 open/draft. Exact-head CI, inherited parent-stack reconciliation, independent native review and final resolved-tree verification remain blockers. No merge/close/rebase/retarget/cherry-pick/force update/branch deletion.
