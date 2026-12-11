@@ -738,6 +738,74 @@ mod tests {
     }
 
     #[test]
+    fn issue_rejects_snapshot_that_ages_out_while_waiting_for_immediate_transaction() {
+        use std::sync::mpsc;
+        use std::time::Duration as StdDuration;
+
+        let _busy_guard = TEST_BUSY_HOOK_LOCK.lock().unwrap();
+        let (_directory, mut blocker_store, mut issuer, clock) = test_store_pair_at(100);
+        let blocker = blocker_store.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        install_lock_wait_handshake(&issuer, entered_tx, release_rx);
+
+        let action = sample_action();
+        let snapshot = sample_snapshot_at(Duration::ZERO);
+        let worker = std::thread::spawn(move || issuer.issue(&action, &snapshot, 10));
+        entered_rx.recv_timeout(StdDuration::from_secs(5))
+            .expect("issuer must signal that SQLite is waiting for the write lock");
+
+        // The snapshot is fresh when issue is called, but stale by the time
+        // BEGIN IMMEDIATE succeeds. Freshness must be checked after the wait.
+        clock.advance_monotonic(30_001);
+        drop(blocker);
+        release_tx.send(()).unwrap();
+
+        assert!(matches!(
+            worker.join().unwrap(),
+            Err(StoreError::Binding(ApprovalError::SnapshotStale))
+        ));
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() = None;
+    }
+
+    #[test]
+    fn consume_rejects_snapshot_that_ages_out_while_waiting_for_immediate_transaction() {
+        use std::sync::mpsc;
+        use std::time::Duration as StdDuration;
+
+        let _busy_guard = TEST_BUSY_HOOK_LOCK.lock().unwrap();
+        let (_directory, mut issuer, mut consumer, clock) = test_store_pair_at(100);
+        let action = sample_action();
+        let challenge = issuer.issue(&action, &sample_snapshot_at(Duration::ZERO), 60).unwrap();
+
+        let blocker = issuer.conn.transaction_with_behavior(TransactionBehavior::Immediate).unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (release_tx, release_rx) = mpsc::channel();
+        install_lock_wait_handshake(&consumer, entered_tx, release_rx);
+
+        let challenge_id = challenge.challenge_id.clone();
+        let worker = std::thread::spawn(move || {
+            let snapshot = sample_snapshot_at(Duration::ZERO);
+            consumer.consume(&challenge_id, &action, &snapshot)
+        });
+        entered_rx.recv_timeout(StdDuration::from_secs(5))
+            .expect("consumer must signal that SQLite is waiting for the write lock");
+
+        // Keep the challenge itself unexpired; only the snapshot-age boundary
+        // should reject this consume after the transaction lock becomes free.
+        clock.advance_monotonic(30_001);
+        drop(blocker);
+        release_tx.send(()).unwrap();
+
+        assert!(matches!(
+            worker.join().unwrap(),
+            Err(StoreError::Binding(ApprovalError::SnapshotStale))
+        ));
+        assert!(!issuer.is_consumed(&challenge.challenge_id).unwrap());
+        *TEST_BUSY_HOOK.get_or_init(|| Mutex::new(None)).lock().unwrap() = None;
+    }
+
+    #[test]
     fn registration_bound_challenge_requires_same_workspace_handle() {
         let (mut store, clock) = test_store_at(100);
         let action = sample_action();
