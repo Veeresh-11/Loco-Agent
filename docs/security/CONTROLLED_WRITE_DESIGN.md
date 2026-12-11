@@ -83,3 +83,12 @@ At exact code head `51ce7f3ae756e6b0cdfbcd6441ae296c9dcdc51a`:
 - The prior failing Rust run #47543019275 is superseded by the corrected exact-head run; it is retained as a record of the fixture correction, not treated as a current failure.
 
 **Status:** challenge-ID input-bound finding is remediated and the corrected code head is CI-green on all three platforms plus contract validation. PR #79 still requires independent security review and does not resolve trusted time, authenticated approval, protected durable storage/restart semantics, immediate target freshness or approval-to-filesystem-commit coupling. Keep draft/open and prototype-only until those separate gates are met.
+
+
+## Exact-current-head review refresh — PR #79 — 2026-12-11
+
+- Reviewed live PR #79 head `a92416b43e1a4755c20ea3b264130848770c10c6`, `approval_binding.rs`, `approval_store.rs`, and this design note.
+- The 128-byte printable-ASCII challenge-ID validator is shared by binding verification, `ApprovalStore::issue()` and `ApprovalStore::consume()`. `issue()` validates 64-character ASCII hex digests and rejects expiry values above `i64::MAX`; `consume()` rejects timestamps above `i64::MAX` before opening a transaction. Exact-head Rust Core Tests #47543275406 passed Ubuntu/Windows/macOS and Contract Validation #47543275453 passed. Inspected Ubuntu job logs: 117 tests passed, including the new ID/digest/timestamp cases.
+- **Remaining finding:** `ApprovalStore::is_consumed()` still binds its caller-provided challenge ID directly into SQLite without applying `is_valid_challenge_id()`. It is a public read-only helper, but this bypasses the store's 128-byte/protocol token bound and leaves an unbounded SQL parameter path. Apply the same validation before SQL and return `StoreError::InvalidChallenge`; add tests for overlong, multibyte and control/NUL identifiers. Keep `is_consumed()` documented as a non-authoritative status helper.
+- Review comment posted on PR #79: review ID `6301686665`. No code changes were made during this review.
+- The documented limitations remain: no trusted clock, authenticated approval origin, protected SQLite ACL/restart semantics, immediate target freshness, or atomic coupling between approval consumption and filesystem commit. PR #79 remains open/draft and prototype-only pending the `is_consumed()` fix, exact-head reruns and independent security review.
