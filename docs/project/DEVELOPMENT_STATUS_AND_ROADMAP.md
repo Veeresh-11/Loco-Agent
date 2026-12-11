@@ -354,3 +354,13 @@ These results establish hosted-runner coverage for the specific NTFS, APFS, Linu
 PR #73 adds a macOS-native test for the hosted runner's `/Users` firmlink into the APFS Data volume. The first run showed `/` and the runner's home directory share the same `st_dev`, and `fstat` on the opened `/Users` handle did not expose the firmlink flag. The adapter now inspects the parent directory's entries with `getattrlistbulk`, requesting `ATTR_CMN_NAME` and `ATTR_CMN_FLAGS`, and rejects a child entry carrying Apple's `SF_FIRMLINK` bit before opening it. The test uses a test-only adapter rooted at `/` to require capture through a discovered firmlink entry to fail closed.
 
 The test-only root construction does not change production root admission: the adapter's public constructor still rejects `/` as a workspace root. This exercises the host's actual firmlink directory-entry metadata; exact-head macOS CI must confirm that `getattrlistbulk` returns the expected `SF_FIRMLINK` flag and that capture rejects the entry. It does not establish behavior for every firmlink, OS release, or APFS volume arrangement.
+
+
+## PR #77 review and validation status — 2026-12-11
+
+- Reviewed PR #77 exact source head `cfe0510ea6deff4f74476b622ceffd9d5d6da82b`. The production adapter retains root `f_fsid` and checks each opened intermediate directory and final file descriptor against it, alongside `st_dev`, before reading content. Errors fail closed.
+- Exact-head Rust Core Tests run `45322641807` passed on Ubuntu, Windows and macOS; Contract Validation run `45322641628` passed. The macOS job confirmed same `st_dev` / different `f_fsid` for System and Data and passed `rejects_system_to_data_firmlink_by_handle_volume_identity`; nested APFS mount test passed when explicitly run.
+- This is a handle-derived cross-volume confinement check for the observed hosted APFS System/Data boundary. It is not a general firmlink detector and does not detect a hypothetical same-volume firmlink or resolve F-10 same-volume rename-out. A compile-time assertion for the assumed 8-byte Darwin `fsid_t` would make the ABI dependency explicit.
+- PR #77 is open/draft and non-mergeable. It is 6 commits ahead / 3 behind the live PR #76 base, diverged at `dc3de28...`; Git-enabled ancestry/resolved-tree review and independent macOS-native review remain pending.
+- Formal review comment ID `6301619135`; security review update commit `9d07d83e87d6f607f02957d9d7e9be9c828f41f8`.
+- Correction: older roadmap text claiming PR #73's production pre-open `SF_FIRMLINK` enforcement is not supported by its later exact-head review. PR #77 must remain described as a narrower volume-identity boundary check.
