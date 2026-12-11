@@ -375,19 +375,20 @@ describe('RustSidecarClient protocol v2', () => {
   });
 
   it('validates workspace handles, portable paths and capture limits before transport', async () => {
+    const registeredHandle = await client.registerWorkspace('/workspace/project');
     await expect(client.captureWorkspaceFile('not-a-handle', 'src/main.rs', 1024))
       .rejects.toThrow(/handle/i);
     await expect(client.captureWorkspaceFile('a'.repeat(64), '../secret', 1024))
       .rejects.toThrow(/path/i);
     await expect(client.captureWorkspaceFile('a'.repeat(64), 'src/CON.txt', 1024))
       .rejects.toThrow(/path/i);
-    await expect(client.captureWorkspaceFile('a'.repeat(64), 'src/\u0085name', 1024))
+    await expect(client.captureWorkspaceFile(registeredHandle, 'src/\u0085name', 1024))
       .rejects.toThrow(/path/i);
-    await expect(client.captureWorkspaceFile('a'.repeat(64), 'src/\u009fname', 1024))
+    await expect(client.captureWorkspaceFile(registeredHandle, 'src/\u009fname', 1024))
       .rejects.toThrow(/path/i);
-    await expect(client.captureWorkspaceFile('a'.repeat(64), 'src/ſon.txt', 1024))
+    await expect(client.captureWorkspaceFile(registeredHandle, 'src/ſon.txt', 1024))
       .resolves.toEqual({ captured: true, byteLength: 17 });
-    await expect(client.captureWorkspaceFile('a'.repeat(64), 'src/main.rs', 10 * 1024 * 1024 + 1))
+    await expect(client.captureWorkspaceFile(registeredHandle, 'src/main.rs', 10 * 1024 * 1024 + 1))
       .rejects.toThrow(/byte limit/i);
     expect(child.killed).toBe(false);
   });
