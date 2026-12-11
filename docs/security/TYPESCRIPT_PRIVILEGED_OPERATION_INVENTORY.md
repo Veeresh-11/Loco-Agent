@@ -173,3 +173,49 @@ Reviewed the complete PR #98 delta at head `fc35da3f3942f052795918b6f7ca9309374e
 2. Enforce aggregate file, byte, chunk and retained-text budgets with cancellation for RAG indexing.
 3. Add a static regression gate covering direct and transitive filesystem/process APIs, then run exact-head CI.
 4. Keep direct TypeScript reads and patch writes outside the trusted Rust-authority boundary until parity and adversarial tests are accepted.
+
+
+## Supplemental exact-head operation review — 2026-12-11
+
+**Reviewed source head:** `54344f0bb7b9a18c91b26d87c5835ff7b5502ef3` (PR #98, `docs/complete-typescript-operation-inventory`; declared base `4acbee29e26fc93896c9f74c6adffe89f4c555cc`). The review covered the existing inventory and the extension entry point, agent, RAG engine, provider manager/routing policy, local/cloud/Azure provider adapters, endpoint helpers, history/secrets, webview host, PowerShell runner, inline provider, sidecar client, package manifest and related support modules.
+
+### Additional operation inventory and findings
+
+| Location | Operation / reachability | Security significance | Required boundary |
+|---|---|---|---|
+| `src/providers/cloudProvider.ts` | Sends task prompt/context to `locoAgent.endpoint`; attaches the stored/environment OpenAI key as a Bearer token | Endpoint is configuration-controlled and is not validated here for an approved origin or HTTPS. A modified/mistyped endpoint can receive both prompt content and the credential. | Validate URL scheme and trusted origin before attaching credentials; separate custom-compatible endpoints from credential-bearing official endpoints; never forward the key to an untrusted host. |
+| `src/providers/azureProvider.ts` | Sends prompt/context and Azure key to configured `azureEndpoint` | The endpoint is concatenated into the request URL without local validation or an enforced HTTPS/trust policy. | Validate canonical HTTPS endpoint and resource identity before sending the API key; redact endpoint/credential data from errors and logs. |
+| `src/extension.ts:loco.setLocalEndpoint` and `src/providers/localProvider.ts` | Stores an explicit HTTP(S) endpoint; probes it and sends prompt content to it | The input accepts any HTTP(S) host, not only loopback. The setting called “local” can therefore route workspace-derived prompts to a remote endpoint. | Either enforce loopback for a local-only mode or explicitly label and confirm remote endpoint disclosure; reject credentials in URL and define redirect/origin policy. |
+| `src/providers/providerManager.ts`, `src/core/routingPolicy.ts`, `src/providers/providerFallback.ts` | Routes local-first tasks and retries with a fallback provider | The fallback for local/Ollama/GPT4All is OpenAI. Thus selecting/defaulting to local does not guarantee local-only processing; provider failure can disclose the composed prompt to OpenAI. Complex/high-token tasks may be routed to cloud before fallback. | Add an explicit local-only/no-cloud-fallback policy and user-visible disclosure/consent before sending workspace context to a cloud provider. Record actual destination for each request. |
+| `src/runners/powershellRunner.ts` | Defines arbitrary PowerShell script execution using `execFile('powershell.exe', ['-Command', script])`; modal confirmation precedes execution | Script is executable with the user's privileges. The 20,000-character limit and timeout are resource limits, not a command safety policy. The confirmation dialog text asks the user to review the script but does not display the script itself. No import/registration was found in the inspected active extension entry point; reachability is therefore unverified/unwired, not an active contributed command. | Keep unavailable from model/provider input. If retained, render the exact script and working directory for review, require explicit user action, and add tests for the invocation path. Prefer removal if not needed. |
+| `src/core/rustSidecarClient.ts` | Defines a child-process spawn path through injected executable resolver | The class starts a child process without an artifact-verification gate in `start()`. The inspected active activation path does not import or instantiate it. | Do not wire into production activation until packaged-artifact provenance and exact executable digest verification are implemented and independently reviewed. |
+| `src/inlineProvider.ts` | Sends the complete document text to `LOCOAgent.ask()` for inline completion | Full-document disclosure to whichever provider routing selects. The inspected `extension.ts` does not register this provider, so current activation reachability is not established. | If enabled, use explicit context scope/size controls and the same provider disclosure policy as chat. |
+| `src/core/locoAgent.ts` / `src/extension.ts` | Writes user prompt and full model response to the VS Code OutputChannel | Workspace-derived or sensitive prompt/response content may be retained in output logs beyond chat-history retention. | Log bounded operational metadata by default; make content logging opt-in and redact secrets. |
+| `src/utils/historyStore.ts` / `src/extension.ts:loco.exportHistory` | Persists chat entries and exports serialized history to user-selected URI | Existing entry-count and age limits do not impose a serialized-byte/per-entry limit; export can materialize the entire retained history before writing. | Add per-entry and total serialized-byte budgets; show export size and preserve user-selected destination semantics. |
+
+### Active-path and dormant-helper distinctions
+
+- The active extension entry point constructs `LOCOAgent` and registers `loco.runAgent`, the sidebar chat provider, settings, API-key, history and endpoint commands. The active task path calls RAG retrieval, optional absolute-path `readFile`, fixed Git status/root subprocess, provider routing, and history persistence.
+- `LOCOAgent.applyPatch()` is a direct VS Code filesystem write method on the active agent class, but no call from the inspected extension command/webview path was established in this review. It remains a callable write surface and must not be described as removed or protected by Rust.
+- `PowerShellRunner`, `RustSidecarClient`, `InlineCompletionProvider`, `HomePage`, and `WebviewHost` are present in source but are not imported/registered by the inspected `src/extension.ts`. Their presence alone does not prove production reachability. A repository-wide reference/build graph check is still required before classifying them as unreachable.
+- The active sidebar webview enables scripts, but its message handler accepts only a string prompt; the extension host, not the webview, selects active-editor path/text. The HTML appends message content using `textContent`, not HTML injection. This is a limited source observation, not a complete webview/CSP audit.
+- The active Git invocation is limited to two exact argument arrays and uses `execFile` without a shell, but process creation/cwd/environment remain TypeScript-controlled. Repository-controlled Git configuration and helper behavior require separate adversarial review.
+- `package.json`'s default `lint` script targets a small subset of sidecar/workspace-read files; `lint:legacy` exists separately. No static regression gate for newly introduced filesystem/process/network APIs is established by this review.
+
+### Review disposition and limits
+
+- **New actionable findings:** configurable provider endpoints can receive prompts and credential headers; local-first routing can silently fall back to cloud; PowerShell confirmation does not show the script being approved; output-channel content logging and history export need byte/privacy controls.
+- The existing RAG correction remains valid: the 1 MB stat check is only a pre-read filter, not a hard read bound. Direct file reads and patch writes remain TypeScript-owned.
+- This review is a scoped source/inventory review, not a full transitive dependency audit, dynamic reachability proof, independent security approval, or proof of CI. PR #98 remains draft/open; formal reviews and inline review threads are zero. The PR has existing conversation comments, but no exact-head pull_request workflow run was returned for the reviewed head.
+- No runtime code, provider routing, process execution, workspace write, verifier, signing, or authority capability was changed or enabled.
+
+### Required follow-up
+
+1. Enforce local-only routing as a real policy option; do not silently fall back to cloud when local-only is selected.
+2. Validate OpenAI/Azure endpoint origins and HTTPS before attaching credentials; separate custom endpoints from credential-bearing endpoints.
+3. Decide whether explicit remote local-model endpoints are supported; if so, present a clear disclosure and origin validation.
+4. Fix or remove `PowerShellRunner`; the current confirmation does not display the script and the helper is not part of the inspected active extension registration.
+5. Add privacy-safe output logging and history per-entry/aggregate byte limits, including export-size controls.
+6. Prove active/dormant reachability across the full source graph and dependencies; include Python/native code if present in the complete repository and package graph.
+7. Add static regression checks covering filesystem, process, network, secret and workspace APIs, then run exact-head CI.
+8. Keep `applyPatch`, direct reads, RAG acquisition, Git process creation and provider disclosure outside the trusted Rust authority boundary until parity, authorization and adversarial tests are independently accepted.
