@@ -14,7 +14,7 @@ Verified from the current workflow and PR stack:
 - The packaging job stages all four executables into the VSIX and checks that each expected resource path is present.
 - Provenance attestation steps are scoped to `push` events on `refs/heads/main`.
 - External workflow actions have been pinned to full commit SHAs and a dependency-free CI gate validates their syntax.
-- The latest PR #145 exact-head run (45571797788) passed all six jobs: immutable-action validation, four native builds, and VSIX packaging.
+- The latest exact-head PR #145 run rechecked in this review is #48113732325 on head `25b3f3c503a1c0cadd39fd034363ab8ae160cdcb`: immutable-action validation, all four native builds and VSIX packaging passed; the trusted-main attestation job was skipped as expected on a pull-request event. This is PR-run build validation only, not trusted release evidence. Earlier run #45589549206 is historical for the same action-pin/checkout work.
 
 Not demonstrated:
 
@@ -34,7 +34,7 @@ The current workflow is `.github/workflows/authority-native-artifact-builds.yml`
 ### Trigger and permissions
 
 - Pull requests and pushes to `main` are selected by path filters.
-- Workflow permissions include `contents: read`, `id-token: write`, and `attestations: write`.
+- The current PR #141/#145 workflow sets workflow-level `contents: read`; `id-token: write` and `attestations: write` are scoped only to the separate `attest-release-artifacts` job. The PR #141 workflow source was re-read at head `171f3c3d4197b463135baf8fd0b018c39a2d3ec5`. This is a least-privilege improvement over the earlier workflow-wide permission grant; it does not replace repository protection or independent workflow review.
 - Attestation steps execute only when `github.event_name == 'push'` and `github.ref == 'refs/heads/main'`.
 
 These conditions are useful but are not a substitute for repository protection. The branch rules, required reviews, workflow-change ownership, and bypass permissions must be inspected and recorded independently.
@@ -43,10 +43,10 @@ These conditions are useful but are not a substitute for repository protection. 
 
 The workflow attests each native executable at:
 
-- `dist/authority/x86_64-unknown-linux-gnu/loco-authority`
-- `dist/authority/x86_64-pc-windows-msvc/loco-authority.exe`
-- `dist/authority/aarch64-apple-darwin/loco-authority`
-- `dist/authority/x86_64-apple-darwin/loco-authority`
+- `dist/authority-artifacts/loco-authority-x86_64-unknown-linux-gnu/loco-authority`
+- `dist/authority-artifacts/loco-authority-x86_64-pc-windows-msvc/loco-authority.exe`
+- `dist/authority-artifacts/loco-authority-aarch64-apple-darwin/loco-authority`
+- `dist/authority-artifacts/loco-authority-x86_64-apple-darwin/loco-authority`
 
 It also attests the packaged VSIX using `*.vsix`.
 
@@ -113,3 +113,17 @@ Current status: the build pipeline produces Linux x86_64 but no signed artifact 
 ## Explicit safety boundary
 
 This assessment makes no runtime changes. Do not instantiate `RustSidecarClient`, resolve or spawn the sidecar during extension activation, or enable workspace writes, patch application, command execution, approval grants, or execution tokens. A future implementation milestone must first be a verification-only component that inspects a staged executable and produces a typed result without spawning it.
+
+
+## Scoped review update — 2026-12-11
+
+- Re-reviewed the current branch tip `71523ae58a98a8faf168094b38ab98cd8fefee68` and the complete one-file change (this readiness assessment), then checked the referenced workflow on PR #141 head `171f3c3d4197b463135baf8fd0b018c39a2d3ec5` and PR #145 head `25b3f3c503a1c0cadd39fd034363ab8ae160cdcb`.
+- **Corrected a material permission-scope statement:** the current PR #141/#145 workflow grants `contents: read` at workflow scope and grants `id-token: write` plus `attestations: write` only to the separate trusted-main attestation job. Those elevated permissions are not workflow-wide in the reviewed remediation.
+- **Corrected the attestation subject paths:** the attestation job downloads build artifacts under `dist/authority-artifacts/`; its four executable subject paths are under that directory, not `dist/authority/`. The packaged VSIX is downloaded separately under `dist/vsix/` and attested as a package-level subject.
+- **Refreshed exact-head CI evidence:** PR #145 run #48113732325 on exact head `25b3f3c503a1c0cadd39fd034363ab8ae160cdcb` passed immutable-action validation, all four native builds and VSIX packaging. Its trusted-main attestation job was skipped because the event was `pull_request`. PR #141 run #45588125878 similarly passed four native builds and packaging while its attestation job was skipped. No trusted-`main` attestation evidence was found in these runs; no successful trusted-main attestation is claimed.
+- The workflow still uses a direct build/attest workflow, not a separately isolated reusable trusted-builder workflow. The format validator checks full-SHA syntax, not the source safety of referenced actions or immutable runner images.
+- **Dependency ancestry blocker:** PR #146 is based on the old PR #141 head `0e61e1e4f4dab3a23940ba5c4f0f7efad563df2d`; live PR #141 is now `171f3c3d4197b463135baf8fd0b018c39a2d3ec5`. Compare #141 current head to #146 head is diverged 1 ahead / 1 behind at the old base. The PR #146 tip's parent is the old base. Keep #146 draft until a Git-enabled ordered-parent, unique-commit and resolved-tree audit determines a safe reconciliation; REST counts are not rebase instructions.
+- PR #146 remains open/draft. Formal reviews: 0; inline review threads: 0; no independent review. The branch-level comparison against `main` is 496 ahead / 146 behind at merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`; this is a highly divergent historical branch, not a safe merge candidate.
+- The branch protection endpoint returned 403 (integration permission unavailable). Repository protection, required reviews, bypass roles, CODEOWNERS/workflow ownership and release/tag governance therefore remain **unverified**, not assumed enabled.
+- No runtime code, verifier, signing workflow or executable launch was changed. No attestation job was triggered manually, no artifact was treated as trusted release evidence, and no privileged authority was enabled.
+- **Scoped result:** corrected two concrete documentation inaccuracies (permission scope and subject paths) and refreshed the PR #145 CI statement. No direct defect was found in the readiness assessment's conservative release gates. This remains a documentation review, not approval of the workflow, signing/verifier implementation, release governance or runtime launch.
