@@ -232,3 +232,32 @@ The ProcessStartInfo.ArgumentList correction at tested head 5eb884a8029b9d1a99c0
 - The factory-level selected-mounted-root test therefore has positive exact-head proof on both hosted Windows versions, and the fixture no longer fails during teardown on this run.
 
 Scope remains bounded to the hosted Windows Server 2022/2025 x64 NTFS runners and the tested workflow. This does not replace independent Windows SDK/FFI/NTSTATUS/OBJ_DONT_REPARSE review or a git-enabled resolved-tree ancestry audit. PR #131 remains draft/open; do not merge or enable capabilities based solely on these CI results.
+
+
+## 10. Current-head source review — PR #131 / 2026-12-11
+
+Reviewed current branch/PR head `f7693d3739db00de7784e7415d2e68ef71decfe1`, including all five changed paths, the complete factory and registry source, the inherited Windows handle adapter paths used by the factory, the updated Rust Core Tests workflow, PR discussion, formal reviews/threads, exact-head CI, and declared-base comparison.
+
+### Current-head and integration evidence
+
+- PR #131 remains open and draft. Head branch: `security/native-workspace-adapter-factory-v1`; head SHA: `f7693d3739db00de7784e7415d2e68ef71decfe1`. Declared base: `security/rust-workspace-registry-v1` at `4142b0dd89fab1dff745865104d4f4aefe9c9ee1`.
+- Compare against the declared base: **27 ahead / 0 behind**, merge base equals the declared base. The latest head commit `f7693d3` is a documentation-only successor to `5eb884a8029b9d1a99c0289f011e482054ca62a9`; its one-commit compare contains only this design document. This does not replace a Git-enabled ordered-parent/unique-commit/resolved-tree audit.
+- Exact-head Rust Core Tests run [#47607655444](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47607655444) passed all nine configured jobs. Windows Server 2022 and 2025 both passed the Windows SDK ABI probe, real secondary NTFS fixture setup, core tests, real volume-mount boundary test, selected-mounted-root factory rejection test, and teardown assertions. Linux jobs passed their bind/distinct-filesystem/tmpfs fixture tests; macOS jobs passed the nested APFS fixture and applicable checks.
+- Exact-head Contract Validation [#47607655393](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47607655393) passed.
+- Formal PR review submissions: **0**. Inline review threads: **0**. A top-level review finding was recorded in the PR conversation; it is not an independent approval.
+
+### Scoped source findings
+
+- The earlier Windows path-conversion finding is remediated in the current factory source: selected paths are rejected if non-Unicode, contain NUL, or exceed 32,767 UTF-16 code units; Win32 output is decoded with strict UTF-16 conversion; the factory no longer makes security decisions on lossy strings. The factory's selected-secondary-volume-mount-root regression is now executed by the Windows workflow and passed on both Windows Server versions at this head.
+- The factory dispatches only to the platform-native adapters and does not introduce a pathname fallback. The registry constructs the adapter before registration, retains ownership, enforces its 16-workspace cap, uses random opaque process-local handles, and exposes capture/revoke rather than path or write operations. These APIs do not authenticate the host UI or prove a human selected the path; the integration contract remains explicit.
+- **Blocking inherited Windows open-result validation gap:** `windows_root_handle.rs::open_relative_directory` and `open_relative_file` pass an `IoStatusBlock` to `NtCreateFile`, but accept an open after checking only the function NTSTATUS and a non-null handle. They do not validate `IO_STATUS_BLOCK.Status == STATUS_SUCCESS` and `IO_STATUS_BLOCK.Information == FILE_OPENED`. Require both native status surfaces and the expected open disposition before adopting the handle, and close any non-null handle on every rejected result. Apply the check to both directory and final-file opens. This is inherited by the factory's Windows adapter path; it is not introduced by the factory diff. Reconcile with the newer Windows bounded-snapshot implementation instead of maintaining divergent implementations.
+- Windows `OBJ_DONT_REPARSE` remains a requested fail-closed behavior whose user-mode support contract and runtime semantics still require independent native validation. The current passing runtime probe and ABI compile do not prove every relevant reparse class or OS/filesystem behavior.
+- The tests prove the selected mounted-volume root is rejected and exercise the configured hosted fixtures. They do not establish a universal Windows filesystem/architecture support guarantee; the native adapter remains x86_64-only. macOS firmlink semantics and independent native review remain separate blockers.
+
+### Disposition and required next steps
+
+**Scoped current-head review complete; PR #131 is not fully reviewed, not security-accepted and not merge-ready.** Exact-head CI is green, but the inherited IOSB/open-disposition gap, `OBJ_DONT_REPARSE` contract, platform-specific acceptance, independent security review and final resolved-tree ancestry audit remain open. Keep the PR draft/open. Do not enable authority activation, file writes, patch application or command execution.
+
+1. Fix and test both `NtCreateFile` call sites so the returned NTSTATUS, IOSB status and IOSB information all match the expected open result; close rejected handles.
+2. Reconcile the fix with the newer Windows bounded-snapshot branch and run exact-head Rust Core Tests plus Contract Validation across all configured targets.
+3. Obtain independent Windows-native ABI/FFI/security review and complete the Git-enabled ordered-parent/unique-commit/resolved-tree audit before merge consideration.
