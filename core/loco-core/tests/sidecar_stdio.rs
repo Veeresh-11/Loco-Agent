@@ -811,7 +811,7 @@ fn protocol_v21_missing_frame_delimiter_is_session_fatal() {
 fn protocol_v21_missing_request_id_is_session_fatal_before_handshake() {
     let input = br#"{"protocolVersion":"2.1","messageType":"hello","supportedProtocolVersions":["2.0","2.1"],"client":{"name":"loco-vscode-extension","version":"0.1.0"}}"#.to_vec();
     let mut input = input;
-    input.push(b'\\n');
+    input.push(b'\n');
 
     let output = run_with_input(&input);
     assert!(!output.status.success(), "a missing request ID must terminate the session");
