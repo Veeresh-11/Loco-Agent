@@ -10812,6 +10812,32 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 3. Continue the existing 203-branch Coding Review register. Keep **All branches reviewed: NO** until every live branch has current-head source, ancestry/resolved-tree, CI, discussion and independent-review disposition.
 4. Preserve the final secondary all-PR/all-branch audit before closing superseded PRs or deleting branches.
 
+
+## Execution update — 2026-12-11: Coding Review — protocol v2.1 error handling / PR #151 and integration PR #201
+
+### Live branch census and review-register status
+- Fresh branch enumeration reached the terminal cursor: **203 live branch names** (100 + 100 + 3 + 0), all unique. The active Coding Review register is name-complete: **203 registered, 0 missing, 0 stale**.
+- **All branches reviewed: NO.** Name coverage is not current-head source, full ancestry/resolved-tree, exact-head CI, PR-thread disposition and independent security approval. Head advances require re-review.
+- No branch/PR was merged, closed, deleted, rebased, retargeted or force-updated.
+
+### PR #151 / impl/authority-approval-protocol-v21 and successor PR #201
+- Revisited the previous PR #151 first-pass review finding against both the current v2.1 implementation source and the newer PR #201 integration branch.
+- Confirmed the finding remains present on both branches. In core/loco-core/src/bin/loco_authority/authority_v2.rs::run_v21, malformed known messages use serde_json::from_value(...).map_err(...)? and validation/session errors also propagate with ?. Duplicate hello returns Err, and the unknown-message arm returns Err. The extracted requestId is not used for an error response. In #201, the raw-frame scanner rejects invalid UTF-8/duplicate decoded keys/trailing input/resource overrun before DTO parsing, but any such integrity failure also terminates the v2.1 process.
+- The existing protocol_v21_rejects_unknown_ipc_fields_and_exits_without_processing_request test explicitly expects a malformed DTO to terminate the process. Other tests expect unknown message types and duplicate handshake to exit. This documents some fail-stop behavior, but does not fully define the protocol contract for malformed DTOs, invalid request IDs, duplicate request IDs, post-shutdown messages, or the fate of other pending client requests.
+- Security/availability concern: a single malformed or unsupported request can terminate the authority process and discard all process-local workspace registrations and outstanding challenge state. Fail-stop termination may be a defensible integrity policy for raw-frame corruption, but the protocol should explicitly distinguish fatal framing/integrity failures from ordinary invalid/unknown requests and session-state errors. Otherwise one malformed application message can cause an avoidable sidecar outage and force client restart/re-registration. No automatic privileged fallback is permitted.
+- Required decision/fix: either (A) define stable v2.1 error envelopes with safe request-ID correlation for recoverable DTO/message/session errors, preserving fail-stop termination only for raw framing/integrity violations; or (B) explicitly specify that all malformed/unknown/session-invalid messages are fatal, define pending-request failure/restart/backoff/re-registration semantics, and test that contract end-to-end. In either option, do not echo untrusted fields without validation, do not leak paths/challenge existence/storage details, invalidate challenges/registrations on teardown, and never retry a privileged operation automatically.
+- The local id = request_id(&value).unwrap_or("") is currently unused in the duplicate-hello/unknown-message path, confirming there is no correlated response there. Existing send_error_v21 is available for recoverable handler outcomes but is not used for these parser/DTO/session propagation errors.
+- PR #151 currently remains open/draft with 7 changed files. Existing review record is one owner-associated COMMENTED review (no independent approval, no inline threads). Historical CI listed in that review passed its then-exact head, but PR #151 current head must be revalidated after any remediation; do not reuse older runs.
+- PR #201 currently remains open/draft. Exact-head CI for f7ea9ebb17ae6a4f8720646d24aba579fca675b2: Rust Core Tests #48722443711 success (9/9), Contract Validation #48722443833 success, TypeScript CI #48722443736 success. This is component validation only; no independent formal review or inline review threads are recorded.
+- Ancestry remains unresolved: #201 compares diverged from PR #200 (55 ahead / 6 behind, merge base 8da3301325bb7617a3eda54773aa29610137fea7); it is 367 ahead / 0 behind PR #190 and 125 ahead / 0 behind PR #193. The branch also compares 657 ahead / 146 behind main and is diverged. These REST counts do not establish a complete unique-commit, ordered-parent or resolved-tree review. No Git-enabled checkout is available in this pass; do not merge/rebase/retarget by compare counts.
+- Disposition: scoped current-source review with an open protocol contract finding; not fully reviewed, not independently security-approved and not merge-ready. Keep #151, #200 and #201 draft/open. Do not close/delete branches or activate writes, patching, commands or human-approval claims.
+
+### Next task
+1. Implement or explicitly specify the v2.1 recoverable-error vs fail-stop policy above. Add wire-level tests for malformed known DTO, unknown message type, duplicate request ID, invalid request ID, duplicate hello, post-shutdown message, raw duplicate-key/truncated frame, and client handling of child termination with multiple pending requests.
+2. Rerun exact-head TypeScript CI, Contract Validation and all nine Rust Core Tests on the final selected v2.1 integration head; inspect the relevant jobs and test logs.
+3. Reconcile #151/#150/#149 and #194/#195/#196/#190/#193/#200/#201 in a Git-enabled checkout; inspect unique commits, all parent order and resolved source tree. Obtain independent Rust/protocol security review.
+4. Keep **All branches reviewed: NO** until every one of the 203 current branch heads satisfies full criteria. Perform the final secondary audit across every branch and PR after implementation orders 0–9; only then close/delete truly superseded refs.
+
 ### PR #131 exact-head validation poll — 2026-12-11
 
 ## Execution update — 2026-12-11: Coding Review — approval issue/consume protocol design (PR #149)
