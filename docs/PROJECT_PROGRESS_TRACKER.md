@@ -11024,3 +11024,38 @@ Continue issue #74: determine whether descriptor-relative f_fsid comparison can 
 1. Obtain a Git-enabled checkout or equivalent trusted Git object access and finish the complete ordered-parent/unique-commit/resolved-tree reconciliation across #149–#151 and #190/#193/#200/#201/#202. In particular reconcile current #200's six unique commits against #201's ported source and preserve every required parent/commit.
 2. Obtain independent Rust protocol/approval-store and native filesystem security review; keep all integration PRs draft/open until those gates pass.
 3. Continue the 204-branch Coding Review register in dependency order and retain **All branches reviewed: NO**. Run the final secondary all-PR/all-branch audit after implementation orders 0–9.
+
+
+## Execution update — 2026-12-11: Coding Review continuation — PR #53 Windows bounded snapshot adapter
+
+### Live branch and PR refresh
+- Re-enumerated the live branch search through terminal cursor: **100 + 100 + 4 + 0 = 204 branch records**. The names remain 204 unique branches; the live Coding Review register already contains 204 unique rows from the previous update.
+- Refreshed PR #53: open/draft; branch `security/windows-bounded-file-snapshot`; head `5da9c9191cf139cf1125faba151e0ef66f199a1d`; declared parent PR #52 branch head at the recorded PR base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`; GitHub currently reports **mergeable=false**.
+- PR #53 changed paths: `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/windows_root_handle.rs`, and `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`.
+- PR #53 formal review submissions: **0**; inline review threads: **0**. Existing discussion includes author-associated scoped review notes; these are not independent approval.
+
+### Focused first-party source/workflow review
+- Re-read the full three-file PR diff and the current `windows_root_handle.rs` implementation.
+- Confirmed the scoped implementation includes: x86_64-only compile gate; compile-time size/alignment/offset assertions for the declared Windows x64 native structures; handle-bound NTFS identity query; 128-bit `FILE_ID_INFO` with all-zero/all-one sentinel rejection; handle-relative one-component directory and final-file opens; validation of NTSTATUS, IOSB status and `FILE_OPENED`; regular-file, reparse-point and hard-link checks; cap+1 bounded reads; exact-length and before/after metadata validation; and shared snapshot payload/digest construction.
+- Confirmed the workflow adds a real secondary NTFS VHDX mount-point fixture and invokes both the selected-mounted-root and cross-volume traversal tests. The fail-closed teardown classifier is present and uses exit code/stdout/stderr classification, explicit negative fixtures, detach verification and a positively classified post-detach state before deleting artifacts.
+- Scoped finding: no new direct memory-safety or data-confinement defect was confirmed in the inspected source delta. This remains a static first-party review, not runtime proof or independent Windows-native approval. The path-based `GetDriveTypeW` fixed-drive precheck is not filesystem identity evidence; the implementation correctly uses the retained-handle filesystem query for NTFS admission, but the precheck/support rationale should remain clearly non-authoritative. Before/after metadata comparison detects some mutation; it is not an atomic filesystem snapshot.
+- The user-mode `NtCreateFile` / `OBJ_DONT_REPARSE` API support contract remains an explicit acceptance gate; successful test behavior on hosted Windows does not create a general version-stable API guarantee.
+- The module's support claim must remain bounded to Windows x86_64 and the tested NTFS hosted-runner environment. No ReFS/FAT/exFAT/network/removable-volume or non-x64 support claim is supported.
+
+### Exact-head validation and ancestry
+- Exact-head workflow lookup for `5da9c9191cf139cf1125faba151e0ef66f199a1d` returned **no pull-request workflow runs**; combined commit status returned **no status contexts**. Therefore Rust Core Tests and Contract Validation are **UNVERIFIED on this exact head**. Earlier successful runs on other source heads are not substituted.
+- PR #53 metadata reports `mergeable=false`. Prior recorded compare evidence for the current family is significantly diverged; REST ahead/behind counts are not a Git-enabled ordered-parent/unique-commit/resolved-tree audit. A Git-enabled checkout remains unavailable in this session, so no claim is made that the PR #52 parent and #53 tree are safely reconciled.
+- The inherited Windows FFI, handle ownership, API contract, fixture lifecycle and native review gates remain open. Keep PR #53 draft/open and keep Windows snapshot capture unavailable for security-sensitive production use.
+
+### Coding Review register and branch status
+- Updated the existing row for `security/windows-bounded-file-snapshot` in the current-head review register: **focused first-party source/workflow review performed; exact-head CI unverified; PR non-mergeable; independent Windows-native review pending; Git-enabled parent/resolved-tree reconciliation pending**. No duplicate branch row was added.
+- Live branch census: **204 unique names**; register: **204 unique rows**.
+- **All branches reviewed: NO.** Inventory completeness is not code-review completion. All remaining branches still require exact-current-head source/unique-diff review, ancestry and resolved-tree review, applicable exact-head CI, PR discussion/thread disposition and independent review. Any branch head movement requires a refreshed review.
+
+### Next execution
+1. Resolve PR #53's exact-head CI gap by checking its current branch workflow configuration and triggering/obtaining Rust Core Tests plus Contract Validation for the exact current head; inspect the Windows VHDX tests and teardown results, and update this row only after terminal evidence exists.
+2. Reconcile PR #53 with live PR #52 ancestry and resolved trees using a Git-enabled checkout. Do not rebase, merge or force-update based solely on GitHub's mergeability or compare counts.
+3. Obtain independent Windows-native ABI/FFI/security review and an accepted documented support boundary for `NtCreateFile` / `OBJ_DONT_REPARSE`.
+4. Continue the existing 204-branch Coding Review register; retain **All branches reviewed: NO** until each current head passes the full review criteria. Keep the final secondary all-PR/all-branch audit scheduled after implementation orders 0–9.
+
+No PR was merged or closed, no branch was deleted/rebased/retargeted/force-updated, and no privileged capability was enabled.
