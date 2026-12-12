@@ -12069,17 +12069,17 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `fix/macos-diagnostic-probe-record-bounds-v2` | `8e27b53a034ff23e897b294ff888eef5a9330894` | [175](https://github.com/Veeresh-11/Loco-Agent/pull/175) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/native-filesystem-fixture-cleanup` | `465d46fd62181de192d5d509a289fc0267aa8455` | [185](https://github.com/Veeresh-11/Loco-Agent/pull/185) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `fix/protocol-v21-fail-stop-contract` | `a92fd33acc3d3a3aad95bfb320ab291624ecd2d6` | [195](https://github.com/Veeresh-11/Loco-Agent/pull/195) | Reviewed source head 144def; Rust/Contract exact-head CI passed; fail-stop tests scoped complete; missing invalid-ID/caller restart coverage; parser child #196 stale/non-mergeable; independent review pending |
+| `fix/protocol-v21-fail-stop-contract` | `a92fd33acc3d3a3aad95bfb320ab291624ecd2d6` | [195](https://github.com/Veeresh-11/Loco-Agent/pull/195) | Reviewed source head 144def; Rust/Contract exact-head CI passed; fail-stop tests scoped; invalid-ID/caller restart coverage incomplete; parser child #196 stale/non-mergeable; independent review pending |
 | `fix/retrieval-evaluation-dedup` | `301104e986ea1ac64e4c66d6de682b8af50b64a1` | [7](https://github.com/Veeresh-11/Loco-Agent/pull/7) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `fix/rust-authority-duplicate-json-key-rejection` | `8216b84eccb2c7ab6682c70282fe1615fa556a65` | [178](https://github.com/Veeresh-11/Loco-Agent/pull/178) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `fix/rust-authority-json-member-budgets` | `a1e653bb20f8cfdfa81bdfe53126450b5dc3c5ea` | [192](https://github.com/Veeresh-11/Loco-Agent/pull/192) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `fix/rust-authority-duplicate-json-key-rejection` | `250f84ff32292b67f604914464fe52f2378aa62e` | [178](https://github.com/Veeresh-11/Loco-Agent/pull/178) | Reviewed current parser head 8216; duplicate-key logic sound; per-object/member/array budgets absent; no current-head CI; 9 ahead/20 behind live parent; draft/non-mergeable |
+| `fix/rust-authority-json-member-budgets` | `31070c5c033899f70693457d86b4bef9094528e8` | [192](https://github.com/Veeresh-11/Loco-Agent/pull/192) | Reviewed current source head a1e6; 4,096/object, 16,384 total members and arrays; post-traversal array accounting nuance improved in #196; no current-head CI; 9 ahead/3 behind #178; non-mergeable |
 | `fix/security-decision-required-message` | `e4e9e719802cbc0d988b6c4f54333e419ad337be` | [183](https://github.com/Veeresh-11/Loco-Agent/pull/183) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/snapshot-pre-acquisition-freshness` | `6d9adcc0465c380b317fb1f4a917eab8dfb485a4` | [193](https://github.com/Veeresh-11/Loco-Agent/pull/193) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/typescript-portable-path-c1-controls` | `7477b4146be22b75d39c5096d22256018710b4a0` | [138](https://github.com/Veeresh-11/Loco-Agent/pull/138) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/typescript-sidecar-ci-scope` | `fd04945b710be2a40bda9da079749ac5b6295534` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `0dbdf565491cb003da9f183ed5c7a4da8c257594` | [177](https://github.com/Veeresh-11/Loco-Agent/pull/177) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/v2-relative-path-byte-limit` | `8b4c6c38419f1a8ed9cad0597d0dd11a4ae86675` | [180](https://github.com/Veeresh-11/Loco-Agent/pull/180) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `fix/v21-raw-json-parser-integration` | `2e59c49950a4b375f01cb4de2e71d44c20296a14` | [196](https://github.com/Veeresh-11/Loco-Agent/pull/196) | Reviewed exact source head 2e59; no direct parser defect; current-head CI absent; 38 ahead/9 behind stale PR #195 base; non-mergeable; independent review pending |
+| `fix/v21-raw-json-parser-integration` | `5c845fee6b01e44d8901d38d62c7fb7f30bb454e` | [196](https://github.com/Veeresh-11/Loco-Agent/pull/196) | Reviewed source head 2e59; no direct parser defect; current-head CI absent; 38 ahead/9 behind stale #195 base; non-mergeable; independent review pending |
 | `fix/windows-ffi-abi-push-trigger` | `8b63cb4a6f09c70bd6845ee9b0a624fc1389fad7` | [191](https://github.com/Veeresh-11/Loco-Agent/pull/191) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `hardening-path-boundary-tests` | `238999e998ceb818b9457a4ac6d2d54d541dd482` | [8](https://github.com/Veeresh-11/Loco-Agent/pull/8) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `impl/authority-approval-protocol-v21` | `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` | [151](https://github.com/Veeresh-11/Loco-Agent/pull/151) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12391,3 +12391,25 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Review the strict parser's original component PRs #178 and #192 and reconcile their current live heads with PR #196. Inspect exact diffs, duplicate-key/resource-limit logic, parser limits, CI, ancestry and whether the integration branch retains their accepted semantics. Do not merge/close/delete branches before secondary audit. All branches reviewed: NO.
+
+## Continuation — PR #178 / #192 parser component reviews — 2026-12-12
+
+### PR #178 review
+- Reviewed live head 8216b84eccb2c7ab6682c70282fe1615fa556a65, both changed files and parser source. Raw-frame scan precedes Value/DTO construction; decoded keys are compared per object; nested structures, 128-depth guard and trailing-input rejection are covered.
+- Current source has no per-object member, total-member or array-element budgets. A key-dense 12 MiB frame can amplify into larger transient HashSet allocations. PR #192/#196 add these limits.
+- No pull_request or push workflows returned for current head; historical green runs are on earlier parser code. Compared with live parent: 9 ahead/20 behind, diverged; GitHub non-mergeable.
+- Posted formal COMMENT review #6311639209. Updated CONTROLLED_WRITE_DESIGN.md on branch fix/rust-authority-duplicate-json-key-rejection (docs-only commit 250f84ff32292b67f604914464fe52f2378aa62e).
+
+### PR #192 review
+- Reviewed live head a1e653bb20f8cfdfa81bdfe53126450b5dc3c5ea, parser and boundary tests. Confirms 4,096 members/object, 16,384 total object members/frame, 16,384 array elements/frame, checked counters, nesting and duplicate-key checks.
+- Non-blocking nuance: PR #192 increments array count after traversing the element subtree. The 12 MiB/depth/member ceilings still bound work and failed scans do not reach Value materialization. PR #196's ArrayElementSeed reserves the slot before traversal and is preferred for the final tree.
+- No pull_request or push workflows returned for current head; historical green runs are on earlier implementation heads. Compared with PR #178 live head: 9 ahead/3 behind, diverged; GitHub non-mergeable.
+- Posted formal COMMENT review #6311639701. Updated CONTROLLED_WRITE_DESIGN.md on branch fix/rust-authority-json-member-budgets (docs-only commit 31070c5c033899f70693457d86b4bef9094528e8).
+
+### Disposition and branch census
+- PR #178 and #192 remain draft/open. Do not merge either component standalone. PR #196 carries the improved parser but itself needs exact-current-head Rust/Contract/TypeScript CI and live-parent reconciliation.
+- Re-fetched branch pages: 204 live branch records / 204 unique names; the Coding Review register contains all 204 names with no missing or extra branch names. Open PR census: 180.
+- All branches reviewed: NO. The full branch inventory exists, but only a subset has exact-head source reviews and independent security acceptance is still pending.
+
+### Next task
+- Review the earlier protocol v2.1 authority implementation/base branch and its production-integration gap, then reconcile PR #178/#192/#196 parser semantics with the current authority integration. Keep all related PRs open/draft until the full Git-enabled ordered-parent and resolved-tree audit. All branches reviewed: NO.
