@@ -391,15 +391,31 @@ jobs:
           with open(sys.argv[2], "rb") as stream:
               info = plistlib.load(stream)
 
-          matches = [
-              item for item in info.get("images", [])
-              if os.path.realpath(item.get("image-path", "")) == image_path
-          ]
+          if not isinstance(info, dict) or not isinstance(info.get("images"), list):
+              raise SystemExit("hdiutil plist has no valid images array; attachment state is unknown")
+
+          matches = []
           devices = set()
-          for item in matches:
-              for entity in item.get("system-entities", []):
+          for item in info["images"]:
+              if not isinstance(item, dict):
+                  raise SystemExit("hdiutil plist contains a malformed image entry; attachment state is unknown")
+              candidate_path = item.get("image-path")
+              if not isinstance(candidate_path, str) or not candidate_path:
+                  raise SystemExit("hdiutil plist image entry has no valid backing-image path; attachment state is unknown")
+              if os.path.realpath(candidate_path) != image_path:
+                  continue
+
+              matches.append(item)
+              entities = item.get("system-entities")
+              if not isinstance(entities, list):
+                  raise SystemExit("matching image entry has no valid system-entities array; attachment state is unknown")
+              for entity in entities:
+                  if not isinstance(entity, dict):
+                      raise SystemExit("matching image entry has a malformed system entity; attachment state is unknown")
                   device = entity.get("dev-entry")
-                  if device:
+                  if device is not None:
+                      if not isinstance(device, str) or not device:
+                          raise SystemExit("matching image entry has an invalid device identity; attachment state is unknown")
                       devices.add(device)
 
           if matches and not devices:
