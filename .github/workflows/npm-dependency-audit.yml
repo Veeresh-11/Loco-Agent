@@ -66,13 +66,15 @@ jobs:
             "| Package | Severity | Direct | Range | Fix available | Advisory summary |",
             "|---|---|---:|---|---|---|",
           ];
+          const escapeCell = (value) =>
+            String(value ?? "").replaceAll("\\", "\\\\").replaceAll("|", "\\|").replaceAll("`", "\\`").replaceAll("\r", " ").replaceAll("\n", " ").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
           for (const [name, item] of Object.entries(report.vulnerabilities ?? {}).sort(
             (a, b) => ({ critical: 0, high: 1, moderate: 2, low: 3, info: 4 }[a[1].severity] - ({ critical: 0, high: 1, moderate: 2, low: 3, info: 4 }[b[1].severity]) || a[0].localeCompare(b[0]))
           )) {
             const via = (item.via ?? []).map((entry) =>
               typeof entry === "string" ? entry : entry.title ?? entry.name ?? "advisory"
-            ).join("; ").replaceAll("|", "\\|");
-            lines.push(`| ${name} | ${item.severity} | ${item.isDirect ? "yes" : "no"} | ${item.range ?? ""} | ${JSON.stringify(item.fixAvailable ?? false)} | ${via} |`);
+            ).join("; ");
+            lines.push(`| ${escapeCell(name)} | ${escapeCell(item.severity)} | ${item.isDirect ? "yes" : "no"} | ${escapeCell(item.range ?? "")} | ${escapeCell(JSON.stringify(item.fixAvailable ?? false))} | ${escapeCell(via)} |`);
           }
           fs.appendFileSync(summaryPath, lines.join("\n") + "\n");
           console.log(JSON.stringify({ counts, packages: Object.keys(report.vulnerabilities ?? {}).length }, null, 2));
