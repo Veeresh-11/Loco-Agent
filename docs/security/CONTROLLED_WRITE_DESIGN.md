@@ -89,3 +89,16 @@ Remaining gates:
 - PR #143 has owner-authored COMMENTED review submissions only; no independent approval or inline review threads were found.
 
 Disposition: scoped current-head workflow review complete; no new blocking defect confirmed. Keep PR #143 draft/open pending fresh CI, independent action-source/dependency review, explicit compiler pin, trusted-main attestation/consumer verification, and deliberate stack/mainline ancestry reconciliation. No merge, close, branch deletion, or runtime capability enablement.
+
+
+## PR #143 exact-current-head workflow refresh — 2026-12-12
+
+- Re-fetched PR #143 at live head `b2f839cd8d3a27a324955797de896258f085b3a2`; the unique workflow change pins all 14 external `uses` references to lowercase 40-character commit SHAs. Both checkout steps set `persist-credentials: false`.
+- Workflow permissions remain least privilege: top-level and build/package jobs use `contents: read`; only the `attest-release-artifacts` job has `id-token: write` and `attestations: write`, and that job is conditional on a push to `refs/heads/main`. The PR event correctly skips trusted-main attestation.
+- Exact-current-head Authority Native Artifact Builds run **#48118319657** concluded failure because the macOS arm64 build job was cancelled. Linux x86_64, Windows x86_64 and macOS Intel build jobs succeeded; VSIX packaging and attestation were skipped because the matrix did not complete. This is not a green current-head validation. Earlier run #45589239943 passed four native builds and VSIX packaging but predates the checkout-credential hardening; it is not a substitute for the current run.
+- The workflow still selects moving Rust `stable`; explicit compiler version is supplied only in later #152/#187 candidates. The workflow also has no YAML-aware action-pin validator; the child #144 validator was added separately but failed because it omitted checkout, and #145/#187 carry the corrected validator.
+- Trigger filters remain narrow: only `core/loco-core/**` and the workflow file. They do not cover Cargo/toolchain/.cargo inputs or extension/package/VSIX inputs. Current #145/#187 candidates now carry expanded filters; #143 is not the complete integration target.
+- Current live PR #142 head is `e28950e1c3bedbf3f6511faadcfbab3b0ffdfbb1`; compare #143 -> live #142 is 7 ahead / 4 behind, diverged at `0e61e1e4f4dab3a23940ba5c4f0f7efad563df2d`. The declared base SHA is stale; GitHub's mergeable=true flag does not replace ancestry/resolved-tree review.
+- Existing reviews are author-associated COMMENTED; no independent supply-chain/security approval exists. Pinned ref resolution is not an audit of upstream action source, bundled dependencies, runner images or build inputs.
+
+**Disposition:** scoped current-head workflow review refreshed; no direct defect in the SHA replacements or permission boundary. Current-head CI is incomplete due cancellation, and the branch is superseded by the #145/#187 child stack for validator, credential, path-filter and compiler/lock hardening. Keep PR #143 open/draft pending successful exact-head CI, stack ancestry reconciliation, independent action-source/dependency review and trusted-main attestation/consumer verification. No merge or runtime enablement is recommended.
