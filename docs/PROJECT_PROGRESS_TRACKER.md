@@ -12026,7 +12026,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `consolidation/validated-feature-stack` | `f674fefc40a00696b55c584a80059119d43b2c59` | [6](https://github.com/Veeresh-11/Loco-Agent/pull/6) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | [96](https://github.com/Veeresh-11/Loco-Agent/pull/96) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | [124](https://github.com/Veeresh-11/Loco-Agent/pull/124) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `design/authenticated-approval-boundary` | `dd368a666c6145ab94ba56d434f92326881e3fae` | [81](https://github.com/Veeresh-11/Loco-Agent/pull/81) | Documentation/prototype plan updated 2026-12-12; exact-head PR review/CI/ancestry still pending |
+| `design/authenticated-approval-boundary` | `4ba8ed9fac04edcdd610d7a01ac320ad9b336b31` | [81](https://github.com/Veeresh-11/Loco-Agent/pull/81) | Updated macOS LAPersistedRight feasibility spike contract 2026-12-12; documentation only; native compile/signing/Rust verification not run; PR ancestry/CI and independent review pending |
 | `design/authority-approval-binding-v1` | `b810895b2773b5abc33fb5badd8588702a24a49c` | [149](https://github.com/Veeresh-11/Loco-Agent/pull/149) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `design/authority-approval-issue-consume-contract` | `25c15b442f1afa2994caed2039b7735a5cff9bfa` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `design/authority-workspace-protocol-v1` | `b693065618e5f308c8f2c6d3dfcd7b22e546ecae` | [132](https://github.com/Veeresh-11/Loco-Agent/pull/132) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12232,3 +12232,34 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Begin the macOS `LAPersistedRight` prototype design and native API proof: establish API availability and signing/authorization semantics on a macOS runner, then define a Rust-verifiable signed challenge format. Keep the trusted-display, app ACL/same-user threat model and recovery/revocation gates explicit. Do not select or enable the platform until native tests and independent review pass. **All branches reviewed: NO.**
+
+
+## Continuation — macOS LAPersistedRight feasibility spike contract — 2026-12-12
+
+### Task executed
+- Re-opened issue #82, the current approval trust-boundary ADR and PR #81. Confirmed the next task is the macOS-first feasibility experiment, not production authenticator selection.
+- Reviewed the actual Rust prototype at `core/loco-core/src/approval_binding.rs`, `approval_store.rs` and `core/loco-core/Cargo.toml`. The challenge is explicitly unsigned; the verifier and SQLite consumer accept caller-supplied time; there is no platform signature verifier or reviewed P-256 verification dependency. This is not production approval.
+- Reviewed current Apple documentation: `LAPersistedRight` is documented for macOS 13+ and uses a Secure Enclave-backed key with an ACL matching the right's authorization requirements. Private signing requires prior authorization; Apple's API sample uses ECDSA/SHA-256. The macOS API docs and security ACL reference are linked in the ADR.
+- Added a macOS prototype contract to `docs/security/APPROVAL_TRUST_BOUNDARY.md` (commit `4ba8ed9fac04edcdd610d7a01ac320ad9b336b31`). It specifies a minimal Swift spike, Rust-owned nonce/action digest, domain-separated signed bytes, public-key enrollment/pinning, independent Rust signature verification, lifecycle/failure behavior, and adversarial display tests.
+- No macOS host/Apple toolchain was available in this execution. **No Swift compilation, Secure Enclave enrollment, signing, Rust signature verification, or native CI is claimed.** This is a design/prototype contract, not an implemented adapter. No runtime source or dependency changed.
+- Posted an execution note to issue #82 (comment ID to be recorded after response). Issue remains open and prototype-only.
+
+### Findings and blockers
+- The signed payload must be opaque to Swift except for exact bytes; Rust must own canonical action digest and nonce.
+- The public key must be pinned to a Rust-owned enrollment record. A bundle ID echoed by the Swift process is not sufficient app identity; code-signing/ACL/IPC identity needs separate review.
+- Verify ECDSA signature and public-key encodings with native vectors before selecting a Rust crate/API. Current `loco-core` dependencies do not contain a reviewed P-256 verifier.
+- Test cancellation, biometric lockout, missing/deleted right, changed biometric set, headless/remote sessions, authorization reuse, app ACL and same-user process access. No fallback is allowed.
+- A signature does not prove the user saw the exact command/path/patch. Trusted transaction display remains an independent acceptance gate.
+
+### Status and estimate
+- macOS feasibility spike: **Design contract recorded; native execution pending macOS 13+ signed runner/toolchain.**
+- Estimate: 1–2 focused working days for the macOS compile/enroll/sign/verify spike once a compatible runner and app signing identity are available; app ACL, same-user malware, lifecycle and independent review are additional.
+- Issue #82 remains open. No platform is selected and no production privileged write or command capability is enabled.
+
+### Branch and PR census
+- Re-fetched all three branch API pages: **204 live branch records / 204 unique branch names**. Re-fetched open PR pages: **180 open PRs**.
+- The existing Coding Review register lists the 204 branches. Updated the `design/authenticated-approval-boundary` row to the new live head `4ba8ed9fac04edcdd610d7a01ac320ad9b336b31`.
+- **All branches reviewed: NO.** Branches remain pending exact-current-head code review, inherited-finding disposition, exact-head CI, ancestry/resolved-tree audit and independent security/platform review. Inventory completeness is not review completion.
+
+### Next task
+- Execute the macOS Swift spike on a macOS 13+ signed runner: compile the API calls, enroll a `LAPersistedRight`, export/pin the public key, authorize and sign the exact Rust-generated test payload, then verify it in Rust using reviewed P-256 support. Capture API availability, returned encodings, cancellation and app ACL behavior. Do not merge or enable production approval before native tests, exact-head CI, dependency ancestry reconciliation and independent macOS security review. **All branches reviewed: NO.**
