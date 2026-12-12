@@ -49,16 +49,40 @@ jobs:
           audit_exit=0
           npm audit --json > "$report" || audit_exit=$?
           echo "npm audit exit code: $audit_exit"
-          node - "$report" "$GITHUB_STEP_SUMMARY" <<'NODE'
+          node - "$report" "$GITHUB_STEP_SUMMARY" "$audit_exit" <<'NODE'
           const fs = require("node:fs");
-          const [reportPath, summaryPath] = process.argv.slice(2);
+          const [reportPath, summaryPath, auditExitRaw] = process.argv.slice(2);
           const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
-          const counts = report.metadata?.vulnerabilities ?? {};
+          if (!report || typeof report !== "object" || Array.isArray(report)) {
+            throw new Error("npm audit returned a non-object JSON report");
+          }
+          if (report.error) {
+            throw new Error("npm audit returned an error report: " + JSON.stringify(report.error));
+          }
+          if (!report.metadata?.vulnerabilities || typeof report.metadata.vulnerabilities !== "object" || Array.isArray(report.metadata.vulnerabilities)) {
+            throw new Error("npm audit report is missing metadata.vulnerabilities");
+          }
+          if (!report.vulnerabilities || typeof report.vulnerabilities !== "object" || Array.isArray(report.vulnerabilities)) {
+            throw new Error("npm audit report is missing the vulnerabilities object");
+          }
+          const auditExit = Number(auditExitRaw);
+          if (!Number.isInteger(auditExit) || auditExit < 0) {
+            throw new Error("npm audit exit code was not captured as a non-negative integer");
+          }
+          if (auditExit > 1) {
+            throw new Error(`npm audit failed operationally with exit code ${auditExit}`);
+          }
+          const counts = report.metadata.vulnerabilities;
+          if (!Number.isInteger(counts.total) || counts.total !== Object.keys(report.vulnerabilities).length) {
+            throw new Error("npm audit report package count does not match metadata: " + JSON.stringify({ total: counts.total, records: Object.keys(report.vulnerabilities).length }));
+          }
           const lines = [
             "## npm dependency audit",
             "",
             "| Severity | Count |",
             "|---|---:|",
+            `npm audit exit code: ${auditExit}`,
+            "",
             ...["critical", "high", "moderate", "low", "info"].map(
               (severity) => `| ${severity} | ${counts[severity] ?? 0} |`
             ),
