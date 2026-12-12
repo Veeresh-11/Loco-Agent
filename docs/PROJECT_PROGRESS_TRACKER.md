@@ -11748,3 +11748,34 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 5. Continue the existing Coding Review register with the next pending branch after this APFS chain; retain the final secondary all-PR/all-branch audit before any cleanup.
 
 **Disposition:** scoped PR #76/#77/#78 review refreshed; #76 has a diagnostic success-oracle weakness, #77 has a narrowly scoped cross-volume control with an explicit ABI hardening suggestion, and #78 remains documentation-only. Exact-head CI, clean ancestry and independent macOS security review remain outstanding. **All branches reviewed: NO.** No PR merged/closed; no branch deleted/rebased/retargeted/force-updated; no privileged capability enabled.
+
+
+## Execution update — 2026-12-12: PR #77 Darwin fsid_t ABI assertion
+
+### Implementation completed
+- Continued the next action from the preceding #76–#78 APFS review. Updated `core/loco-core/src/macos_snapshot_adapter.rs` on `security/macos-firmlink-volume-identity` with a macOS-only compile-time assertion:
+  ```rust
+  #[cfg(target_os = "macos")]
+  const _: [(); 8] = [(); std::mem::size_of::<libc::fsid_t>()];
+  ```
+- The assertion makes the existing 8-byte opaque `f_fsid` copy conditional on the Darwin SDK type having exactly that size. It does not inspect or depend on private field layout. A size mismatch now fails compilation instead of silently copying a truncated/overlong representation.
+- Source commit: `8e3a87d3d5ab1d632adcaec536657e7bb2d0d929`; source blob: `b7d931379c254b098b9019b9181269745196b414`. PR #77 head was re-fetched and confirmed to point at the new commit.
+
+### Validation and disposition
+- Exact-head Rust Core Tests lookup for `8e3a87d...`: **0 pull_request runs**; combined commit status: **0 contexts**. No exact-head macOS compile or cross-platform test is claimed. The change is source-verified but runtime-unverified.
+- PR #77 remains open/draft/non-mergeable. Base branch SHA is stale relative to live PR #76; Git-enabled ordered-parent/unique-commit/resolved-tree audit remains required. Independent macOS SDK/FFI security review is still absent.
+- Security scope is unchanged: handle-derived cross-volume identity for the observed APFS System/Data boundary only. The assertion does not detect same-volume firmlinks and does not resolve F-10 same-volume already-open-directory rename-out. Keep macOS security-sensitive capture unavailable until F-10 is resolved or the affected capability is explicitly disabled.
+
+### Live branch inventory and Coding Review status
+- Re-paginated live branches to terminal cursor: **100 + 100 + 5 = 205 branch records, 205 unique names**. This is two more live names than the prior tracker snapshot (204). The existing tracker register was last reconciled against 204 names; a complete current set-difference against its preserved active register table is still required before claiming zero missing/stale rows. Do not silently treat historical counts as current.
+- **All branches reviewed: NO.** Inventory coverage is not per-head code review. Every branch still requires current-head unique-diff/source review, ancestry/resolved-tree analysis, applicable exact-head CI, PR/review-thread disposition and independent security approval where applicable. Any advanced head returns to pending review.
+- No PR merged/closed; no branch deleted/rebased/retargeted/force-updated. No privileged capability enabled.
+
+### Next task
+1. Run exact-head Rust Core Tests on PR #77's new head and inspect the macOS compile/test result; run Contract Validation if the configured path filters apply.
+2. Continue PR #76's diagnostic probe success-oracle correction, then refresh exact-head CI for #76/#77/#78.
+3. Reconcile the 205 live branch names against the active Coding Review register and add only genuinely missing branch rows; refresh head SHAs for changed branches.
+4. Obtain Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation for #76–#78 and independent macOS SDK/FFI review. Keep F-10 and issue #74 open.
+5. Continue the next pending Coding Review item after this APFS chain. Preserve the final secondary all-PR/all-branch audit before any PR closure or branch deletion.
+
+**Disposition:** PR #77's Darwin ABI-size assumption is now compile-time guarded. The source change is committed and verified in the live PR; exact-head CI, ancestry/resolved-tree audit, independent native review and F-10 remain outstanding. **All branches reviewed: NO.**
