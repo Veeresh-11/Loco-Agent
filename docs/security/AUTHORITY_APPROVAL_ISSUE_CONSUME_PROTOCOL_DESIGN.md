@@ -104,3 +104,20 @@ Never log paths, contents, challenge IDs, handles or raw storage errors. Do not 
 7. Keep privileged operations disabled and obtain independent security review.
 
 **Acceptance criterion:** a 2.1 client can issue and consume a short-lived, single-use binding challenge tied to an exact action and fresh Rust-owned capture; revocation/restart invalidates it; no human-approval claim or privileged operation is enabled.
+
+
+## PR #150 exact-current-head registration-bound store review — 2026-12-12
+
+Reviewed PR #150 at exact head 387ea67fc6bae0d8352e566890f0b7b195c6dbcf, its sole changed file approval_store.rs, schema migration and issue/consume/revoke paths.
+
+- Registration digest is inserted in the same IMMEDIATE SQLite transaction as the challenge row, eliminating the earlier intermediate unscoped-row race. Legacy unscoped consume rejects nonempty registration digests; registration consume compares the expected digest.
+- Migration adds a non-null empty-default registration digest. Revocation deletes scoped rows transactionally and then clears process-local monotonic deadlines.
+- Tests cover same/wrong handle, legacy consumer rejection (including a second SQLite connection), revocation invalidation and malformed handles.
+- Store API limitation: it validates handle shape and hashes it but does not establish live WorkspaceRegistry membership. A caller with a revoked handle can call issue_for_registration directly and mint a new store challenge after revoke. This is not a demonstrated wire bypass because PR #151 resolves/captures through the live registry before issue; PR #194 strengthens the boundary further by using a Rust-minted registration generation resolved only for a live handle. Do not expose this store API as an authorization boundary by itself.
+- PR #194 also improves handler revoke ordering: invalidate challenges before dropping the adapter and retain the adapter if storage invalidation fails. Preserve this safer behavior in the final integration.
+- No direct cross-registration consume bypass was confirmed. No human authentication or privileged execution is implemented.
+- Exact-head Contract Validation #45581381364 passed; Rust Core Tests #45581381473 passed all nine configured targets. No TypeScript files changed.
+- Compare with declared base: 5 ahead / 3 behind, diverged at 0697bc834049c2ad7dd82d81dc4a753c70c12d26; GitHub reports mergeable=true. Existing reviews are author-associated COMMENTs, not independent approval.
+- Formal scoped COMMENT review: https://github.com/Veeresh-11/Loco-Agent/pull/150#pullrequestreview-6311649155.
+
+**Disposition:** keep PR #150 draft/open as a store-layer component; do not merge independently. Final integration must enforce live registry membership before issue/consume and preserve PR #194's generation-ID and challenge-before-adapter revoke ordering. Full ancestry/resolved-tree audit and independent security review remain required.
