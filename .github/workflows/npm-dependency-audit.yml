@@ -41,6 +41,9 @@ jobs:
 
       # npm audit reads package.json/package-lock.json directly; do not run
       # dependency lifecycle scripts in this read-only PR audit workflow.
+      - name: Validate and install locked graph without lifecycle scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
       - name: Generate npm audit report
         shell: bash
         run: |
