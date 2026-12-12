@@ -12027,7 +12027,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `contract/workspace-read-request-v1` | `22f1afa86f76e5eb57e2c3591b7b1c8244943c01` | [96](https://github.com/Veeresh-11/Loco-Agent/pull/96) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `design/approval-snapshot-binding-v1` | `b685ce55cbb59d6da3e215ab00f30af63ac5e703` | [124](https://github.com/Veeresh-11/Loco-Agent/pull/124) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `design/authenticated-approval-boundary` | `4ba8ed9fac04edcdd610d7a01ac320ad9b336b31` | [81](https://github.com/Veeresh-11/Loco-Agent/pull/81) | Updated macOS LAPersistedRight feasibility spike contract 2026-12-12; documentation only; native compile/signing/Rust verification not run; PR ancestry/CI and independent review pending |
-| `design/authority-approval-binding-v1` | `b810895b2773b5abc33fb5badd8588702a24a49c` | [149](https://github.com/Veeresh-11/Loco-Agent/pull/149) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `design/authority-approval-binding-v1` | `0ca966c462e7f3035fa1e99deb8faff95994df75` | [149](https://github.com/Veeresh-11/Loco-Agent/pull/149) | Reviewed design at source head b810; preserves three-event separation; component gates implemented in #194/#201 candidates; parser integration still pending #196; branch 4 ahead/13 behind declared base |
 | `design/authority-approval-issue-consume-contract` | `25c15b442f1afa2994caed2039b7735a5cff9bfa` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `design/authority-workspace-protocol-v1` | `b693065618e5f308c8f2c6d3dfcd7b22e546ecae` | [132](https://github.com/Veeresh-11/Loco-Agent/pull/132) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `design/runtime-security-decision-freshness-v1` | `76a4e512fb489b2e53abbe49ee6fb7fd3a985e00` | [198](https://github.com/Veeresh-11/Loco-Agent/pull/198) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12450,3 +12450,21 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Review PR #149 / original approval-binding design and reconcile its trust assumptions, freshness/expiry semantics, store migrations and API contract with PR #150/#151/#194/#201. Then refresh the branch census and continue remaining pending code reviews. No branch cleanup or merge before secondary audit. All branches reviewed: NO.
+
+## Continuation — PR #149 approval issue/consume design review — 2026-12-12
+
+### Review executed
+- Reviewed PR #149 at exact source head b810895b2773b5abc33fb5badd8588702a24a49c, its sole design file, and cross-checked later store, adapter and protocol implementation branches.
+- Confirmed separation of action/snapshot binding, future authenticated-user ceremony and consume; bindingVerified must not be treated as approval or execution authority.
+- Confirmed explicit 2.1 negotiation, 2.0 compatibility, no caller-supplied snapshot metadata, normalized challenge errors, mismatch-before-consume, registration revocation, no file bytes and no privileged operations remain design gates.
+- Original freshness and registration-binding prerequisites have component candidates in PR #201 and PR #194 respectively, but remain draft/unmerged. Store-only PR #150 can mint against a syntactically valid stale handle if called directly; PR #151's live registry capture and PR #194's internal generation identity provide the required handler boundary.
+- Raw parser integration is still an acceptance gap: PR #151 parses into Value before DTO; PR #196 has the bounded parser but no exact-head CI and stale/non-mergeable parent.
+- Design-only PR; no runtime CI applies. Declared base compare 4 ahead/13 behind, diverged. No independent review existed.
+- Posted formal COMMENT review #6311652091 and updated design document (commit 0ca966c462e7f3035fa1e99deb8faff95994df75).
+
+### Disposition
+- PR #149 remains open/draft as the canonical design record; no runtime behavior changed.
+- All branches reviewed: NO. 204 branch names remain in the Coding Review register, but many branches are still pending exact-head review and independent security approval.
+
+### Next task
+- Continue with the next pending parent of the protocol/approval stack and then the older protocol-v2 registration/capture branches. Refresh every branch head, review exact unique diffs, and reconcile PR #149–#151/#178/#192/#194–#196/#200–#202 in a Git-enabled ordered-parent/resolved-tree audit before final main consolidation. All branches reviewed: NO.
