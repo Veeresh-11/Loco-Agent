@@ -1,6 +1,102 @@
 use serde_json::{json, Value};
-use std::io::{BufRead, BufReader, Write};
-use std::process::{Command, Stdio};
+use std::io::{BufRead, BufReader, Read, Write};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{self, Receiver};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant};
+
+const SIDECAR_RESPONSE_TIMEOUT: Duration = Duration::from_secs(10);
+const SIDECAR_EXIT_TIMEOUT: Duration = Duration::from_secs(10);
+
+struct ManagedSidecar {
+    child: Child,
+    stderr_reader: Option<JoinHandle<Vec<u8>>>,
+}
+
+impl Drop for ManagedSidecar {
+    fn drop(&mut self) {
+        if self.child.try_wait().ok().flatten().is_none() {
+            let _ = self.child.kill();
+            let _ = self.child.wait();
+        }
+    }
+}
+
+fn spawn_managed_sidecar() -> (ManagedSidecar, Receiver<String>) {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_loco-authority"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn v2.1 sidecar");
+
+    let stdout = child.stdout.take().expect("sidecar stdout is piped");
+    let (sender, receiver) = mpsc::channel();
+    thread::spawn(move || {
+        let mut reader = BufReader::new(stdout);
+        loop {
+            let mut line = String::new();
+            match reader.read_line(&mut line) {
+                Ok(0) | Err(_) => break,
+                Ok(_) => {
+                    if sender.send(line).is_err() {
+                        break;
+                    }
+                }
+            }
+        }
+    });
+
+    let mut stderr = child.stderr.take().expect("sidecar stderr is piped");
+    let stderr_reader = thread::spawn(move || {
+        let mut output = Vec::new();
+        let _ = stderr.read_to_end(&mut output);
+        output
+    });
+
+    (
+        ManagedSidecar {
+            child,
+            stderr_reader: Some(stderr_reader),
+        },
+        receiver,
+    )
+}
+
+fn read_sidecar_line(receiver: &Receiver<String>, line: &mut String) {
+    *line = receiver
+        .recv_timeout(SIDECAR_RESPONSE_TIMEOUT)
+        .expect("sidecar response timed out or stdout closed");
+}
+
+fn wait_for_sidecar_exit(sidecar: &mut ManagedSidecar, label: &str) {
+    let deadline = Instant::now() + SIDECAR_EXIT_TIMEOUT;
+    let status = loop {
+        match sidecar.child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if Instant::now() < deadline => {
+                thread::sleep(Duration::from_millis(10));
+            }
+            Ok(None) => {
+                let _ = sidecar.child.kill();
+                let _ = sidecar.child.wait();
+                panic!("{label} did not exit within {SIDECAR_EXIT_TIMEOUT:?}");
+            }
+            Err(error) => panic!("failed waiting for {label}: {error}"),
+        }
+    };
+
+    let stderr = sidecar
+        .stderr_reader
+        .take()
+        .and_then(|reader| reader.join().ok())
+        .unwrap_or_default();
+    assert!(
+        status.success(),
+        "{label} exited unsuccessfully; stderr: {}",
+        String::from_utf8_lossy(&stderr)
+    );
+}
 
 fn run_with_input(input: &[u8]) -> std::process::Output {
     let mut child = Command::new(env!("CARGO_BIN_EXE_loco-authority"))
@@ -764,17 +860,14 @@ fn protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_r
     let root = tempfile::tempdir_in(std::env::current_dir().unwrap()).unwrap();
     std::fs::write(root.path().join("README.md"), b"restart-fresh").unwrap();
 
-    // Process A registers the workspace and creates a registration-bound
-    // challenge. Closing stdin exercises real process teardown/EOF cleanup.
-    let mut first = Command::new(env!("CARGO_BIN_EXE_loco-authority"))
-        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
-        .spawn().expect("spawn first v2.1 sidecar");
-    let mut first_stdin = first.stdin.take().unwrap();
-    let mut first_stdout = BufReader::new(first.stdout.take().unwrap());
+    // Every response and process exit is bounded. ManagedSidecar kills and
+    // reaps a child if any assertion or I/O operation unwinds unexpectedly.
+    let (mut first, first_stdout) = spawn_managed_sidecar();
+    let mut first_stdin = first.child.stdin.take().unwrap();
     let mut line = String::new();
 
     writeln!(first_stdin, "{}", hello_v21("restart-a-hello")).unwrap();
-    first_stdout.read_line(&mut line).unwrap();
+    read_sidecar_line(&first_stdout, &mut line);
     assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "hello");
     line.clear();
 
@@ -782,7 +875,7 @@ fn protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_r
         "protocolVersion":"2.1","messageType":"registerWorkspace","requestId":"restart-a-register",
         "selectedRoot":root.path().to_string_lossy().to_string()
     })).unwrap();
-    first_stdout.read_line(&mut line).unwrap();
+    read_sidecar_line(&first_stdout, &mut line);
     let first_registration = serde_json::from_str::<Value>(&line).unwrap();
     let old_handle = first_registration["workspaceHandle"].as_str().unwrap().to_string();
     line.clear();
@@ -793,28 +886,23 @@ fn protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_r
         "action":{"type":"read_file","path":"README.md","maxBytes":1024},
         "ttlSeconds":60
     })).unwrap();
-    first_stdout.read_line(&mut line).unwrap();
+    read_sidecar_line(&first_stdout, &mut line);
     assert_eq!(
         serde_json::from_str::<Value>(&line).unwrap()["messageType"],
         "bindingChallengeIssued"
     );
 
     drop(first_stdin);
-    let first_output = first.wait_with_output().unwrap();
-    assert!(first_output.status.success(), "first sidecar stderr: {}",
-        String::from_utf8_lossy(&first_output.stderr));
+    wait_for_sidecar_exit(&mut first, "first sidecar");
 
     // Process B has a new, empty WorkspaceRegistry. A handle from process A
     // must remain invalid even after process B registers the same root anew.
-    let mut second = Command::new(env!("CARGO_BIN_EXE_loco-authority"))
-        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
-        .spawn().expect("spawn replacement v2.1 sidecar");
-    let mut second_stdin = second.stdin.take().unwrap();
-    let mut second_stdout = BufReader::new(second.stdout.take().unwrap());
+    let (mut second, second_stdout) = spawn_managed_sidecar();
+    let mut second_stdin = second.child.stdin.take().unwrap();
 
     writeln!(second_stdin, "{}", hello_v21("restart-b-hello")).unwrap();
     line.clear();
-    second_stdout.read_line(&mut line).unwrap();
+    read_sidecar_line(&second_stdout, &mut line);
     assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "hello");
     line.clear();
 
@@ -822,7 +910,7 @@ fn protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_r
         "protocolVersion":"2.1","messageType":"registerWorkspace","requestId":"restart-b-register",
         "selectedRoot":root.path().to_string_lossy().to_string()
     })).unwrap();
-    second_stdout.read_line(&mut line).unwrap();
+    read_sidecar_line(&second_stdout, &mut line);
     let second_registration = serde_json::from_str::<Value>(&line).unwrap();
     let new_handle = second_registration["workspaceHandle"].as_str().unwrap().to_string();
     assert_ne!(old_handle, new_handle, "a new process must mint a new workspace handle");
@@ -834,7 +922,7 @@ fn protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_r
         "action":{"type":"read_file","path":"README.md","maxBytes":1024},
         "ttlSeconds":60
     })).unwrap();
-    second_stdout.read_line(&mut line).unwrap();
+    read_sidecar_line(&second_stdout, &mut line);
     let stale_response = serde_json::from_str::<Value>(&line).unwrap();
     assert_eq!(stale_response["messageType"], "error");
     assert_eq!(stale_response["error"]["code"], "WORKSPACE_NOT_FOUND");
@@ -844,7 +932,7 @@ fn protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_r
         "protocolVersion":"2.1","messageType":"captureWorkspaceFile","requestId":"restart-b-fresh-capture",
         "workspaceHandle":new_handle,"relativePath":"README.md","maxBytes":1024
     })).unwrap();
-    second_stdout.read_line(&mut line).unwrap();
+    read_sidecar_line(&second_stdout, &mut line);
     let capture = serde_json::from_str::<Value>(&line).unwrap();
     assert_eq!(capture["messageType"], "workspaceFileCaptured");
     assert_eq!(capture["captured"], true);
@@ -854,15 +942,13 @@ fn protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_r
     writeln!(second_stdin, "{}", json!({
         "protocolVersion":"2.1","messageType":"shutdown","requestId":"restart-b-shutdown"
     })).unwrap();
-    second_stdout.read_line(&mut line).unwrap();
+    read_sidecar_line(&second_stdout, &mut line);
     let shutdown = serde_json::from_str::<Value>(&line).unwrap();
     assert_eq!(shutdown["messageType"], "shutdown");
     assert_eq!(shutdown["accepted"], true);
 
     drop(second_stdin);
-    let second_output = second.wait_with_output().unwrap();
-    assert!(second_output.status.success(), "replacement sidecar stderr: {}",
-        String::from_utf8_lossy(&second_output.stderr));
+    wait_for_sidecar_exit(&mut second, "replacement sidecar");
 }
 
 #[test]
