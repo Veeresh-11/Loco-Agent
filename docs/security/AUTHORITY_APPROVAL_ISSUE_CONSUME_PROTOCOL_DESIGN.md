@@ -595,3 +595,19 @@ Reviewed commit `1b407858f66cebac8378a72de9c504b30b96d1e0` and the real Rust sub
 - No production code changed, and no privileged action was enabled.
 
 **Disposition:** test intent and process-local boundary are sound at source-review level; add bounded process/read cleanup, obtain exact-head TypeScript/Rust/Contract CI, then request independent protocol/security review and reconcile ordered ancestry. Keep PR #202 draft/open. No merge or branch deletion.
+
+
+## Bounded subprocess lifecycle hardening — 2026-12-12
+
+Implemented the previously identified test robustness improvement in `core/loco-core/tests/sidecar_stdio.rs`.
+
+- Added a managed sidecar test harness with a 10-second response deadline and a 10-second process-exit deadline.
+- Stdout is read on a dedicated thread and delivered over an mpsc channel, so a missing protocol response becomes a bounded test failure rather than a blocking `read_line`.
+- Stderr is drained concurrently to avoid a full stderr pipe blocking the child.
+- `ManagedSidecar::drop` kills and reaps a still-running child, so assertion failures and response timeouts do not intentionally leave either process alive.
+- The normal path waits for process A's EOF cleanup and process B's graceful shutdown, checks successful exit, and includes captured stderr on failure.
+- Commit: `9ffb2cf88eb4ecf9210b46a16669054291d70175`; source blob: `42f39207b928ee2e45c29ba4ae46ae2ffb66857d`.
+
+**Validation limitation:** this change was committed through GitHub's file API. No local Cargo execution was available in this workflow, and exact-head Rust Core Tests, Contract Validation and TypeScript CI have not yet been observed for the resulting PR head. Do not claim the code compiles or the CI passes until those exact-head results are present.
+
+**Disposition:** bounded test I/O and child cleanup are implemented at source level; retain PR #202 draft/open pending exact-head CI, independent review and ordered ancestry reconciliation.
