@@ -191,3 +191,73 @@ The platform survey in this document supports a staged prototype order, not a pr
 - Enrollment, recovery, revocation, remote/headless sessions, DB ACL, IPC identity and missing-authenticator behavior must be documented and tested.
 
 This is an execution order for experiments only. It does not select an authenticator/API or authorize privileged operations. No UI-click or unsigned software-key fallback is acceptable. Issue #82 remains open until each supported platform meets the full criteria and receives independent security review.
+
+
+## macOS LAPersistedRight feasibility spike — 2026-12-12 (design/prototype contract; not executed on macOS)
+
+### API evidence
+
+Apple documents \`LAPersistedRight\` as backed by a unique Secure Enclave key with an ACL matching the right's authorization requirements. Private-key operations, including signing, are available only after \`authorize(localizedReason:)\`; public-key operations are available without authorizing the right. Apple's sample stores a right through \`LARightStore.shared\`, exports the public key, authorizes the persisted right, checks \`canSign(using: .ecdsaSignatureMessageX962SHA256)\`, and signs a challenge. The class is documented as available on macOS 13.0 and later.
+
+References:
+- https://developer.apple.com/documentation/localauthentication/lapersistedright
+- https://developer.apple.com/documentation/localauthentication/laprivatekey/sign%28_%3Aalgorithm%3Acompletion%3A%29
+- https://developer.apple.com/documentation/localauthentication/lapublickey
+- https://developer.apple.com/documentation/security/access-control-lists
+
+### Proposed minimal Swift spike (macOS-only; compile/run still required)
+
+\`\`\`swift
+import Foundation
+import LocalAuthentication
+
+enum ApprovalKeyError: Error { case unsupportedAlgorithm }
+
+func enroll(identifier: String) async throws -> Data {
+    let right = LARight(requirement: .biometryCurrentSet)
+    let persisted = try await LARightStore.shared.saveRight(right, identifier: identifier)
+    return try await persisted.key.publicKey.bytes
+}
+
+func signApprovalPayload(identifier: String, payload: Data) async throws -> Data {
+    let persisted = try await LARightStore.shared.right(forIdentifier: identifier)
+    try await persisted.authorize(localizedReason: "Authorize this LOCO approval challenge")
+    let algorithm = SecKeyAlgorithm.ecdsaSignatureMessageX962SHA256
+    guard persisted.key.canSign(using: algorithm) else {
+        throw ApprovalKeyError.unsupportedAlgorithm
+    }
+    return try await persisted.key.sign(payload, algorithm: algorithm)
+}
+\`\`\`
+
+This snippet is a feasibility sketch only. It has not been compiled or run in this repository or on a macOS host. The exact authorization requirement, cancellation behavior, availability guards, public-key export API, key deletion/re-enrollment, and ACL behavior must be checked against the selected deployment target and signing identity. \`.biometryCurrentSet\` is an explicit prototype policy; do not silently replace it with a weaker passcode or UI-click fallback.
+
+### Rust/Swift wire contract to prototype
+
+- Rust creates a cryptographically random nonce and canonical action digest. Swift receives opaque bytes; it must not reconstruct or normalize the action.
+- Sign a versioned, domain-separated binary message with unambiguous length-prefix encoding: fixed LOCO approval domain tag, protocol version, registered application identifier, nonce, action digest, and challenge identifier. Reject unknown versions, oversized fields, duplicate/ambiguous encodings and trailing bytes.
+- Enrollment returns only the public key bytes and a key identifier. Rust pins the public key to a reviewed enrollment record; it must not trust a bundle identifier merely echoed by the Swift process. Application identity must be established through a separate reviewed macOS code-signing/ACL/IPC identity check.
+- Rust independently verifies the ECDSA signature and exact signed bytes. Confirm the returned signature encoding (DER/X9.62) and public-key representation with native test vectors before selecting a Rust verification crate/API. The current \`loco-core\` dependencies do not yet include a reviewed P-256 verification implementation.
+- Keep the private key inside LocalAuthentication. Never export it to Rust, TypeScript, Python, logs, crash reports or disk.
+- Rust owns challenge expiry and replay consumption. A successful signature alone does not consume the challenge; verification and atomic single-use consumption must be coupled in the authority path.
+
+### Required native test matrix
+
+1. macOS 12 and earlier: API unavailable; adapter returns an explicit unsupported error and no fallback.
+2. macOS 13+ supported host: enroll, export public key, sign fresh payload after authorization, verify signature in Rust.
+3. Reject altered nonce, action digest, application binding, challenge ID, protocol version and payload length.
+4. Reject wrong public key, malformed key/signature, unsupported algorithm and invalid signature.
+5. Cancellation, biometric lockout, missing enrollment, deleted right, changed biometric set, locked session, headless/SSH/remote session and unavailable Secure Enclave all fail closed.
+6. Verify whether authorization is reused across calls and sessions; test prompt timing, expiry and process restart.
+7. Verify app ACL and code-signing identity against the actual packaged LOCO app and Rust authority process; test a second same-user executable attempting to use the right.
+8. Test credential replacement/revocation and recovery without accepting a caller-supplied public key.
+9. Adversarial UI tests: displayed action differs from signed digest; display omits/truncates a path/argument/patch; challenge changes after display; renderer requests signing for a different payload. A signature does not prove the user saw the full transaction.
+
+### Current execution result and blockers
+
+- Public API evidence supports proceeding with a macOS 13+ prototype using \`LAPersistedRight\` and \`LAPrivateKey.sign\`.
+- No macOS runner or local Apple toolchain was available in this execution, so no Swift compile, enrollment, signing, authorization prompt, Rust signature verification, or native CI result is claimed.
+- The repository's current \`approval_binding.rs\` explicitly describes its challenge as unsigned and accepts \`now_unix\` from its caller. \`approval_store.rs\` likewise expects caller-provided time and does not authenticate the approver. No production capability may use these prototypes.
+- The prototype remains blocked on a macOS 13+ signed app/runner, Rust P-256 verification dependency/API review, app identity/ACL and IPC design, trusted-display threat model, lifecycle tests and independent macOS security review.
+
+**Disposition:** macOS is the first feasibility experiment, not an approved production authenticator. No runtime source or dependency was changed by this research update. Issue #82 remains open; privileged writes and command execution remain disabled.
