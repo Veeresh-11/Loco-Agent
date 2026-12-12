@@ -9,6 +9,11 @@ use crate::snapshot_payload::{build_snapshot_contract,CapturedWorkspaceSnapshot,
 pub enum MacOsSnapshotAdapterError { InvalidRoot, InvalidWorkspaceId }
 
 #[cfg(target_os="macos")]
+// Darwin exposes fsid_t as two 32-bit integers. Keep its contents opaque, but
+// make the fixed-width copy below fail to compile if the SDK ABI differs.
+const _: [(); 8] = [(); std::mem::size_of::<libc::fsid_t>()];
+
+#[cfg(target_os="macos")]
 // Keep fsid_t opaque: compare the OS-provided volume identifier without decoding its private layout.
 fn filesystem_id(file:&File)->Result<[u8;8],MacOsSnapshotAdapterError>{
  use std::os::fd::AsRawFd;
