@@ -11347,3 +11347,42 @@ No PR was merged or closed; no branch was deleted, rebased, retargeted or force-
 - Keep **All branches reviewed: NO** and retain the final secondary all-PR/all-branch audit before closing PRs or deleting branches.
 
 No PR was merged or closed; no branch was deleted, rebased, retargeted or force-updated; no privileged capability was enabled.
+
+
+## Execution update — 2026-12-12: Windows native snapshot follow-up review — PRs #52–#54
+
+### Live repository inventory
+- Repository default branch: `main`. The tracker remains on `docs/tracker-mainline-reconciliation`; the tracker file is not present on `main` at the same path (main-branch fetch returned 404).
+- Open PR search currently returns 100 results in the first page; this is not a complete open-PR census. Live branch search returned pages of 100 and 100 branches, with a cursor still present; a further page has not yet been retrieved in this execution. **Do not treat the older 203/204 branch count as current.**
+- **All branches reviewed: NO.** The tracker has a name inventory for 204 branches in its latest prior update, but full review must be revalidated against live head SHAs and newly created branches before cleanup.
+
+### PR #52 — Windows directory-root prototype: current exact-head review
+- Current head: `af16ec7cba3d78eec0e9b41fb8725854dd52221b`; base branch `security/windows-root-handle-proof`. PR remains open/draft/mergeable=true.
+- Current patch includes an x86_64-only compile gate, compile-time size/alignment/offset assertions for the Windows native structs, and validation of returned NTSTATUS, IOSB status, and `FILE_OPENED` information. This corrects earlier stale review statements that these checks were absent.
+- The workflow cleanup remediation now uses an explicit fail-closed mount-state classifier with positive mounted/absent cases, negative error/unknown/stderr fixtures, and preserves the fixture unless absence is positively established. The current PR body records exact-head Rust Core Tests run `#48577037467` and Contract Validation run `#48577037350` as passed; Windows VHDX setup, selected-mounted-root test and teardown passed.
+- Remaining gates: independent Windows SDK/FFI review of ABI/signature/IOSB/handle ownership; evidence limited to hosted Windows x64/NTFS fixture; prototype is directory-only and does not capture bounded file contents. Keep draft/open and do not enable Windows snapshot capture from this component alone.
+
+### PR #53 — Windows bounded snapshot adapter: follow-on review
+- Current head: `5da9c9191cf139cf1125faba151e0ef66f199a1d`; base branch `security/windows-native-root-prototype`. PR remains open/draft/non-mergeable.
+- The current PR description records source review at `cfab1eb3f90cc18cc2e63610e85121136d5eb705`, with documentation-only head movement afterward. The described adapter adds x86_64 ABI assertions, full 128-bit `FILE_ID_INFO`, sentinel rejection, handle-relative regular-file opens, hard-link/reparse/type checks, bounded `take(limit + 1)` reads, exact byte length, before/after metadata checks, shared digest contract, and NTSTATUS + IOSB + `FILE_OPENED` validation for directory and final-file opens.
+- Workflow review records real secondary NTFS VHDX setup, selected-mounted-root/cross-volume tests, fail-closed detach classification and guarded cleanup. However, exact-head workflow lookup for the current head returned **zero PR-triggered runs** in this execution. The tracker/PR body separately records prior static validation and no confirmed exact-current-head CI. Do not claim current-head CI green.
+- The branch has **zero formal review submissions and zero inline review threads** in the fetched live state; independent Windows-native review is absent. The PR body states mergeable=false. Live-parent comparison and mainline reconciliation are not resolved; a Git-enabled ordered-parent/unique-commit/resolved-tree audit is mandatory.
+- Residual gates: verify current source/workflow blobs directly on current head; obtain exact-head Rust Core Tests and Contract Validation with the Windows VHDX lifecycle; independently review ABI, handle ownership, filesystem semantics, and unsupported `NtCreateFile`/`OBJ_DONT_REPARSE` contract scope; retain the caveat that before/after metadata is mutation detection, not an atomic snapshot. Keep Windows capture unavailable.
+
+### PR #54 — macOS snapshot adapter: current review handoff
+- Current head from the live PR listing: `51674c5d030c490049be131a67ba385f3d63b855`; base `security/windows-bounded-file-snapshot`; open/draft/mergeable=true.
+- The current PR diff contains a macOS adapter that resolves the selected absolute root in one constrained `openat` from `/`, and resolves the full relative capture path in one root-relative constrained `openat`, using Darwin `O_RESOLVE_BENEATH | O_NOFOLLOW_ANY`; it avoids retaining intermediate directory descriptors. It checks regular-file type, same-device final file, single link, bounded reads, exact length, before/after metadata and digest contract. Tests include selected-root/descendant rename-out, symlinks, hard links, directories and oversized files.
+- The PR body records exact source-head Rust Core Tests and Contract Validation success for `50ebc3b15d3492f59843fcb567107e52fae6127a`; it also records current head movement after that validation. Prior review history reports a newer Rust matrix with macOS cancelled and Contract Validation passed. Exact-head status for current head `51674c5d030c490049be131a67ba385f3d63b855` was not retrieved in this pass; do not claim current-head CI green.
+- Review gate: no independent macOS-native approval is recorded in the tracker’s latest review history. Remaining acceptance: validate Darwin raw flag values and minimum supported SDK/runtime; prove or narrow descendant mount/firmlink scope (final `st_dev` alone is not proof of no intermediate mount/firmlink crossing); acknowledge metadata comparison is not atomic; reconcile diverged parent history in a Git-enabled worktree. Keep draft/open and unavailable for security-sensitive production capture.
+
+### Coding Review register / branch status
+- This pass updated/reconciled the Windows and macOS native review state for PRs #52–#54 in the execution log. The complete live branch inventory was **not** paginated to exhaustion in this turn, and the tracker’s existing 204-name register was not verified against all current branch heads. Do not add speculative branch names or claim the census is current.
+- **All branches reviewed: NO.** Branch-name registration does not establish exact-head source review, complete unique-diff/ancestry review, exact-head CI, review-thread disposition or independent security approval. The final secondary all-PR/all-branch audit remains deferred until implementation orders 0–9 are complete and a release candidate is frozen.
+
+### Next task
+1. Obtain a Git-enabled checkout and reconcile PR #53 against its live PR #52 parent, including unique commit graph and resolved tree; do not rebase/merge based on compare counts or GitHub's mergeable flag.
+2. Verify PR #53's current source/workflow blobs on head `5da9c9191cf139cf1125faba151e0ef66f199a1d`; run Rust Core Tests and Contract Validation at that exact head and retain all VHDX evidence.
+3. Continue in dependency order to PR #54 only after parent integration is understood; require the same exact-head validation and independent macOS-native review.
+4. Re-page all live branches to terminal exhaustion and reconcile every branch name/head SHA against the existing Coding Review register before selecting later work. Keep **All branches reviewed: NO** until each branch meets the full review criteria.
+
+No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated; no privileged runtime capability was enabled.
