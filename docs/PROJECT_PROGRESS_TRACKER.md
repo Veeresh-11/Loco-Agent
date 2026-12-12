@@ -12084,7 +12084,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `hardening-path-boundary-tests` | `238999e998ceb818b9457a4ac6d2d54d541dd482` | [8](https://github.com/Veeresh-11/Loco-Agent/pull/8) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `impl/authority-approval-protocol-v21` | `48ba39bca06a820b39a3a19f09d71d217c29e85e` | [151](https://github.com/Veeresh-11/Loco-Agent/pull/151) | Reviewed source head 17a34; Rust/TS/Contract exact-head CI passed; raw duplicate-key parser missing on this component; safer revoke ordering in #194; fail-stop contract in #195; independent review pending |
 | `impl/authority-approval-protocol-v21-rebased` | `290ca4b136727381563169657f9823212468d530` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `impl/authority-approval-registration-binding` | `387ea67fc6bae0d8352e566890f0b7b195c6dbcf` | [150](https://github.com/Veeresh-11/Loco-Agent/pull/150) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `impl/authority-approval-registration-binding` | `68f93f0f0a3ee0fc88e8392b7c4eb8c7bcaa4b61` | [150](https://github.com/Veeresh-11/Loco-Agent/pull/150) | Reviewed exact source head 387ea; Rust/Contract CI passed; store API needs live registry gate; #151/#194 enforce safer handler boundary; independent review pending |
 | `impl/authority-protocol-v2-dtos` | `805c4fb3cbacfd8f79da87faa06c06342ff3a269` | [133](https://github.com/Veeresh-11/Loco-Agent/pull/133) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `impl/authority-protocol-v2-session-state` | `d75cdf81b8e6b372def6cde9a63830ddccc7e620` | [135](https://github.com/Veeresh-11/Loco-Agent/pull/135) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `impl/typescript-authority-protocol-v2-client` | `328ad3d338f7da9cf31ec3aa72be531ad4a2e615` | [136](https://github.com/Veeresh-11/Loco-Agent/pull/136) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12432,3 +12432,21 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Review the parent registration-binding branch/PR #150 and its inherited stale-handle and revocation semantics. Compare its exact current diff with PR #151/#194, inspect CI and ancestry, and update the tracker. Do not merge/close/delete branches until the full secondary audit. All branches reviewed: NO.
+
+## Continuation — PR #150 registration-bound ApprovalStore review — 2026-12-12
+
+### Review executed
+- Reviewed PR #150 at exact source head 387ea67fc6bae0d8352e566890f0b7b195c6dbcf, its sole changed ApprovalStore file, schema migration, issue/consume/revoke operations and tests.
+- Confirmed challenge registration digest is inserted atomically with the row under IMMEDIATE transaction; legacy unscoped consume rejects registration-bound rows; registration consume compares the digest; revocation deletes scoped challenges and clears monotonic deadlines.
+- Tests cover same/wrong handle, legacy bypass (including a second SQLite connection), revocation and malformed handles.
+- Store API limitation remains: it checks handle syntax/hash but cannot establish live WorkspaceRegistry membership; a revoked handle could be passed directly to issue_for_registration. The wire handler in PR #151 resolves/captures a live registry handle before issuing, and PR #194 improves this using an internal Rust-minted generation ID. Keep the store API behind that registry boundary.
+- PR #194 also reverses handler revoke order so challenge deletion succeeds before adapter removal. Preserve that behavior.
+- Exact-head Contract Validation #45581381364 and Rust Core Tests #45581381473 passed. No TypeScript files changed. Declared-base compare 5 ahead/3 behind, diverged; no independent review.
+- Posted formal COMMENT review #6311649155. Updated protocol design document (commit 68f93f0f0a3ee0fc88e8392b7c4eb8c7bcaa4b61).
+
+### Disposition
+- PR #150 remains open/draft as store-layer component; do not merge independently.
+- All branches reviewed: NO. Live inventory contains 204 unique branch names; code review completion and independent security acceptance are incomplete.
+
+### Next task
+- Review PR #149 / original approval-binding design and reconcile its trust assumptions, freshness/expiry semantics, store migrations and API contract with PR #150/#151/#194/#201. Then refresh the branch census and continue remaining pending code reviews. No branch cleanup or merge before secondary audit. All branches reviewed: NO.
