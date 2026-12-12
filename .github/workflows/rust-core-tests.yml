@@ -4,6 +4,10 @@ on:
   pull_request:
     paths:
       - "core/loco-core/**"
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+      - "**/rust-toolchain*"
+      - "**/.cargo/**"
       - "scripts/macos-*.c"
       - "scripts/windows-*.c"
       - ".github/workflows/rust-core-tests.yml"
@@ -12,6 +16,10 @@ on:
       - main
     paths:
       - "core/loco-core/**"
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+      - "**/rust-toolchain*"
+      - "**/.cargo/**"
       - "scripts/macos-*.c"
       - "scripts/windows-*.c"
       - ".github/workflows/rust-core-tests.yml"
