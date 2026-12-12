@@ -354,3 +354,11 @@ PR #69 current head `898dac526c047d330f0d17451ab940f491e9b865` was re-reviewed a
 Exact-head Rust Core Tests and Contract Validation were not found for the current head through `pull_request`, `push`, or `workflow_dispatch` lookups. Earlier green results predate the cleanup hardening and are not applicable. Current PR #68 head is `3df123aff0aa331c0ad454f40380ef876986d2e2`; PR #69 is 11 ahead / 7 behind, diverged at `b15e48ec836b7713e90d461f00d2010544265d44`, and GitHub reports non-mergeable. Formal reviews/threads and independent macOS-native review are absent.
 
 This test covers a distinct APFS volume/device boundary only. It does not resolve critical F-10 same-volume rename-out of an already-open intermediate directory, firmlink behavior, or every APFS mount arrangement. Keep PR #69 draft/open; do not merge until exact-head macOS CI, Git-enabled ancestry/resolved-tree audit, F-10 resolution and independent native review are complete.
+
+
+## PR #69 APFS teardown parser hardening — 2026-12-12
+
+- Current workflow commit: `819f987cab471019b4b6a6b853cf29c310522c5c`. Review found that the earlier `hdiutil info -plist` parser treated a missing `images` key as an empty attachment list, which could mistake unknown attachment state for detached.
+- Corrected the parser to validate the plist root dictionary, required images list, every image dictionary and non-empty image path, matching image system-entities list, entity dictionaries and non-empty device-entry strings. Matching image without device identity is rejected. Unknown/malformed schema now fails closed before deletion.
+- This is a workflow-only correction; the native adapter and nested-volume test are unchanged. Exact-head Rust Core Tests and Contract Validation are pending; the APFS runtime path is not yet accepted.
+- PR #69 remains draft/open pending exact-head CI, parent-stack resolved-tree audit, critical F-10 same-volume rename-out remediation or disabled macOS capture, and independent macOS-native review.
