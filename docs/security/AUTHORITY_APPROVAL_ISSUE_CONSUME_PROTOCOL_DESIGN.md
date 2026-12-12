@@ -548,3 +548,18 @@ A focused regression candidate is submitted on branch `test/v21-lifecycle-recove
 **Validation status:** source/test changes are committed; exact-head TypeScript CI, Rust Core Tests and Contract Validation remain pending on the candidate PR. Do not treat this test submission as passing validation or security approval.
 
 **Scope:** tests only; no production transport, approval-store, workspace adapter, write, patch or command behavior is changed. The independent protocol/security review and full ancestry/resolved-tree audit remain open gates.
+
+
+## PR #202 exact-current-head review — 2026-12-12
+
+Reviewed PR #202 / \`test/v21-lifecycle-recovery-acceptance\` at exact head \`f59b55c6284faf57ad16173915442874060cdc4c\`.
+
+- Rust sidecar integration tests cover missing and invalid v2.1 hello \`requestId\`; both require process failure and zero stdout handshake bytes. The v2.1 request validator uses the shared request-ID validator before emitting the handshake.
+- TypeScript fake-child tests cover the three-start budget, refusal to replace a process whose termination is unconfirmed, and workspace re-registration after restart. The production client clears capabilities and serializes termination/restart without replaying the failed request.
+- The re-registration regression is fake-child/client-level only. Add/retain a real Rust sidecar process-restart integration test proving a handle issued by process A is rejected by process B; the fake child does not prove the native server lifecycle.
+- No direct blocking defect was confirmed in this scoped tests/docs-only delta; no production runtime behavior is changed.
+- Exact-head Rust Core Tests #48735953525 passed; Contract Validation #48735953529 passed; TypeScript CI #48735953517 passed.
+- PR #202 declares base SHA \`c7bdaaaf3d498869b5bb1c71a574bbdbef63b200\`; live PR #201 head is \`60aea844b8502d94f69fc30110550c4918accc05\`. Compare live PR #201 -> PR #202: 7 ahead / 3 behind, diverged; GitHub reports non-mergeable. Git-enabled ordered-parent and resolved-tree reconciliation remains mandatory.
+- Formal review comment/review: https://github.com/Veeresh-11/Loco-Agent/pull/202#pullrequestreview-6310556676.
+
+**Disposition:** scoped review complete; keep PR #202 open/draft pending live-parent reconciliation, a real-process handle-invalidation regression, independent protocol/security review and final resolved-tree audit. Passing exact-head CI is not merge approval.
