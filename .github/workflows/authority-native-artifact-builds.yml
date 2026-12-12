@@ -4,12 +4,38 @@ on:
   pull_request:
     paths:
       - "core/loco-core/**"
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+      - "**/rust-toolchain*"
+      - "**/.cargo/**"
+      - "src/**"
+      - "resources/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".vscodeignore"
+      - "tsconfig*.json"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "LICENSE*"
       - ".github/workflows/authority-native-artifact-builds.yml"
   push:
     branches:
       - main
     paths:
       - "core/loco-core/**"
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+      - "**/rust-toolchain*"
+      - "**/.cargo/**"
+      - "src/**"
+      - "resources/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".vscodeignore"
+      - "tsconfig*.json"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "LICENSE*"
       - ".github/workflows/authority-native-artifact-builds.yml"
 
 permissions:
