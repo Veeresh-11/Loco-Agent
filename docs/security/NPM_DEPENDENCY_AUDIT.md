@@ -80,3 +80,33 @@ A focused local Node check accepted the real 59-record report with audit exit co
 Exact-head npm Dependency Security Audit run [#48951558385](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48951558385) on workflow-fix commit `1688d1f...` completed successfully. The job performed checkout, Node setup, audit report generation, and artifact upload; it still does not run `npm ci` or lifecycle scripts. Artifact ID `16607535584`, ZIP SHA-256 `02b24b6c3ab9f91262bec94e08287658cb06aa739d881cb147b2bc764781158c`; extracted JSON SHA-256 `ce9984c8d2d3d9f9a77c1f903e078046a91e95ad4c0dd339ee91ba95b6f6e85d`. The rerun report remains **59 records: 2 critical, 21 high, 35 moderate, 1 low** (7 direct / 52 transitive). The workflow now reports the findings without treating the audit's expected exit code 1 as a workflow failure.
 
 **Updated disposition:** the report-integrity finding is remediated in source and the exact-head reporting workflow passes. The dependency graph remains NOT ACCEPTED: the 2 critical and 21 high records remain; the manifest/lock root mismatch and PR #155/#154 ancestry divergence remain. Independent supply-chain review is still absent. Keep PR #155 open/draft and do not treat the successful report workflow as dependency remediation or release acceptance.
+
+
+## Current PR #155 audit result — 2026-12-12
+
+### Execution evidence
+- PR branch source head: `ce09d1a3fc239faf4d1a6ebefd52b70095d5f6b3`; workflow run **#48951621581** executed the PR merge tree `f0302bfb2e8e435ea711787a34fdde495a61e31c` (base `a124d491...` + PR source).
+- `npm ci --ignore-scripts --no-audit --no-fund` succeeded and installed 776 packages without running lifecycle scripts. This also checks the lockfile install graph. The subsequent `npm audit --json` generated and uploaded the report; the summary sanitizer completed successfully.
+- `npm audit` returned exit code **1** due to reported vulnerabilities. The workflow job completed **successfully** because it is report-only and deliberately captures/logs that exit code rather than failing on vulnerabilities.
+- Artifact: `npm-dependency-audit-json.zip`, ID **16607048777**, SHA-256 `aa2af517aef3d6891d4e96c13d9394ee6a83a780d769595ee0cf88dc6b8c0c5d`, 14-day retention.
+
+### Current severity snapshot
+<text>Not available in Markdown source; see the artifact JSON for the full package/advisory list.</text>
+
+- 59 vulnerable package records: **2 critical, 21 high, 35 moderate, 1 low**.
+- Seven direct vulnerable packages: high — `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`; moderate — `@vscode/vsce`, `eslint`, `jest`, `ts-jest`, `uuid`. `uuid` is the only production dependency; the others are development/build dependencies.
+- Critical transitive packages: `cross-spawn` (dependency path through direct dev dependency `eslint`) and `handlebars` (path through direct dev dependency `ts-jest`).
+- Other notable high transitive packages include `axios`, `undici`, `fast-uri`, and `js-yaml`. The shortest lockfile paths observed were: `@vscode/vsce → cheerio → undici`; `@vscode/vsce → @secretlint/node → @secretlint/config-loader → ajv → fast-uri`; `eslint → js-yaml`.
+- The report marks all 59 records as having a fix path, but 22 fixes are major-version changes. Direct fix suggestions include `eslint@10.17.0`, `jest@19.0.2`, `ts-jest@19.0.14`, and `uuid@14.0.3`; verify the registry metadata and compatibility before changing these, especially major suggestions that appear non-monotonic relative to the currently declared package version. Do not run `npm audit fix --force` blindly.
+
+### Lockfile consistency observation
+- In the PR merge tree used by run #48951621581, `package.json` declares only `uuid` as a production dependency, while the `package-lock.json` root `dependencies` also contains `axios@^1.6.0`. The audit classifies `axios` as non-direct, and `npm ci --ignore-scripts` succeeded, but this unexplained root lock entry should be reconciled or explained. It may account for an otherwise unnecessary vulnerable package in the graph.
+- The lockfile is v3 with 789 package entries. The report counts are a snapshot of the npm registry advisory data at run time; they can change as advisories are updated.
+
+### Remediation priority (separate work, not performed by this report PR)
+1. Trace and update the parent packages introducing critical `cross-spawn` and `handlebars`; add regression tests and verify the exact resolved versions.
+2. Update the high direct `@typescript-eslint` parser/plugin and assess high transitive chains from `eslint` and `@vscode/vsce`.
+3. Review the moderate direct `uuid` production dependency and `@vscode/vsce`, `eslint`, `jest`, `ts-jest` build dependencies; treat major-version suggestions as migration work.
+4. Reconcile the lockfile-root `axios` entry; rerun `npm ci --ignore-scripts`, audit, TypeScript build, Jest and VSIX package/runtime smoke tests after any changes.
+
+**Disposition:** current PR #155 report workflow is validated on the PR merge tree without lifecycle scripts; it correctly surfaces a non-clean dependency graph. It is not a remediation PR and is not a vulnerability-free gate. Keep dependency remediation separate and independently reviewed.
