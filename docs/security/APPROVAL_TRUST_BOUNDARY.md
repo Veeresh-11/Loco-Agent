@@ -261,3 +261,31 @@ This snippet is a feasibility sketch only. It has not been compiled or run in th
 - The prototype remains blocked on a macOS 13+ signed app/runner, Rust P-256 verification dependency/API review, app identity/ACL and IPC design, trusted-display threat model, lifecycle tests and independent macOS security review.
 
 **Disposition:** macOS is the first feasibility experiment, not an approved production authenticator. No runtime source or dependency was changed by this research update. Issue #82 remains open; privileged writes and command execution remain disabled.
+
+
+## macOS LAPersistedRight API contract cross-check — 2026-12-12
+
+The feasibility sketch was cross-checked against Apple's current LocalAuthentication reference pages. This is public-documentation validation only; it does not replace compilation or execution on macOS.
+
+- Apple documents `LARightStore.shared.saveRight(_:identifier:)` and `right(forIdentifier:)` as async/throwing APIs. The persisted right exposes `key.publicKey.bytes`, `key.canSign(using:)`, and `key.sign(_:algorithm:)`; the example's ECDSA/SHA-256 message-signing algorithm is present in Apple's `LAPersistedRight` documentation. Add an explicit `import Security` to the Swift spike because the algorithm is typed as `SecKeyAlgorithm`.
+- `LAPersistedRight` is documented as backed by a unique Secure Enclave key with an ACL matching the right's authorization requirements. Private-key signing is available only after authorizing the right; public-key operations are available without authorizing it. This supports the prototype shape but does not establish a user-reviewed transaction or application identity by itself.
+- The current spike uses `LAAuthenticationRequirement.biometryCurrentSet`. Apple documents that this requirement fails when biometrics are unavailable, none are enrolled, or the enrolled biometric set changes. Treat this as an intentionally strict biometric-only experiment: do not silently add passcode fallback. A changed biometric set must enter explicit recovery/re-enrollment; no signing fallback is permitted.
+- Apple documents `LARightStore.removeRight(forIdentifier:)` as the revocation primitive for a stored right. The prototype must verify removal, stale-handle behavior, re-enrollment and public-key rotation on a native host; do not treat deletion from the app's own database as proof that the platform right was revoked.
+- Apple exposes an authorization overload accepting an `LAPresentationContext`. The signed application must provide and test the intended presentation context on macOS; a background/headless process must fail closed if it cannot present the required authorization interaction.
+- The localized authorization reason is prompt text, not a trusted transaction display. It cannot substitute for a separate UI that displays the exact canonical action payload and binds that display to the bytes passed for signing.
+
+### Native proof still outstanding
+
+No macOS 13+ signed runner was available for this review. Swift compilation, actual authorization UI, Secure Enclave key creation, public-key export, signature generation, Rust verification, app/keychain ACL identity, biometric-change invalidation, revocation and headless behavior remain **not executed**. The API contract is documentation-checked only.
+
+### Apple references checked
+
+- https://developer.apple.com/documentation/localauthentication/lapersistedright
+- https://developer.apple.com/documentation/localauthentication/larightstore
+- https://developer.apple.com/documentation/localauthentication/larightstore/saveright%28_%3Aidentifier%3Acompletion%3A%29
+- https://developer.apple.com/documentation/localauthentication/larightstore/right%28foridentifier%3Acompletion%3A%29
+- https://developer.apple.com/documentation/localauthentication/larightstore/removeright%28foridentifier%3Acompletion%3A%29
+- https://developer.apple.com/documentation/localauthentication/laauthenticationrequirement/biometrycurrentset
+- https://developer.apple.com/documentation/localauthentication/laright/authorize%28localizedreason%3Ain%3Acompletion%3A%29
+
+**Disposition:** public API contract cross-check complete; native feasibility remains blocked on a macOS 13+ signed runner and independent macOS security review. No platform is selected and no production privileged capability is enabled.
