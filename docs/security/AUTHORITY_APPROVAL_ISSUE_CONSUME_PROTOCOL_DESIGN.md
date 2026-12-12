@@ -592,3 +592,16 @@ Reviewed PR #201 at exact head \`60aea844b8502d94f69fc30110550c4918accc05\`, inc
 - The design document's older 2026-12-11 section recorded the earlier head \`f7ea9ebb...\` and old compare counters; this entry supersedes it for current-head status only.
 
 **Disposition:** first-pass scoped review complete; keep PR #201 draft/open. Do not merge, rebase, close or delete component branches until the real-process restart/re-registration acceptance, independent Rust/protocol/native security review and complete Git-enabled ancestry/resolved-tree audit are complete. No production approval or privileged capability is authorized by this review.
+
+
+## PR #201 current-head review refresh — 2026-12-12
+
+- Rechecked the live PR head `1e4cdf86bca2d21788499005e85b72691a895f11`. It is one documentation-only commit beyond the previously source-reviewed head `60aea844b8502d94f69fc30110550c4918accc05`; the sole delta is this design document (+26 lines). Rust, TypeScript, adapter, schema and test blobs are unchanged from the scoped source review.
+- Revalidated that issue/consume acquire SQLite `BEGIN IMMEDIATE` and verify the active process epoch before wall/monotonic clock sampling and snapshot freshness checks; all three platform adapters use `capture_snapshot_with_start_time`; registration-generation scoping, invalidate-before-adapter-removal and EOF/shutdown cleanup remain present.
+- Revalidated TypeScript termination serialization: start waits for termination before spawn and checks again after backoff; unconfirmed process exit permanently blocks replacement. Protocol-integrity failure clears capabilities and terminates; failed requests are not replayed.
+- Exact-current-head CI at `1e4cdf86bca2d21788499005e85b72691a895f11`: Rust Core Tests #48946272808, Contract Validation #48946272807 and TypeScript CI #48946272819 all succeeded.
+- PR #201 remains open/draft/non-mergeable. Compare to PR #200 is diverged 6 ahead / 61 behind at `8da3301325bb7617a3eda54773aa29610137fea7`; compare to PR #202 is diverged 8 ahead / 4 behind at `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`; compare to main is diverged 663 ahead / 146 behind at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. These REST counts are not a resolved-tree proof.
+- One prior author-side COMMENT review existed at the previous source head. A second COMMENT review is now recorded at the exact current head; independent reviewer approval and inline review threads remain absent.
+- Remaining acceptance gap: a real Rust sidecar process A/B restart test proving an old handle is rejected by process B and a fresh registration/capture succeeds. This is now being added to PR #202; its exact-head CI is pending. The fake-child TypeScript test alone is not equivalent.
+
+**Disposition:** exact-current-head scoped review refreshed; current source and all three exact-head CI workflows are green. Keep PR #201 draft/open pending PR #202 real-process lifecycle test validation, independent Rust/protocol security review and Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation. No privileged capability is enabled.
