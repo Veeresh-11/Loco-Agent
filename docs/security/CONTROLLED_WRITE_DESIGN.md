@@ -152,3 +152,14 @@ At PR #187 head `57e7c982fb6f7a192318cb84c3bee8d064cb2217`, exact-head Contract 
 - The compiler and lockfile improve build repeatability, but hosted runner images, SDKs/linkers, registries, pinned action source/dependencies and trusted-main provenance are not hermetic. The validator remains PR-controlled and requires protected-main review/check enforcement. No independent approval is recorded.
 
 **Disposition:** PR #187 is a stronger compiler/lockfile integration candidate than stale PR #152, but it is not ready for integration. Add the current #145 path filters, reconcile the stack against live parent ancestry, rerun exact-head Contract Validation/Rust Core Tests/native builds/VSIX packaging, and obtain independent review. Keep open/draft; no trusted release or runtime launch authorization is implied.
+
+
+## PR #187 trigger-filter remediation — 2026-12-12
+
+- Updated `.github/workflows/authority-native-artifact-builds.yml` in source commit `0078021f92ea24ff2a3748a7e20fa68207909775` to carry the current PR #145 path filters into both `pull_request` and main-push triggers.
+- The filters now include `core/loco-core/**`, nested `Cargo.toml`/`Cargo.lock`, Rust toolchain and `.cargo` configuration, `src/**`, `resources/**`, `package.json`, `package-lock.json`, `.vscodeignore`, `tsconfig*.json`, README, changelog, licenses and the workflow file itself.
+- The updated YAML was re-fetched from the branch; both trigger blocks contain the full set of 15 patterns. This closes the specific trigger-coverage gap identified in the prior current-head review.
+- Exact-head workflow lookup for source commit `0078021f92ea24ff2a3748a7e20fa68207909775` returned no run and combined commit status is empty at this check. The available GitHub connector does not expose workflow dispatch. Do not claim the filter change has passed CI; keep exact-head native build/package validation pending.
+- The branch remains based on old PR #145 head `bc774e6ccbc6bb9861e922486feb72972d80af18`; current PR #145 head is `1a750e3ed0eaa1c94a6914cc6d4e9949c7b8c2b6`. Reconcile ordered ancestry/resolved tree before integration. Compiler pin, lockfile and `cargo build --locked` remain present; no trusted-main attestation was exercised by a PR run.
+
+**Disposition:** path-filter source correction committed; CI verification pending. Keep PR #187 open/draft and not merge-ready until exact-head Contract Validation, Rust Core Tests, four native builds, VSIX package checks, ancestry reconciliation and independent security review are complete.
