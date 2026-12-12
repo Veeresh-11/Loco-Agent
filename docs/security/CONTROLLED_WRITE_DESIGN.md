@@ -583,3 +583,20 @@ No workflow run is associated with current head `2359ef...`. Older green runs on
 
 **Disposition:** keep PR #178 draft/open and do not merge it standalone. Retain the child resource-budget and v2.1 integration work, reconcile the live parent with a Git-enabled unique-commit/resolved-tree audit, and obtain independent security review.
 
+
+
+## PR #178 exact-current-head review — 2026-12-12
+
+Reviewed PR #178 at live head 8216b84eccb2c7ab6682c70282fe1615fa556a65, both changed files and current parser implementation.
+
+- The raw-frame DeserializeSeed/Visitor pass runs before serde_json::Value/DTO construction for initial hello and subsequent protocol frames.
+- Keys are decoded before object-local HashSet comparison, so escaped-equivalent duplicates collide. The visitor recursively walks nested objects/arrays, applies the 128-level nesting guard, and calls Deserializer::end() to reject trailing content.
+- Tests cover duplicate hello keys, escaped-equivalent hello keys, duplicate follow-up envelope keys, nested proposal/action keys and excessive nesting.
+- Resource-hardening gap: current PR #178 source has no per-object member, total-member or total-array-element budget. A single 12 MiB frame can contain a key-dense object and amplify bounded input into larger transient HashSet<String> allocation. PR #192 adds member/array budgets; PR #196 reserves array slots before traversing each subtree. PR #178 alone is not an acceptable final parser implementation.
+- No direct duplicate-key correctness defect was confirmed in the scoped parser logic.
+- No pull_request or push workflow runs were returned for current head 8216b84eccb2c7ab6682c70282fe1615fa556a65. Older successful runs are on earlier parser code and do not validate this current head.
+- Compare with live parent build/authority-native-artifact-matrix: 9 ahead / 20 behind, diverged at 470594de78c4271734e57d9e2ff886ea05ae4bdf; GitHub reports non-mergeable.
+- Prior reviews are author-associated COMMENTs, not independent security approval; no inline review threads exist.
+- Formal scoped review: https://github.com/Veeresh-11/Loco-Agent/pull/178#pullrequestreview-6311639209.
+
+**Disposition:** keep PR #178 draft/open and do not merge standalone. Current resource budgets are absent and live parent ancestry is stale. Require bounded parser successor, exact-head CI, parent reconciliation and independent security review.
