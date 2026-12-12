@@ -1,0 +1,15 @@
+{
+  "contractVersion": "1.0",
+  "requestId": "request-example-approval-001",
+  "proposalId": "proposal-example-patch-001",
+  "decision": "approval_required",
+  "reasonCode": "USER_CONFIRMATION_REQUIRED",
+  "message": "Review the proposed patch before it is applied.",
+  "issuedAt": "2026-11-18T00:00:00Z",
+  "expiresAt": "2026-11-18T00:05:00Z",
+  "approvalChallenge": {
+    "challengeId": "challenge-example-001",
+    "actionDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "expiresAt": "2026-11-18T00:04:00Z"
+  }
+}
