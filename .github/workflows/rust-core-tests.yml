@@ -93,8 +93,22 @@ jobs:
           $vhd = Join-Path $env:RUNNER_TEMP 'loco-ntfs-mount-test.vhdx'
           $attachScriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-attach.txt'
           $detachScriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-detach.txt'
+          function Get-VhdAttachmentState {
+            param([string]$ImagePath, [string]$Operation)
+            $images = @(Get-DiskImage -ImagePath $ImagePath -ErrorAction Stop)
+            if ($images.Count -ne 1) {
+              throw "$Operation returned $($images.Count) disk-image objects; preserving VHDX"
+            }
+            $attachedProperty = $images[0].PSObject.Properties['Attached']
+            if (-not $attachedProperty -or $attachedProperty.Value -isnot [bool]) {
+              throw "$Operation did not return a boolean Attached state; preserving VHDX"
+            }
+            return [bool]$attachedProperty.Value
+          }
           if (Test-Path $vhd) {
-            $detachCommands = @(
+            $attachedBeforeDetach = Get-VhdAttachmentState $vhd 'Get-DiskImage before detach'
+            if ($attachedBeforeDetach) {
+              $detachCommands = @(
               "select vdisk file=`"$vhd`"",
               "detach vdisk",
               "exit"
@@ -102,7 +116,12 @@ jobs:
             $detachCommands | Set-Content -Encoding ascii $detachScriptPath
             $detachOutput = & diskpart /s $detachScriptPath 2>&1
             $detachOutput | Write-Host
-            if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX; preserving fixture' }
+              if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX; preserving fixture' }
+            }
+            $attachedAfterDetach = Get-VhdAttachmentState $vhd 'Get-DiskImage after detach'
+            if ($attachedAfterDetach) {
+              throw 'secondary VHDX remains attached after DiskPart detach; preserving fixture'
+            }
           }
           function Invoke-MountVol {
             param([string[]]$Arguments)
@@ -166,6 +185,9 @@ jobs:
             if (Test-Path $workspace) { throw 'workspace fixture directory remains after cleanup' }
           }
           if (Test-Path $vhd) {
+            if (Get-VhdAttachmentState $vhd 'Get-DiskImage immediately before VHDX deletion') {
+              throw 'secondary VHDX is attached immediately before deletion; preserving fixture'
+            }
             Remove-Item -Force $vhd
             if (Test-Path $vhd) { throw 'secondary NTFS VHDX file remains after cleanup' }
           }
@@ -183,16 +205,117 @@ jobs:
         if: always() && runner.os == 'macOS'
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           workspace="$RUNNER_TEMP/loco-apfs-workspace"
           mountpoint="$workspace/mounted"
           image="$RUNNER_TEMP/loco-apfs-mount-test.sparseimage"
-          if mount | grep -F " on $mountpoint (" >/dev/null; then
-            sudo hdiutil detach -force "$mountpoint"
+          info_file="$RUNNER_TEMP/loco-apfs-hdiutil-info.plist"
+          mount_snapshot="$RUNNER_TEMP/loco-apfs-mount-snapshot.txt"
+
+          # Discover attachment by backing-image identity, not merely by mountpoint.
+          # hdiutil/Plist parse failures are unknown state and must block deletion.
+          attached_devices_for_image() {
+            hdiutil info -plist > "$info_file"
+            /usr/bin/python3 - "$image" "$info_file" <<'PY'
+          import os
+          import plistlib
+          import sys
+
+          image_path = os.path.realpath(sys.argv[1])
+          with open(sys.argv[2], "rb") as stream:
+              info = plistlib.load(stream)
+
+          if not isinstance(info, dict):
+              raise SystemExit("hdiutil plist root is not a dictionary; attachment state is unknown")
+          images = info.get("images")
+          if not isinstance(images, list):
+              raise SystemExit("hdiutil plist has no valid images list; attachment state is unknown")
+
+          matches = []
+          for index, item in enumerate(images):
+              if not isinstance(item, dict):
+                  raise SystemExit(f"hdiutil image entry {index} is not a dictionary")
+              entry_path = item.get("image-path")
+              if not isinstance(entry_path, str) or not entry_path.strip():
+                  raise SystemExit(f"hdiutil image entry {index} has no valid image path")
+              if os.path.realpath(entry_path) == image_path:
+                  matches.append(item)
+
+          devices = set()
+          for index, item in enumerate(matches):
+              entities = item.get("system-entities")
+              if not isinstance(entities, list):
+                  raise SystemExit(f"matching image entry {index} has no valid system-entities list")
+              for entity_index, entity in enumerate(entities):
+                  if not isinstance(entity, dict):
+                      raise SystemExit(f"matching image entity {entity_index} is not a dictionary")
+                  if "dev-entry" in entity:
+                      device = entity["dev-entry"]
+                      if not isinstance(device, str) or not device.strip():
+                          raise SystemExit(f"matching image entity {entity_index} has an invalid device entry")
+                      devices.add(device)
+
+          if matches and not devices:
+              raise SystemExit("matching image entry has no device identity; attachment state is unknown")
+          for device in sorted(devices):
+              print(device)
+          PY
+          }
+
+          if [ -e "$image" ]; then
+            if ! devices="$(attached_devices_for_image)"; then
+              echo "Unable to determine APFS image attachment state; preserving image" >&2
+              hdiutil info || true
+              mount || true
+              exit 1
+            fi
+
+            if [ -n "$devices" ]; then
+              while IFS= read -r device; do
+                [ -n "$device" ] || continue
+                if ! sudo hdiutil detach -force "$device"; then
+                  echo "Failed to detach attached APFS image device $device; preserving image" >&2
+                  hdiutil info || true
+                  mount || true
+                  exit 1
+                fi
+              done <<< "$devices"
+            fi
+
+            if ! devices_after="$(attached_devices_for_image)"; then
+              echo "Unable to verify APFS image detachment; preserving image" >&2
+              hdiutil info || true
+              mount || true
+              exit 1
+            fi
+            if [ -n "$devices_after" ]; then
+              echo "APFS image remains attached ($devices_after); preserving image" >&2
+              hdiutil info || true
+              mount || true
+              exit 1
+            fi
           fi
-          if ! mount | grep -F " on $mountpoint (" >/dev/null; then
-            rmdir "$mountpoint" 2>/dev/null
-            rmdir "$workspace" 2>/dev/null
+
+          # Independently verify the expected mount path is gone before deleting
+          # any fixture paths. Attachment absence alone is not enough.
+          mount > "$mount_snapshot"
+          if grep -F " on $mountpoint (" "$mount_snapshot" >/dev/null; then
+            echo "APFS volume remains mounted; preserving the sparse image and refusing cleanup" >&2
+            cat "$mount_snapshot" >&2
+            diskutil info "$mountpoint" || true
+            exit 1
           fi
-          rm -f "$image"
-          exit 0
+
+          if [ -d "$mountpoint" ]; then
+            rmdir "$mountpoint"
+          fi
+          if [ -d "$workspace" ]; then
+            rmdir "$workspace"
+          fi
+          if [ -e "$image" ]; then
+            rm -f "$image"
+            if [ -e "$image" ]; then
+              echo "APFS sparse image remains after removal" >&2
+              exit 1
+            fi
+          fi
