@@ -11484,3 +11484,26 @@ Keep **All branches reviewed: NO**. PR #72 remains draft/open and unaccepted. No
 - Exact-head checks at `c5b6c30...`: Rust Core Tests PR runs 0; Contract Validation PR runs 0; push runs 0; combined status contexts 0. **No exact-head CI success is claimed.**
 - Current PR #71 head `6ccdcfd04e4006dbcd487c7ee56dd55dd5a0cfa4`; compare to PR #72 current head is 29 ahead / 12 behind, diverged at `dc5f51419261011d4971076693457bcec7562e17`. PR #72 remains open/draft/non-mergeable; no resolved-tree proof or history operation.
 - Final branch census for this pass: **204 live branch names with 204 head SHAs**; active register has **204 unique rows, 0 missing, 0 stale, 0 duplicate**. This verifies inventory/head retrieval, not completion of code review for all branches. **All branches reviewed: NO.** Only the PR #72 workflow remediation received a scoped source review in this execution.
+
+
+## Execution update — 2026-12-12: PR #72 current-head verification and branch inventory
+
+### Live PR and exact-head evidence
+- Refreshed PR #72: head `c5b6c30c06fb19c49c75d645664861d2a1233236`, base branch `test/linux-real-bind-mount-boundary`, declared base SHA `dc5f51419261011d4971076693457bcec7562e17`; open, draft, GitHub non-mergeable. PR #71 is open/draft at head `6ccdcfd04e4006dbcd487c7ee56dd55dd5a0cfa4`.
+- Current #71 -> #72 comparison: **29 ahead / 12 behind**, diverged at `dc5f51419261011d4971076693457bcec7562e17`. GitHub reports PR #72 non-mergeable. Comparison counts are not proof of ordered-parent/unique-commit/resolved-tree correctness; no history mutation is safe without a Git-enabled worktree.
+- Exact-head workflow lookup at #72 head `c5b6c30...` returned **0 pull_request runs, 0 push runs and 0 combined status contexts**. Exact-head Rust Core Tests and Contract Validation are **unverified**; historical green runs belong to earlier commits and are not transferable.
+- Re-fetched current #72 Linux adapter: descendant opens use `openat2` with `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV`. The ext4 fixture path remains present and explicitly runs the ignored native boundary test. It creates a 128 MiB ext4 image, mounts under the workspace, writes a sentinel, checks distinct `st_dev`, and expects capture to fail closed.
+- Re-fetched current #72 Rust workflow: APFS cleanup now uses strict `hdiutil info -plist` image-path/device enumeration, detaches all matched devices, rechecks attachment absence and independently verifies mountpoint absence; malformed/unknown plist state fails closed. Windows cleanup uses `Get-DiskImage -ImagePath`, requires exactly one image object and boolean `Attached`, checks after detach and immediately before deletion, with negative classifier cases. These are **source-present only**; hosted runtime behavior is not verified without current-head CI.
+- PR #72 has 0 formal review submissions and 0 inline review threads. PR #71 has one scoped COMMENT review (not approval); independent Linux-native security review remains absent.
+
+### Repository-wide Coding Review inventory
+- Branch search reached terminal pagination: **100 + 100 + 4 = 204 live branch names**, all unique. The active tracker register's prior reconciliation records **204 unique rows, 0 missing, 0 stale and 0 duplicate names**. This session confirms live branch-name inventory; it does not establish exact head SHA review for every branch.
+- **All branches reviewed: NO.** Only the PR #72 Linux adapter/workflow was scoped-reviewed in this execution. All other branch heads remain subject to current-head source/diff review, ancestry/resolved-tree assessment, applicable exact-head CI, PR discussion/thread disposition and independent review where security-sensitive.
+
+### Next task / disposition
+1. Obtain a Git-enabled checkout and audit PR #71/#72 ordered parents, unique commits and complete resolved tree. Preserve Linux bind/ext4 tests and all existing Windows/macOS cleanup/security fixes.
+2. Run Rust Core Tests and Contract Validation at exact head `c5b6c30...` (or the reconciled successor), then inspect Ubuntu/macOS/Windows fixture setup and teardown logs, including APFS attached-but-unmounted and Windows VHDX attached-but-unmounted cases.
+3. Obtain independent Linux-native filesystem security review; maintain the limited hosted-runner/ext4 evidence scope and do not claim atomic snapshot semantics.
+4. Continue the existing branch Coding Review backlog only after dependency reconciliation; keep final secondary all-PR/all-branch audit after implementation and acceptance.
+
+**Disposition:** PR #71 and #72 remain open/draft. No PRs merged or closed; no branch deleted; no rebase, retarget, cherry-pick or force update; no privileged capability enabled. Keep **All branches reviewed: NO**.
