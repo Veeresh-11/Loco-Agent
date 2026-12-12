@@ -648,3 +648,19 @@ The exact implementation code head `32a9fc5a71a27746508255e61d3292f393bed4e9` ha
 
 The current branch remains stacked on PR #178. The live parent branch has advanced; compare is 8 ahead / 2 behind at merge base `c8635b95ce55343e0e03b06c174db0ea336de8a1`. Do not treat the earlier 3-ahead/0-behind base snapshot as current. No Git-enabled unique-commit/resolved-tree ancestry audit is available. No formal review submission or inline thread exists; independent security review remains pending. PR #192 remains draft/open and adds no privileged capability.
 
+
+
+## PR #192 exact-current-head budget review — 2026-12-12
+
+Reviewed PR #192 at live head a1e653bb20f8cfdfa81bdfe53126450b5dc3c5ea, both changed files, raw-frame visitor and budget/boundary tests.
+
+- Retains pre-Value duplicate-key scan, decoded-key comparison, nested object/array traversal, 128-level depth ceiling and trailing-input rejection.
+- Adds 4,096 members/object, 16,384 total object members/frame and 16,384 total array elements/frame. Object/total counters use checked arithmetic; tests cover exact/over boundaries and sibling/array positive controls.
+- Non-blocking accounting nuance: array-element accounting is incremented after next_element_seed has traversed the element's nested subtree. The first over-budget element is therefore traversed by the validation visitor before rejection. Frame/depth/member ceilings still bound the work, and Value materialization is not reached on error. PR #196's descendant uses ArrayElementSeed to reserve a slot before traversal; prefer that in the final resolved tree.
+- No direct blocking parser correctness defect was confirmed in this scoped budget implementation.
+- No pull_request or push workflow runs were returned for current head a1e653bb20f8cfdfa81bdfe53126450b5dc3c5ea. Historical successful workflows validate earlier implementation heads, not this current head.
+- Compare against PR #178 current head 8216b84eccb2c7ab6682c70282fe1615fa556a65: 9 ahead / 3 behind, diverged at c8635b95ce55343e0e03b06c174db0ea336de8a1; GitHub reports non-mergeable. PR #178 itself is 9 ahead / 20 behind its live parent and non-mergeable.
+- PR #196 carries budgeted parsing plus pre-traversal array reservation, but its current head has no exact-head CI and is 38 ahead / 9 behind stale PR #195 base.
+- No independent formal reviews or inline threads existed before this review. Formal scoped review: https://github.com/Veeresh-11/Loco-Agent/pull/192#pullrequestreview-6311639701.
+
+**Disposition:** keep PR #192 draft/open; do not merge independently. Prefer PR #196's pre-traversal array reservation, but require exact-head Rust/Contract/TypeScript CI, live-parent reconciliation and independent security review.
