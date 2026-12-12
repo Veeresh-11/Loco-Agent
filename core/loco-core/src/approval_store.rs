@@ -46,13 +46,13 @@ impl From<rusqlite::Error> for StoreError {
     fn from(value: rusqlite::Error) -> Self { Self::Sql(value) }
 }
 
-fn digest_workspace_registration(workspace_handle: &str) -> Result<String, StoreError> {
-    if workspace_handle.len() != 64
-        || !workspace_handle.bytes().all(|byte| byte.is_ascii_hexdigit())
+fn digest_workspace_registration(registration_id: &str) -> Result<String, StoreError> {
+    if registration_id.len() != 64
+        || !registration_id.bytes().all(|byte| byte.is_ascii_hexdigit())
     {
         return Err(StoreError::InvalidRegistration);
     }
-    let digest = Sha256::digest(workspace_handle.as_bytes());
+    let digest = Sha256::digest(registration_id.as_bytes());
     let mut encoded = String::with_capacity(64);
     for byte in digest {
         use std::fmt::Write as _;
@@ -349,17 +349,44 @@ impl ApprovalStore {
         &mut self,
         action: &ProposedAction,
         snapshot: &CapturedWorkspaceSnapshot,
-        workspace_handle: &str,
+        registration_id: &str,
         ttl_seconds: u64,
     ) -> Result<ApprovalChallenge, StoreError> {
-        let registration_digest = digest_workspace_registration(workspace_handle)?;
+        let registration_digest = digest_workspace_registration(registration_id)?;
         self.issue_inner(action, snapshot, ttl_seconds, Some(&registration_digest))
     }
 
     /// Revoke every outstanding challenge issued under this workspace registration.
     /// Consumed and unconsumed rows are removed; their in-memory deadlines are cleared.
-    pub fn revoke_registration(&mut self, workspace_handle: &str) -> Result<(), StoreError> {
-        let registration_digest = digest_workspace_registration(workspace_handle)?;
+    /// Invalidate every outstanding registration-bound challenge at session end.
+    /// The delete is one SQLite statement, so callers never observe a partial cleanup.
+    pub fn invalidate_all_registrations(&mut self) -> Result<(), StoreError> {
+        let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        Self::ensure_active_epoch(&tx, &self.process_epoch)?;
+        let challenge_ids = {
+            let mut statement = tx.prepare(
+                "SELECT challenge_id FROM approval_challenges WHERE registration_digest != ''"
+            )?;
+            let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+            rows.collect::<Result<Vec<_>, _>>()?
+        };
+        tx.execute(
+            "DELETE FROM approval_challenges WHERE registration_digest != ''",
+            [],
+        )?;
+        tx.commit()?;
+
+        if let Some(deadlines) = MONOTONIC_DEADLINES.get() {
+            let mut deadlines = deadlines.lock().map_err(|_| StoreError::RuntimeEpochUnavailable)?;
+            for challenge_id in challenge_ids {
+                deadlines.remove(&challenge_id);
+            }
+        }
+        Ok(())
+    }
+
+    pub fn revoke_registration(&mut self, registration_id: &str) -> Result<(), StoreError> {
+        let registration_digest = digest_workspace_registration(registration_id)?;
         let tx = self.conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
         Self::ensure_active_epoch(&tx, &self.process_epoch)?;
         let challenge_ids = {
@@ -399,9 +426,9 @@ impl ApprovalStore {
         challenge_id: &str,
         action: &ProposedAction,
         snapshot: &CapturedWorkspaceSnapshot,
-        workspace_handle: &str,
+        registration_id: &str,
     ) -> Result<(), StoreError> {
-        let registration_digest = digest_workspace_registration(workspace_handle)?;
+        let registration_digest = digest_workspace_registration(registration_id)?;
         self.consume_inner(challenge_id, action, snapshot, Some(&registration_digest))
     }
 
@@ -927,6 +954,66 @@ mod tests {
         ));
         assert!(!store.is_consumed(&challenge.challenge_id).unwrap());
     }
+
+    #[test]
+    fn session_cleanup_invalidates_registration_bound_challenges_only() {
+        let (mut store, _) = test_store_at(100);
+        let action = sample_action();
+        let snapshot = sample_snapshot_at(Duration::from_millis(0));
+        let registration_id = "d".repeat(64);
+        let registration_challenge = store.issue_for_registration(
+            &action, &snapshot, &registration_id, 30,
+        ).unwrap();
+        let legacy_challenge = store.issue(&action, &snapshot, 30).unwrap();
+
+        store.invalidate_all_registrations().unwrap();
+
+        assert!(matches!(
+            store.consume_for_registration(
+                &registration_challenge.challenge_id, &action, &snapshot, &registration_id,
+            ),
+            Err(StoreError::NotFound)
+                | Err(StoreError::AlreadyConsumedOrExpired)
+        ));
+        // Session cleanup is scoped: it must not silently delete unrelated
+        // unscoped prototype challenges in the same store.
+        store.consume(&legacy_challenge.challenge_id, &action, &snapshot).unwrap();
+    }
+
+    #[test]
+    fn revoke_storage_failure_rolls_back_and_preserves_challenge_deadline() {
+        let (mut store, _) = test_store_at(100);
+        let action = sample_action();
+        let snapshot = sample_snapshot_at(Duration::from_millis(0));
+        let registration_id = "e".repeat(64);
+        let challenge = store.issue_for_registration(
+            &action, &snapshot, &registration_id, 30,
+        ).unwrap();
+
+        // A SQLite trigger injects a deterministic write failure after the
+        // revoke transaction begins. The failed transaction must roll back,
+        // leaving both the persisted row and its monotonic deadline usable.
+        store.conn.execute_batch(
+            "CREATE TRIGGER fail_registration_challenge_delete
+             BEFORE DELETE ON approval_challenges
+             WHEN OLD.registration_digest != ''
+             BEGIN SELECT RAISE(ABORT, 'injected revoke failure'); END;"
+        ).unwrap();
+
+        assert!(matches!(
+            store.revoke_registration(&registration_id),
+            Err(StoreError::Sql(_))
+        ));
+
+        store.conn.execute_batch(
+            "DROP TRIGGER fail_registration_challenge_delete;"
+        ).unwrap();
+
+        store.consume_for_registration(
+            &challenge.challenge_id, &action, &snapshot, &registration_id,
+        ).unwrap();
+    }
+
 
     #[test]
     fn reopening_store_invalidates_prior_process_challenges_and_stale_handles() {
