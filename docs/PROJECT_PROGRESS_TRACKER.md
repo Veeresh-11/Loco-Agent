@@ -12092,7 +12092,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `integration/approval-sqlite-bounds-reconciled` | `035337853037ea786be4c6cb5a540f8d8053609b` | [190](https://github.com/Veeresh-11/Loco-Agent/pull/190) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `integration/security-decision-contract-resolved` | `1f59c981e6db79f1128f860338f1a4d0a8e6d434` | [197](https://github.com/Veeresh-11/Loco-Agent/pull/197) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `integration/snapshot-approval-native-stack` | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | [128](https://github.com/Veeresh-11/Loco-Agent/pull/128) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `integration/v21-approval-snapshot-freshness` | `60aea844b8502d94f69fc30110550c4918accc05` | [201](https://github.com/Veeresh-11/Loco-Agent/pull/201) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `integration/v21-approval-snapshot-freshness` | `60aea844b8502d94f69fc30110550c4918accc05` | [201](https://github.com/Veeresh-11/Loco-Agent/pull/201) | Scoped exact-head review 2026-12-12; CI Rust/Contract/TS passed; no direct new blocking source defect; real-process restart/re-registration tests, independent review and Git ancestry/resolved-tree audit pending |
 | `integration/v21-parser-registration-lifecycle` | `b2d70395ed214773c562471ecec026686ee01cfb` | [200](https://github.com/Veeresh-11/Loco-Agent/pull/200) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `investigate/macos-apfs-volume-identity` | `b4abf564c5261743cee5e6d846a2ce506cb49c9a` | [76](https://github.com/Veeresh-11/Loco-Agent/pull/76) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `investigate/macos-fcntl-nofirmlink` | `84103022f9f3b89e73843fb5c60e0214cc7c9ea6` | [102](https://github.com/Veeresh-11/Loco-Agent/pull/102) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12289,3 +12289,25 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 - The formal review note was committed to the PR #202 branch as docs-only commit `f729b095e2b4b635e381f29a6b14e29d97377c81`; this is the current docs-inclusive PR head.
 - Exact-head CI runs #48735953525 (Rust Core Tests), #48735953529 (Contract Validation), and #48735953517 (TypeScript CI) passed on the reviewed source/test head `f59b55c6284faf57ad16173915442874060cdc4c`. They predate the documentation-only review-note commit; do not describe the docs-inclusive head as rerun-green.
 - PR #202 remains draft and GitHub reports non-mergeable. Live-parent ancestry/resolved-tree reconciliation remains mandatory.
+
+
+## Continuation — PR #201 protocol v2.1 integration review — 2026-12-12
+
+### Task executed
+- Reviewed PR #201 at exact head `60aea844b8502d94f69fc30110550c4918accc05`, all 19 changed paths and relevant source/test paths across Rust ApprovalStore, v2.1 dispatcher, Linux/macOS/Windows snapshot adapters, shared monotonic capture wrapper, workspace registry, TypeScript sidecar client/parser, contract schemas and security design.
+- Verified capture monotonic start is sampled before acquisition on all three platforms. Issue and consume obtain SQLite `BEGIN IMMEDIATE` and active process epoch before sampling clocks and validating snapshot freshness. Two-connection busy-handler regressions exercise expiry/freshness after lock waits.
+- Verified registration IDs are independently Rust-minted, challenge rows are registration-scoped, revocation invalidates challenges before dropping adapters, and graceful shutdown/EOF invalidates registration-bound challenges.
+- Confirmed v2.1 fail-stop policy is documented for malformed DTO/unknown/session-invalid and parser-integrity input. TypeScript sidecar uses one outstanding request, clears capabilities, serializes child termination/restart and does not replay failed requests.
+- No direct new blocking source defect found in the scoped integration diff. This does not prove human presence or trusted display; writes, patches and commands remain disabled.
+- Exact-head Rust Core Tests #48810234573, Contract Validation #48810234632 and TypeScript CI #48810234552 passed.
+- No independent review or inline review threads existed before this review. Submitted formal COMMENT review #6311619770.
+- Compared PR #201 with PR #200 live head: 60 ahead / 6 behind, diverged at `8da3301325bb7617a3eda54773aa29610137fea7`. PR body says 54/6 and has stale counters; current comparisons are 372 ahead/0 behind PR #190 and 131 ahead/0 behind PR #193. Git-enabled ordered-parent and resolved-tree audit remains mandatory.
+- PR #202 remains a diverged child candidate (7 ahead / 3 behind PR #201) and its fake-child restart tests do not yet prove real Rust process handle invalidation.
+- Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on the integration branch (commit `1e4cdf86bca2d21788499005e85b72691a895f11`) with current-head review, exact CI and outstanding gates.
+
+### Disposition
+- PR #201 remains open/draft. First-pass scoped review complete; no approval or merge recommendation.
+- **All branches reviewed: NO.** Live inventory is 204 unique branches; this review covers only PR #201. Existing coding-review register contains all 204 names.
+
+### Next task
+- Review PR #200 at its exact live head and reconcile its unique TypeScript fail-stop restart changes with PR #201's ported implementation. Compare source/test blobs and ordered ancestry; inspect current exact-head CI. Do not merge, close or delete either branch before the secondary audit. **All branches reviewed: NO.**
