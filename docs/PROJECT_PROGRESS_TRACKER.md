@@ -11507,3 +11507,33 @@ Keep **All branches reviewed: NO**. PR #72 remains draft/open and unaccepted. No
 4. Continue the existing branch Coding Review backlog only after dependency reconciliation; keep final secondary all-PR/all-branch audit after implementation and acceptance.
 
 **Disposition:** PR #71 and #72 remain open/draft. No PRs merged or closed; no branch deleted; no rebase, retarget, cherry-pick or force update; no privileged capability enabled. Keep **All branches reviewed: NO**.
+
+
+## Execution update — 2026-12-12: next Coding Review item PR #69 APFS teardown parser
+
+### Current-head review and finding
+- Continued from the existing queue and reviewed PR #69 `test/macos-nested-apfs-mount-boundary`: all four changed paths, complete PR patch, macOS adapter test, Rust Core Tests workflow, native filesystem review record and roadmap.
+- The distinct-volume test requires both roots to report APFS, different device IDs, a mounted-volume sentinel and fail-closed capture. The workflow discovers attached devices by backing-image path, detaches each matching device, rechecks attachment state and independently checks mountpoint absence before deleting the image.
+- **Blocking defect found in the existing plist parser:** `info.get("images", [])` treated a syntactically valid plist dictionary with a missing `images` key as an empty attachment list. Missing schema is unknown attachment state, not proof of detachment; this could allow deletion of a backing image while a device remains attached.
+- **Source remediation executed** in workflow commit `819f987cab471019b4b6a6b853cf29c310522c5c` (workflow blob `b0cedcf1221a7266b363854421b1cf2f8e6d9b43`). The parser now requires a dictionary root and images list; validates every image entry and non-empty image path; requires a valid system-entities list for matching image entries; validates entity dictionaries and any supplied non-empty device-entry; and rejects a matching image with no device identity. Unknown/malformed schema fails before image deletion.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` in commit `6be1b185b38f0203380eec79852117b647e8a040`, and `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md` in commit `1f3d681e7d997d95a179fcaa7b73eb419d13c1c9`. Re-fetched workflow and both docs; strict parser and review notes are present.
+- Posted the scoped finding, fix and acceptance blockers to PR #69 comment [#7650172070](https://github.com/Veeresh-11/Loco-Agent/pull/69#issuecomment-7650172070).
+
+### Validation and unresolved gates
+- PR #69 current head after workflow and documentation updates: `1f3d681e7d997d95a179fcaa7b73eb419d13c1c9`; open/draft/non-mergeable. Exact-head Rust Core Tests pull_request = 0, push = 0; Contract Validation pull_request/push = 0; combined status contexts = 0. **The parser remediation is source-verified but CI/runtime-unverified.**
+- PR #68 current head: `4a88e99e2312fcddcd0fad32fb9d3090dca96263`. Compare #68 -> #69: **21 ahead / 11 behind**, diverged at `b15e48ec836b7713e90d461f00d2010544265d44`; GitHub reports PR #69 non-mergeable. Git-enabled ordered-parent/unique-commit/resolved-tree review remains required.
+- Critical F-10 same-volume rename-out of an already-open intermediate directory remains unresolved. The nested APFS distinct-volume fixture does not address it. Firmlink and broader APFS mount behavior remain unproven; independent macOS-native security review remains absent. Keep security-sensitive macOS snapshot capture disabled until a race-resistant guarantee is demonstrated or the capability remains disabled by design.
+- PR #69 remains open/draft. No merge, close, rebase, retarget, cherry-pick, force update or branch deletion.
+
+### Coding Review register and all-branch status
+- Re-paginated GitHub branch names to terminal cursor: **100 + 100 + 4 = 204 unique live branches**; no duplicate names. Existing active register is recorded at 204 unique names, 0 missing and 0 stale. Added this execution's PR #69 review result to the chronological Coding Review log; this is not a claim that every branch is reviewed.
+- PR #69 branch review status: scoped source review completed; one workflow defect found and source-remediated; exact-head CI, resolved-tree ancestry, F-10 and independent native review pending.
+- PR #72 correction: its current docs-inclusive head after the prior review-document commit is `728925175d38e9cca6cf3b1e99c077bdbf5247c9`, not `c5b6c30...`. Exact-head pull_request/push workflow lookups and combined status at `72892517...` returned no runs/status contexts. Previous c5b6c30 references are historical.
+- **All branches reviewed: NO.** Inventory is complete by branch name only. Exact-current-head source review, ancestry/resolved-tree audit, CI and security disposition are still incomplete across the remaining branches.
+
+### Next task
+1. Obtain exact-head Rust Core Tests and Contract Validation for PR #69 current head `1f3d681...`; inspect the macOS job's setup, ignored native assertion, plist parser, device detach, post-detach attachment absence, mount absence and guarded image deletion.
+2. Revisit parent PR #68 at its exact current head for F-10 and stale inherited Windows policy; reconcile #68/#69 using a Git-enabled ordered-parent/unique-commit/resolved-tree audit, not REST counts alone.
+3. Continue the dependency-ordered Coding Review queue after #69's CI and parent-stack gates; keep the final secondary all-PR/all-branch audit after implementation acceptance.
+
+**Disposition:** PR #69's APFS plist schema gap is source-remediated and documented, but not CI-accepted. PR #68/#69 remain diverged. **All branches reviewed: NO.** No PRs merged/closed; no branches deleted; no history rewrite or security capability enabled.
