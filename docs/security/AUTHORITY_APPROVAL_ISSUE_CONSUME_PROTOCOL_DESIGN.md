@@ -253,3 +253,20 @@ PR #194's registration-generation lifecycle and fail-closed revocation/EOF clean
 - Review comment: #7542823034. This is a scoped author-associated source review, not independent approval.
 
 **Disposition:** registration-generation lifecycle, fail-closed revoke and EOF/shutdown cleanup are scoped-reviewed and exact-head Rust/Contract CI-validated. PR #194 remains a component branch and is not integration-complete until #190/#193/#196 are reconciled into the resolved tree and independent security review is complete. No merge, close or branch deletion is authorized.
+
+
+## PR #194 exact-current-head registration-generation review — 2026-12-12
+
+Reviewed PR #194 at exact head \`6bba39b2e726b67d3002f0d90ab11b96b481dbe1\`, all five changed paths and current protocol design.
+
+- WorkspaceRegistry mints a distinct 256-bit registration generation for each registration, stores it beside the retained adapter, and exposes it only through a live Rust-owned wire-handle lookup. The generation is not accepted from IPC and is distinct from the wire workspace handle.
+- ApprovalStore hashes the generation ID and binds issue/consume/revoke operations to it. The same-root re-registration test keeps both generations live, rejects the old challenge through the replacement handle, and proves the original challenge remains consumable through the original handle until explicit revoke.
+- Explicit revoke invalidates challenge rows before adapter removal. A storage failure retains the adapter; the SQLite trigger regression verifies rollback and continued challenge/deadline usability.
+- EOF and graceful shutdown invalidate registration-bound challenges. The handler is sequential; concurrent revoke/consume atomicity is not claimed.
+- No direct blocking defect was confirmed in the scoped registration-generation diff. It does not establish human authentication, trusted display, durable-store lifecycle or permission for writes/patches/commands.
+- Exact-current-head Rust Core Tests #48246115365 and Contract Validation #48246115359 passed. The PR changes no TypeScript client files; no TypeScript CI result is claimed.
+- Compare against declared base \`impl/authority-approval-protocol-v21\` (\`17a34db9cf961337f7c7a59a3aed9c637ea9aa6e\`): 24 ahead / 0 behind, merge base equals declared base. This is not a mainline or three-parent resolved-tree audit.
+- The ApprovalStore and WorkspaceRegistry source blobs are retained in PR #200; PR #201 retains the registry and extends ApprovalStore with post-lock freshness ordering. PR #200/#201 extend the dispatcher and subprocess tests for parser/freshness integration.
+- No independent formal review submissions or inline review threads existed before this review. Formal scoped COMMENT review: https://github.com/Veeresh-11/Loco-Agent/pull/194#pullrequestreview-6311626933.
+
+**Disposition:** keep PR #194 draft/open pending independent security review and parent-stack/resolved-tree reconciliation. Do not merge or close the component branch independently while PR #200/#201 remain integration successors. No production approval or privileged capability is authorized.
