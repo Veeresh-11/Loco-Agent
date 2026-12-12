@@ -39,9 +39,8 @@ jobs:
           node-version: "20"
           cache: npm
 
-      - name: Install locked dependencies
-        run: npm ci
-
+      # npm audit reads package.json/package-lock.json directly; do not run
+      # dependency lifecycle scripts in this read-only PR audit workflow.
       - name: Generate npm audit report
         shell: bash
         run: |
