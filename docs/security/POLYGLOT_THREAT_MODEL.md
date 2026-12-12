@@ -153,3 +153,15 @@ Rechecked PR #9 at live head `e3f9ff1f8af34d33373d97da10d47a325efff16e`. Compare
 - PR #9 remains open/draft. Keep it pending independent architecture/security review, explicit architecture decision and deliberate mainline integration. Do not infer approval from its current mergeability flag.
 
 **Disposition:** scoped current-head documentation review refreshed; no new defect in the one-commit delta. This review does not certify the architecture or authorize privileged operations.
+
+
+## PR #9 current-head review reconciliation — 2026-12-12
+
+- PR #9 live head refreshed to `5ff6fe79eb8197aaf04b73956649ce6ad404b0b7`. The exact-head COMMENT review #6311773307 records that the successor changes only this threat-model document; the architecture proposal and migration roadmap remain unchanged from the original three-document review at `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`.
+- The proposal continues to treat AI/provider/workspace content as untrusted, TypeScript as presentation/integration, and Rust as the intended authoritative privileged-operation gate. Threat coverage includes prompt injection, workspace/path escape, approval tampering/replay, execution bypass, provider/IPC threats, secret leakage, unsafe mutation, resource exhaustion, supply-chain compromise and fail-open behavior.
+- The proposal is not an implemented or certified security boundary. Detailed IPC peer/process authentication, Python runtime packaging, contract compatibility, end-to-end enforcement and supported-platform acceptance remain open.
+- Exact-head pull_request workflow lookup returned no runs; combined status is empty. No tests are claimed for this documentation-only head.
+- Compared with live `main` `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`, current branch is 7 ahead / 146 behind, diverged at main. GitHub reports PR #9 open/draft and mergeable=true; this does not remove the behind-main ancestry gap.
+- PR #10 / `architecture/action-contracts` remains a dependent contract proposal. Current PR #10 head `0ae33786827f72dd39af21c8a1e2a9ec266e9784` compares with PR #9 head as diverged 17 ahead / 4 behind at `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`. Its schema/Rust DTO `message` required-field mismatch and missing full same-tree validation remain unresolved.
+
+**Disposition:** scoped documentation review at current head is recorded; no new defect found in the documentation-only successor. Keep PR #9 open/draft pending independent architecture/security review, explicit architecture decision and mainline ancestry reconciliation. Do not treat mergeability or the author-side COMMENT review as independent approval.
