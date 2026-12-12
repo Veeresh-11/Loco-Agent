@@ -563,3 +563,17 @@ Reviewed PR #202 / \`test/v21-lifecycle-recovery-acceptance\` at exact head \`f5
 - Formal review comment/review: https://github.com/Veeresh-11/Loco-Agent/pull/202#pullrequestreview-6310556676.
 
 **Disposition:** scoped review complete; keep PR #202 open/draft pending live-parent reconciliation, a real-process handle-invalidation regression, independent protocol/security review and final resolved-tree audit. Passing exact-head CI is not merge approval.
+
+
+## Real Rust sidecar process-restart regression added — 2026-12-12
+
+- Added `protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_registration_capture` to `core/loco-core/tests/sidecar_stdio.rs` on PR #202 branch `test/v21-lifecycle-recovery-acceptance`.
+- The test starts a real Rust authority process A, completes the v2.1 handshake, registers a workspace, issues a registration-bound challenge, closes stdin and waits for process A to exit through EOF cleanup.
+- It then starts a separate real authority process B, completes a new handshake, registers the same workspace root and asserts the new opaque handle differs from process A's handle.
+- Process B attempts to issue a challenge with process A's handle and must return `WORKSPACE_NOT_FOUND`. It then captures `README.md` using the fresh process-B handle, verifies the capture acknowledgement and byte length, and completes graceful shutdown.
+- This closes the specific gap left by the previous TypeScript fake-child re-registration test: the server-side process-local registry boundary is now exercised across two actual Rust sidecar processes. It does not prove the full VS Code caller orchestration or request cancellation/no-replay behavior end-to-end; retain those as separate client acceptance checks.
+- Source/test commit: `1b407858f66cebac8378a72de9c504b30b96d1e0`; test file blob: `eadf7d18e63e8881e351eef7eb3bdb5fbefc178a`.
+- At the time this note was written, no Rust Core Tests, Contract Validation or TypeScript CI run/status had appeared for the new exact head. **Validation is pending; no pass is claimed.** Do not reuse the previous green runs on `f59b55c...` as validation for this new test.
+- PR #202 remains open/draft and non-mergeable against its stale base. Compare with live PR #201 is diverged (8 ahead / 4 behind at `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`). This test commit does not reconcile branch ancestry or grant security approval.
+
+**Disposition:** real-process regression added; pending exact-head Rust/Contract/TypeScript CI and code review. Keep PR #202 open/draft. No production code or privileged capability changed.
