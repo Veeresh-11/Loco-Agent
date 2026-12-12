@@ -11321,3 +11321,9 @@ No PR was merged or closed; no branch was deleted, rebased, retargeted or force-
 - Keep PR #70 draft/open and keep **All branches reviewed: NO**. Do not close superseded PRs or delete branches until the final secondary all-PR/all-branch audit.
 
 No PR was merged or closed; no branch was deleted, rebased, retargeted or force-updated; no privileged runtime capability was enabled.
+
+
+### Git-enabled reconciliation environment check — 2026-12-12
+- Attempted a full Git checkout of the public repository to perform the required ordered-parent, unique-commit and resolved-tree audit for PRs #67/#69/#70. The checkout could not be established because this execution environment could not resolve `github.com` (DNS/network failure). No local Git graph or resolved tree was available.
+- Consequently, no rebase, cherry-pick, merge, branch retarget, force update, PR closure or branch deletion was attempted. REST ahead/behind counts remain informational only and are not accepted as ancestry proof.
+- **Next execution prerequisite:** rerun the Git-enabled reconciliation in an environment with repository network access or a supplied repository checkout. Then combine the handle-bound NTFS admission, APFS attachment-state cleanup, real Windows secondary-volume tests and FILE_ID_INFO sentinel guard in a reviewed resolved tree before exact-head cross-platform CI.
