@@ -11708,3 +11708,43 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 4. Continue the next pending native-filesystem branch from the register; keep F-10 same-volume rename-out and issue #74 separate from the diagnostic parser/test work.
 
 **Disposition:** PR #176 framing source/test remediation verified but exact-head CI and independent native review remain pending; PR #174 remains blocked/superseded; PR #173 scoped preflight test review refreshed with no new defect. All four PRs remain open/draft as applicable. No merge/close, branch deletion, rebase, retarget, cherry-pick or force update. **All branches reviewed: NO.**
+
+
+## Execution update — 2026-12-12: PR #76–#78 APFS volume identity review refresh
+
+### Live branch census and Coding Review status
+- Re-paginated the live GitHub REST branch list to exhaustion: **100 + 100 + 4 = 204 branch names, 204 unique**. The tracker’s last full row reconciliation records 204 rows / 204 unique names with no missing, stale or duplicate entries; this pass reconfirmed current live count but did not independently recalculate every register row/head SHA.
+- **All branches reviewed: NO.** Branch-name inventory is complete for this snapshot, but current-head source review, unique-commit/ancestry/resolved-tree audit, applicable exact-head CI and PR-thread disposition are not complete for every branch. Independent reviewer approval is also pending where required. A branch head advance reopens its review state.
+
+### PR #76 — APFS System/Data diagnostic probe
+- Re-fetched the live PR at exact head `b4abf564c5261743cee5e6d846a2ce506cb49c9a` (branch `investigate/macos-apfs-volume-identity`, base `investigate/macos-firmlink-native-records` at stored SHA `09d9e66718589ae1e10fc36d8adcf001cc74873d`). Reviewed the complete three-file diff and current C probe/workflow source.
+- The probe opens fixed absolute paths and reports descriptor-derived `fstat`/`fstatfs` observations. It is diagnostic-only and examines resolved targets; it does not inspect the firmlink directory entry before traversal.
+- The existing review finding remains valid: `inspect()` returns without propagating `open`/`fstat`/`fstatfs` errors and `main()` always returns zero. The workflow can therefore appear green even when required observations fail. No required-path assertion or machine-validated output exists. This is a reliability/test-oracle gap, not a demonstrated memory-safety defect.
+- Exact-head workflow-run lookup and combined status at `b4abf564...` returned **zero runs / zero status contexts**. Historical Rust run #45321751506 applies to earlier source head `dc3de28...`, not this current head. **Exact-head CI unverified.**
+- Existing review is author-associated; no independent macOS-native review was identified. PR remains open/draft/non-mergeable. Do not promote `f_fsid` or mount source from this diagnostic to authorization.
+
+### PR #77 — handle-derived APFS volume confinement
+- Re-fetched current head `dffc43b7f592c68ed3299a0ba91c7cf7ceaabccd`; branch `security/macos-firmlink-volume-identity`, base `investigate/macos-apfs-volume-identity` at stale stored SHA `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5`. Reviewed the complete three-file patch and adapter source.
+- `filesystem_id()` obtains `f_fsid` from an already-open descriptor with `fstatfs`; root identity is retained; every intermediate directory and final file is checked against that identity alongside `st_dev` before traversing further or reading content; errors fail closed. The test-only System-to-Data test asserts same `st_dev`, distinct `f_fsid`, and rejection before reading a sentinel.
+- No blocking defect was confirmed in the scoped cross-volume check. **Hardening suggestion:** assert the assumed Darwin `fsid_t` size at compile time rather than unconditionally copying 8 bytes. This is an ABI assumption; current tests do not independently prove it across SDK/architecture combinations.
+- Critical scope limit remains: this is a cross-volume identity check for the observed System/Data boundary, not a universal firmlink detector and not a same-volume rename-out defense (F-10). Keep the same-volume race gate separate.
+- Exact-head workflow-run/status lookup at `dffc43b...` returned **zero runs / zero status contexts**. Earlier green runs on `cfe0510...` do not validate the current head. **Exact-head CI unverified.** Existing reviews are author-associated COMMENTED only; no independent macOS-native review identified. PR remains open/draft/non-mergeable.
+
+### PR #78 — documentation follow-up
+- Current head `8815006b49fbdb35e0101a700b80fc43576f4711`, branch `docs/macos-volume-boundary-validation`, base branch `security/macos-firmlink-volume-identity`. Reviewed its complete three-file documentation patch and previous review history.
+- The recorded scope correctly distinguishes PR #77's cross-volume `f_fsid` confinement from general firmlink detection and same-volume F-10. However, PR #78's exact-head workflow lookup returned **zero runs / zero status contexts**; its documentation must not inherit previous PR #77 CI as validation for this head. No new blocking documentation inconsistency was identified in this scoped pass.
+- Existing reviews are author-associated COMMENTED, not independent approval. PR remains open/draft/non-mergeable.
+
+### Shared dependency and merge gate
+- Live PR metadata reports #76, #77 and #78 all open/draft/non-mergeable. #77's declared base SHA is stale relative to #76's live head; #78's dependency chain is also not currently clean. GitHub REST comparison counts are insufficient to prove ordered parent history and complete resolved-tree preservation. No Git-enabled checkout is available in this session, so no rebase, merge, retarget or cherry-pick was attempted.
+- Do not close or delete these branches until a Git-enabled secondary audit proves every unique commit and resolved-tree change is preserved.
+- No independent review by a reviewer other than the change author was found for these PRs. These scoped reviews are not independent security approvals.
+
+### Next execution
+1. Add a compile-time Darwin ABI size assertion for `fsid_t` in PR #77 (or document the SDK-verified invariant and test architecture coverage); rerun exact-head Rust matrix and Contract Validation where path filters require it.
+2. Make PR #76's probe contract explicit: either aggregate failures for all required paths and return nonzero with machine-checkable output, or rename/document the step as best-effort diagnostics and keep it out of acceptance gates. Add fixture/unit coverage for the chosen contract.
+3. Refresh exact-head CI for #76/#77/#78; do not transfer historical results.
+4. Reconcile #76/#77/#78 ordered parents, unique commits and full resolved tree in a Git-enabled worktree, preserving all unique work; keep issue #74 and F-10 open until independently proven.
+5. Continue the existing Coding Review register with the next pending branch after this APFS chain; retain the final secondary all-PR/all-branch audit before any cleanup.
+
+**Disposition:** scoped PR #76/#77/#78 review refreshed; #76 has a diagnostic success-oracle weakness, #77 has a narrowly scoped cross-volume control with an explicit ABI hardening suggestion, and #78 remains documentation-only. Exact-head CI, clean ancestry and independent macOS security review remain outstanding. **All branches reviewed: NO.** No PR merged/closed; no branch deleted/rebased/retargeted/force-updated; no privileged capability enabled.
