@@ -12043,7 +12043,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | [109](https://github.com/Veeresh-11/Loco-Agent/pull/109) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/macos-volume-boundary-validation` | `8815006b49fbdb35e0101a700b80fc43576f4711` | [78](https://github.com/Veeresh-11/Loco-Agent/pull/78) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `docs/project-progress-tracker` | `1ff23a423af4a25bf6bb2a1db9795e25cf292022` | — | Tracker self-row records the immediately preceding tracker commit by convention; latest tracker write follows this recorded head |
+| `docs/project-progress-tracker` | `20d04894de9b7858c8135033ceabbc29e15865e6` | — | Tracker self-row records the immediately preceding tracker commit by convention; latest tracker update follows this commit |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | [139](https://github.com/Veeresh-11/Loco-Agent/pull/139) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | [167](https://github.com/Veeresh-11/Loco-Agent/pull/167) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12468,3 +12468,12 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Continue with the next pending parent of the protocol/approval stack and then the older protocol-v2 registration/capture branches. Refresh every branch head, review exact unique diffs, and reconcile PR #149–#151/#178/#192/#194–#196/#200–#202 in a Git-enabled ordered-parent/resolved-tree audit before final main consolidation. All branches reviewed: NO.
+
+## Live branch register verification — 2026-12-12
+
+- Re-fetched all three paginated GitHub branch pages and all open pull request pages after the review/document updates.
+- Live branches: 204 records / 204 unique branch names. Existing Coding Review register: 204 branch rows. Missing names: 0. Extra names: 0. All non-tracker branch heads match the live GitHub heads at this verification; tracker self-row records its immediately preceding commit by convention.
+- Open pull requests: 180.
+- Reviews recorded in this continuation: PRs #149, #150, #151, #178, #192, #194, #195, #196, #200, #201 and #202. Each review status/findings are written to the respective security/design document and/or the tracker. This is a subset of the full 204-branch inventory.
+- **All branches reviewed: NO.** Inventory coverage is complete; exact-current-head code review, independent security review, ancestry/resolved-tree reconciliation and final main consolidation are not complete.
+- Do not merge, close or delete any branch based only on this census or the scoped reviews. Preserve open/draft PRs pending the secondary audit and owner approval.
