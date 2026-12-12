@@ -11265,3 +11265,31 @@ No PR was merged or closed; no branch was deleted, rebased, retargeted or force-
 - Keep **All branches reviewed: NO** and preserve the final secondary all-PR/all-branch audit before any closure or branch deletion.
 
 No PR was merged or closed; no branch was deleted, rebased, retargeted or force-updated; no privileged runtime capability was enabled.
+
+
+## Execution update — 2026-12-12: Coding Review continuation — PR #67 Windows NTFS-only admission
+
+### Live inventory and repository-wide review status
+- Re-paginated GitHub branch search to terminal exhaustion: **100 + 100 + 4 + 0 = 204 records; 204 unique branch names; 0 duplicate names**. The current inventory is 204; the older 203/204-count snapshots elsewhere in this tracker are superseded by this live census.
+- The existing branch-review register contains 204 unique registered names at the latest recorded reconciliation. This pass updates the existing `security/windows-ntfs-allowlist` entry in place; no duplicate branch row is added. A fresh full row-by-row set reconciliation against the 204-name census was not completed in this pass and remains required.
+- **All branches reviewed: NO.** A complete inventory is not complete current-head review. Unique-diff/source review, ordered-parent/unique-commit/resolved-tree audit, applicable exact-head CI, PR discussion/thread disposition and independent security review remain incomplete for branches across the repository.
+
+### PR #67 — current exact-head scoped review
+- PR #67 is still open/draft and GitHub reports `mergeable=false`; branch `security/windows-ntfs-allowlist`; live head **`7efebe853b3d95b079bf8464cf6d5123d3d8d1de`**; declared base branch `security/windows-file-id-info` and stored base SHA `f79c1c381ce0ac2657373b0ad7927c103bd885be`.
+- Re-fetched all four changed paths and reviewed the complete PR delta. The Rust source blob remains `393c42c526ac80dce950d10e0937da8b1698369c`; the final commit since the prior tracker note is documentation-only. Source call order remains: validate canonical volume-GUID root; preliminary path-based `GetDriveTypeW == DRIVE_FIXED`; open and retain volume-root handle; validate directory/reparse/handle identity; query filesystem name using `GetVolumeInformationByHandleW` on that same handle; allow only case-insensitive NTFS. API failure, empty/unterminated output, invalid UTF-16 and non-NTFS names fail closed.
+- Inherited FILE_ID_INFO sentinel validation remains present: all-zero and all-0xFF identifiers are rejected; no legacy 32-bit serial/64-bit file-index fallback is present. Tests cover the hosted runner's NTFS volume, pure NTFS/ReFS/FAT32/exFAT policy decisions and malformed UTF-16. This is not native evidence on real non-NTFS volumes.
+- **Scoped source result:** no new direct defect was confirmed in the NTFS helper/delta. The full admission sequence is **not wholly handle-bound**: `GetDriveTypeW` remains a preliminary path-based filter. Its exact security value and race relevance need independent threat-model disposition; it must not be represented as proof of filesystem identity or as handle-bound evidence.
+- PR #67 has **0 formal review submissions and 0 inline review threads**. Independent Windows SDK/FFI/security review remains absent.
+- Exact-head `pull_request` workflow lookup for `7efebe853b3d95b079bf8464cf6d5123d3d8d1de` returned **0 workflow runs**; combined commit status returned **0 contexts**. Exact-head Rust Core Tests and Contract Validation are **UNVERIFIED**. Historical runs on earlier SHAs are not attributed to this head.
+
+### Live-parent / secondary-volume integration reconciliation
+- Live PR #66 head is `8b2a8d82c98f42cc556df4693f700273e598ed4c`; PR #67's declared base SHA remains the older `f79c1c381ce0ac2657373b0ad7927c103bd885be`. GitHub compare from PR #66's current branch to PR #67 reports **30 ahead / 19 behind**, diverged at `f79c1c381ce0ac2657373b0ad7927c103bd885be`; PR #66 and #67 both report non-mergeable. REST compare counts do not establish ordered-parent preservation, unique commit membership or resolved-tree correctness.
+- PR #70 remains a separate open/draft/non-mergeable branch at head `91e766685a25fc948af5303c9ab3437aab66a332`. Its description records a successful historical Windows VHDX/secondary-NTFS mountpoint test on an earlier code head, but current PR #70 source still uses path-based `GetVolumeInformationW` and does not prove integration of PR #67's retained-handle `GetVolumeInformationByHandleW` allowlist. The two are complementary changes, not an accepted combined tree.
+- A Git-enabled checkout is needed to audit unique commits, ordered parents, object integrity and the resolved tree before any rebase/cherry-pick/merge. The available GitHub REST comparison is insufficient. No ancestry operation was attempted.
+
+### Disposition and next task
+- Keep PR #67 open/draft, NTFS-only and fail-closed. Do not claim ReFS/FAT/exFAT support, native secondary-volume integration, production readiness or independent approval.
+- Next task: perform a Git-enabled reconciliation/design review for PRs #66/#67/#70; preserve the FILE_ID_INFO sentinel guard and handle-bound NTFS allowlist while integrating the real secondary-volume fixture, then run exact-head Windows/Linux/macOS Rust tests and Contract Validation. Separately decide, through independent threat-model review, whether the preliminary path-based fixed-volume check is necessary or should be replaced with a documented handle-bound local-volume classification.
+- Continue the 204-branch Coding Review backlog and refresh the full name-set reconciliation. **All branches reviewed: NO.** Keep the final secondary all-PR/all-branch audit scheduled after implementation completion.
+
+No PR was merged or closed; no branch was deleted, rebased, retargeted or force-updated; no privileged runtime capability was enabled.
