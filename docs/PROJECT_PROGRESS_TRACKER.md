@@ -12082,7 +12082,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `fix/v21-raw-json-parser-integration` | `5c845fee6b01e44d8901d38d62c7fb7f30bb454e` | [196](https://github.com/Veeresh-11/Loco-Agent/pull/196) | Reviewed source head 2e59; no direct parser defect; current-head CI absent; 38 ahead/9 behind stale #195 base; non-mergeable; independent review pending |
 | `fix/windows-ffi-abi-push-trigger` | `8b63cb4a6f09c70bd6845ee9b0a624fc1389fad7` | [191](https://github.com/Veeresh-11/Loco-Agent/pull/191) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `hardening-path-boundary-tests` | `238999e998ceb818b9457a4ac6d2d54d541dd482` | [8](https://github.com/Veeresh-11/Loco-Agent/pull/8) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `impl/authority-approval-protocol-v21` | `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` | [151](https://github.com/Veeresh-11/Loco-Agent/pull/151) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `impl/authority-approval-protocol-v21` | `48ba39bca06a820b39a3a19f09d71d217c29e85e` | [151](https://github.com/Veeresh-11/Loco-Agent/pull/151) | Reviewed source head 17a34; Rust/TS/Contract exact-head CI passed; raw duplicate-key parser missing on this component; safer revoke ordering in #194; fail-stop contract in #195; independent review pending |
 | `impl/authority-approval-protocol-v21-rebased` | `290ca4b136727381563169657f9823212468d530` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `impl/authority-approval-registration-binding` | `387ea67fc6bae0d8352e566890f0b7b195c6dbcf` | [150](https://github.com/Veeresh-11/Loco-Agent/pull/150) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `impl/authority-protocol-v2-dtos` | `805c4fb3cbacfd8f79da87faa06c06342ff3a269` | [133](https://github.com/Veeresh-11/Loco-Agent/pull/133) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12413,3 +12413,22 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Review the earlier protocol v2.1 authority implementation/base branch and its production-integration gap, then reconcile PR #178/#192/#196 parser semantics with the current authority integration. Keep all related PRs open/draft until the full Git-enabled ordered-parent and resolved-tree audit. All branches reviewed: NO.
+
+## Continuation — PR #151 protocol v2.1 authority integration review — 2026-12-12
+
+### Review executed
+- Reviewed PR #151 at exact source head 17a34db9cf961337f7c7a59a3aed9c637ea9aa6e, all seven changed paths, v2.1 DTOs/dispatcher, issue/consume handler, Rust integration tests and TypeScript client/tests.
+- Confirmed v2.1 is opt-in; default client stays v2.0; strict DTOs reject unknown fields and caller-supplied snapshot metadata; Rust derives capture scope from full action and rejects RunCommand; client validates response envelope/correlation and negotiated shutdown version.
+- No direct new blocking defect found in the scoped feature code. Binding verification is not human approval or execution authority.
+- Integration blocker: the dispatcher parses raw frames to serde_json::Value before DTO construction; duplicate keys can be erased. PR #196 adds bounded pre-Value parsing but current head lacks exact-head CI and is non-mergeable against stale PR #195.
+- Lifecycle ordering in PR #151 removes registry entry before challenge deletion; PR #194 changes to challenge deletion first and retains adapter if storage fails. Preserve the successor behavior.
+- The fail-stop semantics finding is now explicitly documented/tested in PR #195. This remains an availability tradeoff; client must not replay failed requests.
+- Exact-head Rust Core Tests #45849013440, TypeScript CI #45849013451 and Contract Validation #45849013673 passed. Declared base compare 15 ahead/0 behind. One prior author-associated COMMENT; no independent review.
+- Posted formal scoped COMMENT review #6311645008 and updated protocol design document (commit 48ba39bca06a820b39a3a19f09d71d217c29e85e).
+
+### Disposition
+- PR #151 remains open/draft as a base/component candidate. Do not merge standalone; final integration must preserve #194 revocation ordering, #195 fail-stop policy, #196 parser and #201 freshness ordering.
+- All branches reviewed: NO. Live branch register contains 204 unique names; full exact-head review and independent acceptance are incomplete.
+
+### Next task
+- Review the parent registration-binding branch/PR #150 and its inherited stale-handle and revocation semantics. Compare its exact current diff with PR #151/#194, inspect CI and ancestry, and update the tracker. Do not merge/close/delete branches until the full secondary audit. All branches reviewed: NO.
