@@ -342,3 +342,13 @@ Acceptance remains blocked:
 - No exact-current-head Rust Core Tests or Contract Validation runs were returned. Independent macOS-native review and APFS firmlink/nested-mount evidence are also outstanding.
 
 Keep PR #68 draft/open. Do not rebase, retarget, merge or cherry-pick without a Git-enabled resolved-tree audit that preserves all current Windows fixes and addresses F-10. No atomic snapshot or privileged authority is implied.
+
+
+## PR #68 exact-current-head review refresh — 2026-12-12
+
+- Current reviewed source head before this review note: `4a88e99e2312fcddcd0fad32fb9d3090dca96263`. The isolated macOS change still uses `fstatfs` on the retained root descriptor and admits only APFS; no new direct defect was found in that narrow hunk.
+- Critical F-10 is still open: the symlink-swap stress test does not move an already-open intermediate directory outside the workspace on the same volume. A deterministic pause-after-open/rename-out/resume regression and race-resistant confinement guarantee remain required. Keep security-sensitive macOS capture unavailable until proven or explicitly disabled.
+- Compared inherited Windows source: PR #68 still has path-based `GetVolumeInformationW` and lacks the live PR #67 handle-bound `GetVolumeInformationByHandleW` and FILE_ID_INFO sentinel guard. These must be preserved in any future resolved tree.
+- Exact-head Rust Core Tests / Contract Validation and combined status contexts were not found. PR #67 -> #68 compare is 15 ahead / 27 behind, diverged at `468a248f26b3a4c8c989739caa570db1ba7bf285`; PR #68 remains open/draft/non-mergeable. Git-enabled ancestry/resolved-tree audit and independent macOS review remain outstanding.
+
+**Disposition:** scoped APFS admission review refreshed; overall acceptance remains blocked by F-10, inherited Windows hardening, exact-head CI, ancestry and independent review. No history or PR state changed.
