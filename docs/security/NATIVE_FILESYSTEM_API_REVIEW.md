@@ -300,3 +300,9 @@ The hosted-runner labels remain moving targets. These records improve reproducib
 - Formal PR #72 reviews: 0; inline review threads: 0; independent Linux-native review absent. Keep draft/open.
 
 **Disposition:** APFS and VHDX teardown gaps are source-remediated; do not call the task fully accepted until exact-head Ubuntu/macOS/Windows and Contract Validation runs pass and logs show successful cleanup. Parent resolved-tree audit and independent Linux-native review remain blockers.
+
+
+### APFS plist schema fail-closed hardening — 2026-12-12
+- Follow-up workflow commit `7483c62d8743651c584f3e25084c94e401c2d63f` hardens the inline `hdiutil info -plist` parser: the root must be a dictionary with an `images` list; every image entry must be a dictionary with a non-empty backing-image path; a matching image must contain a valid `system-entities` list; each entity must be a dictionary; and any supplied `dev-entry` must be a non-empty string. Missing/malformed plist structure or device identity exits nonzero and preserves the sparse image instead of interpreting an absent field as “detached”.
+- Re-fetched Rust Core Tests workflow blob `e0d2ff01d9606f04e7514579eb4bdbdd0a876ff5`; the strict APFS schema checks, all-device detach, post-detach attachment re-query, independent mountpoint check, Windows `Get-DiskImage -ImagePath` classifier/final recheck, and Linux bind/ext4 fixtures remain present.
+- Exact-head Rust Core Tests and Contract Validation lookups at implementation commit `7483c62...` returned zero PR runs, zero push runs and zero combined status contexts. Runtime plist schema and Windows Storage cmdlet behavior remain unverified. This is static source evidence only.
