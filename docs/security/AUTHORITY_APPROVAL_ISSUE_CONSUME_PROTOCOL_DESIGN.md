@@ -104,3 +104,20 @@ Never log paths, contents, challenge IDs, handles or raw storage errors. Do not 
 7. Keep privileged operations disabled and obtain independent security review.
 
 **Acceptance criterion:** a 2.1 client can issue and consume a short-lived, single-use binding challenge tied to an exact action and fresh Rust-owned capture; revocation/restart invalidates it; no human-approval claim or privileged operation is enabled.
+
+
+## PR #151 exact-current-head protocol v2.1 integration review — 2026-12-12
+
+Reviewed PR #151 at exact head 17a34db9cf961337f7c7a59a3aed9c637ea9aa6e, all seven changed paths: v2.1 DTOs, shared authority dispatcher, handler, library exports, Rust subprocess tests and TypeScript client/tests.
+
+- Protocol 2.1 is opt-in; default TypeScript client remains 2.0. The v2.1 hello advertises supported versions and requires the v2.1 challenge capability. Strict DTOs reject unknown fields and caller-supplied snapshot metadata.
+- Issue/consume accepts the complete action and bounded TTL, derives capture path/limit in Rust, rejects RunCommand, captures through the process-local registry, and calls the Rust-owned ApprovalStore. Client validates protocol version, exact response keys, correlation and challenge fields; graceful shutdown uses negotiated version.
+- No direct new blocking defect was confirmed in the scoped feature code. bindingVerified remains a binding result only; no human authentication, trusted display, write, patch or command authority is implemented.
+- Integration blocker: inbound frames are materialized into serde_json::Value before DTO validation, so duplicate raw JSON object keys can be lost. PR #196 adds a pre-Value raw-frame parser with member/array budgets, but its current head lacks exact-head CI and is diverged/non-mergeable against stale PR #195. Do not accept the stack until the parser is integrated and validated on the final resolved tree.
+- Lifecycle improvement: PR #151 removes the registry adapter before deleting registration-bound challenges. If store invalidation fails, the adapter is already gone and stale challenge rows remain (no direct bypass demonstrated because the old handle is no longer resolvable). PR #194 reverses this ordering and retains the adapter on storage failure; PR #200/#201 carry that safer behavior. Preserve it in the final tree.
+- The earlier malformed/unknown request termination issue is now explicitly documented as v2.1 fail-stop policy in PR #195 with subprocess tests. This is an availability tradeoff; the client must reject pending work, clear capabilities and never replay.
+- Exact-head Rust Core Tests #45849013440, TypeScript CI #45849013451 and Contract Validation #45849013673 passed.
+- Declared-base compare is 15 ahead / 0 behind, merge base equals declared base. One prior author-associated COMMENT exists; no independent security approval or inline review thread is recorded.
+- Formal scoped COMMENT review: https://github.com/Veeresh-11/Loco-Agent/pull/151#pullrequestreview-6311645008.
+
+**Disposition:** keep PR #151 draft/open as a component/base candidate; do not merge standalone. Final stack must preserve PR #194's challenge-before-adapter revoke ordering, PR #195's explicit fail-stop contract, PR #196's bounded raw-frame parser and PR #201's post-lock freshness fix. Require exact-head CI on the reconciled resolved tree, independent Rust/protocol/native security review and Git-enabled ordered-parent/unique-commit audit.
