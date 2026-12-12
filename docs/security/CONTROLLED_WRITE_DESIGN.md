@@ -63,3 +63,25 @@ Re-reviewed branch `ci/vsix-package-boundary` at current head `f3fc75342967c9aca
 Exact code-head Authority Native Artifact Builds [#45848679359](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45848679359) passed all four native build/stage/upload jobs, VSIX packaging, archive membership/negative assertions, and UUID resolution/execution. The current branch successor is documentation-only. No additional defect was confirmed in this scoped package-boundary delta.
 
 **Integration blocker remains:** current PR #153 head `6a21c60e367ad0951fed6fcea1fadf324a7ad8d2` versus this PR head is 12 ahead / 1 behind, diverged at merge base `33ca68877f087fded146f814c33dc56ded80a550`. This stack does not inherit the current YAML-aware action-pin validator from PR #145. Reconcile the dependency stack in a git-enabled checkout and rerun exact-head CI before integration. Independent package/dependency review, #155 dependency remediation, trusted-main provenance verification, signing and release acceptance remain separate gates.
+
+
+## PR #154 exact-current-head package-boundary review refresh — 2026-12-12
+
+### Current implementation and test evidence
+- Re-fetched PR #154 at docs-inclusive head `e55f4ccb47b6d9ec08816f28d8f455fd6ee8a19c`. Compared with source head `dcb4993530424ee4c828cde7fd6bcf49eaa59643`, the two-commit successor changes only this security document; workflow, `.vscodeignore` and package manifest are source-identical.
+- The package boundary positively asserts the four native executable paths, compiled `extension/out/extension.js`, extension package metadata and `uuid/package.json`; it unpacks the VSIX, resolves `uuid` from the extension root, and executes v4/validate/version smoke assertions. The current package manifest declares `uuid` as its only production dependency.
+- Root-scoped exclusions preserve runtime dependency paths while excluding repository-owned `src/**`, `core/**`, build/test/config files. The negative archive matcher checks known source/test/map/build-config patterns.
+- Exact source-head Authority Native Artifact Builds run **#45848679359** passed validator, all four native builds/uploads, VSIX packaging, executable membership checks, runtime entrypoint/manifest checks, UUID resolution/execution, negative archive assertions and VSIX upload. Trusted-main attestation was skipped on the PR event. No exact workflow run/status exists for current docs-only head `e55f4cc...`.
+
+### Blocking trigger and validator gaps
+- The workflow's `pull_request` and main-push `paths` still include only `core/loco-core/**` and the workflow file. They omit `.vscodeignore`, `package.json`, `package-lock.json`, `src/**`, `resources/**`, `tsconfig*.json` and other VSIX inputs. A change to the package manifest, lockfile, ignore rules or extension sources can therefore bypass the package-boundary validation. Carry forward the expanded path set from current #145/#187.
+- The `validate-action-pins` job still uses a line-oriented Python regex rather than YAML parsing; quoted mapping keys and flow-style mappings can evade its scan. Current #145/#187 use the Ruby YAML-aware recursive validator with regression fixtures. This PR branch does not inherit that correction.
+- The workflow validates the currently declared `uuid` runtime dependency but does not enforce a complete archive allowlist or explicitly reject absolute/parent-traversal archive names, duplicate paths or symlink entries. The unpacked runtime smoke test is valuable but does not cover those archive-shape cases. Add explicit path normalization/type checks if this package boundary is used as a security control.
+- The workflow's package checks are PR-controlled and are not an independent enforcement boundary. Pinned action refs do not audit action source/transitive dependencies. The separate #155 dependency audit/remediation, independent package review and trusted-main provenance verification remain required.
+
+### Stack ancestry
+- Current PR #153 head is `70a6117717e7d34839c3d9691af6c375963870ec`; PR #154 is 13 ahead / 4 behind, diverged at old base `33ca68877f087fded146f814c33dc56ded80a550`. The PR #153 current head has advanced beyond the declared base.
+- This branch does not inherit the current YAML-aware validator/path-filter changes from #145/#187. The newer #187 stack has compiler pin, Cargo.lock/locked build, YAML parser and expanded filters, but is itself ancestry-diverged and lacks exact-head CI. Do not assume these separate branches are integrated into #154.
+- PR #154 remains open/draft and mergeable=false. Existing reviews are author-associated; no independent package/security approval exists.
+
+**Disposition:** the source-level package checks are materially stronger and the source-head run passed, but PR #154 is not merge-ready. Fix package-input path filters and YAML validator, add archive path/type checks, reconcile the stack in a Git-enabled checkout, rerun exact-head CI, and complete #155 dependency remediation plus independent package/security review. Keep open/draft; no trusted release or runtime authorization is implied.
