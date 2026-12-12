@@ -13012,3 +13012,42 @@ Final recheck of current docs-only head `aa2095bca656d7c26e1c4968f4005d496ecd9c6
 - Next coding-review backlog item after PR #157: refresh the live exact SHA and review the next pending branch/PR in the canonical Coding Review register; do not skip the existing order or infer review status from CI.
 - Final secondary audit remains after roadmap orders 0–9 and must reconcile all 200 live branches and 200 PR records, exact SHAs, unique changes, ancestry/resolved trees, exact-head checks, review threads and independent approvals before any cleanup.
 - **All branches reviewed: NO.**
+
+
+### Dependency remediation coding-review continuation — PRs #158–#162 — 2026-12-12
+
+**PR #158 — remove unused uuid direct dependency**
+- Reviewed exact head `62c46a0fab38dc40affc0eacff0040fda3bac835`; workflow + package manifest only.
+- Candidate workflow passed Node 20 and Node 22 lock regeneration, install, compile, Jest, lint and VSIX packaging. The audit-report step ran only on Node 20.
+- Standard TypeScript CI and npm Dependency Security Audit failed at `npm ci` on both Node versions because the committed lockfile remained stale; later compile/test steps were skipped.
+- The workflow's audit renderer defaults missing vulnerability metadata to empty counts and interpolates untrusted package/range/fix values into Markdown without escaping. Candidate lockfile is artifact-only and not committed.
+- Parent #156 is stale: #158 is 3 ahead / 1 behind declared base at merge base `29f6d2a62608f9b57a15b97ba5f0e9fd8850f07c`; live #156 head `fb15df21fe0712ee3a81a023a306822b42614cd4`. Review comment [#7650812990](https://github.com/Veeresh-11/Loco-Agent/pull/158#issuecomment-7650812990). Keep draft; no merge.
+
+**PR #159 — Azure MSAL transitive UUID remediation**
+- Reviewed exact head `3350ef8c336efa11a37e81a21c65d3c141bb6f0d`; lockfile + candidate workflow.
+- Committed lockfile records Azure Identity 4.13.1, MSAL Node 5.6.0 and no uuid package paths; selected MSAL Node requires Node >=20. Exact-head TypeScript CI, lockfile reconciliation, npm audit reporting, uuid validation and Azure MSAL candidate workflows all passed.
+- Gap: workflow prints the remaining uuid package paths but does not assert the list is empty. Its simple numeric version comparator is not a full SemVer validator. Audit renderer still has false-zero and Markdown-injection weaknesses; artifact has expired, so full advisory paths unavailable.
+- Child branch is 7 ahead / 0 behind its declared #158 parent (fast-forward). Review comment [#7650819205](https://github.com/Veeresh-11/Loco-Agent/pull/159#issuecomment-7650819205). Keep draft pending explicit no-uuid assertion, audit renderer fix, advisory review and parent stack acceptance.
+
+**PR #160 — semver-safe audit remediation candidate**
+- Reviewed exact head `61493bd36f945a7992979ffafc5862b606cd05fd`; workflow-only change.
+- Candidate workflow passed lockfile generation, temporary Azure Identity override to 4.14.1/MSAL 7.x, npm ci, Handlebars 4.7.10 assertion, compile/test/lint/package on Node 20/22, report generation and artifact upload.
+- The candidate is ephemeral: branch lockfile still records Azure Identity 4.13.1 / MSAL Node 5.6.0. Run artifact has expired, so the 4.14.1/MSAL 7.x candidate and advisory paths cannot be independently inspected. No complete uuid-absence assertion. Audit renderer has the same false-zero/Markdown interpolation weaknesses.
+- Child branch is 4 ahead / 0 behind #159. Review comment [#7650824978](https://github.com/Veeresh-11/Loco-Agent/pull/160#issuecomment-7650824978). Keep draft; no dependency promotion.
+
+**PR #161 — TypeScript-ESLint v7 alternative**
+- Reviewed current exact head `b8e20a498e04135be3f0bc08cab76258ee90130b` (review document in the branch referenced an older head).
+- Candidate workflow passed Node 20/22 compile/test/lint/package, but standard TypeScript CI and npm audit failed at npm ci because generated candidate lockfile is not committed. Candidate artifact has expired.
+- The Node-engine and ESLint peer assertions use substring checks rather than SemVer evaluation. Audit renderer has false-zero and unescaped Markdown findings. The branch's own review records 28 package records (0 critical, 17 high, 10 moderate, 1 low), and both direct TypeScript-ESLint packages remain in an affected advisory range; v7 is not the accepted remediation candidate.
+- Child branch is 3 ahead / 0 behind #159. Review comment [#7650828494](https://github.com/Veeresh-11/Loco-Agent/pull/161#issuecomment-7650828494). Keep open/draft pending final alternative classification; do not integrate both v7 and v8.
+
+**PR #162 — TypeScript-ESLint v8 alternative**
+- Reviewed exact head `198645acb8639362c28032387044ff9ace5b930b`; package.json and package-lock are committed with parser/plugin 8.74.0.
+- Lockfile confirms Node engine `^18.18.0 || ^20.9.0 || >=21.1.0`, ESLint peer `^8.57.0 || ^9.0.0 || ^10.0.0`, TypeScript `>=4.8.4 <6.1.0`, and locked ESLint 8.57.1. The lockfile contains no uuid package path.
+- Exact-head v8 candidate, TypeScript CI, npm audit workflow, lockfile reconciliation, Azure MSAL and uuid-removal checks all passed. Candidate matrix passed compile/Jest/lint/package on Node 20 and 22. Audit workflow success means report generation succeeded; it is not proof of zero advisories. Artifact has expired.
+- The audit renderer still defaults missing metadata to zero and inserts unescaped report fields into Markdown. Metadata assertions use substring checks rather than semver evaluation.
+- Child branch is 7 ahead / 0 behind #159. Review comment [#7650833908](https://github.com/Veeresh-11/Loco-Agent/pull/162#issuecomment-7650833908). This is the strongest reviewed TypeScript-ESLint candidate among #161/#162 because the lockfile is committed and standard CI passes, but keep draft pending report hardening, complete advisory review and independent supply-chain approval. Do not merge both alternatives.
+
+**Next coding-review item:** PR #163 / `security/semver-safe-transitive-audit-remediation` at live head `c14f500eef2c05d62ea975a010c9ff05d87214f1`. Review the actual candidate workflow, lockfile behavior, npm audit result, parent #162 ancestry and whether the workflow's candidate state is retained/committed. Do not accept artifact-only changes without exact lockfile and advisory inspection.
+
+**Branch review status:** the live census remains 200 branches / 200 unique names and 200 PR records (180 open, 20 closed; 12 merged, 8 closed unmerged). The historical Coding Review register has 204 rows and requires four stale/removed-name reconciliations. **All branches reviewed: NO.** Reviews above are scoped exact-head reviews, not independent security approvals. No merges, PR closures or branch deletions were performed.
