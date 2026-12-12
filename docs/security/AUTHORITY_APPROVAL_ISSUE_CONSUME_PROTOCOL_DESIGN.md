@@ -577,3 +577,21 @@ Reviewed PR #202 / \`test/v21-lifecycle-recovery-acceptance\` at exact head \`f5
 - PR #202 remains open/draft and non-mergeable against its stale base. Compare with live PR #201 is diverged (8 ahead / 4 behind at `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`). This test commit does not reconcile branch ancestry or grant security approval.
 
 **Disposition:** real-process regression added; pending exact-head Rust/Contract/TypeScript CI and code review. Keep PR #202 open/draft. No production code or privileged capability changed.
+
+
+## PR #202 process-restart regression review — 2026-12-12
+
+Reviewed commit `1b407858f66cebac8378a72de9c504b30b96d1e0` and the real Rust subprocess test in `core/loco-core/tests/sidecar_stdio.rs`.
+
+- Positive coverage: Process A registers the workspace and creates a registration-bound challenge; EOF closes the first process; Process B registers the same root, receives a distinct handle, rejects the old handle with `WORKSPACE_NOT_FOUND`, captures using the new handle, and shuts down.
+- The test exercises two real `CARGO_BIN_EXE_loco-authority` processes rather than a fake TypeScript child, so it closes the previously recorded server-registry coverage gap.
+- Review limitation: each stdout exchange uses blocking `read_line` and each child uses unbounded `wait_with_output`. A regression that stops responding or fails to exit can hang the test job rather than fail within a bounded timeout. Add a bounded wait/read strategy with guaranteed child cleanup (including the second child on assertion failure) before considering this test robust for CI.
+- The test asserts that process B's new handle differs from process A's handle. This is useful to prove a fresh handle was minted, while the decisive authorization assertion remains rejection of the old handle. Keep the old-handle rejection check independent of opaque-handle uniqueness assumptions.
+- The challenge-issue request is accepted on process A, but the test does not attempt to consume the old challenge on process B. This is acceptable for proving process-local workspace handle invalidation; challenge replay/epoch rejection remains a separate lifecycle acceptance test.
+- The helper creates the temporary directory under the current working directory. Keep filesystem runner assumptions explicit; verify all supported runner platforms can create and clean this location.
+- Exact-head GitHub Actions lookup for PR head `9ee47e7e2c968fb2a0fbf3040d2fb2c4cd9eb6f4` returned zero workflow runs and zero commit status contexts. Prior green workflow runs are for `f59b55c6284faf57ad16173915442874060cdc4c`, not this test commit, and are not transferable.
+- Current workflow files have pull-request path filters that include the changed Rust test and TypeScript test paths. However, the Actions run lookup still reports no current-head runs; do not infer success or assume a trigger was delivered.
+- PR #202 is still draft/open/non-mergeable; current parent #201 head is `c1280d0a7069a048d99230808762083a7d7418dd`. The PR compare remains 10 ahead / 5 behind and diverged from its declared base. A Git-enabled ordered-commit and resolved-tree audit is still required.
+- No production code changed, and no privileged action was enabled.
+
+**Disposition:** test intent and process-local boundary are sound at source-review level; add bounded process/read cleanup, obtain exact-head TypeScript/Rust/Contract CI, then request independent protocol/security review and reconcile ordered ancestry. Keep PR #202 draft/open. No merge or branch deletion.
