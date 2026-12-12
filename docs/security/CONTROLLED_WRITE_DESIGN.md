@@ -163,3 +163,13 @@ At PR #187 head `57e7c982fb6f7a192318cb84c3bee8d064cb2217`, exact-head Contract 
 - The branch remains based on old PR #145 head `bc774e6ccbc6bb9861e922486feb72972d80af18`; current PR #145 head is `1a750e3ed0eaa1c94a6914cc6d4e9949c7b8c2b6`. Reconcile ordered ancestry/resolved tree before integration. Compiler pin, lockfile and `cargo build --locked` remain present; no trusted-main attestation was exercised by a PR run.
 
 **Disposition:** path-filter source correction committed; CI verification pending. Keep PR #187 open/draft and not merge-ready until exact-head Contract Validation, Rust Core Tests, four native builds, VSIX package checks, ancestry reconciliation and independent security review are complete.
+
+## PR #187 current workflow trigger correction — 2026-12-12
+
+- Follow-up source commit `0078021f92ea24ff2a3748a7e20fa68207909775` expands both pull_request and main-push path filters in `.github/workflows/authority-native-artifact-builds.yml` to include nested Cargo manifests/lockfiles, Rust toolchain and `.cargo` configuration, extension `src/**` and `resources/**`, package manifests/lockfile, `.vscodeignore`, TypeScript configs, README/changelog/licenses and the workflow itself. The docs-inclusive branch head is now `1f3e835ae1fd55683fe7b43db86c30ab73b7b737`.
+- This resolves the previously recorded native/VSIX trigger-coverage gap for the artifact workflow. The validator, 15 full-SHA external action refs, `persist-credentials:false`, Rust 1.100.0, v4 Cargo.lock and `cargo build --locked` remain unchanged.
+- Exact-head workflow lookup for source commit `0078021...` returned no runs and combined status is empty; no current-head pass is claimed. Historical Contract/Rust/Native runs #47784625851/#47784625760/#47784625759 apply to older source heads only.
+- The separate `.github/workflows/rust-core-tests.yml` in this branch still uses mutable `actions/checkout@v4` and `dtolnay/rust-toolchain@stable`, default credential persistence, and Cargo commands without `--locked`. PR #199 carries the corresponding hardened Rust test workflow and should be reconciled as part of the stack rather than treating the artifact workflow fix as complete CI hardening.
+- Current PR #145 head is `1a750e3ed0eaa1c94a6914cc6d4e9949c7b8c2b6`; PR #187 compares 14 ahead / 6 behind, diverged at `bc774e6ccbc6bb9861e922486feb72972d80af18`, and remains mergeable=false. Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation is still required.
+
+**Disposition:** path-filter source correction is present, but exact-head CI is unavailable for the current source commit; Rust Core Tests supply-chain hardening and ancestry reconciliation remain outstanding. Keep PR #187 open/draft; do not merge or close it.
