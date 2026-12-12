@@ -53,3 +53,15 @@ Reviewed the complete two-file PR #115 delta at exact head `bb4b23e9f8f74e81eb1d
 - Existing review record is owner-authored COMMENTED only; no independent approval or inline threads. This scoped CI-matrix review found no new defect. It does not approve the underlying native filesystem security boundary.
 
 **Disposition:** completed and superseded by the merged nine-runner platform matrix. Keep branch retirement deferred until repository-wide secondary audit. Do not infer kernel 5.15 coverage or universal platform support from this run.
+
+
+## Branch `ci/ubuntu-version-matrix` current-head review — 2026-12-12
+
+- Exact branch head `5b981fd4cd91c636dc8a8720ed593b5e2b6671f6` is a documentation-only review commit adding the PR #115 matrix assessment. Its unique diff relative to merge base `bb4b23e9f8f74e81eb1d89fff7520f1ebc6c49ef` changes only this CI matrix document; the nine-runner workflow source is inherited unchanged.
+- The underlying PR #115 code head `bb4b23e9f8f74e81eb1d89fff7520f1ebc6c49ef` replaced `ubuntu-latest` with explicit `ubuntu-22.04`, `ubuntu-24.04`, and `ubuntu-26.04` while retaining Windows Server 2022/2025 and macOS 15/26 arm64/Intel. Exact PR #115 run **#45354964372** passed all nine matrix jobs and the configured native fixtures/cleanup.
+- Current branch head has no exact-head pull_request/push runs and no combined status contexts; this is expected for its documentation-only tip. The successful source-head run is evidence for the inherited workflow, not a run on this doc commit.
+- Compared with current `ci/native-filesystem-platform-matrix` head `e8397421558a389710fa4593987a04d3c61d1434`: 1 ahead / 4 behind, diverged at `bb4b23e9f8f74e81eb1d89fff7520f1ebc6c49ef`. The four commits on the matrix branch are the later integration/documentation updates; no unique runtime/workflow source remains on this branch.
+- The inherited workflow still has mutable checkout/toolchain tags, default checkout credential persistence, Cargo invocations without `--locked`, and incomplete main-push path coverage. Those are addressed in part by descendant PR #199, whose current-head Rust Core Tests and native artifact/VSIX workflows have passed; #199 remains unmerged and independent review is pending.
+- PR #115 was merged into `ci/native-filesystem-platform-matrix`; this branch is a historical review/documentation branch, not a separate active integration target. No independent security approval is recorded.
+
+**Disposition:** scoped branch review complete; no source-code defect in this documentation-only tip. Preserve for final secondary audit and do not merge/delete until branch retirement decisions. The nine-runner matrix does not itself certify all OS builds/filesystems or the underlying native filesystem security boundary.
