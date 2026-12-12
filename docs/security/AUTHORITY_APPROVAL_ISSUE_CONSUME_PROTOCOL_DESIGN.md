@@ -217,3 +217,20 @@ PR #195's declared parent dispatcher still parses raw frames directly into `serd
 - Review comment #7542 (current conversation comment ID recorded on PR #195); this is a scoped author-associated review, not independent approval.
 
 **Disposition:** Rust fail-stop tests and exact-head Rust/Contract CI are scoped-reviewed and green. PR #195 remains draft/open as a component branch pending integrated parser/lifecycle resolution and independent security review.
+
+
+## PR #195 exact-current-head fail-stop lifecycle review — 2026-12-12
+
+Reviewed PR #195 at live head 144def842ec0b6049d62fa86539b26fc97f3995f, both changed files, all eight v2.1 fail-stop subprocess tests and the current protocol lifecycle contract.
+
+- Tests cover unknown message type, malformed JSON, duplicate request ID, terminal shutdown with queued later frames, invalid UTF-8, blank frame, missing newline delimiter, and duplicate/unexpected hello. Assertions require process-fatal behavior without reflecting an untrusted request ID; shutdown emits its acknowledgement and ignores queued later input.
+- Cross-checking the v2.1 handler/session state confirms malformed DTO/framing/UTF-8/JSON, invalid session sequencing, duplicate IDs and unknown message types propagate as process-fatal errors. Valid request-scoped operational denials remain typed/recoverable errors. The client contract is fail-stop/no automatic replay; this PR itself changes no production handler or TypeScript client source.
+- No direct blocking defect was confirmed in the scoped test/documentation additions.
+- Coverage is not exhaustive: this PR's tests do not cover missing/invalid request IDs on a subsequent request, the one-pending-request caller lifecycle, or a real child restart followed by workspace re-registration/fresh capture. PR #202 adds some additional tests, but it is a separate child branch with a diverged base and cannot be treated as reconciled evidence here.
+- PR #195 alone does not provide raw-frame duplicate-key/member-budget parsing. That prerequisite is supplied by PR #196's parser integration, which currently has no exact-head CI and is non-mergeable against this stale parent.
+- Exact-current-head Rust Core Tests #48246446068 and Contract Validation #48246446015 passed. No TypeScript files changed; no TypeScript CI result is claimed.
+- Live PR head is 144def842ec0b6049d62fa86539b26fc97f3995f; the PR description's validation section still names older head d20bd3f39bb1624351735c09124cdabdfe0c97ab.
+- Compare against declared base: 13 ahead / 0 behind, merge base equals declared base. No independent formal review submissions or inline review threads existed before this review.
+- Formal scoped COMMENT review: https://github.com/Veeresh-11/Loco-Agent/pull/195#pullrequestreview-6311634196.
+
+**Disposition:** scoped fail-stop test/documentation review complete; keep PR #195 draft/open pending independent security review and reconciliation with strict parser child PR #196. Reconcile the child to this live parent and rerun Rust, Contract and TypeScript CI. No merge or branch cleanup before full ordered-parent/resolved-tree audit. No production approval or privileged capability is authorized.
