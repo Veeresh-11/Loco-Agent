@@ -12069,7 +12069,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `fix/macos-diagnostic-probe-record-bounds-v2` | `8e27b53a034ff23e897b294ff888eef5a9330894` | [175](https://github.com/Veeresh-11/Loco-Agent/pull/175) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/native-filesystem-fixture-cleanup` | `465d46fd62181de192d5d509a289fc0267aa8455` | [185](https://github.com/Veeresh-11/Loco-Agent/pull/185) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/native-filesystem-fixture-teardown-verification` | `ae6fc708e1053f46edf1f4ebbc2c5ec2a03fb7c1` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `fix/protocol-v21-fail-stop-contract` | `144def842ec0b6049d62fa86539b26fc97f3995f` | [195](https://github.com/Veeresh-11/Loco-Agent/pull/195) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `fix/protocol-v21-fail-stop-contract` | `a92fd33acc3d3a3aad95bfb320ab291624ecd2d6` | [195](https://github.com/Veeresh-11/Loco-Agent/pull/195) | Reviewed source head 144def; Rust/Contract exact-head CI passed; fail-stop tests scoped complete; missing invalid-ID/caller restart coverage; parser child #196 stale/non-mergeable; independent review pending |
 | `fix/retrieval-evaluation-dedup` | `301104e986ea1ac64e4c66d6de682b8af50b64a1` | [7](https://github.com/Veeresh-11/Loco-Agent/pull/7) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/rust-authority-duplicate-json-key-rejection` | `8216b84eccb2c7ab6682c70282fe1615fa556a65` | [178](https://github.com/Veeresh-11/Loco-Agent/pull/178) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/rust-authority-json-member-budgets` | `a1e653bb20f8cfdfa81bdfe53126450b5dc3c5ea` | [192](https://github.com/Veeresh-11/Loco-Agent/pull/192) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12372,3 +12372,22 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Review PR #195, the fail-stop lifecycle parent of PR #196. Recheck exact-current-head source/tests, request-ID/session behavior, pending-request rejection, restart/no-replay semantics, and current-head CI. Then reconcile #195/#196 with the parser stack and update the coding-review register. Do not merge/close/delete branches before secondary audit. All branches reviewed: NO.
+
+## Continuation — PR #195 fail-stop lifecycle review — 2026-12-12
+
+### Review executed
+- Reviewed PR #195 at live head 144def842ec0b6049d62fa86539b26fc97f3995f, both changed files, all eight v2.1 fail-stop subprocess tests and current protocol lifecycle contract.
+- Confirmed tests for unknown message type, malformed JSON, duplicate request ID, terminal shutdown/queued later frames, invalid UTF-8, blank frame, missing delimiter and duplicate hello. Valid request-scoped operational errors remain distinct from fail-stop session/parser errors.
+- No direct blocking defect found in the scoped tests/docs-only delta; no production handler/client code changed.
+- Remaining coverage gaps: missing/invalid request IDs on subsequent requests; caller-level one-pending-request failure/restart; real child restart followed by fresh workspace registration/capture. PR #202 adds some tests but remains a separate diverged child branch.
+- PR #195 itself does not implement raw-frame duplicate-key/member-budget parsing; PR #196 is the parser child but currently lacks exact-head CI and is non-mergeable against the stale parent.
+- Exact-head Rust Core Tests #48246446068 and Contract Validation #48246446015 passed. No TypeScript files changed.
+- PR description's validation head d20bd3 is stale; live source head is 144def. Declared-base compare is 13 ahead/0 behind. No prior formal review/inline threads.
+- Posted formal COMMENT review #6311634196 and updated the protocol design document (commit a92fd33acc3d3a3aad95bfb320ab291624ecd2d6).
+
+### Disposition
+- PR #195 remains open/draft pending independent security review and child parser-stack reconciliation.
+- All branches reviewed: NO. The branch register contains all 204 live branch names; review completion remains incomplete.
+
+### Next task
+- Review the strict parser's original component PRs #178 and #192 and reconcile their current live heads with PR #196. Inspect exact diffs, duplicate-key/resource-limit logic, parser limits, CI, ancestry and whether the integration branch retains their accepted semantics. Do not merge/close/delete branches before secondary audit. All branches reviewed: NO.
