@@ -65,3 +65,18 @@ The workflow correctly removes `npm ci`, uses read-only permissions, full-SHA-pi
 2. Reconcile `package.json` and `package-lock.json` root metadata without introducing unreviewed dependencies.
 3. Reconcile PR #155 with current PR #154 ancestry and rerun relevant package-boundary checks on the resolved tree.
 4. Triage the two critical and 21 high records through bounded semver-compatible candidates, then test each selected candidate on supported Node/package workflows and obtain independent review.
+
+
+## Report-integrity hardening and exact-head rerun — 2026-12-12
+
+The missing-schema false-zero condition identified above was fixed in workflow commit `1688d1fa5689f7939b843b3a5dad987a3b0fe085`:
+- The renderer now rejects non-object JSON, `report.error`, missing/non-object `metadata.vulnerabilities`, and missing/non-object `report.vulnerabilities`.
+- It validates that `metadata.vulnerabilities.total` is an integer equal to the number of package records.
+- It validates the captured npm audit exit code, permits exit code 1 for a valid report containing advisories, and rejects operational exit codes above 1.
+- The captured exit code is included in the step summary.
+
+A focused local Node check accepted the real 59-record report with audit exit code 1 and rejected an error-shaped registry response, a report missing vulnerability metadata, and an operational exit code of 2. This focused check is not a substitute for a committed automated unit test, but it exercises the new guards.
+
+Exact-head npm Dependency Security Audit run [#48951558385](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48951558385) on workflow-fix commit `1688d1f...` completed successfully. The job performed checkout, Node setup, audit report generation, and artifact upload; it still does not run `npm ci` or lifecycle scripts. Artifact ID `16607535584`, ZIP SHA-256 `02b24b6c3ab9f91262bec94e08287658cb06aa739d881cb147b2bc764781158c`; extracted JSON SHA-256 `ce9984c8d2d3d9f9a77c1f903e078046a91e95ad4c0dd339ee91ba95b6f6e85d`. The rerun report remains **59 records: 2 critical, 21 high, 35 moderate, 1 low** (7 direct / 52 transitive). The workflow now reports the findings without treating the audit's expected exit code 1 as a workflow failure.
+
+**Updated disposition:** the report-integrity finding is remediated in source and the exact-head reporting workflow passes. The dependency graph remains NOT ACCEPTED: the 2 critical and 21 high records remain; the manifest/lock root mismatch and PR #155/#154 ancestry divergence remain. Independent supply-chain review is still absent. Keep PR #155 open/draft and do not treat the successful report workflow as dependency remediation or release acceptance.
