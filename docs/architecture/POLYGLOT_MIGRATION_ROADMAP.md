@@ -159,3 +159,20 @@ For each milestone, record:
 - Security threats addressed and remaining risks.
 - Manual checks still pending.
 - Rollback steps.
+
+
+## Approval trust-boundary decision gate — 2026-11-24
+
+See [Approval Trust Boundary](../security/APPROVAL_TRUST_BOUNDARY.md). The existing digest challenge and SQLite replay store are prototypes, not authenticated human approval. Rust must own challenge generation, assertion verification, freshness checks, and atomic consumption. TypeScript is presentation/transport only; Python remains proposal-only.
+
+Do not select or ship a generic signing key as proof of user intent. Platform authenticator selection must first establish the same-user attacker model, OS-owned user-presence prompt, application binding, enrollment/recovery/revocation, and fail-closed behavior independently for Windows, macOS, and Linux. Rust-owned time must replace caller-supplied production timestamps; rollback across machine restart remains a residual risk until a platform-backed source is selected.
+
+Implementation is gated on the ADR's exit criteria. In particular, no production privileged write or command execution may rely on the current unsigned challenge DTO.
+
+
+## Approval trust-boundary review refresh — 2026-12-11
+
+- PR #81's trust-boundary ADR is documentation-only and remains proposed; it selects no authenticator and implements no production approval capability. Rust must own challenge/time/assertion verification/consumption; TypeScript remains presentation/transport and Python/provider output remains untrusted.
+- The ADR now explicitly includes trusted transaction-display integrity: an authenticator assertion over a digest does not prove the user saw that exact action. A reviewed integrity-protected display or a narrower attacker model is required; otherwise privileged operations fail closed.
+- PR #81 exact head `10102fa6bca5eedd92839f098e921dadd57ab210` has GitGuardian #145588311218 success and no runtime CI (docs-only). Its declared PR #80 base is stale; live PR #80 head `4d3593f40fa68dd15782126687ee7cbec579b546`, compare 6 ahead / 2 behind, diverged. PR #80 also does not include the latest PR #79 challenge-ID validator and retains the `is_consumed()` bypass finding.
+- Formal review comment #6301741677. Keep the approval feature prototype-only until dependency reconciliation, independent platform authenticator/trusted-display review, trusted time, protected replay state and end-to-end write coupling are complete.

@@ -351,6 +351,28 @@ These results establish hosted-runner coverage for the specific NTFS, APFS, Linu
 
 ## Follow-up update — 2026-11-23: macOS firmlink boundary test
 
-PR #73 adds a macOS-native test for the hosted runner's `/Users` firmlink into the APFS Data volume. The first run showed `/` and the runner's home directory share the same `st_dev`, and `fstat` on the opened `/Users` handle did not expose the firmlink flag. The adapter now inspects the parent directory's entries with `getattrlistbulk`, requesting `ATTR_CMN_NAME` and `ATTR_CMN_FLAGS`, and rejects a child entry carrying Apple's `SF_FIRMLINK` bit before opening it. The test uses a test-only adapter rooted at `/` to require capture through a discovered firmlink entry to fail closed.
+## Correction — PR #73 firmlink status
 
-The test-only root construction does not change production root admission: the adapter's public constructor still rejects `/` as a workspace root. This exercises the host's actual firmlink directory-entry metadata; exact-head macOS CI must confirm that `getattrlistbulk` returns the expected `SF_FIRMLINK` flag and that capture rejects the entry. It does not establish behavior for every firmlink, OS release, or APFS volume arrangement.
+PR #73 is diagnostic/research-only, not an implemented firmlink enforcement control. Its current adapter source has no `getattrlistbulk` call, no `SF_FIRMLINK` check and no firmlink-specific rejection test. The workflow only prints `ls -ldO` and `/usr/share/firmlinks`; it does not assert a firmlink signal or test capture rejection. Prior hosted-runner observations reported `ATTR_CMN_FLAGS=0x00100000`, not `SF_FIRMLINK=0x00800000`. Do not reinterpret `SF_NOUNLINK`, `sunlnk` or pathname maps as authorization evidence. Issue #74 remains open pending a documented supported signal or an explicit unsupported/fail-closed policy and deterministic native acceptance test.
+
+PR #76's `f_fsid` observations and PR #77's handle-derived volume check establish only the tested cross-volume System/Data boundary; they do not prove same-volume firmlink detection. Keep the broader firmlink claim unresolved.
+
+
+## Follow-up update — 2026-11-24: approval-store concurrency and trust boundary
+
+PR #79 exact head `659b6c07e2331454a46a74576b48ac3993d95975` passed Rust Core Tests on Ubuntu, Windows, and macOS, Contract Validation, and GitGuardian. It rejects malformed challenge digests and values outside SQLite's signed integer range.
+
+PR #80 exact head `a2cad679a5f9e8402c81c5848ff92450c5f19aa7` passed Rust Core Tests on Ubuntu, Windows, and macOS, Contract Validation, and GitGuardian. It configures a bounded SQLite busy timeout, begins consumption with an IMMEDIATE transaction, and adds a two-connection race test requiring exactly one successful consumer.
+
+PR #81 (this documentation change) records the next trust-boundary gate. Current challenge data is not signed or authenticated; timestamps are caller supplied in the prototype; local SQLite ACL/tamper protection and target freshness are not solved by the replay store. The design requires Rust-owned challenge/time/verification/consumption and platform-specific OS-owned user-presence evidence. No authenticator or production cryptographic protocol is selected yet. Same-user malware, clock rollback across restart, enrollment/recovery, and IPC identity remain review items.
+
+The approval feature must remain prototype-only. Do not authorize production privileged writes or command execution from a plain TypeScript click, an unsigned challenge, or a software key accessible to the extension process. No dependent PR stack has been merged; preserve the TypeScript baseline and keep the stack open until independent security review, controlled-write implementation, end-to-end integration, packaging, and rollback gates are complete.
+
+
+## PR #81 authenticated approval trust-boundary review refresh — 2026-12-11
+
+- Reviewed PR #81 head `10102fa6bca5eedd92839f098e921dadd57ab210` and all three documentation files. The trust roles, Rust-owned time/verification/consumption, platform-specific authenticator gates, same-user malware risks, clock rollback, fail-closed downgrade policy and trusted transaction-display integrity gate are appropriately scoped. No authenticator or production protocol is selected.
+- Required correction: the inherited PR #73 paragraph above has been replaced because the current PR #73 source has no `getattrlistbulk`/`SF_FIRMLINK` implementation or firmlink rejection test. PR #73 remains diagnostic-only; issue #74 stays unresolved.
+- PR #81 exact head has GitGuardian #145588311218 success; no Rust Core Tests or Contract Validation runs exist because this is documentation-only. PR #80 exact source head `d2aa447...` passed Rust #47523034767 and Contract #47523034844; PR #79 exact source/docs head `a92416b...` passed Rust #47543275406 and Contract #47543275453. These results are not PR #81 runtime CI.
+- Dependency refresh: PR #81 declares PR #80 base `a2cad679a5f9e8402c81c5848ff92450c5f19aa7`; live PR #80 branch head `4d3593f40fa68dd15782126687ee7cbec579b546`. Compare live base -> PR #81: 6 ahead / 2 behind, diverged; PR #81 non-mergeable. PR #80 is itself stale relative to PR #79 and does not contain the latest challenge-ID policy; the current PR #79 review also identified `is_consumed()` validation bypass. Do not infer the approval-store dependencies are complete.
+- Formal review comment ID `6301741677`. Keep PR #81 open/draft and prototype-only pending dependency reconciliation, independent platform authenticator and trusted-display reviews, Rust-owned clock implementation, durable replay protections and write coupling.
