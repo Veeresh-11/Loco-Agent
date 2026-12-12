@@ -12203,7 +12203,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `test/macos-nested-firmlink-preflight` | `dfc70278c6e31c379cf3ca8dcee332a5dde89dca` | [108](https://github.com/Veeresh-11/Loco-Agent/pull/108) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/macos-nested-system-data-mappings` | `a464b84c21fba92fe4707281848392a4416ea105` | [173](https://github.com/Veeresh-11/Loco-Agent/pull/173) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/macos-openat-resolve-beneath-firmlink` | `4a1b05c562adc066b4a6edd82e6c07991f34dd1a` | [110](https://github.com/Veeresh-11/Loco-Agent/pull/110) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `test/v21-lifecycle-recovery-acceptance` | `f59b55c6284faf57ad16173915442874060cdc4c` | [202](https://github.com/Veeresh-11/Loco-Agent/pull/202) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `test/v21-lifecycle-recovery-acceptance` | `f59b55c6284faf57ad16173915442874060cdc4c` | [202](https://github.com/Veeresh-11/Loco-Agent/pull/202) | Reviewed 2026-12-12; tests/docs only; exact Rust/Contract/TS CI passed; add real-process workspace-handle restart test; ancestry diverged 7 ahead/3 behind; independent review pending |
 | `test/windows-final-file-mutation-race` | `36f6ee94a76176da57b10453ae28218340b0344b` | [59](https://github.com/Veeresh-11/Loco-Agent/pull/59) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/windows-intermediate-reparse-race` | `7d7763ed3f73a10ce18f8cb326df23c209f77bd4` | [57](https://github.com/Veeresh-11/Loco-Agent/pull/57) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12263,3 +12263,23 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Execute the macOS Swift spike on a macOS 13+ signed runner: compile the API calls, enroll a `LAPersistedRight`, export/pin the public key, authorize and sign the exact Rust-generated test payload, then verify it in Rust using reviewed P-256 support. Capture API availability, returned encodings, cancellation and app ACL behavior. Do not merge or enable production approval before native tests, exact-head CI, dependency ancestry reconciliation and independent macOS security review. **All branches reviewed: NO.**
+
+
+## Continuation — PR #202 protocol v2.1 lifecycle regression code review — 2026-12-12
+
+### Review executed
+- Reviewed PR #202 / `test/v21-lifecycle-recovery-acceptance` at exact live head `f59b55c6284faf57ad16173915442874060cdc4c`, including all three changed files, Rust v2.1 handshake validator, TypeScript sidecar restart/termination implementation and current protocol design document.
+- Confirmed missing and invalid v2.1 hello request IDs fail before any handshake response; shared request-ID validation is applied before output.
+- Confirmed tests exercise bounded three-start budget, fail-stop replacement behavior while previous process termination is unconfirmed, and client-level workspace re-registration after restart. The client clears capabilities and does not replay the failed request.
+- **Remaining test limitation:** workspace handle invalidation is tested with fake children only. Add/retain a real Rust sidecar process-restart integration test proving a handle issued by process A is rejected by process B. The fake child cannot establish native server behavior.
+- No direct blocking defect found in the scoped tests/docs-only delta; no production runtime behavior changed.
+- Exact-head Rust Core Tests #48735953525 passed; Contract Validation #48735953529 passed; TypeScript CI #48735953517 passed.
+- PR #202 live-parent compare against PR #201: 7 ahead / 3 behind, diverged at `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`; GitHub reports non-mergeable. Git-enabled ordered-parent/resolved-tree reconciliation remains required.
+- Posted formal review #6310556676. Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` (commit `f729b095e2b4b635e381f29a6b14e29d97377c81`) with exact-head findings and validation.
+
+### Disposition
+- PR #202 remains open/draft. Passing exact-head CI is not merge approval. Keep pending live-parent reconciliation, real-process handle invalidation test, independent protocol/security review and resolved-tree audit.
+- **All branches reviewed: NO.** The current register has 204 live branch rows; this review completes only the scoped PR #202 review and does not certify the other branches.
+
+### Next task
+- Review the next pending branch/PR in the live Coding Review register, prioritizing the v2.1 parser/registration lifecycle integration stack and checking its exact-current-head unique diff, inherited findings, exact-head CI and multi-parent ancestry. Do not merge/close/delete branches until the final secondary audit. **All branches reviewed: NO.**
