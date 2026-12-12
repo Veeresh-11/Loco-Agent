@@ -12133,7 +12133,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `security/native-filesystem-api-review` | `9a350612b76e647ab21767c9db66ebfca7304c71` | [61](https://github.com/Veeresh-11/Loco-Agent/pull/61) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/native-workspace-adapter-factory-v1` | `fe217bc4ce498728d2eda1a5e84a77bdb52d3800` | [131](https://github.com/Veeresh-11/Loco-Agent/pull/131) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/nonblocking-snapshot-open` | `696269c5d081c0ea2828e97cf0079abf2674995d` | [38](https://github.com/Veeresh-11/Loco-Agent/pull/38) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `security/npm-audit-report` | `5db0677eb0491646be8dea9ca4ff93855d7785c9` | [155](https://github.com/Veeresh-11/Loco-Agent/pull/155) | **Current-head workflow review refreshed 2026-12-12.** Removed `npm ci` to prevent PR-controlled dependency lifecycle scripts; summary cells now escape markdown/HTML metacharacters. Audit remains report-only: exit code is captured/logged but does not fail on vulnerabilities; JSON artifact retention 14 days. Historical run #45602428334 reported 32 records (1 low, 9 moderate, 21 high, 1 critical) on old lockfile only. New current-head run #48951129811 queued; no current counts until report completes. Added `docs/security/NPM_DEPENDENCY_AUDIT.md`; formal COMMENT #6311874347. Current PR #154 head `a124d491...`; #155 4 ahead / 5 behind, diverged at `f27303d...`; open/draft. No dependency remediation or independent approval. Keep pending CI, current report review, stack reconciliation and independent supply-chain review.
+| `security/npm-audit-report` | `5db0677eb0491646be8dea9ca4ff93855d7785c9` | [155](https://github.com/Veeresh-11/Loco-Agent/pull/155) | **Current-head workflow review refreshed 2026-12-12.** Removed `npm ci` to prevent PR-controlled dependency lifecycle scripts; summary cells now escape markdown/HTML metacharacters. Audit remains report-only: exit code is captured/logged but does not fail on vulnerabilities; JSON artifact retention 14 days. Historical run #45602428334 reported 32 records (1 low, 9 moderate, 21 high, 1 critical) on old lockfile only. New current-head run #48951129811 is in progress at Generate npm audit report; upload pending, no current counts until report completes. Added `docs/security/NPM_DEPENDENCY_AUDIT.md`; formal COMMENT #6311874347. Current PR #154 head `a124d491...`; #155 4 ahead / 5 behind, diverged at `f27303d...`; open/draft. No dependency remediation or independent approval. Keep pending CI, current report review, stack reconciliation and independent supply-chain review.
 | `security/npm-lockfile-reconciliation` | `29f6d2a62608f9b57a15b97ba5f0e9fd8850f07c` | [156](https://github.com/Veeresh-11/Loco-Agent/pull/156) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/npm-semver-remediation` | `30964e93f1e6523ef0c6466a9208df9e1e5c4aed` | [157](https://github.com/Veeresh-11/Loco-Agent/pull/157) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/patch-proposal-validation` | `a646eaaaa349a34e7742c4dff287f580aa4067e5` | [22](https://github.com/Veeresh-11/Loco-Agent/pull/22) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12879,3 +12879,30 @@ Final recheck of current docs-only head `aa2095bca656d7c26e1c4968f4005d496ecd9c6
 - Disposition: retain report workflow pending successful exact-head run without lifecycle scripts; then review the actual report and create a separate, compatibility-tested dependency remediation plan. No clean dependency graph or independent supply-chain acceptance is claimed.
 
 **Next task:** poll PR #155 run #48951129811, inspect the uploaded npm audit JSON artifact and record current severity/package findings; separate report-only success from remediation acceptance. **All branches reviewed: NO.**
+
+
+## Live branch inventory refresh — 2026-12-12
+
+- Re-fetched all three pages of live GitHub branches: 100 + 100 + 4 = **204 branch records / 204 unique names**.
+- Parsed the latest Coding Review inventory table: **204 rows / 204 unique branch names**. Missing live branch names: **0**. Extra register entries: **0**.
+- This confirms inventory-name coverage only. The branch-search response does not expose current head SHAs, so the full 204-branch exact-head source/CI/ancestry review is not complete.
+- **All branches reviewed: NO.** Many rows remain pending exact-current-head source review, inherited-finding disposition, applicable CI, ancestry/resolved-tree reconciliation and independent security/platform approval.
+
+## PR #143 current-head CI completion — 2026-12-12
+
+- Current PR #143 docs-inclusive head `8255f352ce36ccf44710446de48ec39b87b44d33`; exact-head Authority Native Artifact Builds run **#48950371743** completed successfully: all four native builds and VSIX packaging/archive checks passed.
+- Trusted-main attestation was skipped because this was a pull-request event. This does not establish trusted-main provenance.
+- The source workflow still uses narrow core/workflow-only path filters and moving Rust `stable`; the validator/compiler/path improvements live in child #145/#187. PR #143 remains open/draft and 8 ahead / 4 behind live PR #142, diverged at `0e61e1e...`. No independent action-source/security approval.
+
+## PR #199 exact-head CI completion — 2026-12-12
+
+- Current PR #199 head remains `f4fb1a19e9201c0cdf5659172d9c6c3e9d40aaf9`.
+- Exact-head Rust Core Tests **#48949685453** and Authority Native Artifact Builds/VSIX **#48949685448** both completed successfully. Duplicate rerun attempts **#48949697600** and **#48949697588** were cancelled by concurrency; they do not negate the successful exact-head runs.
+- PR #199 remains open/draft, stack-diverged from current PR #187/PR #145 and without independent review. Successful CI does not close path-filter ancestry, validator self-trust, action-source audit, trusted-main attestation verification or native security acceptance.
+
+## PR #155 current audit run status — 2026-12-12
+
+- Current head `5db0677eb0491646be8dea9ca4ff93855d7785c9`; exact-head run **#48951129811** is still in progress at the `Generate npm audit report` step. Upload pending. No current vulnerability counts or remediation decision are recorded until the JSON artifact is available.
+- The report-only workflow has removed `npm ci` and sanitizes summary fields. Exact-head CI must prove report generation without install lifecycle scripts before this workflow is accepted.
+
+**All branches reviewed: NO.** Inventory names are fully registered (204/204), but current-head review and final secondary audit remain in progress.
