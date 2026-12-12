@@ -223,3 +223,15 @@ PR #56's deterministic symlink-swap test does not cover this case: it moves the 
 - Inherited gates remain: independent Windows SDK/FFI review, `NtCreateFile`/IOSB/NTSTATUS and `OBJ_DONT_REPARSE` semantics, NTFS admission and secondary-volume boundary integration, plus critical macOS F-10 same-volume retained-descriptor rename-out confinement.
 
 **Disposition:** scoped source/test review complete with no defect found. Keep PR #65 open/draft. Exact-head CI, current-parent ancestry/resolved-tree reconciliation and independent Windows-native review remain blockers. No production source, PR state, base, or branch history changed.
+
+
+## PR #65 exact-live-head review refresh — pre-existing Windows share conflict — 2026-12-12
+
+- Re-fetched PR #65 at current head `c338ad1c37d115a7d928e0df1e9cc4ea2a65e14b`; current Rust source blob remains `245a1df0b0293be8eddaba7e04d30b77624e4917`. Re-read the complete three-file unique diff and the Windows regression test.
+- The test creates a regular workspace file, constructs the retained-handle snapshot adapter, opens the file first with `CreateFileW(GENERIC_WRITE, share_mode=0, OPEN_EXISTING)`, rejects an invalid handle, owns the valid handle through `OwnedHandle`, and requires capture to return `SnapshotPayloadError::AcquisitionFailed`. The conflicting handle remains live across the assertion and is released by RAII. No weaker-sharing retry, pathname fallback or production acquisition change is introduced.
+- **No defect was confirmed in this scoped test delta.** It covers the pre-existing incompatible-writer direction and complements the inverse retained-snapshot-handle sharing tests. It is not a universal guarantee across all filesystems, minifilters or third-party handles.
+- Exact-head Rust Core Tests and Contract Validation are **UNVERIFIED**: pull_request/push lookups returned zero runs and combined status returned zero contexts for `c338ad1...`. The workflow path filter includes `core/loco-core/**`; absence of a run is not a test pass or fail. Historical runs on older heads do not validate this SHA.
+- PR #65 remains open/draft/non-mergeable. Declared-base comparison: 15 ahead / 0 behind, merge base equals `624a106af15542a7863f10a04a38d5e550c1c28c`. Live PR #64 head `bd2cb1f5b9c4942bfe2b8d4a22d7ec33b01b4099`; comparison against that live parent is diverged 15 ahead / 16 behind at the same merge base. Git-enabled ordered-parent, unique-commit and complete resolved-tree reconciliation is required before any history operation.
+- Formal review submissions: 0; inline threads: 0. Independent Windows-native review remains absent. Inherited SDK/FFI, `NtCreateFile`/IOSB/NTSTATUS, `OBJ_DONT_REPARSE`, NTFS/filesystem admission, secondary-volume mountpoint and macOS F-10 gates remain open.
+
+**Disposition:** scoped current-head test review complete with no new defect confirmed. Keep PR #65 draft/open and unaccepted. No source, base, PR state or branch history was changed.
