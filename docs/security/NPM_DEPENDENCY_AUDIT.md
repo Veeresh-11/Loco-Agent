@@ -91,7 +91,12 @@ Exact-head npm Dependency Security Audit run [#48951558385](https://github.com/V
 - Artifact: `npm-dependency-audit-json.zip`, ID **16607048777**, SHA-256 `aa2af517aef3d6891d4e96c13d9394ee6a83a780d769595ee0cf88dc6b8c0c5d`, 14-day retention.
 
 ### Current severity snapshot
-<text>Not available in Markdown source; see the artifact JSON for the full package/advisory list.</text>
+| Severity | Vulnerable package records |
+|---|---:|
+| Critical | 2 |
+| High | 21 |
+| Moderate | 35 |
+| Low | 1 |
 
 - 59 vulnerable package records: **2 critical, 21 high, 35 moderate, 1 low**.
 - Seven direct vulnerable packages: high — `@typescript-eslint/eslint-plugin`, `@typescript-eslint/parser`; moderate — `@vscode/vsce`, `eslint`, `jest`, `ts-jest`, `uuid`. `uuid` is the only production dependency; the others are development/build dependencies.
