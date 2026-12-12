@@ -160,3 +160,10 @@ The Windows Rust Core Tests workflow invokes the new test in its own step. Commi
 - Stale inherited macOS workflow: the current workflow still has the older conditional hdiutil detach / unconditional sparse-image removal path. It does not contain PR #69's newer plist-based attachment-state verification and fail-closed teardown. PR #70's declared PR #69 base remains stale; compare to live PR #69 is 37 ahead / 12 behind, diverged at b9159e4...
 - PR #67 vs PR #70 is 47 ahead / 26 behind, diverged at 468a248... Git-enabled ordered-parent/unique-commit/resolved-tree review is mandatory before combining the Windows branches.
 - Windows cleanup checks DiskPart exit status and mountvol state but has no independent VHDX attachment-state query. Add/verify that condition before treating teardown as fully fail-closed. Keep NTFS/x64 scope bounded; independent Windows SDK/FFI review and macOS F-10 remain blockers.
+
+
+## PR #70 VHDX attachment-state cleanup — 2026-12-12
+
+The Windows real-secondary-volume fixture now verifies the backing VHDX attachment state independently from the mountpoint state. The workflow requires exactly one `Get-DiskImage -ImagePath` result with a boolean `Attached` property, checks before and after DiskPart detach, and checks again immediately before deleting the VHDX. An attached-but-unmounted image is therefore not treated as safe to delete; unknown state fails closed and preserves the fixture. Workflow commits: `5e0ce68fdbf7050da3abc3a8a99172904f3bcffa` and formatting-only `9c1cc993a18f8f3edc85b2095391ed921fb92d5b`. Exact-head Windows CI is still required.
+
+The branch still uses path-based `GetVolumeInformationW` and lacks PR #67's retained-handle `GetVolumeInformationByHandleW` NTFS allowlist. The new teardown check does not resolve that root-admission integration gap. Keep the branch draft/open pending exact-head CI, Git-enabled resolved-tree reconciliation and independent Windows SDK/FFI review.
