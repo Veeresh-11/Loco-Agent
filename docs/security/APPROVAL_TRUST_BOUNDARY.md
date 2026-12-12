@@ -173,3 +173,21 @@ Current base `security/approval-store-concurrent-consumption` is `a2cad679a5f9e8
 - No platform adapter is selected. Prototype each OS independently, record minimum OS/API availability, RP/origin strategy, enrollment and revocation, user-presence/verification semantics, trusted display, same-user threat model, recovery, headless/remote behavior and fail-closed fallback. Do not enable production writes/commands.
 - Related prototype status: PR #124 defines snapshot-binding v1 and PR #125 implements snapshot/action binding with Rust-owned monotonic capture freshness. This improves target freshness but does not authenticate a human or solve platform authenticator selection.
 - Issue #82 remains open; this research update is evidence for its evaluation, not acceptance of the issue's implementation criteria.
+
+## Platform prototype execution order — 2026-12-12 (evaluation, no selection)
+
+The platform survey in this document supports a staged prototype order, not a production platform decision:
+
+1. **macOS first:** prototype `LAPersistedRight` / `LAPrivateKey` signing of a Rust-generated nonce, canonical action digest and application binding. Verify macOS 13+ availability, Secure Enclave/hardware fallback, authorization reuse/timeout, cancellation, application/keychain ACL identity, enrollment, recovery, revocation and fail-closed behavior. Rust must verify the assertion; private key material must remain behind the platform API.
+2. **Windows second:** prototype Win32 WebAuthn registration and assertion using Windows Hello and an external FIDO2 credential. Specify the desktop RP/origin strategy before implementation. Rust must verify RP ID hash, client data challenge, signature, credential and required UP/UV flags. Test the Windows 10 1903+ / Windows 11 API boundary, cancellation, lifecycle, counter behavior and unavailability.
+3. **Linux third:** declare one target distribution/desktop and prototype external FIDO2 transports first. Verify whether `libwebauthn` and `credentialsd` are actually installable, trusted and available in that target session. Do not claim universal built-in TPM/platform-authenticator support while documentation marks that capability planned.
+
+### Shared prototype exit tests
+
+- Rust exclusively generates nonce, action digest and challenge time bounds; production callers cannot supply time.
+- Assertion binds nonce + exact canonical action digest + application/RP identity and is verified in Rust with an explicit UP/UV policy.
+- Wrong RP/app, altered digest/parameters, replay, expiry, restart, counter/clock rollback, cancellation, DB corruption/tampering and IPC peer substitution fail closed.
+- Trusted transaction display remains separate: a signature or OS user-presence result does not prove the user saw the exact path, patch or command. Add display/digest substitution and omitted/truncated-parameter adversarial tests.
+- Enrollment, recovery, revocation, remote/headless sessions, DB ACL, IPC identity and missing-authenticator behavior must be documented and tested.
+
+This is an execution order for experiments only. It does not select an authenticator/API or authorize privileged operations. No UI-click or unsigned software-key fallback is acceptable. Issue #82 remains open until each supported platform meets the full criteria and receives independent security review.
