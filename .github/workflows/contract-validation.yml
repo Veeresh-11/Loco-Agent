@@ -5,6 +5,7 @@ on:
     paths:
       - "contracts/**"
       - "core/loco-core/**"
+      - ".github/workflows/rust-core-tests.yml"
       - ".github/workflows/contract-validation.yml"
   push:
     branches: [main]
