@@ -73,15 +73,34 @@ jobs:
           with open(sys.argv[2], "rb") as stream:
               info = plistlib.load(stream)
 
-          matches = [
-              item for item in info.get("images", [])
-              if os.path.realpath(item.get("image-path", "")) == image_path
-          ]
+          if not isinstance(info, dict):
+              raise SystemExit("hdiutil plist root is not a dictionary; attachment state is unknown")
+          images = info.get("images")
+          if not isinstance(images, list):
+              raise SystemExit("hdiutil plist has no valid images list; attachment state is unknown")
+
+          matches = []
+          for index, item in enumerate(images):
+              if not isinstance(item, dict):
+                  raise SystemExit(f"hdiutil image entry {index} is not a dictionary")
+              entry_path = item.get("image-path")
+              if not isinstance(entry_path, str) or not entry_path.strip():
+                  raise SystemExit(f"hdiutil image entry {index} has no valid image path")
+              if os.path.realpath(entry_path) == image_path:
+                  matches.append(item)
+
           devices = set()
-          for item in matches:
-              for entity in item.get("system-entities", []):
-                  device = entity.get("dev-entry")
-                  if device:
+          for index, item in enumerate(matches):
+              entities = item.get("system-entities")
+              if not isinstance(entities, list):
+                  raise SystemExit(f"matching image entry {index} has no valid system-entities list")
+              for entity_index, entity in enumerate(entities):
+                  if not isinstance(entity, dict):
+                      raise SystemExit(f"matching image entity {entity_index} is not a dictionary")
+                  if "dev-entry" in entity:
+                      device = entity["dev-entry"]
+                      if not isinstance(device, str) or not device.strip():
+                          raise SystemExit(f"matching image entity {entity_index} has an invalid device entry")
                       devices.add(device)
 
           if matches and not devices:
