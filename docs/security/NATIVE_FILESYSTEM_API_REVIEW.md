@@ -188,3 +188,11 @@ The test constructs an adapter directly from the root handle only inside the tes
 - Keep all three PRs open/draft. Their current dependency ancestry is stale/diverged; compare counters do not prove ordered parents or the fully resolved merged tree. A Git-enabled audit is required before any history operation.
 - No independent native security reviewer approval is present. These reviews are author-associated scoped reviews only.
 - No merge, close, rebase, retarget, cherry-pick, force update or branch deletion.
+
+
+## PR #77 Darwin fsid_t ABI assertion — 2026-12-12
+
+- Continued the next action from the prior #76–#78 review. Added a macOS-only compile-time array-size assertion: `const _: [(); 8] = [(); std::mem::size_of::<libc::fsid_t>()];`. The assertion preserves opaque bytewise comparison while making the 8-byte Darwin SDK assumption a compile-time requirement; a different ABI now fails compilation rather than allowing an incorrect fixed-width copy.
+- Source commit: `8e3a87d3d5ab1d632adcaec536657e7bb2d0d929`; changed file: `core/loco-core/src/macos_snapshot_adapter.rs`. Re-fetched PR #77 and confirmed the PR head advanced to this source commit.
+- Exact-head Rust Core Tests pull_request lookup: **0 runs**; combined commit status: **0 contexts**. The ABI assertion is source-verified only; no macOS compile or cross-platform runtime validation is claimed.
+- PR #77 remains open/draft/non-mergeable. The stale base ancestry, full resolved-tree proof, independent macOS SDK review and F-10 same-volume rename-out remain open blockers. Do not infer broader firmlink support from this assertion.
