@@ -11188,3 +11188,27 @@ No PR was merged or closed; no branch was deleted, rebased, retargeted or force-
 3. Obtain independent Rust/protocol/native security review. Keep all component PRs draft/open; no merge/close/branch deletion until full stack acceptance and final secondary audit.
 
 No PR was merged or closed; no branch was deleted, rebased, retargeted or force-updated; no privileged capability was enabled.
+
+
+## Execution update — 2026-12-12: Coding Review refresh — PR #64 Windows x64 FFI ABI gate
+
+### Live branch census and review status
+- Re-paginated GitHub branch search to terminal exhaustion: **100 + 100 + 4 + 0 = 204 records; 204 unique live branch names; 0 duplicate names**. The final request at the terminal cursor returned an empty page.
+- The active Coding Review register's last exact-set reconciliation records **204 branch rows**, matching the live 204-name inventory. This pass refreshed the existing `security/windows-ffi-x64-abi` / PR #64 entry in place; no duplicate branch row was added.
+- **All branches reviewed: NO.** Name coverage does not equal completed current-head source review, unique-commit/ordered-parent/resolved-tree analysis, exact-head CI, PR discussion/thread disposition and independent security review for every branch. A branch head movement requires re-review.
+
+### PR #64 — current exact-head scoped review
+- PR #64 remains open/draft at head `59769b4f5760b06a7210440d9d42eb24c66f637f`, branch `security/windows-ffi-x64-abi`; base branch `security/linux-no-mount-crossing`, stored base SHA `31f7bc93702ba393d87ce9650f339c92d327ba68`. PR #63 live head is `4d9bc4283721bd6242b47b48f07f48d489ad6c5a`. GitHub reports PR #64 `mergeable=false`.
+- Re-read all three changed paths and the complete unique PR diff. Current Rust source blob is `09835f510d1a1f6432d3bf502b4c576c1541f541`; the unique source change remains the explicit Windows x86_64-only compile guard and adjacent compile-time size/alignment/field-offset assertions for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`. The assertions are internally consistent with the declared x64 `repr(C)` layouts. **No new defect was confirmed in this narrow ABI-gate delta.** This is not a complete review of the inherited adapter or independent Windows SDK/FFI approval.
+- Windows support remains explicitly **x86_64 only**; x86 and ARM64 are not supported by this branch.
+- Exact-head `pull_request` and `push` workflow lookups returned **0 runs** for `59769b4f5760b06a7210440d9d42eb24c66f637f`; combined commit status returned **0 contexts**. Exact-head Rust Core Tests and Contract Validation are **UNVERIFIED**. Historical successful runs on older SHAs are not attributed to this head.
+- Formal review submissions: **0**; inline review threads: **0**; requested reviewers: none. The prior owner-associated review comment is not independent approval.
+- Declared-base comparison: **18 ahead / 0 behind**, merge base equals the declared base. Comparison to live PR #63 head `4d9bc4283721bd6242b47b48f07f48d489ad6c5a`: **18 ahead / 4 behind**, diverged at `31f7bc93702ba393d87ce9650f339c92d327ba68`. Comparison to `main`: **188 ahead / 146 behind**, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. These REST counts do not establish ordered-parent, unique-commit or resolved-tree correctness. A Git-enabled checkout is required; no rebase, retarget or merge was attempted.
+- Residual gates: independent Windows SDK/FFI review; validation against supported SDK headers; `NtCreateFile` parameter semantics; `IO_STATUS_BLOCK`/NTSTATUS handling; `OBJ_DONT_REPARSE` supported runtime scope; handle ownership/lifetime; SDK-version compatibility; Windows filesystem/mount admission; and inherited macOS F-10 same-volume retained-descriptor rename-out confinement.
+
+### Disposition and next task
+- PR #64 remains open/draft and unaccepted. No source, branch history, PR state or base was changed.
+- Next review target: PR #65 / `test/windows-preexisting-share-conflict`; refresh its current exact head and compare it to live PR #64 before reviewing the test/unique diff. Preserve its exact-head CI and parent-divergence gates.
+- Keep **All branches reviewed: NO** and retain the final secondary all-PR/all-branch audit before any PR closure or branch deletion.
+
+No PR was merged or closed; no branch was deleted, rebased, retargeted or force-updated; no privileged runtime capability was enabled.
