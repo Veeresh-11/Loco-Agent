@@ -1,0 +1,13 @@
+{
+  "protocolVersion": "2.1",
+  "messageType": "hello",
+  "requestId": "boot-v21",
+  "supportedProtocolVersions": [
+    "2.0",
+    "2.1"
+  ],
+  "client": {
+    "name": "loco-vscode-extension",
+    "version": "0.1.0"
+  }
+}

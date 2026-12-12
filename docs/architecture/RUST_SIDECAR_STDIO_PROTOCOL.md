@@ -131,3 +131,14 @@ This checkpoint is transport code only. It is not yet wired into the production 
 
 
 The TypeScript client now accepts an optional `AbortSignal` for evaluation. Cancellation during handshake or evaluation rejects the operation and terminates the child; the request is never replayed. Tests also cover unexpected child exit. This does not yet provide transparent automatic restart: a later caller may retry within the client's bounded three-start lifetime budget.
+
+## Sidecar restart serialization regression review — 2026-12-11
+
+- Reviewed branch `integration/v21-approval-snapshot-freshness` at exact head `2496b2415fecc75315d00c907e382f343049ab1a`. It has no associated pull request returned by the repository PR search.
+- The branch contains one commit after parent `bd20c4d791ed58d802b43ae1a77a1a4627f2532c`; the sole changed path is `src/__tests__/rustSidecarClient.test.ts` (44 additions, 2 deletions). The production client source is unchanged at blob `794d43d81bad8f06f74959a26d59540bc19d94ab`.
+- The test double now supports deferred child exit. The new regression induces an unsolicited protocol response, verifies termination is signalled, calls `start()` while the first child's exit is pending, asserts no second spawn has occurred, then emits the first child's exit and verifies the replacement starts and capabilities are re-established. This directly exercises the serialized termination promise introduced by parent commit `bd20c4d...`.
+- The preceding implementation waits for the shared termination promise both before and after restart backoff, blocks restart after a failed termination, and publishes the shared promise before signaling the child to avoid re-entrant termination races. The new test is consistent with that lifecycle.
+- No direct defect was confirmed in this narrow regression. Scope limitation: this branch does not modify production code and the added test does not independently exercise timeout/SIGKILL failure paths or disposal/restart races; those remain covered only if separate tests exist in the broader suite.
+- Exact-head push workflow lookup returned no runs; combined commit statuses returned no status contexts. Therefore CI is **unverified**, not passed. The branch has no PR review submissions/threads because no associated PR was found.
+- Parent-to-head comparison is exactly 1 ahead / 0 behind, with the parent as merge base. Comparison against `main` is highly diverged and is not a substitute for an ordered-ancestry/resolved-tree audit.
+- Disposition: scoped test-only code review complete; exact-head CI, PR integration path, full ancestry reconciliation and independent review remain pending. Do not mark the branch fully reviewed for the repository-wide completion metric.

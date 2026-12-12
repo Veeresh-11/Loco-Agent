@@ -577,3 +577,247 @@ fn protocol_v21_rejects_unknown_ipc_fields_and_exits_without_processing_request(
     assert!(!output.status.success(), "malformed IPC unexpectedly succeeded");
     assert!(String::from_utf8_lossy(&output.stderr).contains("invalid issueBindingChallenge message"));
 }
+
+
+#[test]
+fn protocol_v21_unknown_message_type_is_session_fatal() {
+    let mut input = Vec::new();
+    line(&hello_v21("fatal-unknown-hello"), &mut input);
+    line(&json!({
+        "protocolVersion":"2.1","messageType":"unsupportedOperation","requestId":"fatal-unknown"
+    }), &mut input);
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "unknown message type must terminate the session");
+    let messages: Vec<Value> = String::from_utf8(output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(messages.len(), 1, "only the successful handshake may be emitted");
+    assert_eq!(messages[0]["messageType"], "hello");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("unknown protocol v2.1 message type"));
+}
+
+#[test]
+fn protocol_v21_malformed_json_is_session_fatal_without_correlated_response() {
+    let mut input = Vec::new();
+    line(&hello_v21("fatal-json-hello"), &mut input);
+    input.extend_from_slice(b"{not-json}\n");
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "malformed JSON must terminate the session");
+    let messages: Vec<Value> = String::from_utf8(output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(messages.len(), 1, "malformed input must not receive a protocol response");
+    assert_eq!(messages[0]["requestId"], "fatal-json-hello");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("frame is not valid JSON"));
+}
+
+#[test]
+fn protocol_v21_duplicate_request_id_is_session_fatal() {
+    let mut input = Vec::new();
+    line(&hello_v21("fatal-duplicate-id"), &mut input);
+    line(&json!({
+        "protocolVersion":"2.1","messageType":"shutdown","requestId":"fatal-duplicate-id"
+    }), &mut input);
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "duplicate request IDs must terminate the session");
+    let messages: Vec<Value> = String::from_utf8(output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(messages.len(), 1, "duplicate request must not receive a response");
+    assert_eq!(messages[0]["messageType"], "hello");
+}
+
+#[test]
+fn protocol_v21_shutdown_is_terminal_and_ignores_later_frames() {
+    let mut input = Vec::new();
+    line(&hello_v21("terminal-hello"), &mut input);
+    line(&json!({
+        "protocolVersion":"2.1","messageType":"shutdown","requestId":"terminal-shutdown"
+    }), &mut input);
+    line(&json!({
+        "protocolVersion":"2.1","messageType":"evaluate","requestId":"after-shutdown",
+        "proposal":{"contractVersion":"1.0","proposalId":"p-after-shutdown"}
+    }), &mut input);
+
+    let output = run_with_input(&input);
+    assert!(output.status.success(), "graceful shutdown should succeed: {}", String::from_utf8_lossy(&output.stderr));
+    let messages: Vec<Value> = String::from_utf8(output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(messages.len(), 2, "no request may be processed after terminal shutdown");
+    assert_eq!(messages[0]["messageType"], "hello");
+    assert_eq!(messages[1]["messageType"], "shutdown");
+    assert_eq!(messages[1]["requestId"], "terminal-shutdown");
+}
+
+
+#[test]
+fn protocol_v21_rejects_duplicate_and_escaped_equivalent_keys_in_hello() {
+    for frame in [
+        br#"{"protocolVersion":"2.1","messageType":"hello","requestId":"hello-a","requestId":"hello-b","client":{"name":"loco-vscode-extension","version":"0.1.0"}}"#.as_slice(),
+        br#"{"protocolVersion":"2.1","messageType":"hello","requestId":"hello-a","request\u0049d":"hello-b","client":{"name":"loco-vscode-extension","version":"0.1.0"}}"#.as_slice(),
+        br#"{"protocolVersion":"2.1","messageType":"hello","requestId":"hello-a","client":{"name":"loco-vscode-extension","name":"attacker","version":"0.1.0"}}"#.as_slice(),
+    ] {
+        let output = run_with_input(&[frame, b"\n"].concat());
+        assert!(!output.status.success(), "duplicate hello keys must terminate the process");
+        assert!(output.stdout.is_empty(), "invalid hello must not receive a handshake response");
+        assert!(String::from_utf8_lossy(&output.stderr).contains("duplicate keys"));
+    }
+}
+
+#[test]
+fn protocol_v21_rejects_duplicate_followup_envelope_keys_before_dispatch() {
+    let mut input = Vec::new();
+    line(&hello_v21("raw-parser-hello"), &mut input);
+    input.extend_from_slice(
+        br#"{"protocolVersion":"2.1","messageType":"shutdown","requestId":"stop-a","requestId":"stop-b"}"#,
+    );
+    input.push(b'\n');
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "duplicate follow-up envelope must terminate the session");
+    let messages: Vec<Value> = String::from_utf8(output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(messages.len(), 1, "only the valid handshake may be emitted");
+    assert_eq!(messages[0]["messageType"], "hello");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("duplicate keys"));
+}
+
+#[test]
+fn protocol_v21_rejects_duplicate_nested_action_keys_before_dto_construction() {
+    let mut input = Vec::new();
+    line(&hello_v21("raw-nested-hello"), &mut input);
+    input.extend_from_slice(
+        br#"{"protocolVersion":"2.1","messageType":"issueBindingChallenge","requestId":"nested-duplicate","workspaceHandle":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","action":{"type":"read_file","path":"README.md","path":"other.md","maxBytes":1024},"ttlSeconds":60}"#,
+    );
+    input.push(b'\n');
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "duplicate nested action key must terminate the session");
+    let messages: Vec<Value> = String::from_utf8(output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(messages.len(), 1, "duplicate nested action must not produce an operational response");
+    assert_eq!(messages[0]["messageType"], "hello");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("duplicate keys"));
+}
+
+#[test]
+fn protocol_v21_rejects_key_dense_frame_before_dto_deserialization() {
+    let mut hello = String::from(
+        r#"{"protocolVersion":"2.1","messageType":"hello","requestId":"member-budget-hello","client":{"name":"loco-vscode-extension","version":"0.1.0","#
+    );
+    for index in 0..4097 {
+        if index > 0 { hello.push(','); }
+        hello.push_str(&format!("\"extra{index}\":0"));
+    }
+    hello.push_str("}}\n");
+
+    let output = run_with_input(hello.as_bytes());
+    assert!(!output.status.success(), "over-budget object must terminate before DTO validation");
+    assert!(output.stdout.is_empty(), "over-budget hello must not receive a handshake response");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("JSON object member limit exceeded"));
+}
+
+
+#[test]
+fn protocol_v21_eof_runs_registration_challenge_cleanup() {
+    let root = tempfile::tempdir_in(std::env::current_dir().unwrap()).unwrap();
+    std::fs::write(root.path().join("README.md"), b"eof-cleanup").unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_loco-authority"))
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .spawn().expect("spawn v2.1 sidecar");
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut line = String::new();
+
+    writeln!(stdin, "{}", hello_v21("eof-hello")).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "hello");
+    line.clear();
+
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"registerWorkspace","requestId":"eof-register",
+        "selectedRoot":root.path().to_string_lossy().to_string()
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    let registered = serde_json::from_str::<Value>(&line).unwrap();
+    let handle = registered["workspaceHandle"].as_str().unwrap().to_string();
+    line.clear();
+
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"issueBindingChallenge","requestId":"eof-issue",
+        "workspaceHandle":handle,
+        "action":{"type":"read_file","path":"README.md","maxBytes":1024},
+        "ttlSeconds":60
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "bindingChallengeIssued");
+
+    // Closing stdin exercises the EOF cleanup path without a shutdown message.
+    drop(stdin);
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success(), "stderr: {}", String::from_utf8_lossy(&output.stderr));
+}
+
+
+#[test]
+fn protocol_v21_invalid_utf8_is_session_fatal_without_correlated_response() {
+    let mut input = Vec::new();
+    line(&hello_v21("fatal-utf8-hello"), &mut input);
+    input.extend_from_slice(&[0xff, b'\n']);
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "invalid UTF-8 must terminate the session");
+    let messages: Vec<Value> = String::from_utf8(output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(messages.len(), 1, "invalid UTF-8 must not receive a correlated response");
+    assert_eq!(messages[0]["requestId"], "fatal-utf8-hello");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("frame is not UTF-8"));
+}
+
+
+#[test]
+fn protocol_v21_blank_frame_is_session_fatal_without_correlated_response() {
+    let mut input = Vec::new();
+    line(&hello_v21("fatal-blank-hello"), &mut input);
+    input.push(b'\n');
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "blank frames must terminate the session");
+    let messages: Vec<Value> = String::from_utf8(output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(messages.len(), 1, "blank frame must not receive a protocol response");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("invalid stdio frame: blank frame"));
+}
+
+
+#[test]
+fn protocol_v21_missing_frame_delimiter_is_session_fatal() {
+    let mut input = Vec::new();
+    line(&hello_v21("fatal-delimiter-hello"), &mut input);
+    input.extend_from_slice(
+        br#"{"protocolVersion":"2.1","messageType":"shutdown","requestId":"missing-delimiter"}"#,
+    );
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "a frame without its newline delimiter must fail");
+    let messages: Vec<Value> = String::from_utf8(output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(messages.len(), 1, "unterminated frame must not receive a protocol response");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("invalid stdio frame: invalid frame length"));
+}
+
+
+#[test]
+fn protocol_v21_duplicate_hello_is_session_fatal() {
+    let mut input = Vec::new();
+    line(&hello_v21("fatal-first-hello"), &mut input);
+    line(&hello_v21("fatal-second-hello"), &mut input);
+
+    let output = run_with_input(&input);
+    assert!(!output.status.success(), "a second hello must terminate the established session");
+    let messages: Vec<Value> = String::from_utf8(output.stdout).unwrap().lines()
+        .map(|line| serde_json::from_str(line).unwrap()).collect();
+    assert_eq!(messages.len(), 1, "duplicate hello must not receive a response");
+    assert_eq!(messages[0]["requestId"], "fatal-first-hello");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("duplicate or unexpected handshake"));
+}

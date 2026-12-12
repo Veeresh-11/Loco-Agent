@@ -124,6 +124,23 @@ impl CapturedWorkspaceSnapshot {
     }
 }
 
+/// Capture a snapshot while preserving the monotonic instant sampled before acquisition.
+/// The closure owns all platform-specific filesystem work. Keeping the clock sample
+/// and final construction in this shared wrapper makes the freshness ordering
+/// directly testable without sleeping or depending on a platform filesystem.
+pub(crate) fn capture_snapshot_with_start_time<C, A>(
+    clock: C,
+    acquire: A,
+) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError>
+where
+    C: FnOnce() -> Duration,
+    A: FnOnce() -> Result<(WorkspaceSnapshot, Vec<u8>), SnapshotPayloadError>,
+{
+    let captured_at_monotonic = clock();
+    let (snapshot, bytes) = acquire()?;
+    CapturedWorkspaceSnapshot::new_at(snapshot, bytes, captured_at_monotonic)
+}
+
 /// Read-only adapter boundary. Implementations must acquire bytes through
 /// platform-safe, workspace-root-relative operations and derive identity from
 /// the opened handle. This trait alone does not make an implementation secure.
@@ -273,6 +290,27 @@ mod tests {
         assert_eq!(SnapshotCaptureRequest::new("file.txt", 0), Err(SnapshotCaptureRequestError::InvalidLimit));
         assert_eq!(SnapshotCaptureRequest::new("file.txt", MAX_SNAPSHOT_BYTES + 1), Err(SnapshotCaptureRequestError::InvalidLimit));
         assert!(SnapshotCaptureRequest::new("file.txt", MAX_SNAPSHOT_BYTES).is_ok());
+    }
+
+    #[test]
+    fn shared_capture_wrapper_samples_clock_before_controlled_acquisition() {
+        use std::sync::atomic::{AtomicU64, Ordering};
+
+        let fake_clock = AtomicU64::new(0);
+        let bytes = b"delayed capture".to_vec();
+        let snapshot = capture_snapshot_with_start_time(
+            || Duration::from_millis(fake_clock.load(Ordering::SeqCst)),
+            || {
+                fake_clock.store(30_001, Ordering::SeqCst);
+                let contract = build_snapshot_contract(
+                    "workspace", "src/lib.rs", "test-identity", &bytes,
+                )?;
+                Ok((contract, bytes))
+            },
+        ).unwrap();
+
+        assert_eq!(snapshot.captured_at_monotonic(), Duration::ZERO);
+        assert_eq!(fake_clock.load(Ordering::SeqCst), 30_001);
     }
 
     #[test]

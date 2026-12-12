@@ -1,0 +1,626 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://loco-agent.dev/contracts/sidecar-stdio-v2.1.schema.json",
+  "title": "LOCO Rust Sidecar stdio protocol 2.1",
+  "description": "Strict versioned wire shapes for a parent-spawned Rust authority. Schema validation is additional to raw-frame duplicate-key, UTF-8, framing, depth and resource-budget checks; no message grants OS-operation authorization.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "client",
+        "supportedProtocolVersions"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "hello"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "client": {
+          "$ref": "#/$defs/client"
+        },
+        "supportedProtocolVersions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "contains": {
+            "const": "2.1"
+          },
+          "items": {
+            "enum": [
+              "2.0",
+              "2.1"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "proposal"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "evaluate"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "proposal": {
+          "$ref": "#/$defs/proposal"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "selectedRoot"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "registerWorkspace"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "selectedRoot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "workspaceHandle",
+        "relativePath",
+        "maxBytes"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "captureWorkspaceFile"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "workspaceHandle": {
+          "$ref": "#/$defs/handle"
+        },
+        "relativePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "maxBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10485760
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "workspaceHandle"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "revokeWorkspace"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "workspaceHandle": {
+          "$ref": "#/$defs/handle"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "workspaceHandle",
+        "action",
+        "ttlSeconds"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "issueBindingChallenge"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "workspaceHandle": {
+          "$ref": "#/$defs/handle"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "ttlSeconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "workspaceHandle",
+        "challengeId",
+        "action"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "consumeBindingChallenge"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "workspaceHandle": {
+          "$ref": "#/$defs/handle"
+        },
+        "challengeId": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "shutdown"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "server",
+        "negotiatedProtocolVersion",
+        "supportedProtocolVersions"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "hello"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "server": {
+          "$ref": "#/$defs/server"
+        },
+        "negotiatedProtocolVersion": {
+          "const": "2.1"
+        },
+        "supportedProtocolVersions": {
+          "const": [
+            "2.0",
+            "2.1"
+          ]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "decision"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "decision"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "decision": {
+          "$ref": "#/$defs/decision"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "error"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "error"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "error": {
+          "$ref": "#/$defs/error"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "accepted"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "shutdown"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "accepted": {
+          "const": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "workspaceHandle"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "workspaceRegistered"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "workspaceHandle": {
+          "$ref": "#/$defs/handle"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "captured",
+        "byteLength"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "workspaceFileCaptured"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "captured": {
+          "const": true
+        },
+        "byteLength": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10485760
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "revoked"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "workspaceRevoked"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "revoked": {
+          "const": true
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "challengeId",
+        "actionDigest",
+        "snapshotDigest",
+        "expiresAtUnix"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "bindingChallengeIssued"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "challengeId": {
+          "$ref": "#/$defs/handle"
+        },
+        "actionDigest": {
+          "$ref": "#/$defs/handle"
+        },
+        "snapshotDigest": {
+          "$ref": "#/$defs/handle"
+        },
+        "expiresAtUnix": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocolVersion",
+        "messageType",
+        "requestId",
+        "bindingVerified"
+      ],
+      "properties": {
+        "protocolVersion": {
+          "const": "2.1"
+        },
+        "messageType": {
+          "const": "bindingVerified"
+        },
+        "requestId": {
+          "$ref": "#/$defs/id"
+        },
+        "bindingVerified": {
+          "const": true
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "handle": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "action": {
+      "oneOf": [
+        {
+          "$ref": "action-proposal.schema.json#/$defs/readFile"
+        },
+        {
+          "$ref": "action-proposal.schema.json#/$defs/proposePatch"
+        },
+        {
+          "$ref": "action-proposal.schema.json#/$defs/runCommand"
+        }
+      ]
+    },
+    "proposal": {
+      "$ref": "action-proposal.schema.json"
+    },
+    "client": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "loco-vscode-extension"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "server": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "capabilities"
+      ],
+      "properties": {
+        "name": {
+          "const": "loco-rust-authority"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "capabilities": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,64}$"
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contractVersion",
+        "proposalId",
+        "decision",
+        "reasonCode",
+        "message"
+      ],
+      "properties": {
+        "contractVersion": {
+          "const": "1.0"
+        },
+        "proposalId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "decision": {
+          "enum": [
+            "deny",
+            "approval_required",
+            "allow"
+          ]
+        },
+        "reasonCode": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]{1,64}$"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z0-9_]{1,64}$"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

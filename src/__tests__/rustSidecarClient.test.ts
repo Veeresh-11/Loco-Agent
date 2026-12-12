@@ -2,6 +2,8 @@ import { EventEmitter } from 'events';
 import { PassThrough } from 'stream';
 import type * as cp from 'child_process';
 import { RustSidecarClient } from '../core/rustSidecarClient';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 class FakeChild extends EventEmitter {
   stdin = new PassThrough();
@@ -10,9 +12,11 @@ class FakeChild extends EventEmitter {
   exitCode: number | null = null;
   signalCode: NodeJS.Signals | null = null;
   killed = false;
-  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' = 'normal';
+  deferExitOnKill = false;
+  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'legacy' | 'bad-capture' | 'duplicate-response' = 'normal';
   capabilities = ['proposal_evaluation', 'workspace_registration', 'workspace_capture', 'workspace_revocation', 'approval_binding_challenge'];
   workspaceHandle = 'a'.repeat(64);
+  decisionMessage = 'Policy result only.';
   lastShutdownProtocolVersion?: string;
 
   constructor() {
@@ -34,7 +38,7 @@ class FakeChild extends EventEmitter {
         response = {
           protocolVersion, messageType: 'decision',
           requestId: this.mode === 'wrong-id' ? 'wrong' : request.requestId,
-          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: 'Policy result only.' }
+          decision: { contractVersion: '1.0', proposalId: 'p-1', decision: 'allow', reasonCode: 'POLICY_ALLOWED', message: this.decisionMessage }
         };
       } else if (request.messageType === 'registerWorkspace') {
         response = { protocolVersion, messageType: 'workspaceRegistered', requestId: request.requestId, workspaceHandle: this.workspaceHandle };
@@ -56,16 +60,24 @@ class FakeChild extends EventEmitter {
       }
       const frame = this.mode === 'oversized' && request.messageType === 'evaluate'
         ? Buffer.concat([Buffer.alloc(12 * 1024 * 1024 + 1, 0x61), Buffer.from('\n')])
-        : Buffer.from(JSON.stringify(response) + '\n');
+        : this.mode === 'duplicate-response' && request.messageType === 'evaluate'
+          ? Buffer.from(JSON.stringify({ protocolVersion, messageType: 'decision', requestId: request.requestId }).slice(0, -1) +
+              ',"requestId":"shadow"}\n')
+          : Buffer.from(JSON.stringify(response) + '\n');
       this.stdout.write(frame);
     });
   }
 
-  kill(signal?: NodeJS.Signals): boolean {
-    this.killed = true;
+  finishExit(signal?: NodeJS.Signals): void {
     this.exitCode = 0;
     this.signalCode = signal ?? null;
     this.emit('exit', this.exitCode, this.signalCode);
+  }
+
+  kill(signal?: NodeJS.Signals): boolean {
+    this.killed = true;
+    if (!this.deferExitOnKill) this.finishExit(signal);
+    else this.signalCode = signal ?? null;
     return true;
   }
 }
@@ -85,6 +97,22 @@ describe('RustSidecarClient protocol v2', () => {
   });
 
   afterEach(async () => client.shutdown());
+
+  it('keeps the shared versioned hello fixtures aligned with client protocol selection', async () => {
+    const v20 = JSON.parse(readFileSync(join(__dirname, '../../contracts/examples/sidecar-stdio-v2.0.hello.json'), 'utf8'));
+    const v21 = JSON.parse(readFileSync(join(__dirname, '../../contracts/examples/sidecar-stdio-v2.1.hello.json'), 'utf8'));
+    expect(v20).toMatchObject({ protocolVersion: '2.0', messageType: 'hello' });
+    expect(v21).toMatchObject({
+      protocolVersion: '2.1', messageType: 'hello', supportedProtocolVersions: ['2.0', '2.1']
+    });
+    expect(v20.client.name).toBe(v21.client.name);
+    client = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority', extensionVersion: '0.1.0', protocolVersion: v21.protocolVersion,
+      spawnProcess: () => child as unknown as cp.ChildProcessWithoutNullStreams, sleep: async () => undefined
+    });
+    await client.start();
+    expect(client.hasCapability('approval_binding_challenge')).toBe(true);
+  });
 
   it('negotiates protocol 2.1 and issues/consumes a binding verification result', async () => {
     client = new RustSidecarClient({
@@ -172,10 +200,74 @@ describe('RustSidecarClient protocol v2', () => {
     expect(client.hasCapability('workspace_registration')).toBe(false);
   });
 
+  it('terminates the child on an unsolicited response with no pending request', async () => {
+    await client.start();
+    expect(client.hasCapability('workspace_registration')).toBe(true);
+    child.stdout.write(Buffer.from(JSON.stringify({
+      protocolVersion: '2.0',
+      messageType: 'decision',
+      requestId: 'unsolicited-response',
+      decision: { contractVersion: '1.0', proposalId: 'unsolicited', decision: 'deny',
+        reasonCode: 'MALFORMED_MESSAGE', message: 'Unsolicited response.' }
+    }) + '\n'));
+    await Promise.resolve(); // allow the serialized termination task to signal the child.
+    expect(child.killed).toBe(true);
+    expect(client.hasCapability('workspace_registration')).toBe(false);
+  });
+
+  it('waits for the previous child to exit before spawning a replacement', async () => {
+    const firstChild = new FakeChild();
+    firstChild.deferExitOnKill = true;
+    const spawned: FakeChild[] = [];
+    client = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority',
+      extensionVersion: '0.1.0',
+      spawnProcess: () => {
+        const next = spawned.length === 0 ? firstChild : new FakeChild();
+        spawned.push(next);
+        return next as unknown as cp.ChildProcessWithoutNullStreams;
+      },
+      sleep: async () => undefined
+    });
+
+    await client.start();
+    firstChild.stdout.write(Buffer.from(JSON.stringify({
+      protocolVersion: '2.0',
+      messageType: 'decision',
+      requestId: 'unsolicited-restart-race',
+      decision: { contractVersion: '1.0', proposalId: 'unsolicited', decision: 'deny',
+        reasonCode: 'MALFORMED_MESSAGE', message: 'Unsolicited response.' }
+    }) + '\n'));
+    await Promise.resolve();
+    expect(firstChild.killed).toBe(true);
+
+    const restart = client.start();
+    await Promise.resolve();
+    expect(spawned).toHaveLength(1);
+    firstChild.finishExit();
+    await restart;
+    expect(spawned).toHaveLength(2);
+    expect(client.hasCapability('workspace_registration')).toBe(true);
+  });
+
   it('fails closed on a mismatched response ID', async () => {
     child.mode = 'wrong-id';
     await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
       .rejects.toThrow(/response ID/i);
+  });
+
+  it('fails closed on duplicate response envelope keys before JSON materialization', async () => {
+    child.mode = 'duplicate-response';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/duplicate-key/i);
+    expect(child.killed).toBe(true);
+  });
+
+  it('rejects escaped unpaired surrogates before response object materialization', async () => {
+    child.decisionMessage = '\uD800';
+    await expect(client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' }))
+      .rejects.toThrow(/Unicode-scalar/i);
+    expect(child.killed).toBe(true);
   });
 
   it('rejects oversized stdout frames', async () => {

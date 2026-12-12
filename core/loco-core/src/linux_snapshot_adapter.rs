@@ -91,43 +91,49 @@ impl LinuxWorkspaceSnapshotAdapter {
 
 impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
     fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
-        let fd: OwnedFd = openat2(
-            &self.root,
-            request.relative_path(),
-            OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NONBLOCK,
-            Mode::empty(),
-            ResolveFlags::BENEATH | ResolveFlags::NO_SYMLINKS | ResolveFlags::NO_MAGICLINKS | ResolveFlags::NO_XDEV,
-        ).map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+        crate::snapshot_payload::capture_snapshot_with_start_time(
+            crate::approval_clock::process_monotonic_now,
+            || {
+                let fd: OwnedFd = openat2(
+                &self.root,
+                request.relative_path(),
+                OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NONBLOCK,
+                Mode::empty(),
+                ResolveFlags::BENEATH | ResolveFlags::NO_SYMLINKS | ResolveFlags::NO_MAGICLINKS | ResolveFlags::NO_XDEV,
+                ).map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+                
+                let mut file = File::from(fd);
+                let metadata = file.metadata().map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+                if !metadata.is_file() { return Err(SnapshotPayloadError::InvalidFileType); }
+                // Strict provenance policy: reject files with multiple hard links because
+                // another path outside this workspace may reference the same inode.
+                use std::os::unix::fs::MetadataExt;
+                if metadata.nlink() != 1 { return Err(SnapshotPayloadError::HardLinkNotAllowed); }
+                let limit = MAX_SNAPSHOT_BYTES.min(request.max_bytes());
+                if metadata.len() > limit as u64 { return Err(SnapshotPayloadError::LimitExceeded); }
+                
+                let mut bytes = Vec::with_capacity(metadata.len() as usize);
+                (&mut file).take(limit as u64 + 1).read_to_end(&mut bytes)
+                .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+                if bytes.len() > limit { return Err(SnapshotPayloadError::LimitExceeded); }
+                if !captured_length_matches(metadata.len(), bytes.len()) {
+                return Err(SnapshotPayloadError::AcquisitionFailed);
+                }
+                
+                // Best-effort mutation detection: compare handle metadata before/after
+                // the bounded read. The captured-byte digest remains authoritative;
+                // metadata checks are not an atomic snapshot guarantee.
+                let after = file.metadata().map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+                if !metadata_matches(&metadata, &after) {
+                return Err(SnapshotPayloadError::AcquisitionFailed);
+                }
+                
+                let identity = format!("dev:{}:ino:{}:captured_len:{}", metadata.dev(), metadata.ino(), bytes.len());
+                let contract = build_snapshot_contract(&self.workspace_id, request.relative_path(), &identity, &bytes)?;
+                Ok((contract, bytes))
+            },
+        )
 
-        let mut file = File::from(fd);
-        let metadata = file.metadata().map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
-        if !metadata.is_file() { return Err(SnapshotPayloadError::InvalidFileType); }
-        // Strict provenance policy: reject files with multiple hard links because
-        // another path outside this workspace may reference the same inode.
-        use std::os::unix::fs::MetadataExt;
-        if metadata.nlink() != 1 { return Err(SnapshotPayloadError::HardLinkNotAllowed); }
-        let limit = MAX_SNAPSHOT_BYTES.min(request.max_bytes());
-        if metadata.len() > limit as u64 { return Err(SnapshotPayloadError::LimitExceeded); }
-
-        let mut bytes = Vec::with_capacity(metadata.len() as usize);
-        (&mut file).take(limit as u64 + 1).read_to_end(&mut bytes)
-            .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
-        if bytes.len() > limit { return Err(SnapshotPayloadError::LimitExceeded); }
-        if !captured_length_matches(metadata.len(), bytes.len()) {
-            return Err(SnapshotPayloadError::AcquisitionFailed);
-        }
-
-        // Best-effort mutation detection: compare handle metadata before/after
-        // the bounded read. The captured-byte digest remains authoritative;
-        // metadata checks are not an atomic snapshot guarantee.
-        let after = file.metadata().map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
-        if !metadata_matches(&metadata, &after) {
-            return Err(SnapshotPayloadError::AcquisitionFailed);
-        }
-
-        let identity = format!("dev:{}:ino:{}:captured_len:{}", metadata.dev(), metadata.ino(), bytes.len());
-        let contract = build_snapshot_contract(&self.workspace_id, request.relative_path(), &identity, &bytes)?;
-        CapturedWorkspaceSnapshot::new(contract, bytes)
     }
 }
 
