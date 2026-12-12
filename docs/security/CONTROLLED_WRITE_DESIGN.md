@@ -130,3 +130,25 @@ This is a scoped author-associated review, not independent approval. The PR-even
 PR #152's isolated Rust `1.100.0` toolchain pin is preserved in this reconciled branch, but PR #152 itself is not the integration target: it is based on the old regex action validator and lacks Cargo.lock/`--locked`. The reconciled PR #187 stack includes the YAML-aware recursive Ruby validator with quoted-key/flow-style fixtures, immutable action pins, checkout credential persistence disabled, Rust `1.100.0`, the 59-package Cargo.lock and `cargo build --locked`.
 
 At PR #187 head `57e7c982fb6f7a192318cb84c3bee8d064cb2217`, exact-head Contract Validation #47784625851, Rust Core Tests #47784625760 (9/9) and Authority Native Artifact Builds #47784625759 (four native targets + VSIX packaging/archive checks) passed. PR-event attestation was skipped. Current GitHub PR metadata reports #187 open/draft and mergeable=false, despite a 10-ahead/0-behind comparison to its declared base; investigate current mergeability rather than relying on ancestry counts. No independent approving review or trusted-main attestation/consumer verification is recorded. This cross-reference is documentation only; no runtime capability or release trust is enabled.
+
+
+## PR #187 exact-current-head stack reconciliation — 2026-12-12
+
+### Current implementation contents
+- Live PR #187 head: `5c2c149e5f24d85842315ee63ce4bd36f1e8de94`. Compared with previously reviewed `57e7c982fb6f7a192318cb84c3bee8d064cb2217`, the one-commit delta is documentation-only (`docs/security/CONTROLLED_WRITE_DESIGN.md` +8 lines).
+- The current workflow retains the Ruby YAML-aware action-pin validator, quoted-key and flow-style fixtures, full-SHA pins for all 15 external `uses` references, pinned checkout with `persist-credentials: false`, Rust `1.100.0`, and `cargo build --locked`.
+- `core/loco-core/Cargo.lock` is Cargo lockfile format v4 with 59 package entries and checksums.
+- The build/package jobs are read-only. The trusted-main attestation job is guarded to push on main and scopes `id-token: write` and `attestations: write` to that job. PR-event validation does not exercise trusted-main attestation.
+
+### Newly confirmed trigger-coverage gap
+- The current PR #187 workflow still filters pull_request and main-push events only to `core/loco-core/**` and the workflow file.
+- It does **not** carry forward the expanded path filters present in current PR #145 workflow source commit `b5bd59457dc320eacacdcdf2b0c9af248ff0aa4f`: nested Cargo manifests/lockfiles, Rust toolchain and `.cargo` configuration, extension `src/**`, `resources/**`, package manifests/lockfile, `.vscodeignore`, TypeScript config, README/changelog/licenses.
+- As a result, changes to build configuration or extension/package inputs can bypass native/VSIX build and archive verification on this branch. Carry the expanded PR and main-push path filters into this candidate before integration.
+
+### Exact-head validation and ancestry
+- Exact-head workflow lookup for `5c2c149e5f24d85842315ee63ce4bd36f1e8de94` returned **no runs**; combined commit status is empty. Prior runs #47784625851, #47784625760 and #47784625759 are historical evidence for earlier code heads, not current-head CI.
+- Compared with current live PR #145 head `1a750e3ed0eaa1c94a6914cc6d4e9949c7b8c2b6`: PR #187 is **11 ahead / 6 behind**, diverged at `bc774e6ccbc6bb9861e922486feb72972d80af18`. Its declared base is that older PR #145 commit; it does not inherit the later path-filter fix.
+- Compared with live main: 513 ahead / 146 behind, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. GitHub currently reports PR #187 mergeable=false.
+- The compiler and lockfile improve build repeatability, but hosted runner images, SDKs/linkers, registries, pinned action source/dependencies and trusted-main provenance are not hermetic. The validator remains PR-controlled and requires protected-main review/check enforcement. No independent approval is recorded.
+
+**Disposition:** PR #187 is a stronger compiler/lockfile integration candidate than stale PR #152, but it is not ready for integration. Add the current #145 path filters, reconcile the stack against live parent ancestry, rerun exact-head Contract Validation/Rust Core Tests/native builds/VSIX packaging, and obtain independent review. Keep open/draft; no trusted release or runtime launch authorization is implied.
