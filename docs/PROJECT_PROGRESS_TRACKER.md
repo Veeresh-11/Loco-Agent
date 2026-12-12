@@ -12079,7 +12079,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `fix/typescript-sidecar-ci-scope` | `fd04945b710be2a40bda9da079749ac5b6295534` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/typescript-sidecar-proposal-binding-and-json-duplicates` | `0dbdf565491cb003da9f183ed5c7a4da8c257594` | [177](https://github.com/Veeresh-11/Loco-Agent/pull/177) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/v2-relative-path-byte-limit` | `8b4c6c38419f1a8ed9cad0597d0dd11a4ae86675` | [180](https://github.com/Veeresh-11/Loco-Agent/pull/180) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `fix/v21-raw-json-parser-integration` | `2e59c49950a4b375f01cb4de2e71d44c20296a14` | [196](https://github.com/Veeresh-11/Loco-Agent/pull/196) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `fix/v21-raw-json-parser-integration` | `2e59c49950a4b375f01cb4de2e71d44c20296a14` | [196](https://github.com/Veeresh-11/Loco-Agent/pull/196) | Reviewed exact source head 2e59; no direct parser defect; current-head CI absent; 38 ahead/9 behind stale PR #195 base; non-mergeable; independent review pending |
 | `fix/windows-ffi-abi-push-trigger` | `8b63cb4a6f09c70bd6845ee9b0a624fc1389fad7` | [191](https://github.com/Veeresh-11/Loco-Agent/pull/191) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `hardening-path-boundary-tests` | `238999e998ceb818b9457a4ac6d2d54d541dd482` | [8](https://github.com/Veeresh-11/Loco-Agent/pull/8) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `impl/authority-approval-protocol-v21` | `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e` | [151](https://github.com/Veeresh-11/Loco-Agent/pull/151) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12352,3 +12352,23 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Review PR #196's bounded raw JSON parser and cross-language response-integrity implementation at its exact current head. Inspect duplicate decoded keys, resource ceilings, raw-frame parsing before object/DTO materialization, client parser parity, tests, exact-head CI and ancestry with its fail-stop parent. Keep all integration PRs draft/open until the final secondary audit. **All branches reviewed: NO.**
+
+
+## Continuation — PR #196 bounded raw JSON parser review — 2026-12-12
+
+### Review executed
+- Reviewed PR #196 at exact current head 2e59c49950a4b375f01cb4de2e71d44c20296a14, all 11 changed paths, Rust shared dispatcher/parser, TypeScript response scanner/client tests, contract schemas and subprocess tests.
+- Confirmed raw Rust parser precedes first-frame protocol dispatch, request-ID extraction and DTO/Value construction, and is reused for every subsequent v2.0/v2.1 frame.
+- Confirmed duplicate decoded keys are rejected per object scope; nested objects/arrays are traversed; sibling object keys are allowed; Rust ceilings are 4,096 members/object, 16,384 total object members, 16,384 total array elements, 128 nesting levels and 12 MiB frame size.
+- Confirmed TypeScript response scanner mirrors decoded-key, Unicode-scalar, object/member/array/depth/trailing-input validation before JSON.parse materialization.
+- No direct blocking parser correctness defect found in this scoped source review.
+- Validation gap: no pull_request or push workflow runs returned for current head 2e59. Older green runs on 01e67 do not validate current head. Rust Core Tests, Contract Validation and TypeScript CI are required on the current source head.
+- PR #196 is 38 ahead / 9 behind declared base PR #195 at merge base 7293; live PR #195 head is 144def, and GitHub reports PR #196 non-mergeable. Reconcile with live parent.
+- No prior formal review submissions or inline threads existed. Posted formal COMMENT review #6311630963. Updated parser/security design document (commit 5c845fee6b01e44d8901d38d62c7fb7f30bb454e).
+
+### Disposition
+- PR #196 remains draft/open; parser source review scoped complete, but exact-head CI, live-parent reconciliation, independent security review and PR #178/#192 ancestry gates remain outstanding.
+- All branches reviewed: NO. Live branch register currently contains 204 branch names; review completion remains incomplete.
+
+### Next task
+- Review PR #195, the fail-stop lifecycle parent of PR #196. Recheck exact-current-head source/tests, request-ID/session behavior, pending-request rejection, restart/no-replay semantics, and current-head CI. Then reconcile #195/#196 with the parser stack and update the coding-review register. Do not merge/close/delete branches before secondary audit. All branches reviewed: NO.
