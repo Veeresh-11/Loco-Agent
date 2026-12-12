@@ -13,6 +13,46 @@
 #include <pthread.h>
 #include <sched.h>
 
+static int attrref_payload_bounds(size_t reference_offset,
+                                    const attrreference_t *reference,
+                                    size_t record_length,
+                                    size_t maximum_payload,
+                                    size_t *payload_offset) {
+    if (reference_offset > record_length ||
+        sizeof(*reference) > record_length - reference_offset ||
+        reference->attr_dataoffset < (int32_t)sizeof(*reference) ||
+        reference->attr_length == 0 ||
+        reference->attr_length > maximum_payload) return 0;
+    int64_t start = (int64_t)reference_offset + (int64_t)reference->attr_dataoffset;
+    size_t minimum_start = reference_offset + sizeof(*reference);
+    if (start < 0 || (uint64_t)start < minimum_start ||
+        (uint64_t)start > record_length ||
+        reference->attr_length > record_length - (size_t)start) return 0;
+    *payload_offset = (size_t)start;
+    return 1;
+}
+
+static int probe_attrreference_bounds(void) {
+    attrreference_t reference;
+    size_t payload_offset = 0;
+    memset(&reference, 0, sizeof(reference));
+    reference.attr_dataoffset = (int32_t)sizeof(reference);
+    reference.attr_length = 2;
+    if (!attrref_payload_bounds(8, &reference, 32, 8, &payload_offset) ||
+        payload_offset != 8 + sizeof(reference)) return 1;
+    reference.attr_dataoffset = 0;
+    if (attrref_payload_bounds(8, &reference, 32, 8, &payload_offset)) return 1;
+    reference.attr_dataoffset = -1;
+    if (attrref_payload_bounds(8, &reference, 32, 8, &payload_offset)) return 1;
+    reference.attr_dataoffset = (int32_t)sizeof(reference);
+    reference.attr_length = 25;
+    if (attrref_payload_bounds(8, &reference, 32, 32, &payload_offset)) return 1;
+    reference.attr_length = 0;
+    if (attrref_payload_bounds(8, &reference, 32, 8, &payload_offset)) return 1;
+    puts("attrref_fixture valid=1 overlap_rejected=1 negative_rejected=1 overrun_rejected=1 empty_rejected=1");
+    return 0;
+}
+
 static void dump_record(const unsigned char *record, size_t record_len) {
     uint32_t declared_len = 0;
     attribute_set_t returned;
@@ -43,10 +83,9 @@ static void dump_record(const unsigned char *record, size_t record_len) {
             exit(2);
         }
         memcpy(&name_ref, record + offset, sizeof(name_ref));
-        int64_t name_start = (int64_t)offset + (int64_t)name_ref.attr_dataoffset;
-        if (name_start < 0 || name_ref.attr_length == 0 ||
-            (uint64_t)name_start + name_ref.attr_length > record_len ||
-            name_ref.attr_length > sizeof(name)) {
+        size_t name_start = 0;
+        if (!attrref_payload_bounds(offset, &name_ref, record_len,
+                                    sizeof(name), &name_start)) {
             fprintf(stderr, "invalid name reference: offset=%lld length=%u record=%zu\n",
                     (long long)name_start, name_ref.attr_length, record_len);
             exit(2);
@@ -187,10 +226,9 @@ static int probe_bulk_entry_identity(void) {
                 return 1;
             }
             memcpy(&name_ref, record + offset, sizeof(name_ref));
-            int64_t name_start = (int64_t)offset + (int64_t)name_ref.attr_dataoffset;
-            if (name_start < 0 || name_ref.attr_length == 0 ||
-                (uint64_t)name_start + name_ref.attr_length > record_len ||
-                name_ref.attr_length > NAME_MAX + 1) {
+            size_t name_start = 0;
+            if (!attrref_payload_bounds(offset, &name_ref, record_len,
+                                        NAME_MAX + 1, &name_start)) {
                 printf("bulk_identity invalid_name_ref\n");
                 close(rootfd);
                 return 1;
@@ -362,10 +400,9 @@ static int probe_bulk_symlink_vs_directory(void) {
             }
             attrreference_t name_ref;
             memcpy(&name_ref, record + offset, sizeof(name_ref));
-            int64_t name_start = (int64_t)offset + (int64_t)name_ref.attr_dataoffset;
-            if (name_start < 0 || name_ref.attr_length == 0 ||
-                (uint64_t)name_start + name_ref.attr_length > record_len ||
-                name_ref.attr_length > NAME_MAX + 1) {
+            size_t name_start = 0;
+            if (!attrref_payload_bounds(offset, &name_ref, record_len,
+                                        NAME_MAX + 1, &name_start)) {
                 close(dirfd);
                 unlink(alias);
                 rmdir(ordinary);
@@ -385,11 +422,10 @@ static int probe_bulk_symlink_vs_directory(void) {
             if (returned.commonattr & ATTR_CMN_FLAGS) offset += sizeof(uint32_t);
             attrreference_t path_ref;
             memcpy(&path_ref, record + offset, sizeof(path_ref));
-            int64_t path_start = (int64_t)offset + (int64_t)path_ref.attr_dataoffset;
-            if (path_start < 0 || path_ref.attr_length == 0 ||
-                (uint64_t)path_start + path_ref.attr_length > record_len ||
-                path_ref.attr_length > PATH_MAX ||
-                record[path_start + path_ref.attr_length - 1] != '\0') {
+            size_t path_start = 0;
+            if (!attrref_payload_bounds(offset, &path_ref, record_len,
+                                        PATH_MAX, &path_start) ||
+                record[path_start + path_ref.attr_length - 1] != '\\0') {
                 close(dirfd);
                 unlink(alias);
                 rmdir(ordinary);
@@ -481,10 +517,9 @@ static int probe_bulk_extended_nofirmlink_paths(void) {
                 return 1;
             }
             memcpy(&name_ref, record + offset, sizeof(name_ref));
-            int64_t name_start = (int64_t)offset + (int64_t)name_ref.attr_dataoffset;
-            if (name_start < 0 || name_ref.attr_length == 0 ||
-                (uint64_t)name_start + name_ref.attr_length > record_len ||
-                name_ref.attr_length > NAME_MAX + 1) {
+            size_t name_start = 0;
+            if (!attrref_payload_bounds(offset, &name_ref, record_len,
+                                        NAME_MAX + 1, &name_start)) {
                 printf("bulk_extended invalid_name_ref\n");
                 close(dirfd);
                 return 1;
@@ -514,11 +549,10 @@ static int probe_bulk_extended_nofirmlink_paths(void) {
                 return 1;
             }
             memcpy(&path_ref, record + offset, sizeof(path_ref));
-            int64_t path_start = (int64_t)offset + (int64_t)path_ref.attr_dataoffset;
-            if (path_start < 0 || path_ref.attr_length == 0 ||
-                (uint64_t)path_start + path_ref.attr_length > record_len ||
-                path_ref.attr_length > PATH_MAX ||
-                record[path_start + path_ref.attr_length - 1] != '\0') {
+            size_t path_start = 0;
+            if (!attrref_payload_bounds(offset, &path_ref, record_len,
+                                        PATH_MAX, &path_start) ||
+                record[path_start + path_ref.attr_length - 1] != '\\0') {
                 printf("bulk_extended invalid_path_ref name=%s\n", name);
                 close(dirfd);
                 return 1;
@@ -605,12 +639,10 @@ static int probe_extended_nofirmlink_path_at(int rootfd, const char *path, const
     offset += sizeof(flags);
     attrreference_t path_ref;
     memcpy(&path_ref, buffer + offset, sizeof(path_ref));
-    int64_t path_start = (int64_t)offset + (int64_t)path_ref.attr_dataoffset;
-    if (path_ref.attr_length == 0 ||
-        path_start < 0 ||
-        (uint64_t)path_start + path_ref.attr_length > record_len ||
-        path_ref.attr_length > PATH_MAX ||
-        buffer[path_start + path_ref.attr_length - 1] != '\0') {
+    size_t path_start = 0;
+    if (!attrref_payload_bounds(offset, &path_ref, record_len,
+                                PATH_MAX, &path_start) ||
+        buffer[path_start + path_ref.attr_length - 1] != '\\0') {
         printf("extended_nofirmlink path=%s invalid_path_ref\n", path);
         return 1;
     }
@@ -686,10 +718,9 @@ static int probe_getdirentriesattr_firmlink_flags(void) {
 
             attrreference_t name_ref;
             memcpy(&name_ref, record + offset, sizeof(name_ref));
-            int64_t name_start = (int64_t)offset + (int64_t)name_ref.attr_dataoffset;
-            if (name_start < 0 || name_ref.attr_length == 0 ||
-                (uint64_t)name_start + name_ref.attr_length > record_len ||
-                name_ref.attr_length > NAME_MAX + 1) {
+            size_t name_start = 0;
+            if (!attrref_payload_bounds(offset, &name_ref, record_len,
+                                        NAME_MAX + 1, &name_start)) {
                 printf("getdirentriesattr invalid_name_ref\n");
                 close(dirfd);
                 return 1;
@@ -946,9 +977,9 @@ static void *rename_race_writer(void *opaque) {
     return NULL;
 }
 
-static int has_either_suffix(const char *value, const char *left_suffix,
-                             const char *right_suffix) {
-    return has_suffix(value, left_suffix) || has_suffix(value, right_suffix);
+static int is_exact_rename_path(const char *value, const char *left_path,
+                                 const char *right_path) {
+    return strcmp(value, left_path) == 0 || strcmp(value, right_path) == 0;
 }
 
 static int probe_concurrent_rename_paths(void) {
@@ -961,9 +992,11 @@ static int probe_concurrent_rename_paths(void) {
         printf("rename_race setup_error=%d\n", errno);
         return 1;
     }
-    if (snprintf(context.left, sizeof(context.left), "%s/left", root) >=
+    char resolved_root[MAXPATHLEN];
+    if (realpath(root, resolved_root) == NULL ||
+        snprintf(context.left, sizeof(context.left), "%s/left", resolved_root) >=
             (int)sizeof(context.left) ||
-        snprintf(context.right, sizeof(context.right), "%s/right", root) >=
+        snprintf(context.right, sizeof(context.right), "%s/right", resolved_root) >=
             (int)sizeof(context.right)) {
         printf("rename_race path_overflow\n");
         rmdir(root);
@@ -1009,8 +1042,8 @@ static int probe_concurrent_rename_paths(void) {
     for (int i = 0; i < context.iterations * 2; ++i) {
         if (capture_descriptor_paths(fd, NULL, visible_path, nofirmlink_path) != 0) {
             ++path_errors;
-        } else if (!has_either_suffix(visible_path, "/left", "/right") ||
-                   !has_either_suffix(nofirmlink_path, "/left", "/right")) {
+        } else if (!is_exact_rename_path(visible_path, context.left, context.right) ||
+                   !is_exact_rename_path(nofirmlink_path, context.left, context.right)) {
             ++unexpected_paths;
         }
         sched_yield();
@@ -1188,6 +1221,11 @@ static int probe_renamed_open_directory(void) {
 }
 
 int main(void) {
+    if (probe_attrreference_bounds() != 0) {
+        fprintf(stderr, "attrref_fixture failed\\n");
+        return 6;
+    }
+
     struct attrlist attrs;
     memset(&attrs, 0, sizeof(attrs));
     attrs.bitmapcount = ATTR_BIT_MAP_COUNT;
