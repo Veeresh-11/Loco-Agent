@@ -394,3 +394,23 @@ PR #194 supplies the required Rust-owned generation ID, invalidate-before-remove
 ### Disposition
 
 The bounded raw-frame and child-response parsers received a scoped current-head source review with no new parser correctness defect confirmed. PR #196 is **partially complete, not merge-ready**: exact-head CI is absent, its parent ancestry is diverged, full schema/DTO parity remains incomplete, and the #194 registration-generation/revoke/EOF lifecycle must be preserved in the resolved #200 tree. Keep PR #196 draft/open. No merge, close, retarget or branch deletion is authorized by this review.
+
+
+## PR #196 exact-current-head raw JSON parser review — 2026-12-12
+
+Reviewed PR #196 at current head 2e59c49950a4b375f01cb4de2e71d44c20296a14, all 11 changed paths, Rust dispatcher/parser, subprocess tests, TypeScript response scanner/client tests and versioned contract schemas.
+
+### Parser findings
+- Rust parse_frame_value runs the raw-frame DeserializeSeed/Visitor scanner before serde_json::Value construction and before protocol-version dispatch/request-ID extraction for the first frame; the same parser is used for subsequent v2.0/v2.1 frames.
+- Duplicate keys are compared after JSON escape decoding within each object. Nested objects and arrays are traversed; equal keys in sibling objects remain valid.
+- Rust bounds each object to 4,096 members, total object members to 16,384, total array elements to 16,384, nesting to 128 levels, and raw frames to 12 MiB. The array budget reserves each slot before traversing its subtree.
+- The TypeScript response scanner applies corresponding decoded-key, Unicode-scalar, object-member, total-member, array-element, nesting and trailing-input checks before JSON.parse materializes the response object. The scanner is bounded by the client's frame limit.
+- Unit and subprocess tests cover ordinary/escaped-equivalent duplicate keys, nested duplicates, sibling/array positive controls, nesting/trailing input, exact/over object-member limits, duplicate hello/envelope/action keys and over-budget hello. No direct blocking parser correctness defect was confirmed in this scoped source review.
+
+### Validation and integration blockers
+- No workflow runs were returned for current head 2e59c49950a4b375f01cb4de2e71d44c20296a14 for either pull_request or push. The green Rust/Contract runs cited in the PR body are on older source head 01e67d7940e61c2eaf4998812109e9fe94393063; they do not validate the current head. Run Rust Core Tests and Contract Validation on the current head; TypeScript CI should also run because the TypeScript response scanner changed.
+- PR #196 is 38 ahead / 9 behind its declared PR #195 base, diverged at merge base 7293cbf8f31137babd39ba4d9be76e8d406d1e28. Live PR #195 head is 144def842ec0b6049d62fa86539b26fc97f3995f, not the stale declared base. GitHub reports PR #196 non-mergeable. Reconcile with the live parent and rerun affected checks.
+- No independent formal review submissions or inline review threads existed before this review. PR #178/#192 parent-stack ancestry/review gates remain separate.
+- Formal scoped COMMENT review: https://github.com/Veeresh-11/Loco-Agent/pull/196#pullrequestreview-6311630963.
+
+**Disposition:** scoped parser review complete with no direct blocking parser defect found. Keep PR #196 draft/open pending current-head Rust/Contract/TypeScript CI, live-parent reconciliation, independent security review and Git-enabled ordered-parent/resolved-tree audit. No approval, write, patch or command capability is added.
