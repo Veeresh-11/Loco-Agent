@@ -301,3 +301,16 @@ This is a pre-open metadata/path query: it does not acquire the target file desc
 - Formal PR reviews: 0; inline review threads: 0. One PR conversation comment exists, but it is not an independent approval.
 
 **Disposition:** scoped static review is complete with two diagnostic-harness hardening recommendations. PR #102 remains draft/open and not security acceptance. Before integration, fix the malformed-attribute offset lower-bound check, tighten the concurrent-path assertion, reconcile the advanced base with a Git-enabled resolved-tree audit, run all applicable exact-head workflows, and obtain independent macOS-native security review. Keep firmlink-sensitive capture disabled unless the separate production adapter enforces the pre-open signal and retains fail-closed handle-relative checks.
+
+
+### PR #102 diagnostic parser and rename-oracle hardening — 2026-12-12
+
+- Addressed the two scoped test-harness findings recorded above in `scripts/macos-firmlink-record-probe.c`.
+- Added a shared `attrref_payload_bounds` validator and applied it to the diagnostic `attrreference_t` name/path payloads. It now requires the signed relative offset to begin after the reference structure itself, rejects negative/overlapping offsets, checks payload length against the record boundary and caller limit, and rejects empty payloads before any pointer arithmetic or copy.
+- Added a small synthetic bounds self-check executed before the native probe. It covers a valid reference and rejects header overlap, negative offsets, record overrun and zero-length payloads.
+- Tightened the concurrent rename stress oracle: it now compares both descriptor path outputs against the exact two expected absolute paths, not merely a `/left` or `/right` suffix. Expected paths are built from `realpath()` of the created temporary root so the `/tmp` to `/private/tmp` alias on macOS does not create a false mismatch.
+- Source commit: `971c38bebd33df98067c5b8e6d06a34f68ded18e`.
+- Exact-head Rust Core Tests / combined status lookup for this source commit: **0 runs / 0 status contexts**. A previous workflow run observed on the prior docs-inclusive head had Linux and Windows success but the macOS job was cancelled; it is not accepted as a successful matrix. No macOS compile/runtime validation is claimed for this change yet.
+- PR #102 remains open/draft/non-mergeable, has no formal review submissions or inline review threads, and retains a stale/diverged base. The change hardens diagnostic parsing and test assertions only; it does not make path strings an authorization boundary or establish universal firmlink containment. Independent macOS security review and Git-enabled ancestry/resolved-tree audit remain required.
+
+**Disposition:** both previously recorded test-harness findings are addressed in source; exact-head macOS CI and independent review remain pending. Keep PR #102 draft/open.
