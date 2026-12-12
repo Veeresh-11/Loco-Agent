@@ -13079,3 +13079,39 @@ Final recheck of current docs-only head `aa2095bca656d7c26e1c4968f4005d496ecd9c6
 4. Keep secondary all-PR/all-branch audit after implementation orders 0–9. Preserve existing no-merge/no-close/no-delete rule until dependency ancestry and resolved-tree dispositions are verified.
 
 **All branches reviewed: NO.**
+
+
+## Coding Review register continuation — PR #203 — 2026-12-12
+
+### Next task executed: harden PR #163 npm audit candidate reporting
+
+- Created draft PR [#203 — security: harden semver-safe npm audit reporting](https://github.com/Veeresh-11/Loco-Agent/pull/203), stacked directly on PR #163's exact base head `c14f500eef2c05d62ea975a010c9ff05d87214f1`.
+- New branch: `security/harden-semver-audit-report`; exact current head: `ecad91caf4fe058314355d71ea03d5ef52b6b0f2`.
+- Changed path: `.github/workflows/semver-safe-audit-candidate.yml` only. No package.json or package-lock changes.
+- Implemented explicit npm audit report shape/error validation; required nonnegative integer severity counts; validation of each package record; exit-code consistency between npm audit and reported aggregate findings; inclusion of npm audit fix exit code in report output; Markdown/HTML escaping of package/range/fix metadata; and artifact retention increased from 14 to 30 days.
+- Source-level review completed. Posted review comment [#7652157017](https://github.com/Veeresh-11/Loco-Agent/pull/203#issuecomment-7652157017). The three findings previously recorded on #163 appear addressed in this diff.
+- Exact-head Actions lookup for `ecad91caf4fe058314355d71ea03d5ef52b6b0f2` returned **zero pull_request runs and zero push runs** at the time of this update. CI is **UNVERIFIED**, not passed. The artifact and full advisory paths remain pending.
+- Disposition: keep #203 draft/open; do not merge or promote a dependency candidate until exact-head CI passes, the 30-day artifact is inspected, package/API compatibility and SBOM/license checks are completed, and independent supply-chain review approves.
+
+### Coding Review register — new live branch row
+
+| Branch | Current exact head | Review scope | Status / disposition |
+|---|---|---|---|
+| `security/harden-semver-audit-report` | `ecad91caf4fe058314355d71ea03d5ef52b6b0f2` | One workflow file; npm audit report integrity, exit-code consistency, Markdown escaping, artifact retention | Source review completed; exact-head CI unverified; artifact inspection and independent approval pending; PR #203 draft/open |
+
+### Live branch / PR census refresh — 2026-12-12
+
+- Re-paginated branch search to terminal cursor: **205 live branch names / 205 unique names** (100 + 100 + 5). The new #203 branch is added above to the existing Coding Review register. Name coverage does not mean every branch has been reviewed at its current head.
+- Current open-PR page census: **180 open PRs**; total PR record snapshot previously enumerated: **200**. These are time-sensitive snapshots and may change.
+- **All branches reviewed: NO.** Exact-head code review, unique-diff and ordered-ancestry/resolved-tree reconciliation, applicable exact-head CI, review-thread disposition and independent security review remain incomplete across the repository.
+- PR #202: the current PR body/review record documents exact-head Rust Core Tests #48735953525, Contract Validation #48735953529 and TypeScript CI #48735953517 as successful for head `f59b55c6284faf57ad16173915442874060cdc4c`. A prior lookup for `9b3f71a...` was stale; do not apply its zero-run result to the later reviewed head. Remaining #202 work: real Rust process-restart handle-invalidation integration regression and live-parent ancestry/resolved-tree reconciliation.
+- No PRs were merged or closed and no branches were deleted, rebased or force-updated in this continuation.
+
+### Next execution queue
+
+1. Trigger/obtain exact-head CI for PR #203 head `ecad91caf4fe058314355d71ea03d5ef52b6b0f2`; once successful, inspect the retained artifact's complete candidate lockfile and npm advisory JSON.
+2. Continue PR #202's real-process restart/handle invalidation regression and parent ancestry reconciliation.
+3. Continue remaining pending branches from the Coding Review register; revalidate exact SHA before relying on any earlier review.
+4. Preserve final secondary audit after implementation orders 0–9; do not close/delete branches or PRs until every unique change is accounted for.
+
+**All branches reviewed: NO.**
