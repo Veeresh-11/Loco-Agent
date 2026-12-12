@@ -566,3 +566,29 @@ Before this contract can be marked validated, add/confirm deterministic tests fo
 - Added `consume_rejects_snapshot_that_ages_out_while_waiting_for_immediate_transaction`: a valid 60-second challenge is issued, a second connection blocks consume, the fake monotonic clock advances beyond 30 seconds while the challenge itself remains unexpired, and consume must return `SnapshotStale` without marking the challenge consumed.
 - Source commit: `e1a461872745bcde51d5854377659011bedc5d0a`. These deterministic two-connection tests close the specific coverage gap identified in the current-head review; no production behavior changed.
 - Exact-head Rust Core Tests, TypeScript CI and Contract Validation are pending for this new source commit. Do not infer passing status from the prior source head. Keep PR #201 draft/open until the exact-head workflows complete and their results are reviewed.
+
+
+## PR #201 exact-current-head integration review — 2026-12-12
+
+Reviewed PR #201 at exact head \`60aea844b8502d94f69fc30110550c4918accc05\`, including all 19 changed paths: v2.0/v2.1 contract schemas and fixtures, Rust ApprovalStore, v2.1 authority dispatcher, Linux/macOS/Windows snapshot adapters, snapshot freshness wrapper, workspace registration generation, sidecar integration tests, TypeScript response parser/client lifecycle, and protocol/security design updates.
+
+### Source findings
+- \`capture_snapshot_with_start_time\` samples the process monotonic clock before platform adapter acquisition; Linux, macOS and Windows adapters route capture through this wrapper. ApprovalStore obtains an IMMEDIATE SQLite transaction and checks the active process epoch before sampling clocks and checking snapshot freshness. Filesystem acquisition and SQLite lock wait therefore consume the snapshot freshness budget.
+- Challenge issue wall/monotonic deadlines are created after the write reservation. Consume acquires the reservation before clock sampling and challenge lookup. Two-connection busy-handler tests cover issue TTL after lock wait, expiry during lock wait and snapshot staleness during lock wait.
+- Registration IDs are Rust-minted separately from wire handles. Scoped challenge rows are inserted atomically; revocation invalidates a registration's challenges before dropping its adapter. EOF and graceful shutdown invalidate registration-bound challenges; fatal process exit drops the in-memory store and process-local registry.
+- The v2.1 fail-stop policy is explicit for malformed DTO, unknown message type, invalid session sequencing and parser-integrity failures. The TypeScript client enforces one outstanding request, clears capabilities and does not automatically replay failed operations. This is an availability tradeoff, not human authentication.
+- No direct new blocking source defect was confirmed in the scoped integration diff. The protocol does not establish human presence, trusted transaction display or authority to write, patch or execute commands.
+
+### Validation
+- Exact-head Rust Core Tests run #48810234573: success.
+- Exact-head Contract Validation run #48810234632: success.
+- Exact-head TypeScript CI run #48810234552: success.
+- Platform jobs included native Linux, macOS and Windows runners; each workflow's applicable platform-specific checks were inspected. A successful aggregate workflow does not mean every platform-only step runs on every OS.
+
+### Outstanding gates and ancestry
+- The v2.1 fail-stop acceptance matrix still needs caller-level end-to-end lifecycle coverage: after a real child restart, re-register the workspace and take a fresh capture; prove a real Rust sidecar rejects a handle issued by the previous process. PR #202's fake-child re-registration coverage is not equivalent. PR #202 is currently 7 ahead / 3 behind PR #201's live base and GitHub reports it non-mergeable.
+- PR #201 has no independent formal review submissions or inline review threads recorded before this review. This is a first-pass scoped review, not independent security approval.
+- Compare with PR #200 head \`b2d70395ed214773c562471ecec026686ee01cfb\`: diverged, 60 ahead / 6 behind, common base \`8da3301325bb7617a3eda54773aa29610137fea7\`. The PR body still reports 54/6. Compare with PR #190: 372 ahead / 0 behind; PR #193: 131 ahead / 0 behind. The PR body numbers are stale. REST compare counts do not replace Git-enabled unique-commit, ordered-parent and resolved-tree reconciliation.
+- The design document's older 2026-12-11 section recorded the earlier head \`f7ea9ebb...\` and old compare counters; this entry supersedes it for current-head status only.
+
+**Disposition:** first-pass scoped review complete; keep PR #201 draft/open. Do not merge, rebase, close or delete component branches until the real-process restart/re-registration acceptance, independent Rust/protocol/native security review and complete Git-enabled ancestry/resolved-tree audit are complete. No production approval or privileged capability is authorized by this review.
