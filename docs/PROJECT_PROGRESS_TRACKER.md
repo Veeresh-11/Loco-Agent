@@ -12060,7 +12060,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `feat/rust-sidecar-stdio-server` | `4d70f8ee12c063347fbaa712c1c80d0371e00e4c` | [93](https://github.com/Veeresh-11/Loco-Agent/pull/93) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `feat/safe-patch-preview-rollback` | `d75ddc50268f24665106c99eb5390a5dee0a442c` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `feat/typescript-rust-sidecar-client` | `a5a9744ab6c268a5b5ba02fe173592c6fcbbb0d8` | [94](https://github.com/Veeresh-11/Loco-Agent/pull/94) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `fix/approval-registration-generation-lifecycle` | `6bba39b2e726b67d3002f0d90ab11b96b481dbe1` | [194](https://github.com/Veeresh-11/Loco-Agent/pull/194) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `fix/approval-registration-generation-lifecycle` | `ac0a54ad074007ad74b90deb6079831d40d888f7` | [194](https://github.com/Veeresh-11/Loco-Agent/pull/194) | Reviewed exact source head 6bba; docs-inclusive head ac0a; Rust/Contract CI passed; no blocking defect in scoped generation binding; independent review and parent-stack audit pending |
 | `fix/audit-event-contract-parity` | `464ef26e124f660a4a6dfb476caf71cb5c32c709` | [181](https://github.com/Veeresh-11/Loco-Agent/pull/181) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/authority-action-pin-validation-checkout` | `25b3f3c503a1c0cadd39fd034363ab8ae160cdcb` | [145](https://github.com/Veeresh-11/Loco-Agent/pull/145) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `fix/canonical-proposal-id-validation` | `93804740750a37d364361691ff040afb49ab46cb` | [179](https://github.com/Veeresh-11/Loco-Agent/pull/179) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12331,3 +12331,24 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Review PR #194, the Rust-minted registration-generation lifecycle component inherited by PR #200/#201. Inspect exact-current-head unique diff, registration/handle identity, challenge binding/revocation, session teardown, exact-head CI and parent ancestry. Keep PRs draft/open pending secondary audit. **All branches reviewed: NO.**
+
+
+## Continuation — PR #194 registration-generation lifecycle review — 2026-12-12
+
+### Review executed
+- Reviewed PR #194 at exact source head `6bba39b2e726b67d3002f0d90ab11b96b481dbe1`, all five changed paths and current registration/protocol design.
+- Verified Rust-minted 256-bit generation IDs are separate from wire handles and only resolved for live registry entries. ApprovalStore binds issue/consume/revoke to the hashed generation ID.
+- Verified same-root re-registration tests keep both registrations live, reject the old challenge through the new handle and prove the old challenge remains consumable through the old handle until explicit revoke.
+- Verified revoke deletes scoped challenges before dropping adapter; injected SQLite failure test checks rollback and deadline preservation. EOF/graceful shutdown invoke registration-bound challenge cleanup. Handler remains sequential; concurrent revoke/consume atomicity is not claimed.
+- No direct blocking defect found in the scoped registration-generation diff. No human authentication/trusted display/durable-store or privileged execution is established.
+- Exact-head Rust Core Tests #48246115365 and Contract Validation #48246115359 passed. No TypeScript files changed.
+- No prior formal reviews or inline threads existed. Posted formal COMMENT review #6311626933.
+- Compared against declared base: 24 ahead / 0 behind, merge base equals base SHA. Source blob comparison confirms the ApprovalStore and WorkspaceRegistry contents are retained in PR #200; PR #201 extends ApprovalStore freshness and retains the registry.
+- Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` (commit `ac0a54ad074007ad74b90deb6079831d40d888f7`).
+
+### Disposition
+- PR #194 remains open/draft pending independent security review and parent-stack/resolved-tree reconciliation.
+- **All branches reviewed: NO.** Live branch inventory is 204 unique names and the coding-review register contains all 204. Review completion remains incomplete.
+
+### Next task
+- Review PR #196's bounded raw JSON parser and cross-language response-integrity implementation at its exact current head. Inspect duplicate decoded keys, resource ceilings, raw-frame parsing before object/DTO materialization, client parser parity, tests, exact-head CI and ancestry with its fail-stop parent. Keep all integration PRs draft/open until the final secondary audit. **All branches reviewed: NO.**
