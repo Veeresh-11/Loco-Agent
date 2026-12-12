@@ -790,3 +790,27 @@ This resolves the source-shape mismatch on PR #183's branch only. It is not yet 
 - One author-associated COMMENTED review exists; no independent approval or inline review threads. PR #140 remains draft/open. Its declared base branch is `docs/protocol-v2-production-integration-gap` at `e2758126ba567ec0eb4a7a0a818d949bfa83a15a`; that branch's live PR #139 head is `02148859b1310fd5c4da919032681c19fa9f87de`. Compare current PR #140 head against that live parent: **37 ahead / 3 behind**, diverged at `e2758126...`. GitHub reports mergeable=true against its recorded base, but the live-parent divergence still requires a Git-enabled unique-commit and resolved-tree audit before integration.
 - **Disposition:** this scoped current-head review confirms the inherited parser, path-budget and selection-provenance findings remain open in this branch. No new direct defect was confirmed in the four-path PR #140 test/workflow delta. The cumulative 83-file review ledger remains partial; no independent security approval, merge, PR closure or branch deletion is claimed. Keep privileged write/patch/command operations disabled.
 
+
+
+## PR #140 exact-current-head review refresh — 2026-12-12
+
+### Scope and source
+- Re-fetched PR #140 at exact head `937b0ba6b826db4049e2d23871734b701c1a11e9`; the four changed paths are `.github/workflows/authority-native-artifact-builds.yml`, `core/loco-core/src/portable_path.rs`, `core/loco-core/src/windows_root_handle.rs`, and this review record.
+- The workflow uses repository-level `contents: read`, separate Linux x86_64, Windows x86_64, macOS arm64 and macOS Intel builds, per-target artifacts with 14-day retention, fail-on-missing checks, dependent VSIX packaging and archive-path assertions for all four executables.
+- The two Rust source deltas add regression cases for Windows device/NT namespace paths to existing invalid-path test lists. They do not replace handle-relative containment or platform-native path validation.
+
+### Exact-head validation
+- Authority Native Artifact Builds run **#48240682375** — success; four native build jobs and dependent VSIX packaging/archive checks passed.
+- Rust Core Tests run **#48240682468** — success.
+- Contract Validation run **#48240682382** — success.
+- No push-event run or combined commit status was returned. The three successful pull_request runs are exact-head evidence for this branch, not release certification.
+
+### Inherited findings and release trust boundary
+- The workflow still references mutable major tags (`actions/checkout@v4`, `actions/setup-node@v4`, `actions/upload-artifact@v4`, `actions/download-artifact@v4`) and floating `dtolnay/rust-toolchain@stable`. Pinning branches such as #143/#152 are separate until proven present in the resolved tree.
+- The artifacts are PR-produced, unsigned/unattested by this workflow, and are not verified against trusted-main provenance or runtime executable integrity. This workflow is a native build/package matrix, not an artifact trust chain or launch authorization.
+- The cumulative 83-path source/security review ledger remains partial. Inherited findings remain: duplicate JSON member evidence is lost by v2 `Value` parsing before DTO validation; no explicit shared relative-path byte cap is enforced before cloning; selected-root provenance is not authenticated by the handler/sidecar boundary; Linux root filesystem type is not admitted against a documented support matrix; and no complete trusted execution boundary is established. These are inherited source/architecture findings, not defects introduced by the four-path PR #140 delta.
+- Exact live parent is PR #139 head `02148859b1310fd5c4da919032681c19fa9f87de`; PR #140 compare is **38 ahead / 3 behind**, diverged at `e2758126ba567ec0eb4a7a0a818d949bfa83a15a`. GitHub reports mergeable=true against the historical declared base, but a Git-enabled unique-commit and resolved-tree audit is still required.
+
+### Disposition
+- No new direct defect was confirmed in the four-path current-head delta. Exact-head CI passed for native build/package, Rust Core Tests and Contract Validation.
+- Keep PR #140 open/draft. Do not call its artifacts trusted/reproducible or permit runtime launch based on this workflow alone. Independent security review, immutable action/toolchain pins, provenance/signature/runtime verification, inherited finding remediation/disposition and parent ancestry reconciliation remain required. No merge or branch cleanup is recommended by this scoped review.
