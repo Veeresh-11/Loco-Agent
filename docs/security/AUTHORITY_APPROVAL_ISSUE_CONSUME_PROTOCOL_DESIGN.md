@@ -174,3 +174,19 @@ Revalidated PR #149 current head `45ee36f0ed4d33e84056d96d516d2d66eedf2112` and 
 - PR #149 has only owner-authored COMMENTED review; no independent approval or inline review threads. No exact-head CI run was returned for the documentation-only PR head; no runtime CI pass is claimed for `45ee36f...`.
 
 **Disposition:** design contract review and exact-source revalidation complete. Do not begin issue/consume handler wiring until freshness and registration binding are fixed with deterministic adversarial tests and 2.1 negotiation/error normalization is specified. No human approval, privileged write, patch, command or execution capability is enabled.
+
+
+## PR #149 exact-current-head design review — 2026-12-12
+
+Reviewed PR #149 at exact head b810895b2773b5abc33fb5badd8588702a24a49c, its sole design document and later ApprovalStore/snapshot/protocol implementation assumptions.
+
+- The design's separation remains correct: Rust-owned action/snapshot binding, a future independent authenticated-user ceremony, and challenge consume are distinct. bindingVerified is not human approval, authorization or an execution grant.
+- Explicit v2.1 negotiation, 2.0 compatibility, no caller-supplied snapshot metadata, normalized unknown/expired/consumed errors, mismatch-before-consume, registration-bound revocation, no file bytes and no privileged capabilities remain mandatory.
+- The original freshness gate has a component implementation in PR #201: pre-acquisition monotonic timestamp wrapper across Linux/macOS/Windows and deterministic SQLite lock-wait freshness tests. Registration-generation/revocation has a component implementation in PR #194. Both remain draft candidates requiring final-stack CI/review.
+- Later store-only PR #150 accepts a syntactically valid handle without proving live registry membership; PR #151 gates issue through live registry capture; PR #194 strengthens the handler/store boundary with a separate Rust-minted generation ID. The store API must never be treated as authorization by itself.
+- Integrated parser gap remains: PR #151 materializes raw JSON before DTO construction; PR #196 adds bounded raw-frame parsing but its current head has no exact-head CI and is non-mergeable against its stale parent.
+- PR #149 is design-only; no runtime source or workflow validation is applicable to this documentation-only head.
+- Compare with declared base fix/typescript-portable-path-c1-controls: 4 ahead / 13 behind, diverged at 25c15b442f1afa2994caed2039b7735a5cff9bfa. One prior author-associated COMMENT; no independent review or inline threads.
+- Formal scoped COMMENT review: https://github.com/Veeresh-11/Loco-Agent/pull/149#pullrequestreview-6311652091.
+
+**Disposition:** keep PR #149 draft/open as canonical design record; no runtime change or approval is implied. Independent security review and full Git-enabled ancestry/resolved-tree audit remain mandatory.
