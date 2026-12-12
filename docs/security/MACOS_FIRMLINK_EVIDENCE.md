@@ -201,3 +201,15 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Exact-head Rust Core Tests pull_request/push = 0. Live declared base `test/macos-nested-system-data-mappings` at `a464b84c21fba92fe4707281848392a4416ea105`; compare #174 is 3 ahead / 4 behind, diverged at `262194542fba081285a1b2ffbdde209c14d2fd65`; GitHub reports non-mergeable.
 - PR comment: https://github.com/Veeresh-11/Loco-Agent/pull/174#issuecomment-7650489508.
 - Disposition: #174 remains unaccepted/superseded by #175; retain until secondary unique-diff/ancestry audit confirms all unique changes are preserved. Do not merge or delete.
+
+
+## PR #173 current-head scoped review refresh — 2026-12-12
+
+- Reviewed live PR #173 head `a464b84c21fba92fe4707281848392a4416ea105`, its complete two-path diff and review history. The source delta is only the macOS test `preflight_rejects_os_provided_nested_system_library_firmlinks`; no production adapter code changes.
+- The test reads `/usr/share/firmlinks`, selects `/System/Library/` mappings, opens each source parent, obtains the physical no-firmlink path through `bulk_entry_path_no_firmlink`, compares it with `/System/Volumes/Data/<target>`, and requires `preflight_entry_path()` to return `FirmlinkBoundary`. It fails if no matching mapping is exercised.
+- Evidence boundary is correctly limited to preflight rejection. The test does not call `MacOsWorkspaceSnapshotAdapter::capture()` through the later open/read, instrument `openat`, or prove no target bytes are read. It does not cover same-volume firmlinks or every firmlink class. No new blocking defect found in the scoped test-only diff.
+- Exact docs-inclusive head `a464b84...`: Rust Core Tests pull_request/push = 0. Historical Rust #46566005736 and Contract Validation #46566005741 apply to earlier source head `9e36e45...`; current docs head has no fresh run. Do not describe those as exact-current-head runs.
+- Live parent `feat/macos-bulk-firmlink-preflight` is `5f782bd942afd182fc13eb9f810008c366b72b62`; compare #173 -> live parent: 7 ahead / 9 behind, diverged at `a52d5b64929c10c3596b45db38ca902ac8f88ecc`; GitHub reports non-mergeable. Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation remains required.
+- Formal reviews are author-associated COMMENTED reviews; inline threads = 0; independent native security approval absent. F-10 same-volume rename-out and issue #74 remain separate acceptance blockers.
+- Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/173#issuecomment-7650501518.
+- Disposition: keep PR #173 open/draft. Do not claim end-to-end no-open/no-read proof; require ancestry/resolved-tree reconciliation and independent macOS-native security review before integration.
