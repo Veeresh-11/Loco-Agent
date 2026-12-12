@@ -1,6 +1,6 @@
 | `docs/project-progress-tracker` | `ec91e679a26aa31d305c64f12716526891455f20` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-11. |
 
-**Last reconciled:** 2026-12-11  
+**Last reconciled:** 2026-12-12  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
 
 ## How to use this tracker
@@ -12944,3 +12944,36 @@ Final recheck of current docs-only head `aa2095bca656d7c26e1c4968f4005d496ecd9c6
 
 ### Next task
 - Review PR #157 / `security/npm-semver-remediation` at live head `30964e93f1e6523ef0c6466a9208df9e1e5c4aed`. Inspect every semver-safe lockfile update and its parent range, candidate workflow and artifact, audit findings, inherited PR #156 false-zero/Markdown issues, and current stack ancestry. Do not commit or promote a candidate until its full artifact is inspected and standard CI passes. **All branches reviewed: NO.**
+
+## Continuation audit — live repository reconciliation — 2026-12-12
+
+### Live inventory (GitHub API refresh)
+
+- Repository: `Veeresh-11/Loco-Agent`; default branch: `main`.
+- Live branch census: **204 branches / 204 unique names** (three pages: 100 + 100 + 4).
+- Pull-request census: **200 PR records** — **180 open**, **20 closed**, **12 merged** (8 closed PRs are unmerged).
+- The Coding Review register's last recorded name census is 204 unique names. Treat this as inventory coverage only; do not infer code-review completion from a matching row.
+- **All branches reviewed: NO.** Exact-current-head source review, inherited-risk disposition, exact-head CI, ancestry/resolved-tree review and independent approvals remain incomplete for the repository as a whole.
+- Open security issues reconfirmed: [#74 macOS firmlink detection](https://github.com/Veeresh-11/Loco-Agent/issues/74) and [#82 platform authenticator adapters](https://github.com/Veeresh-11/Loco-Agent/issues/82).
+
+### Canonical tracker / mainline reconciliation
+
+- The detailed canonical tracker remains on `docs/project-progress-tracker` at the start of this update; main currently contains `docs/PROJECT_ROADMAP.md` and does not contain `docs/PROJECT_PROGRESS_TRACKER.md`.
+- PR #172 (`docs/tracker-mainline-reconciliation`) is open, not merged. Its current comparison against `main` is **531 commits ahead / 140 behind**, diverged at `b402ac9f9c846418112f25f26225f355c236354b`. Its small visible file set does not make its accumulated history safe to merge. The live mainline roadmap and detailed tracker currently represent two competing plan locations.
+- **Disposition:** retain the detailed tracker as the working planning source on its existing branch; do not merge #172, rebase, force-update, close it or delete either tracker branch on the strength of GitHub's mergeable flag. Before integration, create a clean main-based documentation migration that preserves current main's unique roadmap changes, consolidates the current tracker content, and leaves one canonical path with an explicit redirect/deprecation note. Require a Git-enabled unique-commit and resolved-tree audit.
+- No PR was merged or closed and no branch was deleted in this audit.
+
+### Current execution queue and evidence
+
+1. **CI workflow hardening — PR #199 / `ci/harden-rust-core-tests-workflow`.** Current PR head: `f4fb1a19e9201c0cdf5659172d9c6c3e9d40aaf9`; current declared base: `ci/pin-rust-toolchain-version-reconciled`. Reviewed the latest two workflow files: full-SHA external action pins; `persist-credentials: false`; Rust toolchain pinned to 1.100.0; Cargo test/build invocations use `--locked`; recursive YAML-aware action validator covers both workflows; path filters include Rust manifests/locks/toolchain configuration and macOS/Windows C probes, including Windows C-probe main-push coverage. Source commit `bc2085ec0ad67a16db64a11eceeb8382a1f14065` has successful Rust Core Tests run [#48949685453](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48949685453) and Authority Native Artifact Builds run [#48949685448](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48949685448). Both later duplicate attempts for the docs-inclusive head `f4fb1a1...` were cancelled (#48949697600 and #48949697588); combined status contexts for that docs head were empty. Thus the workflow source is validated at `bc2085e...`, but the later docs-inclusive head is not freshly CI-validated. No formal review submissions or inline review threads were recorded. Compare to declared parent: **15 ahead / 5 behind**, diverged; compare to `main`: **527 ahead / 146 behind**, diverged. Keep #199 open/draft; do not merge standalone. Require refreshed exact-head CI (or document the docs-only path-filter rationale), current-parent reconciliation and independent workflow/supply-chain review.
+2. **Protocol v2.1 lifecycle integration — PRs #194–#202.** #200 integrates raw-frame JSON integrity, registration-generation lifecycle and fail-stop process handling; #201 is its freshness/lock-order successor; #202 adds lifecycle acceptance regressions. All remain open/draft/non-mergeable on the live stacks. PR #202's prior scoped review and green runs are tied to an earlier head; its live head `9ee47e7e2c968fb2a0fbf3040d2fb2c4cd9eb6f4` still needs exact-head TypeScript, Rust Core Tests and Contract Validation. A scoped author review identifies a remaining acceptance gap: fake-child tests cover client re-registration but do not prove that a handle issued by a real sidecar process A is rejected by real process B after restart. Add the real subprocess regression, run all checks on the exact resulting head, then audit its declared base against the live #201 head before integration. Do not merge #194/#195/#196/#200 component PRs independently of the reconciled integration stack.
+3. **Native filesystem and approval gates.** Keep #74 and #82 open. Existing Linux/Windows/macOS test matrices are useful bounded evidence, not universal OS support or independent security approval. The macOS `SF_NOUNLINK` versus documented `SF_FIRMLINK` discrepancy and same-volume intermediate-directory rename-out confinement race remain unresolved. Authenticated local presence remains unproven across supported platforms. No security-sensitive workspace write, patch application or command execution may be enabled before native confinement, Rust authority enforcement and authenticated approval are independently accepted.
+4. **Dependency/package supply chain.** Treat the #155–#171 work as diagnostic/remediation candidates, not production dependency promotion. Keep the read-only workflow boundary in #171; before promoting any candidate, re-run the current root/tool audits, inspect complete advisory paths, verify semver compatibility with VSCE, exercise Azure token acquisition/refresh/error/cancellation, verify package contents and SBOM/license evidence, and obtain independent review. Do not select both TypeScript-ESLint v7 and v8 alternatives.
+5. **Write/command authority, Python bridge, E2E and release.** These remain downstream. Keep controlled writes, patch application, backup restore and command execution disabled. Python service/bridge work stays limited to the existing required contract and lifecycle; new providers, workflows, broad autonomy and UI/product expansion are deferred to a new version. Proceed to full end-to-end validation and release only after prerequisites above are accepted.
+
+### Scope, estimates and next action
+
+- The current plan remains the previously estimated **33–63 working days** of primary work plus the separately gated final audit, with external independent-review, signing and platform-environment waits excluded. This is a planning range, not a delivery commitment; the 204-branch exact-current-head review backlog and newly added v2.1 integration/restart tests must be reconciled before claiming the estimate is reduced.
+- The final secondary audit remains **after** completion of roadmap orders 0–9. It must classify all 204 branches and all 200 PR records by unique changes, ordered ancestry, resolved tree, exact-head checks, review threads and integration/supersession evidence. Only then close or delete superseded/unneeded branches; never use force-pushes to make main appear ahead.
+- **Next implementation task:** add the real Rust sidecar process-restart / registration-handle invalidation regression to the v2.1 lifecycle acceptance stack (currently PR #202), then run TypeScript CI, Rust Core Tests and Contract Validation on the exact new head. In parallel, keep PR #199's workflow source validated but blocked for clean parent ancestry and independent review.
+- **All branches reviewed: NO.** No merge, PR closure, branch deletion or privilege enablement was performed during this reconciliation.
