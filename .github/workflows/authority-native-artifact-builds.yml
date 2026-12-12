@@ -4,12 +4,38 @@ on:
   pull_request:
     paths:
       - "core/loco-core/**"
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+      - "**/rust-toolchain*"
+      - "**/.cargo/**"
+      - "src/**"
+      - "resources/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".vscodeignore"
+      - "tsconfig*.json"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "LICENSE*"
       - ".github/workflows/authority-native-artifact-builds.yml"
   push:
     branches:
       - main
     paths:
       - "core/loco-core/**"
+      - "**/Cargo.toml"
+      - "**/Cargo.lock"
+      - "**/rust-toolchain*"
+      - "**/.cargo/**"
+      - "src/**"
+      - "resources/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".vscodeignore"
+      - "tsconfig*.json"
+      - "README.md"
+      - "CHANGELOG.md"
+      - "LICENSE*"
       - ".github/workflows/authority-native-artifact-builds.yml"
 
 permissions:
@@ -24,35 +50,69 @@ jobs:
     name: Validate immutable action references
     runs-on: ubuntu-24.04
     steps:
+      - name: Checkout workflow source for validation
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
       - name: Validate workflow action references without third-party actions
         shell: bash
         run: |
-          python3 - <<'PY'
-          import pathlib
-          import re
-          import sys
+          set -euo pipefail
+          ruby <<'RUBY'
+          require "yaml"
 
-          workflow = pathlib.Path(".github/workflows/authority-native-artifact-builds.yml")
-          text = workflow.read_text(encoding="utf-8")
-          references = re.findall(r"^\s*uses:\s*(\S+)", text, flags=re.MULTILINE)
-          if not references:
-              print("No external action references found")
-              sys.exit(1)
+          def collect_uses(node, references)
+            case node
+            when Hash
+              node.each do |key, value|
+                references << value if key.to_s == "uses"
+                collect_uses(value, references)
+              end
+            when Array
+              node.each { |value| collect_uses(value, references) }
+            end
+          end
 
-          invalid = []
-          for reference in references:
-              action, separator, revision = reference.partition("@")
-              if not separator or not re.fullmatch(r"[0-9a-f]{40}", revision.split()[0]):
-                  invalid.append(reference)
+          # Regression fixtures: YAML permits quoted mapping keys and flow-style
+          # mappings, both of which a line-oriented regex can miss.
+          quoted_key = <<~YAML
+            jobs:
+              sample:
+                steps:
+                  - "uses": owner/action@v4
+          YAML
+          flow_mapping = <<~YAML
+            jobs:
+              sample:
+                steps:
+                  - { name: flow, uses: owner/action@v4 }
+          YAML
+          [quoted_key, flow_mapping].each_with_index do |fixture, index|
+            refs = []
+            collect_uses(YAML.safe_load(fixture), refs)
+            raise "YAML parser regression fixture #{index + 1} missed uses" unless refs == ["owner/action@v4"]
+          end
 
-          if invalid:
-              print("Action references must use immutable 40-character commit SHAs:")
-              for reference in invalid:
-                  print(f"  {reference}")
-              sys.exit(1)
+          workflow_path = ".github/workflows/authority-native-artifact-builds.yml"
+          workflow = YAML.safe_load_file(workflow_path)
+          references = []
+          collect_uses(workflow, references)
+          raise "No action references found in #{workflow_path}" if references.empty?
 
-          print(f"Validated {len(references)} immutable action references")
-          PY
+          invalid = references.reject do |reference|
+            reference.is_a?(String) &&
+              (reference.start_with?("./") ||
+               (reference.include?("@") && /\A[0-9a-f]{40}\z/.match?(reference.split("@", 2).last)))
+          end
+          unless invalid.empty?
+            warn "Action references must use full lowercase 40-character commit SHAs:"
+            invalid.each { |reference| warn "  #{reference.inspect}" }
+            exit 1
+          end
+
+          puts "Validated #{references.length} action references; quoted-key and flow-style regression fixtures passed"
+          RUBY
 
   build:
     name: Build authority binary (${{ matrix.target }})
@@ -81,6 +141,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
@@ -114,6 +176,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Download native authority artifacts
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
