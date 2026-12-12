@@ -12092,8 +12092,8 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `integration/approval-sqlite-bounds-reconciled` | `035337853037ea786be4c6cb5a540f8d8053609b` | [190](https://github.com/Veeresh-11/Loco-Agent/pull/190) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `integration/security-decision-contract-resolved` | `1f59c981e6db79f1128f860338f1a4d0a8e6d434` | [197](https://github.com/Veeresh-11/Loco-Agent/pull/197) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `integration/snapshot-approval-native-stack` | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | [128](https://github.com/Veeresh-11/Loco-Agent/pull/128) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `integration/v21-approval-snapshot-freshness` | `60aea844b8502d94f69fc30110550c4918accc05` | [201](https://github.com/Veeresh-11/Loco-Agent/pull/201) | Scoped exact-head review 2026-12-12; CI Rust/Contract/TS passed; no direct new blocking source defect; real-process restart/re-registration tests, independent review and Git ancestry/resolved-tree audit pending |
-| `integration/v21-parser-registration-lifecycle` | `b2d70395ed214773c562471ecec026686ee01cfb` | [200](https://github.com/Veeresh-11/Loco-Agent/pull/200) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `integration/v21-approval-snapshot-freshness` | `1e4cdf86bca2d21788499005e85b72691a895f11` | [201](https://github.com/Veeresh-11/Loco-Agent/pull/201) | Source reviewed at 60aea; docs-inclusive head 1e4cdf; exact source-head Rust/Contract/TS CI passed; real-process restart/re-registration, independent review and ancestry/resolved-tree audit pending |
+| `integration/v21-parser-registration-lifecycle` | `e9c35ecfdc724d560591ec6cf3a4dd5c2fe1cc73` | [200](https://github.com/Veeresh-11/Loco-Agent/pull/200) | Reviewed source at b2d703; docs-inclusive head e9c35; exact Rust/Contract/TS CI passed; standalone stale-snapshot lock-wait defect; superseded by PR #201; keep open pending secondary audit |
 | `investigate/macos-apfs-volume-identity` | `b4abf564c5261743cee5e6d846a2ce506cb49c9a` | [76](https://github.com/Veeresh-11/Loco-Agent/pull/76) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `investigate/macos-fcntl-nofirmlink` | `84103022f9f3b89e73843fb5c60e0214cc7c9ea6` | [102](https://github.com/Veeresh-11/Loco-Agent/pull/102) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `investigate/macos-firmlink-native-records` | `837006ed28a6c68c9780ef2928d85fb37a2c8839` | [75](https://github.com/Veeresh-11/Loco-Agent/pull/75) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12311,3 +12311,23 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Review PR #200 at its exact live head and reconcile its unique TypeScript fail-stop restart changes with PR #201's ported implementation. Compare source/test blobs and ordered ancestry; inspect current exact-head CI. Do not merge, close or delete either branch before the secondary audit. **All branches reviewed: NO.**
+
+
+## Continuation — PR #200 parser/registration integration review — 2026-12-12
+
+### Review executed
+- Reviewed PR #200 at exact source head `b2d70395ed214773c562471ecec026686ee01cfb`, all 14 changed paths and the unique TypeScript restart/response-parser changes relative to PR #201.
+- Exact-head Rust Core Tests #48543486991, Contract Validation #48543487005 and TypeScript CI #48543487072 passed.
+- Confirmed a blocking standalone acceptance issue in PR #200: issue/consume sample clocks before SQLite `BEGIN IMMEDIATE`, so a busy wait is omitted from snapshot/challenge freshness checks.
+- Confirmed PR #201 is the successor and fixes that ordering by acquiring the immediate transaction and checking process epoch before sampling clocks; it also adds a shared pre-acquisition monotonic capture wrapper to Linux/macOS/Windows and two-connection stale-snapshot/TTL regressions.
+- Confirmed PR #200 and #201 have identical TypeScript client/test file blobs, so the restart and response-integrity changes are ported. This does not prove ordered commit ancestry.
+- Posted formal COMMENT review #6311623089. Updated the PR #200 protocol security document (docs-only commit `e9c35ecfdc724d560591ec6cf3a4dd5c2fe1cc73`).
+- Compare PR #201 vs PR #200: diverged, 60 behind / 6 ahead from the PR #201 perspective, common base `8da3301325bb7617a3eda54773aa29610137fea7`. No Git-enabled resolved-tree audit was performed.
+
+### Disposition
+- PR #200 remains open/draft and must not be merged standalone. Do not close/delete until final secondary audit proves the successor retains all required work.
+- PR #201 remains the preferred successor but also remains draft pending real-process lifecycle tests, independent security review and Git ancestry/tree reconciliation.
+- **All branches reviewed: NO.** The Coding Review register still covers 204 branch names; only the reviewed rows above have been changed to reviewed status.
+
+### Next task
+- Review PR #194, the Rust-minted registration-generation lifecycle component inherited by PR #200/#201. Inspect exact-current-head unique diff, registration/handle identity, challenge binding/revocation, session teardown, exact-head CI and parent ancestry. Keep PRs draft/open pending secondary audit. **All branches reviewed: NO.**
