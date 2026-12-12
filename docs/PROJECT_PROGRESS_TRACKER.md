@@ -12009,7 +12009,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 | Branch | Live head SHA | PR | Review status |
 |---|---|---:|---|
-| `architecture/action-contracts` | `c0dc08949f75d055f48c2b68cf2e67d490123136` | [10](https://github.com/Veeresh-11/Loco-Agent/pull/10) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `architecture/action-contracts` | `0ae33786827f72dd39af21c8a1e2a9ec266e9784` | [10](https://github.com/Veeresh-11/Loco-Agent/pull/10) | **Scoped current-head schema/source review refreshed 2026-12-12.** Four-commit delta from prior reviewed head is README-only; schemas/examples parse as JSON. Known blocking parity remains: schema omits required `message` while Rust DTO requires it; PR #183 is separate/unintegrated. Path regex is lexical only; exact Draft 2020-12 FormatChecker and same-tree TS/Python/Rust tests absent. No exact-head Actions runs/statuses; 17 ahead / 3 behind live parent #9, diverged at `e5baf884`; one author-associated COMMENT, no independent approval. Formal COMMENT #6311769202. Keep open/draft. |
 | `architecture/polyglot-foundation` | `e3f9ff1f8af34d33373d97da10d47a325efff16e` | [9](https://github.com/Veeresh-11/Loco-Agent/pull/9) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `build/authority-native-artifact-matrix` | `937b0ba6b826db4049e2d23871734b701c1a11e9` | [140](https://github.com/Veeresh-11/Loco-Agent/pull/140) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12525,3 +12525,29 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 ### Next task
 - Obtain/use a signed macOS 13+ runner and execute the LAPersistedRight Swift feasibility spike: compile against the intended deployment target, enroll a right, export its public key, authorize and sign a Rust-generated test payload, verify the signature in Rust, then test biometric-change invalidation, revocation, cancellation, app identity/ACL and headless failure. Record exact runner/OS/toolchain and logs. If no macOS runner is available, keep issue #82 blocked rather than claiming native validation. Then continue the next pending exact-head branch in the Coding Review register. **All branches reviewed: NO.**
 
+
+
+## Continuation — PR #10 action-contract schema current-head review — 2026-12-12
+
+### macOS feasibility task status
+- The tracker-ordered next task remains the native macOS 13+ `LAPersistedRight` feasibility spike from issue #82. This execution environment has no macOS host/Apple toolchain, and the available GitHub connector exposes workflow-run inspection but no workflow-dispatch action. No Swift compile, Secure Enclave enrollment, authorization prompt, signing, Rust signature verification or macOS lifecycle test was executed. Keep issue #82 blocked; do not treat the Apple API documentation cross-check as native proof.
+- Per the tracker instruction, continued to the next pending exact-current-head branch review rather than claiming the blocked native task complete.
+
+### PR #10 — `architecture/action-contracts`
+- Re-fetched PR #10 at exact head `c0dc08949f75d055f48c2b68cf2e67d490123136`, reviewed all seven changed paths and all three JSON Schemas/examples. Compared the four-commit delta from the previous reviewed head `5fc0cfe614a3f51388046019ebd718f5d68d7e8f`: only `contracts/README.md` and one character in `contracts/action-proposal.schema.json` changed. The schemas and examples parse as JSON.
+- Confirmed the proposal schema is untrusted shape validation only; its path pattern is lexical filtering, not filesystem authorization. Rust must resolve the actual object and enforce platform-specific path, symlink, mount and race policy.
+- Confirmed the decision schema requires expiry, requires an approval challenge only for `approval_required`, and forbids it for `deny`/`allow`. Audit details have 32-property, 64-character key and 256-character string-value bounds; the writer still needs a separate serialized-event byte cap.
+- **Blocking schema/DTO mismatch remains:** the PR #10 security-decision schema does not list `message` as required, but the Rust `SecurityDecisionContract` DTO requires a non-optional `String`. PR #183 proposes required-message and Rust bounded inbound/outbound validation, but is a separate, open/draft, diverged branch and is not in PR #10's resolved tree. Do not assume that fix is integrated.
+- Full Draft 2020-12 validation with `FormatChecker` and same-tree TypeScript/Python/Rust consumer tests remain unverified. Exact-head pull_request/push workflow lookups returned no runs and combined commit status is empty.
+- Declared parent #9 SHA `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`; live parent head `e3f9ff1f8af34d33373d97da10d47a325efff16e`. PR #10 compare is 17 ahead / 3 behind, diverged at the declared base. One author-associated COMMENT review existed; submitted current-head formal COMMENT review `6311769202`. This is not independent approval.
+- Added the full review record to `contracts/README.md` on `architecture/action-contracts`; documentation commit `0ae33786827f72dd39af21c8a1e2a9ec266e9784`. Refreshed the Coding Review register row to this exact head.
+- **Disposition:** PR #10 remains open/draft. No source runtime capability changed. Do not merge until schema/DTO parity, exact validation, parent ancestry/resolved-tree audit and independent contract/security review are complete.
+
+### Live branch inventory and review coverage
+- Re-fetched all branch pages: **204 records / 204 unique branch names** (100 + 100 + 4). The latest Coding Review table contains **204 rows / 204 unique names**; missing live names: 0; extra register names: 0.
+- This connector's branch search returns names only, so this pass confirms complete name coverage, not all 204 current head SHAs. Exact-head review is recorded only for branches with their live heads separately fetched and inspected.
+- **All branches reviewed: NO.** Inventory is complete, but many rows remain pending exact-current-head source review, CI, inherited-finding disposition, ancestry/resolved-tree reconciliation and independent security/platform review.
+- No branch was deleted; no PR was merged or closed.
+
+### Next task
+- Review PR #9 / `architecture/polyglot-foundation` at its live head `e3f9ff1f8af34d33373d97da10d47a325efff16e`. Reconcile its documentation-only successor and current threat-model/architecture/roadmap content against main and dependent PR #10; verify exact-head workflows/status, reviews and live-main ancestry. Then update the #9 design record and this Coding Review row. Keep all PRs open/draft pending the full secondary audit. **All branches reviewed: NO.**
