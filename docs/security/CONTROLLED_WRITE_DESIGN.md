@@ -102,3 +102,28 @@ Revalidated the parent/child immutable-action validator stack against live PR me
 - Other gates remain: explicit Rust compiler version is still moving `stable` despite the action itself being SHA-pinned; full-SHA syntax does not audit the pinned action source/dependencies; the validator is PR-controlled and not an independent trust boundary; trusted-main attestation is not exercised by PR-event CI; independent security review and ordered-parent/resolved-tree reconciliation are pending.
 
 **Disposition:** trigger-coverage source fix implemented on PR #145; exact-head CI pending. Keep PR #144 unaccepted standalone and PR #145 open/draft pending exact-head native build/package run, compiler pin, action-source review, independent approval and ancestry reconciliation.
+
+
+## PR #144/#145 immutable-action stack exact-current-head review — 2026-12-12
+
+### Parent PR #144 disposition
+- Parent branch `ci/enforce-immutable-authority-action-pins` remains at `bfcac60fac94875c3c369c585ecc6980ae3a4855`. Its validator job does not checkout the repository before reading `.github/workflows/authority-native-artifact-builds.yml`; exact-head run **#45589370471** failed with the validator file-not-found error and skipped build/package/attestation jobs.
+- The parent's line-oriented `uses:` regex is not a YAML parser and misses valid quoted mapping keys and flow-style mappings. Do not accept or merge PR #144 as a standalone parent.
+
+### Child PR #145 current head
+- Re-fetched PR #145 at exact head `b5bd59457dc320eacacdcdf2b0c9af248ff0aa4f`, eight commits ahead / zero behind its declared PR #144 base `bfcac60...`.
+- The child adds a pinned checkout before the validator reads the workflow and sets `persist-credentials: false` on validator, build and package checkouts.
+- It replaces the regex with Ruby's standard-library YAML safe parser and recursive traversal of every `uses` mapping. Quoted-key and flow-style regression fixtures are run. The current workflow has 15 `uses` references; all 15 are lowercase 40-character commit-SHA pins.
+- The current child also carries the expanded PR and main-push path filters for Cargo manifests/lockfiles, Rust toolchain and `.cargo` inputs, extension sources/resources, package manifests/lockfile, VSIX ignore file, TypeScript config, README/changelog/licenses and the workflow itself. This closes the trigger-coverage gap recorded against the earlier `25b3f3c...` child head.
+- Build depends on successful `validate-action-pins`; package depends on build. Trusted-main attestation is a separate job guarded by `github.event_name == 'push' && github.ref == 'refs/heads/main'`, with `id-token: write` and `attestations: write` scoped only to that job. PR events do not receive the attestation permissions/job.
+- Native build and package checkouts disable credential persistence. All external `uses` references in this workflow are SHA-pinned; this is a syntax/integrity pin check, not an audit of the pinned action source or its bundled dependencies.
+
+### Exact-head CI state
+- Current-head Authority Native Artifact Builds run **#48949483798**: validator completed successfully; Linux and macOS arm64 builds were in progress at the last job poll; macOS Intel job was still finalizing; Windows job was cancelled. The run was not complete and no green overall conclusion is claimed. The trusted-main attestation job is not expected on this PR event.
+- Prior exact code-head run **#48113732325** on the predecessor child head `25b3f3c...` passed validator, four native builds, artifact uploads and VSIX archive assertions. That prior result does not substitute for the current-head run.
+- The Rust toolchain action is pinned to a commit but still selects moving `stable`; explicit compiler-version pinning remains a separate gate (#152).
+
+### Stack ancestry and security disposition
+- PR #144 is one ahead / five behind live PR #143 head `b2f839cd8d3a27a324955797de896258f085b3a2`, diverged at `ec744f4ca9a7ea4dad6c72b15b702c9eb7d08206`. PR #145 is eight ahead / zero behind its declared PR #144 base. Git-enabled ordered-parent/resolved-tree reconciliation remains necessary.
+- The validator is controlled by the PR supplying the workflow and is not an independent trust boundary. Require protected-main review/check enforcement, independent review of pinned action sources/dependencies, explicit Rust compiler version, successful current-head CI and trusted-main attestation verification before release use.
+- **Disposition:** child PR #145 contains the required source-level fixes for parent #144's missing-checkout and regex-parser defects, and it carries forward the expanded trigger filters. Current-head native CI is still in progress/partially cancelled; do not mark the child fully validated or merge-ready. Keep #144/#145 open/draft pending completed CI, compiler pin, independent review and ancestry audit.
