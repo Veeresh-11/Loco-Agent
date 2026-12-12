@@ -131,3 +131,25 @@ No formal independent review submissions or inline review threads were found. No
 - Compared with current `main`, the branch is 5 commits ahead / 106 behind and diverged. This is a documentation proposal branch, not an implementation candidate. No Actions runs or commit statuses were returned for the current head; no test execution is claimed for documentation-only changes.
 - PR #9 has one author-associated COMMENTED review submission and no inline review threads; no independent approval exists. Keep draft/open pending independent architecture/security review, explicit architecture decision, and deliberate mainline ancestry reconciliation. Do not treat mergeability or this scoped review as approval.
 - Scoped current-head documentation review: no new actionable defect found in the one-line documentation-only delta. Open architecture decisions remain Python runtime packaging, detailed IPC authentication/process ownership, contract compatibility policy, integration acceptance criteria, and independent security review before privileged implementation.
+
+
+## Exact-current-head review refresh — 2026-12-12
+
+Rechecked PR #9 at live head `e3f9ff1f8af34d33373d97da10d47a325efff16e`. Compared with previously reviewed head `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8`, the successor is one commit ahead and changes only this threat-model document (+9 lines). The architecture proposal and migration roadmap are unchanged from the original three-document review at `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`.
+
+### Scoped result
+
+- The documentation-only delta updates review/ancestry status; no new architecture or threat-model defect was found in that delta.
+- The proposal continues to define Python/provider/workspace content as untrusted, TypeScript as presentation/integration, and Rust as the intended authoritative privileged-operation gate. The threat model covers prompt injection, path escape, approval tampering/replay, execution bypass, IPC/provider threats, secret exposure, unsafe mutation, supply chain, resource exhaustion and fail-open behavior.
+- This is still a proposed architecture, not an implemented or certified security boundary. Detailed IPC peer/process authentication, Python runtime packaging, contract compatibility, end-to-end enforcement and supported-platform acceptance remain open design/integration gates.
+- PR #10's current contract schema still has a required-field mismatch with the Rust decision DTO; that dependent contract stack must be reconciled before treating this architecture's cross-component contract gate as satisfied.
+
+### Exact-head validation and ancestry
+
+- Current head: `e3f9ff1f8af34d33373d97da10d47a325efff16e`.
+- Compared with live `main` at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`: 6 ahead / 0 behind; merge base is main. This is a documentation proposal branch.
+- Exact-head pull_request/push workflow lookups returned no runs; combined commit status is empty. No tests are claimed for the documentation-only change.
+- One author-associated COMMENTED review exists; no independent architecture/security approval is recorded.
+- PR #9 remains open/draft. Keep it pending independent architecture/security review, explicit architecture decision and deliberate mainline integration. Do not infer approval from its current mergeability flag.
+
+**Disposition:** scoped current-head documentation review refreshed; no new defect in the one-commit delta. This review does not certify the architecture or authorize privileged operations.
