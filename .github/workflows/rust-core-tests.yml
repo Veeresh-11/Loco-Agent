@@ -109,13 +109,13 @@ jobs:
             $attachedBeforeDetach = Get-VhdAttachmentState $vhd 'Get-DiskImage before detach'
             if ($attachedBeforeDetach) {
               $detachCommands = @(
-              "select vdisk file=`"$vhd`"",
-              "detach vdisk",
-              "exit"
-            )
-            $detachCommands | Set-Content -Encoding ascii $detachScriptPath
-            $detachOutput = & diskpart /s $detachScriptPath 2>&1
-            $detachOutput | Write-Host
+                "select vdisk file=`"$vhd`""
+                "detach vdisk"
+                "exit"
+              )
+              $detachCommands | Set-Content -Encoding ascii $detachScriptPath
+              $detachOutput = & diskpart /s $detachScriptPath 2>&1
+              $detachOutput | Write-Host
               if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX; preserving fixture' }
             }
             $attachedAfterDetach = Get-VhdAttachmentState $vhd 'Get-DiskImage after detach'
