@@ -338,7 +338,12 @@ fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &
 
     loop {
         let frame = match read_frame(reader).map_err(|e| format!("invalid stdio frame: {e}"))? {
-            Some(frame) => frame, None => return Ok(()),
+            Some(frame) => frame,
+            None => {
+                approvals.invalidate_all_registrations().map_err(|_| "approval session cleanup failed".to_string())?;
+                drop(registry);
+                return Ok(());
+            },
         };
         let text = std::str::from_utf8(&frame).map_err(|_| "frame is not UTF-8".to_string())?;
         let value: Value = serde_json::from_str(text).map_err(|_| "frame is not valid JSON".to_string())?;
@@ -381,11 +386,15 @@ fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &
                     Ok(request) => request,
                     Err(code) => { send_error_v21(writer,&request.request_id,code,"The requested action cannot be bound to a workspace snapshot.",false).map_err(|e|e.to_string())?; continue; }
                 };
+                let registration_id = match registry.registration_id_by_wire_handle(&request.workspace_handle) {
+                    Ok(id) => id.to_string(),
+                    Err(_) => { send_error_v21(writer,&request.request_id,"CAPTURE_DENIED","Workspace capture was denied.",false).map_err(|e|e.to_string())?; continue; }
+                };
                 let captured = match registry.capture_by_wire_handle(&request.workspace_handle,&capture_request) {
                     Ok(captured) => captured,
                     Err(_) => { send_error_v21(writer,&request.request_id,"CAPTURE_DENIED","Workspace capture was denied.",false).map_err(|e|e.to_string())?; continue; }
                 };
-                match approvals.issue_for_registration(&request.action,&captured,&request.workspace_handle,request.ttl_seconds) {
+                match approvals.issue_for_registration(&request.action,&captured,&registration_id,request.ttl_seconds) {
                     Ok(challenge) => write_message(writer,&json!({
                         "protocolVersion":AUTHORITY_PROTOCOL_V21,"messageType":"bindingChallengeIssued","requestId":request.request_id,
                         "challengeId":challenge.challenge_id,"actionDigest":challenge.action_digest,
@@ -402,11 +411,15 @@ fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &
                     Ok(request) => request,
                     Err(code) => { send_error_v21(writer,&request.request_id,code,"The requested action cannot be verified.",false).map_err(|e|e.to_string())?; continue; }
                 };
+                let registration_id = match registry.registration_id_by_wire_handle(&request.workspace_handle) {
+                    Ok(id) => id.to_string(),
+                    Err(_) => { send_error_v21(writer,&request.request_id,"BINDING_CHALLENGE_EXPIRED_OR_CONSUMED","Binding challenge is unavailable.",false).map_err(|e|e.to_string())?; continue; }
+                };
                 let captured = match registry.capture_by_wire_handle(&request.workspace_handle,&capture_request) {
                     Ok(captured) => captured,
                     Err(_) => { send_error_v21(writer,&request.request_id,"BINDING_CHALLENGE_EXPIRED_OR_CONSUMED","Binding challenge is unavailable.",false).map_err(|e|e.to_string())?; continue; }
                 };
-                match approvals.consume_for_registration(&request.challenge_id,&request.action,&captured,&request.workspace_handle) {
+                match approvals.consume_for_registration(&request.challenge_id,&request.action,&captured,&registration_id) {
                     Ok(()) => write_message(writer,&json!({"protocolVersion":AUTHORITY_PROTOCOL_V21,"messageType":"bindingVerified","requestId":request.request_id,"bindingVerified":true})).map_err(|e|e.to_string())?,
                     Err(error) => { let code=store_error_code(&error); send_error_v21(writer,&request.request_id,code,"Binding challenge could not be verified.",false).map_err(|e|e.to_string())?; }
                 }
@@ -415,13 +428,19 @@ fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &
                 let request: RevokeWorkspaceRequestV21 = serde_json::from_value(value).map_err(|_| "invalid revokeWorkspace message".to_string())?;
                 request.validate().map_err(|_| "invalid revokeWorkspace message".to_string())?;
                 session.accept_operation(&request.request_id).map_err(|e| { let (code, _) = session_error(e); format!("{code}: invalid protocol session") })?;
-                if registry.revoke_by_wire_handle(&request.workspace_handle) {
-                    if approvals.revoke_registration(&request.workspace_handle).is_err() {
-                        send_error_v21(writer,&request.request_id,"BINDING_STORE_UNAVAILABLE","Workspace was revoked but pending bindings could not be cleared.",false).map_err(|e|e.to_string())?;
-                    } else {
-                        write_message(writer,&json!({"protocolVersion":AUTHORITY_PROTOCOL_V21,"messageType":"workspaceRevoked","requestId":request.request_id,"revoked":true})).map_err(|e|e.to_string())?;
-                    }
-                } else { send_error_v21(writer,&request.request_id,"WORKSPACE_NOT_FOUND","Workspace registration was not found.",false).map_err(|e|e.to_string())?; }
+                let registration_id = match registry.registration_id_by_wire_handle(&request.workspace_handle) {
+                    Ok(id) => id.to_string(),
+                    Err(_) => { send_error_v21(writer,&request.request_id,"WORKSPACE_NOT_FOUND","Workspace registration was not found.",false).map_err(|e|e.to_string())?; continue; }
+                };
+                // Invalidate challenges first. If storage fails, retain the adapter and
+                // return an error; never leave a live workspace with stale challenges.
+                if approvals.revoke_registration(&registration_id).is_err() {
+                    send_error_v21(writer,&request.request_id,"BINDING_STORE_UNAVAILABLE","Workspace revocation could not be completed.",false).map_err(|e|e.to_string())?;
+                } else if registry.revoke_by_wire_handle(&request.workspace_handle) {
+                    write_message(writer,&json!({"protocolVersion":AUTHORITY_PROTOCOL_V21,"messageType":"workspaceRevoked","requestId":request.request_id,"revoked":true})).map_err(|e|e.to_string())?;
+                } else {
+                    send_error_v21(writer,&request.request_id,"WORKSPACE_NOT_FOUND","Workspace registration was not found.",false).map_err(|e|e.to_string())?;
+                }
             }
             "evaluate" => {
                 let request: EvaluateRequestV21 = serde_json::from_value(value).map_err(|_| "invalid evaluate message".to_string())?;
@@ -434,7 +453,9 @@ fn run_v21<R: BufRead, W: Write>(first_frame: Vec<u8>, reader: &mut R, writer: &
                 let request: ShutdownRequestV21 = serde_json::from_value(value).map_err(|_| "invalid shutdown message".to_string())?;
                 request.validate().map_err(|_| "invalid shutdown message".to_string())?;
                 session.accept_shutdown(&request.request_id).map_err(|_| "invalid shutdown lifecycle".to_string())?;
-                drop(registry); drop(approvals);
+                approvals.invalidate_all_registrations().map_err(|_| "approval session cleanup failed".to_string())?;
+                drop(registry);
+                drop(approvals);
                 write_message(writer,&json!({"protocolVersion":AUTHORITY_PROTOCOL_V21,"messageType":"shutdown","requestId":request.request_id,"accepted":true})).map_err(|e|e.to_string())?;
                 return Ok(());
             }

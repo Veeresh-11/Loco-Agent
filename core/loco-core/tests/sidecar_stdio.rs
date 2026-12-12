@@ -436,18 +436,22 @@ fn protocol_v21_re_registration_does_not_rebind_old_challenge_to_new_workspace_h
     let old_challenge = serde_json::from_str::<Value>(&line).unwrap()["challengeId"].as_str().unwrap().to_string();
     line.clear();
 
-    writeln!(stdin, "{}", json!({
-        "protocolVersion":"2.1","messageType":"revokeWorkspace","requestId":"replace-revoke-old",
-        "workspaceHandle":old_handle
-    })).unwrap();
-    stdout.read_line(&mut line).unwrap();
-    assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "workspaceRevoked");
-    line.clear();
-
+    // Register the same root a second time while the first generation is still
+    // live. This isolates generation binding from explicit revocation cleanup.
     writeln!(stdin, "{}", register("replace-register-new")).unwrap();
     stdout.read_line(&mut line).unwrap();
     let new_handle = serde_json::from_str::<Value>(&line).unwrap()["workspaceHandle"].as_str().unwrap().to_string();
     assert_ne!(old_handle, new_handle);
+    line.clear();
+
+    // Issue a fresh challenge under the same filesystem root but a distinct
+    // registration. The old challenge must not be accepted for this generation.
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"issueBindingChallenge","requestId":"replace-issue-new",
+        "workspaceHandle":new_handle,"action":action,"ttlSeconds":60
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    let new_challenge = serde_json::from_str::<Value>(&line).unwrap()["challengeId"].as_str().unwrap().to_string();
     line.clear();
 
     writeln!(stdin, "{}", json!({
@@ -458,6 +462,35 @@ fn protocol_v21_re_registration_does_not_rebind_old_challenge_to_new_workspace_h
     let denied = serde_json::from_str::<Value>(&line).unwrap();
     assert_eq!(denied["messageType"], "error");
     assert_eq!(denied["error"]["code"], "BINDING_CHALLENGE_EXPIRED_OR_CONSUMED");
+    line.clear();
+
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"consumeBindingChallenge","requestId":"replace-consume-new-on-new",
+        "workspaceHandle":new_handle,"challengeId":new_challenge,"action":action
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    let accepted = serde_json::from_str::<Value>(&line).unwrap();
+    assert_eq!(accepted["messageType"], "bindingVerified");
+    assert_eq!(accepted["bindingVerified"], true);
+    line.clear();
+
+    // The old registration remains live until explicitly revoked below.
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"consumeBindingChallenge","requestId":"replace-consume-old-on-old",
+        "workspaceHandle":old_handle,"challengeId":old_challenge,"action":action
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    let old_accepted = serde_json::from_str::<Value>(&line).unwrap();
+    assert_eq!(old_accepted["messageType"], "bindingVerified");
+    assert_eq!(old_accepted["bindingVerified"], true);
+    line.clear();
+
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"revokeWorkspace","requestId":"replace-revoke-old",
+        "workspaceHandle":old_handle
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "workspaceRevoked");
     line.clear();
 
     writeln!(stdin, "{}", json!({
@@ -576,4 +609,44 @@ fn protocol_v21_rejects_unknown_ipc_fields_and_exits_without_processing_request(
     let output = child.wait_with_output().unwrap();
     assert!(!output.status.success(), "malformed IPC unexpectedly succeeded");
     assert!(String::from_utf8_lossy(&output.stderr).contains("invalid issueBindingChallenge message"));
+}
+
+#[test]
+fn protocol_v21_eof_runs_registration_challenge_cleanup() {
+    let root = tempfile::tempdir_in(std::env::current_dir().unwrap()).unwrap();
+    std::fs::write(root.path().join("README.md"), b"eof-cleanup").unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_loco-authority"))
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .spawn().expect("spawn v2.1 sidecar");
+    let mut stdin = child.stdin.take().unwrap();
+    let mut stdout = BufReader::new(child.stdout.take().unwrap());
+    let mut line = String::new();
+
+    writeln!(stdin, "{}", hello_v21("eof-hello")).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "hello");
+    line.clear();
+
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"registerWorkspace","requestId":"eof-register",
+        "selectedRoot":root.path().to_string_lossy().to_string()
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    let registered = serde_json::from_str::<Value>(&line).unwrap();
+    let handle = registered["workspaceHandle"].as_str().unwrap().to_string();
+    line.clear();
+
+    writeln!(stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"issueBindingChallenge","requestId":"eof-issue",
+        "workspaceHandle":handle,
+        "action":{"type":"read_file","path":"README.md","maxBytes":1024},
+        "ttlSeconds":60
+    })).unwrap();
+    stdout.read_line(&mut line).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "bindingChallengeIssued");
+
+    // Closing stdin exercises the EOF cleanup path without a shutdown message.
+    drop(stdin);
+    let output = child.wait_with_output().unwrap();
+    assert!(output.status.success(), "stderr: {}", String::from_utf8_lossy(&output.stderr));
 }
