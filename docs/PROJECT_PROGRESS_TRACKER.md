@@ -12010,7 +12010,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | Branch | Live head SHA | PR | Review status |
 |---|---|---:|---|
 | `architecture/action-contracts` | `0ae33786827f72dd39af21c8a1e2a9ec266e9784` | [10](https://github.com/Veeresh-11/Loco-Agent/pull/10) | **Scoped current-head schema/source review refreshed 2026-12-12.** Four-commit delta from prior reviewed head is README-only; schemas/examples parse as JSON. Known blocking parity remains: schema omits required `message` while Rust DTO requires it; PR #183 is separate/unintegrated. Path regex is lexical only; exact Draft 2020-12 FormatChecker and same-tree TS/Python/Rust tests absent. No exact-head Actions runs/statuses; 17 ahead / 3 behind live parent #9, diverged at `e5baf884`; one author-associated COMMENT, no independent approval. Formal COMMENT #6311769202. Keep open/draft. |
-| `architecture/polyglot-foundation` | `e3f9ff1f8af34d33373d97da10d47a325efff16e` | [9](https://github.com/Veeresh-11/Loco-Agent/pull/9) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `architecture/polyglot-foundation` | `5ff6fe79eb8197aaf04b73956649ce6ad404b0b7` | [9](https://github.com/Veeresh-11/Loco-Agent/pull/9) | **Scoped current-head documentation review refreshed 2026-12-12.** One-commit delta from prior reviewed head changes only threat-model review note; architecture and migration roadmap unchanged. Compared with main: 7 ahead / 0 behind. No exact-head Actions runs/statuses; one author-associated COMMENT and no independent architecture/security approval. Formal COMMENT #6311773307. Keep open/draft pending explicit architecture decision and independent review. |
 | `build/authority-native-artifact-matrix` | `937b0ba6b826db4049e2d23871734b701c1a11e9` | [140](https://github.com/Veeresh-11/Loco-Agent/pull/140) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `ci/automated-quality-gates` | `a86ab0488cda6d67fae63e6a3c881bbef4e97936` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `ci/enforce-immutable-authority-action-pins` | `bfcac60fac94875c3c369c585ecc6980ae3a4855` | [144](https://github.com/Veeresh-11/Loco-Agent/pull/144) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12551,3 +12551,22 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 
 ### Next task
 - Review PR #9 / `architecture/polyglot-foundation` at its live head `e3f9ff1f8af34d33373d97da10d47a325efff16e`. Reconcile its documentation-only successor and current threat-model/architecture/roadmap content against main and dependent PR #10; verify exact-head workflows/status, reviews and live-main ancestry. Then update the #9 design record and this Coding Review row. Keep all PRs open/draft pending the full secondary audit. **All branches reviewed: NO.**
+
+
+## Continuation — PR #9 polyglot architecture current-head review — 2026-12-12
+
+### Review executed
+- Re-fetched PR #9 and all three proposal documents at the live branch head `e3f9ff1f8af34d33373d97da10d47a325efff16e`.
+- Compared with previously reviewed head `1f0567f8ee88a1083ed1b3bd76e2af5b209566e8`: 1 ahead / 0 behind; only `docs/security/POLYGLOT_THREAT_MODEL.md` changed (+9 lines). The architecture proposal and migration roadmap are unchanged from the original three-document review.
+- The delta is a review/ancestry status note. No new architecture or threat-model defect was found. Existing open gates remain: detailed IPC peer/process authentication, Python runtime packaging, contract compatibility, end-to-end enforcement, supported-platform validation and independent security review.
+- Compared with live `main` `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`: 6 ahead / 0 behind at source head; merge base is main. After adding this review record, branch head advanced to `5ff6fe79eb8197aaf04b73956649ce6ad404b0b7`, now 7 ahead / 0 behind main.
+- Exact-head pull_request/push workflow lookups returned no runs and combined status is empty. No tests are claimed for this docs-only branch.
+- One author-associated COMMENTED review existed; submitted current-head formal COMMENT `6311773307`. No independent approval is recorded.
+- Updated `docs/security/POLYGLOT_THREAT_MODEL.md` on the branch (commit `5ff6fe79eb8197aaf04b73956649ce6ad404b0b7`) and refreshed the Coding Review row.
+
+### Disposition
+- PR #9 remains open/draft. This is a scoped documentation review, not independent architecture/security acceptance or a production integration recommendation.
+- **All branches reviewed: NO.** The 204-name inventory is complete, but full exact-head reviews and independent acceptance remain outstanding.
+
+### Next task
+- Review PR #140 / `build/authority-native-artifact-matrix` at the live head currently recorded in the Coding Review register (`937b0ba6b826db4049e2d23871734b701c1a11e9`). Inspect the full unique diff, workflow privilege boundaries, build/provenance verification assumptions, exact-head CI and ancestry against its live parent. Refresh the branch head before review and update the relevant artifact/security design document and tracker. Keep PRs open/draft pending the secondary audit. **All branches reviewed: NO.**
