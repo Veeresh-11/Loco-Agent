@@ -165,3 +165,26 @@ The test constructs an adapter directly from the root handle only inside the tes
 - Formal review comment posted: review ID `6301619135`.
 - **Correction to older text in this branch:** the earlier statement that PR #73 implemented pre-open `SF_FIRMLINK` rejection is not supported by its later exact-head review. PR #73 did not establish production firmlink enforcement; PR #77 provides a narrower cross-volume identity check only.
 - **Disposition:** scoped source review complete; no blocking defect found. Keep PR #77 open/draft pending ancestry/resolved-tree and independent macOS-native review. Do not characterize it as a general firmlink detector.
+
+## PR #76–#78 exact-current-head review refresh — 2026-12-12
+
+### PR #76 — APFS volume identity diagnostic probe
+- Current head: `b4abf564c5261743cee5e6d846a2ce506cb49c9a`; base `investigate/macos-firmlink-native-records` at stored SHA `09d9e66718589ae1e10fc36d8adcf001cc74873d`; open/draft/non-mergeable.
+- Reviewed complete PR diff and current probe. It opens absolute paths then obtains `fstat`/`fstatfs` from resolved descriptors. It is diagnostic-only; it cannot identify the directory-entry firmlink before traversing it.
+- Reliability/test-oracle issue remains: per-path syscall failures only print text, and `main()` always exits zero. The workflow does not assert required observations. Either return nonzero when required paths/metadata fail and parse/assert output, or explicitly classify this as best-effort diagnostics excluded from acceptance gates.
+- Exact current head has no Actions run/status context in the available lookup. Prior #45321751506 is for an earlier source SHA and is not transferable. No independent macOS-native approval identified.
+
+### PR #77 — handle-derived cross-volume confinement
+- Current head: `dffc43b7f592c68ed3299a0ba91c7cf7ceaabccd`; base PR #76 branch at stale stored SHA `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5`; open/draft/non-mergeable.
+- Current adapter obtains opaque `f_fsid` from opened descriptors via `fstatfs`; it compares intermediate directories and final files with the retained root identity, along with `st_dev`, before continuing or reading. Error paths fail closed. Test asserts the hosted System/Data same-`st_dev`/different-`f_fsid` case and rejection before reading a sentinel.
+- No blocking defect confirmed in scoped logic. Add an explicit compile-time size assertion for Darwin `fsid_t` because the helper copies exactly 8 bytes. Current evidence does not establish same-volume firmlink detection or mitigate same-volume already-open-directory rename-out (F-10).
+- Current exact-head Actions/status lookup returned zero runs/contexts; historical #45322641807 and #45322641628 apply to source head `cfe0510...`, not current head. Independent macOS-native review remains absent.
+
+### PR #78 — docs-only follow-up
+- Current head: `8815006b49fbdb35e0101a700b80fc43576f4711`; open/draft/non-mergeable. Reviewed the full three-file docs diff. Its scope correctly limits `f_fsid` to the observed cross-volume boundary and preserves same-volume firmlink/F-10 limitations.
+- No blocking documentation inconsistency found. Exact-head status lookup returned zero runs/contexts; historical PR #77 validation must not be counted as PR #78 CI. Existing review submissions are author-associated COMMENTED, not independent approval.
+
+### Shared disposition
+- Keep all three PRs open/draft. Their current dependency ancestry is stale/diverged; compare counters do not prove ordered parents or the fully resolved merged tree. A Git-enabled audit is required before any history operation.
+- No independent native security reviewer approval is present. These reviews are author-associated scoped reviews only.
+- No merge, close, rebase, retarget, cherry-pick, force update or branch deletion.
