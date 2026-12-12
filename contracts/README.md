@@ -49,3 +49,29 @@ The current review confirms that the path pattern is only an early syntactic fil
 The security-decision schema on this branch currently does not require `message`, while the Rust `SecurityDecisionContract` DTO defines `message: String` as non-optional. This wire-shape mismatch must be corrected in this stack before integration. A later fix exists on a separate branch/PR, but it is not present in this branch's current schema.
 
 The examples parse as JSON and targeted path-pattern checks were run during review. Full Draft 2020-12 schema validation with format assertion and TypeScript/Python/Rust consumer contract tests have not been run on this exact head. Keep the contract PR draft until those validations, parent-stack reconciliation and independent review are complete.
+
+
+## Exact-current-head review refresh — 2026-12-12
+
+Reviewed PR #10 at source head `c0dc08949f75d055f48c2b68cf2e67d490123136`. Compared with the previously reviewed source head `5fc0cfe614a3f51388046019ebd718f5d68d7e8f`, the four-commit delta changes only this README (+9/-1) and one character in the action-proposal path pattern. The schemas and examples were parsed as JSON during this refresh.
+
+### Confirmed contract properties
+
+- The action proposal is explicitly untrusted and does not grant authorization. The path expression is only lexical filtering; Rust must still resolve the actual filesystem object and reject platform-specific path forms, symlink escapes and races.
+- The decision schema rejects unknown top-level and nested challenge fields, requires expiry, requires a challenge for `approval_required`, and forbids a challenge for `deny`/`allow`.
+- The audit schema bounds details to 32 entries, constrains keys to 64 characters and limits string values to 256 characters. The audit writer still needs its separately documented serialized-event byte ceiling.
+- Schema `format: date-time` checking must be enabled by consumers. Schema syntax, expiry ordering, trusted time, freshness, request correlation, replay prevention and authorization are distinct runtime checks.
+
+### Outstanding wire-parity finding
+
+The current `security-decision.schema.json` still does **not** include `message` in its top-level `required` list, although the Rust `SecurityDecisionContract` DTO defines `message: String` as mandatory. PR #183 proposes the matching required field and Rust bounded serialization/deserialization, but it is a separate, open/draft, diverged branch and is not integrated into this PR #10 tree. Do not treat that separate fix as present here. Reconcile the schema and DTO in one resolved integration tree before contract acceptance.
+
+### Validation and ancestry
+
+- Current source head: `c0dc08949f75d055f48c2b68cf2e67d490123136`.
+- Declared base PR #9 SHA: `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`; compare: 16 ahead / 0 behind.
+- Live PR #9 head: `e3f9ff1f8af34d33373d97da10d47a325efff16e`; compare: 16 ahead / 3 behind, diverged at `e5baf8849ecff39fbcd8f52a760c19cb0d8bd1f8`. GitHub's PR mergeability flag is not a substitute for this ancestry/resolved-tree audit.
+- Exact-head pull_request and push workflow lookups returned no runs; combined commit status is empty. Full Draft 2020-12 validation with `FormatChecker`, and same-tree TypeScript/Python/Rust consumer contract tests, remain unverified.
+- One existing COMMENT review is author-associated; no independent approval is recorded.
+
+**Disposition:** scoped source/schema review refreshed; no new defect was found in the four-commit delta. The existing `message` required-field mismatch remains an integration blocker. Keep PR #10 open/draft pending same-tree schema/DTO parity, exact validation, live-parent ancestry reconciliation and independent contract/security review. No runtime capability or authorization is created by these schemas.
