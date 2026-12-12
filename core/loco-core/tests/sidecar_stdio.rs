@@ -760,6 +760,112 @@ fn protocol_v21_eof_runs_registration_challenge_cleanup() {
 
 
 #[test]
+fn protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_registration_capture() {
+    let root = tempfile::tempdir_in(std::env::current_dir().unwrap()).unwrap();
+    std::fs::write(root.path().join("README.md"), b"restart-fresh").unwrap();
+
+    // Process A registers the workspace and creates a registration-bound
+    // challenge. Closing stdin exercises real process teardown/EOF cleanup.
+    let mut first = Command::new(env!("CARGO_BIN_EXE_loco-authority"))
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .spawn().expect("spawn first v2.1 sidecar");
+    let mut first_stdin = first.stdin.take().unwrap();
+    let mut first_stdout = BufReader::new(first.stdout.take().unwrap());
+    let mut line = String::new();
+
+    writeln!(first_stdin, "{}", hello_v21("restart-a-hello")).unwrap();
+    first_stdout.read_line(&mut line).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "hello");
+    line.clear();
+
+    writeln!(first_stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"registerWorkspace","requestId":"restart-a-register",
+        "selectedRoot":root.path().to_string_lossy().to_string()
+    })).unwrap();
+    first_stdout.read_line(&mut line).unwrap();
+    let first_registration = serde_json::from_str::<Value>(&line).unwrap();
+    let old_handle = first_registration["workspaceHandle"].as_str().unwrap().to_string();
+    line.clear();
+
+    writeln!(first_stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"issueBindingChallenge","requestId":"restart-a-issue",
+        "workspaceHandle":old_handle,
+        "action":{"type":"read_file","path":"README.md","maxBytes":1024},
+        "ttlSeconds":60
+    })).unwrap();
+    first_stdout.read_line(&mut line).unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&line).unwrap()["messageType"],
+        "bindingChallengeIssued"
+    );
+
+    drop(first_stdin);
+    let first_output = first.wait_with_output().unwrap();
+    assert!(first_output.status.success(), "first sidecar stderr: {}",
+        String::from_utf8_lossy(&first_output.stderr));
+
+    // Process B has a new, empty WorkspaceRegistry. A handle from process A
+    // must remain invalid even after process B registers the same root anew.
+    let mut second = Command::new(env!("CARGO_BIN_EXE_loco-authority"))
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped())
+        .spawn().expect("spawn replacement v2.1 sidecar");
+    let mut second_stdin = second.stdin.take().unwrap();
+    let mut second_stdout = BufReader::new(second.stdout.take().unwrap());
+
+    writeln!(second_stdin, "{}", hello_v21("restart-b-hello")).unwrap();
+    line.clear();
+    second_stdout.read_line(&mut line).unwrap();
+    assert_eq!(serde_json::from_str::<Value>(&line).unwrap()["messageType"], "hello");
+    line.clear();
+
+    writeln!(second_stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"registerWorkspace","requestId":"restart-b-register",
+        "selectedRoot":root.path().to_string_lossy().to_string()
+    })).unwrap();
+    second_stdout.read_line(&mut line).unwrap();
+    let second_registration = serde_json::from_str::<Value>(&line).unwrap();
+    let new_handle = second_registration["workspaceHandle"].as_str().unwrap().to_string();
+    assert_ne!(old_handle, new_handle, "a new process must mint a new workspace handle");
+    line.clear();
+
+    writeln!(second_stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"issueBindingChallenge","requestId":"restart-b-old-handle",
+        "workspaceHandle":old_handle,
+        "action":{"type":"read_file","path":"README.md","maxBytes":1024},
+        "ttlSeconds":60
+    })).unwrap();
+    second_stdout.read_line(&mut line).unwrap();
+    let stale_response = serde_json::from_str::<Value>(&line).unwrap();
+    assert_eq!(stale_response["messageType"], "error");
+    assert_eq!(stale_response["error"]["code"], "WORKSPACE_NOT_FOUND");
+    line.clear();
+
+    writeln!(second_stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"captureWorkspaceFile","requestId":"restart-b-fresh-capture",
+        "workspaceHandle":new_handle,"relativePath":"README.md","maxBytes":1024
+    })).unwrap();
+    second_stdout.read_line(&mut line).unwrap();
+    let capture = serde_json::from_str::<Value>(&line).unwrap();
+    assert_eq!(capture["messageType"], "workspaceFileCaptured");
+    assert_eq!(capture["captured"], true);
+    assert_eq!(capture["byteLength"], 13);
+    line.clear();
+
+    writeln!(second_stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"shutdown","requestId":"restart-b-shutdown"
+    })).unwrap();
+    second_stdout.read_line(&mut line).unwrap();
+    let shutdown = serde_json::from_str::<Value>(&line).unwrap();
+    assert_eq!(shutdown["messageType"], "shutdown");
+    assert_eq!(shutdown["accepted"], true);
+
+    drop(second_stdin);
+    let second_output = second.wait_with_output().unwrap();
+    assert!(second_output.status.success(), "replacement sidecar stderr: {}",
+        String::from_utf8_lossy(&second_output.stderr));
+}
+
+#[test]
 fn protocol_v21_invalid_utf8_is_session_fatal_without_correlated_response() {
     let mut input = Vec::new();
     line(&hello_v21("fatal-utf8-hello"), &mut input);
