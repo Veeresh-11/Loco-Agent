@@ -389,3 +389,12 @@ The PR #61 source-level review and its follow-up implementation stack (#62–#72
 - Review identified that this branch still carried PR #71's earlier fail-open bind cleanup. Corrected it on PR #72 in commit `9c85efca6009bda67384f4647b7e3aa9e4fd0d9c`: cleanup now fails visibly on unmount errors, preserves fixture paths until unmounted, verifies the mount is absent, then removes and asserts fixture paths. Exact-head CI for this correction is pending.
 - **Dependency blocker:** PR #72 base SHA `dc5f51419261011d4971076693457bcec7562e17` is behind current PR #71 head `a46e384c0c890becd054d038fb1c68f29bd7c043`; compare is 10 ahead / 4 behind, diverged at `dc5f514...`, GitHub non-mergeable. Git-enabled unique-commit/resolved-tree audit required before ancestry changes.
 - No formal review submissions/inline threads; independent Linux-native review remains pending. Keep PR #72 draft/open. No merge, close, rebase, force update or branch deletion.
+
+
+## PR #72 exact-current-head review refresh — 2026-12-12
+
+- Current PR #72 head: `416f29806a90c4428938da73616fb274ee8efe03`; the one-commit delta from previously reviewed head `141f9df0ea45ed193a2a645e51c3211f43b3ffb1` is documentation-only. Linux source blob `8e6ec7139ab6684e557e313405593a85e2d13bba`; workflow blob `944f6cf334c5d28e6198fb164ea680e6d3c0780a`.
+- Ext4 loop-mount boundary test and Linux fail-closed cleanup remain statically reviewed. The Linux test verifies distinct `st_dev`, mounted sentinel visibility and `RESOLVE_NO_XDEV` rejection; cleanup rejects unknown mountpoint status, checks unmount and verifies absence before deleting fixtures.
+- **Outstanding inherited workflow gaps:** PR #72's macOS APFS teardown is older than live PR #71's plist/backing-image identity attachment verification and does not prove attached-but-unmounted image absence. Windows teardown checks DiskPart and mountvol state but lacks an independent VHDX attachment-state query.
+- Exact-head Rust Core Tests / Contract Validation are unverified (0 workflow runs for pull_request/push/workflow_dispatch and 0 combined status contexts). Live PR #71 -> #72 compare is 20 ahead / 12 behind, diverged at `dc5f51419261011d4971076693457bcec7562e17`; GitHub reports non-mergeable. Git-enabled ordered-parent/unique-commit/resolved-tree audit required.
+- Keep PR #72 draft/open. Do not describe hosted ext4 evidence as universal Linux filesystem/kernel/mount-namespace coverage or atomic snapshot semantics. Independent Linux-native review remains pending.
