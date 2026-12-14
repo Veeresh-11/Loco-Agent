@@ -12060,3 +12060,9 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 - Formal PR review submissions: **0**; inline review threads: **0**; requested reviewers: none. The review is scoped and is not independent Linux/Windows native security approval. The helper's metadata-before/after check remains best-effort mutation detection, not an atomic snapshot guarantee.
 - Remaining gates: privileged Linux bind-mount and distinct-filesystem mount-boundary fixtures (an unprivileged EPERM/EACCES skip is not passing evidence); independent Linux/Windows native security review; and Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation across PRs #62/#63/#64/#205. Keep PR #205 open/draft; no merge, close, rebase, retarget, branch deletion or history rewrite was performed.
 - Next task: complete privileged Linux mount-boundary fixtures for the reconciled #62/#63/#64/#205 source stack, then continue the next pending branch in dependency order. Keep **All branches reviewed: NO** until every current live branch satisfies its review gates.
+
+
+### PR #205 documentation-head CI refresh — 2026-12-14
+- The review-document update on the PR branch created docs-inclusive head `048ca749c032e3d2e4e2ddef0bcfbe38454c744c`; the Linux adapter source blob remains unchanged at `8d5bacd9caa427763287fc07f6b6dd9fc21ff788`.
+- Exact-head Contract Validation run **49319755584 SUCCESS**. Exact-head Rust Core Tests run **49319755496 is still running** at this read: Ubuntu job passed; Windows job in progress; macOS job queued. Therefore the docs-inclusive head is **not yet fully CI-green**. Do not transfer the earlier source-head matrix pass to the docs-inclusive commit; wait for all three jobs to complete.
+- PR #205 remains open/draft. The source review is recorded; independent native review, privileged Linux bind-mount/distinct-filesystem fixtures and #62/#63/#64/#205 ancestry/resolved-tree reconciliation remain blockers.
