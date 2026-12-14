@@ -160,3 +160,15 @@ This closes the design ambiguity only. It does not implement the resolver or nat
 - Formal reviews: 0; inline review threads: 0. Author-associated discussion comments exist; independent Windows-native review is still absent.
 
 **Disposition:** exact-current-head design review complete; no new defect in this documentation-only delta. Keep PR #51 design-only and draft/open. Descendant implementation proof, selected-mounted-root adversarial test, native SDK/FFI validation and independent security review remain required. No merge, close, rebase, retarget, force update or branch deletion.
+
+
+## Current-head review refresh — PR #51 trusted Windows root gate — 2026-12-15
+
+- Re-fetched PR #51 at current head `74f128024ee678501b01b817dda31d8706f32d86`; its sole changed path remains this design document. The specification requires a retained volume-GUID root handle, handle-bound NTFS-only admission, one-component traversal from pinned parent handles, post-open reparse/volume checks, rejection of selected mounted-folder roots, bounded file capture, explicit sharing and no path fallback.
+- Re-reviewed the detailed sequence and adversarial matrix. The earlier two specification ambiguities remain resolved at design level: filesystem type is queried through the retained root handle, and a selected workspace that is itself a mounted-folder root is rejected rather than silently re-rooted on the target volume.
+- The document explicitly requires exact native API/FFI proof for `CreateFileW`, `NtCreateFile`, `OBJECT_ATTRIBUTES.RootDirectory`, `OBJ_DONT_REPARSE`, `FILE_OPEN_REPARSE_POINT`, handle information classes and ownership/close paths. This is appropriate as an implementation gate; the design itself is not proof those APIs behave as assumed on the supported target matrix.
+- Current PR #51 compare against declared base `security/linux-root-handle-acquisition` at `03c07d372193a38c5e40d34bb00da791fb52897b` is **7 ahead / 0 behind**, clean merge base. It is open/draft/mergeable=true; this is documentation ancestry metadata, not implementation acceptance.
+- Exact-head workflow lookup and combined status for `74f1280...` returned no runs/contexts; no code CI is claimed for this design-only branch. Formal review list is empty; author-associated discussion history is not independent security approval.
+- The dependent implementation branches #52 and #53 exist, but their separate source, tests, CI, filesystem behavior and FFI gates must be reviewed independently. Do not mark this gate complete from the presence of those PRs.
+
+**Disposition:** Design review complete; no new documentation defect confirmed. Keep PR #51 draft/open until the native prototype demonstrates all exit criteria on the supported Windows/NTFS matrix and an independent Windows-native security review is recorded.
