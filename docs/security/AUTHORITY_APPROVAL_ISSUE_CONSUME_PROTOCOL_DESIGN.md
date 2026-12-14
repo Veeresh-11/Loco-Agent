@@ -794,5 +794,5 @@ The bounded test harness cleanup helper was revised after the review finding:
 
 - The test-harness `poll_until_reaped` now retries transient `try_wait` errors until its existing bounded deadline rather than returning on the first post-kill status error.
 - At deadline, it reports that the process was not confirmed reaped and includes the last status-inspection error, when present. A successful `try_wait(Some(status))` still terminates the poll immediately.
-- Added `bounded_reap_retries_transient_status_errors_until_deadline`, which injects repeated status errors, verifies multiple attempts occur inside a short bounded window, and asserts the final diagnostic preserves the last error.
+- Added `bounded_reap_retries_status_errors_until_deadline`, which injects repeated status errors, verifies multiple attempts occur inside a short bounded window, and asserts the final diagnostic preserves the last error.
 - This is test-harness cleanup hardening only; no production sidecar runtime behavior changed. Exact-head Rust Core Tests, Contract Validation and TypeScript CI must be rechecked after this commit. No local Cargo execution is claimed.
