@@ -13352,3 +13352,35 @@ Next: review PR #129 / `design/rust-authority-snapshot-integration` at live head
 Review PR #131 / `security/native-workspace-adapter-factory-v1` at its live head `fe217bc4ce498728d2eda1a5e84a77bdb52d3800`. Inspect all six changed paths and the complete unique delta, especially Linux/macOS/Windows root construction, selected-path provenance, Windows volume-GUID resolution and reparse/mount policy, macOS firmlink constraints, inherited registry findings, exact-head CI, review threads and ancestry against live PR #130. Update the native filesystem security review and this tracker. Keep draft/open; no merge or privileged behavior until independent native review and resolved-tree reconciliation.
 
 **All branches reviewed: NO.**
+
+
+## Coding review continuation — PR #124 snapshot-binding design — 2026-12-14
+
+### Review executed
+- Re-fetched the live branch and PR. PR #124 / `design/approval-snapshot-binding-v1` remains open/draft at exact head `b685ce55cbb59d6da3e215ab00f30af63ac5e703`; its sole changed path is `docs/security/APPROVAL_SNAPSHOT_BINDING_V1.md`.
+- Reviewed the full design and existing safety addendum against the live declared-parent source contracts. Confirmed the parent `security/sqlite-storage-bounds` source has an `ApprovalStore` schema with action digest, expiry, consumed state and process epoch, but no snapshot-digest persistence/API. `CapturedWorkspaceSnapshot::new` runs payload validation (contract, 10 MiB, length and SHA-256) but this alone does not prove handle provenance or secure acquisition. `ApprovalClock` offers wall/monotonic readings, but current challenge timing does not implement capture-start freshness before adapter acquisition.
+- Design direction is sound as a prototype: independent domain-separated snapshot binding, authority-owned monotonic freshness, strict action/path matching, fail-closed unsupported `RunCommand`, and clear separation from human authentication. Existing addendum correctly requires Rust-owned captured bytes, namespaced/versioned adapter identity, capture-start timing before acquisition, exact validated UTF-8 path bytes and atomic legacy challenge invalidation.
+- No new defect was identified in the documentation-only delta. Posted current-head review discussion on PR #124 (comment #7690102049). No source implementation or CI pass is claimed.
+
+### Acceptance gates still open
+1. Publish fixed canonical snapshot-binding vectors and byte encoding tests.
+2. Implement the store/API binding using only validated Rust-owned `CapturedWorkspaceSnapshot` values.
+3. Add stable adapter/platform identity namespace and identity-format version.
+4. Measure capture age from before adapter acquisition, including slow initial and consume-time recapture cases.
+5. Implement atomic fail-closed migration/invalidation of action-only legacy challenges.
+6. Add mutation, action/path mismatch, missing/forged identity, stale/slow capture, replay, restart, concurrency, migration rollback and storage-failure tests.
+7. Obtain independent security review.
+
+### Ancestry and validation
+- Current live declared base `security/sqlite-storage-bounds` compared with PR #124 head: **diverged, 2 ahead / 4 behind**, merge base `3a86a7337d48167970d340e082e2d8d065655d13`.
+- Compare with main: **286 ahead / 146 behind**, diverged. The REST compare shows a large inherited stack; ordered-parent, unique-commit and resolved-tree validation requires a Git-enabled checkout and is not available through the current GitHub operations. Do not merge/rebase solely from PR metadata.
+- PR #124 is documentation-only; no exact-head CI/status context was returned. CI is not claimed.
+- Keep PR #124 open/draft. This is not independent approval, production authorization or implementation acceptance.
+
+### Branch inventory status
+- Refreshed all branch search pages to terminal cursor: **205 live branches** (100 + 100 + 5). The tracker contains the reconciled 205-name register; inventory coverage is not code-review completion.
+- **All branches reviewed: NO.** Exact-current-head unique-diff review, inherited finding disposition, applicable CI and ancestry checks remain pending for other rows; independent security/platform approval remains open.
+- No PRs merged/closed; no branches deleted, rebased or force-updated.
+
+### Next coding-review task
+Continue with the next pending Coding Review row after PR #124 in the live register. Refresh the branch SHA first, then inspect its exact unique diff, linked PR, inherited findings, applicable exact-head CI, review threads and live ancestry. Update the corresponding security/design document and this tracker. Preserve all fail-closed boundaries.
