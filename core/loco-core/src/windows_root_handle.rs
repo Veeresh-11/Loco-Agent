@@ -576,7 +576,7 @@ impl crate::snapshot_payload::WorkspaceSnapshotAdapter for WindowsWorkspaceSnaps
             }
             
             let identity = format!(
-            "windows:volume:{:016x}:file:{}:captured_len:{}",
+            "loco-id:windows:1:volume:{:016x}:file:{}:captured_len:{}",
             before.identity.volume_serial,
             before.identity.file_id.iter().map(|byte| format!("{byte:02x}")).collect::<String>(),
             bytes.len()
