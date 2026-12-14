@@ -12043,7 +12043,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | [109](https://github.com/Veeresh-11/Loco-Agent/pull/109) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/macos-volume-boundary-validation` | `8815006b49fbdb35e0101a700b80fc43576f4711` | [78](https://github.com/Veeresh-11/Loco-Agent/pull/78) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `docs/project-progress-tracker` | `ef199cd5387282811c196d191f4a95efae07b6d4` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-15. |
+| `docs/project-progress-tracker` | `ae9008fd581f4d41082f8e0d79c255d6d7ce6ef2` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-15. |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | [139](https://github.com/Veeresh-11/Loco-Agent/pull/139) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | [167](https://github.com/Veeresh-11/Loco-Agent/pull/167) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12179,8 +12179,8 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `security/windows-native-root-prototype` | `af16ec7cba3d78eec0e9b41fb8725854dd52221b` | [52](https://github.com/Veeresh-11/Loco-Agent/pull/52) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/windows-ntfs-allowlist` | `7efebe853b3d95b079bf8464cf6d5123d3d8d1de` | [#67](https://github.com/Veeresh-11/Loco-Agent/pull/67) | Scoped current-head source review refreshed 2026-12-12; retained-root `GetVolumeInformationByHandleW` NTFS-only admission, fail-closed query/UTF-16 handling, inherited FILE_ID_INFO sentinel rejection and x64 ABI gate checked. No new direct defect confirmed in this scoped delta. Exact-head Rust Core Tests/Contract Validation: UNVERIFIED (no PR/push runs or combined status for head `7efebe853b3d95b079bf8464cf6d5123d3d8d1de`). GitHub formal reviews: 0; inline threads: 0; independent Windows SDK/FFI review absent. Pre-open `GetDriveTypeW` remains path-based and is not handle-bound local-volume proof. No real non-NTFS fixture in #67. Live parent #66 -> #67: 30 ahead / 18 behind, diverged at `f79c1c381ce0ac2657373b0ad7927c103bd885be`; GitHub non-mergeable. Main comparison: 213 ahead / 146 behind, diverged; no resolved-tree guarantee. Keep draft/open, NTFS-only/fail-closed pending exact-head CI, secondary-volume integration, ancestry/resolved-tree audit and independent native review. |
 | `security/windows-path-validation-cases` | `bcd3fc27c00bf2adc60cf4c6c2f323930750c5d9` | [45](https://github.com/Veeresh-11/Loco-Agent/pull/45) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `security/windows-root-handle-acquisition-gate` | `2210f29dff2626e39fe43c0acdfe1db8669065cd` | [47](https://github.com/Veeresh-11/Loco-Agent/pull/47) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `security/windows-root-handle-proof` | `74f128024ee678501b01b817dda31d8706f32d86` | [51](https://github.com/Veeresh-11/Loco-Agent/pull/51) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `security/windows-root-handle-acquisition-gate` | `744975c75b04c5938ea341d440b6dcfc372c5342` | Scoped docs-only review complete; separates trusted volume-root acquisition from component traversal and references #51 gate. Exact-head CI not applicable/no runs. Current #44 head 8c89; compare 4 ahead / 7 behind, diverged; latest PR open/draft/non-mergeable. Implementation, native API/FFI proof and independent Windows review remain pending. |
+| `security/windows-root-handle-proof` | `8df7d89e8b9d697c054be4580bbae5ef4e755456` | Scoped design-gate review complete; retained volume-GUID root, handle-bound NTFS-only admission, pinned component traversal, mounted-folder-root rejection, reparse/volume checks and no fallback specified. Exact-head CI not applicable/no runs. Compare 7 ahead / 0 behind declared base `03c07d3...`; latest PR open/draft/non-mergeable. No native implementation or independent Windows security approval is established. |
 | `security/windows-snapshot-acquisition-design` | `8c89e857e678ae02dce073ff5948791dea50a028` | Scoped current-head review complete; Windows design remains proposal-only, with trusted initial-root acquisition a separate blocker. Linux deterministic rename test overlaps with stronger #43 test and is not a Windows runtime change. Exact-head Contract #47485328771 and Rust #47485328760 passed all 3 jobs before docs-only review commit; current docs head has no separate CI. Compare to live #41 9 ahead / 4 behind and #43 7 ahead / 19 behind, diverged; latest PR metadata open/draft/non-mergeable. Owner COMMENT only; independent Windows review absent. |
 | `security/windows-superscript-device-names` | `2339ed37f53022e183706cd8759414080ac709f6` | [48](https://github.com/Veeresh-11/Loco-Agent/pull/48) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/workspace-snapshot-adapter-contract` | `4076270879db1d72ac4eed345fbc6a3ad0d7511c` | [29](https://github.com/Veeresh-11/Loco-Agent/pull/29) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -15348,3 +15348,32 @@ No PRs were merged/closed, no branches deleted/rebased/retargeted, and no produc
 3. Do not merge/close/delete the #44/#47 stack before Git-enabled ancestry and independent security review.
 
 No PRs were merged/closed, no branches deleted/rebased/retargeted, and no production authority or privileged operation was enabled.
+
+
+## Continuation execution — PR #47/#51 Windows trusted-root design review — 2026-12-15
+
+### PR #47 — Windows snapshot design dependency
+- Re-fetched PR #47 at source/docs head `2210f29dff2626e39fe43c0acdfe1db8669065cd`; the unique change is documentation-only in `WINDOWS_SNAPSHOT_ACQUISITION_DESIGN.md`.
+- Confirmed the design correctly separates initial trusted-root acquisition from subsequent handle-relative traversal and retains fail-closed behavior. The detailed root gate is a separate PR #51 document, not an implementation delivered by #47.
+- Exact-head workflow/status lookups returned no runs/contexts; no code CI is claimed for the docs-only change. Formal review list empty.
+- Current #44 head `8c89e857e678ae02dce073ff5948791dea50a028`; compare #47 4 ahead / 7 behind, diverged at `5df9f480...`. Latest PR #47 is open/draft/non-mergeable.
+- Updated `WINDOWS_SNAPSHOT_ACQUISITION_DESIGN.md`; current docs-only head `744975c75b04c5938ea341d440b6dcfc372c5342`.
+
+### PR #51 — trusted Windows root acquisition specification
+- Re-fetched PR #51 at current head `74f128024ee678501b01b817dda31d8706f32d86`; sole changed path is `WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md`.
+- Re-reviewed the 162-line gate. It specifies a retained volume-GUID root, handle-bound NTFS-only admission through `GetVolumeInformationByHandleW`, pinned one-component traversal, post-open reparse/volume checks, explicit rejection of selected mounted-folder roots, bounded final capture, no path fallback, exact FFI/API proof and an adversarial acceptance matrix.
+- Both earlier design gaps remain resolved at specification level only. No native adapter implementation, Windows runtime proof, or independent SDK/FFI/security review is established.
+- Exact-head workflow lookup/status returned no runs/contexts; no code CI is claimed for this docs-only branch. Formal review list empty.
+- Compare against declared base `security/linux-root-handle-acquisition` at `03c07d372193a38c5e40d34bb00da791fb52897b`: 7 ahead / 0 behind, clean merge base. Latest PR #51 is open/draft/non-mergeable.
+- Updated `WINDOWS_ROOT_HANDLE_ACQUISITION_GATE.md`; current docs-only head `8df7d89e8b9d697c054be4580bbae5ef4e755456`.
+
+### Branch review status
+- These are design-only scoped reviews; they do not complete the dependent Windows implementation review. PRs #52/#53 remain separate code/security/CI gates.
+- **All branches reviewed: NO.** The live branch-name census remains 207 unique names with matching 207 unique Coding Review register rows; exact-head source review, ancestry, applicable CI and independent review remain incomplete across many branches.
+
+### Next execution
+1. Review PR #52/#53 current source heads and their Windows-specific root/relative-handle, reparse, mount-point, NTFS, FILE_ID_INFO and bounded-capture acceptance; verify exact-head CI and every platform-specific test result.
+2. Reconcile PR #44/#47/#51 and #52/#53 as a Git-enabled ordered stack; do not treat the design documents as implementation proof.
+3. Keep all PRs draft/open pending independent Windows-native security review and resolved-tree acceptance.
+
+No PRs were merged/closed, no branches deleted/rebased/retargeted, and no production Windows adapter or privileged operation was enabled.
