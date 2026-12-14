@@ -14732,3 +14732,20 @@ PR #72 remains draft/open. No merge, closure, rebase, retarget, force update, br
 - Rechecked exact-head Actions lookups at `0bcd3c7...`: no `pull_request` or `push` Rust Core Tests/TypeScript CI runs were returned. CI remains **UNVERIFIED** for the current head.
 - Corrected PR #176 description to remove stale validation claims and explicitly identify the current head, exact-head CI status, residual diagnostic limitation, non-mergeable ancestry and acceptance gates.
 - PR #176 remains open/draft/non-mergeable. Review #6329596763 is anchored to the reviewed source head; the later docs-only commit does not change that source review.
+
+
+## Continuation execution — PR #175 diagnostic parser review — 2026-12-14
+
+- Re-fetched PR #175 at live head `8e27b53a034ff23e897b294ff888eef5a9330894`; reviewed both changed paths, including the C request/parser diff and evidence document.
+- Confirmed the live request sets `ATTR_CMN_NAME` and `ATTR_CMN_FLAGS`, requests `ATTR_CMNEXT_NOFIRMLINKPATH` in `forkattr`, and uses `FSOPT_ATTR_CMN_EXTENDED`. Parser checks checked size arithmetic, returned attributes, optional per-entry errors, fixed-field ordering, signed offsets, alignment, payload bounds, exact NUL termination, absolute path and overlap.
+- No new direct parser memory-safety or field-offset defect was confirmed. The probe remains diagnostic-only; no observed flag/map/path is accepted as an authorization signal.
+- Exact-head Rust Core Tests lookups for `pull_request` and `push` returned zero runs at `8e27b53...`. The PR body cites run #46455375665 at earlier code head `53d9285...`; that run does not validate the current head. Exact-head CI is **UNVERIFIED**.
+- Compare against PR #106 live base: 4 ahead / 7 behind, diverged at `c3f35dae2c628ff795869f7c62f26fb38913de2f`; GitHub reports non-mergeable. PR #176 carries descendant parser/framing fixes that are not assumed present in #175. Git-enabled ancestry/unique-commit/resolved-tree reconciliation is required.
+- Scoped review submitted as COMMENT review #6329617183. Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` on PR #175 branch, commit `553a3acb54ad9f42b403916dcb5a298f1beaf2e6`.
+- PR #175 remains open/draft and diagnostic-only. Issue #74 and independent macOS-native security review remain unresolved. No merge, rebase, retarget, force-update or branch deletion.
+
+### Next execution queue
+1. Re-fetch PR #175 after the evidence-document commit; verify its new exact head and run status. Keep CI unverified unless current-head Rust and relevant validation runs are present.
+2. Compare the live #106, #175 and #176 branches by ordered ancestry and unique commits in a Git-enabled checkout; GitHub compare counts are not sufficient to establish resolved-tree preservation.
+3. Continue issue #74 investigation only with documented native API behavior and observed runner evidence; do not treat SF_NOUNLINK, sunlnk, path strings or map membership as authorization.
+4. Continue reviewing the remaining current branch heads; **All branches reviewed: NO** until each live head has evidence-backed source review and disposition.
