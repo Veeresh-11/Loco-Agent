@@ -91,8 +91,9 @@ impl LinuxWorkspaceSnapshotAdapter {
 
 impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
     fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
-        crate::snapshot_payload::capture_snapshot_with_start_time(
+        crate::snapshot_payload::capture_snapshot_with_start_time_and_domain(
             crate::approval_clock::process_monotonic_now,
+            crate::snapshot_identity::SnapshotIdentityDomain::Linux,
             || {
                 let fd: OwnedFd = openat2(
                 &self.root,
