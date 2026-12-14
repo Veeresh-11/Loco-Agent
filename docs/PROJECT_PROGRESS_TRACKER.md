@@ -14725,3 +14725,10 @@ PR #72 remains draft/open. No merge, closure, rebase, retarget, force update, br
 3. Perform Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation for #175 -> #176 and the earlier #106/#107 diagnostic chain.
 4. Continue issue #74's native API evidence work and obtain independent macOS-native security review before any firmlink capability acceptance.
 5. Continue the Coding Review register across all live refs; retain **All branches reviewed: NO** until every current head has evidence-backed review and disposition.
+
+
+### PR #176 documentation/metadata follow-up — 2026-12-14
+- The evidence-document update advanced PR #176 from reviewed source head `6887f6e10e00e3f7dce3bb42b0b1655473b08b43` to documentation-inclusive head `0bcd3c7961eb44ab4c5e2d5bcbcdf69736d2e72f`. No production/parser source changed in that documentation-only commit.
+- Rechecked exact-head Actions lookups at `0bcd3c7...`: no `pull_request` or `push` Rust Core Tests/TypeScript CI runs were returned. CI remains **UNVERIFIED** for the current head.
+- Corrected PR #176 description to remove stale validation claims and explicitly identify the current head, exact-head CI status, residual diagnostic limitation, non-mergeable ancestry and acceptance gates.
+- PR #176 remains open/draft/non-mergeable. Review #6329596763 is anchored to the reviewed source head; the later docs-only commit does not change that source review.
