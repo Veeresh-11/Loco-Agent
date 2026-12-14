@@ -53,3 +53,20 @@ V2 does not claim cross-machine portability for these identities. The namespace 
 - Preserve the v1 golden vector exactly.
 - Exact-head Rust Core Tests, Contract Validation, Linux/macOS/Windows CI and applicable TypeScript CI.
 - Independent security review of the final resolved tree, including persisted challenge migration/version dispatch and caller/protocol serialization.
+
+
+## Exact-head review checkpoint — PR #204 — 2026-12-14
+
+Reviewed PR #204 at head `da4ca6c4fb60e4b6fe56d528e9e3169dbb202842` across all nine changed files. The closed parser, per-platform namespaces, v2 NUL-separated digest, captured-snapshot-only API, approval issue/consume switch and preserved v1 golden vector are present.
+
+Review ID: `6326563671` (COMMENT; no approval).
+
+Required follow-ups before approval/merge:
+
+1. Add an explicit snapshot-digest version to the approval challenge protocol and persisted SQLite row, with a deliberate migration/expiry policy for v1 records. V2 verification should fail closed on legacy rows; this is not a substitute for lifecycle/version dispatch.
+2. Strengthen or explicitly version the shared WorkspaceSnapshot wire contract: file_identity remains an opaque string envelope parsed by v2 digest, rather than a typed serde field. Add serialization round-trip and non-approval consumer validation tests.
+3. Add adapter-level tests proving each native adapter emits its own domain and rejects a mismatched domain.
+4. Obtain exact-head Rust Core Tests, Contract Validation and applicable Linux/macOS/Windows CI; no local compile/test was available.
+5. Obtain independent security review of the final resolved tree.
+
+The exact-head Contract Validation run `49239576833` was in progress and Rust Core Tests run `49239576919` was queued at review time; no pass is claimed. PR remains draft. Do not deploy this prototype against live approval records.
