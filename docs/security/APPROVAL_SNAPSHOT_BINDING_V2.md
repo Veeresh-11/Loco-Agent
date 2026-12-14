@@ -181,3 +181,33 @@ Reviewed current PR #204 head `3af1c3ede866ecb8bfc5bece8d0baf4fc084382a`.
 - Remaining gates: mixed-version challenge protocol compatibility; operational expiry/revocation for migrated v1 rows; the legacy string `fileIdentity` wire slot must not be treated as authorization-grade outside the validated v2 approval path; Git-enabled ordered-parent/resolved-tree integration audit; independent security review.
 
 Disposition: scoped source review complete for the two-commit delta; PR remains draft/open and not approved for merge or production use.
+
+
+## Current-head scoped review and CI retry — 2026-12-15
+
+Reviewed the live PR #204 implementation branch at docs-inclusive head `344dbda9ee498d0001953287e2318d10bf04d67c`. The source files were re-fetched from that exact branch head; the most recent commit is documentation-only, and the source tree includes the current identity parser, capture provenance, v2 digest, adapter wiring and SQLite digest-version migration.
+
+### Source review result
+
+- `SnapshotFileIdentity::parse` uses a closed three-domain allowlist, canonical decimal version spelling and a bounded split that preserves colons in the opaque identity. Unknown domains, unsupported/noncanonical versions and empty identities fail closed.
+- The v2 digest accepts only `CapturedWorkspaceSnapshot`, requires private native-domain provenance, parses the identity envelope and checks that the parsed domain equals the retained provenance before hashing. The generic capture constructor leaves provenance absent, so it cannot be used by v2 approval binding.
+- Linux, macOS and Windows adapters pass fixed compile-time domain constants through the shared capture wrapper and construct identities from their platform-specific opened-handle metadata.
+- Approval issue/consume use the v2 digest; the challenge stores an explicit digest version; SQLite migration tags pre-existing rows as version 1; verification rejects any version other than 2. The v1 encoder remains available for compatibility and its existing golden vector is retained.
+- No new direct source defect was confirmed in this scoped review. This is not independent security approval and does not establish the complete inherited native filesystem or approval trust boundary.
+
+### Validation status at current head
+
+- Rust Core Tests run `49357853881`, attempt 2: seven platform jobs SUCCESS; macOS 26 and macOS 15 jobs CANCELLED. The run was re-requested; attempt 3 is now active. Latest attempt-3 poll: macOS 15 Intel SUCCESS, macOS 26 Intel SUCCESS, macOS 26 QUEUED, macOS 15 CANCELLED. The full nine-platform matrix is **NOT GREEN** until every required job succeeds.
+- Contract Validation run `49357854094`: SUCCESS.
+- No TypeScript CI is required/claimed for this Rust/schema-focused PR.
+- PR #204 remains open/draft. The exact current head is `344dbda9...`; prior successful Rust runs at earlier source heads are historical and are not substituted for this current-head matrix.
+
+### Remaining acceptance gates
+
+1. Complete the current Rust retry; obtain successful conclusions for both remaining macOS jobs.
+2. Define and test mixed protocol-version behavior and operational expiry/revocation for persisted v1 challenge rows before deployment.
+3. Review non-approval consumers of the legacy `fileIdentity` wire string; they must not treat it as authorization-grade identity without the v2 validated-capture provenance boundary.
+4. Complete Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation with PR #201/#202.
+5. Obtain independent protocol/security review of the final resolved tree.
+
+**Disposition:** keep PR #204 draft/open. No merge, retarget, rebase, force update, branch deletion or production authority activation is authorized by this scoped review.
