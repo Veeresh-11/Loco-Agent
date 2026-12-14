@@ -14795,3 +14795,39 @@ PR #72 remains draft/open. No merge, closure, rebase, retarget, force update, br
 - PR #175 remains at docs-inclusive head `553a3ac...` with zero exact-head pull_request/push Rust runs. PR #176 remains at docs-inclusive head `0bcd3c7...` with zero exact-head pull_request/push Rust runs. Keep both CI states **UNVERIFIED**.
 - This correction does not change issue #74's status: hosted observations still do not establish the documented `SF_FIRMLINK` signal. Keep firmlink authorization unsupported/unverified and require independent macOS-native security review.
 - **All branches reviewed: NO.** Live inventory remains 206 refs / 206 unique names; the Coding Review register has 206 unique names with no missing/stale names, but most current heads still lack evidence-backed source review and disposition.
+
+
+## Continuation execution — PR #202 current-head review and branch census — 2026-12-14
+
+### PR #202 — protocol v2.1 lifecycle acceptance regressions
+
+- Re-fetched PR #202 at current docs-inclusive head `971b1cd0224ccb5608133f83a9fdf358b7041058`; source/test head remains `0e4ca151981b62a19423ae4b6351e6f84dbde742`. Reviewed its changed Rust integration-test harness, TypeScript sidecar-client tests and current authority approval protocol design record.
+- The Rust subprocess regression starts process A, registers a workspace, issues a binding challenge and exits A; process B registers the same root, rejects A's old challenge even when presented with B's valid handle, rejects A's old workspace handle, and then completes a fresh capture. This is real two-process sidecar coverage, not only a fake-child simulation.
+- The managed test harness uses bounded response, exit and cleanup deadlines, concurrently drains stderr, and attempts kill/reap during failure cleanup. The previously recorded initial-status-error cleanup defect is addressed: the helper retains the initial `try_wait` error, still attempts termination, retries post-kill status inspection only until the bounded deadline, and preserves diagnostic errors. Injected tests cover the status-error/kill attempt and repeated transient status errors. No unbounded `Child::wait()` was added to the new managed cleanup path.
+- TypeScript tests cover fresh registration after restart, the bounded restart budget, and refusing to replace a child whose termination cannot be confirmed. No new direct defect was confirmed in this scoped review of the current test/harness diff.
+- Important scope limit: these are Rust sidecar and TypeScript client component tests. The extension activation path still constructs `LOCOAgent` without instantiating `RustSidecarClient`; caller-level VS Code cancellation-token bridging, selected-workspace admission, caller-managed re-registration, and no-replay behavior remain unimplemented/unverified. Do not add sidecar launch to activation until the runtime artifact trust and verification gates are independently accepted.
+
+### Exact-head validation — blocked/unverified
+
+- Current PR head: `971b1cd0224ccb5608133f83a9fdf358b7041058`; source/test head: `0e4ca151981b62a19423ae4b6351e6f84dbde742`.
+- GitHub Actions lookups for both `pull_request` and `push` events returned no workflow runs for the current docs-inclusive head. The exact-head CI state is therefore **UNVERIFIED** for Rust Core Tests, Contract Validation and TypeScript CI. Historical green runs on earlier heads are not reusable.
+- The connected GitHub actions can inspect or rerun an existing workflow run, but no run ID exists for this head and no workflow-dispatch action is available in this execution. No local Cargo/npm build or test was executed. Do not mark the PR validated or mergeable on source review alone.
+- Compare of #201 live head `913035a3fcfef12f9b78acb1ff7f317c6af8bf1d` to #202 head `971b1cd0224ccb5608133f83a9fdf358b7041058`: diverged **37 ahead / 8 behind**, merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`. This confirms divergence only; ordered-parent, unique-commit and resolved-tree equivalence still require a Git-enabled checkout.
+- PR #202 remains open/draft/non-mergeable. The available formal reviews are author-associated COMMENTs; there is no independent security approval, no requested independent reviewer and no inline review thread.
+
+### Current repository branch inventory and review status
+
+- Fresh REST branch pagination: **206 live branches** across pages 100 + 100 + 6; **206 unique names**.
+- Compared live branch names with the existing Coding Review register: **206 registered / 0 missing / 0 stale names**. This confirms name inventory coverage, not that current branch heads or code have been reviewed.
+- **All branches reviewed: NO.** Exact-current-head source reviews, refreshed head SHAs, inherited-finding dispositions, applicable exact-head CI, ancestry/resolved-tree proofs, no-PR branch disposition and independent security reviews remain incomplete across the repository.
+- No PRs were merged or closed, no branches were deleted/rebased/retargeted, and no production authority or privileged operation was enabled.
+
+### Next execution order
+
+1. Obtain exact-head Rust Core Tests, Contract Validation and TypeScript CI for PR #202 at `971b1cd...`; inspect all platform jobs and preserve the run IDs/results in the tracker. Do not substitute earlier SHA runs.
+2. Reconcile PR #202 against the latest PR #201 head using a Git-enabled ordered-parent, unique-commit and resolved-tree audit; the GitHub compare result is not sufficient.
+3. Integrate PR #204's typed snapshot identity and native capture provenance into the chosen #201/#202 resolved tree only after the same Git-enabled reconciliation proves the required source/test changes are preserved; run fresh exact-head CI and review the complete resulting tree.
+4. Keep caller-level VS Code cancellation/no-replay/re-registration as a gated integration task after the packaged sidecar runtime verification/trust architecture is implemented and independently reviewed.
+5. Continue the current-head Coding Review register and record evidence branch-by-branch. Preserve **All branches reviewed: NO** until every live head has a defensible source review and disposition.
+6. Keep PR #201/#202/#204 and their component branches open/draft until the exact-head validation, independent protocol/security review, migration policy and ancestry gates pass. The final secondary audit and cleanup remain deferred until existing implementation orders are complete.
+
