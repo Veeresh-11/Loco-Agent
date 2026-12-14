@@ -13300,3 +13300,30 @@ Continue with PR #125 / `security/approval-snapshot-binding` at its live current
 Review PR #128 / `integration/snapshot-approval-native-stack` at its live head `14ce4d420c401d3e5ddf4e1983e7816de8974444`. Refresh its current SHA first. Inspect the native-stack port's exact unique diff and compare it against current PR #125 (including the new capture-start and adapter-identity blockers), the live native-platform parent PR #112, and the concrete Linux/macOS/Windows adapters. Verify whether the branch imports stale PR #125 code, whether the stated no-adapter/no-sidecar integration boundary is accurate, exact-head Rust/Contract CI, review threads, and ordered ancestry/resolved-tree status. Update the native filesystem/approval integration design record and this tracker. Keep all production writes and commands disabled.
 
 **All branches reviewed: NO.**
+
+
+## Coding review continuation — PR #128 native-stack snapshot approval port — 2026-12-14
+
+- Reviewed PR #128 / `integration/snapshot-approval-native-stack` at exact head `14ce4d420c401d3e5ddf4e1983e7816de8974444`, all seven changed paths. The PR changes approval binding/clock/store, canonical snapshot digest, module export, payload capture and the snapshot-binding design document; it does not change native adapter modules, authority binary, sidecar protocol/handler or production executor. Its stated non-integration scope is accurate.
+- Exact-head Rust Core Tests run [#45429175065](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45429175065) passed all nine platform jobs; Contract Validation [#45429174786](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45429174786) passed. No formal reviews or inline review threads. These runs validate only the old PR #128 head.
+- **Blocking finding 1 — stale lock-wait source:** PR #128 ports PR #125's original code at `13e286f29d110e96fe80e2c87a3f75954ba20da3`. Its `issue` and `consume` sample wall/monotonic clocks before SQLite IMMEDIATE transaction acquisition, reintroducing the busy-wait stale-time defect later fixed in PR #125. It does not include the post-lock correction or two-connection regressions. Historical green CI cannot validate the corrected source.
+- **Blocking finding 2 — capture completion timestamp:** `CapturedWorkspaceSnapshot::new` stamps time when called after adapter acquisition/read; the required capture-start instant before acquisition and 30-second acquisition-duration check are absent.
+- **Blocking finding 3 — identity namespace:** the digest binds an opaque file identity string but does not enforce platform/adapter namespace and identity-format version.
+- **Blocking finding 4 — no end-to-end trust integration:** no adapter-to-authority/sidecar integration is included; no production ApprovalStore caller or privileged operation is established by this PR. No write/command authority is enabled.
+- Current PR #112 native parent head is `6bce0058cf2caba55478c7d9c398c5cc1cc20e4f`; PR #128 declared base commit is `f0357859b298ee1ea40564deab351d03b1b2fc40`. Live comparison: **2 ahead / 18 behind**, diverged. Compare with latest PR #125 branch: **166 ahead / 27 behind**, diverged at `3a86a7337d48167970d340e082e2d8d065655d13`. Do not merge based on PR metadata's mergeable=true; Git-enabled ordered ancestry, unique-commit and resolved-tree reconciliation is required.
+- Updated `docs/security/APPROVAL_SNAPSHOT_BINDING_V1.md` on the PR #128 branch in commit `6fbfaf6a2bbb093e3952036f9ae10ed888e7ae89`. PR #128 remains draft/open and not merge-ready; no production behavior changed.
+
+### Coding Review register — PR #128 current-head row
+
+| Branch | PR | Current head | Review status | Findings / disposition |
+|---|---:|---|---|---|
+| `integration/snapshot-approval-native-stack` | #128 | `14ce4d420c401d3e5ddf4e1983e7816de8974444` | **Scoped source review with blockers; not merge-ready** | Old #125 pre-lock-wait implementation; completion-time rather than capture-start stamp; adapter identity namespace/version missing; no production adapter/authority integration; exact-head historical CI passed but does not cover required corrections; native-parent ancestry diverged. Keep draft/open. |
+
+- Live branch census: **205 branches / 205 unique names** (3 pages: 100 + 100 + 5). The last reconciled Coding Review inventory has 205 unique rows; exact-current-head source review, inherited-finding disposition, exact-head CI, ancestry/resolved-tree and independent approval are not complete for all rows.
+- **All branches reviewed: NO.** Do not mark reviewed solely because a branch is listed, a workflow passed, or a prior SHA was reviewed. Branches with no PR and branches whose heads advanced also require explicit dispositions.
+
+### Next coding-review task
+
+Continue with the next pending exact-head row in the Coding Review register after PR #128. Refresh the branch SHA and PR mapping first; prioritize the current authority/native adapter integration stack and inherited snapshot freshness/identity blockers. Review the complete unique diff, exact-head CI, review threads, declared-parent and main ancestry/resolved tree; update the relevant security document and tracker. Keep writes, patch application, backup restore and command execution disabled.
+
+**All branches reviewed: NO.**
