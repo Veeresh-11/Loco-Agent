@@ -314,3 +314,15 @@ Reviewed PR #52 at docs-inclusive head `ea2ec213ddf9e6a1f4456fe496d3aa20b461527a
 - This change does not resolve the separate branch-local native FFI ABI/architecture gate, unchecked `IO_STATUS_BLOCK` contract, independent Windows-native review, or missing final-file snapshot implementation. Keep PR #52 draft/open and Windows capture unavailable.
 - PR discussion: https://github.com/Veeresh-11/Loco-Agent/pull/52#issuecomment-7590566183
 
+
+
+## Current-head scoped review refresh — PR #52 Windows native root prototype — 2026-12-15
+
+- Re-fetched PR #52 at exact head `af16ec7cba3d78eec0e9b41fb8725854dd52221b`. Current source blob is `8d25d5e3d398f6f5179ed56a92f08df5a173e3b7`; workflow blob is `c94b4dded51c926b5d6e0918ae6ed6ae71d54036`.
+- Re-reviewed the root prototype: validates a canonical volume-GUID root, uses a path-based `GetDriveTypeW` fixed-volume precheck, opens/retains the root handle, verifies directory/reparse attributes, and queries NTFS from the opened root/descendant handles with `GetVolumeInformationByHandleW`. Relative traversal passes one validated component through `NtCreateFile` with a pinned `RootDirectory`, denies delete sharing on descendant directory handles, checks `OBJ_DONT_REPARSE`/reparse status and post-open metadata, and compares volume identity.
+- The workflow now has the fail-closed VHDX teardown classifier (stdout/stderr/exit-code classification plus positive/negative fixtures) and runs the real secondary NTFS VHDX selected-mounted-folder-root test. Exact-head Contract Validation **48577037350: SUCCESS**; Rust Core Tests **48577037467: SUCCESS**, all macOS/Ubuntu/Windows jobs. The configured Windows runner evidence covers this hosted NTFS fixture only.
+- Two source-level FFI gates remain open in this branch: (1) handwritten `UnicodeString`, `ObjectAttributes`, `IoStatusBlock` and `NtCreateFile` declarations have no local size/alignment/offset assertions or explicit x86_64-only compile gate; (2) `open_relative_directory` checks NTSTATUS/handle but does not validate `IO_STATUS_BLOCK.Status` or `Information`/open disposition. PR #53 contains later corrections, but its divergent tree is not inherited by this branch.
+- Prototype scope remains directory traversal only: no final-file open/read, bounded content capture, digest, before/after file mutation comparison or `WorkspaceSnapshotAdapter`. Keep Windows snapshot capture unavailable on this branch.
+- Live PR #51 gate head is `8df7d89e8b9d697c054be4580bbae5ef4e755456`; PR #52 compare is **41 ahead / 4 behind**, diverged at `07d4ab0415061f93d0be32cac8d0aeda0c364313`. The latest PR metadata reports open/draft; mergeability is not resolved-tree proof. Formal review history contains one owner-authored scoped review, not independent Windows-native approval.
+
+**Disposition:** The selected-root test and cleanup remediation now pass exact-head CI. FFI ABI and IOSB validation remain blockers, and the prototype is not a snapshot adapter. Keep PR #52 draft/open; do not infer that #53's later code fixes are integrated here.
