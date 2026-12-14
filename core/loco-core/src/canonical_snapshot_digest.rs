@@ -56,7 +56,7 @@ pub fn canonical_snapshot_binding_digest_v2(
     let identity = SnapshotFileIdentity::parse(
         snapshot.file_identity.as_deref().ok_or(SnapshotIdentityError::MissingEnvelope)?
     )?;
-    let mut out = b"LOCO-SNAPSHOT-BINDING-V2\\0".to_vec();
+    let mut out = b"LOCO-SNAPSHOT-BINDING-V2\0".to_vec();
     put_string(&mut out, &snapshot.contract_version);
     put_string(&mut out, &snapshot.workspace_id);
     put_string(&mut out, &snapshot.relative_path);
