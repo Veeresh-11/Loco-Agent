@@ -21,14 +21,6 @@ impl SnapshotIdentityDomain {
         }
     }
 
-    fn from_str(value: &str) -> Option<Self> {
-        match value {
-            "linux" => Some(Self::Linux),
-            "macos" => Some(Self::MacOs),
-            "windows" => Some(Self::Windows),
-            _ => None,
-        }
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
