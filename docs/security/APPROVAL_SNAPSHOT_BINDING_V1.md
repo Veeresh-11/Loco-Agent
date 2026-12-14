@@ -172,3 +172,34 @@ Revalidated PR #125 at live head `8d5ca6be4c44c231855074df4bf79a699c250acd`. The
 - No production writes or command execution are enabled. Authenticator/user presence, same-user SQLite tamper protection, IPC peer identity, target revalidation before any future operation and independent security review remain separate gates.
 
 **Disposition:** Prior scoped review of the unique snapshot-binding/store delta remains useful, but PR #125 is **not implementation-conformant / not merge-ready** until capture-start timing and adapter identity namespace/version are fixed and tested. Keep draft/open. No merge, closure or branch deletion.
+
+
+## Current exact-head review refresh — PR #125 identity-domain blocker — 2026-12-14
+
+Re-fetched PR #125 at current head `1c67f09a41a8522f2a05d2758ec53f3b8a3f4c12` and reviewed all eight changed-file patches, the current snapshot contract/digest/payload source, the live native adapter identity encodings on PR #201, workflow runs/status, review submissions, inline threads and declared-base ancestry.
+
+### Confirmed source facts
+
+- `WorkspaceSnapshot` still exposes `file_identity: Option<String>`; `validate_contract` checks only that the value is present and non-empty. There is no typed adapter/platform namespace and no identity-format version.
+- `canonical_snapshot_binding_bytes` length-prefixes the opaque `file_identity` value but has no separate namespace/version fields. The digest therefore cannot distinguish equal identity text from different platform identity domains.
+- The live PR #201 Linux adapter formats identity as `dev:<device>:ino:<inode>:captured_len:<length>`; its macOS adapter uses the same broad textual shape. The Windows native layer has a typed internal `WindowsFileIdentity` based on a 64-bit volume serial and 128-bit file ID, but the cross-platform `WorkspaceSnapshot` contract still has no explicit domain/version field to bind this distinction.
+- The digest encoder is public and accepts bare `WorkspaceSnapshot`. The approval-store call path currently receives a `CapturedWorkspaceSnapshot` with private construction and payload validation, but the API itself does not enforce that provenance.
+- PR #125 `CapturedWorkspaceSnapshot::new` still completion-stamps with `process_monotonic_now()`. PR #201 has the stronger shared pre-acquisition wrapper used by the three adapters, but that correction is not a reason to leave a public-in-crate fallback available for future misuse.
+
+### Review and validation
+
+- PR #125 is open/draft and GitHub reports `mergeable=false`.
+- Exact current-head `pull_request` and `push` workflow lookups for `1c67f09a41a8522f2a05d2758ec53f3b8a3f4c12` returned no runs; combined status has no contexts. **Exact-head CI is UNVERIFIED.**
+- Formal review submissions: one author-associated COMMENTED review (the current scoped review); inline review threads: zero. This is not independent security approval.
+- Compare with declared base `design/approval-snapshot-binding-v1`: diverged **26 ahead / 1 behind**, merge base `c990d4e086f0572a7d168ed9627875903aabda27`. Compare with `main`: diverged **311 ahead / 146 behind**, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. REST counts are not ordered-parent/unique-commit/resolved-tree proof.
+
+### Required implementation acceptance
+
+1. Replace the free-form identity string contract with an explicit validated identity domain, e.g. a closed enum for `linux.dev_ino.v1`, `macos.dev_ino.v1`, and `windows.file_id_info.v1`, plus a separate identity-format version (or an equivalently strict typed representation). Do not accept unknown values or silently normalize one platform into another.
+2. Make each native adapter construct only its own domain; reject a domain that does not match the adapter selected for capture. Keep raw identity payload opaque and do not claim global uniqueness across volume/filesystem restore or clone.
+3. Include the domain and identity-format version in the canonical snapshot bytes under a new explicitly versioned digest encoding (do not silently change existing v1 test vectors). Add cross-domain collision vectors using identical opaque identity text and version-bump vectors proving the digest changes.
+4. Make canonical encoding/digest consume a validated captured-snapshot/provenance type or make the bare-metadata encoder private to the binding module. Add compile-time/API tests proving external callers cannot hash arbitrary unvalidated metadata.
+5. Remove/restrict completion-time `CapturedWorkspaceSnapshot::new`; require the shared pre-acquisition capture wrapper and keep deterministic slow-acquisition/freshness tests.
+6. Add malformed/unknown namespace, missing version, mismatched adapter, cross-platform equal-text collision, digest version, serialization compatibility and store issue/consume regression tests. Re-run exact-head Rust Core Tests, Contract Validation and applicable platform CI after implementation.
+
+**Disposition:** this pass confirms the identity-domain/version and digest-provenance requirements are still not implemented in PR #125 / the current PR #201 integration source. This is a concrete implementation blocker, not a documentation-only acceptance. Keep PR #125 open/draft; do not merge or close it. No production writes, patch execution or command execution are enabled.
