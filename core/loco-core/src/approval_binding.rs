@@ -178,6 +178,26 @@ mod tests {
         assert_eq!(verify_approval_binding(&challenge, &action, &snapshot, 500), Err(ApprovalError::Expired));
     }
 
+
+    #[test]
+    fn challenge_rejects_unsupported_snapshot_digest_version() {
+        let action = sample();
+        let snapshot = sample_snapshot();
+        let mut challenge = create_challenge("ch-version".into(), &action, &snapshot, 500).unwrap();
+        challenge.snapshot_digest_version = 1;
+        assert_eq!(
+            verify_approval_binding(&challenge, &action, &snapshot, 499),
+            Err(ApprovalError::UnsupportedSnapshotDigestVersion),
+        );
+    }
+
+    #[test]
+    fn challenge_serialization_carries_snapshot_digest_version() {
+        let challenge = create_challenge("ch-version".into(), &sample(), &sample_snapshot(), 500).unwrap();
+        let value = serde_json::to_value(challenge).unwrap();
+        assert_eq!(value["snapshot_digest_version"], 2);
+    }
+
     #[test]
     fn malformed_digest_rejected() {
         let action = sample(); let snapshot = sample_snapshot();
