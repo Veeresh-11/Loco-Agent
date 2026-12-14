@@ -21,9 +21,13 @@ fn kill_and_reap_bounded(child: &mut Child, label: &str) -> Result<ExitStatus, S
         Err(error) => return Err(format!("failed checking {label} before kill: {error}")),
     }
 
-    child
-        .kill()
-        .map_err(|error| format!("failed sending kill to {label}: {error}"))?;
+    if let Err(error) = child.kill() {
+        // The process may have exited between the initial try_wait and kill.
+        if let Ok(Some(status)) = child.try_wait() {
+            return Ok(status);
+        }
+        return Err(format!("failed sending kill to {label}: {error}"));
+    }
 
     let deadline = Instant::now() + SIDECAR_CLEANUP_TIMEOUT;
     loop {
