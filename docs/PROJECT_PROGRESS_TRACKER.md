@@ -14263,3 +14263,37 @@ Commits for the provenance implementation and fixture alignment:
 2. Once all nine jobs pass, refresh PR #204 at its exact current head and record a final scoped review; keep it draft until independent review and mixed-version/legacy challenge revocation policy are accepted.
 3. Continue PR #202 cleanup status-error/kill correction and its deterministic regression; its current finding remains open.
 4. Continue the ordered Coding Review backlog. **All branches reviewed: NO.**
+
+## Coding Review continuation — PR #204 validation complete; PR #202 cleanup correction implemented — 2026-12-14
+
+### PR #204 — exact-head CI completion
+
+- Current PR #204 head: `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`; PR remains draft/open.
+- Contract Validation run `49243500282`: **SUCCESS**.
+- Rust Core Tests run `49243500335`: **all 9/9 platform jobs SUCCESS**. The macOS 26 arm64 job was initially cancelled and was successfully re-run as job `151495764432`; the final run state is completed/success.
+- Submitted CI completion COMMENT review **#6327626423**. This confirms exact-head CI only; it is not independent security approval.
+- Remaining #204 gates: independent protocol/security review; explicit mixed-version/legacy-v1 challenge expiry/revocation policy and tests; final ordered ancestry/resolved-tree reconciliation. Keep draft/open.
+
+### PR #202 — cleanup status-error-before-kill correction
+
+- Current docs-inclusive PR #202 head: `176782ee433f5c4c11b20530516c7288b91bdd0f`; branch `test/v21-lifecycle-recovery-acceptance`; base `integration/v21-approval-snapshot-freshness`; PR remains draft/open/non-mergeable.
+- Implemented a `ManagedChildProcess` seam and changed `kill_and_reap_bounded` to retain the initial `try_wait` error but still attempt kill. Kill failure triggers a status recheck and reports the original status error, kill error and recheck outcome. Kill success continues through the existing bounded five-second reap poll; an initial status error is retained in the final diagnostic with the bounded reap result.
+- Added deterministic regression `bounded_kill_attempts_termination_when_initial_status_check_fails`, which forces status inspection and kill errors and asserts kill was attempted and both errors are surfaced.
+- Source commits: `7292c8ee21e672c20e67102dd0068995aad351e7`, `81424dc923ee3fef1962e9a187a4f7469a776488`, `5e84e9fb8d6a8fb1080291a2ac7a36023ffe31c3`. Security design documentation update: `176782ee433f5c4c11b20530516c7288b91bdd0f`.
+- Submitted exact-head scoped COMMENT review **#6327626949**. The previous status-error-before-kill finding is addressed in the reviewed diff; this is not independent security approval.
+- Exact-head workflow lookups returned no pull_request or push runs for source head `5e84e9fb8d6a8fb1080291a2ac7a36023ffe31c3` or docs-inclusive head `176782ee433f5c4c11b20530516c7288b91bdd0f`. Rust Core Tests, Contract Validation and TypeScript CI remain **UNVERIFIED**. No local compile/test was run.
+- Remaining #202 gates: exact-head CI; caller-level cancellation/no-replay and old-challenge acceptance; independent protocol/security review; ordered ancestry/resolved-tree reconciliation. No merge/rebase/retarget.
+
+### Live branch inventory and review register
+
+- Live branch pagination rechecked using returned cursors: 100 + 100 + 6 = **206 refs / 206 unique branch names**, terminal cursor `MjA2`.
+- Literal comparison against the tracker found **0 live branch names missing** from the existing Coding Review register.
+- **All branches reviewed: NO.** All 206 branches are inventoried in the register; exact-current-head review, inherited finding disposition, applicable CI, ancestry/resolved-tree proof and independent review are not complete for all branches.
+- No branches deleted; no PRs merged or closed.
+
+### Next task order
+
+1. Obtain exact-head Rust Core Tests, Contract Validation and TypeScript CI for PR #202's latest source/docs head; investigate any missing workflow trigger without weakening checks.
+2. Complete caller-level cancellation/no-replay and old-challenge acceptance for the v2.1 lifecycle.
+3. Obtain independent protocol/security review for PRs #202 and #204, including mixed-version/legacy challenge expiry-revocation policy.
+4. Continue the next pending Coding Review row in dependency order; retain **All branches reviewed: NO** until every branch head has been reviewed and evidence recorded.
