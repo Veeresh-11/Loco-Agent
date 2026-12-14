@@ -3,6 +3,8 @@
 
 use sha2::{Digest, Sha256};
 use crate::workspace_snapshot::{WorkspaceSnapshot, SnapshotFileKind};
+use crate::snapshot_identity::{SnapshotFileIdentity, SnapshotIdentityError};
+use crate::snapshot_payload::CapturedWorkspaceSnapshot;
 
 const PREFIX: &[u8] = b"LOCO-SNAPSHOT-BINDING-V1\0";
 
@@ -43,10 +45,43 @@ pub fn canonical_snapshot_binding_digest(snapshot: &WorkspaceSnapshot) -> String
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
 
+
+
+/// Canonical snapshot binding digest v2. Unlike v1, this API accepts only a
+/// validated captured payload and requires a closed platform identity namespace.
+pub fn canonical_snapshot_binding_digest_v2(
+    captured: &CapturedWorkspaceSnapshot,
+) -> Result<String, SnapshotIdentityError> {
+    let snapshot = captured.snapshot();
+    let identity = SnapshotFileIdentity::parse(
+        snapshot.file_identity.as_deref().ok_or(SnapshotIdentityError::MissingEnvelope)?
+    )?;
+    let mut out = b"LOCO-SNAPSHOT-BINDING-V2\\0".to_vec();
+    put_string(&mut out, &snapshot.contract_version);
+    put_string(&mut out, &snapshot.workspace_id);
+    put_string(&mut out, &snapshot.relative_path);
+    out.push(match &snapshot.file_kind {
+        SnapshotFileKind::RegularFile => 1,
+        SnapshotFileKind::Directory => 2,
+        SnapshotFileKind::SymlinkOrReparsePoint => 3,
+        SnapshotFileKind::Other => 4,
+        SnapshotFileKind::Unknown => 255,
+    });
+    out.extend_from_slice(&snapshot.byte_length.to_be_bytes());
+    put_optional_string(&mut out, snapshot.content_sha256.as_deref());
+    out.push(identity.domain as u8);
+    out.extend_from_slice(&identity.format_version.to_be_bytes());
+    put_string(&mut out, &identity.opaque_identity);
+    let digest = Sha256::digest(out);
+    Ok(digest.iter().map(|b| format!("{b:02x}")).collect())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::workspace_snapshot::SNAPSHOT_CONTRACT_VERSION;
+    use crate::snapshot_payload::{build_snapshot_contract, CapturedWorkspaceSnapshot};
+    use std::time::Duration;
 
     fn sample() -> WorkspaceSnapshot {
         WorkspaceSnapshot {
@@ -57,6 +92,34 @@ mod tests {
             byte_length: 6,
             content_sha256: Some("a".repeat(64)),
             file_identity: Some("opaque-id".into()),
+        }
+    }
+
+
+    #[test]
+    fn v2_digest_requires_a_closed_domain_and_separates_platform_namespaces() {
+        let bytes = b"same captured bytes";
+        let linux_contract = build_snapshot_contract(
+            "workspace", "src/lib.rs", "loco-id:linux:1:dev:1:ino:2", bytes,
+        ).unwrap();
+        let windows_contract = build_snapshot_contract(
+            "workspace", "src/lib.rs", "loco-id:windows:1:dev:1:ino:2", bytes,
+        ).unwrap();
+        let linux = CapturedWorkspaceSnapshot::new_at(linux_contract, bytes.to_vec(), Duration::ZERO).unwrap();
+        let windows = CapturedWorkspaceSnapshot::new_at(windows_contract, bytes.to_vec(), Duration::ZERO).unwrap();
+        assert_ne!(
+            canonical_snapshot_binding_digest_v2(&linux).unwrap(),
+            canonical_snapshot_binding_digest_v2(&windows).unwrap(),
+        );
+    }
+
+    #[test]
+    fn v2_digest_rejects_legacy_unknown_and_unsupported_identity_formats() {
+        let bytes = b"same captured bytes";
+        for identity in ["opaque-id", "loco-id:freebsd:1:id", "loco-id:linux:2:id"] {
+            let contract = build_snapshot_contract("workspace", "src/lib.rs", identity, bytes).unwrap();
+            let captured = CapturedWorkspaceSnapshot::new_at(contract, bytes.to_vec(), Duration::ZERO).unwrap();
+            assert!(canonical_snapshot_binding_digest_v2(&captured).is_err(), "identity: {identity}");
         }
     }
 
