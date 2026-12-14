@@ -656,4 +656,18 @@ mod tests {
         );
     }
 
+
+    #[test]
+    fn capture_emits_linux_identity_domain_and_current_format_version() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("identity.txt"), b"linux identity").unwrap();
+        let adapter = LinuxWorkspaceSnapshotAdapter::new(dir.path(), "identity-workspace").unwrap();
+        let captured = adapter.capture(&SnapshotCaptureRequest::new("identity.txt", 64).unwrap()).unwrap();
+        let identity = crate::snapshot_identity::SnapshotFileIdentity::parse(
+            captured.snapshot().file_identity.as_deref().expect("adapter must emit file identity"),
+        ).unwrap();
+        assert_eq!(identity.domain, crate::snapshot_identity::SnapshotIdentityDomain::Linux);
+        assert_eq!(identity.format_version, crate::snapshot_identity::SnapshotFileIdentity::CURRENT_FORMAT_VERSION);
+    }
+
 }
