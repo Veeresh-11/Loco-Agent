@@ -13665,3 +13665,41 @@ Implemented the scoped fix for the unbounded child-process cleanup path found in
 5. Continue the all-branch audit. **All branches reviewed: NO.**
 
 No production writes, patch application, command execution or privileged authority was introduced.
+
+
+## PR #202 deterministic bounded-cleanup regression — 2026-12-14
+
+### Task executed
+
+Completed the next queued task from the previous checkpoint: added deterministic and live-process coverage for the bounded sidecar kill/reap helper.
+
+- Refactored the cleanup poll loop into `poll_until_reaped`, allowing the deadline/error path to be tested without OS scheduling or a live child.
+- Added `bounded_reap_reports_timeout_when_child_never_exits`: uses a deterministic closure that always reports `Ok(None)` and an expired deadline; asserts cleanup failure is surfaced with the correct process label. It does not create a process.
+- Added `bounded_kill_and_reap_terminates_a_live_sidecar`: starts the real Rust sidecar with stdin open, invokes bounded kill/reap, asserts forced termination, closes the stdout receiver and joins the stderr reader.
+- Source/test commit: `a0ea42d9b9836decc8d876c4818bcbe045485fe6`; test blob: `585eaef326386d618a208b706d942c1d960a9d53`.
+- Earlier bounded cleanup implementation commits: `3d309da0a3c2973d3dc0cf23b12f2a0853f826e7`, `98e058ea60da3fb2c328a1839d62ee21e22509a5`.
+- Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on PR #202 branch in commit `58f7674d7376c9f09c17dd1c8f086681cd768c87`.
+
+### Validation and PR status
+
+- Current tested source/test SHA: `a0ea42d9b9836decc8d876c4818bcbe045485fe6`.
+- Exact-head pull_request and push workflow lookups and combined status returned zero runs/status contexts. No local compilation/test execution was available. **Rust Core Tests, Contract Validation and applicable PR CI remain UNVERIFIED; no pass is claimed.**
+- Current PR #202 branch head after the documentation-only update: `58f7674d7376c9f09c17dd1c8f086681cd768c87`.
+- PR #202 remains open/draft/non-mergeable. Parent compare is diverged 21 ahead / 6 behind at merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`. This REST compare is not proof of ordered parent chain, unique commits or resolved-tree equality.
+- Two formal reviews exist, both author-associated COMMENTED reviews; no independent protocol/security approval or inline threads recorded.
+- Caller-level VS Code re-registration/cancellation/no-replay acceptance remains open.
+
+### Branch inventory and review coverage
+
+- Refreshed the full branch census: 100 + 100 + 5 pages, terminal cursor reached; **205 branch refs / 205 unique names**.
+- **All branches reviewed: NO.** Branch inventory is complete for this census, but full source/diff review, inherited finding resolution, CI, ancestry and independent review remain outstanding across repository branches, including branches without PRs.
+- Do not treat a reviewed PR as automatically reviewing all branches in its ancestry.
+
+### Next task
+
+1. Obtain exact-head Rust Core Tests, Contract Validation and TypeScript CI for the latest code-bearing PR #202 head; if documentation-only commit changes the PR head, ensure CI evidence is attached to the tested code SHA and confirm no code changes after it.
+2. Review the live #201 integration source at its current exact head and verify whether #202 parent updates are documentation-only or code-bearing; retain caller-level restart acceptance gaps.
+3. Reconcile #125/#201/#202 parent chains using Git-enabled ordered-parent, unique-commit and resolved-tree audit before any branch integration or snapshot identity implementation.
+4. Continue repository-wide branch and PR review. **All branches reviewed remains NO.**
+
+No merge, close, rebase, retarget, force update, branch deletion, production write, patch execution or command execution was performed.
