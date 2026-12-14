@@ -761,3 +761,13 @@ The `ManagedSidecar::drop` implementation logs an initial `Child::try_wait()` er
 Required correction: on an initial status-check error, attempt `kill()` anyway, then poll `try_wait()` against the existing bounded cleanup deadline and report the original status-check and cleanup errors if reaping cannot be confirmed. Do not use unbounded `wait()`. Add a factored/injected test for the status-check-error/kill path where practical.
 
 Scoped COMMENT review `6326882997` was submitted on PR #202 at this exact head. PR remains open/draft/non-mergeable. No exact-head Rust/Contract/TypeScript CI runs were found for this head; parent comparison remains diverged 23 ahead / 7 behind (merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`). Independent protocol/security review, caller-level acceptance and Git-enabled ancestry/resolved-tree reconciliation remain outstanding.
+
+## PR #202 cleanup error-path re-review — 2026-12-14
+
+A current-head review re-confirmed the outstanding cleanup finding:
+
+- `kill_and_reap_bounded` currently returns immediately when its first `Child::try_wait()` call returns `Err`; it does not attempt `Child::kill()`.
+- `ManagedSidecar::drop` invokes this helper after its own `try_wait()` has already failed. A repeated status-inspection error can therefore prevent termination from being attempted and leave a sidecar process running.
+- Required correction: retain the initial status-inspection error, attempt kill even when status inspection fails, then poll `try_wait()` under the existing bounded cleanup deadline. Surface both the original inspection error and the cleanup/reap result; never call unbounded `wait()`.
+- Add an injected/factored regression that forces initial `try_wait()` failure and asserts that kill is attempted.
+- Scoped COMMENT review #6327560775 records this finding. PR #202 remains open/draft; exact-head Rust/Contract/TypeScript CI is unverified, ancestry is diverged from the live parent, and independent protocol/security review remains mandatory.
