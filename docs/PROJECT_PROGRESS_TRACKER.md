@@ -13596,3 +13596,36 @@ No PRs were merged/closed; no branches were deleted or rewritten. This pass did 
 ### Next coding-review task
 
 Implement the typed snapshot identity domain/version and validated digest-provenance API on a deliberately reconciled branch based on the live #201 integration stack (or a newly scoped branch after Git-enabled ancestry review). First establish the intended base/unique commits and resolved tree for #125, #201 and their parents. Then implement the contract, native adapter construction, digest versioning, migration/compatibility and adversarial vectors together. Update the linked design and tracker in the same PR; obtain exact-head CI and independent security review before integration. Keep the secondary full PR/branch audit after all implementation work.
+
+
+## Coding review continuation — PR #202 lifecycle harness exact-head review — 2026-12-14
+
+### Task executed
+
+Reviewed PR #202 `test/v21-lifecycle-recovery-acceptance` at current live head `c41505b6dc6e8ac7516d824fe43eed91185c90b7`.
+
+- Confirmed the immediately preceding PR head `0f5ab7e258fe964e95601b96550417c788742443` differs by one docs-only commit (+25 lines); the Rust/TypeScript source-test head remains `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f`.
+- Reviewed all three changed paths: Rust sidecar integration test, TypeScript client lifecycle tests and `AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`.
+- Confirmed the new real Rust process-A/process-B test exercises old registration-handle rejection, fresh registration, fresh capture and graceful shutdown. The TypeScript fake-child tests cover bounded restart attempts, fail-stop termination and re-registration behavior.
+- Found one test-harness reliability defect: `wait_for_sidecar_exit` sends kill after its 10-second deadline but then calls blocking `Child::wait()`; `ManagedSidecar::drop` also calls blocking wait after kill. Therefore cleanup can still hang indefinitely if the child does not promptly exit after kill. The advertised timeout does not bound the full failure/cleanup path. This is not a production sidecar vulnerability.
+- Required fix: use a second bounded `try_wait()` polling deadline after kill; remove unbounded wait from timeout/Drop cleanup; retain stdout/stderr draining; report cleanup failure and add a harness-level regression.
+- Current PR head `c41505b6dc6e8ac7516d824fe43eed91185c90b7`: pull_request/push/workflow_dispatch run lookups returned no runs and combined status had no contexts. Exact-head Rust, Contract and TypeScript CI are **UNVERIFIED**. Historical runs for `f59b55c...` are not current validation.
+- PR #202 is open/draft/non-mergeable. Live parent `integration/v21-approval-snapshot-freshness` is `0e1062dc809500f22ad626af10a168ecf488813b`; compare diverged 16 ahead / 6 behind, merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`. Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation remains mandatory.
+- Formal review history is author-associated COMMENTED only; inline threads: 0. Independent protocol/security approval is absent.
+- Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on PR #202 branch in commit `2f4329e14614d6982731d14df4f0fa3aef040165`, recording exact refs, positive findings, cleanup-timeout finding, CI and ancestry disposition.
+- No code fix or CI pass is claimed. PR #202 remains draft/open; no merge, rebase, retarget or branch deletion.
+
+### Branch inventory and review status
+
+- Repeated the complete branch pagination during this task: **205 branch refs / 205 unique branch names**, 100 + 100 + 5, terminal cursor reached (`null`).
+- **All branches reviewed: NO.** This census establishes the current inventory only. Exact-current-head source/diff review, inherited finding disposition, CI evidence, ancestry/resolved-tree reconciliation and independent review remain incomplete for branches with and without PRs.
+- Do not equate a PR review with review of every branch in its stack. Review status remains scoped to exact SHA and changed-file set.
+
+### Next task order
+
+1. Fix PR #202's unbounded kill/reap cleanup path and add a deterministic harness regression; run exact-head Rust Core Tests, Contract Validation and TypeScript CI.
+2. Complete PR #202 caller-level VS Code re-registration/cancellation/no-replay acceptance and obtain independent protocol/security review.
+3. Resume the highest-priority snapshot identity-domain/version and digest-provenance implementation. Before choosing a base, obtain Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation for #125, #201 and their parent stacks. Do not use REST ahead/behind counters as a substitute.
+4. Keep the remaining all-branch/all-PR audit open. **All branches reviewed remains NO.**
+
+No production writes, patch application, command execution, merge, close, rebase, force update, retarget or branch deletion was performed.
