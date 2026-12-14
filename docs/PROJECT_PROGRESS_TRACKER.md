@@ -13514,3 +13514,26 @@ Refresh PR #201 / `integration/v21-approval-snapshot-freshness` at its live head
 
 ### Next coding-review task
 Continue the review queue with the next outstanding security implementation in the snapshot/authority chain after #201. Refresh the canonical Coding Review register and full branch inventory (all pages to terminal cursor), then select the next exact-current-head row—do not assume PR number order alone. Review its complete unique diff, inherited findings, exact-head CI, ancestry and linked security document; update that document and this tracker. Prioritize snapshot identity namespace/version and digest API provenance if a branch now implements them. Keep all component branches open/draft until independent review and Git-enabled resolved-tree reconciliation are complete.
+
+
+## Coding review continuation — snapshot identity and digest API backlog selection — 2026-12-14
+
+### Next candidate branches inspected
+- `security/snapshot-identity-captured-length`: fetched current `workspace_snapshot.rs` blob `23a863cac3f6071ebb13e38818189a4bbec30053` and `snapshot_payload.rs` blob `50e5b95ffea423a760445cbf219e471556d1a4a9`. This branch tightens relative-path validation and keeps byte length/content digest aligned with payload, but `WorkspaceSnapshot` still has only `file_identity: Option<String>`; validation checks only non-empty. It adds no adapter/platform namespace or identity-format version. Its payload constructor is also a general constructor, not the later sealed capture-provenance API.
+- `security/canonical-action-digest-v1`: fetched `approval_store.rs` blob `d363f9929c35e499b594034e6db773e1a85a8f92`. It is an earlier action-only approval prototype and does not contain the current snapshot-digest helper/API. It is not the fix for the current identity/digest finding.
+- No open PR was identified through the live search for the missing namespace/version + validated-capture digest correction. Search results surfaced #124/#125/#128/#201 but not a dedicated implementation PR. Do not invent a PR association or claim the gap is fixed.
+- The branch search tool returns overlapping substring matches for prefixes and limits some query results to 100. Attempts to union a large batch hit the connector maximum number-of-tool-calls; therefore no fresh exact global branch count is claimed. The last full terminal-cursor census remains **205 branches / 205 unique names**. Current prefix searches confirm numerous additional named families but cannot be deduplicated into a trustworthy repository total using the incomplete pages.
+- **All branches reviewed: NO.** Inventory completeness and review completion are separate. Exact current-head review across all PR and no-PR branches, inherited findings, applicable CI, ancestry and independent approval remain incomplete. Do not mark a branch reviewed because it appeared in a prefix search or because an earlier SHA was reviewed.
+
+### Next coding-review task / implementation gap
+The next required work is not another unrelated PR by number: establish the **snapshot file-identity domain/version and canonical digest provenance contract**. Refresh the canonical register and locate any branch/PR with actual source changes implementing:
+1. a typed adapter/platform identity namespace (for example explicit platform + identity scheme) and identity-format version in `WorkspaceSnapshot`;
+2. validation that rejects unknown or mismatched namespaces/versions;
+3. canonical snapshot encoding that binds both identity domain and format version;
+4. collision/version test vectors demonstrating Linux/macOS/Windows identity strings cannot compare equal across domains accidentally;
+5. a canonical digest API that accepts only a validated captured snapshot (or is private to the approval-binding path), rather than public bare metadata; and
+6. a mandatory pre-acquisition capture wrapper/provenance route so completion-time construction cannot be misused.
+
+No matching branch has been proven to contain all these changes in this pass. Start from the existing identity/canonical-digest source branches, review their full exact diffs and live PR links, then identify the intended implementation branch or create a new scoped branch/PR only after the complete base/unique-diff context is known. Update the corresponding security design document and tracker when actual implementation is selected. Preserve fail-closed/no-write/no-command boundaries.
+
+No PRs were merged/closed; no branches were deleted or rewritten. This pass did not run or claim local compilation/tests for these candidate branches.
