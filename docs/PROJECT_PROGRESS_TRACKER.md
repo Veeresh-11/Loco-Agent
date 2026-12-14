@@ -13864,7 +13864,7 @@ No local compilation/test run was available; no CI pass is claimed. No productio
 
 | Branch | Base / exact head | PR | Review status | Scope / next action |
 |---|---|---|---|---|
-| `security/typed-snapshot-identity-v2` | Based on PR #201 head `aedf20b9783079b511929dd4a2ede7c175fb854c`; current PR head `2d005be1ac668a8c06a3479403109c16f05860b2` (code/test source head `da4ca6c4fb60e4b6fe56d528e9e3169dbb202842`) | [#204](https://github.com/Veeresh-11/Loco-Agent/pull/204), draft | **Scoped review completed — changes required; not approved** (review `6326563671`) | Typed Linux/macOS/Windows identity envelope, v2 captured-snapshot digest, approval issue/consume switch and v1 golden vector retained. Contract Validation passed on source head; Rust Core Tests still in progress. Persisted digest-version migration, typed wire-contract validation/round-trip and adapter mismatch tests remain blockers. Independent security review pending. |
+| `security/typed-snapshot-identity-v2` | Based on PR #201 head `aedf20b9783079b511929dd4a2ede7c175fb854c`; current PR head `339af972317f69e59bc70d810c3905fa4bd4a8be` (latest code/test commit `ac7dfb8b2c1509ce12002354eddabd945594c29e`) | [#204](https://github.com/Veeresh-11/Loco-Agent), draft | **Scoped review completed — follow-up changes pushed; re-review/CI pending; not approved** (review `6326563671`) | Typed Linux/macOS/Windows identity constructors; v2 captured-snapshot digest; approval issue/consume and SQLite challenge version persistence; legacy rows tagged v1 and rejected; wire-envelope serialization round-trip test; v1 golden vector retained. Rust Core Tests run `49240155851` pending. Contract Validation passed on earlier source head `da4ca6c...`; rerun after latest changes. Adapter-specific mismatch/emission tests and independent security review remain. |
 
 ### Updated full branch census after creating the implementation branch
 
@@ -13917,3 +13917,23 @@ No local compilation/test run was available; no CI pass is claimed. No productio
 6. Continue the existing all-branch Coding Review backlog. **All branches reviewed: NO.**
 
 No PRs were merged/closed; no branches were deleted, rebased, force-updated or retargeted. No production authority or workspace writes were enabled.
+
+
+### PR #204 follow-up — persisted digest-version migration and wire boundary — 2026-12-14
+
+- Added `snapshot_digest_version` to `ApprovalChallenge`; challenge creation sets v2, verification rejects versions other than v2, and JSON serialization test checks the version field.
+- Added SQLite `snapshot_digest_version INTEGER NOT NULL DEFAULT 1` with migration for existing stores. New issue writes persist v2; consume loads the stored version into the challenge. Legacy rows are tagged v1 and rejected by v2 verification rather than reinterpreted.
+- Native Linux/macOS/Windows adapters now construct identities using `SnapshotFileIdentity::new` and explicit `SnapshotIdentityDomain` enum variants rather than handwritten domain strings.
+- Added a snapshot wire round-trip test: the typed envelope remains serialized through the existing `fileIdentity` string slot and is parsed back into the closed typed representation.
+- Updated the v2 security design document with the persistence/versioning and adapter-construction details. This does not eliminate the need for operational expiry/revocation policy and compatibility testing for mixed-version protocol clients.
+- Current PR #204 head: `339af972317f69e59bc70d810c3905fa4bd4a8be`; latest source/test commit: `ac7dfb8b2c1509ce12002354eddabd945594c29e`. Rust Core Tests run `49240155851` was **PENDING** at the last exact-head query. The prior Contract Validation success run `49239576833` was on earlier code head `da4ca6c...` and is not claimed as validation of the latest source changes. No passing Rust result is claimed.
+- The formal PR COMMENT review `6326563671` is anchored to the earlier code head `da4ca6c...`. It identified migration, wire contract and adapter test gaps. The persistence/version and wire round-trip follow-ups have since been implemented; adapter-specific mismatch/emission tests, current-head CI and independent security review remain open. A fresh review of the latest source head is still required.
+- **Branch census remains 206 refs / 206 unique names**, terminal cursor `MjA2`; 0 branch names are missing from the existing Coding Review register. **All branches reviewed: NO.** This task only reviews PR #204; the other branch heads are not thereby reviewed.
+
+### Next exact tasks
+
+1. Add adapter-specific tests for Linux, macOS and Windows identity emission and domain mismatch rejection; keep them platform-gated and ensure all native CI jobs exercise them.
+2. Obtain exact-current-head Rust Core Tests matrix and Contract Validation after latest source updates; no local compiler/tests are available here.
+3. Re-review the latest PR #204 source head, resolve any findings, then obtain independent security review of the final resolved tree and mixed-version protocol compatibility.
+4. Continue remaining Coding Review backlog. **All branches reviewed: NO (206 inventoried, all names registered).**
+
