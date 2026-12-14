@@ -289,7 +289,35 @@ jobs:
           mountpoint="$workspace/mounted"
           external="$RUNNER_TEMP/loco-linux-external"
 
-          if mountpoint -q "$mountpoint"; then
+          classify_mountpoint_status() {
+            case "$1" in
+              0) printf 'mounted' ;;
+              32) printf 'not-mounted' ;;
+              *) printf 'unknown' ;;
+            esac
+          }
+
+          # mountpoint status 32 is the only confirmed-absent result. Any other
+          # nonzero status is an execution/query error and must preserve fixtures.
+          test "$(classify_mountpoint_status 0)" = mounted
+          test "$(classify_mountpoint_status 32)" = not-mounted
+          test "$(classify_mountpoint_status 1)" = unknown
+          test "$(classify_mountpoint_status 127)" = unknown
+
+          get_mount_state() {
+            local status=0
+            mountpoint -q -- "$1" || status=$?
+            classify_mountpoint_status "$status"
+          }
+
+          state="$(get_mount_state "$mountpoint")"
+          if [[ "$state" = unknown ]]; then
+            echo "::error::Unable to determine Linux bind-mount state; preserving both fixture directories."
+            findmnt --target "$mountpoint" || true
+            mount || true
+            exit 1
+          fi
+          if [[ "$state" = mounted ]]; then
             if ! sudo umount -- "$mountpoint"; then
               echo "::error::Failed to unmount the Linux bind-mount fixture; preserving both fixture directories."
               findmnt --target "$mountpoint" || true
@@ -298,8 +326,9 @@ jobs:
             fi
           fi
 
-          if mountpoint -q "$mountpoint"; then
-            echo "::error::The Linux bind mount remains attached after the unmount attempt; refusing fixture deletion."
+          state="$(get_mount_state "$mountpoint")"
+          if [[ "$state" != not-mounted ]]; then
+            echo "::error::Linux bind-mount state after teardown is '$state'; refusing fixture deletion."
             findmnt --target "$mountpoint" || true
             mount || true
             exit 1
