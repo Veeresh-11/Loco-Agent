@@ -13864,7 +13864,7 @@ No local compilation/test run was available; no CI pass is claimed. No productio
 
 | Branch | Base / exact head | PR | Review status | Scope / next action |
 |---|---|---|---|---|
-| `security/typed-snapshot-identity-v2` | Based on PR #201 head `aedf20b9783079b511929dd4a2ede7c175fb854c`; current PR head `339af972317f69e59bc70d810c3905fa4bd4a8be` (latest code/test commit `ac7dfb8b2c1509ce12002354eddabd945594c29e`) | [#204](https://github.com/Veeresh-11/Loco-Agent), draft | **Scoped review completed — follow-up changes pushed; re-review/CI pending; not approved** (review `6326563671`) | Typed Linux/macOS/Windows identity constructors; v2 captured-snapshot digest; approval issue/consume and SQLite challenge version persistence; legacy rows tagged v1 and rejected; wire-envelope serialization round-trip test; v1 golden vector retained. Rust Core Tests run `49240155851` pending. Contract Validation passed on earlier source head `da4ca6c...`; rerun after latest changes. Adapter-specific mismatch/emission tests and independent security review remain. |
+| `security/typed-snapshot-identity-v2` | Based on PR #201 head `aedf20b9783079b511929dd4a2ede7c175fb854c`; current PR head `69b0237fc93235ff51cfb97665b7a540e616c8ca` (latest source/test head `e8181fba96177d52d98ae703b9d25082c1178770`) | [#204](https://github.com/Veeresh-11/Loco-Agent), draft | **Scoped review in progress — compile fix pushed; latest exact-head CI running; not approved** (review `6326563671`) | Typed Linux/macOS/Windows identity constructors; v2 captured-snapshot digest; approval issue/consume and SQLite challenge version persistence; legacy rows tagged v1/rejected; wire-envelope serialization round-trip; v1 golden vector retained. Contract Validation succeeded on `e8181f...`; Rust matrix partially passed (ubuntu-22.04, ubuntu-26.04, macos-15) with other jobs running/queued. Adapter-specific mismatch/emission tests and independent security review remain. |
 
 ### Updated full branch census after creating the implementation branch
 
@@ -13936,4 +13936,21 @@ No PRs were merged/closed; no branches were deleted, rebased, force-updated or r
 2. Obtain exact-current-head Rust Core Tests matrix and Contract Validation after latest source updates; no local compiler/tests are available here.
 3. Re-review the latest PR #204 source head, resolve any findings, then obtain independent security review of the final resolved tree and mixed-version protocol compatibility.
 4. Continue remaining Coding Review backlog. **All branches reviewed: NO (206 inventoried, all names registered).**
+
+
+### PR #204 CI failure analysis and correction — 2026-12-14
+
+- Exact-head Contract Validation run 49240155738 and Rust Core Tests run 49240155851 on source head 339af972... exposed Rust compiler error E0597 in the new SQLite schema-column migration. The issue was a query_map/filter_map/any temporary at the end of a block retaining a borrow of the prepared statement.
+- Corrected by binding the iterator result to a local found variable before the statement is dropped. Fix commit: e8181fba96177d52d98ae703b9d25082c1178770.
+- Corrected-head Contract Validation run 49240390919 completed SUCCESS, including schema/examples, Node TypeScript digest vectors and cargo test invocation.
+- Corrected-head Rust Core Tests run 49240390520: ubuntu-22.04, ubuntu-26.04 and macos-15 unit-test steps passed at last poll; ubuntu-24.04, macos-15-intel, macos-26-intel, macos-26, windows-2022 and windows-2025 were still in progress or queued. Full matrix is not yet green.
+- The PR head advanced to docs commit 69b0237fc93235ff51cfb97665b7a540e616c8ca; code/test source head remains e8181fba.... The docs-only update did not change the tested source files.
+- The v2 design doc now records the migration/version implementation, remaining protocol compatibility risks, adapter test gap and CI correction.
+- Review disposition remains not approved. Review 6326563671 is anchored to earlier source head da4ca6c...; re-review latest code after all CI completes. No merge or deployment.
+
+### Updated branch-review state
+
+- Latest full census remains 206 unique branch refs (100 + 100 + 6; cursor MjA2); all 206 names remain present in the Coding Review register. No branch was added or removed in this step.
+- All branches reviewed: NO. PR #204 has only a scoped review; repository-wide branch heads, inherited findings, exact-head CI, ancestry and independent security approval remain incomplete.
+- Next: finish native adapter emission/mismatch tests; verify all nine Rust OS matrix jobs; then re-review PR #204 at its latest code head and obtain independent security review. Keep PR #204 draft.
 
