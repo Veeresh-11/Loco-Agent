@@ -347,3 +347,9 @@ Both PRs remain open/draft/non-mergeable. This is a scoped source review, not in
 - Run privileged Linux bind-mount and distinct-filesystem mount-boundary fixtures; the inherited PR #63 fixture may skip when mount privileges are unavailable.
 - Obtain independent Linux/Windows native security review and finish the complete stack audit before merging or changing the base PRs.
 - PR #205 remains draft/open. No source branches #62/#63/#64 were modified by this candidate; no merge, rebase, close or deletion was performed.
+
+### PR #205 validation completion — 2026-12-14
+- Rust Core Tests run 49287022422 completed SUCCESS on all three configured jobs: Ubuntu, Windows and macOS. The cancelled macOS attempt was rerun as job 151646158527 and completed SUCCESS. No platform job remains queued, cancelled or failed.
+- Contract Validation run 49287022296 completed SUCCESS.
+- These runs tested source commit 0540f428f14122c6207690df2b8a0475a77aa6a4. The later docs-inclusive candidate commit dc212346ac6a1fed7d7e1042285631fef02324c4 retains the identical Linux source blob 8d5bacd9caa427763287fc07f6b6dd9fc21ff788 and adds the reconciled review-document content. Exact-head workflow lookup for the docs-only commit returned no separate run; the tested source tree is unchanged.
+- **Disposition:** source-level Rust and Contract validation are green for the tested source SHA. Keep PR #205 draft/open pending privileged Linux bind-mount/distinct-filesystem tests, independent native security review and final all-stack resolved-tree acceptance.
