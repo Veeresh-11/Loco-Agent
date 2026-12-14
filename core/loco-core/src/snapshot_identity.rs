@@ -59,9 +59,18 @@ impl SnapshotFileIdentity {
         if fields.next() != Some("loco-id") { return Err(SnapshotIdentityError::MissingEnvelope); }
         let domain = Self::domain(fields.next().ok_or(SnapshotIdentityError::UnknownDomain)?)
             .ok_or(SnapshotIdentityError::UnknownDomain)?;
-        let version = fields.next().ok_or(SnapshotIdentityError::UnsupportedFormatVersion)?
-            .parse::<u16>().map_err(|_| SnapshotIdentityError::UnsupportedFormatVersion)?;
-        if version != Self::CURRENT_FORMAT_VERSION { return Err(SnapshotIdentityError::UnsupportedFormatVersion); }
+        let version_token = fields.next().ok_or(SnapshotIdentityError::UnsupportedFormatVersion)?;
+        let version = version_token
+            .parse::<u16>()
+            .map_err(|_| SnapshotIdentityError::UnsupportedFormatVersion)?;
+        // The envelope is canonical, not merely numerically equivalent. Reject
+        // alternate spellings (for example "01" or "+1") so one identity has
+        // exactly one wire representation.
+        if version != Self::CURRENT_FORMAT_VERSION
+            || version_token != Self::CURRENT_FORMAT_VERSION.to_string()
+        {
+            return Err(SnapshotIdentityError::UnsupportedFormatVersion);
+        }
         let opaque_identity = fields.next().ok_or(SnapshotIdentityError::EmptyOpaqueIdentity)?;
         if opaque_identity.trim().is_empty() { return Err(SnapshotIdentityError::EmptyOpaqueIdentity); }
         Ok(Self { domain, format_version: version, opaque_identity: opaque_identity.to_owned() })
@@ -94,6 +103,19 @@ mod tests {
         assert_eq!(SnapshotFileIdentity::parse("opaque-id"), Err(SnapshotIdentityError::MissingEnvelope));
         assert_eq!(SnapshotFileIdentity::parse("loco-id:freebsd:1:id"), Err(SnapshotIdentityError::UnknownDomain));
         assert_eq!(SnapshotFileIdentity::parse("loco-id:linux:2:id"), Err(SnapshotIdentityError::UnsupportedFormatVersion));
+        for noncanonical in [
+            "loco-id:linux:01:id",
+            "loco-id:linux:+1:id",
+            "loco-id:linux: 1:id",
+            "loco-id:linux:1 :id",
+            "loco-id:linux:65536:id",
+        ] {
+            assert_eq!(
+                SnapshotFileIdentity::parse(noncanonical),
+                Err(SnapshotIdentityError::UnsupportedFormatVersion),
+                "noncanonical or unsupported version token must be rejected: {noncanonical}",
+            );
+        }
         assert_eq!(SnapshotFileIdentity::parse("loco-id:linux:1:"), Err(SnapshotIdentityError::EmptyOpaqueIdentity));
     }
 }
