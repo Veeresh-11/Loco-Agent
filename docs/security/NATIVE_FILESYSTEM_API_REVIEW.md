@@ -148,3 +148,33 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 - Corrected stale contradictory wording in `LINUX_SNAPSHOT_ACQUISITION_PLAN.md`: its platform summary and caveats now consistently state that descendant `NO_XDEV` is the chosen policy and that the implementation exists in PR #63.
 - **Disposition:** scoped current-source review complete; no new production bypass found. Keep PR #63 open/draft and unaccepted pending exact-head CI, privileged Linux mount evidence, Git-enabled parent/resolved-tree reconciliation and independent Linux-native review. No runtime source or branch history changed.
 
+
+
+## PR #62 → #63 → #64 stack ancestry and source-tree audit — 2026-12-14
+
+### Live refs and ordered parents
+
+- PR #62: `fix/linux-snapshot-exact-read-length`, head `dd8233b72ccf156148f5fed140ae1b2dc20bd13b`, base `security/native-filesystem-api-review` at `edd19cce5eb441900d6348f5ee1daa3072a24c4d`.
+- PR #63: `security/linux-no-mount-crossing`, head `0285c07c8237f9bb79f4b751c9b51fb86cba4433`, declared base `03a315d836b26aab043a26e849410664778defe9`.
+- PR #64: `security/windows-ffi-x64-abi`, head `6968e3cebe25671e2d61f327c3803ef405708b26`, declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`.
+- Fetched every PR commit page and inspected commit parent SHAs. PR #63 is a linear child of PR #62's earlier commit `03a315d...`; its ten commits end at `0285c07...`. PR #62 subsequently advances through its exact-read helper/tests and two merge commits to `dd8233b...`. The heads therefore diverge at `03a315d...`; PR #63 does not contain PR #62's later head.
+- PR #64's first source commit `de1d7b96e1c312a7242392ebe3d32c745124dc06` has parent `31f7bc93702ba393d87ce9650f339c92d327ba68`, which is an ancestor within PR #63. PR #63 then has six later documentation commits through `0285c07...`; PR #64 has its own twenty-commit line from `31f7bc...`. The current #63/#64 comparison is **20 ahead / 6 behind**, merge base `31f7bc...`. The six commits missing from #64 are documentation-only according to the GitHub compare file summary; the changed documentation paths overlap with files also changed on #64, so merge conflict/resolution still requires a real Git merge-tree.
+- PR #62's current head is 46 commits ahead of the #63 declared base; PR #63 is ten commits ahead of that base. Comparing the two live heads is diverged (**10 ahead / 46 behind**) with merge base `03a315d...`. GitHub compare counters and REST parent metadata establish ancestry, not a resolved merge tree.
+
+### Exact source-tree identity checks
+
+- At PR #62 head, `core/loco-core/src/linux_snapshot_adapter.rs` is blob `893481974ba161ccebac648b740ee8f88ff43ea8`. It contains the `read_bounded_exact` helper and deterministic Cursor tests for short, exact and over-limit reads. Its descendant `openat2` flags do not include `NO_XDEV`.
+- At PR #63 head, the same Linux adapter path is blob `a57298b6894192cee7f8bf823a39c39922c72c8c`. It includes descendant `BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV` and still rejects short reads by comparing the captured byte count to the initial handle length. However, it uses the inline bounded read and does **not** contain PR #62's `read_bounded_exact` helper or its deterministic Cursor regression tests.
+- At PR #64 head, the Linux adapter blob is exactly the same `a57298b6894192cee7f8bf823a39c39922c72c8c` as PR #63: the Linux mount-boundary implementation is present once in that tree. PR #64's `core/loco-core/src/windows_root_handle.rs` is blob `09835f510d1a1f6432d3bf502b4c576c1541f541`; the reviewed x64 layout assertions are present in that file. The #64 tree contains both source paths once, but this identity check does not establish how a future merge with #62 will resolve the shared Linux file.
+- The #64 tree's `LINUX_SNAPSHOT_ACQUISITION_PLAN.md` and `NATIVE_FILESYSTEM_API_REVIEW.md` blobs differ from PR #63's latest documentation blobs. The source paths are preserved, but the latest #63 documentation follow-ups are not yet in #64.
+
+### Review, CI and integration disposition
+
+- Exact-head workflow lookups for Rust Core Tests and Contract Validation on #62 `dd8233b...`, #63 `0285c07...`, and #64 `6968e3c...` returned no `pull_request` or `push` runs. **Exact-head CI is UNVERIFIED for all three live heads.**
+- Formal review submissions: #62 has one author-authored COMMENT review; #63 and #64 have none. Inline review comments: zero on all three. No independent Linux-native or Windows SDK/FFI approval is recorded.
+- The source-level integration requirement is explicit: preserve PR #62's deterministic exact-read helper/regression while retaining PR #63's descendant `NO_XDEV` policy, then retain PR #64's x64 ABI assertions. The current #64 tree proves the Linux mount-boundary blob and Windows ABI blob coexist, but it does not prove that the #62 helper/tests can be integrated without conflict or semantic loss.
+- A local Git checkout was attempted but could not be obtained because this session could not resolve `github.com`. GitHub's available compare and tree APIs are read-only and do not return a merge-tree result. Therefore the ordered-parent and blob-identity audit is complete, but **resolved combined-tree proof is BLOCKED**.
+- Do not rebase, retarget, cherry-pick, merge, close or delete any of #62/#63/#64 until a Git-enabled environment runs an ordered-parent audit and `git merge-tree` (or equivalent) for #62 into #63 and then #63 into #64, resolves the shared Linux source and overlapping documentation deliberately, and verifies the final tree contains the exact-read helper/tests, `NO_XDEV`, and Windows ABI assertions exactly once.
+- Keep all three PRs open/draft. Re-run exact-head CI on the final reconciled source tree and obtain independent Linux-native and Windows SDK/FFI reviews before acceptance.
+
+**Disposition:** the live DAG and source blob identities are now documented. The review found a concrete integration gap: #62's deterministic exact-read helper/tests are absent from #63/#64, while #63/#64 carry `NO_XDEV`. The stack is not merge-ready until both are deliberately combined and the resolved tree is verified.
