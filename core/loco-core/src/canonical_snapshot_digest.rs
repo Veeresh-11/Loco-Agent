@@ -56,6 +56,11 @@ pub fn canonical_snapshot_binding_digest_v2(
     let identity = SnapshotFileIdentity::parse(
         snapshot.file_identity.as_deref().ok_or(SnapshotIdentityError::MissingEnvelope)?
     )?;
+    let provenance = captured.identity_domain_provenance()
+        .ok_or(SnapshotIdentityError::MissingProvenance)?;
+    if identity.domain != provenance {
+        return Err(SnapshotIdentityError::DomainMismatch);
+    }
     let mut out = b"LOCO-SNAPSHOT-BINDING-V2\0".to_vec();
     put_string(&mut out, &snapshot.contract_version);
     put_string(&mut out, &snapshot.workspace_id);
@@ -105,11 +110,30 @@ mod tests {
         let windows_contract = build_snapshot_contract(
             "workspace", "src/lib.rs", "loco-id:windows:1:dev:1:ino:2", bytes,
         ).unwrap();
-        let linux = CapturedWorkspaceSnapshot::new_at(linux_contract, bytes.to_vec(), Duration::ZERO).unwrap();
-        let windows = CapturedWorkspaceSnapshot::new_at(windows_contract, bytes.to_vec(), Duration::ZERO).unwrap();
+        let linux = CapturedWorkspaceSnapshot::new_at_with_domain(
+            linux_contract, bytes.to_vec(), Duration::ZERO, crate::snapshot_identity::SnapshotIdentityDomain::Linux,
+        ).unwrap();
+        let windows = CapturedWorkspaceSnapshot::new_at_with_domain(
+            windows_contract, bytes.to_vec(), Duration::ZERO, crate::snapshot_identity::SnapshotIdentityDomain::Windows,
+        ).unwrap();
         assert_ne!(
             canonical_snapshot_binding_digest_v2(&linux).unwrap(),
             canonical_snapshot_binding_digest_v2(&windows).unwrap(),
+        );
+    }
+
+    #[test]
+    fn native_capture_rejects_supported_domain_relabelling_against_independent_provenance() {
+        let bytes = b"same captured bytes";
+        let forged_contract = build_snapshot_contract(
+            "workspace", "src/lib.rs", "loco-id:windows:1:dev:1:file:2", bytes,
+        ).unwrap();
+        assert_eq!(
+            CapturedWorkspaceSnapshot::new_at_with_domain(
+                forged_contract, bytes.to_vec(), Duration::ZERO,
+                crate::snapshot_identity::SnapshotIdentityDomain::Linux,
+            ),
+            Err(crate::snapshot_payload::SnapshotPayloadError::IdentityDomainMismatch),
         );
     }
 
@@ -118,8 +142,19 @@ mod tests {
         let bytes = b"same captured bytes";
         for identity in ["opaque-id", "loco-id:freebsd:1:id", "loco-id:linux:2:id"] {
             let contract = build_snapshot_contract("workspace", "src/lib.rs", identity, bytes).unwrap();
-            let captured = CapturedWorkspaceSnapshot::new_at(contract, bytes.to_vec(), Duration::ZERO).unwrap();
-            assert!(canonical_snapshot_binding_digest_v2(&captured).is_err(), "identity: {identity}");
+            let captured = CapturedWorkspaceSnapshot::new_at(contract.clone(), bytes.to_vec(), Duration::ZERO).unwrap();
+            assert_eq!(
+                canonical_snapshot_binding_digest_v2(&captured),
+                Err(SnapshotIdentityError::MissingProvenance),
+                "unattested identity must fail closed: {identity}",
+            );
+            assert!(
+                CapturedWorkspaceSnapshot::new_at_with_domain(
+                    contract, bytes.to_vec(), Duration::ZERO,
+                    crate::snapshot_identity::SnapshotIdentityDomain::Linux,
+                ).is_err(),
+                "unsupported identity must not acquire trusted provenance: {identity}",
+            );
         }
     }
 
