@@ -14,26 +14,58 @@ struct ManagedSidecar {
     stderr_reader: Option<JoinHandle<Vec<u8>>>,
 }
 
-fn kill_and_reap_bounded(child: &mut Child, label: &str) -> Result<ExitStatus, String> {
-    match child.try_wait() {
+trait ManagedChildProcess {
+    fn try_wait_status(&mut self) -> io::Result<Option<ExitStatus>>;
+    fn kill_process(&mut self) -> io::Result<()>;
+}
+
+impl ManagedChildProcess for Child {
+    fn try_wait_status(&mut self) -> io::Result<Option<ExitStatus>> {
+        self.try_wait()
+    }
+
+    fn kill_process(&mut self) -> io::Result<()> {
+        self.kill()
+    }
+}
+
+fn kill_and_reap_bounded<P: ManagedChildProcess>(
+    child: &mut P,
+    label: &str,
+) -> Result<ExitStatus, String> {
+    let initial_status_error = match child.try_wait_status() {
         Ok(Some(status)) => return Ok(status),
-        Ok(None) => {}
-        Err(error) => return Err(format!("failed checking {label} before kill: {error}")),
+        Ok(None) => None,
+        Err(error) => Some(error.to_string()),
+    };
+
+    if let Err(kill_error) = child.kill_process() {
+        // The process may have exited between status inspection and kill.
+        return match child.try_wait_status() {
+            Ok(Some(status)) => Err(format!(
+                "failed sending kill to {label}: {kill_error}; process exited during cleanup with {status}"
+            )),
+            Ok(None) => Err(format!(
+                "failed sending kill to {label}: {kill_error}; process is still running"
+            )),
+            Err(status_error) => Err(format!(
+                "failed sending kill to {label}: {kill_error}; status recheck also failed: {status_error}"
+            )),
+        };
     }
 
-    if let Err(error) = child.kill() {
-        // The process may have exited between the initial try_wait and kill.
-        if let Ok(Some(status)) = child.try_wait() {
-            return Ok(status);
-        }
-        return Err(format!("failed sending kill to {label}: {error}"));
-    }
-
-    poll_until_reaped(
-        || child.try_wait(),
+    let reap_result = poll_until_reaped(
+        || child.try_wait_status(),
         Instant::now() + SIDECAR_CLEANUP_TIMEOUT,
         label,
-    )
+    );
+
+    match initial_status_error {
+        Some(status_error) => Err(format!(
+            "initial status inspection failed for {label}: {status_error}; kill was attempted; bounded reap result: {reap_result:?}"
+        )),
+        None => reap_result,
+    }
 }
 
 fn poll_until_reaped<F>(
@@ -169,6 +201,31 @@ fn bounded_reap_reports_timeout_when_child_never_exits() {
         error.contains("synthetic sidecar was not reaped before the cleanup deadline"),
         "unexpected cleanup error: {error}"
     );
+}
+
+#[test]
+fn bounded_kill_attempts_termination_when_initial_status_check_fails() {
+    struct StatusFailureChild {
+        kill_attempted: bool,
+    }
+
+    impl ManagedChildProcess for StatusFailureChild {
+        fn try_wait_status(&mut self) -> io::Result<Option<ExitStatus>> {
+            Err(io::Error::new(io::ErrorKind::Other, "synthetic status inspection failure"))
+        }
+
+        fn kill_process(&mut self) -> io::Result<()> {
+            self.kill_attempted = true;
+            Err(io::Error::new(io::ErrorKind::Other, "synthetic kill failure"))
+        }
+    }
+
+    let mut child = StatusFailureChild { kill_attempted: false };
+    let error = kill_and_reap_bounded(&mut child, "synthetic sidecar")
+        .expect_err("status and kill failures must be reported");
+    assert!(child.kill_attempted, "kill must be attempted after status inspection fails");
+    assert!(error.contains("synthetic status inspection failure"));
+    assert!(error.contains("synthetic kill failure"));
 }
 
 #[test]
