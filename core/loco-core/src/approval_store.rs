@@ -583,7 +583,6 @@ mod tests {
         let snapshot = crate::snapshot_payload::capture_snapshot_with_start_time_and_domain(
             || clock.monotonic_now().unwrap(),
             crate::snapshot_identity::SnapshotIdentityDomain::Linux,
-            crate::snapshot_identity::SnapshotIdentityDomain::Linux,
             || {
                 clock.advance_monotonic(30_001);
                 let contract = crate::snapshot_payload::build_snapshot_contract(
@@ -603,8 +602,9 @@ mod tests {
     fn issue_accepts_snapshot_at_exact_freshness_boundary_after_acquisition() {
         let (mut store, clock) = test_store_at(100);
         let bytes = b"captured".to_vec();
-        let snapshot = crate::snapshot_payload::capture_snapshot_with_start_time(
+        let snapshot = crate::snapshot_payload::capture_snapshot_with_start_time_and_domain(
             || clock.monotonic_now().unwrap(),
+            crate::snapshot_identity::SnapshotIdentityDomain::Linux,
             || {
                 clock.advance_monotonic(30_000);
                 let contract = crate::snapshot_payload::build_snapshot_contract(
