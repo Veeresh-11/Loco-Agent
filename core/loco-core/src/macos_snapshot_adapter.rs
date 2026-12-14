@@ -483,7 +483,7 @@ impl WorkspaceSnapshotAdapter for MacOsWorkspaceSnapshotAdapter {
             if bytes.len() as u64!=before.len(){return Err(SnapshotPayloadError::AcquisitionFailed)}
             let after=file.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
             if !metadata_matches(&before,&after){return Err(SnapshotPayloadError::AcquisitionFailed)}
-            let identity=format!("dev:{}:ino:{}:captured_len:{}",before.dev(),before.ino(),bytes.len());
+            let identity=format!("loco-id:macos:1:dev:{}:ino:{}:captured_len:{}",before.dev(),before.ino(),bytes.len());
             let contract=build_snapshot_contract(&self.workspace_id,request.relative_path(),&identity,&bytes)?;
             Ok((contract, bytes))
             },
