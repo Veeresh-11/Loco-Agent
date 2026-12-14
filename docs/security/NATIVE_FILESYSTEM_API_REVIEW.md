@@ -307,3 +307,24 @@ Reviewed current branch head `05ef674b88cb0440a95cf63f4e896e41f4cefe56`. The lat
 
 ### Disposition
 Both PRs remain open/draft/non-mergeable. This is a scoped source review, not independent approval. The Linux privileged mount tests, exact-head CI, Windows runtime/API contract review, and Git-enabled stack reconciliation remain acceptance blockers. No refs or code were changed.
+
+
+
+## Git-data ancestry and source-tree reconciliation — PR #62/#63/#64 — 2026-12-14
+
+### Ordered commit-parent evidence
+- Re-fetched live PR metadata and full Git commit objects through GitHub's Git-data API. PR #62 head dd8233b72ccf156148f5fed140ae1b2dc20bd13b has parent 99293ec49c0a87dc5b866d50939e2a4c58041dcd and tree 0b31a4ab61f45adf8efa5468abde7db1d8370605. PR #63 head 271607e1a81d18bd60b6991e701bdb269fdba790 has parent 947cdf05542c34483072f7b1161010aef46ccfcc and tree 0f080f2541e6e303b88f9e4974c1912aea11e3b4. PR #64 current head ecb168cdad66265d5619eac6454f63254905848d has parent 0734e45ccc8c33fa5346aa1b51eb6382d2044893 and tree 87e641740b41f0f5b643d7f4bb3f3f598879fb8a.
+- Full compare #62 head -> #63 head returns 12 ahead / 46 behind, merge base 03a315d836b26aab043a26e849410664778defe9. Its 12 commits are a linear chain rooted at that stale base. PR #63's chain contains Linux implementation commit 5b9076ce3903702a4f567db4ca7b860278421c1d, then subsequent documentation commits through current head. It does not descend from current PR #62 head.
+- Full compare #63 head -> #64 head returns 22 ahead / 8 behind, merge base 31f7bc93702ba393d87ce9650f339c92d327ba68. PR #64's 22 commits form a linear chain rooted at that merge-base commit, including Windows x64 ABI source commit de1d7b96e1c312a7242392ebe3d32c745124dc06 and subsequent documentation commits. This establishes that #64 retains the Linux source introduced at #63's 31f7bc... commit, but does not include #63's later eight documentation commits.
+
+### Resolved-source blob comparison
+- PR #62 Linux adapter blob: 893481974ba161ccebac648b740ee8f88ff43ea8; contains read_bounded_exact<R: Read> and deterministic short/exact/over-limit reader checks; it does not contain RESOLVE_NO_XDEV.
+- PR #63 Linux adapter blob: a57298b6894192cee7f8bf823a39c39922c72c8c; contains RESOLVE_NO_XDEV but does not contain read_bounded_exact.
+- PR #64 current tree has the same Linux adapter blob a57298b6894192cee7f8bf823a39c39922c72c8c and Windows adapter blob 09835f510d1a1f6432d3bf502b4c576c1541f541. Thus the current #64 tree demonstrably retains the Linux no-crossing policy and Windows x64 ABI assertions, but omits PR #62's exact-reader helper/tests. This is a confirmed source-tree integration gap, not merely a compare-counter inference.
+- The source-tree comparison also confirms that #64's Windows file blob is the expected ABI-gated implementation. The current #64 head ecb168c... is documentation-only relative to the reviewed Windows source blob.
+
+### Disposition and next execution
+- The branch stack is not reconciled: current #62 changes are not ancestors of #63/#64, and the #64 tree lacks the #62 exact-read source/test seam. Git parent and tree objects now provide stronger evidence than the earlier REST-only compare summaries, but no candidate combined tree has yet been constructed or tested.
+- Next task: create a separate reconciliation candidate based on the current #64 tree, port the bounded exact-read helper and its regression tests from #62 into the #64 Linux adapter while preserving RESOLVE_NO_XDEV, inspect the full resulting Linux adapter and test diff, then run exact-head Rust Core Tests and Contract Validation. Keep source branches unchanged until the candidate is reviewed and green.
+- PR #62/#63/#64 remain open/draft/non-mergeable. No rebase, retarget, merge, force-update, close or branch deletion was performed. Independent Linux/Windows native review and privileged bind-mount/distinct-filesystem tests remain acceptance gates.
+- All branches reviewed: NO. This pass refreshes evidence for these three branches only; the remaining live branch heads still need exact-SHA review and disposition.
