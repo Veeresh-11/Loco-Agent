@@ -13746,3 +13746,57 @@ Re-fetched the canonical tracker and both PR branch heads after the review-docum
 - Both PRs remain open/draft/non-mergeable.
 - Rechecked pull_request workflow lookups and combined status on both latest PR branch heads: zero runs and zero status contexts. Exact-head CI remains **UNVERIFIED**. The #202 code/test SHA `a0ea42d...` also had no visible pull_request/push runs/status in the prior exact-code-head lookup.
 - No merges, closes, rebases, retargets, force updates or branch deletions occurred.
+
+
+## LOCO Agent continuation — live tracker, branch census and next security-core review — 2026-12-14
+
+### Live repository checkpoint
+
+- Re-opened canonical tracker branch `docs/project-progress-tracker`; fetched current tracker blob `b7f3b0d03917e6bc24098c7d21fe33beeeb8f711`. Repository default branch remains `main`.
+- Refreshed branch search through terminal cursor: **205 unique branch refs** (100 + 100 + 5; final cursor `MjA1`). This updates the branch census but does not imply review completion.
+- **All branches reviewed: NO.** Exact-current-head source review, unique-diff review, inherited findings, no-PR branch disposition, applicable exact-head CI, parent/ancestry and resolved-tree reconciliation and independent security review are still incomplete repository-wide. Keep all unreviewed/changed-current-head refs in the existing Coding Review backlog. Branch inventory and review coverage must remain separate.
+
+### PR #202 — bounded sidecar lifecycle harness / restart regression
+
+- Current PR head: `58f7674d7376c9f09c17dd1c8f086681cd768c87`; open/draft, GitHub reports `mergeable=false`.
+- Latest Rust code/test commit: `a0ea42d9b9836decc8d876c4818bcbe045485fe6`; the following commit is documentation-only.
+- The current Rust diff adds a deterministic timeout-path test and a real-process kill/reap test; the earlier real process-A/process-B test proves that a handle from process A is rejected by process B and a new handle can capture after re-registration.
+- Exact-head `pull_request` workflow lookup for both the code/test SHA and current PR head returned zero runs. **Rust Core Tests, Contract Validation and TypeScript CI remain UNVERIFIED** for this source delta; older runs are not transferable.
+- Review submissions are author-associated COMMENTED only; no inline threads and no independent protocol/security review.
+- Keep #202 open/draft. Next: obtain supported exact-head validation using the repository's available workflow triggers/CI, review caller-level VS Code restart/cancellation/no-replay behavior, and perform Git-enabled parent/resolved-tree reconciliation with #201. No merge/close/delete.
+
+### PR #201 — authority approval freshness integration recheck
+
+- Current PR head: `aedf20b9783079b511929dd4a2ede7c175fb854c`; open/draft, non-mergeable; declared base `impl/authority-approval-protocol-v21`.
+- Its reviewed source set includes strict v2.0/v2.1 contracts, registration-generation store/authority handler/registry, Linux/macOS/Windows adapter capture wrappers, Rust sidecar lifecycle tests and TypeScript client/restart tests.
+- Source refresh confirms PR #201 moves SQLite IMMEDIATE transaction acquisition and active-epoch validation before clock sampling for issue/consume, and uses `capture_snapshot_with_start_time` in all three native adapters. This addresses the lock-wait freshness and acquisition-start timing findings recorded against predecessor PR #200.
+- Important remaining gap inherited from PR #125: shared `WorkspaceSnapshot` still represents file identity as `Option<String>`; validation checks only non-empty. No closed adapter/platform namespace or identity-format version is represented in the shared contract or canonical digest. Linux/macOS identity strings use the same `dev:...:ino:...:captured_len:...` textual shape. The public canonical digest encoder accepts bare `WorkspaceSnapshot`, so its API does not enforce validated captured-payload provenance. `CapturedWorkspaceSnapshot::new` also remains available within the crate and samples the monotonic time at construction; adapters use the stronger pre-acquisition wrapper, but the fallback remains callable.
+- Current-head `pull_request` workflow lookup for `aedf20b...` returned zero runs. **Exact-current-head CI UNVERIFIED.** Earlier PR-body green runs refer to older SHAs.
+- No independent formal review or inline review thread exists on #201. Keep open/draft.
+- Compare `impl/authority-approval-protocol-v21` -> #201: diverged 148 ahead / 1 behind, merge base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`. This REST compare is not a substitute for ordered-parent, unique-commit and resolved-tree reconciliation.
+
+### PR #125 — snapshot-binding base recheck
+
+- Current PR head `100522f8ff538cb9fe605dc31f57383b2b28e530`; open/draft/non-mergeable.
+- Compared its declared design base to the branch: diverged 27 ahead / 1 behind, merge base `c990d4e086f0572a7d168ed9627875903aabda27`.
+- The reviewed contract/digest gap remains substantive. The current PR #201 integration does not yet provide the typed identity-domain/version contract or digest-provenance API restriction.
+- #125, #201 and #202 ancestry and resolved-tree reconciliation cannot be completed through REST ahead/behind counts alone. A Git-enabled worktree/repository clone is required before integration, rebase or cleanup.
+
+### PR #200 / #201 dependency disposition
+
+- PR #200 current head: `882216774d6ff09449a416e779fd3c13fddf6cb3`, open/draft/non-mergeable. It remains a historical combined component candidate; its issue/consume store still samples clocks before SQLite write reservation. #201 is the intended freshness-corrected successor, but is not yet independently reviewed or CI-verified at its current head.
+- #200 has two author-associated COMMENTED reviews and no inline threads; no independent review. Keep open until final secondary audit proves #201 preserves all required changes and the owner authorizes superseding closure.
+
+### Next implementation/review queue (updated)
+
+1. Establish Git-enabled ordered-parent / unique-commit / resolved-tree reconciliation for #125, #201 and #202 before selecting a code integration base. Do not infer safe rebase/merge from REST comparisons.
+2. Implement typed snapshot identity domains and identity-format versions for Linux, macOS and Windows; require adapter/domain consistency and reject missing/unknown/mismatched domains.
+3. Introduce a new explicitly versioned canonical snapshot encoding/digest that includes domain and format version. Preserve existing v1 vectors/compatibility policy; add identical-text cross-domain collision vectors and version-bump vectors.
+4. Make digest generation accept only validated captured-snapshot provenance (or keep bare metadata encoders private); remove/restrict the completion-time constructor fallback and require pre-acquisition capture timing.
+5. Add malformed-domain, adapter mismatch, serialization/store, cross-platform collision, digest-version and slow-acquisition regressions. Run exact-head Rust Core Tests, Contract Validation and all applicable OS jobs.
+6. Complete #202 exact-head CI and caller-level restart/cancellation/no-replay tests. Obtain independent security review of the combined resolved tree.
+7. Continue the existing all-branch coding-review backlog. **All branches reviewed: NO (205 inventoried; not all exact heads reviewed).**
+
+### Disposition
+
+No PRs were merged or closed; no branches were deleted, rebased, force-updated or retargeted. No production workspace writes, patch application, backup restore or command execution were enabled. Snapshot identity/domain and approval binding remain prototypes, not production authorization. Secondary all-PR/all-branch audit and cleanup remain scheduled after existing implementation work is complete.
