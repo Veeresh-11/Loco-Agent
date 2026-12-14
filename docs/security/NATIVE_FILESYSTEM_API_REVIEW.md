@@ -27,11 +27,11 @@ A Linux test now attempts to create a real bind mount beneath the workspace and 
 
 The openat2 API remains Linux 5.6+; unsupported syscall/flag behavior continues to fail closed. Do not add a fallback.
 
-### F-02 — Linux captured byte count is not explicitly compared with the initial file size [Medium]
+### F-02 — Linux exact-read regression coverage must survive stack reconciliation [Implementation present; integration test seam incomplete]
 
-The Linux adapter bounds the read and compares handle metadata before and after, but unlike the macOS and Windows adapters it does not explicitly require `bytes.len() == metadata.len()` after reading.
+The current PR #63/#64 Linux adapter bounds the read and explicitly requires the captured byte count to equal the initial opened-handle length before constructing the snapshot. The earlier statement that this check is absent is stale.
 
-Add the exact-length check before constructing the snapshot. This is a low-risk consistency hardening change and should have tests for short reads and concurrent truncation. Metadata comparison remains best-effort and must not be described as an atomic content snapshot.
+PR #62 adds a `read_bounded_exact` helper and deterministic Cursor tests for short, exact and over-limit reads. Those helper/tests are not present in the current PR #63/#64 Linux source blob. Preserve the #62 test seam when reconciling #62 into #63; retain the #63 descendant `NO_XDEV` resolution flag. Add a deterministic truncation/short-reader regression to the resolved combined source tree. Metadata comparison remains best-effort and must not be described as an atomic content snapshot.
 
 ### F-03 — Windows native FFI declarations need an ABI/layout gate [High]
 
@@ -83,14 +83,14 @@ Continue to treat the digest as binding the returned bytes to the returned snaps
 
 | Platform | Current primitive | Required support baseline / caveat |
 |---|---|---|
-| Linux | `openat2` with `BENEATH`, `NO_SYMLINKS`, `NO_MAGICLINKS` | Linux 5.6+; no fallback; mount-crossing policy is unresolved |
+| Linux | `openat2` with `BENEATH`, `NO_SYMLINKS`, `NO_MAGICLINKS`, and descendant `NO_XDEV` | Linux 5.6+; no fallback; workspace root may itself be mounted; descendant mount/bind-mount crossings are rejected |
 | macOS | component-wise `openat` with `O_NOFOLLOW` | native APFS/HFS+ and mount behavior still require testing |
 | Windows | `CreateFileW` for volume root; `NtCreateFile` with `RootDirectory` and `OBJ_DONT_REPARSE` for descendants | manually declared FFI requires ABI gates; fixed-volume admission is not yet a filesystem allowlist |
 
 ## Required implementation/review order
 
-1. Resolve F-01 mount policy and implement real mount/bind-mount tests on a privileged Linux VM.
-2. Add F-02 exact Linux byte-count validation.
+1. Keep F-01 blocked on privileged Linux VM evidence for real bind-mount and distinct-filesystem mount crossings.
+2. During stack reconciliation, preserve PR #62's exact-read helper and deterministic short/exact/over-limit tests alongside PR #63's descendant `NO_XDEV` policy; verify the resolved tree.
 3. Add F-03 Windows ABI/layout assertions and define supported architectures.
 4. Complete F-04/F-05 native Windows reparse and sharing tests, including a real second-volume mount point.
 5. Decide F-06 identity format before binding snapshots to approvals.
