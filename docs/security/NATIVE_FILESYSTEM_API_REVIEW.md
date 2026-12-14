@@ -173,3 +173,28 @@ The test constructs an adapter directly from the root handle only inside the tes
 - Exact-head CI at `ef1e76a...` is **UNVERIFIED** (no pull_request/push runs or commit status contexts). PR #72 current head `416f29806a90c4428938da73616fb274ee8efe03`; compare #72 -> #73 is 15 ahead / 15 behind, diverged at `70b592b976def580fdcafcb0ff0d097a6311d2a9`; PR #73 non-mergeable. Git-enabled ancestry/resolved-tree reconciliation remains required. Formal reviews: 0; inline threads: 0; independent macOS-native review absent.
 - Review comment: https://github.com/Veeresh-11/Loco-Agent/pull/73#issuecomment-7625368523.
 - **Disposition:** keep PR #73 open/draft. Firmlink enforcement remains unsupported/unverified; correct unsupported documentation claims, establish a documented pre-open signal and deterministic native test, reconcile inherited cleanup, then require exact-head CI and independent macOS review. No merge/close/rebase/retarget/cherry-pick/force update/branch deletion.
+
+
+## Coding Review continuation — PR #73 macOS firmlink boundary — 2026-12-14
+
+### Exact-current-head review
+- Reviewed PR #73 at live head `446b61a76094ee6c0a9394a20fe88ac5b58a5fa0`, branch `test/macos-firmlink-volume-boundary`, base `test/linux-distinct-filesystem-mount-boundary`; all four changed paths were reviewed.
+- Adapter diff only reformats statements and adds a comment that firmlink containment is not claimed. It does **not** call `getattrlistbulk`, inspect `ATTR_CMN_FLAGS`, reject `SF_FIRMLINK`, or add a firmlink-specific denial test. Workflow step only prints `ls -ldO` and `/usr/share/firmlinks`; diagnostic output is not enforcement.
+- Prior runner evidence recorded `ATTR_CMN_FLAGS=0x00100000`, not documented `SF_FIRMLINK=0x00800000`. Do not reinterpret `sunlnk`, `SF_NOUNLINK`, or unrelated bits as firmlink evidence.
+- Historical statements in the PR documentation say pre-open `SF_FIRMLINK` rejection is implemented; these claims conflict with the current source and are superseded. PR #73 is diagnostic/research-only.
+- Exact-head `pull_request` and `push` workflow lookup for `446b61a76094ee6c0a9394a20fe88ac5b58a5fa0` returned zero runs. Exact-head CI is **UNVERIFIED**.
+- Live PR #72 current head is `957af03d51d0c76d197bfe735e3ee7d9cb543e02`. Compare #72 -> #73 is diverged 17 ahead / 28 behind, merge base `70b592b976def580fdcafcb0ff0d097a6311d2a9`; PR #73 reports non-mergeable. Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation is still required; do not infer inherited cleanup preservation from compare statistics.
+- A scoped COMMENT review was recorded at [review #6329527783](https://github.com/Veeresh-11/Loco-Agent/pull/73#pullrequestreview-6329527783) and discussion comment #7696962081. This is author-associated self-review, not independent approval. Independent macOS-native review remains absent.
+- **Disposition:** keep PR #73 open/draft. Do not merge, rebase, retarget, force-update or delete branches. Require a documented, actually observed pre-open signal, deterministic fail-closed native rejection test, reconciled fail-closed Windows/Linux/APFS fixture cleanup, exact-head Rust/Contract CI, Git-enabled ancestry/resolved-tree review and independent macOS security review. Same-volume rename-out confinement remains unresolved.
+
+### Branch census and review coverage (refreshed 2026-12-14)
+- Live branch pagination returned **206 refs / 206 unique names** (100 + 100 + 6); no duplicate names.
+- Existing Coding Review register has 206 unique branch-name rows, with no missing or stale names according to the previously recorded name comparison. This confirms inventory representation only, not exact-head source review.
+- **All branches reviewed: NO.** Current-head code review, CI, ancestry/resolved-tree reconciliation, inherited finding closure and independent review remain incomplete for multiple branches.
+- No PR merged/closed and no branch deleted, rebased or retargeted.
+
+### Next coding-review task
+1. Continue with PR #74 / issue #74 native firmlink detection acceptance, checking the exact live head, source and tests; establish whether any documented pre-open signal is available without substituting unrelated flags.
+2. Reconcile PR #72 -> #73 histories and resolved trees in a Git-enabled checkout; confirm inherited workflow cleanup fixes are present before integration.
+3. Obtain exact-head Rust Core Tests and Contract Validation after any corrective implementation; inspect macOS runner execution and fail-closed cleanup logs.
+4. Continue the Coding Review register against every current branch head. Preserve **All branches reviewed: NO** until every branch has evidence-backed review and disposition.
