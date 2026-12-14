@@ -605,3 +605,37 @@ Reviewed PR #201 at exact head \`60aea844b8502d94f69fc30110550c4918accc05\`, inc
 - Remaining acceptance gap: a real Rust sidecar process A/B restart test proving an old handle is rejected by process B and a fresh registration/capture succeeds. This is now being added to PR #202; its exact-head CI is pending. The fake-child TypeScript test alone is not equivalent.
 
 **Disposition:** exact-current-head scoped review refreshed; current source and all three exact-head CI workflows are green. Keep PR #201 draft/open pending PR #202 real-process lifecycle test validation, independent Rust/protocol security review and Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation. No privileged capability is enabled.
+
+
+## PR #201 current-head review refresh — 2026-12-14
+
+Re-fetched PR #201 / `integration/v21-approval-snapshot-freshness` at live head `c1280d0a7069a048d99230808762083a7d7418dd`; all 19 changed paths enumerated and the relevant Rust, platform-adapter, protocol, parser, TypeScript, schema and security-design sources rechecked.
+
+### Source confirmation
+- ApprovalStore `issue_inner`: SQLite `BEGIN IMMEDIATE` and active-epoch validation precede wall/monotonic sampling, snapshot freshness validation and TTL creation.
+- ApprovalStore `consume_inner`: SQLite write reservation and epoch validation precede clocks, snapshot freshness and challenge lookup/consumption.
+- Deterministic two-connection busy-handler tests cover issue TTL after wait, consume expiry during wait, and snapshot staleness during lock wait. The shared capture wrapper also has deterministic >30-second controlled acquisition coverage.
+- Linux, macOS and Windows snapshot adapters all route native acquisition through `capture_snapshot_with_start_time`, retaining the monotonic instant sampled before acquisition.
+- Registry stores a Rust-minted registration generation separately from the wire handle. The v2.1 handler uses that generation for issue/consume/revoke; revoke invalidates challenge state before adapter removal and retains the adapter on storage failure; EOF and graceful shutdown invalidate registration-scoped challenges.
+- Raw Rust input parsing rejects invalid UTF-8, duplicate decoded keys, trailing input, excessive nesting, object-member and aggregate array/member resource excess before Value/DTO materialization. TypeScript child-response parsing rejects duplicate decoded keys and invalid Unicode scalar sequences; the client keeps one outstanding request, clears capabilities, serializes termination/restart, blocks replacement on unconfirmed exit and does not replay failed requests.
+- Protocol v2.1 remains explicit opt-in; v2.0 behavior is retained. `bindingVerified` is only a binding result, not human approval, policy authorization or execution authority.
+
+### Remaining source/design gates
+1. `WorkspaceSnapshot.file_identity` is still one opaque string validated only as non-empty. The canonical digest includes that string but no platform/adapter namespace or identity-format version. Linux/macOS identity values share the same broad `dev:...:ino:...:captured_len:...` shape. Require a typed identity domain and version in both contract and canonical digest, plus collision/version vectors.
+2. `canonical_snapshot_binding_bytes` and `canonical_snapshot_binding_digest` are public and accept a bare `WorkspaceSnapshot`; the documentation says callers must validate first, but the functions do not enforce validated captured-payload provenance. Narrow the API to a validated capture or make it private to the binding implementation.
+3. `CapturedWorkspaceSnapshot::new` remains a completion-time constructor. Current platform adapters do use the pre-acquisition wrapper, but make this timing invariant hard to bypass by restricting/removing the ordinary constructor and requiring the shared wrapper/sealed capture provenance path.
+4. The real Rust process-A/process-B old-handle rejection and fresh-registration/capture test has now been added on stacked PR #202. It is **added, not yet validated** at PR #202 source/test SHA `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f`; exact-head Rust/Contract/TypeScript CI is not visible. The VS Code caller-level re-registration, cancellation and no-replay integration remain additional gates.
+5. Independent native/security review, authenticated human-presence design, trusted transaction display, IPC peer identity, same-user SQLite tamper model, immediate target revalidation before any future operation, and accepted platform-native support matrix remain open.
+
+### Exact-head CI and review status
+- Current #201 head `c1280d0a7069a048d99230808762083a7d7418dd`: current pull_request/push workflow lookups returned zero runs; combined legacy status returned zero contexts. Do not call this exact current SHA green.
+- The latest recorded green runs #48946272808 (Rust), #48946272807 (Contract) and #48946272819 (TypeScript) apply to the earlier docs-inclusive head `1e4cdf86bca2d21788499005e85b72691a895f11`, not the current SHA. They remain valid for that earlier head only.
+- Earlier author-associated COMMENTED reviews on Dec 12 exist; no independent review or inline review thread is recorded. The PR remains open/draft/non-mergeable.
+
+### Current ancestry
+- Compared with declared base `impl/authority-approval-protocol-v21`: diverged 146 ahead / 1 behind, merge base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`.
+- Compared with current PR #200 head: diverged 62 ahead / 8 behind, merge base `8da3301325bb7617a3eda54773aa29610137fea7`.
+- Compared with main: diverged 664 ahead / 146 behind, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`.
+- REST compare counters and selected blob equality do not prove complete ordered-parent ancestry, unique-commit coverage or resolved-tree equivalence. Git-enabled three-parent audit remains mandatory.
+
+**Disposition:** current source review refreshed; freshness and registration-lifecycle corrections are present. Current-head CI remains unverified; file-identity domain/version, digest API provenance, real-process PR #202 exact-head validation, caller lifecycle acceptance, independent security review and full Git-enabled tree reconciliation remain release blockers. Keep #201 open/draft. No merge, rebase, retarget, branch deletion or privileged operation is authorized.
