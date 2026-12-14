@@ -15059,3 +15059,40 @@ No PRs were merged or closed, no branches were deleted/rebased/retargeted, and n
 6. Keep #201/#202/#204/#205 open/draft as applicable. Defer secondary audit, PR closure, branch deletion and main consolidation until implementation, validation and independent security gates pass.
 
 No PRs were merged or closed, no branches were deleted/rebased/retargeted, and no privileged or production authority was enabled.
+
+
+## Continuation execution — PR #204 canonical identity parser current-head review — 2026-12-14
+
+### Task executed: current-head delta review
+
+- Re-read the canonical tracker and continued the documented fallback because the ordered-parent/resolved-tree reconciliation for PRs #201/#202 still requires a Git-enabled checkout unavailable in this session.
+- Re-fetched PR #204: open/draft, current head `3af1c3ede866ecb8bfc5bece8d0baf4fc084382a`, base branch `integration/v21-approval-snapshot-freshness`; GitHub reports mergeable=true. The PR has 43 commits and 11 changed files.
+- Compared current head against the previously reviewed checkpoint `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`: **2 ahead / 0 behind**. Only `core/loco-core/src/snapshot_identity.rs` and `docs/security/APPROVAL_SNAPSHOT_BINDING_V2.md` changed.
+- Reviewed the full current parser and v2 digest implementation. The new parser guard requires exact canonical decimal version spelling as well as supported numeric version 1; tests reject `01`, `+1`, leading/trailing whitespace and out-of-range values. Opaque identity bytes are not normalized. The v2 digest still requires private capture provenance and compares the parsed envelope domain to that independent provenance. The v1 encoder/golden vector remains unchanged.
+- No new source defect was confirmed in this two-file delta. This is a scoped review, not a full independent security review of the 11-file PR or the final resolved stack.
+- Submitted PR review COMMENT ID `6336812777`, anchored to exact head `3af1c3ede866ecb8bfc5bece8d0baf4fc084382a`. It records the delta, CI and remaining gates. It is not an approval and is not independent security sign-off.
+
+### Exact-head CI
+
+- Contract Validation run **49317174191: SUCCESS**.
+- Rust Core Tests run **49317174278: initially concluded FAILURE** because the macOS 15 job `151750636187` was CANCELLED; the other seven configured jobs completed SUCCESS.
+- Requested a targeted retry of the cancelled macOS 15 job via GitHub Actions. The run lookup now shows Rust Core Tests queued again; the targeted job retry is not yet verified as successful. **Full Rust matrix: PENDING / NOT GREEN.**
+- No combined status contexts were returned for the current head. Do not inherit the prior head's green CI.
+
+### Existing Coding Review register and live branch inventory
+
+- Refreshed the branch listing across all pages: **207 live branch names / 207 unique names** (100 + 100 + 7), terminal page reached, no duplicates.
+- Updated the existing PR #204 Coding Review record in this continuation with exact current head, two-file delta, review disposition, CI run IDs and targeted retry state; no duplicate branch-name entry was created.
+- The Coding Review register covers branch names as inventory, but this does not mean each current branch SHA has been reviewed. This pass did not complete a normalized row-by-row head-SHA reconciliation or inspect all 207 branch diffs.
+- **All branches reviewed: NO.** Exact-current-head source review, inherited-finding disposition, applicable exact-head CI, no-PR branch disposition, ancestry/resolved-tree proof and independent security review remain incomplete for other live branches.
+
+### Remaining blockers and next execution
+
+1. Recheck the targeted macOS 15 retry for Rust Core Tests run `49317174278`; record its final conclusion and confirm the complete matrix has no cancelled/failed jobs.
+2. Resume PR #201/#202 ordered-parent, unique-commit and resolved-tree reconciliation in a Git-enabled checkout. Do not rebase, merge or retarget based only on compare counts.
+3. Reconcile PR #204 onto the proven resolved tree, then run fresh exact-head Rust and Contract CI.
+4. Decide and test mixed-version protocol compatibility and operational expiry/revocation for persisted v1 challenge rows; obtain independent security review.
+5. Continue the Coding Review register at refreshed live head SHAs. Keep **All branches reviewed: NO** until every live branch has evidence-backed source review and disposition.
+6. Keep PRs #201/#202/#204/#205 open/draft as applicable. Defer secondary audit, PR cleanup, branch deletion and main consolidation until implementation and security gates pass.
+
+No PRs were merged or closed, no branches were deleted/rebased/retargeted, and no privileged or production authority was enabled.
