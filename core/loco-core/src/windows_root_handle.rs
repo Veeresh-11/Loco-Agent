@@ -1637,4 +1637,23 @@ mod tests {
         ), "capture must fail closed when traversal reaches a real secondary-volume mountpoint");
     }
 
+
+    #[test]
+    fn capture_emits_windows_identity_domain_and_current_format_version() {
+        use crate::snapshot_payload::{SnapshotCaptureRequest, WorkspaceSnapshotAdapter};
+        let workspace = tempfile::tempdir().unwrap();
+        std::fs::write(workspace.path().join("identity.txt"), b"windows identity").unwrap();
+        let adapter = WindowsWorkspaceSnapshotAdapter::new(
+            &test_volume_root_for(workspace.path()),
+            &test_workspace_relative_path(workspace.path()),
+            "identity-workspace",
+        ).unwrap();
+        let captured = adapter.capture(&SnapshotCaptureRequest::new("identity.txt", 64).unwrap()).unwrap();
+        let identity = crate::snapshot_identity::SnapshotFileIdentity::parse(
+            captured.snapshot().file_identity.as_deref().expect("adapter must emit file identity"),
+        ).unwrap();
+        assert_eq!(identity.domain, crate::snapshot_identity::SnapshotIdentityDomain::Windows);
+        assert_eq!(identity.format_version, crate::snapshot_identity::SnapshotFileIdentity::CURRENT_FORMAT_VERSION);
+    }
+
 }
