@@ -783,3 +783,9 @@ The bounded test harness cleanup helper was revised after the review finding:
 - Source commits: `7292c8ee21e672c20e67102dd0068995aad351e7`, `81424dc923ee3fef1962e9a187a4f7469a776488`, and `5e84e9fb8d6a8fb1080291a2ac7a36023ffe31c3`.
 
 **Validation status:** this is a new source/test head; exact-head Rust Core Tests, Contract Validation and TypeScript CI have not yet been confirmed. No local compile/test result is claimed. Keep PR #202 draft/open until exact-head validation, a fresh source review, caller-level acceptance, independent protocol/security review and ordered ancestry/resolved-tree reconciliation are complete.
+
+### Exact-head follow-up review result — 2026-12-14
+
+- Scoped COMMENT review #6327626949 reviewed the cleanup correction at docs-inclusive PR head `176782ee433f5c4c11b20530516c7288b91bdd0f`; the previous status-error-before-kill finding is addressed in the reviewed diff.
+- Exact-head Rust Core Tests, Contract Validation and TypeScript CI remain unverified: no pull_request or push workflow runs were returned for source head `5e84e9fb8d6a8fb1080291a2ac7a36023ffe31c3` or docs-inclusive head `176782ee433f5c4c11b20530516c7288b91bdd0f`.
+- Keep PR #202 draft/open. Caller-level cancellation/no-replay and old-challenge acceptance, independent protocol/security review, and ordered ancestry/resolved-tree reconciliation remain mandatory before merge.
