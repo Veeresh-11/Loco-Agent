@@ -13445,3 +13445,27 @@ The next coding-review item after PR #128 in the live tracker is PR #129 / `desi
 
 ### Next coding-review task
 Continue the canonical Coding Review register after PR #129. The current tracker and latest completed queue point to the next unreviewed authority-stack integration / implementation branch; refresh the live row order and exact SHA first. Review the next candidate's complete unique delta, particularly the registration-generation and revoke cleanup path, EOF/shutdown handling, protocol-version/error integrity, capture freshness, identity domain, CI and ancestry. Update its linked security document and this tracker. Do not merge/close/delete branches before the separately planned secondary all-PR/all-branch audit.
+
+
+## Coding review continuation — PR #202 lifecycle acceptance regression — 2026-12-14
+
+### PR #202 — real-process v2.1 lifecycle regression
+- Re-fetched PR #202 / `test/v21-lifecycle-recovery-acceptance`; current docs-inclusive PR head `0f5ab7e258fe964e95601b96550417c788742443`, source/test head `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f`. Three changed paths reviewed: Rust real-sidecar integration test, TypeScript client restart tests and protocol/security design.
+- The Rust test now launches real process A and process B. A registers the root and issues a registration-bound challenge; after EOF, B re-registers the same root, rejects A's old handle (`WORKSPACE_NOT_FOUND`), captures using the fresh handle and shuts down.
+- Managed harness bounds response reads and process exit to 10 seconds, drains stderr concurrently, and attempts kill/reap cleanup on Drop. This improves the new restart case. Earlier helpers in the same file still have blocking read/wait behavior; do not claim all sidecar integration tests are bounded.
+- TypeScript tests complement the integration regression with bounded restart budget, no replacement while prior child termination is unconfirmed, cleared capabilities and no replay.
+- No production runtime code changed in #202. Scoped review found no new blocking defect in the added test/harness. Review limitation: stdout reader thread is detached (expected to terminate on stdout close); the test does not consume process-A challenge in B or exercise VS Code caller-level orchestration and cancellation/no-replay end-to-end.
+- Exact-head CI: current code/test SHA `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f` has zero pull_request/push runs and zero combined status contexts in current GitHub lookup. Historical #48735953525 Rust, #48735953529 Contract and #48735953517 TypeScript successes are for older code head `f59b55c6284faf57ad16173915442874060cdc4c`; not transferable. Workflow paths include all changed files, but there is no workflow_dispatch trigger. **Exact-head Rust/Contract/TypeScript CI remains unverified.**
+- PR #202 declared parent `integration/v21-approval-snapshot-freshness` live head `c1280d0a7069a048d99230808762083a7d7418dd`; compare diverged **15 ahead / 5 behind**, merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`. Compare against main diverged **674 ahead / 146 behind**, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. PR reports non-mergeable.
+- Submitted scoped formal COMMENT review **#6326068008** anchored to PR head `0f5ab7e...`; one earlier author-associated COMMENT review at the old head remains in history. No independent review or inline threads are present.
+- Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on PR #202 branch in commit `c41505b6dc6e8ac7516d824fe43eed91185c90b7`.
+
+**Disposition:** review of the new test/harness complete; keep PR #202 open/draft. Exact-head Rust/Contract/TypeScript validation, ordered-parent/unique-change/resolved-tree audit and independent protocol/security review remain mandatory. Do not merge, rebase, force-update, retarget or delete branches. No privileged capability enabled.
+
+### Live branch inventory / coding-review coverage
+- The last fully paginated census recorded **205 branches / 205 unique names**. Current targeted queries reconfirm at least six integration branches, six implementation branches and the current security branch set, but this is not a fresh complete all-prefix census. Keep 205 as the last full census, not a verified current-total guarantee.
+- **All branches reviewed: NO.** Review coverage means exact current branch heads, complete unique diffs, inherited findings, applicable CI, no-PR branch dispositions, ordered ancestry/resolved tree and independent platform/security approval. A branch being inventoried or a prior SHA reviewed does not count as current-head review.
+- No PRs merged/closed; no branches deleted or rewritten. Workspace writes, patch application, backup restore and command execution remain disabled.
+
+### Next coding-review task
+Next, refresh and review PR #200 / `integration/v21-parser-registration-lifecycle` at its live head (do not rely on PR-body historical validation only). Review the combined parser integrity, registration-generation/revoke/EOF lifecycle and TypeScript child-response handling against PR #201 and PR #202. Pay particular attention to three-parent ordered history, resolved-tree uniqueness, strict duplicate-key parsing, fail-stop session state, store-before-adapter removal and cleanup failure behavior. Fetch all changed-file hunks and exact-head Rust Core Tests, Contract Validation and TypeScript CI. Update its linked security design document and this tracker. Keep all stack branches open/draft until independent review and Git-enabled reconciliation are complete.
