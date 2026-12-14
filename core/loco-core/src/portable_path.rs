@@ -75,6 +75,8 @@ mod tests {
             "src/\0name",
             "src/tab\tname",
             "src/new\nline",
+            "src/\u{007f}name",
+            "src/\u{0085}name",
         ] {
             assert!(!is_safe_portable_relative_path(path), "should reject: {path:?}");
         }
