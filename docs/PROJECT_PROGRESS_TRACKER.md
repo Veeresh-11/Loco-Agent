@@ -14749,3 +14749,9 @@ PR #72 remains draft/open. No merge, closure, rebase, retarget, force update, br
 2. Compare the live #106, #175 and #176 branches by ordered ancestry and unique commits in a Git-enabled checkout; GitHub compare counts are not sufficient to establish resolved-tree preservation.
 3. Continue issue #74 investigation only with documented native API behavior and observed runner evidence; do not treat SF_NOUNLINK, sunlnk, path strings or map membership as authorization.
 4. Continue reviewing the remaining current branch heads; **All branches reviewed: NO** until each live head has evidence-backed source review and disposition.
+
+
+### PR #175 docs-only head verification — 2026-12-14
+- The evidence-document commit advanced PR #175 from reviewed source head `8e27b53a034ff23e897b294ff888eef5a9330894` to current docs-inclusive head `553a3acb54ad9f42b403916dcb5a298f1beaf2e6`; the commit changes documentation only.
+- Updated PR #175 description to identify the reviewed source SHA, current docs head, exact-head CI status and unresolved ancestry/security gates.
+- Exact `pull_request` and `push` workflow lookups at current head `553a3ac...` returned zero runs. Exact-head CI remains **UNVERIFIED**.
