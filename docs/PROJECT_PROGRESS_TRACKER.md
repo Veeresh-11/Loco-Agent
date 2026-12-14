@@ -14696,3 +14696,32 @@ PR #72 remains draft/open. No merge, closure, rebase, retarget, force update, br
 2. Reconcile #72 -> #73 in a Git-enabled checkout and verify the resolved tree carries the latest fail-closed fixture cleanup.
 3. After any corrective change, run exact-head Rust Core Tests and Contract Validation and inspect macOS execution logs.
 4. Continue the branch Coding Review register and preserve **All branches reviewed: NO** until every current head has evidence-backed review and disposition.
+
+
+## Continuation execution — PR #176 synthetic macOS diagnostic parser review — 2026-12-14
+
+### PR #176 — current-head scoped code review
+- Re-fetched PR #176 (test/macos-diagnostic-c-record-fixtures) at live PR metadata head `6887f6e10e00e3f7dce3bb42b0b1655473b08b43`; inspected all six changed paths, the complete C parser and synthetic fixture harness, workflow invocation, firmlink evidence document, and TypeScript sidecar proposal-ID validator/tests.
+- Confirmed checked size/cursor arithmetic, record framing, returned-attribute checks, optional per-entry error handling, attrreference alignment and bounds, signed offsets, payload overlap and NUL validation, absolute no-firmlink path validation, and safe bulk cursor advancement.
+- The 8-byte outer record framing fix is present: record starts are 8-byte aligned; non-final lengths are 8-byte aligned; an unpadded final record is permitted. Synthetic cases cover concatenated records, final-record exception, unaligned non-final length, count overflow, zero count, short headers and remaining-buffer bounds.
+- Synthetic fixtures also cover optional ATTR_CMN_ERROR, missing attributes, nonzero entry errors, malformed/truncated references, negative/extreme offsets, oversized payloads, fixed-field/name/path overlap, embedded/missing NULs, relative paths and returned ATTR_CMN_FLAGS present/omitted/truncated.
+- TypeScript proposal-ID validation uses explicit ASCII code-unit checking and response-to-request proposal-ID binding; tests cover LF, CR, U+2028, U+2029 and mismatched response IDs.
+- No new direct parser memory-safety or field-offset defect was confirmed. Residual diagnostic coverage gap: the path-API syscall-error continuation is tested through an extracted policy helper, not by injecting a real getattrlistat() error and observing fgetattrlist().
+- Exact current PR metadata head `6887f6e10e00e3f7dce3bb42b0b1655473b08b43`: Rust Core Tests pull_request/push queries returned zero runs. Prior successful CI at `e2c45cacebe44dc0537186aa281aeb4dd643d2e9` is a different SHA. Exact-head Rust/TypeScript CI is **UNVERIFIED**; Contract Validation is not evidenced for this head.
+- PR #175 -> #176 compare: 35 ahead / 3 behind, diverged at `53d9285c7b1410431c095b786f9e1434473ef6c9`; GitHub reports non-mergeable. Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation remains required.
+- Both historical 8-byte framing review threads were resolved after source verification. Scoped review submitted as COMMENT review #6329596763; it is not independent security approval.
+- Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` on the PR #176 branch, commit `0bcd3c7961eb44ab4c5e2d5bcbcdf69736d2e72f`.
+- **Disposition:** keep PR #176 open/draft and diagnostic/test-only. Issue #74 remains unresolved; no production firmlink authorization signal or general containment guarantee is established. No merge, rebase, retarget, force-update or branch deletion.
+
+### Branch census and Coding Review register
+- Fresh branch pagination: **206 live refs / 206 unique names** (100 + 100 + 6), zero duplicates.
+- Parsed the existing Coding Review register: 413 rows across its historical/current sections, representing **206 unique branch names**. Compared with the 206 live refs: **0 missing names, 0 stale names**.
+- This is branch-name inventory coverage only; it does not establish current-head code review. **All branches reviewed: NO.** Exact-head review/CI, ancestry/resolved-tree audit, inherited findings and independent review remain incomplete across multiple refs.
+- No PR was merged/closed and no branch was deleted, rebased or retargeted.
+
+### Next execution queue
+1. Review PR #175 at its exact live head and reconcile its diagnostic parser diff with PR #176's resolved tree; preserve all #106 extended-path evidence and parser fixes.
+2. Obtain exact-head Rust Core Tests and TypeScript CI for PR #176 (or rerun after any source correction); inspect macOS strict-clang, synthetic fixture, native probe and APFS cleanup logs. Do not mark CI passed from earlier SHAs.
+3. Perform Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation for #175 -> #176 and the earlier #106/#107 diagnostic chain.
+4. Continue issue #74's native API evidence work and obtain independent macOS-native security review before any firmlink capability acceptance.
+5. Continue the Coding Review register across all live refs; retain **All branches reviewed: NO** until every current head has evidence-backed review and disposition.
