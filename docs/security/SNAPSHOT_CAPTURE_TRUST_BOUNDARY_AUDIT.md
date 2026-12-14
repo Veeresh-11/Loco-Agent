@@ -108,3 +108,29 @@ Rechecked this audit against PR #125's current docs-inclusive head `8d5ca6be4c44
 - PR #125 itself has no exact-head pull_request/push workflows or combined status contexts on its latest head; the older green runs do not validate the post-lock correction.
 
 **Disposition:** PR #127's trust-boundary audit remains accurate and useful. Keep F-1 through F-4 and all integration/authenticator/native-platform gates open. Keep PR #127 draft/open; no production write or command execution is enabled.
+
+
+## Review correction — capture timestamp must precede acquisition — 2026-12-14
+
+A fresh review of this audit against PR #125's current implementation found that F-1's existing **Required control** is incorrectly worded: it says to assign the timestamp *after* the adapter has completed its bounded read and post-read checks. That would make a slow acquisition appear newly captured and would violate the 30-second acquisition-age requirement in the parent snapshot-binding design.
+
+The correct requirement is:
+
+- Sample the Rust authority's monotonic clock immediately **before** entering the native adapter acquisition.
+- Carry that private start instant with the capture; do not sample a replacement timestamp when constructing the completed snapshot.
+- Reject if the adapter acquisition itself exceeds 30 seconds, and recheck age after any SQLite lock wait at issue/consume.
+- Do not permit TypeScript, Python, providers, deserialized DTOs, or arbitrary crate callers to supply/backdate the instant. Prefer a sealed adapter-issued capture/provenance token.
+- Add deterministic slow-acquisition tests at the adapter boundary and verify clone/reuse does not refresh the original capture age.
+
+This correction is supported by the current call sites: Linux, macOS and Windows adapters acquire/read bytes and then call `CapturedWorkspaceSnapshot::new`; that constructor samples `process_monotonic_now()` at construction time. Thus current code timestamps completion, not capture start. The prior F-1 sentence and any acceptance text implying a post-read timestamp are superseded by this correction.
+
+### Current review disposition — PR #127
+
+- Reviewed the complete documentation-only audit at head `a9a74dc46d4957cd9fed27b690b50ab87483576a`; its one changed path is `docs/security/SNAPSHOT_CAPTURE_TRUST_BOUNDARY_AUDIT.md`.
+- The audit correctly separates payload consistency, freshness and trusted acquisition, and correctly retains the no-production-capability, no-sidecar-integration and no-write/command boundaries.
+- Finding F-2 (shared monotonic clock authority), F-3 (live target revalidation), F-4 (clone/reuse and fresh recapture), adapter provenance, production authority integration and platform/security gates remain valid.
+- The audit's F-1 required-control sentence is a substantive documentation defect and is corrected by this addendum. The rest of the document is not a substitute for implementation changes or independent review.
+- PR #127 compares with current PR #125 parent as **4 ahead / 7 behind**, diverged at `13e286f29d110e96fe80e2c87a3f75954ba20da3`; current parent head is `1c67f09a41a8522f2a05d2758ec53f3b8a3f4c12`. PR #127 remains non-mergeable. No workflow runs were returned for its documentation-only head; no CI pass is claimed.
+- No formal review submissions or inline threads; no independent security approval.
+
+**Disposition:** scoped documentation review complete with a required correction recorded; PR #127 remains draft/open and not merge-ready pending parent-stack reconciliation and independent security review. No runtime code changed and no privileged operation was enabled.
