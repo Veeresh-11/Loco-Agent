@@ -12043,7 +12043,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | [109](https://github.com/Veeresh-11/Loco-Agent/pull/109) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/macos-volume-boundary-validation` | `8815006b49fbdb35e0101a700b80fc43576f4711` | [78](https://github.com/Veeresh-11/Loco-Agent/pull/78) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `docs/project-progress-tracker` | `78d35c7561733423eaf1e2049efb6e228deaa0b3` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-15. |
+| `docs/project-progress-tracker` | `ef199cd5387282811c196d191f4a95efae07b6d4` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-15. |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | [139](https://github.com/Veeresh-11/Loco-Agent/pull/139) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | [167](https://github.com/Veeresh-11/Loco-Agent/pull/167) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12181,7 +12181,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `security/windows-path-validation-cases` | `bcd3fc27c00bf2adc60cf4c6c2f323930750c5d9` | [45](https://github.com/Veeresh-11/Loco-Agent/pull/45) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/windows-root-handle-acquisition-gate` | `2210f29dff2626e39fe43c0acdfe1db8669065cd` | [47](https://github.com/Veeresh-11/Loco-Agent/pull/47) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/windows-root-handle-proof` | `74f128024ee678501b01b817dda31d8706f32d86` | [51](https://github.com/Veeresh-11/Loco-Agent/pull/51) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `security/windows-snapshot-acquisition-design` | `94ce517b222be04dd331958f2135c7d681904dad` | [44](https://github.com/Veeresh-11/Loco-Agent/pull/44) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `security/windows-snapshot-acquisition-design` | `8c89e857e678ae02dce073ff5948791dea50a028` | Scoped current-head review complete; Windows design remains proposal-only, with trusted initial-root acquisition a separate blocker. Linux deterministic rename test overlaps with stronger #43 test and is not a Windows runtime change. Exact-head Contract #47485328771 and Rust #47485328760 passed all 3 jobs before docs-only review commit; current docs head has no separate CI. Compare to live #41 9 ahead / 4 behind and #43 7 ahead / 19 behind, diverged; latest PR metadata open/draft/non-mergeable. Owner COMMENT only; independent Windows review absent. |
 | `security/windows-superscript-device-names` | `2339ed37f53022e183706cd8759414080ac709f6` | [48](https://github.com/Veeresh-11/Loco-Agent/pull/48) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/workspace-snapshot-adapter-contract` | `4076270879db1d72ac4eed345fbc6a3ad0d7511c` | [29](https://github.com/Veeresh-11/Loco-Agent/pull/29) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/workspace-snapshot-adapter-research` | `995642104207e7f67b1ceba1ac654430cb87c170` | [26](https://github.com/Veeresh-11/Loco-Agent/pull/26) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -15326,5 +15326,25 @@ No PRs were merged/closed, no branches deleted/rebased/retargeted, and no produc
 1. Continue the next pending Linux/native filesystem branch after the rename-race stack; re-fetch its live PR/head and inspect its unique source delta, inherited findings, exact-head CI and ancestry before disposition.
 2. Obtain a Git-enabled checkout to reconcile current #39/#40/#41/#42/#43 ancestry, preserving the newest documentation addenda and unique source/test commits. Do not merge based on REST compare counts.
 3. Keep all mutation-detection PRs open/draft pending independent Linux security review and final resolved-tree acceptance.
+
+No PRs were merged/closed, no branches deleted/rebased/retargeted, and no production authority or privileged operation was enabled.
+
+
+## Continuation execution — PR #44 Windows snapshot acquisition design review — 2026-12-15
+
+- Re-fetched PR #44 at source/docs head `94ce517b222be04dd331958f2135c7d681904dad`; reviewed both changed paths: `core/loco-core/src/linux_snapshot_adapter.rs` and `docs/security/WINDOWS_SNAPSHOT_ACQUISITION_DESIGN.md`.
+- The Windows document is a design proposal only. It identifies namespace/reparse/TOCTOU/mutation/special-target/hard-link/size threats and proposes component-wise handle-relative `NtCreateFile`, reparse inspection, explicit share modes, bounded reads, metadata checks and no path fallback. It does not implement a Windows adapter or prove parity.
+- Root acquisition remains a separate unresolved gate: the proposed `CreateFileW + FILE_FLAG_BACKUP_SEMANTICS` root open is not itself proof of trusted reparse/mount-point handling. PR #47's volume-GUID/handle-bound NTFS admission and mounted-folder-root rejection proposal is a separate child and is not yet reconciled or implemented.
+- The Linux source delta adds a private `capture_with_before_read` test seam and deterministic channel-coordinated rename test. It is functionally overlapping with the stronger PR #43 deterministic test; PR #43 additionally checks a subsequent stable capture and retains the success-count assertion. Do not merge duplicate seams/tests blindly.
+- Exact-head Contract Validation **47485328771 SUCCESS** and Rust Core Tests **47485328760 SUCCESS**, all three OS jobs. Review update commit/current head `8c89e857e678ae02dce073ff5948791dea50a028` is documentation-only; no new code CI is claimed for that docs commit.
+- Compared with live PR #41 head `899c1fda...`: 9 ahead / 4 behind; compared with PR #43 head `c36d9e1...`: 7 ahead / 19 behind. Both comparisons are diverged. GitHub latest PR #44 state is open/draft/non-mergeable. Formal review list has only owner COMMENT `6200848125` at old head; no independent review or inline thread.
+- Updated `docs/security/WINDOWS_SNAPSHOT_ACQUISITION_DESIGN.md` on #44 branch.
+
+**Disposition:** Scoped documentation and Linux test review complete; no new production defect confirmed. Keep PR #44 draft/open pending trusted Windows root design/implementation, native API/FFI validation, filesystem support, independent Windows review and ancestry/resolved-tree reconciliation. No Windows adapter or privileged operation is enabled.
+
+### Next execution
+1. Review PR #47's current exact head for trusted Windows root acquisition and verify its requirements against the current #44 design and later Windows implementation branches; keep design vs implementation evidence separate.
+2. Continue the existing Coding Review register and preserve **All branches reviewed: NO** until every live branch has current-head review and evidence-backed disposition.
+3. Do not merge/close/delete the #44/#47 stack before Git-enabled ancestry and independent security review.
 
 No PRs were merged/closed, no branches deleted/rebased/retargeted, and no production authority or privileged operation was enabled.
