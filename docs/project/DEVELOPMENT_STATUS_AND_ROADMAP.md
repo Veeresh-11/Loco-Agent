@@ -308,3 +308,12 @@ Until then, preserve the existing TypeScript implementation and keep the new sta
 - PR #64's inherited native API review lacked F-10; propagated the macOS same-volume retained-descriptor rename-out blocker into this branch's review document. No production behavior changed.
 - Compared with current PR #63 head `cd4a8a16b70faad1d3c1f8341bbd78b3ff19c06a`, PR #64 is 8 ahead / 2 behind and diverged at `31f7bc93702ba393d87ce9650f339c92d327ba68`; GitHub currently reports mergeable=true, but this aggregate compare still requires git-enabled unique-commit/resolved-tree audit. No formal reviews.
 - **Disposition:** scoped ABI-gate review complete; keep draft/open pending independent Windows-native review and ancestry audit.
+
+
+## PR #64 current-head review refresh — 2026-12-15
+
+- Current head `593733c4d3e0bef82ddb872d4edef770ed75f79c`; the latest commit is documentation-only relative to the reviewed ABI source.
+- The Windows x64 compile gate and layout assertions remain scoped to the manual declarations in this branch. They do not validate PR #53's separate `FILE_ID_INFO` declaration or its stricter IOSB/disposition validator.
+- Current PR #64 exact-head CI is absent (no pull_request/push runs or combined-status contexts). Do not reuse earlier source-head runs.
+- Current PR #63 head `271607e1a81d18bd60b6991e701bdb269fdba790`; #64 is 23 ahead / 8 behind and diverged at `31f7bc93702ba393d87ce9650f339c92d327ba68`. The #64 Linux source contains `RESOLVE_NO_XDEV` but lacks PR #62's exact bounded-read helper/tests.
+- Next work is a separate candidate from #64: port #62's `read_bounded_exact` and reader regressions without removing `RESOLVE_NO_XDEV`, then review the complete source diff and run exact-head Rust Core Tests + Contract Validation. Keep source branches unchanged until the candidate is green and independently reviewed.
