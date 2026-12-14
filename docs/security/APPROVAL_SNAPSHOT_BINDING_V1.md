@@ -134,3 +134,30 @@ Reviewed PR #128 at exact head `14ce4d420c401d3e5ddf4e1983e7816de8974444`, all s
 - The nine-job Rust matrix and Contract Validation passed on exact PR #128 head. No independent security review or inline review threads are present. The native parent and approval source stack need a Git-enabled ordered-parent, unique-commit and resolved-tree audit before integration.
 
 **Disposition:** scoped source review complete; PR #128 is **not merge-ready**. It contains stale pre-lock-wait code and inherits the capture-start and adapter identity blockers. Keep open/draft. Re-port the corrected PR #125 source only after resolving the native-parent stack; then rerun exact-head CI and independent native/security review. No production write or command path is enabled.
+
+
+## Current-head review update — PR #128 native-stack port — 2026-12-14
+
+### Review result
+Reviewed PR #128 / `integration/snapshot-approval-native-stack` at exact head `6fbfaf6a2bbb093e3952036f9ae10ed888e7ae89`, all seven changed paths. Its scope is accurately limited to approval binding/store payload code and this design document; it does not wire the approval store into the native adapters, sidecar request handler, authority binary or production executor.
+
+The port still imports the pre-lock-wait PR #125 implementation:
+- `ApprovalStore::issue` samples wall/monotonic time and checks capture age before SQLite IMMEDIATE transaction acquisition.
+- `ApprovalStore::consume` likewise samples/checks before transaction acquisition.
+A SQLite busy wait can therefore make the sampled time stale. The correction and two-connection regression tests exist on the later PR #125 branch but are not in this port.
+
+The port's `CapturedWorkspaceSnapshot::new` samples monotonic time at construction; native adapter read/acquisition call sites occur before this construction, so slow acquisition is completion-stamped. PR #201 now carries a shared pre-acquisition wrapper for Linux/macOS/Windows, but the port does not contain it.
+
+The canonical digest binds `file_identity` as an opaque string and the snapshot contract only requires the string to be non-empty. Linux and macOS currently produce the same `dev:<device>:ino:<inode>:captured_len:<length>` textual format. There is no enforced adapter/platform namespace or identity-format version in the contract/digest. Add typed/validated namespace and version fields and cross-platform collision/version vectors.
+
+### Exact-head validation
+- Contract Validation #49225856698: passed.
+- Rust Core Tests #49225856711: failed overall. The Windows Server 2022 and 2025 unit/integration test steps each report **130 passed, 0 failed, 1 ignored**; the job failure is in the later **Detach real NTFS volume mountpoint fixture** cleanup step after DiskPart reports successful VHDX detach. The mountpoint-removal verification/fixture cleanup exits 1. Treat the workflow as red until the teardown failure is diagnosed and the failed jobs pass on rerun. A rerun of the failed jobs was requested; completion is not yet verified.
+- No formal review submissions or inline review threads had been present at review time; a scoped formal COMMENT review was then submitted.
+
+### Ancestry and disposition
+- Current native parent #112 head: `6bce0058cf2caba55478c7d9c398c5cc1cc20e4f`; PR #128 declared base commit: `f0357859b298ee1ea40564deab351d03b1b2fc40`. Live compare: diverged 3 ahead / 18 behind.
+- Compare with PR #125 current snapshot-store branch: diverged 167 ahead / 27 behind, merge base `3a86a7337d48167970d340e082e2d8d065655d13`.
+- PR metadata's mergeable flag is not an ancestry or resolved-tree proof. A Git-enabled ordered-parent, unique-commit and resolved-tree audit is mandatory before retarget/rebase/merge.
+
+**Disposition:** scoped review complete with blockers; PR #128 remains open/draft and not merge-ready. Reconcile the stack, port post-lock freshness and mandatory pre-acquisition capture timing, add identity namespace/version, diagnose the Windows fixture cleanup, rerun exact-head CI, and obtain independent native/security approval. No production writes, patch application or command execution are enabled.
