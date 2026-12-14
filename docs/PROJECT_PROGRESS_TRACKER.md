@@ -13954,3 +13954,15 @@ No PRs were merged/closed; no branches were deleted, rebased, force-updated or r
 - All branches reviewed: NO. PR #204 has only a scoped review; repository-wide branch heads, inherited findings, exact-head CI, ancestry and independent security approval remain incomplete.
 - Next: finish native adapter emission/mismatch tests; verify all nine Rust OS matrix jobs; then re-review PR #204 at its latest code head and obtain independent security review. Keep PR #204 draft.
 
+
+### PR #204 latest-head follow-up review and CI — 2026-12-14
+
+- Current PR head: 69b0237fc93235ff51cfb97665b7a540e616c8ca; latest source commit: e8181fba96177d52d98ae703b9d25082c1178770. PR #204 remains open/draft and GitHub currently reports mergeable=true; this is not an approval or merge recommendation.
+- Follow-up COMMENT review submitted at current PR head, review ID 6326638645. It confirms the SQLite digest-version migration, challenge version check, legacy-row v1 tagging, wire-envelope round-trip, typed adapter constructors and the E0597 fix. Review still does not approve the PR.
+- Latest Contract Validation run 49240546989 (run 707) completed SUCCESS at current PR head.
+- Latest Rust Core Tests run 49240546793 (run 851) is still IN_PROGRESS. At the last job poll, ubuntu-22.04 and macos-15 core unit tests passed; macos-15-intel, macos-26, macos-26-intel, ubuntu-24.04, ubuntu-26.04, windows-2022 and windows-2025 were still running. Full nine-job matrix is not yet green/complete.
+- Previous run 850 was superseded/cancelled by newer PR updates; do not count its partial job statuses as final. Run 851 is the authoritative current-head matrix.
+- Remaining blocker: platform-gated adapter tests for each native identity emitter and adapter/domain mismatch rejection. Independent security review and mixed-version protocol/revocation policy remain required.
+- Coding Review register remains at 206 live branches / 206 names covered; **All branches reviewed: NO**. PR #204's scoped review does not complete the other branch reviews.
+- Keep PR #204 draft/open. No merge, deployment, branch deletion or stack rewrite.
+
