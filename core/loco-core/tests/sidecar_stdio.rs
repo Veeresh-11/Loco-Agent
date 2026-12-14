@@ -77,19 +77,24 @@ fn poll_until_reaped<F>(
 where
     F: FnMut() -> io::Result<Option<ExitStatus>>,
 {
+    let mut last_status_error: Option<String> = None;
     loop {
         match try_wait() {
             Ok(Some(status)) => return Ok(status),
-            Ok(None) if Instant::now() < deadline => {
-                thread::sleep(Duration::from_millis(10));
-            }
-            Ok(None) => {
-                return Err(format!(
-                    "{label} was not reaped before the cleanup deadline"
-                ));
-            }
-            Err(error) => return Err(format!("failed reaping {label} after kill: {error}")),
+            Ok(None) => {},
+            Err(error) => last_status_error = Some(error.to_string()),
         }
+
+        if Instant::now() >= deadline {
+            return Err(match last_status_error {
+                Some(error) => format!(
+                    "{label} was not reaped before the cleanup deadline; last status inspection error: {error}"
+                ),
+                None => format!("{label} was not reaped before the cleanup deadline"),
+            });
+        }
+
+        thread::sleep(Duration::from_millis(10));
     }
 }
 
@@ -204,6 +209,23 @@ fn bounded_reap_reports_timeout_when_child_never_exits() {
     );
 }
 
+#[test]
+fn bounded_reap_retries_transient_status_errors_until_deadline() {
+    let mut attempts = 0usize;
+    let result = poll_until_reaped(
+        || {
+            attempts += 1;
+            Err(io::Error::new(io::ErrorKind::Other, "synthetic transient status failure"))
+        },
+        Instant::now() + Duration::from_millis(35),
+        "synthetic sidecar",
+    );
+
+    let error = result.expect_err("persistent status errors must not be mistaken for a reap");
+    assert!(attempts > 1, "status inspection must be retried within the bounded window");
+    assert!(error.contains("synthetic transient status failure"));
+    assert!(error.contains("cleanup deadline"));
+}
 #[test]
 fn bounded_kill_attempts_termination_when_initial_status_check_fails() {
     struct StatusFailureChild {
