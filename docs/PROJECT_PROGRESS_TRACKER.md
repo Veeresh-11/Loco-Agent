@@ -15096,3 +15096,12 @@ No PRs were merged or closed, no branches were deleted/rebased/retargeted, and n
 6. Keep PRs #201/#202/#204/#205 open/draft as applicable. Defer secondary audit, PR cleanup, branch deletion and main consolidation until implementation and security gates pass.
 
 No PRs were merged or closed, no branches were deleted/rebased/retargeted, and no privileged or production authority was enabled.
+
+
+### PR #204 documentation-commit / exact-head CI correction — 2026-12-14
+
+- The security review note was committed to `security/typed-snapshot-identity-v2` as documentation-only commit `344dbda9ee498d0001953287e2318d10bf04d67c`, advancing PR #204 from reviewed source/docs head `3af1c3ede866ecb8bfc5bece8d0baf4fc084382a`. The identity parser source blob is unchanged; the review COMMENT `6336812777` is anchored to `3af1c3e...`, not the new documentation-inclusive head.
+- The targeted macOS 15 retry on prior Rust run `49317174278` did not complete successfully: its retried macOS 15 job was again CANCELLED. Other eight jobs in that latest attempt completed SUCCESS. Do not mark that run green.
+- Fresh workflow lookup for the new documentation-inclusive head `344dbda9...` returned Contract Validation run `49357854094` **IN_PROGRESS** and Rust Core Tests run `49357853881` **QUEUED**. These are the correct exact-head runs to monitor; no pass is claimed yet.
+- PR #204 remains open/draft. The current Coding Review disposition is: source delta review complete through `3af1c3e...`; latest docs-inclusive head `344dbda9...` awaits fresh exact-head CI. Independent security approval, legacy-v1 expiry/revocation and mixed-version protocol acceptance, and final resolved-tree audit remain outstanding.
+- **All branches reviewed: NO.** Live inventory remains 207 unique branch names; this is not full code-review completion.
