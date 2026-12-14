@@ -122,7 +122,7 @@ mod tests {
     fn sample_snapshot() -> CapturedWorkspaceSnapshot {
         let bytes = b"captured";
         let digest = crate::snapshot_payload::build_snapshot_contract("workspace", "src/lib.rs", "loco-id:linux:1:opaque-id", bytes).unwrap();
-        CapturedWorkspaceSnapshot::new_at(digest, bytes.to_vec(), Duration::from_secs(10)).unwrap()
+        CapturedWorkspaceSnapshot::new_at_with_domain(digest, bytes.to_vec(), Duration::from_secs(10), crate::snapshot_identity::SnapshotIdentityDomain::Linux).unwrap()
     }
 
     #[test]
@@ -154,7 +154,7 @@ mod tests {
         let challenge = create_challenge("ch-1".into(), &action, &snapshot, 500).unwrap();
         let bytes = b"captured";
         let changed = build_snapshot_contract("workspace", "src/lib.rs", "loco-id:linux:1:different-id", bytes).unwrap();
-        let changed = CapturedWorkspaceSnapshot::new_at(changed, bytes.to_vec(), Duration::from_secs(11)).unwrap();
+        let changed = CapturedWorkspaceSnapshot::new_at_with_domain(changed, bytes.to_vec(), Duration::from_secs(11), crate::snapshot_identity::SnapshotIdentityDomain::Linux).unwrap();
         assert_eq!(verify_approval_binding(&challenge, &action, &changed, 499), Err(ApprovalError::SnapshotDigestMismatch));
     }
 
