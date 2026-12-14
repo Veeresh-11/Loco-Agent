@@ -13858,3 +13858,17 @@ No local compilation/test run was available; no CI pass is claimed. No productio
 - This Git Data API tree/commit inspection establishes exact tree contents and ancestry intersections, but it is not a local Git merge simulation and does not establish a conflict-free resolved merge tree. No rebase, merge, cherry-pick or ref rewrite was attempted.
 
 **Next implementation task remains:** create a scoped typed snapshot identity/domain-version implementation on a new branch based on live #201 head; update `WorkspaceSnapshot`, native adapters, canonical digest version/provenance API and regression tests together. Preserve v1 digest vectors and explicitly document v2 migration. Exact-head CI and independent review are mandatory. No local build/test is claimed.
+
+
+### Coding Review register — new scoped implementation branch — 2026-12-14
+
+| Branch | Base / exact head | PR | Review status | Scope / next action |
+|---|---|---|---|---|
+| `security/typed-snapshot-identity-v2` | Created from live PR #201 integration head `aedf20b9783079b511929dd4a2ede7c175fb854c`; initial branch head is the same SHA (no code commit yet) | Not opened | **Pending — not reviewed** | Implement typed platform/adapter identity domain and format version; bind into a new canonical digest version; restrict digest API to validated captured provenance; preserve v1 compatibility vectors; add cross-platform and store regressions. Exact-head CI and independent review required. |
+
+### Updated full branch census after creating the implementation branch
+
+- Fresh terminal-cursor census: **100 + 100 + 6 = 206 refs / 206 unique branch names**, terminal cursor `MjA2` reached.
+- The prior tracker register covered 205/206 names; the only missing name was the newly created `security/typed-snapshot-identity-v2`. It is now explicitly added above. **0 current branch names remain missing from the Coding Review register.**
+- **All branches reviewed: NO (206 inventoried; at least the new implementation branch is explicitly pending, and repository-wide exact-head review/CI/ancestry/independent approval remains incomplete).**
+- The new branch is a work branch only; no PR was opened and no source files were changed in this step. Do not count its creation as implementation or code review completion.
