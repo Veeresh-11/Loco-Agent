@@ -702,3 +702,18 @@ If a child does not terminate/reap promptly after the kill request (or the OS wa
 - REST compare counters do not prove ordered-parent ancestry, unique commits or resolved-tree equivalence. No rebase/retarget/merge is recommended.
 
 **Disposition:** scoped current-head review complete with one actionable test-harness finding and CI/ancestry/independent-review gates open. Keep PR #202 draft/open. No production runtime change or privileged authority is introduced.
+
+
+## PR #202 bounded cleanup correction — 2026-12-14
+
+Implemented the scoped harness correction on this branch:
+
+- Added `kill_and_reap_bounded`, which requests termination and polls `Child::try_wait()` against a separate five-second cleanup deadline.
+- Replaced the unbounded `Child::wait()` in the 10-second graceful-exit timeout path with the bounded helper.
+- Replaced the unbounded wait in `ManagedSidecar::drop` with best-effort bounded kill/reap and explicit stderr diagnostics if cleanup cannot be confirmed.
+- Handled the race where the child exits between the first `try_wait()` and `kill()` by rechecking process status after a kill error.
+- Source commits: `3d309da0a3c2973d3dc0cf23b12f2a0853f826e7` and `98e058ea60da3fb2c328a1839d62ee21e22509a5`.
+
+**Validation:** no exact-head Rust Core Tests, Contract Validation or TypeScript CI runs/status contexts are visible for the updated head `98e058ea60da3fb2c328a1839d62ee21e22509a5`. No local compilation was run. The bounded timeout/kill path does not yet have a dedicated deterministic harness regression; add that before treating this correction as fully validated. The previous source/test-head results remain unverified.
+
+**Disposition:** code correction committed; validation and a deterministic cleanup-path regression remain open. PR #202 stays draft/open and non-mergeable pending exact-head CI, the remaining caller-level acceptance, independent protocol/security review and Git-enabled ancestry/resolved-tree reconciliation.
