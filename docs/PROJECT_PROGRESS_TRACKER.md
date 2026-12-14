@@ -14467,3 +14467,48 @@ Commits for the provenance implementation and fixture alignment:
 - Fresh GitHub compare #62 → #63: diverged, **12 ahead / 46 behind**, merge base `03a315d836b26aab043a26e849410664778defe9`.
 - Fresh GitHub compare #63 → #64: diverged, **20 ahead / 8 behind**, merge base `31f7bc93702ba393d87ce9650f339c92d327ba68`.
 - These counts include the two documentation-only commits added to #63 during this audit. They still do not prove the resolved merge tree. No refs were modified beyond documentation commits on #63 and this tracker update. **All branches reviewed: NO.**
+
+## LOCO Agent continuation — current PR #202/#204 status and branch census — 2026-12-14
+
+### Canonical tracker verification
+
+- Canonical tracker branch: `docs/project-progress-tracker`.
+- Tracker file was re-fetched from GitHub immediately before this update; previous blob SHA: `3410edf5f734928186171284eaae91b535b36f03`.
+- The tracker is not present at `main` (GitHub contents API returned 404 for that path/ref). Do not treat it as integrated into the default branch.
+- Repository default branch is `main`; repository is public and the connected account has admin/maintain/push permissions.
+
+### PR #204 — typed snapshot identity v2
+
+- Current PR head: `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`; branch `security/typed-snapshot-identity-v2`; open/draft; GitHub currently reports mergeable=true.
+- Current-head Rust Core Tests run [#49243500335](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49243500335): completed SUCCESS, all 9/9 configured Linux, Windows and macOS jobs passed. The previously cancelled macOS 26 arm64 job was re-run successfully.
+- Current-head Contract Validation run [#49243500282](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49243500282): completed SUCCESS.
+- Rechecked changed paths: approval binding/store, canonical snapshot digest, Linux/macOS/Windows adapters, typed identity, snapshot payload/workspace capture, and `docs/security/APPROVAL_SNAPSHOT_BINDING_V2.md`.
+- Reviewed source and regression evidence: private captured-snapshot domain provenance is distinct from the identity envelope; native adapters provide fixed platform domains; capture validation and v2 digest both reject missing/mismatched provenance; generic provenance-free captures are rejected by v2; v1 encoder/golden vector remains unchanged; challenge and SQLite rows carry digest version 2; old rows migrate with version 1 and are rejected by v2 verification.
+- Submitted scoped COMMENT review `6327626423` confirms exact-head CI only. The previous provenance source review is `6326945704`. All available formal review submissions are author-associated COMMENTs; there is no independent approval or requested reviewer, and there are no inline review threads.
+- Remaining acceptance: independent protocol/security review; explicit deployment policy and tests for mixed protocol versions and operational expiry/revocation of legacy v1 challenge rows; final parent ancestry/resolved-tree audit. Keep PR #204 draft/open.
+
+### PR #202 — v2.1 lifecycle and bounded cleanup
+
+- Current PR head: `e9fd74e071f3efe3d8f762c4da92f8f222ebf1c8`; branch `test/v21-lifecycle-recovery-acceptance`; open/draft; GitHub reports mergeable=false.
+- Re-reviewed its three changed paths: `core/loco-core/tests/sidecar_stdio.rs`, `src/__tests__/rustSidecarClient.test.ts`, and `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`.
+- The source/test head is `35056af01477aec4e4cc8f9517401eebc7b12f5e`; the current docs-inclusive head is `e9fd74e...`. The latest source correction addresses the previous cleanup finding: initial status errors do not bypass kill; the kill attempt is made and reported, then bounded reap polling retries transient status errors until the cleanup deadline. Added deterministic tests cover kill-after-initial-status-error and retry of status-inspection errors until deadline. The real two-process test covers process-local handle rejection and fresh registration/capture. This PR changes test harnesses/docs, not production sidecar behavior.
+- Exact-head Rust Core Tests, Contract Validation and TypeScript CI lookups for `e9fd74e...` returned no pull_request runs; combined status returned no contexts. Exact-head CI is **UNVERIFIED**, not passed. Historical green runs apply to older commits only.
+- Formal reviews on #202 are author-associated COMMENTs, including latest scoped re-review `6327715764`; independent review is not present. No inline review threads or requested reviewers.
+- Remaining acceptance: obtain exact-head Rust/Contract/TypeScript checks by an available workflow trigger or Git-enabled CI environment; caller-level VS Code re-registration/cancellation/no-replay and old-challenge invalidation acceptance; independent protocol/security review; ordered-parent and resolved-tree reconciliation against live #201. Keep #202 draft/open.
+
+### Branch inventory refresh
+
+- Re-fetched all live branch pages using the returned cursors: 100 + 100 + 6 = **206 refs / 206 unique names**, terminal cursor `MjA2`.
+- Compared against the existing Coding Review register: all 206 live branch names have entries; **0 missing names** in this census. This verifies register name coverage only, not every row's current head SHA or source review.
+- **All branches reviewed: NO.** Exact-current-head source/diff review, inherited-finding disposition, applicable CI, no-PR branch disposition, ordered ancestry/resolved-tree proof and independent review remain incomplete across the repository.
+- No PRs merged/closed, no branches deleted, rebased or retargeted.
+
+### Next execution order
+
+1. Resolve PR #202 exact-head CI visibility/trigger and caller-level restart, cancellation, no-replay and old-challenge lifecycle acceptance.
+2. Obtain independent protocol/security review for #201/#202/#204, including the legacy-v1 migration/expiry/revocation deployment policy.
+3. Perform Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation for the approval/protocol stack; REST ahead/behind counters are not sufficient.
+4. Continue the remaining Coding Review backlog from the existing register; refresh each branch head before review. Preserve **All branches reviewed: NO** until every current head is individually reviewed and evidenced.
+
+No merge, closure, branch deletion, force update, or privileged runtime activation was performed.
+
