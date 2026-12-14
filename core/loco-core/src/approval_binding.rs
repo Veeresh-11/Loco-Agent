@@ -14,6 +14,7 @@ use crate::snapshot_payload::CapturedWorkspaceSnapshot;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ApprovalChallenge {
     pub challenge_id: String,
+    pub snapshot_digest_version: u16,
     pub action_digest: String,
     pub snapshot_digest: String,
     pub expires_at_unix: u64,
@@ -30,6 +31,7 @@ pub enum ApprovalError {
     UnsupportedAction,
     Expired,
     InvalidDigestFormat,
+    UnsupportedSnapshotDigestVersion,
 }
 
 /// SHA-256 of canonical Action Digest v1 bytes.
@@ -82,7 +84,7 @@ pub fn create_challenge(
     validate_action_snapshot_binding(action, snapshot)?;
     let action_digest = action_digest(action).map_err(|_| ApprovalError::InvalidDigestFormat)?;
     let snapshot_digest = canonical_snapshot_binding_digest_v2(snapshot).map_err(|_| ApprovalError::InvalidDigestFormat)?;
-    Ok(ApprovalChallenge { challenge_id, action_digest, snapshot_digest, expires_at_unix })
+    Ok(ApprovalChallenge { challenge_id, snapshot_digest_version: 2, action_digest, snapshot_digest, expires_at_unix })
 }
 
 /// Verify the exact action and fresh capture binding. Freshness age is checked
@@ -94,6 +96,7 @@ pub fn verify_approval_binding(
     now_unix: u64,
 ) -> Result<(), ApprovalError> {
     if challenge.challenge_id.trim().is_empty() { return Err(ApprovalError::InvalidChallengeId); }
+    if challenge.snapshot_digest_version != 2 { return Err(ApprovalError::UnsupportedSnapshotDigestVersion); }
     if now_unix >= challenge.expires_at_unix { return Err(ApprovalError::Expired); }
     validate_action_snapshot_binding(action, snapshot)?;
 
@@ -178,7 +181,7 @@ mod tests {
     #[test]
     fn malformed_digest_rejected() {
         let action = sample(); let snapshot = sample_snapshot();
-        let challenge = ApprovalChallenge { challenge_id: "ch".into(), action_digest: "nope".into(), snapshot_digest: "a".repeat(64), expires_at_unix: 500 };
+        let challenge = ApprovalChallenge { challenge_id: "ch".into(), snapshot_digest_version: 2, action_digest: "nope".into(), snapshot_digest: "a".repeat(64), expires_at_unix: 500 };
         assert_eq!(verify_approval_binding(&challenge, &action, &snapshot, 499), Err(ApprovalError::InvalidDigestFormat));
     }
 }
