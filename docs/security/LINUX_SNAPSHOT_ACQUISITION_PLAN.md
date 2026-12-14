@@ -46,7 +46,7 @@ Pin the exact rustix version and API, review signatures, and compile/test on Lin
 
 ## Caveats
 - Lexical validation is defense-in-depth, not the boundary.
-- No acquisition implementation is included here.
+- The Linux adapter implementation is tracked in PR #63; this plan records its policy and validation requirements.
 - Open-handle metadata does not make file contents immutable; digest describes captured bytes, and consistency guarantees need testing.
 - Hard links are not path escapes but may expose content linked from elsewhere; define provenance policy if required.
-- NO_XDEV is not mandatory until compatibility tradeoffs are assessed.
+- The current selected policy requires NO_XDEV for descendant opens. This rejects nested mount and bind-mount crossings, including same-filesystem bind mounts; workspace-root acquisition itself remains allowed on a mounted filesystem. Changing this policy requires a separately reviewed compatibility and cross-platform design.
