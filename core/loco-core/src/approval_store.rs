@@ -573,15 +573,17 @@ mod tests {
         let contract = crate::snapshot_payload::build_snapshot_contract(
             "workspace-test", "src/lib.rs", "loco-id:linux:1:opaque-file-id", bytes,
         ).unwrap();
-        CapturedWorkspaceSnapshot::new_at(contract, bytes.to_vec(), captured_at).unwrap()
+        CapturedWorkspaceSnapshot::new_at_with_domain(contract, bytes.to_vec(), captured_at, crate::snapshot_identity::SnapshotIdentityDomain::Linux).unwrap()
     }
 
     #[test]
     fn issue_rejects_snapshot_when_acquisition_consumes_freshness_budget() {
         let (mut store, clock) = test_store_at(100);
         let bytes = b"captured".to_vec();
-        let snapshot = crate::snapshot_payload::capture_snapshot_with_start_time(
+        let snapshot = crate::snapshot_payload::capture_snapshot_with_start_time_and_domain(
             || clock.monotonic_now().unwrap(),
+            crate::snapshot_identity::SnapshotIdentityDomain::Linux,
+            crate::snapshot_identity::SnapshotIdentityDomain::Linux,
             || {
                 clock.advance_monotonic(30_001);
                 let contract = crate::snapshot_payload::build_snapshot_contract(
@@ -1128,8 +1130,9 @@ mod tests {
         let changed_contract = crate::snapshot_payload::build_snapshot_contract(
             "workspace-test", "src/lib.rs", "loco-id:linux:1:different-file-id", bytes,
         ).unwrap();
-        let changed = CapturedWorkspaceSnapshot::new_at(
+        let changed = CapturedWorkspaceSnapshot::new_at_with_domain(
             changed_contract, bytes.to_vec(), Duration::from_millis(0),
+            crate::snapshot_identity::SnapshotIdentityDomain::Linux,
         ).unwrap();
         assert!(matches!(
             store.consume(&challenge.challenge_id, &action, &changed),
