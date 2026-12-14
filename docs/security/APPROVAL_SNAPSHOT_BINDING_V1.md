@@ -106,3 +106,31 @@ PR #125 implements this prototype contract in Rust:
 Rust Core Tests [run #45367727222](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45367727222) passed Ubuntu, Windows, and macOS. Contract Validation [run #45367727547](https://github.com/Veeresh-11/Loco-Agent/actions/runs/45367727547) passed.
 
 This is still a prototype. The store does not authenticate a human, protect SQLite against same-user tampering, or invoke a platform authenticator. A future privileged operation must reacquire and compare the target/workspace snapshot immediately before use. No production write or command path is enabled.
+
+
+## Native-stack port review — PR #128 — 2026-12-14
+
+Reviewed PR #128 at exact head `14ce4d420c401d3e5ddf4e1983e7816de8974444`, all seven changed paths, PR body, review submissions/threads, exact-head workflow evidence and live parent comparisons.
+
+### Positive scope confirmation
+
+- The PR's own changed-file set is limited to the snapshot approval implementation/design files: approval binding, approval clock/store, canonical snapshot digest, module export, payload capture and this design document.
+- It does not change native adapter modules, sidecar protocol/handler, authority binary, or production executor. The stated limitation that it does not integrate the approval store into privileged sidecar operations is accurate for this PR's diff.
+- It retains the explicit prototype boundary: no authenticated human approval, no read/write/patch/command authorization and no production mutation path.
+- Exact-head Rust Core Tests run `45429175065` passed all nine listed platform jobs; Contract Validation run `45429174786` passed. These runs validate this exact old port head, not the newer parent implementation or the later fixes required below.
+- No formal review submissions or inline review threads are recorded.
+
+### Blocking source findings
+
+1. **Stale lock-wait implementation was ported.** PR #128 imports the implementation from PR #125's old head `13e286f29d110e96fe80e2c87a3f75954ba20da3`. In the port's `ApprovalStore::issue` and `consume`, wall and monotonic clocks are sampled before acquiring the SQLite IMMEDIATE transaction. A busy wait can make the challenge TTL/freshness checks stale. This is the exact defect later corrected in PR #125 by acquiring the transaction and verifying the process epoch before sampling clocks, with two-connection regressions. PR #128 does not contain those corrections/tests. Do not accept its historical green CI as validation of the corrected source.
+2. **Capture time is completion-stamped.** The imported `CapturedWorkspaceSnapshot::new` samples monotonic time when called; Linux/macOS/Windows adapters call it after acquisition/read. It does not satisfy the capture-start-before-acquisition requirement and can make a slow capture appear fresh.
+3. **Adapter identity namespace/version remains absent.** The digest binds an opaque identity string but the port does not enforce a platform namespace and identity-format version. The Linux/macOS textual identity collision domain remains unresolved.
+4. **No native adapter-to-authority integration is added.** The PR's scope statement is accurate: this is a port of the approval prototype onto a native-platform tree, not proof that the authority captures through the native adapters or uses ApprovalStore in the production request path. End-to-end provenance remains unproven.
+
+### Ancestry and disposition
+
+- Current native parent PR #112 head is `6bce0058cf2caba55478c7d9c398c5cc1cc20e4f`; PR #128's declared base commit is `f0357859b298ee1ea40564deab351d03b1b2fc40`. Live comparison is **2 ahead / 18 behind**, diverged. PR #128 metadata says mergeable=true, but that does not resolve the live divergence.
+- Comparison with the latest PR #125 branch is **166 ahead / 27 behind**, diverged at `3a86a7337d48167970d340e082e2d8d065655d13`. The port is based on the original #125 implementation, not its current reviewed state.
+- The nine-job Rust matrix and Contract Validation passed on exact PR #128 head. No independent security review or inline review threads are present. The native parent and approval source stack need a Git-enabled ordered-parent, unique-commit and resolved-tree audit before integration.
+
+**Disposition:** scoped source review complete; PR #128 is **not merge-ready**. It contains stale pre-lock-wait code and inherits the capture-start and adapter identity blockers. Keep open/draft. Re-port the corrected PR #125 source only after resolving the native-parent stack; then rerun exact-head CI and independent native/security review. No production write or command path is enabled.
