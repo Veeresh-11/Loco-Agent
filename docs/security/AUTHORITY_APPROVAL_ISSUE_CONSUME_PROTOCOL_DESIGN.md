@@ -748,3 +748,16 @@ Reviewed the live PR head `58f7674d7376c9f09c17dd1c8f086681cd768c87`, all three 
 - Formal scoped review COMMENT was submitted on PR #202 (review ID `6326486148`).
 
 **Disposition:** keep PR #202 draft/open. No merge, rebase, retarget, branch deletion or production behavior change is authorized by this review.
+
+
+## PR #202 bounded cleanup follow-up review — 2026-12-14
+
+Rechecked the current PR head `4032225063082b33450e753f5cf08f06e5c40fde`. The only commit since the prior scoped code review is a documentation-only update; the bounded Rust cleanup implementation and tests are unchanged.
+
+### Additional cleanup-path finding
+
+The `ManagedSidecar::drop` implementation logs an initial `Child::try_wait()` error and calls `kill_and_reap_bounded`. That helper itself returns immediately if its initial `try_wait()` errors, before attempting `Child::kill()`. If status inspection persistently fails while the process remains alive, Drop does not attempt termination and may leave the child running. The same path can follow a `wait_for_sidecar_exit` status-inspection panic.
+
+Required correction: on an initial status-check error, attempt `kill()` anyway, then poll `try_wait()` against the existing bounded cleanup deadline and report the original status-check and cleanup errors if reaping cannot be confirmed. Do not use unbounded `wait()`. Add a factored/injected test for the status-check-error/kill path where practical.
+
+Scoped COMMENT review `6326882997` was submitted on PR #202 at this exact head. PR remains open/draft/non-mergeable. No exact-head Rust/Contract/TypeScript CI runs were found for this head; parent comparison remains diverged 23 ahead / 7 behind (merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`). Independent protocol/security review, caller-level acceptance and Git-enabled ancestry/resolved-tree reconciliation remain outstanding.
