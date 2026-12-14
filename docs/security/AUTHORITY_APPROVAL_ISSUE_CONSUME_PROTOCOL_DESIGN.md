@@ -796,3 +796,23 @@ The bounded test harness cleanup helper was revised after the review finding:
 - At deadline, it reports that the process was not confirmed reaped and includes the last status-inspection error, when present. A successful `try_wait(Some(status))` still terminates the poll immediately.
 - Added `bounded_reap_retries_status_errors_until_deadline`, which injects repeated status errors, verifies multiple attempts occur inside a short bounded window, and asserts the final diagnostic preserves the last error.
 - This is test-harness cleanup hardening only; no production sidecar runtime behavior changed. Exact-head Rust Core Tests, Contract Validation and TypeScript CI must be rechecked after this commit. No local Cargo execution is claimed.
+
+## PR #202 bounded cleanup final source review — 2026-12-14
+
+- Reviewed source/test head `35056af01477aec4e4cc8f9517401eebc7b12f5e` and docs-inclusive PR head `e9fd74e071f3efe3d8f762c4da92f8f222ebf1c8`.
+- The initial status-inspection error path in `kill_and_reap_bounded` retains the error and still attempts `kill_process()`.
+- If termination is accepted, `poll_until_reaped` retries transient `try_wait` errors until the bounded cleanup deadline and preserves the last status error in its timeout result.
+- The deterministic injected test proves kill is attempted after an initial status inspection failure and reports both status and kill failures.
+- The bounded-poll test proves repeated status-error polling and deadline/error reporting.
+- No unbounded `Child::wait()` was introduced.
+- The real process-A/process-B regression verifies that a process-local handle from A is rejected by B, a fresh registration permits capture, and B shuts down; TypeScript fake-child tests cover restart budget, refusal to replace an unconfirmed child, registration refresh and no automatic replay.
+- Scope is test harness and documentation. This does not establish caller-level VS Code cancellation/no-replay/old-challenge lifecycle acceptance and does not change production runtime behavior.
+
+### Validation / disposition
+
+- GitHub exact-head lookup for PR #202 head `e9fd74e...` returned no pull_request runs and no combined status contexts. Rust Core Tests, Contract Validation and TypeScript CI remain **UNVERIFIED** for the current head. Earlier passing workflow runs apply to older source commits and are not reused.
+- PR #202 remains draft/open/non-mergeable against live PR #201. Ordered-parent, unique-commit and resolved-tree reconciliation is still required.
+- Submitted scoped COMMENT reviews (latest source re-review `6327715764`) are author-associated, not independent approval. No reviewer is requested and no inline review thread exists.
+- Keep PR #202 open/draft pending exact-head CI, caller-level acceptance, independent protocol/security review and Git-enabled ancestry/resolved-tree audit. No merge, rebase, retarget, force update or branch deletion.
+
+**Next:** obtain exact-head Rust Core Tests, Contract Validation and TypeScript CI through a supported CI environment; then test the extension caller's cancellation/no-replay, fresh registration after restart and invalidation of old challenges. Preserve all privileged-operation restrictions.
