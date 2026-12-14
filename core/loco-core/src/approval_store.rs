@@ -222,7 +222,8 @@ impl ApprovalStore {
         let has_snapshot_digest_version: bool = {
             let mut statement = conn.prepare("PRAGMA table_info(approval_challenges)")?;
             let columns = statement.query_map([], |row| row.get::<_, String>(1))?;
-            columns.filter_map(Result::ok).any(|name| name == "snapshot_digest_version")
+            let found = columns.filter_map(Result::ok).any(|name| name == "snapshot_digest_version");
+            found
         };
         if !has_snapshot_digest_version {
             conn.execute(
