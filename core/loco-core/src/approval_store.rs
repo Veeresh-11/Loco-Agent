@@ -14,7 +14,7 @@ use sha2::{Digest, Sha256};
 use crate::approval_binding::{action_digest, verify_approval_binding, ApprovalChallenge, ApprovalError};
 use crate::approval_clock::{ApprovalClock, ApprovalClockError, SystemApprovalClock};
 use crate::ProposedAction;
-use crate::canonical_snapshot_digest::canonical_snapshot_binding_digest;
+use crate::canonical_snapshot_digest::canonical_snapshot_binding_digest_v2;
 use crate::snapshot_payload::CapturedWorkspaceSnapshot;
 
 pub const MAX_APPROVAL_TTL_SECONDS: u64 = 300;
@@ -299,7 +299,7 @@ impl ApprovalStore {
         }
         let challenge_id = generate_challenge_id().map_err(StoreError::Entropy)?;
         let digest = action_digest(action).map_err(|_| StoreError::InvalidChallenge)?;
-        let snapshot_digest = canonical_snapshot_binding_digest(snapshot.snapshot());
+        let snapshot_digest = canonical_snapshot_binding_digest_v2(snapshot).map_err(|_| StoreError::InvalidChallenge)?;
 
         // Acquire SQLite's write reservation before sampling any clock or
         // checking snapshot freshness. A busy wait must count against both the
@@ -554,7 +554,7 @@ mod tests {
     fn sample_snapshot_at(captured_at: Duration) -> CapturedWorkspaceSnapshot {
         let bytes = b"captured";
         let contract = crate::snapshot_payload::build_snapshot_contract(
-            "workspace-test", "src/lib.rs", "opaque-file-id", bytes,
+            "workspace-test", "src/lib.rs", "loco-id:linux:1:opaque-file-id", bytes,
         ).unwrap();
         CapturedWorkspaceSnapshot::new_at(contract, bytes.to_vec(), captured_at).unwrap()
     }
@@ -1103,7 +1103,7 @@ mod tests {
         let challenge = store.issue(&action, &original, 30).unwrap();
         let bytes = b"captured";
         let changed_contract = crate::snapshot_payload::build_snapshot_contract(
-            "workspace-test", "src/lib.rs", "different-file-id", bytes,
+            "workspace-test", "src/lib.rs", "loco-id:linux:1:different-file-id", bytes,
         ).unwrap();
         let changed = CapturedWorkspaceSnapshot::new_at(
             changed_contract, bytes.to_vec(), Duration::from_millis(0),
