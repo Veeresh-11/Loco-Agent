@@ -13276,3 +13276,27 @@ Continue with PR #125 / `security/approval-snapshot-binding` at its live current
 - **Next coding-review task:** proceed to the next pending entry in the live Coding Review register after PR #125. Refresh its branch SHA and associated PR first; inspect its complete unique diff, inherited findings, exact-head CI, review threads and declared-parent/main ancestry. Update its relevant security/design document and this tracker after the review. Keep all privileged behavior disabled.
 
 **All branches reviewed: NO.**
+
+
+## Coding review continuation — PR #127 snapshot capture trust-boundary audit — 2026-12-14
+
+- Reviewed PR #127 / `security/snapshot-capture-trust-boundary-audit` at exact head `a9a74dc46d4957cd9fed27b690b50ab87483576a`. The PR changes only `docs/security/SNAPSHOT_CAPTURE_TRUST_BOUNDARY_AUDIT.md`; no runtime code or tests changed.
+- The document correctly separates payload consistency, capture freshness and trusted native acquisition, and retains the explicit non-production/sidecar-not-integrated boundaries.
+- Found and corrected a substantive F-1 wording defect: the audit previously required the capture timestamp to be assigned **after** the adapter read and post-read checks. It must instead be sampled immediately **before** native acquisition and carried through the operation; acquisition itself must complete within 30 seconds. The completed snapshot constructor must not stamp a new completion-time instant. Current Linux/macOS/Windows adapter call sites acquire/read bytes and then call `CapturedWorkspaceSnapshot::new`, which samples the clock at construction; this remains a parent implementation blocker.
+- F-2 shared monotonic clock authority, F-3 immediate live target revalidation, F-4 clone/reuse and fresh-recapture regressions, sealed adapter provenance, authority-path integration, platform authenticator, same-user tamper protection and independent review remain open.
+- Parent comparison: PR #127 vs current PR #125 branch is **4 ahead / 7 behind**, diverged at `13e286f29d110e96fe80e2c87a3f75954ba20da3`; current PR #125 docs head after review update is `1c67f09a41a8522f2a05d2758ec53f3b8a3f4c12`. PR #127 remains non-mergeable. No workflow runs were returned for its docs-only head; no CI pass is claimed. Formal reviews and inline threads: 0; independent review absent.
+- Updated `docs/security/SNAPSHOT_CAPTURE_TRUST_BOUNDARY_AUDIT.md` on the PR #127 branch in commit `405de2f12b40642355c9266e27459ac0f78e7b7c`. PR #127 remains draft/open; no runtime source changed and no privileged behavior was enabled.
+
+### Live branch census and review coverage — 2026-12-14 refresh
+
+- Re-paginated the live branch API to terminal cursor: **205 branch pages / 205 page batches; 205**. 
+- Unique live branch count from the paginated listing: **205**. (This is a branch-name inventory only.)
+- The last reconciled Coding Review register has 205 unique branch rows. Exact current-head review remains incomplete, and branch heads may advance after any review; refresh exact SHAs before using historical dispositions.
+- **All branches reviewed: NO.** This status includes branches with no PR, docs-only branches, and branches with stale review evidence. Do not equate inventory completeness with source review, exact-head CI, ancestry review or independent security approval.
+- No PRs were merged/closed and no branches were deleted.
+
+### Next coding-review task
+
+Review PR #128 / `integration/snapshot-approval-native-stack` at its live head `14ce4d420c401d3e5ddf4e1983e7816de8974444`. Refresh its current SHA first. Inspect the native-stack port's exact unique diff and compare it against current PR #125 (including the new capture-start and adapter-identity blockers), the live native-platform parent PR #112, and the concrete Linux/macOS/Windows adapters. Verify whether the branch imports stale PR #125 code, whether the stated no-adapter/no-sidecar integration boundary is accurate, exact-head Rust/Contract CI, review threads, and ordered ancestry/resolved-tree status. Update the native filesystem/approval integration design record and this tracker. Keep all production writes and commands disabled.
+
+**All branches reviewed: NO.**
