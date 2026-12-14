@@ -54,8 +54,17 @@ impl LinuxWorkspaceSnapshotAdapter {
     pub fn root_path(&self) -> &Path { &self.canonical_root }
 }
 
-impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
-    fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
+impl LinuxWorkspaceSnapshotAdapter {
+    // The callback is a private synchronization seam for deterministic tests:
+    // production capture supplies a no-op and does not alter adapter behavior.
+    fn capture_with_before_read<F>(
+        &self,
+        request: &SnapshotCaptureRequest,
+        before_read: F,
+    ) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError>
+    where
+        F: FnOnce(),
+    {
         let fd: OwnedFd = openat2(
             &self.root,
             request.relative_path(),
@@ -74,6 +83,10 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
         let limit = MAX_SNAPSHOT_BYTES.min(request.max_bytes());
         if metadata.len() > limit as u64 { return Err(SnapshotPayloadError::LimitExceeded); }
 
+        // Tests can replace the pathname after all pre-read metadata checks,
+        // while this descriptor remains open. Production passes a no-op.
+        before_read();
+
         let mut bytes = Vec::with_capacity(metadata.len() as usize);
         (&mut file).take(limit as u64 + 1).read_to_end(&mut bytes)
             .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
@@ -90,6 +103,12 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
         let identity = format!("dev:{}:ino:{}:captured_len:{}", metadata.dev(), metadata.ino(), bytes.len());
         let contract = build_snapshot_contract(&self.workspace_id, request.relative_path(), &identity, &bytes)?;
         CapturedWorkspaceSnapshot::new(contract, bytes)
+    }
+}
+
+impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
+    fn capture(&self, request: &SnapshotCaptureRequest) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError> {
+        self.capture_with_before_read(request, || {})
     }
 }
 
@@ -121,6 +140,44 @@ mod tests {
         let after = std::fs::metadata(&path).unwrap();
         assert!(metadata_matches(&before, &after));
     }
+
+    #[test]
+    fn rejects_path_replacement_after_open_before_read() {
+        use std::sync::mpsc;
+        use std::thread;
+
+        let dir = tempfile::tempdir().unwrap();
+        let target = dir.path().join("target.txt");
+        let replacement = dir.path().join("replacement.tmp");
+        std::fs::write(&target, b"original file contents").unwrap();
+        let replacement_bytes = b"replacement file contents".to_vec();
+        std::fs::write(&replacement, &replacement_bytes).unwrap();
+
+        let adapter = LinuxWorkspaceSnapshotAdapter::new(dir.path(), "workspace").unwrap();
+        let request = SnapshotCaptureRequest::new("target.txt", 128).unwrap();
+        let (checked_tx, checked_rx) = mpsc::channel();
+        let (resume_tx, resume_rx) = mpsc::channel();
+
+        let writer_target = target.clone();
+        let writer = thread::spawn(move || {
+            // The reader has opened the target and captured its initial metadata.
+            // Replace the pathname before it reads, then allow validation to run.
+            checked_rx.recv().unwrap();
+            std::fs::rename(&replacement, &writer_target).unwrap();
+            resume_tx.send(()).unwrap();
+        });
+
+        let result = adapter.capture_with_before_read(&request, || {
+            checked_tx.send(()).unwrap();
+            resume_rx.recv().unwrap();
+        });
+        writer.join().unwrap();
+
+        assert_eq!(std::fs::read(&target).unwrap(), replacement_bytes);
+        assert!(matches!(result, Err(SnapshotPayloadError::AcquisitionFailed)),
+            "replacement of the opened file must fail closed");
+    }
+
 
     #[test]
     fn captures_regular_file_and_empty_file() {
