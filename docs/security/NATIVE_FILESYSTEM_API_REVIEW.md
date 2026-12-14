@@ -328,3 +328,22 @@ Both PRs remain open/draft/non-mergeable. This is a scoped source review, not in
 - Next task: create a separate reconciliation candidate based on the current #64 tree, port the bounded exact-read helper and its regression tests from #62 into the #64 Linux adapter while preserving RESOLVE_NO_XDEV, inspect the full resulting Linux adapter and test diff, then run exact-head Rust Core Tests and Contract Validation. Keep source branches unchanged until the candidate is reviewed and green.
 - PR #62/#63/#64 remain open/draft/non-mergeable. No rebase, retarget, merge, force-update, close or branch deletion was performed. Independent Linux/Windows native review and privileged bind-mount/distinct-filesystem tests remain acceptance gates.
 - All branches reviewed: NO. This pass refreshes evidence for these three branches only; the remaining live branch heads still need exact-SHA review and disposition.
+
+## PR #205 — exact bounded Linux reads retained with NO_XDEV — 2026-12-14
+
+### Source review
+- Reviewed PR #205's complete one-file diff at source head 0540f428f14122c6207690df2b8a0475a77aa6a4. The change ports the existing PR #62 read_bounded_exact<R: Read> helper and its deterministic short-read, exact-read and over-limit Cursor tests into the current PR #64 Linux adapter tree.
+- The adapter now delegates its bounded read to the helper. The helper rejects expected lengths above the limit, reads at most limit + 1 bytes, rejects over-limit results, and fails closed unless the byte count exactly matches the opened-handle metadata length.
+- The existing ResolveFlags::BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV call remains unchanged. The current PR #64 Windows x64 ABI source is inherited from the base branch; this PR changes only the Linux adapter file.
+- No new defect was confirmed in this narrow port. This is a scoped review of the added helper and test coverage, not a review of all inherited Linux/Windows behavior or independent native security approval.
+
+### Exact-head validation
+- Contract Validation run 49287022296 completed SUCCESS.
+- Rust Core Tests run 49287022422: Ubuntu and Windows jobs completed SUCCESS; macOS job was still QUEUED at the latest inspection. The full Rust matrix is therefore INCOMPLETE; do not call the run green until macOS succeeds.
+- The tested source SHA is 0540f428f14122c6207690df2b8a0475a77aa6a4. No TypeScript workflow is expected for this Rust-only source change.
+
+### Remaining acceptance gates
+- Complete the macOS Rust job and inspect the final workflow result.
+- Run privileged Linux bind-mount and distinct-filesystem mount-boundary fixtures; the inherited PR #63 fixture may skip when mount privileges are unavailable.
+- Obtain independent Linux/Windows native security review and finish the complete stack audit before merging or changing the base PRs.
+- PR #205 remains draft/open. No source branches #62/#63/#64 were modified by this candidate; no merge, rebase, close or deletion was performed.
