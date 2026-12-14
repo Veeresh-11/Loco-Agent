@@ -14239,3 +14239,27 @@ Commits for the provenance implementation and fixture alignment:
 2. Run exact-head Rust Core Tests, Contract Validation and TypeScript CI; record every job and tested SHA.
 3. Re-review final source head and obtain independent protocol/security review.
 4. Continue the next open Coding Review item in the existing ordered branch backlog. **All branches reviewed remains NO.**
+
+## PR #204 exact-head CI retry and branch census — 2026-12-14
+
+### CI retry executed
+
+- Current PR #204 head remains `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`; base `integration/v21-approval-snapshot-freshness`; PR remains draft/open and GitHub reports mergeable.
+- Contract Validation run `49243500282`: SUCCESS.
+- Rust Core Tests run `49243500335`: the first attempt had eight successful matrix jobs and one cancelled macOS 26 arm64 job (`151495764432`). The cancelled job was explicitly re-run using the GitHub job retry action; the retry request succeeded.
+- After retry request, the run returned to `queued`. **The ninth job is not yet confirmed successful**; do not mark the matrix green. Poll run `49243500335` and verify macOS 26 arm64 reaches `completed/success`.
+- Earlier provenance-free fixtures caused run `49243086413` to fail; the current head includes the fixture correction and Contract Validation is green. No security provenance check was relaxed.
+- Existing scoped reviews #6326563671, #6326638645, #6326724069, #6326769490 and #6326945704 remain comments, not independent security approval. The latest review's remaining gates are independent review and persisted mixed-version/legacy-v1 challenge expiry/revocation policy.
+
+### Branch inventory reconciliation
+
+- Re-fetched all branch pages using returned cursors: page sizes 100 + 100 + 6; 206 refs and 206 unique names; terminal cursor `MjA2`.
+- Compared each unique live branch name against the existing Coding Review register text: 0 names not found by literal-name check. All live branch names have a matching literal entry in the tracker.
+- **All branches reviewed: NO.** A matching register entry means inventoried only; it does not establish current-head source review, exact-head CI, inherited finding closure, ancestry/resolved-tree proof or independent security approval.
+
+### Next task
+
+1. Poll Rust Core Tests run `49243500335` until the retried macOS 26 arm64 job has a terminal result; if it fails, inspect logs and fix the underlying issue without weakening the platform/provenance checks.
+2. Once all nine jobs pass, refresh PR #204 at its exact current head and record a final scoped review; keep it draft until independent review and mixed-version/legacy challenge revocation policy are accepted.
+3. Continue PR #202 cleanup status-error/kill correction and its deterministic regression; its current finding remains open.
+4. Continue the ordered Coding Review backlog. **All branches reviewed: NO.**
