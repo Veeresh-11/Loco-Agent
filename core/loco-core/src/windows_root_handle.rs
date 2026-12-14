@@ -523,8 +523,9 @@ impl crate::snapshot_payload::WorkspaceSnapshotAdapter for WindowsWorkspaceSnaps
         &self,
         request: &crate::snapshot_payload::SnapshotCaptureRequest,
     ) -> Result<crate::snapshot_payload::CapturedWorkspaceSnapshot, crate::snapshot_payload::SnapshotPayloadError> {
-        crate::snapshot_payload::capture_snapshot_with_start_time(
+        crate::snapshot_payload::capture_snapshot_with_start_time_and_domain(
             crate::approval_clock::process_monotonic_now,
+            crate::snapshot_identity::SnapshotIdentityDomain::Windows,
             || {
             use crate::snapshot_payload::{build_snapshot_contract, SnapshotPayloadError, MAX_SNAPSHOT_BYTES};
             
