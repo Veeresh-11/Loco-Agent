@@ -226,3 +226,23 @@ No new direct source defect was confirmed in this scoped current-head review. Hi
 
 ### Disposition
 Scoped source review refreshed; no new direct defect confirmed. Exact-head Contract Validation passed, Rust Core Tests partially passed with macOS cancelled. PR #54 remains draft/open and the adapter remains unavailable for security-sensitive production capture. Do not merge, rebase, retarget or close pending the listed gates.
+
+
+## Current-head review refresh — PR #54 macOS snapshot adapter — 2026-12-15
+
+### Exact source and CI
+- Re-fetched PR #54 at head `51674c5d030c490049be131a67ba385f3d63b855`. Compared with prior head `0332d509533451dcb674ed4910973e6d51fc5735`, the only new commit changes this document (+24 lines); macOS source blob remains `305a89b74916627dcb98a9584a9b14f5a457cb44`.
+- Re-reviewed the current 326-line adapter: whole selected-root path is resolved in one `openat` from `/` with Darwin `O_RESOLVE_BENEATH | O_NOFOLLOW_ANY | O_DIRECTORY`; root `..` capability probe fails closed on `ENOTCAPABLE`; whole requested relative file path is opened in one constrained root-relative `openat`; no intermediate directory descriptor is retained.
+- Capture rejects non-regular files, final-file device mismatch and hard links; reads at most request/global limit + 1; enforces exact byte length and before/after device/inode/size/link/mtime/ctime equality; then builds the shared digest/contract. The test hook is private and production calls use a no-op.
+- Exact current-head Rust Core Tests **48722304171: SUCCESS**, all Ubuntu/macOS/Windows jobs; Contract Validation **48722303067: SUCCESS**. These are exact PR-head runs for `51674c5...`.
+
+### Residual review findings / limits
+- The rename-out tests invoke the hook immediately before the single constrained `openat`; they prove fail-closed behavior when the selected path/component has already moved and that the implementation retains no intermediate descriptor. They do not independently exercise a replacement directory being installed at the original path or every concurrent kernel path-resolution interleaving.
+- Final-file `st_dev == root_device` is not a proof that no intermediate mount/firmlink was traversed, particularly for same-device mount semantics. Add adversarial APFS mount/firmlink evidence or explicitly narrow the supported root/filesystem policy. Metadata equality remains best-effort, not atomic snapshot proof.
+- Raw Darwin `O_RESOLVE_BENEATH` / `O_NOFOLLOW_ANY` values and semantics require an explicit minimum macOS SDK/runtime support matrix. Current CI proves the hosted macOS runner only.
+- The adapter still emits legacy free-form `dev:ino:captured_len` identity and uses generic `CapturedWorkspaceSnapshot`; typed snapshot identity v2/provenance and approval binding (#204) are not integrated. Host path selection/resolution and extension activation are separate gates.
+- Current live parent PR #53 head is `867ace9da8466cf4f95440970b0d0fe0efd5679c`; compare #54 is **28 ahead / 63 behind**, diverged at `4f5fa29eb301acaf6c982a80723d785c964ffd52`. GitHub currently reports PR #54 mergeable=true, but this diverged compare and stale base metadata require Git-enabled ordered-parent/resolved-tree review.
+- The PR #54 Windows source blob is `c7e4d69d09286e49c5f1af8002141029cc9ba0be`, different from current PR #53 Windows source blob `8f2036c0ced772d4748ea3ab7869d301dd8364d5`. PR #54 therefore does not carry the current #53 Windows implementation; preserve and reconcile those source changes before any integration.
+- Formal review submissions and inline review threads: **0**. Independent macOS-native review absent.
+
+**Disposition:** Current source and exact-head CI reviewed; no new direct defect confirmed. Keep PR #54 draft/open and macOS capture unavailable for security-sensitive use pending mount/firmlink policy, minimum OS support, typed identity integration, independent macOS-native review and resolved-tree ancestry.
