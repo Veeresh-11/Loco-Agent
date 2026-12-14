@@ -289,3 +289,21 @@ Reviewed current branch head `05ef674b88cb0440a95cf63f4e896e41f4cefe56`. The lat
 - Residual security gates remain: independent Windows SDK/FFI review; `NtCreateFile` desired/share/create-option semantics; `IO_STATUS_BLOCK`/NTSTATUS handling; `OBJ_DONT_REPARSE` runtime/support scope; handle ownership/lifetime and SDK compatibility; Windows filesystem/mount admission; and inherited macOS F-10 same-volume retained-intermediate-descriptor rename-out confinement. Windows support remains x86_64 only; x86/ARM64 are unsupported.
 - **Disposition:** scoped current-head ABI-gate review refreshed; no new defect confirmed in the unique ABI hunk. Keep PR #64 open/draft and unaccepted pending exact-head CI, independent Windows-native SDK/FFI approval and Git-enabled parent/resolved-tree reconciliation. No source, PR state, base or branch history was changed.
 
+
+
+## PR #63/#64 native filesystem review follow-up — 2026-12-14
+
+### PR #63 Linux mount-boundary source review
+- Re-read the complete four-file PR diff and current Linux adapter source at head `271607e1a81d18bd60b6991e701bdb269fdba790`.
+- The descendant file acquisition includes `RESOLVE_NO_XDEV` with `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`; workspace-root acquisition intentionally omits `NO_XDEV`. This implements a strict policy rejecting all descendant mount crossings, including same-filesystem bind mounts, with no path fallback.
+- The bind-mount fixture is conditional: `EPERM/EACCES` causes an early return, so a green unprivileged CI result alone does not prove the mount was created or the resolver rejected it. There is no real distinct-filesystem fixture in this PR. Require privileged Linux VM execution of both bind-mount and distinct-filesystem cases before native mount-boundary acceptance.
+- Source comparison with current PR #62 confirms that #63's Linux source does not include #62's reader-level `read_bounded_exact<R: Read>` helper/Cursor tests. The final combined source must preserve those tests along with `RESOLVE_NO_XDEV`; do not infer that the stacked branch has both merely from the PR descriptions.
+- Current-head Rust Core Tests and Contract Validation lookups returned no workflow runs at #63 head; exact-head CI is **UNVERIFIED**. Formal review submissions: 0. No new fix is committed in this pass.
+
+### PR #64 Windows x64 ABI source review
+- Re-read the unique Rust source hunk at current head `6968e3cebe25671d87ce9650f339c92d327ba68` from the PR metadata. It restricts the manually declared Windows native FFI implementation to x86_64 and includes compile-time size/alignment/offset assertions for its native structures.
+- The assertions are a useful architecture guard but do not by themselves verify all `NtCreateFile` parameter semantics, `IO_STATUS_BLOCK`/NTSTATUS handling, runtime `OBJ_DONT_REPARSE` behavior, handle ownership/lifetime, or all SDK variants. Windows x86/ARM64 remain unsupported by this implementation.
+- Current-head Rust Core Tests and Contract Validation lookups returned no workflow runs; exact-head CI is **UNVERIFIED**. Formal review submissions: 0; inline review threads: 0. Independent Windows SDK/FFI review remains required.
+
+### Disposition
+Both PRs remain open/draft/non-mergeable. This is a scoped source review, not independent approval. The Linux privileged mount tests, exact-head CI, Windows runtime/API contract review, and Git-enabled stack reconciliation remain acceptance blockers. No refs or code were changed.
