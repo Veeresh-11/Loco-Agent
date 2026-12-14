@@ -11845,11 +11845,11 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 
 ### Current live branch inventory
 - Re-paginated the repository branch search through its terminal cursor: **100 + 100 + 7 = 207 branch records; 207 unique names**.
-- The previous register snapshot states 203 branches (2026-12-09) and later historical entries state 205 (2026-12-12); neither is current. This entry advances the live census to 207 and adds the two newly observed names to the existing Coding Review table:
-  - `integration/linux-exact-read-with-no-xdev` — PR #205, head `26de15fd56798be30b7d81477ca2d6fe43e832cf`.
-  - `security/typed-snapshot-identity-v2` — PR #204, head `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`.
-- **All branches reviewed: NO.** Enumeration is not a code review. A fresh exact-head source review, unique-commit/ordered-parent/resolved-tree reconciliation, review-thread/CI check and disposition are still required for the full 207 branches. The tracker contains historical register snapshots and some repeated records; do not infer current unique reviewed-row coverage from historical table-row counts.
-- PR census is not represented as complete by this branch-name pagination; open PR searches return capped pages. A separate all-page PR/branch ancestry and reachability audit remains necessary before cleanup.
+- The previous register snapshots recorded 203 (2026-12-09) and 205 (2026-12-12). The live inventory has since grown to 207.
+- Added the two newly observed branch rows to this section: `integration/linux-exact-read-with-no-xdev` (PR #205) and `security/typed-snapshot-identity-v2` (PR #204).
+- **Active register reconciliation is still incomplete.** Read-back found only 49 distinct branch rows in the current active table section, with 158 live names not yet represented there. Historical copies of the register elsewhere in this file are preserved evidence and do not count as current rows. The full 207-name inventory must be regenerated and reconciled row-by-row before branch review coverage can be assessed.
+- **All branches reviewed: NO.** Enumeration is not a code review. Each branch needs exact current-head source/unique-diff review, ordered-parent and resolved-tree comparison, PR/review-thread inspection, exact-head CI verification where applicable, and a recorded disposition. Any branch that advances after review returns to pending.
+- Open PR search is also paginated/capped and has not yet been fully reconciled against every branch. A separate all-page PR/branch ancestry and reachability audit is still required before cleanup.
 
 ### PR #102 — current-head code review
 - Reviewed live branch `investigate/macos-fcntl-nofirmlink`, PR #102, head `32717a4d68f6e4ec19c7d57bf5eaa35d50744927`; paths reviewed: `.github/workflows/rust-core-tests.yml`, `scripts/macos-fcntl-sandbox-probe.c`, `scripts/macos-firmlink-record-probe.c`, and `docs/security/MACOS_SNAPSHOT_ADAPTER.md`.
