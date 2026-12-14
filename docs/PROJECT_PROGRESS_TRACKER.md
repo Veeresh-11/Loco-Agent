@@ -14961,3 +14961,39 @@ No PRs were merged or closed; no branches were deleted, rebased or force-updated
 6. Keep #201/#202/#204/#205 open/draft as applicable; defer final secondary audit, PR cleanup, branch closure/deletion and main consolidation until implementation, exact-head validation and independent security gates pass.
 
 No PRs were merged or closed, no branches were deleted/rebased/retargeted, and no production authority or privileged operation was enabled.
+
+
+## Continuation execution — PR #202 ancestry verification and PR #204 current-head security review — 2026-12-14
+
+### PR #202 — exact-head CI and ordered-parent audit
+- Rechecked live PR #202: open/draft/non-mergeable, head `971b1cd0224ccb5608133f83a9fdf358b7041058`, base SHA `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`.
+- Rechecked exact-head Actions events for `pull_request` and `push`, plus combined commit status: **zero workflow runs and zero status contexts**. Rust Core Tests, Contract Validation and TypeScript CI remain **UNVERIFIED**. No workflow-dispatch action is exposed by the connected GitHub integration; no CI was started and no historical run was reused.
+- Retrieved the complete paginated PR #202 commit list: **37 commits**. Git commit objects show a linear single-parent chain rooted at merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`; the last source/test commit is `0e4ca151981b62a19423ae4b6351e6f84dbde742`, and docs-inclusive head `971b1cd...` is its direct child. No merge commits or alternate parents were present in this PR's 37-commit list.
+- Compared PR #201 live head `913035a3fcfef12f9b78acb1ff7f317c6af8bf1d` to #202: **37 ahead / 8 behind**, diverged, merge base `c7bdaaaf...`. This establishes #202 is a linear feature chain from the common base but does not include the eight commits on #201's current line. A resolved combined tree still has not been constructed or tested; do not rebase, merge, retarget or force-update either branch based on compare counts alone.
+- PR #202 remains open/draft/non-mergeable. No PR #202 source defect was confirmed in the prior scoped three-file review. The caller-level VS Code integration gap remains: extension activation does not instantiate the sidecar client; cancellation bridging, selected-workspace admission, re-registration and end-to-end no-replay remain unimplemented/unverified.
+
+### PR #204 — typed snapshot identity and digest v2 current-head review
+- Re-fetched PR #204 current head `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`, branch `security/typed-snapshot-identity-v2`, base `integration/v21-approval-snapshot-freshness` at `aedf20b9783079b511929dd4a2ede7c175fb854c`; open/draft, GitHub reports mergeable=true.
+- Reviewed all 11 changed paths, including identity parser, captured-snapshot provenance, v2 canonical digest, approval challenge serialization/version checks, SQLite schema migration/issue/consume paths, all three native adapter emitters, tests and `docs/security/APPROVAL_SNAPSHOT_BINDING_V2.md`.
+- Confirmed v2 digest requires a provenance-bearing captured snapshot, parses the closed Linux/macOS/Windows identity envelope, checks parsed domain against the independent private capture provenance, and includes domain + identity format version + opaque identity in the digest. Native adapters supply fixed platform domains; platform-gated capture tests assert the emitted domain and format version. The legacy v1 digest helper/vector remains separate.
+- Confirmed approval challenges serialize `snapshot_digest_version`; new issue rows store version 2; SQLite migration tags pre-existing rows version 1; consume reconstructs the stored version and rejects unsupported versions before digest acceptance. The existing process-epoch rotation also invalidates outstanding challenges across process restart.
+- Current-head exact PR workflow runs for `690e0ab...`: Contract Validation run **49243500282 SUCCESS**; Rust Core Tests run **49243500335 SUCCESS**, all nine jobs passed (Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15 arm64/Intel and macOS 26 arm64/Intel). These results are tied to the exact head returned by the workflow lookup.
+- Scoped review did not confirm a new blocking defect in the reviewed 11-file diff. Residual acceptance gates remain explicit: the existing `fileIdentity` wire slot is still a legacy string rather than a strongly typed serde field; mixed-version protocol compatibility and operational expiry/revocation policy for persisted v1 challenge rows need release-level review; independent security approval is absent.
+- PR #204 review submissions retrieved for this pass are repository-owner COMMENTs only; no inline review threads or independent approval were present. Do not treat CI success or self-review as security approval.
+- Compared current PR #201 head `913035a...` to PR #204 head `690e0ab...`: **41 ahead / 1 behind**, diverged, merge base `aedf20b9783079b511929dd4a2ede7c175fb854c`. PR #204 is based on the earlier #201 commit and does not contain the latest #201 docs-only head. The resolved merged tree is not verified; keep #204 draft/open pending Git-enabled resolved-tree review and independent security approval.
+
+### Branch inventory and existing Coding Review register
+- Refreshed complete branch pagination: **207 live branch names** (100 + 100 + 7), **207 unique names**, terminal cursor reached, no duplicate names.
+- Updated the existing Coding Review record for `test/v21-lifecycle-recovery-acceptance` with current head `971b1cd...` and disposition: scoped review complete; exact-head CI unverified; ancestry/resolved-tree reconciliation blocked; independent security approval outstanding.
+- Added/updated the existing Coding Review record for `security/typed-snapshot-identity-v2` at exact head `690e0ab...`: 11-path scoped review complete; exact-head Rust and Contract CI passed; no new blocking finding confirmed; mixed-version/release policy, independent review and resolved-tree reconciliation remain pending.
+- This is not an all-branch review. The 207-name census confirms current inventory only; it does not establish that all 207 branch heads have been reviewed. **All branches reviewed: NO.** Every branch not individually reviewed at its current head SHA remains pending in the repository-wide Coding Review backlog. The PR search result cap is not a complete open-PR count.
+
+### Next execution order
+1. Obtain a Git-enabled checkout and construct/review the combined #201/#202 tree from the verified common base, preserving all 37 #202 commits and the eight #201-only commits; inspect the resolved files and tests before changing any remote ref.
+2. Reconcile PR #204's typed identity/digest-v2 changes onto the chosen resolved tree only after the #201/#202 tree is proven; retain exact-head CI evidence only for unchanged SHAs/blobs and run fresh CI on any new candidate.
+3. Close the remaining protocol compatibility and persisted-v1 expiry/revocation policy decisions; obtain independent security review of the final approval path.
+4. Plan the VS Code caller integration as a separate gated task after packaged sidecar artifact verification/trust is accepted.
+5. Continue current-head Coding Review branch-by-branch; keep **All branches reviewed: NO** until every live branch has an evidence-backed source review and disposition.
+6. Defer final secondary audit, PR cleanup, branch deletion and main consolidation until the implementation queue and independent security gates are complete.
+
+No PRs were merged or closed, no branches were deleted/rebased/retargeted, and no privileged or production authority was enabled.
