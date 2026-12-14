@@ -130,3 +130,15 @@ The source conclusion is unchanged: the helper enforces the 10 MiB byte ceiling,
 - The tested tree includes the builder-level `MAX_SNAPSHOT_BYTES + 1` regression. The direct test confirms the builder returns `LimitExceeded` for an oversized already-allocated slice; it does not prove bounded upstream acquisition/allocation.
 - PR #28 remains open/draft, compare 6 ahead / 0 behind live PR #27, GitHub mergeable=true. No independent review submissions or inline threads exist.
 - Caller-supplied workspace/path/file identity, trusted identity provenance, native acquisition, atomicity and authorization remain outside this builder. No privileged operation is enabled.
+
+
+## Current-head review refresh — PR #28 snapshot contract builder — 2026-12-15
+
+- Re-fetched PR #28 at exact head `2f8e10a5eb39f5150f1f3b61a75d1029eb37d2d6`; the unique PR delta remains `core/loco-core/src/snapshot_payload.rs` plus this design/review document. The builder source/test behavior is unchanged from the reconciled source tree `53b0ac3e2666cd6a71c89f53f3c6b0c885fcb8f8`.
+- Re-reviewed the builder implementation and tests: it rejects an already allocated byte slice larger than `MAX_SNAPSHOT_BYTES` before hashing; derives SHA-256 and byte length from the supplied bytes; fixes the file kind to regular file; constructs the contract; and invokes `WorkspaceSnapshot::validate_contract()`. Tests cover valid construction, invalid/empty identity and path, and direct `MAX_SNAPSHOT_BYTES + 1` rejection.
+- No new direct defect was confirmed in this scoped builder. The limit check does not bound upstream allocation, and the function does not acquire bytes, authenticate caller-supplied workspace/path/file identity, prove OS-handle provenance, ensure atomic filesystem capture, prevent mutation, or authorize access.
+- Exact-head Rust Core Tests run **47783271239: SUCCESS** and Contract Validation run **47783271280: SUCCESS** for `2f8e10a...`. The parent PR #27 current head `9e01a987b8677ba7904fff9900a43b84d1a49a8c` has Contract Validation run **47669971417: SUCCESS** and Rust Core Tests run **47669971532: SUCCESS**.
+- PR #28 remains open/draft; GitHub reports `mergeable=true`. Its declared base SHA is the live PR #27 head; compare is **7 ahead / 0 behind**. This metadata does not replace independent review or resolved-tree inspection. No independent review submission or inline review thread was recorded.
+- The builder remains a metadata constructor over supplied bytes only. Trusted identity provenance and secure native acquisition belong to the adapter/authority layers and remain separate acceptance gates.
+
+**Disposition:** Scoped current-head builder review and exact-head CI are complete; no new direct defect was confirmed. Keep PR #28 draft/open pending independent security review and final stack/resolved-tree acceptance. No privileged filesystem capability is enabled.
