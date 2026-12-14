@@ -13559,3 +13559,40 @@ No PRs were merged/closed; no branches were deleted or rewritten. This pass did 
 2. Obtain exact-head Rust Core Tests and Contract Validation for #64's current SHA, or explicitly determine the required workflow trigger/path coverage.
 3. Continue the existing coding-review queue with the next pending exact-current-head branch only after the #64 parent-chain ambiguity is resolved. Maintain the full branch backlog and do not claim all branches reviewed.
 4. Keep the secondary all-PR/all-branch audit after implementation/review completion; only then close superseded PRs or delete branches whose unique commits are demonstrably preserved or rejected with a recorded reason.
+
+
+## Coding review continuation — PR #125 snapshot identity-domain and digest provenance review — 2026-12-14
+
+### Current task executed: inspect identity-domain/version implementation gap
+
+- Followed the immediately preceding next-task instruction: snapshot file-identity domain/version and canonical digest provenance.
+- Re-fetched PR #125 `security/snapshot-bound-approval-store-v1` at current head `1c67f09a41a8522f2a05d2758ec53f3b8a3f4c12`; reviewed all 8 changed-file patches, current PR metadata, exact-head workflow runs/status, formal reviews, inline threads and base/main comparisons.
+- Confirmed `WorkspaceSnapshot` still represents identity as `Option<String>`; contract validation checks only non-empty. No platform/adapter namespace or identity-format version is represented.
+- Confirmed canonical snapshot digest v1 includes the opaque identity string but has no separate identity-domain/version fields. The encoder is public and accepts bare `WorkspaceSnapshot`, without enforcing payload/provenance validation.
+- Cross-checked current PR #201 platform adapters: Linux and macOS both emit `dev:<device>:ino:<inode>:captured_len:<length>`; Windows internally uses a 64-bit volume serial + 128-bit FileIdInfo file ID, but the cross-platform snapshot contract still does not bind a typed domain/version.
+- PR #125's `CapturedWorkspaceSnapshot::new` retains completion-time monotonic stamping. PR #201 uses the pre-acquisition wrapper in all three adapters, but the fallback constructor remains available within the crate.
+- Exact-head Rust/Contract/other workflow lookups for #125 SHA `1c67f09a41a8522f2a05d2758ec53f3b8a3f4c12` returned no runs; combined status has no contexts. **Exact-head CI UNVERIFIED.**
+- Formal reviews: one author-associated COMMENTED review; inline threads: 0. No independent security approval.
+- Ancestry: #125 vs declared design base diverged 26 ahead / 1 behind (merge base `c990d4e086f0572a7d168ed9627875903aabda27`); vs main diverged 311 ahead / 146 behind (merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`). PR remains open/draft/non-mergeable. REST counters do not prove ordered ancestry or resolved-tree uniqueness.
+- Updated the actual linked security document `docs/security/APPROVAL_SNAPSHOT_BINDING_V1.md` on PR #125 branch in commit `100522f8ff538cb9fe605dc31f57383b2b28e530`. It records confirmed source facts, exact-head evidence, acceptance requirements and disposition.
+- Existing scoped formal review on PR #125 already records these blockers. No additional review submission was created. **Disposition:** implementation gap confirmed; keep #125 open/draft. Do not merge, rebase or close it.
+
+### Required implementation criteria / next task
+
+1. Add a closed typed identity domain and identity-format version to `WorkspaceSnapshot`; validate allowed values and adapter/domain consistency.
+2. Bind both fields into a new explicitly versioned canonical snapshot encoding/digest; preserve existing v1 test vectors and migration behavior.
+3. Add same-text cross-platform collision vectors, identity version bump vectors, unknown/missing domain rejection, adapter mismatch and serialization/store regression tests.
+4. Restrict canonical digest APIs to validated captured snapshots or make bare-metadata encoders private.
+5. Remove/restrict completion-time snapshot construction; make pre-acquisition capture provenance mandatory.
+6. Reconcile #125/#201 ancestry before choosing the implementation base; do not blindly stack or cherry-pick across divergent histories. Exact-head Rust Core Tests, Contract Validation and applicable platform CI are required after code changes.
+
+### Fresh full branch inventory and review coverage
+
+- Completed a new all-branch pagination using the GitHub branch search cursor to terminal cursor: page sizes **100 + 100 + 5**, terminal cursor `MjA1`, **205 branch refs / 205 unique names** observed in this census.
+- **All branches reviewed: NO.** The 205 refs are inventoried only. Exact-current-head source review, complete unique-diff review, inherited finding disposition, applicable exact-head CI, no-PR branch review, ancestry/resolved-tree reconciliation and independent security/platform review remain incomplete across the repository.
+- Do not count a branch as reviewed merely because it is listed, has an old review note, or has a PR. A review applies only to the exact SHA and scope recorded.
+- No PR merged/closed; no branch deleted, rebased, force-updated or retargeted. No workspace writes, patch execution, backup restore or command execution.
+
+### Next coding-review task
+
+Implement the typed snapshot identity domain/version and validated digest-provenance API on a deliberately reconciled branch based on the live #201 integration stack (or a newly scoped branch after Git-enabled ancestry review). First establish the intended base/unique commits and resolved tree for #125, #201 and their parents. Then implement the contract, native adapter construction, digest versioning, migration/compatibility and adversarial vectors together. Update the linked design and tracker in the same PR; obtain exact-head CI and independent security review before integration. Keep the secondary full PR/branch audit after all implementation work.
