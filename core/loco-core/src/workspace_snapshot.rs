@@ -169,6 +169,24 @@ mod tests {
         assert!(!original.same_binding(&changed));
     }
 
+
+    #[test]
+    fn typed_identity_envelope_round_trips_in_legacy_file_identity_wire_slot() {
+        let identity = crate::snapshot_identity::SnapshotFileIdentity::new(
+            crate::snapshot_identity::SnapshotIdentityDomain::MacOs,
+            "dev:7:ino:11",
+        ).unwrap();
+        let mut value = snapshot();
+        value.file_identity = Some(identity.encode());
+        let json = serde_json::to_value(&value).unwrap();
+        assert_eq!(json["fileIdentity"], identity.encode());
+        let decoded: WorkspaceSnapshot = serde_json::from_value(json).unwrap();
+        assert_eq!(
+            crate::snapshot_identity::SnapshotFileIdentity::parse(decoded.file_identity.as_deref().unwrap()),
+            Ok(identity),
+        );
+    }
+
     #[test]
     fn contract_serializes_camel_case_fields() {
         let value = serde_json::to_value(snapshot()).unwrap();
