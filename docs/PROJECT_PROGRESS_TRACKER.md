@@ -14214,3 +14214,28 @@ Commits for the provenance implementation and fixture alignment:
 - **All branches reviewed: NO.** This means all names are inventoried, not all 206 heads have been individually reviewed. Each row still needs current-SHA source/diff review, inherited-finding disposition, applicable exact-head CI, ancestry/resolved-tree assessment and independent review where required.
 - PR #204 follow-up COMMENT review `6326945704` is now recorded in its existing Coding Review row. Contract Validation passed; eight of nine Rust matrix jobs passed and macOS 26 arm64 remains queued. PR #204 remains draft/open.
 - PR #202 follow-up COMMENT review `6326882997` and its cleanup error-path finding are recorded in its existing Coding Review row and security design document. PR #202 remains draft/open and non-mergeable.
+
+## Coding Review continuation — PR #202 cleanup error-path re-review — 2026-12-14
+
+- Refreshed PR #202 (`test/v21-lifecycle-recovery-acceptance`) from GitHub. Current docs-inclusive head at the time of update: `4cead2c9e1ece1c385a14993cf61ab2886488416`. PR remains open/draft and GitHub reports non-mergeable.
+- Re-inspected `core/loco-core/tests/sidecar_stdio.rs`, `src/__tests__/rustSidecarClient.test.ts`, and `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`.
+- Confirmed the real Rust process-A/process-B regression: the old process-local workspace handle is rejected by process B, a fresh handle permits capture, and process shutdown is exercised. The normal cleanup path uses a separate bounded kill/reap poll; TypeScript tests cover bounded restart budget, refusal to spawn while prior child termination is unconfirmed, and re-registration after restart.
+- **Finding remains open:** `kill_and_reap_bounded` returns immediately if its initial `child.try_wait()` reports an error, before attempting `child.kill()`. `ManagedSidecar::drop` calls this helper after an outer status-inspection error, so repeated `try_wait()` errors can prevent any kill attempt and leave the sidecar running. Required correction: preserve the initial status error, attempt kill despite it, perform bounded best-effort reaping, report both errors and add an injected regression for this branch. Do not add unbounded `wait()`.
+- Submitted scoped COMMENT review **#6327560775** on PR #202. It requests correction; it is not independent approval.
+- Exact-head Rust Core Tests / Contract Validation / TypeScript CI remain **UNVERIFIED**: workflow lookup returned no PR runs for previously recorded code/test SHA `a0ea42d9b9836decc8d876c4818bcbe045485fe6` or the current head at the time of lookup. No local compile/test was run. Historical green checks on older SHAs are not reusable.
+- Compare with live parent `integration/v21-approval-snapshot-freshness`: **24 ahead / 7 behind**, merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`; GitHub reports non-mergeable. REST counts are not proof of ordered-parent ancestry or resolved-tree equivalence. No rebase, retarget or merge.
+- Independent protocol/security review, caller-level cancellation/no-replay and old-challenge acceptance, and Git-enabled ancestry/resolved-tree audit remain outstanding.
+
+### Branch census / Coding Review register
+
+- Current branch search pagination is internally inconsistent in this session: the first call returned 100 branch names with cursor `MTAw`; the next call returned 6 names with cursor `MjAw`; the preceding tracker baseline records 206 (100 + 100 + 6) and terminal cursor `MjA2`. The 106 returned names are therefore not a complete fresh census and are not used to overwrite the 206-name baseline.
+- The tracker's latest full reconciliation records 206 unique branch names represented in the Coding Review register, 0 missing and 0 stale against that prior full snapshot. This is a historical verified baseline, not a freshly re-proven full inventory for this session.
+- **All branches reviewed: NO.** Inventory/register coverage is not exact-current-head review. Remaining branches still require current SHA source/diff review, inherited findings, applicable exact-head CI, ancestry/resolved-tree assessment and independent review where required.
+- No branches deleted; no PR merged or closed.
+
+### Next task
+
+1. Fix PR #202's initial-status-error kill path and add a deterministic injected regression proving kill is attempted after `try_wait()` fails.
+2. Run exact-head Rust Core Tests, Contract Validation and TypeScript CI; record every job and tested SHA.
+3. Re-review final source head and obtain independent protocol/security review.
+4. Continue the next open Coding Review item in the existing ordered branch backlog. **All branches reviewed remains NO.**
