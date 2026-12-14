@@ -1,5 +1,5 @@
 use serde_json::{json, Value};
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::thread::{self, JoinHandle};
@@ -29,16 +29,30 @@ fn kill_and_reap_bounded(child: &mut Child, label: &str) -> Result<ExitStatus, S
         return Err(format!("failed sending kill to {label}: {error}"));
     }
 
-    let deadline = Instant::now() + SIDECAR_CLEANUP_TIMEOUT;
+    poll_until_reaped(
+        || child.try_wait(),
+        Instant::now() + SIDECAR_CLEANUP_TIMEOUT,
+        label,
+    )
+}
+
+fn poll_until_reaped<F>(
+    mut try_wait: F,
+    deadline: Instant,
+    label: &str,
+) -> Result<ExitStatus, String>
+where
+    F: FnMut() -> io::Result<Option<ExitStatus>>,
+{
     loop {
-        match child.try_wait() {
+        match try_wait() {
             Ok(Some(status)) => return Ok(status),
             Ok(None) if Instant::now() < deadline => {
                 thread::sleep(Duration::from_millis(10));
             }
             Ok(None) => {
                 return Err(format!(
-                    "{label} was not reaped within {SIDECAR_CLEANUP_TIMEOUT:?} after kill"
+                    "{label} was not reaped before the cleanup deadline"
                 ));
             }
             Err(error) => return Err(format!("failed reaping {label} after kill: {error}")),
@@ -140,6 +154,35 @@ fn wait_for_sidecar_exit(sidecar: &mut ManagedSidecar, label: &str) {
         "{label} exited unsuccessfully; stderr: {}",
         String::from_utf8_lossy(&stderr)
     );
+}
+
+#[test]
+fn bounded_reap_reports_timeout_when_child_never_exits() {
+    let result = poll_until_reaped(
+        || Ok(None),
+        Instant::now(),
+        "synthetic sidecar",
+    );
+
+    let error = result.expect_err("a child that never exits must hit the deadline");
+    assert!(
+        error.contains("synthetic sidecar was not reaped before the cleanup deadline"),
+        "unexpected cleanup error: {error}"
+    );
+}
+
+#[test]
+fn bounded_kill_and_reap_terminates_a_live_sidecar() {
+    let (mut sidecar, stdout) = spawn_managed_sidecar();
+
+    let status = kill_and_reap_bounded(&mut sidecar.child, "test sidecar")
+        .expect("live sidecar must be killed and reaped within the cleanup deadline");
+    assert!(!status.success(), "forced termination should not be a clean shutdown");
+
+    drop(stdout);
+    if let Some(reader) = sidecar.stderr_reader.take() {
+        let _ = reader.join();
+    }
 }
 
 fn run_with_input(input: &[u8]) -> std::process::Output {
