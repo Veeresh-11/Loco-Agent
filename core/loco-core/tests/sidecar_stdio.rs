@@ -46,10 +46,10 @@ fn kill_and_reap_bounded<P: ManagedChildProcess>(
                 "failed sending kill to {label}: {kill_error}; process exited during cleanup with {status}"
             )),
             Ok(None) => Err(format!(
-                "failed sending kill to {label}: {kill_error}; process is still running"
+                "failed sending kill to {label}: {kill_error}; process is still running; initial status error: {}", initial_status_error.as_deref().unwrap_or("none")
             )),
             Err(status_error) => Err(format!(
-                "failed sending kill to {label}: {kill_error}; status recheck also failed: {status_error}"
+                "failed sending kill to {label}: {kill_error}; status recheck also failed: {status_error}; initial status error: {}", initial_status_error.as_deref().unwrap_or("none")
             )),
         };
     }
