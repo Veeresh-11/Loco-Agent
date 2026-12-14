@@ -14512,3 +14512,40 @@ Commits for the provenance implementation and fixture alignment:
 
 No merge, closure, branch deletion, force update, or privileged runtime activation was performed.
 
+## PR #202 lifecycle follow-up — old challenge rejection and caller boundary — 2026-12-14
+
+- Updated PR #202 source/test head to `0e4ca151981b62a19423ae4b6351e6f84dbde742`; the latest docs-inclusive head is `971b1cd0224ccb5608133f83a9fdf358b7041058`.
+- Extended the bounded real process-A/process-B integration test: process A issues a challenge; process B registers the same root and tries to consume A's challenge using B's valid new handle. The test requires `BINDING_CHALLENGE_EXPIRED_OR_CONSUMED`, then separately verifies A's old handle returns `WORKSPACE_NOT_FOUND` and B's fresh handle can capture.
+- Handler evidence reviewed: v2.1 creates `ApprovalStore::in_memory()` inside each sidecar process; missing challenges map to `BINDING_CHALLENGE_EXPIRED_OR_CONSUMED`. The test exercises protocol-visible process restart behavior, not persistent cross-process SQLite migration.
+- Exact-head pull_request workflow lookups for source/test and docs-inclusive heads returned no runs; combined statuses returned no contexts. Rust Core Tests, Contract Validation and TypeScript CI are **UNVERIFIED**. No local test result is claimed and historical older-head passes are not reused.
+- Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on the PR #202 branch; verified blob `979a6a2f6b98506339949e21b7dc8ad746501199`, commit `971b1cd0224ccb5608133f83a9fdf358b7041058`.
+- Posted scoped author-associated COMMENT review `6328355905` and synchronized PR #202 description with the new test, exact source/docs heads, unverified CI and remaining gates. PR #202 remains open/draft/non-mergeable; no independent reviewer is requested.
+
+### Caller-level integration boundary found
+
+- Reviewed `src/extension.ts`, `src/core/locoAgent.ts` and `src/core/rustSidecarClient.ts` on the live PR #201 integration branch head `913035a3fcfef12f9b78acb1ff7f317c6af8bf1d`.
+- VS Code activation constructs `LOCOAgent` and `SidebarChatProvider`, but does not instantiate/inject `RustSidecarClient`. `LOCOAgent` continues a separate provider/RAG/job-queue task path. The transport class has optional protocol 2.1 methods, but the VS Code activation/caller does not use them.
+- Therefore the current Rust real-process test and TypeScript fake-child tests are component-level lifecycle coverage, not end-to-end VS Code caller acceptance. CancellationToken-to-AbortSignal bridging, workspace-root admission, caller-managed re-registration after process restart, and no-replay at the extension boundary remain pending.
+- Do not wire sidecar launch into activation yet. The runtime artifact verification/trust decision and independent security review remain prerequisites; caller-level orchestration is a later gated integration task.
+
+### Stack ancestry refresh
+
+- PR #201 live head: `913035a3fcfef12f9b78acb1ff7f317c6af8bf1d`.
+- PR #202 docs-inclusive head: `971b1cd0224ccb5608133f83a9fdf358b7041058`.
+- GitHub compare #201 → #202: diverged **37 ahead / 8 behind**, merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`. This REST comparison does not prove ordered-parent, unique-commit or resolved-tree equivalence; a Git-enabled stack audit remains mandatory.
+- All available PR #202 reviews remain author-associated COMMENTs; no independent security review or inline thread is present. PR #201 also remains draft/non-mergeable with no independent reviewer requested.
+
+### Repository-wide review status
+
+- Latest branch census in this session: **206 branches / 206 unique names** across all pages. All 206 names are represented in the Coding Review register, but this is only inventory-name coverage.
+- **All branches reviewed: NO.** Each branch still requires its current head SHA, unique diff, PR association, inherited findings, applicable CI, security review and final disposition to be examined. Branch enumeration and previous PR review do not count as review of a changed current head.
+- No PRs merged or closed; no branches deleted, rebased or retargeted.
+
+### Next execution order
+
+1. Obtain exact-head Rust Core Tests, Contract Validation and TypeScript CI for PR #202 source/test head `0e4ca151...`; current workflow lookup is empty and must not be treated as green.
+2. Once runtime-verification trust gates permit a caller adapter, add real VS Code lifecycle tests for cancellation bridging, selected-root registration, fresh re-registration after restart, request no-replay and stale challenge rejection. Do not activate the sidecar earlier.
+3. Obtain independent protocol/security review of the #201/#202/#204 resolved stack, including mixed-version behavior and the legacy-v1 challenge migration/expiry/revocation policy.
+4. Run Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation; then continue the existing Coding Review backlog at refreshed exact branch heads.
+
+PR #202 remains draft/open. No privileged runtime operation or production sidecar activation was enabled.
