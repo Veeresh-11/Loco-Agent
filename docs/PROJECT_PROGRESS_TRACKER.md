@@ -14755,3 +14755,34 @@ PR #72 remains draft/open. No merge, closure, rebase, retarget, force update, br
 - The evidence-document commit advanced PR #175 from reviewed source head `8e27b53a034ff23e897b294ff888eef5a9330894` to current docs-inclusive head `553a3acb54ad9f42b403916dcb5a298f1beaf2e6`; the commit changes documentation only.
 - Updated PR #175 description to identify the reviewed source SHA, current docs head, exact-head CI status and unresolved ancestry/security gates.
 - Exact `pull_request` and `push` workflow lookups at current head `553a3ac...` returned zero runs. Exact-head CI remains **UNVERIFIED**.
+
+
+## Continuation execution — PR #175/#176 ancestry and resolved-tree reconciliation — 2026-12-14
+
+### Exact live PR heads and CI evidence
+- Re-fetched live PR metadata: #106 head `75e1cba6b4c099bd10c74a5288bdb5df3830d3ec` (base `feat/macos-bulk-firmlink-preflight`); #175 head `553a3acb54ad9f42b403916dcb5a298f1beaf2e6` (base `test/macos-firmlink-extended-bulk-evidence`); #176 head `0bcd3c7961eb44ab4c5e2d5bcbcdf69736d2e72f` (base `fix/macos-diagnostic-probe-record-bounds-v2`). All three remain open/draft; #175 and #176 report non-mergeable.
+- #106 exact-head Rust Core Tests `pull_request` run [#48341436988](https://github.com/Veeresh-11/Loco-Agent/actions/runs/48341436988) completed successfully. Retrieved job summaries show Ubuntu, Windows and macOS jobs all successful; macOS metadata inspection, nested APFS fixture preparation, core tests, sandboxed-sidecar capability check, nested APFS boundary verification and detach/cleanup succeeded. This is diagnostic/native matrix evidence only, not proof that `SF_FIRMLINK` is exposed or that issue #74 is accepted. No `push` run was returned for this SHA.
+- #175 current head `553a3ac...`: exact `pull_request` and `push` Rust Core Tests lookups returned zero runs; CI remains **UNVERIFIED**.
+- #176 current head `0bcd3c7...`: exact `pull_request` and `push` Rust Core Tests lookups returned zero runs; CI remains **UNVERIFIED**. The earlier successful run on a different code SHA is not current-head evidence.
+
+### Stack comparison and reconciliation result
+- GitHub compare #106 base branch -> #175 head: **5 ahead / 7 behind**, diverged, merge base `c3f35dae2c628ff795869f7c62f26fb38913de2f`; compare metadata lists changes to the evidence document and native C probe.
+- GitHub compare #175 current head -> #176 head: **36 ahead / 4 behind**, diverged, merge base `53d9285c7b1410431c095b786f9e1434473ef6c9`; the compared file set contains the workflow, evidence document, synthetic C fixture harness, native C probe, and TypeScript sidecar client/test changes. This confirms the refs are divergent and the PR #176 branch is not a simple fast-forward descendant of the current #175 head.
+- A true ordered-parent/unique-commit/resolved-tree audit could **not** be completed with the connected GitHub interface: its compare action returns ahead/behind, merge-base and file stats but no ordered commit list; its commit-fetch action returns commit message/diff/files but omits parent SHAs and tree SHA. A local `git ls-remote` attempt also failed because the execution environment could not resolve `github.com`. Therefore do not claim parent-chain or resolved-tree preservation from these summaries.
+- **Task status: BLOCKED — Git-enabled ancestry/resolved-tree proof unavailable in this execution environment.** Required next action: obtain a Git-enabled checkout or a GitHub API capability that exposes ordered commit parents and tree SHAs; enumerate each unique commit, inspect equivalent patches, and compare the actual resolved tree before any rebase/merge/retarget. No refs were changed.
+
+### Issue #74 evidence disposition
+- Re-read issue #74 and the live #106 evidence/probe. The hosted macOS observations still show `0x00100000` (`SF_NOUNLINK`) for known mappings rather than the documented `SF_FIRMLINK` bit; `ATTR_CMNEXT_NOFIRMLINKPATH` values remain diagnostic observations and do not prove the complete kernel traversal/race property needed for authorization.
+- The successful #106 exact-head matrix validates the diagnostic probe and nested APFS boundary workflow on its tested head; it does not satisfy issue #74's acceptance criteria. Keep the read capability unsupported/unverified for the unresolved property; do not substitute `SF_NOUNLINK`, `sunlnk`, path strings or map membership for `SF_FIRMLINK`.
+- Keep #106/#175/#176 open/draft pending stack reconciliation and independent macOS-native security review. No merge, close, rebase, retarget, force-update or branch deletion.
+
+### Live branch census and Coding Review register
+- Fresh complete branch pagination: **206 live refs / 206 unique names** (100 + 100 + 6), zero duplicate names.
+- Parsed the existing Coding Review register: **820 rows / 206 unique branch names**. Compared with live refs: **0 missing names / 0 stale names**. This is name coverage only; it does not prove SHA freshness or current-head source review.
+- **All branches reviewed: NO.** Exact-current-head source review, inherited-finding disposition, exact-head CI, no-PR branch disposition, ordered ancestry/resolved-tree proof and independent reviews remain incomplete across the repository.
+
+### Next execution queue
+1. Obtain Git-enabled checkout/API parent-tree data and complete the #106 -> #175 -> #176 unique-commit and resolved-tree reconciliation; do not change refs before proof.
+2. Resolve issue #74 only with documented Apple-native behavior and an OS-provided fixture or deterministic signal; maintain fail-closed/unsupported status otherwise.
+3. Obtain exact-current-head Rust Core Tests and relevant TypeScript/Contract Validation for #175 and #176; inspect macOS strict-clang, synthetic fixture, native probe and APFS cleanup logs.
+4. Continue the existing Coding Review register at refreshed live branch heads; preserve **All branches reviewed: NO** until each head has evidence-backed review and disposition.
