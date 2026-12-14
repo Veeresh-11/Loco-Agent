@@ -114,3 +114,24 @@ The current PR head is `8316e41f89b07179c8a81887a3d1a232dae4a8eb`. Exact-head Ru
 The requested negative test for relabelling one *supported* domain to another cannot honestly be asserted against the current API. The v2 digest parses the domain from the `file_identity` envelope and includes it in the digest, but it does not independently receive or attest the native adapter's platform domain. A captured snapshot cannot be constructed or mutated by external callers through the public API, and each native adapter currently hardcodes its own enum variant; nevertheless, inside the crate a forged contract with a different supported domain can be wrapped as a captured snapshot and the digest has no second trusted domain value against which to compare it.
 
 This is a residual trust-boundary/design limitation, not a completed mismatch-rejection test. Before approval, either bind the expected platform domain to a separate private capture-provenance field set only by the native adapter and compare it during v2 digest validation, or explicitly narrow the threat model and obtain independent security approval for that boundary. Do not describe supported-domain relabelling as rejected until one of those changes is implemented and tested.
+
+
+## Independent native capture-domain provenance — 2026-12-14
+
+The previous implementation derived the digest domain only by parsing the legacy `fileIdentity` envelope. The captured value now also retains a private `identity_domain_provenance` field, set by the native adapter capture wrapper from a separate platform constant:
+
+- Linux adapter supplies `SnapshotIdentityDomain::Linux`.
+- macOS adapter supplies `SnapshotIdentityDomain::MacOs`.
+- Windows adapter supplies `SnapshotIdentityDomain::Windows`.
+
+The shared capture constructor validates the envelope against this independently supplied domain before creating the captured object. A missing, malformed, unsupported, or mismatched envelope cannot acquire trusted provenance. The v2 digest then requires provenance and compares it with the parsed envelope again before encoding the domain into the digest. The older generic/test constructor produces a captured value without provenance; v2 digest rejects such a value with `MissingProvenance`.
+
+Regression coverage now includes:
+- Linux/macOS/Windows native adapter capture emits its expected domain and current identity-format version.
+- A Windows envelope supplied with Linux capture provenance is rejected with `IdentityDomainMismatch`.
+- A captured object without native provenance is rejected by the v2 digest with `MissingProvenance`.
+- Legacy, unknown-domain and unsupported-version identities cannot be promoted into a provenance-bearing capture.
+
+This is a crate-internal trust boundary: the provenance-bearing constructor and field accessor are `pub(crate)`, while the stored field itself is private and external consumers cannot mutate it. The platform adapters are the production callers and supply fixed compile-time domain constants. Reviewers should treat any future additional crate-internal caller of this constructor as security-sensitive and require it to be a trusted native capture path. This does not claim resistance to malicious code already executing inside the trusted crate boundary.
+
+Exact-head CI is required on the resulting PR head, including all supported Linux, macOS and Windows matrix jobs. This implementation does not resolve the separate persisted challenge mixed-version/legacy-v1 expiry and revocation deployment gate, nor does it replace independent security review.
