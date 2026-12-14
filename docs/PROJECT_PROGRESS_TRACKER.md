@@ -13629,3 +13629,39 @@ Reviewed PR #202 `test/v21-lifecycle-recovery-acceptance` at current live head `
 4. Keep the remaining all-branch/all-PR audit open. **All branches reviewed remains NO.**
 
 No production writes, patch application, command execution, merge, close, rebase, force update, retarget or branch deletion was performed.
+
+
+## PR #202 bounded sidecar cleanup correction — implementation status — 2026-12-14
+
+### Task executed
+
+Implemented the scoped fix for the unbounded child-process cleanup path found in the PR #202 review.
+
+- Added `kill_and_reap_bounded` in `core/loco-core/tests/sidecar_stdio.rs`. It sends kill and polls `Child::try_wait()` until a separate five-second cleanup deadline.
+- Replaced blocking `Child::wait()` in the 10-second graceful-exit timeout path with bounded kill/reap.
+- Replaced blocking wait in `ManagedSidecar::drop` with bounded best-effort cleanup and explicit diagnostics if the child cannot be confirmed reaped.
+- Handled the exit-vs-kill race by rechecking `try_wait()` if `kill()` returns an error.
+- Source commits: `3d309da0a3c2973d3dc0cf23b12f2a0853f826e7`, `98e058ea60da3fb2c328a1839d62ee21e22509a5`.
+- Updated `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on PR #202 branch in commit `fd77032e72f28fa84a7408c6322e292f5b30d133`.
+
+### Validation status
+
+- Latest source commit: `98e058ea60da3fb2c328a1839d62ee21e22509a5`; docs commit: `fd77032e72f28fa84a7408c6322e292f5b30d133`.
+- Exact-head pull_request/push/workflow_dispatch runs and combined status must be rechecked after the final documentation commit. No local Rust compilation was run.
+- The new bounded cleanup path still needs a dedicated deterministic harness-level regression. Do not mark this implementation as fully validated until that test and exact-head Rust Core Tests, Contract Validation and TypeScript CI are green.
+- PR #202 remains open/draft/non-mergeable; no merge, rebase, retarget, force update or branch deletion.
+
+### Current branch inventory / review coverage
+
+- Last fresh complete pagination: **205 branch refs / 205 unique names**, terminal cursor reached.
+- **All branches reviewed: NO.** This remains a repository-wide backlog. Inventory does not equal code review; all PR and no-PR branches require exact-head, unique-diff, inherited finding, CI and ancestry/security review.
+
+### Next required work
+
+1. Add a deterministic test of the bounded kill/reap timeout path, including cleanup failure reporting, without leaving a live child behind.
+2. Run exact-head Rust Core Tests, Contract Validation and TypeScript CI after that test is committed; record run IDs and tested SHA.
+3. Complete caller-level VS Code re-registration/cancellation/no-replay acceptance and independent protocol/security review for #201/#202.
+4. Resume snapshot identity namespace/version + canonical digest provenance implementation only after Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation of #125/#201 and their parent stacks.
+5. Continue the all-branch audit. **All branches reviewed: NO.**
+
+No production writes, patch application, command execution or privileged authority was introduced.
