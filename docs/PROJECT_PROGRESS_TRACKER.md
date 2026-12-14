@@ -15142,3 +15142,8 @@ No PRs were merged or closed, no branches were deleted/rebased/retargeted, and n
 4. Keep #201/#202/#204/#205 draft/open; no merge, close, deletion or privileged operation is authorized by this scoped review.
 
 No PRs were merged or closed, no branches were deleted/rebased/retargeted, and no production authority or privileged operation was enabled.
+
+### Latest CI queue poll — 2026-12-14
+- PR #204 run `49357853881` retry attempt 2: macOS 26 Intel, Windows 2022/2025, and Ubuntu 22.04/24.04/26.04 are SUCCESS; macOS 15 Intel, macOS 15 arm64, and macOS 26 arm64 remain QUEUED. The run is not complete; exact-head Rust matrix remains pending.
+- PR #205 run `49319755496` retry attempt 2: Ubuntu and Windows are SUCCESS; macOS remains QUEUED. The retry was accepted but is not complete; exact-head Rust matrix remains pending.
+- No CI status is promoted to green while required platform jobs remain queued.
