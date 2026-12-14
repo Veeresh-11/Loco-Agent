@@ -93,3 +93,24 @@ Exact-head validation on `69b0237...`:
 - Contract Validation run `49240546989`: SUCCESS.
 
 The tests and documentation do not yet satisfy the missing adapter-specific acceptance gate. PR #204 remains draft/open. Mixed-version protocol behavior, operational expiry/revocation for legacy v1 challenge rows, independent security review, and final resolved-tree validation remain open.
+
+
+## Native adapter identity emission tests — 2026-12-14
+
+Added platform-gated adapter capture tests on PR #204:
+- Linux adapter: creates and captures a real temporary file, parses `file_identity`, and asserts `SnapshotIdentityDomain::Linux` plus `CURRENT_FORMAT_VERSION`.
+- macOS adapter: performs the same capture assertion for `SnapshotIdentityDomain::MacOs`.
+- Windows adapter: performs the same capture assertion for `SnapshotIdentityDomain::Windows`.
+
+Source commits:
+- Linux: `0dcb1e4469b29c094305fa3844319ccbab4ca294`
+- macOS: `c7cae222f9161c55477ab6aac118a567daf6b797`
+- Windows: `8316e41f89b07179c8a81887a3d1a232dae4a8eb`
+
+The current PR head is `8316e41f89b07179c8a81887a3d1a232dae4a8eb`. Exact-head Rust Core Tests run `49242204527` is QUEUED; Contract Validation run `49242204562` is IN_PROGRESS. No pass is claimed for these new tests until both workflows finish successfully and the platform matrix jobs are inspected.
+
+### Supported-domain relabelling limitation
+
+The requested negative test for relabelling one *supported* domain to another cannot honestly be asserted against the current API. The v2 digest parses the domain from the `file_identity` envelope and includes it in the digest, but it does not independently receive or attest the native adapter's platform domain. A captured snapshot cannot be constructed or mutated by external callers through the public API, and each native adapter currently hardcodes its own enum variant; nevertheless, inside the crate a forged contract with a different supported domain can be wrapped as a captured snapshot and the digest has no second trusted domain value against which to compare it.
+
+This is a residual trust-boundary/design limitation, not a completed mismatch-rejection test. Before approval, either bind the expected platform domain to a separate private capture-provenance field set only by the native adapter and compare it during v2 digest validation, or explicitly narrow the threat model and obtain independent security approval for that boundary. Do not describe supported-domain relabelling as rejected until one of those changes is implemented and tested.
