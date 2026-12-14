@@ -1081,6 +1081,12 @@ mod tests {
             |row| row.get(0),
         ).unwrap();
         assert!(migrated_digest.is_empty(), "legacy action-only rows must not gain a snapshot binding");
+        let migrated_version: u16 = store.conn.query_row(
+            "SELECT snapshot_digest_version FROM approval_challenges WHERE challenge_id=?1",
+            params![challenge_id],
+            |row| row.get(0),
+        ).unwrap();
+        assert_eq!(migrated_version, 1, "legacy rows are explicitly tagged v1 and fail closed");
 
         let snapshot = sample_snapshot_at(Duration::from_millis(0));
         assert!(matches!(
