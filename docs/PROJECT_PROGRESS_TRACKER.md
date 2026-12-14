@@ -12090,6 +12090,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `impl/typescript-authority-protocol-v2-client` | `328ad3d338f7da9cf31ec3aa72be531ad4a2e615` | [136](https://github.com/Veeresh-11/Loco-Agent/pull/136) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `integration/approval-retention-reconciled` | `fb7a24d0696b27d4643e4a227b77fdb1d29d2fc8` | [189](https://github.com/Veeresh-11/Loco-Agent/pull/189) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `integration/approval-sqlite-bounds-reconciled` | `035337853037ea786be4c6cb5a540f8d8053609b` | [190](https://github.com/Veeresh-11/Loco-Agent/pull/190) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `integration/linux-exact-read-with-no-xdev` | `0540f428f14122c6207690df2b8a0475a77aa6a4` | [205](https://github.com/Veeresh-11/Loco-Agent/pull/205) | Scoped source review completed: ported PR #62 bounded exact-read helper and Cursor regressions into PR #64 tree while retaining #63 NO_XDEV. Contract Validation passed; Rust Ubuntu/Windows passed, macOS queued at review time. Keep draft pending full matrix, privileged mount tests and independent native review. |
 | `integration/security-decision-contract-resolved` | `1f59c981e6db79f1128f860338f1a4d0a8e6d434` | [197](https://github.com/Veeresh-11/Loco-Agent/pull/197) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `integration/snapshot-approval-native-stack` | `41a1b130d37d884a7e74fff471b080deadb02f99` | [128](https://github.com/Veeresh-11/Loco-Agent/pull/128) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit Current live head refreshed 2026-12-14; source/diff review and inherited finding disposition at this SHA remain pending. |
 | `integration/v21-approval-snapshot-freshness` | `913035a3fcfef12f9b78acb1ff7f317c6af8bf1d` | [201](https://github.com/Veeresh-11/Loco-Agent/pull/201) | Source reviewed at 60aea; docs-inclusive head 1e4cdf; exact source-head Rust/Contract/TS CI passed; real-process restart/re-registration, independent review and ancestry/resolved-tree audit pending Current live head refreshed 2026-12-14; this is a docs-only follow-up to the previously reviewed source head; exact-head CI and ancestry gates remain. |
@@ -13100,6 +13101,7 @@ Final recheck of current docs-only head `aa2095bca656d7c26e1c4968f4005d496ecd9c6
 | Branch | Current exact head | Review scope | Status / disposition |
 |---|---|---|---|
 | `security/harden-semver-audit-report` | `ecad91caf4fe058314355d71ea03d5ef52b6b0f2` | One workflow file; npm audit report integrity, exit-code consistency, Markdown escaping, artifact retention | Source review completed; exact-head CI unverified; artifact inspection and independent approval pending; PR #203 draft/open |
+| `integration/linux-exact-read-with-no-xdev` | `0540f428f14122c6207690df2b8a0475a77aa6a4` | Linux adapter helper/test port; exact read + NO_XDEV retention | Scoped source review completed; Contract Validation passed; Rust Linux/Windows passed, macOS queued; PR #205 draft/open; privileged mount tests and independent review pending |
 
 ### Live branch / PR census refresh — 2026-12-12
 
@@ -14888,3 +14890,28 @@ No PRs were merged or closed, no refs were changed, and no branches were deleted
 - Next task: create a separate reconciliation candidate based on the current #64 tree, port the bounded exact-read helper and its regression tests from #62 into the #64 Linux adapter while preserving RESOLVE_NO_XDEV, inspect the full resulting Linux adapter and test diff, then run exact-head Rust Core Tests and Contract Validation. Keep source branches unchanged until the candidate is reviewed and green.
 - PR #62/#63/#64 remain open/draft/non-mergeable. No rebase, retarget, merge, force-update, close or branch deletion was performed. Independent Linux/Windows native review and privileged bind-mount/distinct-filesystem tests remain acceptance gates.
 - All branches reviewed: NO. This pass refreshes evidence for these three branches only; the remaining live branch heads still need exact-SHA review and disposition.
+## Continuation execution — PR #62/#63/#64 reconciliation candidate PR #205 — 2026-12-14
+
+### Task executed
+- Full Git-data commit-parent and source-blob comparison confirmed the current #64 Linux source had RESOLVE_NO_XDEV but omitted PR #62's read_bounded_exact helper and deterministic short/exact/over-limit tests.
+- Created a separate draft reconciliation branch integration/linux-exact-read-with-no-xdev from the current #64 code tree and opened PR #205 against security/windows-ffi-x64-abi. The PR ports the #62 helper and tests, replaces the inline read with the helper, and retains #63's RESOLVE_NO_XDEV policy. Original PR #62/#63/#64 refs were not modified.
+- PR #205 source/test head: 0540f428f14122c6207690df2b8a0475a77aa6a4. Current docs-inclusive branch head advanced with a review-document-only commit; the source SHA remains the tested source head.
+- Scoped source review found no new defect in the one-file helper/test port. The helper preserves the bounded read, rejects over-limit data and enforces exact byte length against opened-handle metadata.
+
+### Exact-head CI
+- Contract Validation run 49287022296: SUCCESS.
+- Rust Core Tests run 49287022422: Ubuntu and Windows jobs SUCCESS; macOS remained QUEUED at the latest check. Overall Rust matrix is INCOMPLETE, not green. Recheck macOS before acceptance.
+- No TypeScript run is applicable to this Rust-only change.
+
+### Branch census and Coding Review register
+- Refreshed branch search through terminal cursor: 207 live branch names (100 + 100 + 7), 207 unique names, zero duplicates. The new integration/linux-exact-read-with-no-xdev branch has been added to the existing Coding Review register with its exact source SHA, PR association and scoped review/CI status.
+- All 207 live branch names are represented in the Coding Review register after adding the new row. This is inventory coverage only; current-head review, inherited findings, applicable CI, no-PR branch disposition, ancestry/resolved-tree checks and independent reviews remain incomplete across the repository.
+- All branches reviewed: NO.
+
+### Remaining gates / next execution
+1. Recheck Rust Core Tests run 49287022422 until macOS completes; record the final conclusion and job evidence.
+2. Run privileged Linux bind-mount and distinct-filesystem mount-boundary fixtures; the existing PR #63 bind-mount fixture can skip on unprivileged runners.
+3. Independently review the combined #62/#63/#64/#205 source tree, including Windows API semantics and inherited macOS F-10 confinement.
+4. Keep PR #62/#63/#64/#205 open/draft until resolved-tree preservation, exact-head CI, privileged native tests and independent security approval pass. Defer branch cleanup and final main consolidation until the secondary audit.
+
+No PRs were merged or closed; no branches were deleted, rebased or force-updated. Privileged operations remain disabled.
