@@ -147,3 +147,22 @@ CI evidence at the time of this note:
 - Rust Core Tests run `49243086413` exposed the fixture alignment gap (approval-store tests failed with `InvalidChallenge` after v2 digest rejection); this is treated as a failed run, not a pass.
 - The fixtures were updated in commits `598210b22efbcfed70e04f41fda827d5c8a236b3`, `588b5b4f233a2e76e2974614024d6a5c0321c108`, and correction `930d9f2162c57282583d95f174a33075a71001e4`.
 - Corrected exact-head candidate: `930d9f2162c57282583d95f174a33075a71001e4`; Rust Core Tests run `49243388091` and Contract Validation run `49243388065` are pending/running. Do not claim a pass until all nine Rust platform jobs and Contract Validation complete successfully.
+
+
+
+## Canonical identity-version token hardening — 2026-12-14
+
+Addressed the scoped review finding from PR #204 comment #7703449665.
+
+The identity envelope parser now requires the version token to be the exact canonical decimal spelling emitted by the encoder. Parsing must produce the current supported numeric version **and** the original token must equal `CURRENT_FORMAT_VERSION.to_string()`. This rejects numerically equivalent but noncanonical tokens, including `01`, `+1`, leading/trailing whitespace, and values outside the u16 range. Opaque identity bytes remain opaque and are not trimmed or normalized; the existing all-whitespace rejection remains only an empty-identity guard.
+
+Regression cases added in `snapshot_identity.rs`:
+- `loco-id:linux:01:id`
+- `loco-id:linux:+1:id`
+- `loco-id:linux: 1:id`
+- `loco-id:linux:1 :id`
+- `loco-id:linux:65536:id`
+
+Source commit: `f9b402b53ecfbd5d914996c2350d1cae229748a5`.
+
+Exact-head validation lookup for this commit returned no `pull_request` workflow runs, no `push` workflow runs and no combined status contexts at the time of this update. CI is **PENDING / NOT VERIFIED**. Do not infer success from the parent head's successful runs. PR #204 remains draft/open; mixed-version serialized challenge compatibility, legacy-row operational expiry/revocation, independent security review and final parent-stack ancestry/resolved-tree reconciliation remain acceptance gates.
