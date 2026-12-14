@@ -13800,3 +13800,41 @@ Re-fetched the canonical tracker and both PR branch heads after the review-docum
 ### Disposition
 
 No PRs were merged or closed; no branches were deleted, rebased, force-updated or retargeted. No production workspace writes, patch application, backup restore or command execution were enabled. Snapshot identity/domain and approval binding remain prototypes, not production authorization. Secondary all-PR/all-branch audit and cleanup remain scheduled after existing implementation work is complete.
+
+
+## Continuation execution — PR #202 bounded-cleanup exact-head review and branch census — 2026-12-14
+
+### Task executed: current PR #202 review
+
+- Re-read the latest canonical tracker and current PR #202 branch/design record before continuing. The bounded cleanup implementation and its two focused tests were already present; this continuation did not duplicate that code change.
+- Re-fetched PR #202: current head `58f7674d7376c9f09c17dd1c8f086681cd768c87`, base branch `integration/v21-approval-snapshot-freshness`, open/draft/non-mergeable. Code/test head is `a0ea42d9b9836decc8d876c4818bcbe045485fe6`; its subsequent commits are documentation-only.
+- Reviewed the full current three-path PR diff: `core/loco-core/tests/sidecar_stdio.rs`, `src/__tests__/rustSidecarClient.test.ts`, and `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md`.
+- Confirmed bounded kill/reap uses `try_wait()` polling with a separate cleanup deadline; timeout/Drop no longer call unbounded `Child::wait()`. The kill-vs-exit race is rechecked. Deterministic timeout and real-process kill/reap tests are present.
+- Confirmed process-A/process-B old-handle rejection/fresh registration/fresh capture and TypeScript restart-budget, failed-termination and re-registration regressions.
+- **Scoped review result:** no new direct blocking defect established in the current test/documentation-only delta. This is not review of the entire inherited authority stack and is not independent security approval.
+- Submitted a formal COMMENT review on PR #202 at exact head `58f7674...`, review ID `6326486148`, recording scope, findings and remaining gates.
+- Exact-head `pull_request` and `push` workflow lookups for both code/test SHA `a0ea42d...` and current PR head `58f7674...` returned zero runs; combined status contexts were absent. Rust Core Tests, Contract Validation and applicable TypeScript CI remain **UNVERIFIED**. No local compilation/tests were run.
+- Updated the linked design/review document on the PR #202 branch in the same continuation to record the scoped review result and exact validation status.
+
+### Branch census and Coding Review register reconciliation
+
+- Repeated live branch pagination: **100 + 100 + 5 = 205 refs / 205 unique branch names**, terminal cursor `MjA1` reached.
+- Compared every live branch name with the existing tracker Coding Review register: **0 missing branch-name rows**. The existing register already names all 205 live refs; no duplicate branch-name rows were added.
+- **All branches reviewed: NO.** Register name coverage is not current-head review coverage. Many branches still need exact-head unique-diff review, inherited finding disposition, applicable exact-head CI, no-PR branch disposition, ordered ancestry/resolved-tree review and independent platform/security approval. A PR review does not review every branch in its stack.
+
+### Current PR stack and ancestry evidence
+
+- PR #201 live head: `aedf20b9783079b511929dd4a2ede7c175fb854c`; PR #202 live head: `58f7674d7376c9f09c17dd1c8f086681cd768c87`; PR #125 live head: `100522f8ff538cb9fe605dc31f57383b2b28e530`.
+- GitHub compare still reports #202 vs live #201 as diverged (22 ahead / 7 behind, merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`). #125 and #201 share a separate common ancestor `f5ea3aab794ecf752a4c107cfeb325d262fc1e92`; neither head is an ancestor of the other in the fetched commit graph.
+- REST/commit-graph evidence confirms the stacks are divergent; it does not by itself establish a safe resolved merge tree. No branch integration/rebase/retarget was attempted.
+
+### Next task / disposition
+
+1. Continue the snapshot identity-domain/version and digest-provenance implementation only after selecting a reconciled implementation base and reviewing the complete unique commit/tree delta across #125/#201 and their parents. Preserve the existing v1 digest vector and define explicit v2 compatibility/migration behavior.
+2. Add closed typed identity domain + format version for Linux, macOS and Windows; adapter/domain mismatch and missing/unknown values must fail closed.
+3. Make digest generation consume validated captured-snapshot provenance; remove/restrict completion-time construction. Add cross-domain collision, version-bump, serialization/store and slow-acquisition tests.
+4. Obtain exact-head Rust Core Tests, Contract Validation and applicable OS/TypeScript CI; current #202 exact-head CI remains unverified.
+5. Continue all remaining Coding Review register rows, including branches without PRs. **All branches reviewed: NO (205 inventoried; 0 branch names missing from the register).**
+6. Keep final all-PR/all-branch secondary audit and cleanup after implementation work. No PRs were merged/closed and no branches were deleted or rewritten in this continuation.
+
+No local compilation/test run was available; no CI pass is claimed. No production writes, patch application, command execution or privileged authority was enabled.
