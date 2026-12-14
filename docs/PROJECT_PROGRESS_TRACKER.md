@@ -14668,3 +14668,31 @@ No merge/closure, branch deletion, rebase, retarget, force update, or privileged
 4. Continue the remaining Coding Review register in dependency order. Preserve **All branches reviewed: NO** until every current branch head has evidence-backed review and disposition.
 
 PR #72 remains draft/open. No merge, closure, rebase, retarget, force update, branch deletion or privileged runtime activation was performed.
+
+
+## Continuation execution — PR #73 current-head review and branch census — 2026-12-14
+
+### PR #73 — macOS firmlink boundary review
+- Re-fetched live PR #73 at head `446b61a76094ee6c0a9394a20fe88ac5b58a5fa0`; reviewed all four changed paths and the complete PR diff.
+- The adapter diff contains no `getattrlistbulk`, `ATTR_CMN_FLAGS`, `SF_FIRMLINK` rejection, or firmlink-specific test. The workflow only emits `ls -ldO` and `/usr/share/firmlinks` diagnostics. The branch is therefore diagnostic/research-only; historical documentation claims of implemented pre-open firmlink rejection are not supported by its current source.
+- Prior evidence observed `ATTR_CMN_FLAGS=0x00100000`, not `SF_FIRMLINK=0x00800000`; no unrelated flags are treated as a substitute.
+- Exact-head `pull_request` and `push` workflow lookups returned zero runs. CI is **UNVERIFIED** at this head.
+- Current PR #72 -> #73 compare: diverged 17 ahead / 28 behind, merge base `70b592b976def580fdcafcb0ff0d097a6311d2a9`; PR #73 is non-mergeable. Git-enabled ordered-parent/unique-commit/resolved-tree and inherited-cleanup reconciliation remains required.
+- Recorded scoped author-associated COMMENT review #6329527783 and issue comment #7696962081. This is not independent macOS security approval.
+- Disposition: retain PR #73 open/draft. Do not merge, rebase, retarget, force-update or delete branch. Require a documented pre-open signal, deterministic fail-closed native rejection test, current-parent cleanup reconciliation, exact-head Rust/Contract CI and independent macOS review. Same-volume rename-out confinement remains an unresolved separate risk.
+
+### Branch census and review status
+- Fresh branch search pagination: **206 refs / 206 unique names** (100 + 100 + 6), no duplicate names.
+- The existing Coding Review register contains 206 unique branch-name entries according to its last comparison. Name coverage is not equivalent to reviewing every current branch head.
+- **All branches reviewed: NO.** Many branch heads still require exact-head source review, inherited finding disposition, CI evidence, ancestry/resolved-tree reconciliation and/or independent review.
+- No PR was merged or closed; no branch was deleted, rebased or retargeted.
+
+### Documents updated
+- `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on `test/macos-firmlink-volume-boundary`: commit `3531d94a58b69ebc3b691ee44371f446ec603351`.
+- This tracker entry records the same evidence and the next queue item.
+
+### Next execution queue
+1. Review PR #74 / issue #74 native firmlink detection acceptance at its current exact head; verify whether a documented pre-open signal exists without flag substitution.
+2. Reconcile #72 -> #73 in a Git-enabled checkout and verify the resolved tree carries the latest fail-closed fixture cleanup.
+3. After any corrective change, run exact-head Rust Core Tests and Contract Validation and inspect macOS execution logs.
+4. Continue the branch Coding Review register and preserve **All branches reviewed: NO** until every current head has evidence-backed review and disposition.
