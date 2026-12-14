@@ -87,3 +87,27 @@ The current consolidation/validated-feature-stack branch has bounded streaming a
 - TypeScript patch apply and backup restore now fail closed. They remain disabled until a Rust handle-relative, identity-checked commit primitive exists.
 
 Added regression cases for oversized lines/events/total response, bounded error detail and reader cancellation. These source/test changes are committed, but exact-head CI has not yet been observed. The outstanding path-based write TOCTOU is mitigated by disabling the TypeScript write entry points; this does not implement the missing native write authority. Keep PR #6 unmerged pending exact-head CI, remaining bounded target/backup-read review, native write-authority implementation, independent security approval and stack reconciliation.
+
+
+## Exact-current-head security review — PR #6 — 2026-12-14
+
+Reviewed PR #6 at branch `consolidation/validated-feature-stack`, exact head `f674fefc40a00696b55c584a80059119d43b2c59`. Changed paths: 20 files across patch workflow, streaming providers, webview integration, package metadata, tests and retrieval evaluation. The current source blobs inspected include `src/core/patchManager.ts` (`134fad6...`), `src/extension.ts` (`ee9ab2c...`), `src/providers/streaming.ts` (`f1be6e3...`), `src/core/locoAgent.ts` (`b1a0f2f...`) and `src/core/patchPath.ts` (`a6958a7...`).
+
+### Findings and disposition
+
+1. **Privileged patch/restore entry points are currently fail-closed.** `TYPESCRIPT_PATCH_WRITES_ENABLED = false` is checked at the start of both `previewAndApply` and `restoreBackup`, before target/backup reads or writes. This prevents the legacy TypeScript path writer from being invoked through these methods in this build. This is a runtime mitigation, not a secure write implementation; do not enable it until Rust handle-relative identity-checked commit operations and independent review exist.
+2. **Legacy target read remains unbounded in dormant code.** `resolveTarget` performs a stat size check and then `fs.promises.readFile(realTarget)`; a path replacement between those operations can still cause an unbounded allocation. Since the write gate currently returns before this path is reached, it is not presently reachable through the public patch methods, but it must be fixed before the gate can be enabled.
+3. **Backup restore read remains unbounded in dormant code.** `restoreBackup` reads the complete backup via `readFile` before checking the 2 MiB length. The early write gate currently prevents reaching it. Require trusted-root handle validation and bounded limit+1 reads before any future enablement.
+4. **Final path-based rename remains a TOCTOU hazard in dormant code.** `writeAtomically` re-reads the target and then renames by path. A target/ancestor replacement can occur between comparison and rename. The fail-closed gate is the only current mitigation; a Rust-authoritative handle-relative commit primitive is still required.
+5. **Provider stream resource controls are materially improved.** Current parser enforces 64 KiB line, 256 KiB event and 8 MiB total-response limits, cancels the reader on parser/consumer/limit exceptions, and bounds non-OK response detail to 500 bytes while cancelling at the cap. The SSE event buffer is bounded by the event limit and the current incomplete line is checked after each chunk. The streamed history accumulator in `LOCOAgent.askStream` is capped at 2 MiB for stored history; live output intentionally continues and is not capped by that storage limit.
+6. **Residual scope:** ordinary `LOCOAgent.readFile` and non-streaming task context still use `vscode.workspace.fs.readFile` without a byte cap. This is a separate unbounded workspace-context read path and should be bounded before processing untrusted/large workspace files. The current patch proposal selection uses a retained handle and a 2 MiB+1 read cap with before/after metadata checks.
+7. **Retrieval evaluation remains a smoke benchmark.** The docs correctly state the initial dataset is only a five-case seed and not a release gate; grow a representative set and independent holdout before relying on metrics.
+
+### CI, review and ancestry
+
+- Exact-head Actions lookup for `f674fefc40a00696b55c584a80059119d43b2c59` returned zero pull-request workflow runs and zero combined commit status contexts. No current-head CI pass is established. Historical streaming checks on `7ce37bbc...` do not validate this consolidated head.
+- Five existing inline security threads remain unresolved (four current, one outdated); no independent review submission exists. The formal review is an author-associated COMMENTED review.
+- Compare against current `main` reports **65 ahead / 146 behind**, diverged, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. GitHub reports PR #6 non-mergeable. The connector does not provide an ordered local Git checkout/resolved-tree audit, so do not rebase, retarget or merge based only on the compare summary.
+- PR #6 remains open and unmerged. No branch or PR was closed/deleted.
+
+**Review disposition:** partial remediation confirmed for streaming bounds and fail-closed patch commands; residual unbounded workspace file reads plus dormant path-based writer defects remain. Keep PR #6 unmerged and keep the patch-write feature disabled. Required next gates: bound workspace context reads, bound dormant target/backup reads, implement Rust handle-relative commit, exact-head CI, resolve all review threads, independent security review and full ancestry/resolved-tree reconciliation.
