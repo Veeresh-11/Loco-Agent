@@ -115,3 +115,29 @@ Consequently, the approval prototype is not yet in the production request path. 
 7. Obtain independent security review before considering any executor.
 
 **Acceptance criterion for this milestone:** the sidecar can register a selected workspace root, retain it in Rust, capture a file through the platform adapter, and bind an approval challenge to that capture — while still performing no file read on behalf of a proposal, no writes, and no command execution.
+
+## Current-head registry implementation review — 2026-12-14
+
+### Scope and evidence
+
+- Reviewed PR #130 / `security/rust-workspace-registry-v1` at exact head `4142b0dd89fab1dff745865104d4f4aefe9c9ee1`.
+- Complete unique diff: `core/loco-core/src/lib.rs`, new `core/loco-core/src/workspace_registry.rs`, and this design document. The runtime delta is a Rust in-process map that owns boxed snapshot adapters, mints 256-bit random hex lookup handles, enforces a 16-entry limit, routes capture requests through the retained adapter, and drops an adapter on explicit revoke.
+- Exact-head Contract Validation run #45431484151 and Rust Core Tests run #45431484166 completed successfully. These are candidate CI results only; they do not establish independent security acceptance or end-to-end sidecar integration.
+- Formal PR reviews: 0. Inline review threads: 0. PR #130 remains draft/open and GitHub reports non-mergeable.
+
+### Findings and required corrections
+
+1. **Registration is not bound to approval challenges.** The registry's opaque handle is only a map key. It is not persisted or passed to ApprovalStore, and revoke only removes the adapter. A challenge issued against a registration can therefore remain in the store after that registration is revoked or replaced. Add a Rust-owned registration-generation ID to the capture/approval path and challenge record; atomically invalidate/check it on revoke, replacement, session EOF and shutdown. Test re-register-same-root and concurrent revoke/consume races.
+2. **The adapter trait is not sealed at the registry boundary.** `WorkspaceSnapshotAdapter` is a public, externally implementable trait and `WorkspaceRegistry::register` is public and accepts any boxed implementation. The documentation says the registry should retain a platform-native adapter constructed through explicit host selection, but this invariant is not enforced by the type/API boundary. Seal the trait or restrict registration to a crate-private/factory-owned path that can only accept approved native adapter implementations; add compile/API-boundary tests.
+3. **Capture freshness remains completion-stamped.** The registry delegates to `adapter.capture` without establishing a capture-start instant. Its test adapter calls `CapturedWorkspaceSnapshot::new`, which samples monotonic time at construction. This does not fix the previously identified Linux/macOS/Windows adapter behavior: start time must be sampled immediately before acquisition, carried through the read, and acquisition duration over 30 seconds must fail. Add deterministic delayed-acquisition tests at the adapter boundary.
+4. **Adapter identity namespace/version remains unenforced.** The registry accepts the generic snapshot adapter contract and does not require a platform/adapter namespace or identity-format version. The test adapter's `test-device:inode:1` identity demonstrates only a non-empty opaque string. Require a typed/sealed identity domain and format version, with cross-platform collision and version-change vectors.
+5. **Lifecycle limits are incomplete.** The 16-entry capacity and process-local random handles are useful, but there is no session ownership/expiry or protocol-level handle-length/format validation in this PR. Define which authority session owns a registration and ensure session EOF/shutdown revokes it; enforce bounded wire parsing before constructing/looking up handles. The process restart naturally clears this in-memory map, but that alone does not invalidate persisted ApprovalStore challenges.
+6. **Tests do not prove adapter destruction or per-registration isolation.** Add a drop-observer test proving revoke and registry drop release the retained adapter/root handle. Current fake adapters use identical workspace and identity strings, so add tests that prove a handle can only route to its own registered adapter and cannot be confused with another registration.
+
+### Scope and integration disposition
+
+- PR #130 does not change the stdio authority handler or protocol, does not add workspace-root construction, and does not connect registry revoke to ApprovalStore. PR #131's factory is a separate branch; the registry and factory are not yet one integrated, reviewed path.
+- The registry is a process-local object reference, not an OS capability, authenticated user identity, human approval, or execution token. Policy `allow` remains non-authorizing.
+- Comparison against PR #129's live branch: 2 ahead / 3 behind, diverged at merge base `17ab28990bda36fd223cecf7e543ddd40bd1251b`. Comparison against PR #128's current branch: 3 ahead / 1 behind, diverged at merge base `14ce4d420c401d3e5ddf4e1983e7816de8974444`. PR #130's ancestry is not a resolved-tree or safe-merge proof; a Git-enabled ordered-parent/unique-commit/resolved-tree audit remains mandatory.
+- PR #129 itself remains documentation-only at head `48daea4fa07eeb5a415acd0b3a6166eaf10d1d1d`; its declared-base comparison is 4 ahead / 1 behind and its comparison to `main` is 454 ahead / 146 behind, both diverged. No exact-head workflow runs, formal reviews or inline threads were found for #129.
+- Keep PR #130 and #129 open/draft. Do not wire registry/approval operations into the sidecar until the registration binding, sealed adapter provenance, capture-start timing, identity namespace/version, lifecycle and protocol gates are closed and independently reviewed. No filesystem writes, patch application, backup restore, or command execution is enabled.
