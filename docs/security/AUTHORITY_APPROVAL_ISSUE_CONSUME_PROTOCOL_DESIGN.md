@@ -477,3 +477,26 @@ Reviewed PR #200 at exact head \`b2d70395ed214773c562471ecec026686ee01cfb\`, inc
 - Compare PR #201 head \`60aea844b8502d94f69fc30110550c4918accc05\` against PR #200 head: diverged, 60 behind / 6 ahead at merge base \`8da3301325bb7617a3eda54773aa29610137fea7\`. A Git-enabled unique-commit, ordered-parent and resolved-tree audit remains required.
 
 **Disposition:** keep PR #200 open/draft as a historical candidate; do not merge standalone. Do not close/delete it until the final secondary audit confirms PR #201 preserves every required change and the repository owner approves cleanup. No privileged operation is authorized.
+
+
+## PR #200 exact-current-head stack review — 2026-12-14
+
+Reviewed PR #200 / `integration/v21-parser-registration-lifecycle` at live head `e9c35ecfdc724d560591ec6cf3a4dd5c2fe1cc73`; 14 changed paths were enumerated. Exact-head pull_request workflow runs are all green:
+- TypeScript CI #48946327896 — success.
+- Rust Core Tests #48946326169 — success; all 9/9 configured jobs passed (Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15/26 arm64 and Intel variants).
+- Contract Validation #48946326167 — success.
+Combined legacy status contexts: none. The current head has one prior author-associated COMMENTED review and no inline review threads; no independent review is recorded.
+
+### Stack/source review findings
+- PR #200 combines bounded raw JSON duplicate-key/resource parsing, v2.0/v2.1 schemas/fixtures, Rust-minted registration-generation binding, EOF/shutdown cleanup, store-first revoke semantics, TypeScript child-response duplicate-key/scalar validation and fail-stop restart serialization.
+- Blob comparison against current PR #201 found identical content for `authority_v2.rs`, `workspace_registry.rs`, `authority_protocol_v21.rs`, `rustSidecarClient.ts` and `rustSidecarClient.test.ts`. In particular, the authority handler contains the corrected sequence: obtain the live registration generation; invalidate its challenge rows; only then remove the adapter. On storage failure, the adapter remains live and the handler reports failure. EOF and graceful shutdown invalidate all registration-bound challenge rows.
+- The key source delta is `approval_store.rs`. In PR #200 issue samples wall/monotonic time and checks snapshot freshness **before** SQLite `BEGIN IMMEDIATE` at lines 301–320; consume likewise samples and checks freshness before acquiring its write reservation at lines 445–455. A busy wait can therefore make the capture/challenge timing stale. This is a blocking freshness-ordering defect for standalone use.
+- PR #201's store reorders the write reservation and active epoch check before clock sampling/freshness validation for both issue and consume, and includes deterministic two-connection lock-wait tests for TTL expiry and snapshot staleness. The later PR #201 source does not alter the corresponding authority/parser/registry/client/test blobs noted above, preserving this PR's parser/lifecycle work at source-file level. Blob equivalence is not ancestry or resolved-tree proof.
+- The current snapshot contract still represents file identity as a non-empty opaque string without enforcing platform/adapter namespace and identity-format version. The public snapshot digest API still accepts a bare `WorkspaceSnapshot`; keep these as separate outstanding security review gates.
+- No runtime write/patch/command executor or authenticated human-approval ceremony is enabled by this PR.
+
+### Ancestry and disposition
+- PR #200 base `impl/authority-approval-protocol-v21` live compare: diverged 91 ahead / 1 behind at `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`.
+- PR #200 vs current PR #201 head `c1280d0a7069a048d99230808762083a7d7418dd`: diverged 7 ahead / 62 behind at `8da3301325bb7617a3eda54773aa29610137fea7`. PR #200 vs main: diverged 609 ahead / 146 behind at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`.
+- A previously submitted scoped COMMENT review on #200 is author-associated; this current review note records the same scoped finding, not an independent approval.
+- Keep #200 open/draft as historical component evidence. Do not merge it standalone because the pre-lock freshness race is present. PR #201 is the intended freshness-corrected successor candidate, but remains non-mergeable/diverged and requires exact-current-head CI, real-process lifecycle acceptance, independent Rust/security review and Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation. Do not close/delete #200 until the full successor audit and owner approval. No privileged behavior is authorized.
