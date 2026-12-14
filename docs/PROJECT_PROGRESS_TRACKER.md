@@ -4788,7 +4788,7 @@ Every branch below remains pending unless the dated review register explicitly r
 | `test/windows-sdk-abi-probe` | `e8ad9e7925d31c399d00e16d8d586fd27d176520` | Pending exact-live-head source review, unique-delta inspection, inherited-finding disposition, ancestry comparison and applicable CI/security evidence. |
 | `test/windows-symlink-reparse-coverage` | `d2123b5182a62f982897b57b92937a6c5def2ef3` | Pending: refresh exact-head review Live SHA refreshed 2026-12-09; prior source-review/CI evidence does not automatically transfer; exact-head unique-delta review and applicable CI/ancestry refresh pending. |
 | `test/windows-volume-mountpoint-coverage` | `2fd4b08019b35471916885ad223f7b2024c00c98` | Current-head product-path review: lexical root test passed exact source-head Rust #47554115422 / Contract #47554115347; inspected `workspace_fs.rs` (not wired, path-based TOCTOU) and contract-only `workspace_snapshot.rs`; no product path-to-volume resolver/adapter wiring exists; real selected-mounted-root integration remains blocked on implementing resolver and privileged two-volume test; live base diverged 7 ahead / 6 behind, mergeable=false; independent review pending Live SHA refreshed 2026-12-09; prior source-review/CI evidence does not automatically transfer; exact-head unique-delta review and applicable CI/ancestry refresh pending. |
-| `integration/v21-approval-snapshot-freshness` | `aedf20b9783079b511929dd4a2ede7c175fb854c` | **Exact-current-head review refreshed 2026-12-14** — COMMENT `6327684343`; current delta from source-reviewed head `c1280d0a7069a048d99230808762083a7d7418dd` is two docs-only commits (+48 lines); all 19 Rust/adapter/TypeScript/schema/test paths unchanged. Source findings remain: post-lock clock sampling and pre-acquisition capture timing are present; registration generation/revoke-before-drop and fail-stop lifecycle are present. Exact-head CI and combined status return no runs/contexts; prior green CI is historical only. Outstanding: typed identity namespace/version, digest provenance restricted to validated capture, restrict completion-time constructor, PR #202 latest exact-head CI and caller lifecycle acceptance, independent security review, Git-enabled ancestry/resolved-tree audit. Keep draft/open/non-mergeable. |
+| `integration/v21-approval-snapshot-freshness` | `913035a3fcfef12f9b78acb1ff7f317c6af8bf1d` | **Exact-current-head docs delta review 2026-12-14** — COMMENT `6327717625`; latest delta from `aedf20b...` is nine documentation lines only; all 19 source/schema/test paths remain unchanged from prior review. No new source finding. Current-head CI remains unverified; earlier green runs are historical. Outstanding: typed identity namespace/version, validated-capture-only digest provenance, restrict completion-time constructor, PR #202 latest exact-head CI and caller lifecycle acceptance, independent security review, Git-enabled ancestry/resolved-tree audit. Keep draft/open/non-mergeable. |
 
 ### Next execution order
 1. Trigger exact-head Rust Core Tests and Contract Validation for PR #53 code head `eb13f2b...`; inspect Windows VHDX setup, both mount tests, and teardown. Treat the test finding as fixed in source but not accepted until these checks pass.
@@ -12203,7 +12203,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `test/macos-nested-firmlink-preflight` | `dfc70278c6e31c379cf3ca8dcee332a5dde89dca` | [108](https://github.com/Veeresh-11/Loco-Agent/pull/108) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/macos-nested-system-data-mappings` | `a464b84c21fba92fe4707281848392a4416ea105` | [173](https://github.com/Veeresh-11/Loco-Agent/pull/173) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/macos-openat-resolve-beneath-firmlink` | `4a1b05c562adc066b4a6edd82e6c07991f34dd1a` | [110](https://github.com/Veeresh-11/Loco-Agent/pull/110) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `test/v21-lifecycle-recovery-acceptance` | `a5032f292c17266025f3443c231c156c75c8087d` (source/test head `fced0acdd82bb2e00c9dafd3bb03e2a58f457e9e`) | [202](https://github.com/Veeresh-11/Loco-Agent/pull/202) | **Scoped cleanup correction review refreshed 2026-12-14** — COMMENT `6327626949`; latest transient-status retry change source-reviewed. Exact-head Rust/Contract/TypeScript CI **UNVERIFIED**: no pull_request/push runs and no combined status contexts for latest head. PR remains draft/open/non-mergeable; base compare diverged 30/7. | Corrected initial `try_wait()` error path to attempt kill; injected regression proves kill attempt and error reporting. `poll_until_reaped` now retries transient status errors until the bounded deadline and retains the last error. Remaining: exact-head CI, caller-level cancellation/no-replay and old-challenge acceptance, independent protocol/security review, ordered ancestry/resolved-tree audit. No merge/rebase/retarget. |
+| `test/v21-lifecycle-recovery-acceptance` | `e9fd74e071f3efe3d8f762c4da92f8f222ebf1c8` (source/test head `35056af01477aec4e4cc8f9517401eebc7b12f5e`) | [202](https://github.com/Veeresh-11/Loco-Agent/pull/202) | **Exact-current-head cleanup re-review 2026-12-14** — COMMENT `6327715764`; initial `try_wait()` error still triggers kill, bounded reaper retries status errors until deadline and preserves last error. Exact-head Rust/Contract/TypeScript CI **UNVERIFIED**: no pull_request/push runs and no combined status contexts. PR remains draft/open/non-mergeable; base compare diverged 30/7. | Injected tests cover kill attempted after initial status error and repeated status-error polling to bounded deadline. No unbounded `wait()` added. Remaining: exact-head CI, caller-level cancellation/no-replay and old-challenge acceptance, independent protocol/security review, ordered ancestry/resolved-tree audit. No merge/rebase/retarget. |
 | `test/windows-final-file-mutation-race` | `36f6ee94a76176da57b10453ae28218340b0344b` | [59](https://github.com/Veeresh-11/Loco-Agent/pull/59) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/windows-intermediate-reparse-race` | `7d7763ed3f73a10ce18f8cb326df23c209f77bd4` | [57](https://github.com/Veeresh-11/Loco-Agent/pull/57) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -14341,3 +14341,36 @@ Commits for the provenance implementation and fixture alignment:
 2. Complete caller-level VS Code re-registration, cancellation and no-replay acceptance after a real process restart.
 3. Continue the pending typed snapshot identity/provenance gates in PR #204 and independent security review across #201/#202/#204.
 4. Continue the remaining Coding Review register in dependency order; preserve **All branches reviewed: NO** until each live branch head has evidence-based disposition.
+
+## Exact-current-head review closure update — PR #202 / #200 / #201 — 2026-12-14
+
+### PR #202 latest source and review
+
+- Source/test head `35056af01477aec4e4cc8f9517401eebc7b12f5e`; docs-inclusive PR head `e9fd74e071f3efe3d8f762c4da92f8f222ebf1c8`.
+- Re-reviewed the final source delta: `poll_until_reaped` retries status-inspection errors until its bounded deadline, and `bounded_reap_retries_status_errors_until_deadline` asserts repeated attempts and final error retention. Existing initial-status-error regression still proves kill is attempted and both initial/kill errors are surfaced.
+- Submitted exact-current-head scoped COMMENT review `6327715764`. This is not independent approval.
+- Latest exact-head pull_request/push workflow lookups and combined commit status returned zero runs/contexts. Exact-head Rust Core Tests, Contract Validation and TypeScript CI remain **UNVERIFIED**; no local Cargo execution is claimed. Do not merge.
+
+### PR #201 current docs head
+
+- Current head `913035a3fcfef12f9b78acb1ff7f317c6af8bf1d`; delta from `aedf20b...` is nine docs-only lines documenting latest PR #202 status.
+- Submitted scoped COMMENT review `6327717625`; no source paths changed and no new source finding. PR #201's previous source findings and blockers remain in force.
+
+### PR #200 current docs head
+
+- Current head `882216774d6ff09449a416e779fd3c13fddf6cb3`; docs-only delta from previously reviewed `e9c35ec...` received scoped COMMENT review `6327695774`.
+- PR #200 remains blocked as a standalone candidate by issue/consume clock sampling before SQLite `BEGIN IMMEDIATE`; PR #201 is the successor candidate.
+
+### Coding Review coverage
+
+- Re-fetched branch pagination: 100 + 100 + 6 = 206 refs / 206 unique branch names; all names have existing register entries.
+- Branch search returns branch names but not head SHAs; the full register's per-branch head freshness has not been re-proven in this pass. Only PR #200/#201/#202 exact heads were individually refreshed here.
+- **All branches reviewed: NO.** All 206 are inventoried; repository-wide exact-current-head source/diff review, inherited findings, applicable CI, no-PR branch dispositions, ancestry/resolved-tree proof and independent review remain incomplete.
+- No PR merged/closed, no branch deleted, no rebase/retarget performed.
+
+### Next execution
+
+1. Restore or obtain exact-head CI for PR #202's latest head; the three applicable workflow files include the changed paths in their pull_request filters, but no Actions runs/status contexts were returned.
+2. Complete caller-level VS Code restart/re-registration, cancellation and no-replay acceptance, plus old-challenge invalidation.
+3. Continue the typed identity/provenance implementation review on PR #204 and obtain independent security review for the integrated stack.
+4. Continue remaining Coding Review register entries in dependency order; do not mark all branches reviewed until each current head is individually evidenced.
