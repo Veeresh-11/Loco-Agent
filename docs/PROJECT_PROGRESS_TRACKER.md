@@ -14549,3 +14549,40 @@ No merge, closure, branch deletion, force update, or privileged runtime activati
 4. Run Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation; then continue the existing Coding Review backlog at refreshed exact branch heads.
 
 PR #202 remains draft/open. No privileged runtime operation or production sidecar activation was enabled.
+
+## Coding Review continuation — PR #65/#66 Windows filesystem identity and sharing — 2026-12-14
+
+### PR #65 — pre-existing Windows share-conflict regression
+
+- Re-fetched exact PR #65 source/test head `011736bf6fac41bc193589fbb8fda5f164c69ff3`; docs-inclusive head after review-document update is `97b877ba4ff9c8a5d32951e6ffa987dff9af9933`. Branch: `test/windows-preexisting-share-conflict`; open/draft/non-mergeable.
+- Reviewed all three changed paths: `core/loco-core/src/windows_root_handle.rs`, `docs/project/DEVELOPMENT_STATUS_AND_ROADMAP.md`, and `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`. The unique source hunk opens a pre-existing Windows file handle with `GENERIC_WRITE` and share mode zero, keeps it alive through `OwnedHandle`, then asserts snapshot capture fails closed with `SnapshotPayloadError::AcquisitionFailed`. No weaker-sharing retry, pathname fallback or production behavior change is introduced. No defect was confirmed in this scoped test.
+- Exact-head Rust Core Tests/Contract Validation lookup at source head and latest docs-inclusive head returned no runs; combined status has no contexts. **Exact-head CI UNVERIFIED**; no Windows execution is claimed.
+- Live PR #64 head `6968e3cebe25671e2d61f327c3803ef405708b26`; compare live #64 -> source/test #65 is diverged 16 ahead / 17 behind at merge base `624a106af15542a7863f10a04a38d5e550c1c28c`. PR #65 remains non-mergeable. Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation is required.
+- Formal reviews before this pass: 0; inline threads: 0. Submitted scoped author-associated COMMENT `6328437558`; it is not independent approval. Independent Windows-native review remains absent.
+- Updated and re-fetched `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on PR #65 branch; verified blob `4539d96e6d01aa41c9432321ce61709630fd81c3`, docs commit `97b877ba4ff9c8a5d32951e6ffa987dff9af9933`.
+
+### PR #66 — Windows FILE_ID_INFO handle identity
+
+- Re-fetched exact PR #66 source head `8b2a8d82c98f42cc556df4693f700273e598ed4c`; docs-inclusive head after review-document update is `71a93734ac8fcc86ddec38f9897d3ce847eab987`. Branch: `security/windows-file-id-info`; open/draft/non-mergeable.
+- Reviewed all three changed paths and the complete unique Rust source diff. `GetFileInformationByHandleEx(FileIdInfo)` uses class 18 on already-opened handles; the x64 24-byte structure has size/alignment/offset assertions; identity uses 64-bit volume serial plus full 128-bit file ID; query failure and all-zero/all-0xFF sentinel IDs fail closed; no legacy file-index fallback exists. Directory and final-file metadata use the same handle-derived query. No new direct defect was confirmed in this scoped delta.
+- Existing tests cover sentinel/valid IDs, repeat-open stability and distinct-file separation. Explicit hard-link identity equivalence and rejection under the single-link policy remains a coverage improvement, not a confirmed source defect. Identity is volume/filesystem/host scoped, not a durable approval token; later enforcement requires fresh handle and digest revalidation.
+- Exact-head Rust Core Tests/Contract Validation lookup at source head and docs-inclusive head returned no runs; combined status has no contexts. **Exact-head CI and Windows-native execution UNVERIFIED.**
+- PR #66 declared base SHA `6b101dee9dcad77d048812c2311b4970c15f5030`; live PR #65 source head `011736bf6fac41bc193589fbb8fda5f164c69ff3`. Compare #65 -> source/test #66 is diverged 26 ahead / 13 behind at merge base `6b101dee...`. PR #66 remains non-mergeable. Git-enabled ancestry/resolved-tree audit required.
+- Formal reviews before this pass: 0; inline threads: 0. Submitted scoped author-associated COMMENT `6328438042`; it is not independent approval. Independent Windows SDK/header and FFI review remains absent.
+- Updated and re-fetched `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on PR #66 branch; verified blob `49a5ecb404c855c78a03a10d19663584e1535307`, docs commit `71a93734ac8fcc86ddec38f9897d3ce847eab987`.
+
+### Current branch census and review coverage
+
+- Re-fetched all branch pages: **206 refs / 206 unique branch names** (100 + 100 + 6); 0 duplicate names.
+- Compared against the latest Coding Review register entries: **206 unique registered names, 0 missing, 0 stale names**. This is inventory-name coverage only; branch search does not expose exact head SHAs and this pass does not refresh the SHA of every branch row.
+- **All branches reviewed: NO.** PR #65 and #66 now have scoped exact-source reviews, but exact-head CI, independent native reviews and parent-tree reconciliation remain outstanding. The rest of the 206 branches still require their own refreshed-head review, inherited finding disposition, CI and final disposition.
+- No PRs merged/closed; no branches deleted, rebased or retargeted.
+
+### Next coding-review execution order
+
+1. Obtain Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation for #62 -> #63 -> #64 -> #65 -> #66. REST compare results show divergence and cannot prove the final tree; do not modify refs until the merge tree is proven.
+2. Review downstream Windows PR #67 and #70 separately; do not assume NTFS admission or real secondary-volume mountpoint tests are present in #66. Confirm the exact live branch heads and inherited findings.
+3. Obtain exact-head Rust Core Tests and Contract Validation for #65/#66, including Windows job execution, then independent Windows SDK/FFI/native review.
+4. Continue remaining Coding Review register rows in dependency order. Preserve **All branches reviewed: NO** until every current head has an evidence-backed review and disposition.
+
+No merge/closure, branch deletion, rebase, retarget, force update, or privileged runtime activation was performed.
