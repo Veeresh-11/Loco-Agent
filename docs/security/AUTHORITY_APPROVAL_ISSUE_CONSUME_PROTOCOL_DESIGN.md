@@ -639,3 +639,17 @@ Re-fetched PR #201 / `integration/v21-approval-snapshot-freshness` at live head 
 - REST compare counters and selected blob equality do not prove complete ordered-parent ancestry, unique-commit coverage or resolved-tree equivalence. Git-enabled three-parent audit remains mandatory.
 
 **Disposition:** current source review refreshed; freshness and registration-lifecycle corrections are present. Current-head CI remains unverified; file-identity domain/version, digest API provenance, real-process PR #202 exact-head validation, caller lifecycle acceptance, independent security review and full Git-enabled tree reconciliation remain release blockers. Keep #201 open/draft. No merge, rebase, retarget, branch deletion or privileged operation is authorized.
+
+
+## PR #201 live-head refresh — 2026-12-14
+
+Rechecked PR #201 after the previous tracker checkpoint.
+
+- Live branch head is `0e1062dc809500f22ad626af10a168ecf488813b`; the previously source-reviewed head was `c1280d0a7069a048d99230808762083a7d7418dd`.
+- Compare c1280 -> 0e1062 is exactly one commit ahead, zero behind, and changes only this security design document (+34 lines). No Rust, TypeScript, adapter, schema or test source changed in this delta. The earlier exact source review of all 19 paths remains applicable to those unchanged source blobs.
+- Exact-head pull_request/push workflow lookups for 0e1062 and combined status returned zero runs/contexts. Exact-current-head CI remains **UNVERIFIED**; prior successful runs belong to older SHAs and cannot be reused as current evidence.
+- Current compare with declared base `impl/authority-approval-protocol-v21` is diverged 147 ahead / 1 behind at merge base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`. This does not establish ordered-parent, unique-commit or resolved-tree correctness.
+- Review submissions remain three author-associated COMMENTED reviews; no independent review or inline threads recorded.
+- The substantive source gates remain: typed snapshot identity namespace/version; digest API provenance restricted to validated capture; remove/restrict completion-time capture constructor; PR #202 exact-head validation and caller-level lifecycle acceptance; independent security review and full Git-enabled stack reconciliation.
+
+**Disposition:** no new source defect was introduced by the docs-only delta. Keep PR #201 open/draft/non-mergeable. No merge, rebase, retarget or branch deletion.
