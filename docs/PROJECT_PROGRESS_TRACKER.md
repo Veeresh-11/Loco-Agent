@@ -14860,3 +14860,10 @@ PR #72 remains draft/open. No merge, closure, rebase, retarget, force update, br
 5. Defer PR cleanup, branch deletion and final main consolidation until the secondary audit proves all useful commits are integrated or explicitly dispositioned.
 
 No PRs were merged or closed, no refs were changed, and no branches were deleted. Privileged workspace operations remain disabled.
+
+
+### PR #63/#64 head correction and exact-current status — 2026-12-14
+- The native review-document commit advanced PR #64's current branch head to `ecb168cdad66265d5619eac6454f63254905848d`; this is documentation-only. The Windows source blob remains the x64 ABI-gate implementation inspected above. PR #64's declared base remains stale at `31f7bc93702ba393d87ce9650f339c92d327ba68`, and GitHub still reports it open/draft/non-mergeable.
+- After the documentation update, `pull_request` and `push` workflow lookups for PR #64's new exact head returned zero runs. Exact-head Rust/Contract CI remains **UNVERIFIED**. PR #63 remains at `271607e1a81d18bd60b6991e701bdb269fdba790`; exact-head workflow lookup likewise returned zero runs.
+- Branch census is 206 live branch names (100 + 100 + 6, terminal pagination reached). The Coding Review register already represents 206 unique branch names; inventory names are covered, but not all branch heads have a current review. **All branches reviewed: NO.**
+- Corrected the PR #64 head SHA typo in the preceding continuation entry. Keep #62/#63/#64 open/draft; no merge, rebase, retarget, force-update or branch deletion. Next action remains Git-enabled unique-commit/ordered-parent/resolved-tree reconciliation, preserving #62's exact-read test seam and #63's `RESOLVE_NO_XDEV` policy, then fresh exact-head CI and independent Linux/Windows native review.
