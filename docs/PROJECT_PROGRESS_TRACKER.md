@@ -12043,7 +12043,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `docs/macos-firmlink-xnu-security-audit` | `eac0b15c7aec023f4240aaed18ca2f1ea194019a` | [109](https://github.com/Veeresh-11/Loco-Agent/pull/109) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/macos-volume-boundary-validation` | `8815006b49fbdb35e0101a700b80fc43576f4711` | [78](https://github.com/Veeresh-11/Loco-Agent/pull/78) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/native-filesystem-roadmap-status-2026-11-24` | `c28d09b5671952889b1a376c5c1606b3379d4b34` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `docs/project-progress-tracker` | `18821a8048c58bacee911b4f4a1563d759d33361` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-15. |
+| `docs/project-progress-tracker` | `901058aa7841cac0c7b8a65771422ae86c2ae007` | Tracker self-row records the immediately preceding tracker commit by convention; refreshed 2026-12-15. |
 | `docs/protocol-v2-production-integration-gap` | `02148859b1310fd5c4da919032681c19fa9f87de` | [139](https://github.com/Veeresh-11/Loco-Agent/pull/139) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/reconcile-project-roadmap-2026-11-24` | `4a013692e3ddc4e8adb29ca3e6f425ef40c34610` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `docs/release-status-readme-accuracy` | `459370a9f031b57919a283a5e9c2abbd1b7e4203` | [167](https://github.com/Veeresh-11/Loco-Agent/pull/167) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -12162,8 +12162,8 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `security/snapshot-capture-trust-boundary-audit` | `a7edb65a260dee7ecc0a4f3a64b1084b3891fc32` | [127](https://github.com/Veeresh-11/Loco-Agent/pull/127) | Scoped current-head document review complete; F-1 wording corrected to pre-acquisition timestamp and slow-acquisition rejection. Parent #125 `100522f...`; compare 5 ahead / 8 behind, diverged; GitHub mergeable=true is not resolved-tree proof. No CI claimed for docs-only head; independent review and F-1–F-4 implementation gates remain open. |
 | `security/snapshot-contract-builder` | `2f07e1b94b55b6ea625fbdd465649459318b33c3` | [28](https://github.com/Veeresh-11/Loco-Agent/pull/28) | Scoped current-head builder review complete; source unchanged from tested tree. Exact docs-inclusive head Rust Core Tests #49366694243 SUCCESS (macOS/Windows/Ubuntu all SUCCESS) and Contract Validation #49366694350 SUCCESS. PR open/draft, 7 ahead / 0 behind live parent #27; GitHub mergeable=true; independent review pending. Builder validates supplied bytes only; identity provenance/native acquisition/atomicity remain out of scope. |
 | `security/snapshot-identity-captured-length` | `aa9978c1fb52a833a27878538b72d59a83f816a3` | [36](https://github.com/Veeresh-11/Loco-Agent/pull/36) | Scoped source review complete at code head `7a0e9c9...`; docs-only review update at current head. Exact-head push/PR workflows and combined status are empty/UNVERIFIED. Compare to live parent #35: 3 ahead / 1 behind, diverged; PR open/draft/non-mergeable. Captured-length correction is narrow; post-read mutation detection, parent-tree reconciliation and independent Linux review remain open. |
-| `security/snapshot-mutation-detection-tests` | `3358b6d5c315efbb347ea62b62ea83945b399642` | [41](https://github.com/Veeresh-11/Loco-Agent/pull/41) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `security/snapshot-mutation-detection` | `6212b7509463dcd9d665667cb69b5b6ff97c62d4` | [40](https://github.com/Veeresh-11/Loco-Agent/pull/40) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
+| `security/snapshot-mutation-detection-tests` | `899c1fda352d3e478c064b9fc357449cd82293a5` | Scoped source/test review complete at code head `cc65add...`; latest two commits are docs-only. Prior exact source/test Contract #47621672736 and Rust #47621672742 passed; latest docs head has no separate CI. Current #40 head `6212b75...`; compare 4 ahead / 4 behind, diverged; PR #41 draft/open/non-mergeable. Tests cover changed length and unchanged file, not same-length/timestamp-only mutation; independent review pending. |
+| `security/snapshot-mutation-detection` | `6413aa0fdac384d5a921947d3d6979cf4f6e7926` | Scoped source review complete at code head `4273342...`; latest three commits are docs-only. Prior exact code-head Contract #47621728976 and Rust #47621728997 passed; latest docs head has no separate CI. Current parent #39 head `c2463a0...`; compare 6 ahead / 1 behind, diverged; PR #40 draft/open/non-mergeable. Metadata comparison is best-effort, not atomic; independent review and PR #41 resolved-tree reconciliation remain open. |
 | `security/snapshot-payload-validation` | `9e01a987b8677ba7904fff9900a43b84d1a49a8c` | [27](https://github.com/Veeresh-11/Loco-Agent/pull/27) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/snapshot-rename-race-assert-success` | `66112e485cc11a3bc1008306c45120432b62018c` | [43](https://github.com/Veeresh-11/Loco-Agent/pull/43) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `security/snapshot-rename-race-tests` | `461fde34878570099e4d1016b59ae29b50475c24` | [42](https://github.com/Veeresh-11/Loco-Agent/pull/42) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -15263,3 +15263,34 @@ No PRs were merged/closed, no branches deleted/rebased/retargeted, and no produc
 4. Continue the existing Coding Review register; retain **All branches reviewed: NO** until every live branch has exact-head review and evidence-backed disposition.
 
 No PRs were merged or closed, no branches were deleted/rebased/retargeted, and no production authority or privileged operation was enabled.
+
+
+## Continuation execution — PR #40/#41 Linux snapshot mutation-detection review — 2026-12-15
+
+### PR #40 — production mutation-detection predicate
+- Re-fetched PR #40 at current head `6212b7509463dcd9d665667cb69b5b6ff97c62d4`; compare with prior reviewed source head `4273342bc1d4df70acd81b2b7384d14431ea9247` is 3 ahead / 0 behind and changes only `docs/security/CONTROLLED_WRITE_DESIGN.md`. The Linux adapter source blob is unchanged.
+- Re-reviewed the implementation: retained root handle and openat2 resolution constraints; NONBLOCK; regular-file and hard-link checks; request/global size cap; bounded read; same-descriptor post-read metadata comparison for device, inode, length, link count, mtime and ctime at seconds/nanoseconds.
+- No new direct defect in the docs-only delta. The metadata predicate remains best-effort and cannot prove an atomic/immutable snapshot or detect every same-length/timestamp-restoration race.
+- Historical exact source-head CI: Contract Validation #47621728976 SUCCESS and Rust Core Tests #47621728997 SUCCESS on `4273342...`. Current docs-inclusive head `6212b75...` has no separate workflow run or combined status contexts.
+- Live parent PR #39 head `c2463a09fca71234328affc363bb8f08130a09a7`; PR #40 compare is 6 ahead / 1 behind, diverged at `4e50bc372ba1c3ea27a525737da2712fe09e4118`. GitHub reports open/draft/non-mergeable. Formal review list and inline threads are empty.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` on #40 branch; current docs-only head `6413aa0fdac384d5a921947d3d6979cf4f6e7926`.
+
+### PR #41 — predicate extraction and deterministic tests
+- Re-fetched PR #41 at current head `3358b6d5c315efbb347ea62b62ea83945b399642`; compared with source/test head `cc65add2c8c72990281c015666368f8a2cbaaefa` it is 2 ahead / 0 behind and changes only the review document.
+- Re-reviewed `metadata_matches`: it compares device, inode, length, link count, mtime and ctime including nanoseconds; production capture fails closed when the predicate returns false. Tests cover a changed-length file and unchanged metadata. They do not independently exercise timestamp-only mismatches or same-length in-place writes.
+- No new direct defect in the test refactor. Keep the limitation explicit: this is a best-effort metadata heuristic, not an atomic snapshot guarantee.
+- Historical exact source/test-head Contract Validation #47621672736 and Rust Core Tests #47621672742 passed on `cc65add...`. Current docs-inclusive head `3358b6d...` has no separate workflow run or combined status contexts.
+- Compared with live PR #40 head `6212b7509463dcd9d665667cb69b5b6ff97c62d4`, PR #41 is 4 ahead / 4 behind, diverged at `450f2968af7294a8d8f2e8a92cd2779aede630db`. GitHub reports open/draft/non-mergeable. Formal review list and inline threads are empty.
+- Updated `docs/security/CONTROLLED_WRITE_DESIGN.md` on #41 branch; current docs-only head `899c1fda352d3e478c064b9fc357449cd82293a5`.
+
+### Branch inventory / review coverage
+- The latest all-pages branch census remains 207 live branch names / 207 unique names; the current Coding Review register contains 207 unique branch rows (819 historical table rows), with 0 missing and 0 stale names at the time of this pass.
+- Updated the existing #40 and #41 register rows in place. No duplicate branch-name entries were added.
+- **All branches reviewed: NO.** This branch-name coverage is not exact-current-head source review coverage. The two mutation-detection branches remain scoped reviews, not independent approvals; all other pending branches remain in the register.
+
+### Next execution
+1. Continue to the next mutation-detection descendant(s) PR #42/#43; verify the exact live heads, overlap tests, CI and whether deterministic overlap is actually demonstrated rather than inferred from stress loops.
+2. Reconcile #39/#40/#41 ordered ancestry and resolved tree using a Git-enabled checkout; REST compare metadata is not sufficient.
+3. Keep PR #36/#40/#41 and their parent stack open/draft; do not merge/close or delete branches before exact-head validation, independent Linux security review and resolved-tree acceptance.
+
+No PRs were merged/closed, no branches deleted/rebased/retargeted, and no production authority or privileged operation was enabled.
