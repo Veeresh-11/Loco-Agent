@@ -82,3 +82,15 @@ The test refactor preserves the production metadata predicate and adds determini
 - Exact source/test-head Contract Validation [#47621672736](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621672736) and Rust Core Tests [#47621672742](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47621672742) passed; the Rust matrix passed Ubuntu, macOS and Windows. The current `a99de41...` head is a documentation-only commit after the tested code head.
 - Compared with PR #41's declared base `450f2968af7294a8d8f2e8a92cd2779aede630db`: 3 ahead / 0 behind, clean merge base. Compared with current PR #40 head `6212b7509463dcd9d665667cb69b5b6ff97c62d4`: 3 ahead / 4 behind, diverged at `450f296...`. The latter is material stack drift because PR #40 has advanced with documentation commits; preserve both branches' review records when reconciling.
 - PR #41 remains open/draft and GitHub reports mergeable=false. No formal review submissions or inline threads exist. Keep it draft/open pending safe stack reconciliation and independent review; no privileged capability is enabled.
+
+
+## Current-head review refresh — PR #41 Linux snapshot metadata predicate tests — 2026-12-15
+
+- Live PR #41 head: `3358b6d5c315efbb347ea62b62ea83945b399642`. Compared with previously reviewed source/test head `cc65add2c8c72990281c015666368f8a2cbaaefa`, it is 2 commits ahead / 0 behind and changes only this documentation file; the source/test blob remains unchanged.
+- Re-reviewed `metadata_matches`: it compares device, inode, length, link count, mtime seconds/nanoseconds and ctime seconds/nanoseconds. The production path calls it after the bounded read and fails closed on mismatch.
+- The changed-content regression deterministically exercises a length mismatch; the unchanged-file regression exercises the positive path. The tests do not independently exercise timestamp-only differences or same-length in-place mutation. This remains a documented coverage limitation, not proof that the predicate is atomic.
+- Exact source/test-head Contract Validation #47621672736 and Rust Core Tests #47621672742 passed on `cc65add...`; current docs-inclusive head `3358b6d...` has no separate pull_request workflow run or combined status contexts. No new source/test change followed the tested code head.
+- Current PR #40 head is `6212b7509463dcd9d665667cb69b5b6ff97c62d4`; PR #41 versus that live parent is **4 ahead / 4 behind**, diverged at `450f2968af7294a8d8f2e8a92cd2779aede630db`. GitHub reports PR #41 open/draft/non-mergeable. No formal review submissions or inline threads exist.
+- Keep the best-effort/non-atomic limitation explicit. The PR #41 test branch is not a proven resolved descendant of the current PR #40 head; preserve both unique changes in a Git-enabled ordered-parent/resolved-tree audit before integration.
+
+**Disposition:** Scoped source/test review remains valid, with no new direct defect found. Current docs-only delta reviewed; exact docs-head CI and parent-stack reconciliation remain outstanding. No privileged filesystem operation is enabled.
