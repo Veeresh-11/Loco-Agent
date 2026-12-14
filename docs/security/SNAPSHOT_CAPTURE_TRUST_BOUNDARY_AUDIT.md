@@ -36,7 +36,7 @@ The PR #125 feature-branch tree contains concrete Linux, macOS and Windows adapt
 
 A caller within the Rust crate can invoke crate-private constructors. The timestamp is currently assigned by the concrete adapters at their final `CapturedWorkspaceSnapshot::new(...)` call, after their acquisition checks. The issue is API authority: `new` is `pub(crate)`, so any future module in the crate can construct a capture from caller-supplied bytes/metadata using the public metadata builder. The capture type itself does not encode provenance proving that a platform adapter created it.
 
-**Required control:** Keep constructors private to the acquisition module or use a sealed/private capability type created only by the concrete adapter. Ensure the timestamp is assigned after the adapter has completed its bounded read and post-read identity/mutation checks. Audit every constructor call site.
+**Required control:** Sample the authority's monotonic clock immediately before entering native acquisition and carry that private start instant through the capture. Reject acquisition that exceeds the freshness limit; do not replace the start instant with a completion-time sample. Restrict construction to a private acquisition module or sealed adapter-issued capability, and audit every constructor call site.
 
 ### F-2 — Freshness uses two monotonic-clock interfaces
 
@@ -64,7 +64,7 @@ The snapshot digest binds workspace ID, relative path, file kind, byte length, c
 2. Integrate the concrete platform adapter into the Rust authority request path and make `ApprovalStore::issue/consume` reachable only through that trusted capture path. Today, the inspected `.issue()` / `.consume()` references are test-only; the production sidecar remains proposal-evaluation only.
 3. Ensure no caller-supplied DTO, path-only helper, TypeScript, or Python layer can bypass capture.
 4. Unify the monotonic clock origin used for capture stamps and store comparisons; make fake-clock injection test-only or share a single injected clock source.
-5. Add tests for clone/reuse not refreshing age, fresh recapture, clock-origin mismatch, and capture completion time.
+5. Add tests for clone/reuse not refreshing age, fresh recapture, clock-origin mismatch, pre-acquisition timestamp propagation, and rejection of slow acquisition.
 6. Demonstrate the concrete platform adapter returns this exact type only after bounded handle-relative acquisition, stable identity checks, and post-read mutation checks.
 7. Maintain the current fail-closed behavior for unsupported actions and do not enable writes or command execution.
 8. Resolve the existing native-platform release gates (including the macOS firmlink signal discrepancy and Windows `OBJ_DONT_REPARSE` contract caveat), then obtain independent security review of the complete integrated call path, native acquisition matrix and platform API assumptions.
@@ -134,3 +134,15 @@ This correction is supported by the current call sites: Linux, macOS and Windows
 - No formal review submissions or inline threads; no independent security approval.
 
 **Disposition:** scoped documentation review complete with a required correction recorded; PR #127 remains draft/open and not merge-ready pending parent-stack reconciliation and independent security review. No runtime code changed and no privileged operation was enabled.
+
+
+## Current-head review refresh — PR #127 / PR #125 — 2026-12-15
+
+- Re-fetched PR #127 at exact head `405de2f12b40642355c9266e27459ac0f78e7b7c`. Its unique delta remains the single documentation file `docs/security/SNAPSHOT_CAPTURE_TRUST_BOUNDARY_AUDIT.md`; no runtime source or tests changed.
+- Re-fetched parent PR #125 at exact head `100522f8ff538cb9fe605dc31f57383b2b28e530`. The parent has one commit after the previously reviewed `1c67f09...`; compare shows that commit changes only `docs/security/APPROVAL_SNAPSHOT_BINDING_V1.md`. The current `snapshot_payload.rs` source blob remains unchanged from the prior source review.
+- Re-inspected the current parent `snapshot_payload.rs`: `CapturedWorkspaceSnapshot::new` still samples `process_monotonic_now()` at construction. The #125 branch does not itself carry the newer pre-acquisition wrapper from the #201 integration line; the earlier adapter call-site evidence shows the constructor is reached after the bounded read. Therefore completion-time stamping remains an open F-1 defect on the #125 branch. Do not treat the pre-acquisition correction on a separate integration branch as integrated into #125.
+- PR #127 versus its live parent #125 is **5 ahead / 8 behind**, diverged at merge base `13e286f29d110e96fe80e2c87a3f75954ba20da3`. GitHub currently reports `mergeable=true`, but the compare remains diverged and this flag is not ordered-parent, unique-commit or resolved-tree proof. Keep the stack unreconciled until a Git-enabled tree audit.
+- Exact-head workflow lookup for #125 head `100522f...` returned no pull-request runs; no current-head CI is claimed. PR #127 is documentation-only; no CI requirement is asserted for its audit text.
+- No formal independent review submission or inline review thread was recorded for PR #127. The scoped document review confirms the audit's three-property distinction and F-1–F-4 limitations; no new runtime defect was introduced by #127.
+
+**Disposition:** The F-1 required-control and acceptance-test wording above is now aligned to capture-start timing. F-1 remains an implementation blocker in PR #125; F-2 clock-origin control, F-3 live target revalidation, F-4 clone/reuse tests, native acquisition integration, authenticated approval, independent review and stack reconciliation remain open. Keep PR #127 draft/open. No production writes or commands are enabled.
