@@ -339,3 +339,15 @@ Both PRs remain open/draft/non-mergeable. This is a scoped source review, not in
 - The current #64 tree retains PR #63's Linux `RESOLVE_NO_XDEV` policy but omits PR #62's `read_bounded_exact` helper and deterministic short/exact/over-limit reader tests. This is a source-tree integration gap confirmed by the distinct Linux adapter blobs, not just an ahead/behind inference.
 
 **Disposition:** ABI layout gate reviewed; no new defect in the 53-line delta. It remains a partial gate on an older Windows source tree, not independent Windows-native approval. Next task is a separate reconciliation candidate based on current #64 that ports the #62 exact-read helper/tests while preserving #63's `RESOLVE_NO_XDEV`, then validates the resolved tree with exact-head Rust and Contract workflows. Keep PR #64 draft/open.
+
+
+## Reconciliation candidate PR #206 — exact bounded Linux reads on no-xdev tree — 2026-12-15
+
+- Created separate branch `reconcile/linux-exact-read-no-xdev` from current PR #64 head `5f7e559d7763e7c058d4c034b858ebec090e0355`; opened draft PR #206 against `security/windows-ffi-x64-abi`. PRs #62/#63/#64 source branches were not modified.
+- Candidate source diff is limited to `core/loco-core/src/linux_snapshot_adapter.rs`: adds `read_bounded_exact<R: Read>`, routes capture through it, and adds deterministic short-read/exact-read/over-limit tests. It preserves the actual `ResolveFlags::NO_XDEV` in the `openat2` capture call and retains the existing no-symlink/no-magiclink/BENEATH constraints.
+- The helper rejects an initial length above the effective request/global limit before allocation, reads at most `limit + 1`, rejects extra bytes, and fails closed unless the returned byte count exactly matches the initial opened-handle length. The reader test covers short EOF, exact content and over-limit input.
+- Re-reviewed the complete PR #206 patch: one source file, 40 additions / 7 deletions; no other Linux adapter behavior or existing regression test was removed. Compare with base PR #64 head `5f7e559...`: 3 commits ahead / 0 behind, single changed source file.
+- Exact-head pull_request and push workflow lookups and combined status for candidate head `a46075e89f510c7e0b6579fca5acbfda12c815c1` returned no runs/contexts. The Rust Core Tests workflow is path-filtered and configured for PRs, but the draft PR has not received a run; no manual workflow-dispatch action is available in this connector. **Exact-head Rust Core Tests and Contract Validation remain UNVERIFIED.**
+- Candidate PR #206 is open/draft/non-mergeable pending exact-head CI and independent review. It is a reconciliation candidate, not an accepted fix or production release.
+
+**Disposition:** Source-level port is complete and preserves `RESOLVE_NO_XDEV`; CI and independent review are still required. Do not merge #206 or alter #62/#63/#64 until the exact-head workflows pass and the final resolved tree is reviewed.
