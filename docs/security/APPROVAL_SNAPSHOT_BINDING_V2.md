@@ -135,3 +135,15 @@ Regression coverage now includes:
 This is a crate-internal trust boundary: the provenance-bearing constructor and field accessor are `pub(crate)`, while the stored field itself is private and external consumers cannot mutate it. The platform adapters are the production callers and supply fixed compile-time domain constants. Reviewers should treat any future additional crate-internal caller of this constructor as security-sensitive and require it to be a trusted native capture path. This does not claim resistance to malicious code already executing inside the trusted crate boundary.
 
 Exact-head CI is required on the resulting PR head, including all supported Linux, macOS and Windows matrix jobs. This implementation does not resolve the separate persisted challenge mixed-version/legacy-v1 expiry and revocation deployment gate, nor does it replace independent security review.
+
+
+### Approval-path fixture alignment — 2026-12-14
+
+The first Rust Core Tests run after provenance enforcement correctly exposed approval-store and approval-binding test fixtures that used the generic, provenance-free capture constructor. Those fixtures no longer represent a native adapter capture and must not be accepted by the v2 approval digest. Updated the Linux test fixtures to use the provenance-bearing constructor/wrapper with the independent Linux domain. Production v2 digest enforcement was not weakened.
+
+The v2 digest now checks for private provenance before parsing the envelope. This makes generic/provenance-free captured values fail closed with `MissingProvenance` regardless of whether the legacy string is absent, malformed, or from an unsupported domain. A provenance-bearing capture still parses the envelope and requires the parsed domain to equal the independent native domain.
+
+CI evidence at the time of this note:
+- Rust Core Tests run `49243086413` exposed the fixture alignment gap (approval-store tests failed with `InvalidChallenge` after v2 digest rejection); this is treated as a failed run, not a pass.
+- The fixtures were updated in commits `598210b22efbcfed70e04f41fda827d5c8a236b3`, `588b5b4f233a2e76e2974614024d6a5c0321c108`, and correction `930d9f2162c57282583d95f174a33075a71001e4`.
+- Corrected exact-head candidate: `930d9f2162c57282583d95f174a33075a71001e4`; Rust Core Tests run `49243388091` and Contract Validation run `49243388065` are pending/running. Do not claim a pass until all nine Rust platform jobs and Contract Validation complete successfully.
