@@ -42,13 +42,15 @@ V2 does not claim cross-machine portability for these identities. The namespace 
 
 - The v1 encoder and its published digest vector remain unchanged.
 - New approval issue/consume operations use v2 and reject legacy unnamespaced identity strings.
-- Existing persisted v1 challenge records must not be silently reinterpreted as v2. A deployment migration must expire/revoke old challenges or version persisted records and dispatch verification by an authenticated, explicit digest-version field.
-- The current prototype has not yet implemented a persisted challenge digest-version migration. Do not deploy this branch against live approval records.
+- Existing persisted v1 challenge records are tagged with digest version 1 by the SQLite migration. New challenge records store version 2 explicitly; challenge serialization carries snapshot_digest_version, and verification rejects every version other than 2. Old v1 rows therefore fail closed instead of being silently reinterpreted.
+- The current process epoch also invalidates outstanding challenges across restart. A deployment still needs an operational expiry/revocation policy and compatibility tests for mixed-version protocol clients. Do not deploy this branch against live approval records.
 - The public v1 helper remains available for compatibility/testing, but it must not be used by new approval authorization flows.
 
 ## Validation required before merge
 
 - Unit tests for all supported domains, unknown domains, missing envelope, empty identity and unsupported format version.
+- SQLite migration test tags pre-existing challenge rows as digest version 1; challenge verification rejects unsupported versions. Snapshot wire round-trip test preserves the typed envelope in the legacy fileIdentity slot.
+- Native adapters now construct their identity envelope through SnapshotFileIdentity and a typed platform domain; exact OS-specific adapter tests remain required.
 - Cross-domain collision vector: same workspace/path/content and same opaque identity bytes must produce distinct v2 digests for Linux and Windows.
 - Preserve the v1 golden vector exactly.
 - Exact-head Rust Core Tests, Contract Validation, Linux/macOS/Windows CI and applicable TypeScript CI.
