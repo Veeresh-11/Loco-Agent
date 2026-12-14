@@ -13975,3 +13975,68 @@ No PRs were merged/closed; no branches were deleted, rebased, force-updated or r
 - The initial E0597 compile failure is fixed at e8181fba...; corrected-head Contract Validation and the completed Rust runner unit-test steps now compile and pass. No independent security approval yet.
 - Follow-up review on current head: COMMENT review 6326638645; PR #204 remains draft/open.
 - Remaining: finish the two macOS Intel jobs, add dedicated adapter-level identity emission/mismatch tests, and obtain independent security review. All branches reviewed: NO (206 inventoried, all names present in register).
+
+
+## PR #204 adapter identity emission review and tracker update — 2026-12-14
+
+### Task executed
+
+Performed a scoped exact-head source review of PR #204, `security/typed-snapshot-identity-v2`, at code head `69b0237fc93235ff51cfb97665b7a540e616c8ca`.
+
+Reviewed the changed identity code and native adapter/test modules:
+- `core/loco-core/src/snapshot_identity.rs`
+- `core/loco-core/src/canonical_snapshot_digest.rs`
+- `core/loco-core/src/linux_snapshot_adapter.rs`
+- `core/loco-core/src/macos_snapshot_adapter.rs`
+- `core/loco-core/src/windows_root_handle.rs`
+- `core/loco-core/src/workspace_snapshot.rs`
+
+### Review result
+
+Positive findings:
+- Closed identity domains are represented as Linux, macOS and Windows enum variants with a separate format version.
+- The three adapters construct their envelope using the corresponding platform enum variant.
+- The v2 digest consumes captured-snapshot provenance, parses the closed identity envelope, and incorporates domain and identity format version.
+- The v1 encoder and its golden vector remain unchanged.
+
+Test-coverage finding:
+- The PR diff adds no adapter-level regression tests in the Linux, macOS or Windows adapter modules.
+- Existing helper tests cover generic envelope parsing, manual Linux-vs-Windows digest separation, malformed identity rejection and a manually constructed wire round trip.
+- Those tests do not call each native adapter's real `capture()` method and do not assert the emitted platform domain/version.
+- They also do not exercise domain relabelling at the approval-validation boundary.
+
+Required follow-up:
+1. Add platform-gated tests invoking Linux, macOS and Windows adapter capture, then parse `snapshot.file_identity` and assert the exact domain and `CURRENT_FORMAT_VERSION`.
+2. Add a negative domain-relabel/mismatch test at the validation boundary, or establish with API visibility/ownership tests why such relabelling is impossible through the exposed API.
+3. Ensure each corresponding native runner actually executes these tests.
+4. Re-review the updated exact source head and obtain independent security review. Preserve the outstanding mixed-version protocol and legacy-v1 challenge expiry/revocation policy gate.
+
+The scoped review was posted to PR #204 as COMMENT review **6326724069**, anchored to code head `69b0237fc93235ff51cfb97665b7a540e616c8ca`. It is not an approval and is not independent security review.
+
+### CI evidence
+
+On code head `69b0237fc93235ff51cfb97665b7a540e616c8ca`:
+- Rust Core Tests run [#49240546793](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49240546793): **SUCCESS**.
+- Contract Validation run [#49240546989](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49240546989): **SUCCESS**.
+
+These runs validate the current code head but do not close the adapter-specific test gap or provide independent security approval.
+
+### Coding Review register and live branch inventory
+
+- Refreshed branch pagination: **206 refs / 206 unique branch names**, terminal cursor reached (100 + 100 + 6).
+- The live names remain fully represented in the tracker Coding Review register; no missing branch name was identified in this census.
+- **All branches reviewed: NO.** The repository-wide exact-current-head source/diff, unique-commit/inherited-finding, CI applicability, no-PR branch, ancestry/resolved-tree and independent-review audit remains incomplete. A scoped review of PR #204 does not review its parent branches or the other current refs.
+- Keep the existing pending branch backlog. Do not mark branches reviewed solely because they were enumerated or are in a PR stack.
+
+### PR and repository disposition
+
+- PR #204 remains open/draft. The new security document is documentation-only and recorded on its branch; the adapter test gap remains open.
+- Do not merge or close PR #204 yet. Do not merge/rebase/retarget/delete any parent or dependent branch before ordered ancestry and resolved-tree reconciliation and the secondary audit.
+- No production authority activation, workspace write, patch application or command execution was enabled.
+
+### Next task order
+
+1. Implement the three platform-gated adapter identity emission tests and the domain-relabel negative case on PR #204.
+2. Run exact-head Rust Core Tests on all supported Linux/macOS/Windows targets and Contract Validation; record exact SHA and completed job matrix.
+3. Re-review the updated source and obtain independent security review, including mixed-version and v1 legacy challenge expiry/revocation behavior.
+4. Continue the remaining branch/PR review register. **All branches reviewed remains NO (206 inventoried).**
