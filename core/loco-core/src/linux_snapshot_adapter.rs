@@ -37,29 +37,29 @@ fn captured_length_matches(expected: u64, actual: usize) -> bool {
 }
 
  // Keep the bounded read and exact-length check together so short-read behavior
- // can be exercised with a deterministic reader in unit tests.
- fn read_bounded_exact<R: Read>(
-     reader: R,
-     expected_len: u64,
-     limit: usize,
- ) -> Result<Vec<u8>, SnapshotPayloadError> {
-     if expected_len > limit as u64 {
-         return Err(SnapshotPayloadError::LimitExceeded);
-     }
+// can be exercised with a deterministic reader in unit tests.
+fn read_bounded_exact<R: Read>(
+    reader: R,
+    expected_len: u64,
+    limit: usize,
+) -> Result<Vec<u8>, SnapshotPayloadError> {
+    if expected_len > limit as u64 {
+        return Err(SnapshotPayloadError::LimitExceeded);
+    }
 
-     let mut bytes = Vec::with_capacity(expected_len as usize);
-     reader
-         .take(limit as u64 + 1)
-         .read_to_end(&mut bytes)
-         .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
-     if bytes.len() > limit {
-         return Err(SnapshotPayloadError::LimitExceeded);
-     }
-     if !captured_length_matches(expected_len, bytes.len()) {
-         return Err(SnapshotPayloadError::AcquisitionFailed);
-     }
-     Ok(bytes)
- }
+    let mut bytes = Vec::with_capacity(expected_len as usize);
+    reader
+        .take(limit as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| SnapshotPayloadError::AcquisitionFailed)?;
+    if bytes.len() > limit {
+        return Err(SnapshotPayloadError::LimitExceeded);
+    }
+    if !captured_length_matches(expected_len, bytes.len()) {
+        return Err(SnapshotPayloadError::AcquisitionFailed);
+    }
+    Ok(bytes)
+}
 
 fn same_directory_identity(expected: &std::fs::Metadata, opened: &std::fs::Metadata) -> bool {
     use std::os::unix::fs::MetadataExt;
