@@ -328,3 +328,47 @@ Both PRs remain open/draft/non-mergeable. This is a scoped source review, not in
 - Next task: create a separate reconciliation candidate based on the current #64 tree, port the bounded exact-read helper and its regression tests from #62 into the #64 Linux adapter while preserving RESOLVE_NO_XDEV, inspect the full resulting Linux adapter and test diff, then run exact-head Rust Core Tests and Contract Validation. Keep source branches unchanged until the candidate is reviewed and green.
 - PR #62/#63/#64 remain open/draft/non-mergeable. No rebase, retarget, merge, force-update, close or branch deletion was performed. Independent Linux/Windows native review and privileged bind-mount/distinct-filesystem tests remain acceptance gates.
 - All branches reviewed: NO. This pass refreshes evidence for these three branches only; the remaining live branch heads still need exact-SHA review and disposition.
+
+## PR #205 — exact bounded Linux reads retained with NO_XDEV — 2026-12-14
+
+### Source review
+- Reviewed PR #205's complete one-file diff at source head 0540f428f14122c6207690df2b8a0475a77aa6a4. The change ports the existing PR #62 read_bounded_exact<R: Read> helper and its deterministic short-read, exact-read and over-limit Cursor tests into the current PR #64 Linux adapter tree.
+- The adapter now delegates its bounded read to the helper. The helper rejects expected lengths above the limit, reads at most limit + 1 bytes, rejects over-limit results, and fails closed unless the byte count exactly matches the opened-handle metadata length.
+- The existing ResolveFlags::BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV call remains unchanged. The current PR #64 Windows x64 ABI source is inherited from the base branch; this PR changes only the Linux adapter file.
+- No new defect was confirmed in this narrow port. This is a scoped review of the added helper and test coverage, not a review of all inherited Linux/Windows behavior or independent native security approval.
+
+### Exact-head validation
+- Contract Validation run 49287022296 completed SUCCESS.
+- Rust Core Tests run 49287022422: Ubuntu and Windows jobs completed SUCCESS; macOS job was still QUEUED at the latest inspection. The full Rust matrix is therefore INCOMPLETE; do not call the run green until macOS succeeds.
+- The tested source SHA is 0540f428f14122c6207690df2b8a0475a77aa6a4. No TypeScript workflow is expected for this Rust-only source change.
+
+### Remaining acceptance gates
+- Complete the macOS Rust job and inspect the final workflow result.
+- Run privileged Linux bind-mount and distinct-filesystem mount-boundary fixtures; the inherited PR #63 fixture may skip when mount privileges are unavailable.
+- Obtain independent Linux/Windows native security review and finish the complete stack audit before merging or changing the base PRs.
+- PR #205 remains draft/open. No source branches #62/#63/#64 were modified by this candidate; no merge, rebase, close or deletion was performed.
+
+### PR #205 validation completion — 2026-12-14
+- Rust Core Tests run 49287022422 completed SUCCESS on all three configured jobs: Ubuntu, Windows and macOS. The cancelled macOS attempt was rerun as job 151646158527 and completed SUCCESS. No platform job remains queued, cancelled or failed.
+- Contract Validation run 49287022296 completed SUCCESS.
+- These runs tested source commit 0540f428f14122c6207690df2b8a0475a77aa6a4. The later docs-inclusive candidate commit dc212346ac6a1fed7d7e1042285631fef02324c4 retains the identical Linux source blob 8d5bacd9caa427763287fc07f6b6dd9fc21ff788 and adds the reconciled review-document content. Exact-head workflow lookup for the docs-only commit returned no separate run; the tested source tree is unchanged.
+- **Disposition:** source-level Rust and Contract validation are green for the tested source SHA. Keep PR #205 draft/open pending privileged Linux bind-mount/distinct-filesystem tests, independent native security review and final all-stack resolved-tree acceptance.
+
+## PR #205 exact-current-head review and CI refresh — 2026-12-14
+
+- Re-fetched PR #205 at current head `e9fcb280103601df81c7c54398259f6acb1f51e1`, based on `security/windows-ffi-x64-abi` at `593733c4d3e0bef82ddb872d4edef770ed75f79c`. GitHub reports open/draft/mergeable; compare is 2 ahead / 0 behind. The current diff contains the Linux snapshot adapter and this review document.
+- Re-reviewed the complete current diff and Linux adapter. `read_bounded_exact<R: Read>` validates expected length against the bounded 10 MiB maximum, reads at most limit+1, rejects over-limit results, and rejects short reads unless the result exactly matches the opened-handle metadata length. The production call reads from the opened file handle. The resolver still includes `BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV`; deterministic Cursor tests cover short, exact and over-limit cases.
+- No new defect was confirmed in this narrow helper/test port. The before/after metadata comparison remains best-effort mutation detection, not an atomic snapshot guarantee. This review does not certify inherited Linux root-handle/race behavior or Windows FFI runtime semantics.
+- Exact-current-head Rust Core Tests run **49287734783 SUCCESS**: Ubuntu, macOS and Windows jobs all completed successfully. Exact-current-head Contract Validation run **49287734800 SUCCESS**. These are fresh runs for the docs-inclusive head `e9fcb280...`, superseding the earlier source-only validation note above.
+- Formal PR review submissions: **0**; inline review threads: **0**; requested reviewers: none. No independent Linux/Windows native security approval is recorded.
+- Remaining gates: execute privileged Linux bind-mount and distinct-filesystem boundary fixtures; unprivileged EPERM/EACCES skips are not passing evidence. Obtain independent Linux/Windows native review and finish the inherited #62/#63/#64 stack audit. Keep PR #205 open/draft; do not treat CI success as native security acceptance. No merge, rebase, retarget, branch deletion or privileged test was performed.
+
+
+## PR #205 current-head review refresh — 2026-12-14
+
+- Refreshed PR #205 at head `26de15fd56798be30b7d81477ca2d6fe43e832cf`, base `security/windows-ffi-x64-abi` at `593733c4d3e0bef82ddb872d4edef770ed75f79c`; compare is 3 ahead / 0 behind. The current PR diff changes the Linux snapshot adapter and this review document.
+- Reviewed the complete current diff and Linux adapter source blob `8d5bacd9caa427763287fc07f6b6dd9fc21ff788`. `read_bounded_exact<R: Read>` checks the expected length against the effective limit before allocation, reads at most limit+1, rejects over-limit output, and requires the number of bytes read to equal the initial opened-handle metadata length. The production call reads from the already-opened file handle. Cursor fixtures cover short, exact and over-limit cases. The descendant resolver retains `BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV`.
+- No new defect was confirmed in this narrow helper/test port. The pre/post metadata comparison is explicitly best-effort mutation detection, not an atomic snapshot guarantee. This is not a full review of inherited root-handle/race behavior or Windows FFI runtime semantics.
+- Exact-head Rust Core Tests run **49290505936 SUCCESS**: Ubuntu, Windows and macOS jobs all completed successfully. Exact-head Contract Validation run **49290505917 SUCCESS**. No TypeScript run is claimed for this Rust-only source change.
+- Formal review submissions: **0**; inline review threads: **0**; requested reviewers: none. Independent Linux/Windows native security approval is not recorded.
+- Keep PR #205 draft/open pending privileged Linux bind-mount and distinct-filesystem tests, independent native review, and Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation across #62/#63/#64/#205. An unprivileged EPERM/EACCES skip is not evidence that a mount-boundary fixture passed. No merge, rebase, retarget, branch deletion or privileged test was performed.
