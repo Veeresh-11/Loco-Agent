@@ -626,3 +626,16 @@ Reviewed the current code/test head `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f` a
 - Formal review history contains only an author-associated COMMENTED review; no independent review submission or inline thread exists.
 
 **Disposition:** source/test robustness change reviewed at exact code head; keep PR #202 draft/open. Obtain exact-head Rust Core Tests, Contract Validation and TypeScript CI; reconcile the parent stack and resolved tree; obtain independent protocol/security review. No merge, rebase, force update, retarget, branch deletion or privileged capability enablement is authorized by this review.
+
+
+## PR #202 workflow-trigger/path-filter audit — 2026-12-14
+
+Inspected the three workflow definitions present on the PR branch:
+
+- `.github/workflows/rust-core-tests.yml` blob `ce52334e43ef88ebc649714fcebbb4f84b1f49ff`: `pull_request.paths` includes `core/loco-core/**`, covering `core/loco-core/tests/sidecar_stdio.rs`.
+- `.github/workflows/contract-validation.yml` blob `31db026aae6eb4aa7ba54d588cc68aa684ea7221`: `pull_request.paths` includes `core/loco-core/**`, also covering the Rust integration-test change.
+- `.github/workflows/typescript-ci.yml` blob `3011e96109b406476589d539ca5de266e8622e4b`: `pull_request.paths` includes `src/**/*.ts`, covering `src/__tests__/rustSidecarClient.test.ts`.
+
+All three workflows declare pull-request triggers and read-only `contents: read` permissions. Their configured path filters therefore include the affected source/test paths. No `workflow_dispatch` trigger is declared in these workflow files. This audit did not identify a path-filter omission that explains why the exact-code-head Actions lookup is empty.
+
+**Status:** exact-head Rust Core Tests, Contract Validation and TypeScript CI are still unverified for `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f`. The available GitHub connection can inspect runs and job results but did not expose an Actions workflow-dispatch operation. Do not create an unverified pass claim. A maintainer should trigger/confirm the three runs through an authorized GitHub Actions session and attach results to the exact tested SHA.
