@@ -15408,6 +15408,31 @@ No PRs were merged/closed, no branches deleted/rebased/retargeted, and no produc
 No PRs were merged/closed, no branches deleted/rebased/retargeted, and no Windows adapter or privileged operation was enabled.
 
 
+
+## Continuation execution — PR #67 NTFS filesystem-admission review and live inventory — 2026-12-15
+
+### PR #67 — scoped current-head review
+- Re-fetched PR #67: open/draft, branch `security/windows-ntfs-allowlist`, current head `d0d22d2059baf1f96c8f8bc0bee5f2d8a6c0297b`, declared base branch `security/windows-file-id-info` at stored base SHA `f79c1c381ce0ac2657373b0ad7927c103bd885be`; GitHub reports non-mergeable.
+- Re-reviewed the four-file diff and existing Windows/native review documents. The implementation opens the canonical volume-GUID root, checks its identity, then queries the filesystem name from that retained root handle through `GetVolumeInformationByHandleW`. Only case-insensitive NTFS is admitted; API failure, malformed UTF-16, missing/empty terminator and unsupported filesystem names fail closed. The all-zero/all-0xFF FILE_ID_INFO sentinel check is retained.
+- Tests include the hosted NTFS runner, pure allowlist decisions for NTFS/ReFS/FAT32/exFAT, malformed decoder inputs and inherited file-ID sentinel cases. This is not a real non-NTFS-volume test and does not validate traversal across a nested secondary-volume mounted folder.
+- `GetDriveTypeW` remains a preliminary path-based fixed-volume check before root acquisition. It must be reviewed as a separate pre-open classification and not described as handle-bound proof. The actual filesystem-name allowlist query is handle-bound.
+- Exact-head workflow lookup and combined status for `d0d22d2059baf1f96c8f8bc0bee5f2d8a6c0297b` returned no runs/status contexts. Exact-head Rust Core Tests and Contract Validation are **UNVERIFIED**; do not reuse older green results.
+- Live base comparison: #67 is **31 ahead / 20 behind**, diverged at `f79c1c381ce0ac2657373b0ad7927c103bd885be`. GitHub reports non-mergeable. This compare does not substitute for Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation. PR #70's secondary-volume fixture is on a separate divergent branch and cannot be counted as inherited evidence.
+- Review submissions: one owner-authored COMMENTED review (2026-12-14), not independent approval; inline review threads: 0. No independent Windows SDK/FFI review is recorded.
+- **Disposition:** no new direct defect confirmed in the scoped NTFS allowlist change; acceptance remains blocked on exact-head CI, independent Windows SDK/FFI review, native secondary-volume/mounted-folder coverage, threat-model disposition of the preliminary fixed-volume check, and resolved-tree reconciliation. Keep #67 open/draft; no source change or history mutation performed.
+
+### Live branch inventory and Coding Review register
+- The latest complete branch-page evidence available in this pass covers **208 live branch names**; the subsequent terminal-cursor request returned no additional branches.
+- The canonical tracker's most recent parsed register records **207 unique branch names**. At least one live name therefore remains unreconciled into the register; this update does not invent the missing branch identity from an incomplete page delta.
+- **All branches reviewed: NO.** Branch names have been inventoried, but exact-current-head source review, applicable CI, ancestry/resolved-tree audit, PR/no-PR disposition and independent reviewer evidence remain outstanding for many branches. Retain this backlog in the existing Coding Review section.
+
+### Next execution
+1. Continue the tracker-ordered snapshot mutation-detection workstream (PRs #40/#41), verifying current heads and declared bases before review; the tracker identifies this as the next priority.
+2. Reconcile the branch-register count with the live 208-name census and inspect exact-head rows missing from the register; do not mark a branch reviewed by inventory alone.
+3. Keep #67 and the native stack draft/open until exact-head CI, native boundary tests, independent Windows review and resolved-tree ancestry checks are complete.
+
+No PRs were merged/closed; no branches were deleted, rebased or retargeted; no privileged operation was enabled.
+
 ## Continuation execution — PR #64/#54 review and PR #206 reconciliation candidate — 2026-12-15
 
 ### PR #64 — Windows x64 ABI gate / Linux no-xdev tree
