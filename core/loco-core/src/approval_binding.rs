@@ -8,7 +8,7 @@ use subtle::ConstantTimeEq;
 
 use crate::ProposedAction;
 use crate::canonical_action_digest::canonical_action_digest;
-use crate::canonical_snapshot_digest::canonical_snapshot_binding_digest;
+use crate::canonical_snapshot_digest::canonical_snapshot_binding_digest_v2;
 use crate::snapshot_payload::CapturedWorkspaceSnapshot;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -81,7 +81,7 @@ pub fn create_challenge(
     if challenge_id.trim().is_empty() { return Err(ApprovalError::InvalidChallengeId); }
     validate_action_snapshot_binding(action, snapshot)?;
     let action_digest = action_digest(action).map_err(|_| ApprovalError::InvalidDigestFormat)?;
-    let snapshot_digest = canonical_snapshot_binding_digest(snapshot.snapshot());
+    let snapshot_digest = canonical_snapshot_binding_digest_v2(snapshot).map_err(|_| ApprovalError::InvalidDigestFormat)?;
     Ok(ApprovalChallenge { challenge_id, action_digest, snapshot_digest, expires_at_unix })
 }
 
@@ -102,7 +102,7 @@ pub fn verify_approval_binding(
     if !bool::from(expected_action.ct_eq(&actual_action)) { return Err(ApprovalError::DigestMismatch); }
 
     let expected_snapshot = decode_hex_digest(&challenge.snapshot_digest)?;
-    let actual_snapshot = decode_hex_digest(&canonical_snapshot_binding_digest(snapshot.snapshot()))?;
+    let actual_snapshot = decode_hex_digest(&canonical_snapshot_binding_digest_v2(snapshot).map_err(|_| ApprovalError::InvalidDigestFormat)?)?;
     if !bool::from(expected_snapshot.ct_eq(&actual_snapshot)) { return Err(ApprovalError::SnapshotDigestMismatch); }
     Ok(())
 }
@@ -118,7 +118,7 @@ mod tests {
     }
     fn sample_snapshot() -> CapturedWorkspaceSnapshot {
         let bytes = b"captured";
-        let digest = crate::snapshot_payload::build_snapshot_contract("workspace", "src/lib.rs", "opaque-id", bytes).unwrap();
+        let digest = crate::snapshot_payload::build_snapshot_contract("workspace", "src/lib.rs", "loco-id:linux:1:opaque-id", bytes).unwrap();
         CapturedWorkspaceSnapshot::new_at(digest, bytes.to_vec(), Duration::from_secs(10)).unwrap()
     }
 
@@ -150,7 +150,7 @@ mod tests {
         let snapshot = sample_snapshot();
         let challenge = create_challenge("ch-1".into(), &action, &snapshot, 500).unwrap();
         let bytes = b"captured";
-        let changed = build_snapshot_contract("workspace", "src/lib.rs", "different-id", bytes).unwrap();
+        let changed = build_snapshot_contract("workspace", "src/lib.rs", "loco-id:linux:1:different-id", bytes).unwrap();
         let changed = CapturedWorkspaceSnapshot::new_at(changed, bytes.to_vec(), Duration::from_secs(11)).unwrap();
         assert_eq!(verify_approval_binding(&challenge, &action, &changed, 499), Err(ApprovalError::SnapshotDigestMismatch));
     }
