@@ -13864,7 +13864,7 @@ No local compilation/test run was available; no CI pass is claimed. No productio
 
 | Branch | Base / exact head | PR | Review status | Scope / next action |
 |---|---|---|---|---|
-| `security/typed-snapshot-identity-v2` | Based on PR #201 head `aedf20b9783079b511929dd4a2ede7c175fb854c`; current PR head `69b0237fc93235ff51cfb97665b7a540e616c8ca` (latest source/test head `e8181fba96177d52d98ae703b9d25082c1178770`) | [#204](https://github.com/Veeresh-11/Loco-Agent), draft | **Scoped review in progress — compile fix pushed; latest exact-head CI running; not approved** (review `6326563671`) | Typed Linux/macOS/Windows identity constructors; v2 captured-snapshot digest; approval issue/consume and SQLite challenge version persistence; legacy rows tagged v1/rejected; wire-envelope serialization round-trip; v1 golden vector retained. Contract Validation succeeded on `e8181f...`; Rust matrix partially passed (ubuntu-22.04, ubuntu-26.04, macos-15) with other jobs running/queued. Adapter-specific mismatch/emission tests and independent security review remain. |
+| `security/typed-snapshot-identity-v2` | Based on PR #201 head `aedf20b9783079b511929dd4a2ede7c175fb854c`; current PR head `690e0ab4fef79d6b4572bd741c00f20edbf5ae23` (latest source/test head `930d9f2162c57282583d95f174a33075a71001e4`) | [#204](https://github.com/Veeresh-11/Loco-Agent/pull/204), draft | **Scoped source review updated — provenance binding and mismatch tests implemented; exact-head CI pending; not approved** (prior COMMENT review `6326769490`; fresh review pending) | Captured snapshot now carries private optional native-domain provenance; native adapters supply independent fixed domain; constructor rejects envelope mismatch; v2 digest requires provenance before parsing and checks domain equality. Approval-store/binding fixtures migrated to provenance-bearing captures. First Rust run exposed generic fixtures (29 failures); fixtures corrected without weakening digest. Latest Contract Validation `49243500282` in progress and Rust Core Tests `49243500335` pending on current PR head. Independent security review, mixed-version/legacy challenge policy and full matrix remain. |
 
 ### Updated full branch census after creating the implementation branch
 
@@ -14111,3 +14111,58 @@ Current PR #204 head: `8316e41f89b07179c8a81887a3d1a232dae4a8eb`.
 - This poll supersedes the earlier queued/in-progress note for Contract Validation. The Rust matrix remains incomplete.
 - PR #204 stays draft/open. Adapter emission tests are implemented; independent native-domain provenance and supported-domain mismatch rejection remain open. Independent security review and mixed-version/legacy challenge expiry-revocation review remain mandatory.
 - Branch census remains 206 refs / 206 unique names (100 + 100 + 6); all names are present in the Coding Review register. **All branches reviewed: NO.**
+
+
+## Continuation execution — PR #204 native capture provenance and mismatch rejection — 2026-12-14
+
+### Task executed from the tracker
+
+Implemented the next open security item: independently bind the native platform domain to capture provenance and reject supported-domain relabelling.
+
+Source changes on `security/typed-snapshot-identity-v2`:
+- `CapturedWorkspaceSnapshot` now retains a private `Option<SnapshotIdentityDomain>` provenance field. The existing generic constructor creates no trusted provenance; the v2 digest rejects that value with `MissingProvenance`.
+- Added a provenance-bearing constructor and `capture_snapshot_with_start_time_and_domain` wrapper. It validates the identity envelope against a separately supplied expected domain before storing the private provenance.
+- Linux, macOS and Windows native adapters supply their fixed platform enum independently of the envelope.
+- `canonical_snapshot_binding_digest_v2` now requires provenance before parsing the envelope and compares parsed identity domain with the stored provenance, returning `DomainMismatch` if they differ.
+- Added a regression test that presents a supported Windows envelope with Linux provenance and asserts `IdentityDomainMismatch`; retained cross-domain digest separation and added missing-provenance/unsupported identity fail-closed assertions.
+- Updated approval-binding and approval-store test fixtures to use provenance-bearing captures. Production digest enforcement was not relaxed.
+
+Commits for the provenance implementation and fixture alignment:
+- `c3d2409b3676d005b7fbf4d3cef6057a428798b4` — provenance error variants.
+- `cd3076f60d13932e1c9f3c9b63025b8c78a94f0d` — private capture provenance and native wrapper.
+- `29b8fafee3fb1741614c5ccd7cd78987242ad8f5` — Linux native domain.
+- `65d87b9a59e2d88025de39ebbfea2afbd6101320` — macOS native domain.
+- `5cc79fa6149e909a1efbf40bf891aa577f0bef10` — Windows native domain.
+- `54ec7e555b9470e721c0d7a68d7c899219fff04a` — digest provenance check and mismatch regression.
+- `47d7c45bee5b36e0d28d868fe2db532784154086` — security design update.
+- `e28b2dbe3927e952c93bc0019ae48aa99e28760e` — require provenance before envelope parsing.
+- `598210b22efbcfed70e04f41fda827d5c8a236b3`, `588b5b4f233a2e76e2974614024d6a5c0321c108`, `930d9f2162c57282583d95f174a33075a71001e4` — approval test fixture migration and correction.
+- `690e0ab4fef79d6b4572bd741c00f20edbf5ae23` — security design and CI record update.
+
+### CI status and failure analysis
+
+- Earlier Rust Core Tests run [#49243086413](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49243086413) failed on Ubuntu 22.04 and Ubuntu 26.04. The failure was not a compiler error: approval-store tests used generic captured fixtures without provenance, causing v2 digest rejection and cascading `InvalidChallenge` failures (145 passed, 29 failed, 5 ignored on the reported Linux run).
+- Corrected approval-store and approval-binding fixtures to use the native-domain provenance wrapper/constructor. The v2 digest remains fail-closed for generic captures.
+- Candidate tested source commit: `930d9f2162c57282583d95f174a33075a71001e4`; current PR head after design-document update: `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`.
+- Current Contract Validation run [#49243500282](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49243500282), run 723: IN_PROGRESS at last poll.
+- Current Rust Core Tests run [#49243500335](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49243500335), run 867: PENDING at last poll. All nine native platform jobs must finish successfully before validation is complete.
+- Do not treat prior successful runs on older source heads as evidence for the provenance changes.
+
+### Scoped source review findings
+
+- Re-reviewed the updated capture, digest and approval fixture path. The mismatch is checked at provenance-bearing capture construction and again at digest use. The generic constructor cannot create a v2-eligible capture.
+- Trust boundary: the provenance-bearing constructor/accessor are crate-private and the stored field is private; native adapters are the production callers and supply fixed enum constants. This is not a claim to defend against malicious code already executing inside the trusted crate. Any future crate-internal caller is security-sensitive and must be reviewed.
+- The existing independent security review and operational mixed-version/legacy-v1 challenge expiry/revocation policy remain outstanding. PR #204 remains draft/open and is not approved.
+
+### Branch inventory and Coding Review register
+
+- Refreshed live branch pagination: **206 refs / 206 unique names** (100 + 100 + 6; terminal cursor `MjA2`).
+- Updated the existing Coding Review row for `security/typed-snapshot-identity-v2` to PR #204 head `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`, latest source/test head `930d9f2162c57282583d95f174a33075a71001e4`, implementation status, failure analysis and exact-head CI links. All 206 current branch names remain represented; no missing names identified.
+- **All branches reviewed: NO.** Enumeration/register coverage is not completed source review. Repository-wide exact-head review, unique-diff/inherited findings, CI applicability, no-PR dispositions, ancestry/resolved-tree reconciliation and independent platform/security review remain incomplete.
+
+### Next task
+
+1. Finish exact-head Contract Validation and all nine Rust matrix jobs; diagnose and fix any further failures without relaxing provenance checks.
+2. Submit a fresh scoped review on the final source head and obtain independent security review.
+3. Review the next pending coding-review item in the tracker, PR #202 lifecycle harness, at its current head; update its Coding Review row only for evidence actually rechecked.
+4. Continue the remaining branch backlog. **All branches reviewed remains NO (206 inventoried).**
