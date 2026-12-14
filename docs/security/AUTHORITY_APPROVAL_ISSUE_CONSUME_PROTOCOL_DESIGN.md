@@ -639,3 +639,28 @@ Inspected the three workflow definitions present on the PR branch:
 All three workflows declare pull-request triggers and read-only `contents: read` permissions. Their configured path filters therefore include the affected source/test paths. No `workflow_dispatch` trigger is declared in these workflow files. This audit did not identify a path-filter omission that explains why the exact-code-head Actions lookup is empty.
 
 **Status:** exact-head Rust Core Tests, Contract Validation and TypeScript CI are still unverified for `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f`. The available GitHub connection can inspect runs and job results but did not expose an Actions workflow-dispatch operation. Do not create an unverified pass claim. A maintainer should trigger/confirm the three runs through an authorized GitHub Actions session and attach results to the exact tested SHA.
+
+
+## PR #202 exact-current-head review refresh — 2026-12-14
+
+Reviewed PR #202 / `test/v21-lifecycle-recovery-acceptance` at live PR head `0f5ab7e258fe964e95601b96550417c788742443`. The tested source/test head is `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f`; the final PR head includes the workflow/path-filter documentation refresh. All three changed paths were reviewed.
+
+### Review outcome
+- The added Rust regression drives two actual `CARGO_BIN_EXE_loco-authority` processes. Process A registers a workspace and issues a registration-bound challenge, then EOF closes A. Process B starts a new empty registry, re-registers the same root, rejects A's handle with `WORKSPACE_NOT_FOUND`, captures with the new handle and completes graceful shutdown.
+- The managed process harness bounds response reads and process exits to 10 seconds, drains stderr concurrently, and attempts child kill/reap on drop. This fixes the prior unbounded-read/wait issue for the new restart regression.
+- TypeScript fake-child coverage complements the server-side regression with bounded restart attempts, refusal to replace an unconfirmed-live child, and no reuse of old process capabilities. It is not a replacement for the real Rust process test.
+- No production runtime source is changed by PR #202; the change is tests and review documentation only.
+
+### Limitations
+1. **Exact-head CI remains unverified.** The current code/test head `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f` has zero pull_request/push runs and zero combined status contexts in the live GitHub lookup. The historical Rust Core Tests #48735953525, Contract Validation #48735953529 and TypeScript CI #48735953517 apply to the older code head `f59b55c6284faf57ad16173915442874060cdc4c`, not this restart test/harness. Workflow path filters include the changed Rust/TypeScript paths; no workflow_dispatch trigger was found. Do not claim CI success.
+2. The bounded harness is used by the newly added two-process regression. Earlier lifecycle helpers in the same test file still contain their original blocking `read_line` / `wait_with_output` behavior; this change does not bound every pre-existing integration test.
+3. The real-process test establishes old-handle rejection, fresh registration and capture across process restart. It does not attempt to consume process A's challenge in process B, nor prove complete VS Code activation/re-registration, cancellation and no-replay orchestration. Keep these as separate acceptance items.
+4. The stdout reader thread is detached rather than explicitly joined under a separate deadline. It should exit when the child closes stdout; a bounded join/termination assertion could further tighten the harness, but no direct production/security defect was confirmed.
+
+### Ancestry and review
+- PR #202 remains open/draft/non-mergeable. Its current declared parent branch `integration/v21-approval-snapshot-freshness` is at `c1280d0a7069a048d99230808762083a7d7418dd`. Compare: diverged **15 ahead / 5 behind**, merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`.
+- Compare against `main`: diverged **674 ahead / 146 behind**, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`.
+- Review submissions: one earlier author-associated COMMENTED review on older code head plus this scoped COMMENT review **#6326068008**; inline review threads: 0. Neither constitutes independent security approval.
+- REST comparison counts do not establish ordered-parent, unique-commit or resolved-tree correctness; a Git-enabled stack audit remains mandatory.
+
+**Disposition:** scoped current-head review complete with CI/ancestry/independent-review gates open. Keep PR #202 draft/open. No merge, rebase, retarget, force update, branch deletion or privileged operation is authorized.
