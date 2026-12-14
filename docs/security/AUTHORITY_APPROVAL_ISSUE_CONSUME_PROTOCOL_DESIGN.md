@@ -653,3 +653,12 @@ Rechecked PR #201 after the previous tracker checkpoint.
 - The substantive source gates remain: typed snapshot identity namespace/version; digest API provenance restricted to validated capture; remove/restrict completion-time capture constructor; PR #202 exact-head validation and caller-level lifecycle acceptance; independent security review and full Git-enabled stack reconciliation.
 
 **Disposition:** no new source defect was introduced by the docs-only delta. Keep PR #201 open/draft/non-mergeable. No merge, rebase, retarget or branch deletion.
+
+## PR #201 exact-current-head coding review refresh — 2026-12-14
+
+- Re-reviewed the live PR head `aedf20b9783079b511929dd4a2ede7c175fb854c`. Relative to previously reviewed source head `c1280d0a7069a048d99230808762083a7d7418dd`, the two-commit delta is documentation-only (+48 lines in this design file); the 19 Rust/adapter/TypeScript/schema/test source paths remain unchanged.
+- Scoped COMMENT review `6327684343` records that no new source finding was introduced by this docs-only delta. It is not independent security approval.
+- PR #202 exact current source/test head has advanced to `fced0acdd82bb2e00c9dafd3bb03e2a58f457e9e`; its latest docs-inclusive head is `a5032f292c17266025f3443c231c156c75c8087d`. The Rust cleanup helper now retries transient post-kill `try_wait` errors until its bounded deadline and retains the last status error in the timeout diagnostic. Exact-head CI for this candidate remains unverified: pull_request/push workflow lookups and combined status returned no runs/contexts.
+- PR #201 exact-head pull_request workflow lookup and combined status for `aedf20b9783079b511929dd4a2ede7c175fb854c` also returned no runs/contexts. Historical workflow successes are not current-head evidence.
+- Outstanding gates remain typed snapshot identity domain/version and validated-capture digest provenance (separate PR #204 candidate, not integrated here), real-process PR #202 exact-head CI, VS Code caller-level re-registration/cancellation/no-replay, independent security review and Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation.
+- Keep PR #201 draft/open/non-mergeable. No merge, rebase, retarget or branch deletion is authorized.
