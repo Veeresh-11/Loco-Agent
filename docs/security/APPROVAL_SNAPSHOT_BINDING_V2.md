@@ -72,3 +72,24 @@ Required follow-ups before approval/merge:
 5. Obtain independent security review of the final resolved tree.
 
 The exact-head Contract Validation run `49239576833` was in progress and Rust Core Tests run `49239576919` was queued at review time; no pass is claimed. PR remains draft. Do not deploy this prototype against live approval records.
+
+
+## Adapter identity emission review — 2026-12-14
+
+Reviewed PR #204 at exact pre-documentation head `69b0237fc93235ff51cfb97665b7a540e616c8ca` and inspected the three changed adapter implementations plus their test modules.
+
+- Linux capture constructs its envelope with `SnapshotIdentityDomain::Linux`.
+- macOS capture constructs its envelope with `SnapshotIdentityDomain::MacOs`.
+- Windows capture constructs its envelope with `SnapshotIdentityDomain::Windows`.
+- The PR adds generic parser tests and a manually constructed Linux-vs-Windows digest-separation test, but it does **not** add adapter-level tests in the Linux, macOS or Windows adapter modules.
+- The existing tests therefore do not assert that each platform's real `capture()` output carries the expected domain/version, nor test a relabelled supported-domain identity at the approval-validation boundary.
+
+Required follow-up: platform-gated capture tests for each native adapter should parse the emitted `file_identity` and assert the exact domain and format version. Add a negative case for domain relabelling at the validation boundary, or establish through API visibility/ownership tests why relabelling cannot occur. Confirm the corresponding OS jobs execute these tests.
+
+GitHub scoped COMMENT review: PR #204 review ID `6326724069` (not an approval and not independent security review).
+
+Exact-head validation on `69b0237...`:
+- Rust Core Tests run `49240546793`: SUCCESS.
+- Contract Validation run `49240546989`: SUCCESS.
+
+The tests and documentation do not yet satisfy the missing adapter-specific acceptance gate. PR #204 remains draft/open. Mixed-version protocol behavior, operational expiry/revocation for legacy v1 challenge rows, independent security review, and final resolved-tree validation remain open.
