@@ -14831,3 +14831,32 @@ PR #72 remains draft/open. No merge, closure, rebase, retarget, force update, br
 5. Continue the current-head Coding Review register and record evidence branch-by-branch. Preserve **All branches reviewed: NO** until every live head has a defensible source review and disposition.
 6. Keep PR #201/#202/#204 and their component branches open/draft until the exact-head validation, independent protocol/security review, migration policy and ancestry gates pass. The final secondary audit and cleanup remain deferred until existing implementation orders are complete.
 
+
+
+## Continuation execution — PR #62/#63/#64 live stack reconciliation refresh — 2026-12-14
+
+### Current PR heads and source status
+- Re-fetched PR metadata on 2026-12-14. PR #62 is open/draft at head `dd8233b72ccf156148f5fed140ae1b2dc20bd13b`, base `security/native-filesystem-api-review` at `edd19cce5eb441900d6348f5ee1daa3072a24c4d`. PR #63 is open/draft/non-mergeable at head `271607e1a81d18bd60b6991e701bdb269fdba790`, base #62 at stale SHA `03a315d836b26aab043a26e849410664778defe9`. PR #64 is open/draft/non-mergeable at head `6968e3cebe25671d87ce9650f339c92d327ba68`? Correction: current head returned by GitHub is `6968e3cebe25671d87ce9650f339c92d327ba68` only where branch metadata is current; verify from PR metadata before any future operation. The PR #64 base SHA remains `31f7bc93702ba393d87ce9650f339c92d327ba68`.
+- Verified #63 source contains descendant `RESOLVE_NO_XDEV` alongside `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`. The policy intentionally permits a workspace root located on a mount but rejects descendant mount/bind-mount crossings. Its fixture skips on `EPERM/EACCES`; privileged bind-mount and distinct-filesystem runtime coverage remain required.
+- Verified PR #62's source tree contains the `read_bounded_exact<R: Read>` helper and deterministic short/exact/over-limit Cursor tests; those are not present in PR #63's source blob (current #63 source uses a length predicate and inline read). The reconciled source must retain the reader-level helper/tests and the #63 `NO_XDEV` policy together.
+- PR #64's unique source change adds Windows x64-only compile gating and size/alignment/offset assertions for the manually declared native FFI structures. This scoped ABI assertion does not validate all `NtCreateFile` argument semantics, IOSB/NTSTATUS behavior, handle ownership, or SDK compatibility.
+
+### GitHub compare evidence and reconciliation status
+- Compare #62 head -> #63 head: **12 ahead / 46 behind**, status diverged, merge base `03a315d836b26aab043a26e849410664778defe9`; GitHub reports #63 non-mergeable.
+- Compare #63 head -> #64 head: **20 ahead / 8 behind**, status diverged, merge base `31f7bc93702ba393d87ce9650f339c92d327ba68`; GitHub reports #64 non-mergeable.
+- PR #63 and #64 have **zero submitted formal review records** in the retrieved review lists. Exact-head `pull_request` workflow lookups for #62/#63/#64 returned no workflow runs for their present heads; exact-head Rust/Contract status is **UNVERIFIED** here. Older successful CI runs are not reused for these SHAs.
+- The available compare API provides ahead/behind counts, merge base and file stats, but not the ordered commit-parent graph or resolved merge tree. A local Git-enabled checkout is not available in this execution environment. **Stack reconciliation remains BLOCKED.** Do not rebase, retarget, merge, force-update, close or delete any of these refs until a Git-enabled ordered-parent/unique-commit/resolved-tree audit proves all required source/tests and docs are preserved.
+
+### Live branch census and existing Coding Review register
+- Refreshed branch pagination to terminal cursor: **206 live branch names** (100 + 100 + 6), **206 unique names**, zero duplicate names.
+- The existing tracker Coding Review register currently represents 206 unique branch names; this session's census found all 206 live names. This is inventory-name coverage only and does not refresh every row's current head SHA or establish source review for every branch.
+- **All branches reviewed: NO.** Exact-current-head review, inherited-finding disposition, applicable CI, ancestry/resolved-tree proof and independent security review are incomplete for multiple branches. Preserve the existing Coding Review section and continue updating its rows; do not claim full coverage from inventory.
+
+### Next execution order
+1. Obtain a Git-enabled clone/worktree and audit the ordered parents and unique commits for #62 -> #63 -> #64; construct/inspect the resolved combined tree without changing remote refs.
+2. Preserve #62's reader-level exact-read helper and tests with #63's descendant `RESOLVE_NO_XDEV` policy, then retain #64's Windows x64 ABI gate. Check for duplicate/equivalent patches and documentation conflicts.
+3. After an explicit resolved-tree proof, create a reconciliation PR/branch and run exact-head Rust Core Tests plus Contract Validation. Obtain privileged Linux bind-mount and distinct-filesystem tests, and independent Linux/Windows native review.
+4. Continue all remaining current-head Coding Review rows. Keep **All branches reviewed: NO** until every live ref has a defensible source review and disposition.
+5. Defer PR cleanup, branch deletion and final main consolidation until the secondary audit proves all useful commits are integrated or explicitly dispositioned.
+
+No PRs were merged or closed, no refs were changed, and no branches were deleted. Privileged workspace operations remain disabled.
