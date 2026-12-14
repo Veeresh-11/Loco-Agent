@@ -61,3 +61,15 @@ Reviewed PR #42 at exact head 12354f7e0cbc2a941f93fe3987f9276625b6712d. Its one-
 
 ### Disposition
 Keep PR #42 open/draft pending deterministic overlap proof and independent review. PR #43 improves the no-success case but inherits the same overlap gap. No production adapter behavior changed and no privileged capability is enabled.
+
+
+## Current-head review refresh — PR #42 atomic replacement stress test — 2026-12-15
+
+- Re-fetched PR #42 at current head `461fde34878570099e4d1016b59ae29b50475c24`; the source blob is `35ddc5706d40c581d2360e85327df820cdf7b8d5`.
+- Re-reviewed the stress test: a shared-start `Barrier` releases a writer performing 100 temp-file/rename replacements and a reader performing 100 captures. Every successful capture must equal one of the two complete known payloads and pass length/digest validation.
+- The test still permits all capture attempts to fail, and the barrier does not prove that any capture invocation overlaps an active rename. The writer may finish before the reader is scheduled. This is a test-oracle limitation, not a demonstrated production defect. PR #43's child adds the success assertion and a separate deterministic in-flight replacement test; do not attribute child-only assertions to PR #42 itself.
+- Exact current-head Contract Validation run **47621617408: SUCCESS**; Rust Core Tests run **47621617445: SUCCESS**, all three jobs (Windows, macOS, Ubuntu) successful.
+- PR #42 compared with live PR #41 head `899c1fda352d3e478c064b9fc357449cd82293a5` is **2 ahead / 4 behind**, diverged at `1c57f24a236ef945076060dd440d7841abdf360c`. GitHub reports PR #42 open/draft/non-mergeable; no formal reviews or inline threads exist.
+- No production code changes in this test-only PR. Keep the stress test's scheduling limitation explicit.
+
+**Disposition:** Current source/test head and CI reviewed; no new production defect identified. The parent test alone does not prove deterministic overlap and remains unreconciled with current PR #41. Keep draft/open pending resolved-tree and independent review.
