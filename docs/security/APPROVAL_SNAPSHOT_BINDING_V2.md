@@ -166,3 +166,18 @@ Regression cases added in `snapshot_identity.rs`:
 Source commit: `f9b402b53ecfbd5d914996c2350d1cae229748a5`.
 
 Exact-head validation lookup for this commit returned no `pull_request` workflow runs, no `push` workflow runs and no combined status contexts at the time of this update. CI is **PENDING / NOT VERIFIED**. Do not infer success from the parent head's successful runs. PR #204 remains draft/open; mixed-version serialized challenge compatibility, legacy-row operational expiry/revocation, independent security review and final parent-stack ancestry/resolved-tree reconciliation remain acceptance gates.
+
+
+## Canonical identity-version token hardening — exact-head review — 2026-12-14
+
+Reviewed current PR #204 head `3af1c3ede866ecb8bfc5bece8d0baf4fc084382a`.
+
+- Compared with the previously reviewed source checkpoint `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`: 2 commits ahead, 0 behind. The delta is limited to `core/loco-core/src/snapshot_identity.rs` and this document.
+- The parser requires both numeric version 1 and exact canonical token spelling `1`; it rejects `01`, `+1`, leading/trailing whitespace, and values outside u16. Opaque identity material is retained without normalization.
+- Regression cases cover all listed noncanonical spellings. The v2 digest continues to require private capture provenance and compare it against the parsed domain. The v1 encoder/golden vector is unchanged.
+- Review submitted as COMMENT, ID `6336812777`; this is repository-owner scoped review, not independent security approval.
+- Exact-head Contract Validation run `49317174191`: SUCCESS.
+- Exact-head Rust Core Tests run `49317174278`: seven configured jobs SUCCESS; macOS 15 job `151750636187` was CANCELLED. A targeted retry was requested for that cancelled job; no full matrix pass is claimed until the retry completes successfully.
+- Remaining gates: mixed-version challenge protocol compatibility; operational expiry/revocation for migrated v1 rows; the legacy string `fileIdentity` wire slot must not be treated as authorization-grade outside the validated v2 approval path; Git-enabled ordered-parent/resolved-tree integration audit; independent security review.
+
+Disposition: scoped source review complete for the two-commit delta; PR remains draft/open and not approved for merge or production use.
