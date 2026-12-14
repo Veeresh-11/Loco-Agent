@@ -13253,3 +13253,26 @@ Review PR #124 / `design/approval-snapshot-binding-v1` at its live branch head. 
 Continue with PR #125 / `security/approval-snapshot-binding` at its live current head. Review the implementation against PR #124's design: Rust-only captured payload provenance, canonical encoding and fixed vectors, platform identity domain separation, capture-start monotonic freshness, exact path/action binding, atomic fail-closed SQLite migration, replay/concurrency/restart behavior, and tests. Recheck branch SHA, exact-head CI, review threads and declared-parent ancestry before changing status. Keep privileged operations disabled and do not merge until independent review and ancestry reconciliation.
 
 **All branches reviewed: NO.**
+
+
+## Coding review continuation — PR #125 snapshot-bound approval store — 2026-12-14
+
+- Rechecked the live PR #125 and exact branch head `8d5ca6be4c44c231855074df4bf79a699c250acd` (`security/snapshot-bound-approval-store-v1`). The only commit since the previously reviewed code head `9730e5621b3219f5b84c3be992ed72fdd110f1f4` is documentation-only (25 additions to `docs/security/APPROVAL_SNAPSHOT_BINDING_V1.md)); no Rust source/test delta was introduced. Prior source review is retained as baseline, not re-counted as a new code review.
+- **New blocking finding — capture timestamp is after acquisition.** `CapturedWorkspaceSnapshot::new` samples `process_monotonic_now()` when called. Linux/macOS/Windows adapter paths acquire/read bytes before calling this constructor. A slow acquisition can exceed the 30-second bound and then be stamped as fresh. This violates the ADR's capture-start-before-adapter requirement. Fix by recording a private authority monotonic instant immediately before acquisition, passing it through the adapter and rejecting a capture whose acquisition duration exceeds 30 seconds; add deterministic slow-acquisition tests.
+- **New blocking finding — adapter identity namespace/version is not enforced.** The digest hashes an opaque `file_identity` string. The trusted adapter boundary does not require a platform namespace and identity-format version; Linux/macOS share a `dev:...:ino:...:captured_len:...` textual form. Require explicit platform/adapter namespace and identity-format version and add cross-platform collision/format-version vectors.
+- Hardening recommendation: narrow `canonical_snapshot_binding_digest` so it cannot be called on an unvalidated bare `WorkspaceSnapshot`; the current ApprovalStore path receives a private-constructor `CapturedWorkspaceSnapshot` whose payload length/hash are checked, so no direct bypass was confirmed in the scoped store path.
+- Exact-head workflow lookups for current code head returned no `pull_request` or `push` runs. Historical green runs predate the lock-wait source/test correction and are not current-head evidence. **Exact-head CI: UNVERIFIED.** Formal review submissions: 0; inline threads: 0; author-associated discussion is not independent security approval.
+- Live compare: declared design parent **25 ahead / 1 behind**, diverged at `c990d4e086f0572a7d168ed9627875903aabda27`; `security/sqlite-storage-bounds` **26 ahead / 8 behind**, diverged at `3a86a7337d48167970d340e082e2d8d065655d13`; `main` **310 ahead / 146 behind**, diverged at `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. PR #125 remains GitHub non-mergeable. A Git-enabled ordered-parent/unique-commit/resolved-tree audit is mandatory; do not rebase/retarget/merge based on PR metadata.
+- Updated the implementation design/security record on `security/snapshot-bound-approval-store-v1`; it now records both blocking findings and the required remediation/test gates. PR #125 remains open/draft. No production writes/commands enabled; no PR merged/closed; no branch deleted.
+
+### Coding Review register — PR #125 current-head row
+
+| Branch | PR | Current head | Review status | Findings / disposition |
+|---|---:|---|---|---|
+| `security/snapshot-bound-approval-store-v1` | #125 | `8d5ca6be4c44c231855074df4bf79a699c250acd` | **Scoped review with blockers; not fully reviewed / not merge-ready** | Prior source review baseline at `9730e562...`; current head adds docs only. Capture timestamp is assigned after adapter acquisition; adapter identity namespace/version is not enforced. Exact-head CI unverified; ancestry diverged; independent review outstanding. Keep draft/open. |
+
+- Branch census is maintained at **205 live branches / 205 unique names** from the last complete three-page refresh. The coding-review register's 205-row inventory is not proof that all unique diffs and exact current heads are reviewed. Refresh all branch heads and compare each row before final audit.
+- **All branches reviewed: NO.** This includes branches whose review evidence is stale after head movement, branches without PRs, and security-sensitive branches awaiting independent review. Do not mark a branch complete on name inventory alone.
+- **Next coding-review task:** proceed to the next pending entry in the live Coding Review register after PR #125. Refresh its branch SHA and associated PR first; inspect its complete unique diff, inherited findings, exact-head CI, review threads and declared-parent/main ancestry. Update its relevant security/design document and this tracker after the review. Keep all privileged behavior disabled.
+
+**All branches reviewed: NO.**
