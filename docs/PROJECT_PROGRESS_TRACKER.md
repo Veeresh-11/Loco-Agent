@@ -13537,3 +13537,25 @@ The next required work is not another unrelated PR by number: establish the **sn
 No matching branch has been proven to contain all these changes in this pass. Start from the existing identity/canonical-digest source branches, review their full exact diffs and live PR links, then identify the intended implementation branch or create a new scoped branch/PR only after the complete base/unique-diff context is known. Update the corresponding security design document and tracker when actual implementation is selected. Preserve fail-closed/no-write/no-command boundaries.
 
 No PRs were merged/closed; no branches were deleted or rewritten. This pass did not run or claim local compilation/tests for these candidate branches.
+
+
+## Coding review continuation — PR #64 Windows x64 FFI ABI gate refresh — 2026-12-14
+
+- Refetched PR #64 at current head `bd2cb1f5b9c4942bfe2b8d4a22d7ec33b01b4099`. It remains open/draft; GitHub reports `mergeable=false`.
+- Scoped review of the unique Rust hunk: x86_64-only Windows compile gate and adjacent compile-time size/alignment/offset assertions for `UnicodeString`, `ObjectAttributes`, `FileTime`, `ByHandleFileInformation`, `IoStatusValue` and `IoStatusBlock`. The asserted layouts are internally consistent with the declared x64 `repr(C)` layouts; no defect was confirmed in this narrow delta. This is not a review of the entire inherited nine-file native filesystem diff.
+- Current PR base metadata declares `security/linux-no-mount-crossing` at `31f7bc93702ba393d87ce9650f339c92d327ba68`, whereas the earlier coding-review queue identifies PR #63 as the intended parent. Comparing current #64 with its declared base gives **63 ahead / 29 behind**, merge base `52cc705ed21a65d039c96ddfda3e3f01cf75f6bc`, with nine changed files including substantial Linux, macOS and Windows adapter changes. Historical #63 compare notes do not prove current ordered ancestry or resolved-tree uniqueness. This is a stack-integrity blocker; do not rebase, retarget or merge without a Git-enabled ordered-parent/unique-commit/resolved-tree audit.
+- Exact-current-head `pull_request` and `push` workflow lookups returned no runs for `bd2cb1f5b9c4942bfe2b8d4a22d7ec33b01b4099`; combined status has no contexts. **Exact-head Rust Core Tests and Contract Validation are UNVERIFIED.**
+- Formal review submissions: 0; inline review threads: 0; requested reviewers: none. Windows support remains x86_64 only; x86 and ARM64 remain unsupported. Independent Windows SDK/FFI review remains necessary for SDK layouts, NtCreateFile parameter semantics, IO_STATUS_BLOCK/NTSTATUS handling, OBJ_DONT_REPARSE runtime scope, handle ownership and filesystem support. Inherited Linux mount policy and macOS F-10 remain separate native-capture blockers.
+- Posted scoped review finding/comment on PR #64: https://github.com/Veeresh-11/Loco-Agent/pull/64#issuecomment-7690948726.
+- **Disposition:** scoped review of the ABI assertion hunk only; keep PR #64 open/draft. No merge, close, rebase, retarget or branch deletion.
+
+### Branch-review inventory status
+- The last complete all-branch pagination recorded **203 branch refs including main**. This turn did not complete a fresh terminal-cursor census; therefore 203 is the last recorded full snapshot, not a newly verified current count.
+- **All branches reviewed: NO.** Exact-current-head source, inherited unique diffs, ancestry/resolved trees, applicable CI and independent platform/security review remain incomplete for branches with and without PRs. Branch inventory rows and historical reviews do not count as current exact-head reviews.
+- No PR merged/closed; no branch deleted or rewritten. Privileged workspace writes, patching, backup restore and command execution remain disabled.
+
+### Next coding-review task
+1. Resolve PR #64's intended parent/base discrepancy with a Git-enabled ordered-parent, unique-commit and resolved-tree audit; refresh PR #63 metadata/head before any ancestry conclusion.
+2. Obtain exact-head Rust Core Tests and Contract Validation for #64's current SHA, or explicitly determine the required workflow trigger/path coverage.
+3. Continue the existing coding-review queue with the next pending exact-current-head branch only after the #64 parent-chain ambiguity is resolved. Maintain the full branch backlog and do not claim all branches reviewed.
+4. Keep the secondary all-PR/all-branch audit after implementation/review completion; only then close superseded PRs or delete branches whose unique commits are demonstrably preserved or rejected with a recorded reason.
