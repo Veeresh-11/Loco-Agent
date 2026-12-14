@@ -13229,3 +13229,27 @@ Review PR #96 / `contract/workspace-read-request-v1` at its exact current branch
 Review PR #124 / `design/approval-snapshot-binding-v1` at its live branch head. Inspect the design contract, identity and freshness binding, snapshot lifetime/invalidation semantics, trust boundary, implementation references, exact-head CI, review threads and ancestry against its declared parent. Re-check the branch SHA before review. Keep the document/design branch separate from implementation acceptance; do not merge or enable any authority behavior based only on a design review.
 
 **All branches reviewed: NO.**
+
+
+## Coding review continuation — PR #124 approval snapshot binding design — 2026-12-14
+
+- Revalidated the live PR #124 metadata and reviewed its full changed file `docs/security/APPROVAL_SNAPSHOT_BINDING_V1.md` at head `b685ce55cbb59d6da3e215ab00f30af63ac5e703`. This remains a documentation-only proposed contract; no implementation or CI is claimed.
+- Confirmed and retained the principal implementation-safety constraints: only a Rust-owned `CapturedWorkspaceSnapshot` after 10 MiB payload-length and SHA-256 verification may be bound; adapter identities need a stable platform namespace and format version; monotonic capture time begins before adapter acquisition and bounds acquisition duration; exact validated UTF-8 path bytes are bound; old action-only challenge rows must be atomically invalidated by a fail-closed migration.
+- The contract appropriately denies `RunCommand` under a file-only snapshot binding, requires `expected_target_sha256` for `ProposePatch`, and explicitly states that the digest is not human authentication or protection against same-user SQLite tampering. No further document defect was confirmed in this scoped review.
+- Live declared-parent comparison: `security/sqlite-storage-bounds` vs PR #124 head is **2 ahead / 8 behind**, diverged at merge base `3a86a7337d48167970d340e082e2d8d065655d13`. GitHub PR metadata reports mergeable=true, but this live comparison is authoritative for the present divergence; do not rebase/merge without a Git-enabled ordered-parent, unique-commit and resolved-tree audit.
+- PR #124 has one author-associated COMMENTED review, no independent review, and no inline review threads. Exact-head workflow lookup returned no runs (documentation-only; no CI pass claimed).
+- PR #124 remains open/draft. Fixed canonical vectors, implementation-level Rust tests, migration/restart/failure tests, exact-head implementation CI, and independent security review remain future acceptance gates. No PR was merged/closed and no branch was deleted.
+
+### Branch / PR census refresh — 2026-12-14
+
+- Refreshed paginated branch listing: **205 live branches, 205 unique names**.
+- Refreshed all PR API pages: **201 PRs** — **181 open**, **20 closed**; of the closed PRs, **12 merged** and **8 closed unmerged**.
+- The latest Coding Review register already contains **205 unique branch rows**, with zero missing, stale or duplicate names at the last reconciliation. This census refresh does not establish that every branch's latest diff has been reviewed; a number of heads are explicitly pending exact-head delta review.
+- **All branches reviewed: NO.** Maintain the current inventory rows and review backlog; do not count branch enumeration, PR comments, CI, or historical review against a branch whose head has advanced as a current review.
+- Tracker branch itself remains a documentation branch and is included in the 205-row inventory.
+
+### Next coding-review task
+
+Continue with PR #125 / `security/approval-snapshot-binding` at its live current head. Review the implementation against PR #124's design: Rust-only captured payload provenance, canonical encoding and fixed vectors, platform identity domain separation, capture-start monotonic freshness, exact path/action binding, atomic fail-closed SQLite migration, replay/concurrency/restart behavior, and tests. Recheck branch SHA, exact-head CI, review threads and declared-parent ancestry before changing status. Keep privileged operations disabled and do not merge until independent review and ancestry reconciliation.
+
+**All branches reviewed: NO.**
