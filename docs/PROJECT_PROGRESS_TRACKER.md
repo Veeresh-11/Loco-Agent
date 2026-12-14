@@ -14586,3 +14586,57 @@ PR #202 remains draft/open. No privileged runtime operation or production sideca
 4. Continue remaining Coding Review register rows in dependency order. Preserve **All branches reviewed: NO** until every current head has an evidence-backed review and disposition.
 
 No merge/closure, branch deletion, rebase, retarget, force update, or privileged runtime activation was performed.
+
+## Coding Review continuation — PR #65/#66/#67/#70/#71 native filesystem branches — 2026-12-14
+
+### PR #65 — pre-existing Windows share conflict
+
+- Reviewed source/test head `011736bf6fac41bc193589fbb8fda5f164c69ff3`; docs-inclusive head `97b877ba4ff9c8a5d32951e6ffa987dff9af9933`; branch `test/windows-preexisting-share-conflict`.
+- Reviewed all three changed paths. The Windows-only test holds a pre-existing `GENERIC_WRITE`/share-mode-zero handle in `OwnedHandle` and requires snapshot capture to fail closed with `AcquisitionFailed`; no weaker-sharing retry, pathname fallback or production behavior change. No defect confirmed in this scoped test.
+- Exact-head Rust Core Tests/Contract Validation and combined status are unverified (no runs/contexts). Live #64 head `6968e3ce...`; compare #64 -> source #65 diverged 16 ahead / 17 behind at `624a106...`. PR remains draft/open/non-mergeable. Review COMMENT `6328437558` is author-associated, not independent approval.
+- Updated/re-fetched `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on #65 branch, blob `4539d96e6d01aa41c9432321ce61709630fd81c3`, commit `97b877ba...`.
+
+### PR #66 — Windows FILE_ID_INFO identity
+
+- Reviewed source head `8b2a8d82c98f42cc556df4693f700273e598ed4c`; docs-inclusive head `71a93734ac8fcc86ddec38f9897d3ce847eab987`; branch `security/windows-file-id-info`; Rust source blob `b9c44065841a702507c68c3152b14c91b9859e04`.
+- Reviewed all three changed paths. `GetFileInformationByHandleEx(FileIdInfo)` uses class 18 on owned handles; x64 24-byte structure size/alignment/offset assertions are present; identity is 64-bit volume serial plus full 128-bit ID; API failure and all-zero/all-0xFF sentinels fail closed; no legacy file-index fallback. Directory/final-file call sites use the same handle-derived query. No new direct defect confirmed. Explicit hard-link identity/rejection test remains a coverage opportunity.
+- Exact-head Rust/Contract CI and Windows execution unverified. Compare live #65 -> source #66 diverged 26 ahead / 13 behind at `6b101dee...`. PR remains draft/open/non-mergeable. Review COMMENT `6328438042` is author-associated. Independent SDK/FFI review pending.
+- Updated/re-fetched native API review on #66 branch, blob `49a5ecb404c855c78a03a10d19663584e1535307`, commit `71a93734...`.
+
+### PR #67 — handle-bound NTFS allowlist
+
+- Reviewed source head `7efebe853b3d95b079bf8464cf6d5123d3d8d1de`; docs-inclusive head `d0d22d2059baf1f96c8f8bc0bee5f2d8a6c0297b`; branch `security/windows-ntfs-allowlist`.
+- Reviewed all four changed paths. `GetVolumeInformationByHandleW` queries filesystem name from the retained root handle; only case-insensitive NTFS is admitted; API, UTF-16 and unsupported-filesystem errors fail closed. Tests cover hosted NTFS and pure ReFS/FAT32/exFAT/decoder rejection. No direct defect confirmed in the scoped change.
+- Residual: preliminary `GetDriveTypeW` fixed-volume check remains path-based; no real non-NTFS or secondary-volume mounted-folder fixture. Exact-head Rust/Contract CI unverified. Compare live #66 -> source #67 diverged 30 ahead / 20 behind at `f79c1c...`; PR remains draft/open/non-mergeable. Review COMMENT `6328453351` is author-associated. Independent Windows SDK/FFI review pending.
+- Updated/re-fetched native API review on #67 branch, blob `6bbae4b11b3608f94c3a7369853bbd748ceed9ce`, commit `d0d22d20...`.
+
+### PR #70 — real secondary-volume mount boundary
+
+- Reviewed source head `a7d0a8484d4e0d259066aa5b1e41952741f1a3e6`; docs-inclusive head `f3b792342f2fce71e2d36a3472a5b69d23c1583a`; branch `test/windows-real-volume-mountpoint`.
+- Reviewed all five changed paths. Windows VHDX setup/teardown verifies attachment state separately from mountpoint state, checks command outputs and post-detach absence, and verifies fixture deletion. macOS teardown uses plist-backed image identity, detaches all matching devices, rechecks attachment and mountpoint absence, then deletes. Both nested-volume traversal and selected-mounted-root tests are explicitly invoked. No new direct defect confirmed in the scoped workflow/test delta.
+- Blocking integration gap: Windows adapter still uses path-based `GetVolumeInformationW`, not #67's retained-handle `GetVolumeInformationByHandleW`. Critical macOS F-10 same-volume rename-out confinement remains unresolved. Exact-head Rust/Contract CI and Windows/macOS runtime execution unverified.
+- Compare live #69 -> source #70 diverged 46 ahead / 15 behind at `b9159e4...`; live #67 -> source #70 diverged 56 ahead / 28 behind at `468a248...`. PR remains draft/open/non-mergeable. Review COMMENT `6328466989` is author-associated. Independent Windows/macOS native review pending.
+- Updated/re-fetched native API review on #70 branch, blob `e953fb2c847dd93330c9fc38bdb5b5dedb818617`, commit `f3b79234...`.
+
+### PR #71 — real Linux bind-mount boundary
+
+- Reviewed source head `b5a467445fda3621988e6eb0acc464e0abcfa573`; docs-inclusive head `cb373806e430c858cc286d066ba54873f009c00e`; branch `test/linux-real-bind-mount-boundary`.
+- Reviewed all four changed paths. The CI-prepared same-device bind-mount test asserts equal `st_dev`, reads an external sentinel and requires capture failure; workflow explicitly invokes it without a privilege skip. Linux cleanup maps mountpoint exit 0/32, fails closed on other statuses, verifies unmount and absence before deleting fixtures. Windows VHDX and macOS APFS teardown also carry checked attachment/mountpoint verification. No new direct defect confirmed.
+- Exact-head Rust/Contract CI unverified. Compare live #70 -> source #71 is diverged 18 ahead / 36 behind at `f07175b...`; PR remains draft/open/non-mergeable. Existing author-associated COMMENT plus new scoped COMMENT `6328474140`; neither is independent approval.
+- Updated/re-fetched native API review on #71 branch, blob `9cd7dd7532a32b262037fa2c5c7f24f509fc69c7`, commit `cb373806...`.
+
+### Branch census and review coverage
+
+- Fresh branch pagination: **206 refs / 206 unique names** (100 + 100 + 6), zero duplicates.
+- Compared live names with latest Coding Review register entries: **206 unique registered names, 0 missing, 0 stale names**. This proves inventory-name coverage only; it does not prove exact head SHA freshness or source review for all 206 branches.
+- **All branches reviewed: NO.** PRs #65/#66/#67/#70/#71 now have scoped reviews, but exact-head CI, independent native review and resolved-tree reconciliation remain incomplete. The other branch heads and inherited findings still need review.
+- No PR merged/closed; no branches deleted, rebased or retargeted.
+
+### Next coding-review task
+
+1. Review PR #72 (`test/linux-distinct-filesystem-mount-boundary`) at its exact live head; verify the ext4 loop-mount fixture, distinct-device assertion, explicit ignored test invocation and unmount-before-delete cleanup. Check whether it preserves PR #71's same-device bind-mount test and current Windows/macOS cleanup changes.
+2. Reconcile #67/#70/#71 and #71/#72 ordered-parent histories and resolved trees in a Git-enabled environment; GitHub compare counts are not enough.
+3. Obtain exact-head Rust Core Tests and Contract Validation for #65/#66/#67/#70/#71, inspect actual platform jobs, and obtain independent Windows/Linux/macOS native reviews. Preserve the macOS F-10 blocker.
+4. Continue the Coding Review register in dependency order. Preserve **All branches reviewed: NO** until every current branch head has evidence-backed review and disposition.
+
+No merge/closure, branch deletion, rebase, retarget, force update, or privileged runtime activation was performed.
