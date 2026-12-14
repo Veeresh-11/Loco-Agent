@@ -217,6 +217,20 @@ impl ApprovalStore {
             )?;
         }
 
+        // Older rows are tagged v1 so consume can reject them explicitly rather than
+        // guessing which digest encoder produced the stored bytes.
+        let has_snapshot_digest_version: bool = {
+            let mut statement = conn.prepare("PRAGMA table_info(approval_challenges)")?;
+            let columns = statement.query_map([], |row| row.get::<_, String>(1))?;
+            columns.filter_map(Result::ok).any(|name| name == "snapshot_digest_version")
+        };
+        if !has_snapshot_digest_version {
+            conn.execute(
+                "ALTER TABLE approval_challenges ADD COLUMN snapshot_digest_version INTEGER NOT NULL DEFAULT 1",
+                [],
+            )?;
+        }
+
         // Migrate stores created before process epochs were introduced. Existing
         // rows receive an empty epoch and therefore become unusable (fail closed).
         let has_epoch: bool = {
@@ -322,6 +336,7 @@ impl ApprovalStore {
             challenge_id,
             action_digest: digest,
             snapshot_digest,
+            snapshot_digest_version: 2,
             expires_at_unix,
         };
         prune_persistent_challenges(&tx, now, &self.process_epoch)?;
@@ -335,9 +350,9 @@ impl ApprovalStore {
             .lock().map_err(|_| StoreError::Clock(ApprovalClockError::ClockStatePoisoned))?;
         prune_and_check_capacity(&mut deadlines, monotonic_now)?;
         tx.execute(
-            "INSERT INTO approval_challenges(challenge_id, action_digest, snapshot_digest, expires_at, consumed_at, process_epoch, registration_digest)
-             VALUES (?1, ?2, ?3, ?4, NULL, ?5, ?6)",
-            params![challenge.challenge_id, challenge.action_digest, challenge.snapshot_digest, challenge.expires_at_unix as i64, self.process_epoch, registration_digest.unwrap_or("")],
+            "INSERT INTO approval_challenges(challenge_id, action_digest, snapshot_digest, snapshot_digest_version, expires_at, consumed_at, process_epoch, registration_digest)
+             VALUES (?1, ?2, ?3, ?4, ?5, NULL, ?6, ?7)",
+            params![challenge.challenge_id, challenge.action_digest, challenge.snapshot_digest, challenge.snapshot_digest_version, challenge.expires_at_unix as i64, self.process_epoch, registration_digest.unwrap_or("")],
         )?;
         deadlines.insert(challenge.challenge_id.clone(), monotonic_deadline);
         if let Err(error) = tx.commit() {
@@ -459,12 +474,12 @@ impl ApprovalStore {
         if now_unix > i64::MAX as u64 {
             return Err(StoreError::InvalidChallenge);
         }
-        let record: Option<(String, String, u64, Option<u64>, String, String)> = tx.query_row(
-            "SELECT action_digest, snapshot_digest, expires_at, consumed_at, process_epoch, registration_digest FROM approval_challenges WHERE challenge_id=?1",
+        let record: Option<(String, String, u16, u64, Option<u64>, String, String)> = tx.query_row(
+            "SELECT action_digest, snapshot_digest, snapshot_digest_version, expires_at, consumed_at, process_epoch, registration_digest FROM approval_challenges WHERE challenge_id=?1",
             params![challenge_id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?)),
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?, row.get(4)?, row.get(5)?, row.get(6)?)),
         ).optional()?;
-        let (digest, snapshot_digest, expires_at, consumed_at, challenge_epoch, registration_digest) =
+        let (digest, snapshot_digest, snapshot_digest_version, expires_at, consumed_at, challenge_epoch, registration_digest) =
             record.ok_or(StoreError::NotFound)?;
         if challenge_epoch != self.process_epoch { return Err(StoreError::AlreadyConsumedOrExpired); }
         match expected_registration_digest {
@@ -485,6 +500,7 @@ impl ApprovalStore {
             challenge_id: challenge_id.to_string(),
             action_digest: digest,
             snapshot_digest,
+            snapshot_digest_version,
             expires_at_unix: expires_at,
         };
         verify_approval_binding(&challenge, action, snapshot, now_unix).map_err(StoreError::Binding)?;
