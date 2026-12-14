@@ -15105,3 +15105,12 @@ No PRs were merged or closed, no branches were deleted/rebased/retargeted, and n
 - Fresh workflow lookup for the new documentation-inclusive head `344dbda9...` returned Contract Validation run `49357854094` **IN_PROGRESS** and Rust Core Tests run `49357853881` **QUEUED**. These are the correct exact-head runs to monitor; no pass is claimed yet.
 - PR #204 remains open/draft. The current Coding Review disposition is: source delta review complete through `3af1c3e...`; latest docs-inclusive head `344dbda9...` awaits fresh exact-head CI. Independent security approval, legacy-v1 expiry/revocation and mixed-version protocol acceptance, and final resolved-tree audit remain outstanding.
 - **All branches reviewed: NO.** Live inventory remains 207 unique branch names; this is not full code-review completion.
+
+
+### PR #204 exact-head retry state — 2026-12-14 (latest recheck)
+
+- Current PR #204 head remains `344dbda9ee498d0001953287e2318d10bf04d67c`.
+- Rust Core Tests run `49357853881` initially cancelled all nine jobs. Requested rerun of the cancelled jobs; latest poll shows one retry job `151897002226` (macOS 26 Intel) queued and the workflow run pending. The rerun is therefore **IN PROGRESS / NOT VERIFIED**; do not report a pass.
+- Contract Validation run `49357854094` remains **IN_PROGRESS**.
+- The prior source-head run `49317174278` had repeated macOS 15 cancellation despite the other eight jobs succeeding. The latest docs-inclusive head has its own fresh runs; only these exact-head runs count for current acceptance.
+- Next action remains to monitor both current-head workflows until every required Rust matrix job and Contract Validation complete successfully, then record the final job-by-job result. Keep PR #204 draft/open.
