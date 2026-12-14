@@ -53,11 +53,11 @@ pub fn canonical_snapshot_binding_digest_v2(
     captured: &CapturedWorkspaceSnapshot,
 ) -> Result<String, SnapshotIdentityError> {
     let snapshot = captured.snapshot();
+    let provenance = captured.identity_domain_provenance()
+        .ok_or(SnapshotIdentityError::MissingProvenance)?;
     let identity = SnapshotFileIdentity::parse(
         snapshot.file_identity.as_deref().ok_or(SnapshotIdentityError::MissingEnvelope)?
     )?;
-    let provenance = captured.identity_domain_provenance()
-        .ok_or(SnapshotIdentityError::MissingProvenance)?;
     if identity.domain != provenance {
         return Err(SnapshotIdentityError::DomainMismatch);
     }
