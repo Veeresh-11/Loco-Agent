@@ -13324,6 +13324,6 @@ Review PR #128 / `integration/snapshot-approval-native-stack` at its live head `
 
 ### Next coding-review task
 
-Continue with the next pending exact-head row in the Coding Review register after PR #128. Refresh the branch SHA and PR mapping first; prioritize the current authority/native adapter integration stack and inherited snapshot freshness/identity blockers. Review the complete unique diff, exact-head CI, review threads, declared-parent and main ancestry/resolved tree; update the relevant security document and tracker. Keep writes, patch application, backup restore and command execution disabled.
+Next: review PR #129 / `design/rust-authority-snapshot-integration` at live head `48daea4fa07eeb5a415acd0b3a6166eaf10d1d1d`. Refresh its SHA first; inspect the complete authority-integration design against the newly recorded PR #125/#127/#128 findings, especially trusted adapter provenance, capture-start timing, adapter identity namespace/version, one shared monotonic clock authority, process-local workspace-handle lifecycle, sequencing and fail-closed IPC semantics. Verify exact-head documentation/workflow evidence, review threads and declared-parent/main ancestry. Update `docs/security/RUST_AUTHORITY_SNAPSHOT_INTEGRATION.md` (or the actual changed design file if different) and the tracker. Keep writes, patch application, backup restore and command execution disabled.
 
 **All branches reviewed: NO.**
