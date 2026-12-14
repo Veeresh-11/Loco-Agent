@@ -733,3 +733,18 @@ Source/test commit: `a0ea42d9b9836decc8d876c4818bcbe045485fe6`; test file blob `
 **Validation:** exact-head Rust Core Tests and Contract Validation workflow lookups and combined status for `a0ea42d9b9836decc8d876c4818bcbe045485fe6` returned zero runs/status contexts. No local compilation/test execution was available in the connected GitHub workflow. TypeScript source is unchanged in this commit, but applicable PR CI remains unverified. Do not claim test pass.
 
 PR #202 remains open/draft/non-mergeable. Current parent compare is diverged 21 ahead / 6 behind at merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`; REST counters are not ordered-parent or resolved-tree proof. Formal reviews remain two author-associated COMMENTED reviews; independent review absent. Keep merge/rebase/retarget/branch deletion blocked pending exact-head CI, caller-level acceptance, independent review and Git-enabled stack reconciliation.
+
+
+## PR #202 bounded sidecar cleanup exact-head review — 2026-12-14 (follow-up)
+
+Reviewed the live PR head `58f7674d7376c9f09c17dd1c8f086681cd768c87`, all three changed paths, and the complete bounded Rust subprocess harness/test diff. Code/test head is `a0ea42d9b9836decc8d876c4818bcbe045485fe6`; the two later commits are documentation-only.
+
+- Confirmed the earlier unbounded `Child::wait()` timeout/Drop paths have been replaced by kill plus bounded `Child::try_wait()` polling, with a separate five-second cleanup deadline.
+- Confirmed the kill/exit race is rechecked, the deterministic expired-deadline test covers timeout reporting, and a real sidecar process is killed/reaped by the integration harness.
+- Confirmed the process-A/process-B test rejects the old registration handle, requires a new registration, allows fresh capture and shuts down cleanly. TypeScript fake-child tests separately cover bounded restart attempts, refusal to spawn while old-child termination is unconfirmed and re-registration after restart.
+- **Review result:** no new direct blocking defect established in this scoped test/documentation-only delta. The review does not cover the entire inherited authority stack and is not independent security approval.
+- Exact-head `pull_request` and `push` workflow lookups for both `a0ea42d...` and current PR head `58f7674...` returned zero runs; combined status contexts were absent. Rust Core Tests, Contract Validation and applicable TypeScript CI remain **UNVERIFIED**. No local compilation/test execution was available.
+- PR remains open/draft/non-mergeable. Caller-level VS Code re-registration/cancellation/no-replay acceptance, independent protocol/security review and full ordered ancestry/unique-diff/resolved-tree reconciliation remain open.
+- Formal scoped review COMMENT was submitted on PR #202 (review ID `6326486148`).
+
+**Disposition:** keep PR #202 draft/open. No merge, rebase, retarget, branch deletion or production behavior change is authorized by this review.
