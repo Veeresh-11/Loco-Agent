@@ -717,3 +717,19 @@ Implemented the scoped harness correction on this branch:
 **Validation:** no exact-head Rust Core Tests, Contract Validation or TypeScript CI runs/status contexts are visible for the updated head `98e058ea60da3fb2c328a1839d62ee21e22509a5`. No local compilation was run. The bounded timeout/kill path does not yet have a dedicated deterministic harness regression; add that before treating this correction as fully validated. The previous source/test-head results remain unverified.
 
 **Disposition:** code correction committed; validation and a deterministic cleanup-path regression remain open. PR #202 stays draft/open and non-mergeable pending exact-head CI, the remaining caller-level acceptance, independent protocol/security review and Git-enabled ancestry/resolved-tree reconciliation.
+
+
+## PR #202 bounded cleanup regression coverage added — 2026-12-14
+
+Added two focused tests to `core/loco-core/tests/sidecar_stdio.rs`:
+
+- `bounded_reap_reports_timeout_when_child_never_exits` supplies a deterministic poll closure that never reports process exit and an already-expired deadline. It asserts the cleanup failure is surfaced with the sidecar label. This does not spawn or leave a live process.
+- `bounded_kill_and_reap_terminates_a_live_sidecar` starts the actual Rust sidecar with its input pipe open, invokes the bounded kill/reap helper, asserts the child is terminated unsuccessfully (not a graceful shutdown), drops the stdout receiver and joins the stderr reader.
+
+The polling loop is factored into `poll_until_reaped` so the deadline/failure-reporting behavior can be exercised deterministically without OS scheduling or an unkillable process.
+
+Source/test commit: `a0ea42d9b9836decc8d876c4818bcbe045485fe6`; test file blob `585eaef326386d618a208b706d942c1d960a9d53`.
+
+**Validation:** exact-head Rust Core Tests and Contract Validation workflow lookups and combined status for `a0ea42d9b9836decc8d876c4818bcbe045485fe6` returned zero runs/status contexts. No local compilation/test execution was available in the connected GitHub workflow. TypeScript source is unchanged in this commit, but applicable PR CI remains unverified. Do not claim test pass.
+
+PR #202 remains open/draft/non-mergeable. Current parent compare is diverged 21 ahead / 6 behind at merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`; REST counters are not ordered-parent or resolved-tree proof. Formal reviews remain two author-associated COMMENTED reviews; independent review absent. Keep merge/rebase/retarget/branch deletion blocked pending exact-head CI, caller-level acceptance, independent review and Git-enabled stack reconciliation.
