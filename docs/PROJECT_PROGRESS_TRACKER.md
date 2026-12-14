@@ -13966,3 +13966,12 @@ No PRs were merged/closed; no branches were deleted, rebased, force-updated or r
 - Coding Review register remains at 206 live branches / 206 names covered; **All branches reviewed: NO**. PR #204's scoped review does not complete the other branch reviews.
 - Keep PR #204 draft/open. No merge, deployment, branch deletion or stack rewrite.
 
+
+### PR #204 current CI matrix progress — 2026-12-14 (latest poll)
+
+- Current tested PR head: 69b0237fc93235ff51cfb97665b7a540e616c8ca; source fix commit e8181fba96177d52d98ae703b9d25082c1178770.
+- Contract Validation run 49240546989: SUCCESS.
+- Rust Core Tests run 49240546793: 7 runner jobs fully completed successfully (ubuntu-22.04, ubuntu-24.04, ubuntu-26.04, macos-15, macos-26, windows-2022, windows-2025). macos-15-intel core unit-test step passed but its job is still finishing; macos-26-intel remains in progress before its core unit-test step. Do not call the full nine-job matrix complete until both remaining jobs conclude successfully.
+- The initial E0597 compile failure is fixed at e8181fba...; corrected-head Contract Validation and the completed Rust runner unit-test steps now compile and pass. No independent security approval yet.
+- Follow-up review on current head: COMMENT review 6326638645; PR #204 remains draft/open.
+- Remaining: finish the two macOS Intel jobs, add dedicated adapter-level identity emission/mismatch tests, and obtain independent security review. All branches reviewed: NO (206 inventoried, all names present in register).
