@@ -13289,8 +13289,8 @@ Continue with PR #125 / `security/approval-snapshot-binding` at its live current
 
 ### Live branch census and review coverage — 2026-12-14 refresh
 
-- Re-paginated the live branch API to terminal cursor: **205 branch pages / 205 page batches; 205**. 
-- Unique live branch count from the paginated listing: **205**. (This is a branch-name inventory only.)
+- Re-paginated the live branch API to terminal cursor: **3 pages (100 + 100 + 5)**.
+- Unique live branch count from the paginated listing: **205 / 205**. (This is a branch-name inventory only.)
 - The last reconciled Coding Review register has 205 unique branch rows. Exact current-head review remains incomplete, and branch heads may advance after any review; refresh exact SHAs before using historical dispositions.
 - **All branches reviewed: NO.** This status includes branches with no PR, docs-only branches, and branches with stale review evidence. Do not equate inventory completeness with source review, exact-head CI, ancestry review or independent security approval.
 - No PRs were merged/closed and no branches were deleted.
