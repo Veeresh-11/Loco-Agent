@@ -568,7 +568,7 @@ mod tests {
             || {
                 clock.advance_monotonic(30_001);
                 let contract = crate::snapshot_payload::build_snapshot_contract(
-                    "workspace-test", "src/lib.rs", "opaque-file-id", &bytes,
+                    "workspace-test", "src/lib.rs", "loco-id:linux:1:opaque-file-id", &bytes,
                 )?;
                 Ok((contract, bytes))
             },
@@ -589,7 +589,7 @@ mod tests {
             || {
                 clock.advance_monotonic(30_000);
                 let contract = crate::snapshot_payload::build_snapshot_contract(
-                    "workspace-test", "src/lib.rs", "opaque-file-id", &bytes,
+                    "workspace-test", "src/lib.rs", "loco-id:linux:1:opaque-file-id", &bytes,
                 )?;
                 Ok((contract, bytes))
             },
