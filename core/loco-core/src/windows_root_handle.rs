@@ -575,12 +575,13 @@ impl crate::snapshot_payload::WorkspaceSnapshotAdapter for WindowsWorkspaceSnaps
             return Err(SnapshotPayloadError::AcquisitionFailed);
             }
             
-            let identity = format!(
-            "loco-id:windows:1:volume:{:016x}:file:{}:captured_len:{}",
-            before.identity.volume_serial,
-            before.identity.file_id.iter().map(|byte| format!("{byte:02x}")).collect::<String>(),
-            bytes.len()
-            );
+            let identity = crate::snapshot_identity::SnapshotFileIdentity::new(
+                crate::snapshot_identity::SnapshotIdentityDomain::Windows,
+                format!("volume:{:016x}:file:{}:captured_len:{}",
+                    before.identity.volume_serial,
+                    before.identity.file_id.iter().map(|byte| format!("{byte:02x}")).collect::<String>(),
+                    bytes.len()),
+            ).map_err(|_| SnapshotPayloadError::AcquisitionFailed)?.encode();
             let snapshot = build_snapshot_contract(
             &self.workspace_id,
             request.relative_path(),
