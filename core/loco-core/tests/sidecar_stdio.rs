@@ -1055,10 +1055,13 @@ fn protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_r
         "ttlSeconds":60
     })).unwrap();
     read_sidecar_line(&first_stdout, &mut line);
-    assert_eq!(
-        serde_json::from_str::<Value>(&line).unwrap()["messageType"],
-        "bindingChallengeIssued"
-    );
+    let first_challenge = serde_json::from_str::<Value>(&line).unwrap();
+    assert_eq!(first_challenge["messageType"], "bindingChallengeIssued");
+    let old_challenge_id = first_challenge["challengeId"]
+        .as_str()
+        .expect("process A must return a challenge identifier")
+        .to_owned();
+    assert_eq!(old_challenge_id.len(), 64);
 
     drop(first_stdin);
     wait_for_sidecar_exit(&mut first, "first sidecar");
@@ -1082,6 +1085,24 @@ fn protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_r
     let second_registration = serde_json::from_str::<Value>(&line).unwrap();
     let new_handle = second_registration["workspaceHandle"].as_str().unwrap().to_string();
     assert_ne!(old_handle, new_handle, "a new process must mint a new workspace handle");
+    line.clear();
+
+    // A fresh registration in process B must not make a challenge issued by
+    // process A usable. The current process owns a fresh approval store and
+    // rejects the old challenge even when the caller supplies B's valid handle.
+    writeln!(second_stdin, "{}", json!({
+        "protocolVersion":"2.1","messageType":"consumeBindingChallenge","requestId":"restart-b-old-challenge",
+        "workspaceHandle":new_handle,
+        "challengeId":old_challenge_id,
+        "action":{"type":"read_file","path":"README.md","maxBytes":1024}
+    })).unwrap();
+    read_sidecar_line(&second_stdout, &mut line);
+    let stale_challenge = serde_json::from_str::<Value>(&line).unwrap();
+    assert_eq!(stale_challenge["messageType"], "error");
+    assert_eq!(
+        stale_challenge["error"]["code"],
+        "BINDING_CHALLENGE_EXPIRED_OR_CONSUMED"
+    );
     line.clear();
 
     writeln!(second_stdin, "{}", json!({
