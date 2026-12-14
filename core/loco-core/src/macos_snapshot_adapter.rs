@@ -439,8 +439,9 @@ impl MacOsWorkspaceSnapshotAdapter {
 
 impl WorkspaceSnapshotAdapter for MacOsWorkspaceSnapshotAdapter {
  fn capture(&self,request:&SnapshotCaptureRequest)->Result<CapturedWorkspaceSnapshot,SnapshotPayloadError>{
-        crate::snapshot_payload::capture_snapshot_with_start_time(
+        crate::snapshot_payload::capture_snapshot_with_start_time_and_domain(
             crate::approval_clock::process_monotonic_now,
+            crate::snapshot_identity::SnapshotIdentityDomain::MacOs,
             || {
             use std::os::unix::fs::MetadataExt;
             let parts:Vec<&str>=request.relative_path().split('/').collect();
