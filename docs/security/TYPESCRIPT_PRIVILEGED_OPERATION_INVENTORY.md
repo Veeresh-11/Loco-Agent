@@ -133,3 +133,27 @@ The DEL/C1 Rust regression addition at code head `8b34cefd6d17a8f50ea85823d45bd7
 - TypeScript CI [#47492234473](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492234473): passed Node 20 and Node 22.
 
 The schema/runtime path parity and DEL/C1 test cases are green at this code head. This remains shape/lexical validation only; no workspace acquisition, containment proof, read capability, or authorization is implemented.
+
+
+## Exact-current-head review — PR #96 workspace read request contract — 2026-12-14
+
+Reviewed PR #96 at exact head `22f1afa86f76e5eb57e2c3591b7b1c8244943c01`, branch `contract/workspace-read-request-v1`, against declared parent `docs/typescript-privileged-operation-inventory` at `c953b8ccc4cb729a70c2281b5de6324f7c8946dd`.
+
+### Source review
+
+- Reviewed all 10 changed paths: shared JSON fixture/schema, Python schema tests, Rust DTO and portable-path validator, TypeScript validator/tests, Cargo module export, package lint scope and this security inventory.
+- Rust and TypeScript both reject unknown/missing fields, unsupported contract version, invalid opaque workspace IDs, unsafe/ambiguous portable paths, and maxBytes outside 1 byte–10 MiB. Rust counts relative-path UTF-8 bytes using `String::len()`; TypeScript uses `Buffer.byteLength`; both enforce 4,096 bytes.
+- Portable path rules align across Rust/TypeScript/schema for absolute/drive paths, backslashes, empty components, dot/traversal components, reserved Windows device names (including superscript ¹²³ forms), trailing dot/space and C0/DEL/C1 controls. Rust uses `char::is_control()`; TypeScript and schema include U+007F–U+009F explicitly.
+- JSON Schema `maxLength` counts Unicode code points, not UTF-8 bytes. The schema documents `x-maxUtf8Bytes: 4096`; Python tests demonstrate the distinction. Runtime Rust/TypeScript byte checks remain authoritative for this limit.
+- No blocking defect found in the scoped request-shape/lexical validator. No filesystem access, workspace registry lookup, containment proof, handle acquisition, authorization or read capability is implemented. The DTO is explicitly shape-only; syntactic validity must not be treated as permission to read.
+- Rust `deny_unknown_fields` and the TypeScript exact-key check reject extra properties. Byte limit is inclusive at 1 and 10 MiB and rejects 0/over-limit/non-integer values in TypeScript.
+
+### Exact-head CI and ancestry
+
+- Exact-head TypeScript CI [#47492448277](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492448277) passed Node 20 and Node 22: clean install, compile, Jest and lint.
+- Exact-head Contract Validation [#47492448265](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492448265) passed schema validation, TypeScript digest vectors and Rust core tests.
+- Exact-head Rust Core Tests [#47492448269](https://github.com/Veeresh-11/Loco-Agent/actions/runs/47492448269) passed Linux, Windows and macOS jobs, including platform-specific mount fixtures where applicable.
+- GitHub compare against declared parent is clean **29 ahead / 0 behind**, merge base equals the parent head `c953b8ccc4cb729a70c2281b5de6324f7c8946dd`. No inline review threads exist. One author-associated COMMENTED review exists; no independent review is recorded.
+- PR #96 remains open. It is a contract-only step, not permission to implement or expose workspace reads. Independent contract/security review and later host-owned registry + secure acquisition design remain gates before any read capability.
+
+**Disposition:** scoped shape/lexical contract review complete at exact head; exact-head CI passed. Keep capability unadvertised/unimplemented until workspace ID binding, containment and handle-relative bounded acquisition are separately designed and reviewed.
