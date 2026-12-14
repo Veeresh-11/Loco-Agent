@@ -1410,6 +1410,8 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `feat/rust-sidecar-stdio-server` | PR #93 exact head `9b884836ee1b76aee60be0217d478edb124263db`; review #6202222347. Bounded Take-based 12MiB NDJSON, UTF-8/blank/unterminated checks, CRLF, sequential handshake/evaluate/shutdown, ASCII IDs, duplicate-ID set, strict DTO unknown fields, 4096 cap, stdout protocol/stderr diagnostics. Exact Rust #45328109282 Ubuntu/Windows/macOS and Contract #45328109250 passed. Blocking: serde_json::Value collapses duplicate keys before DTO validation; no nullable requestId fatal errors per live schema; HANDSHAKE_REQUIRED/DUPLICATE_REQUEST_ID envelopes missing; invalid ID can be echoed on unsupported version; request cap includes hello (4095 evals) while separate request_count limit inconsistent. Live base `2fa3e0c08b025c6b2b91be39c0676d7ea126c8d4`; 5 ahead / 4 behind, merge base `1623ad08aa05e6e6e997c54015a7d185d47c407a`, mergeable=false. Keep draft/open pending protocol reconciliation, duplicate-key scan and exact-boundary tests |
 | `feat/safe-patch-preview-rollback` | Pending — branch-level source review not yet completed |
 | `feat/typescript-rust-sidecar-client` | PR #94 exact head `d30c70c5f485b2905aed78dd16bb593af3089d8b`; scoped source review #6202209891. TS parent spawns direct shell:false, NDJSON 12MiB frames, one outstanding request, correlation, timeouts/cancel, 16KiB stderr tail and 3-start budget. Exact-head TS CI #45331451761 passed Node20/22. Blocking: decision.proposalId not bound to outbound proposal; public start() may leave child on malformed hello/stream failure; duplicate JSON keys accepted; isValidId `# LOCO Agent — Project Progress Tracker
+| `integration/linux-exact-read-with-no-xdev` | New live branch first seen in 2026-12-14 census; associated PR #205 (`fix(linux): preserve exact bounded reads with no-xdev policy`), head `26de15fd56798be30b7d81477ca2d6fe43e832cf`, base `security/windows-ffi-x64-abi`. Pending full exact-head source review, ancestry/unique-diff comparison, review-thread check and exact-head CI verification. No independent review recorded. |
+| `security/typed-snapshot-identity-v2` | New live branch first seen in 2026-12-14 census; associated PR #204 (`feat(security): typed snapshot identity domains and binding digest v2`), head `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`, base `integration/v21-approval-snapshot-freshness`. Pending full exact-head source review, ancestry/unique-diff comparison, review-thread check and exact-head CI verification. No independent review recorded. |
 
 **Last reconciled:** 2026-12-05  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
@@ -11837,3 +11839,35 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 3. Keep the final secondary all-PR/all-branch ancestry/resolved-tree audit ahead of any merge/closure/deletion. **All branches reviewed: NO.**
 
 **Disposition:** PR #102's two recorded test-harness findings are addressed in source; runtime validation and independent review remain pending.
+
+
+## Execution update — 2026-12-14: PR #102 current-head review and branch census refresh
+
+### Current live branch inventory
+- Re-paginated the repository branch search through its terminal cursor: **100 + 100 + 7 = 207 branch records; 207 unique names**.
+- The previous register snapshot states 203 branches (2026-12-09) and later historical entries state 205 (2026-12-12); neither is current. This entry advances the live census to 207 and adds the two newly observed names to the existing Coding Review table:
+  - `integration/linux-exact-read-with-no-xdev` — PR #205, head `26de15fd56798be30b7d81477ca2d6fe43e832cf`.
+  - `security/typed-snapshot-identity-v2` — PR #204, head `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`.
+- **All branches reviewed: NO.** Enumeration is not a code review. A fresh exact-head source review, unique-commit/ordered-parent/resolved-tree reconciliation, review-thread/CI check and disposition are still required for the full 207 branches. The tracker contains historical register snapshots and some repeated records; do not infer current unique reviewed-row coverage from historical table-row counts.
+- PR census is not represented as complete by this branch-name pagination; open PR searches return capped pages. A separate all-page PR/branch ancestry and reachability audit remains necessary before cleanup.
+
+### PR #102 — current-head code review
+- Reviewed live branch `investigate/macos-fcntl-nofirmlink`, PR #102, head `32717a4d68f6e4ec19c7d57bf5eaa35d50744927`; paths reviewed: `.github/workflows/rust-core-tests.yml`, `scripts/macos-fcntl-sandbox-probe.c`, `scripts/macos-firmlink-record-probe.c`, and `docs/security/MACOS_SNAPSHOT_ADAPTER.md`.
+- Posted current-head findings to PR #102 conversation comment **#7703316204**:
+  1. APFS fixture teardown is unsafe: `set +e`, unchecked `hdiutil detach`, backing image removed regardless of detach success, unconditional exit 0. Fix must verify detach and mount absence before image deletion, failing nonzero otherwise.
+  2. Diagnostic `attrreference_t` validation checks each payload against its own reference and record bounds but does not consistently reserve all fixed fields or reject every payload/fixed-field intersection (e.g. name payload versus flags/path-reference fields). Compute a checked fixed-field end and add malformed overlap fixtures across all parser variants.
+  3. Rename stress starts a writer but has no synchronization proving that a reader observation occurs while the writer is active. Add deterministic start/active synchronization and assert overlap.
+- Updated `docs/security/MACOS_SNAPSHOT_ADAPTER.md` on the PR branch in commit `25481c45266abb21b99cc727d9adccde64b0f996` (blob `95ae222f1a8e28328f0e1204eeabd1470164e2db`).
+- Exact-head CI lookup for PR #102 head `32717a4d68f6e4ec19c7d57bf5eaa35d50744927`: **0 pull_request workflow runs / 0 combined status contexts** returned. Historical run #45343331492 cited in the earlier review was for older head `cdaf70e0...`; it does not validate the current head. Exact-head CI is **UNVERIFIED**.
+- Formal GitHub review submissions: 0; inline review threads: 0. The PR is open/draft and GitHub reports non-mergeable. Its declared base advanced; ordered-parent/unique-commit/resolved-tree reconciliation remains required.
+- Scope remains diagnostic: F_GETPATH_NOFIRMLINK and extended no-firmlink path strings are not atomic ancestry capabilities. Seatbelt probe shows a restrictive policy can deny command 102 while permitting F_GETPATH; this does not establish every VS Code host's policy. Issue #74, same-volume firmlink evidence and independent macOS-native review remain open.
+
+### PR #175/#176 diagnostic parser chain — review coordination
+- PR #175 current head `553a3acb54ad9f42b403916dcb5a298f1beaf2e6` remains missing the shared returned-`ATTR_CMN_FLAGS` helper present on the later #106/#176 source lines and does not enforce 8-byte outer bulk-record start/non-final-length alignment. It is 4 files? PR metadata says 2 changed paths; exact-head CI is unverified; branch is non-mergeable/diverged. Do not promote it as the final parser.
+- PR #176 current head `0bcd3c7961eb44ab4c5e2d5bcbcdf69736d2e72f` includes 8-byte framing checks and synthetic tests, returned-flags handling and explicit ASCII proposal-ID validation. However, no exact-head Rust/TypeScript runs or combined status contexts were returned for this SHA; older passing runs are for different commits. PR #176 remains open/draft/non-mergeable with author-associated COMMENTED reviews only, no independent native review.
+- Both branches require Git-enabled unique-commit and resolved-tree reconciliation with #106/#175, and exact-head validation. Their source evidence must not be conflated with #102's current head.
+
+### Disposition and next task
+- No PR merged or closed; no branches deleted, rebased, retargeted or force-updated. No privileged capability enabled.
+- Next task: remediate PR #102's three findings on its branch, add malformed-parser and deterministic race fixtures, then run exact-head Rust Core Tests (including macOS) and inspect teardown logs. In parallel, reconcile #175/#176 against #106 by ordered-parent/unique-commit/resolved-tree comparison. Then continue with the next pending code-bearing branch in the active register.
+- Keep issue #74 and all independent native security gates open. Preserve the secondary all-PR/all-branch audit before any cleanup. **All branches reviewed: NO.**
