@@ -14640,3 +14640,31 @@ No merge/closure, branch deletion, rebase, retarget, force update, or privileged
 4. Continue the Coding Review register in dependency order. Preserve **All branches reviewed: NO** until every current branch head has evidence-backed review and disposition.
 
 No merge/closure, branch deletion, rebase, retarget, force update, or privileged runtime activation was performed.
+
+## Coding Review continuation — PR #72 ext4 boundary and bind cleanup remediation — 2026-12-14
+
+### PR #72 exact-live-head review result
+
+- Reviewed PR #72 (`test/linux-distinct-filesystem-mount-boundary`) at source/workflow head `f315fdeeff653db991a37d190d0980a14a48daa7`; latest docs-inclusive head after review-document update is `957af03d51d0c76d197bfe735e3ee7d9cb543e02`. PR remains open/draft/non-mergeable.
+- Reviewed all five changed paths: Contract Validation workflow trigger, Rust Core Tests workflow, Linux snapshot adapter/tests, development roadmap and native API review. The ext4 fixture creates a 128 MiB filesystem image, mounts it beneath the workspace, writes a sentinel, explicitly invokes the ignored test, verifies distinct `st_dev` and requires capture to fail closed. Linux descendant opens continue to use `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV`.
+- **Finding fixed:** the separate inherited Linux bind-mount teardown treated any nonzero `mountpoint -q` result as not-mounted. A command/query failure could therefore be mistaken for confirmed absence before fixture deletion. Workflow commit `f315fdeeff653db991a37d190d0980a14a48daa7` adds status classification (0 mounted, 32 confirmed absent, all others unknown), explicit 0/32/1/127 classifier checks, fail-closed unknown/unmount handling, post-unmount absence verification and verified fixture removal. Workflow blob `8d9a88131260e768f386d20bf6c531e3f627249c`.
+- Current workflow also contains strict APFS backing-image plist identity/attachment checks and Windows VHDX attachment-state checks, but all are source-only pending current-head platform CI.
+- Updated/re-fetched `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on PR #72 branch; verified blob `6d7745a6c201357f82a01ef7df66e88a4014f518`, documentation commit `957af03d51d0c76d197bfe735e3ee7d9cb543e02`.
+- Posted scoped author-associated COMMENT review `6328494945`; it is not independent approval. Formal review count before this pass was zero; inline threads were zero.
+- Exact-head Rust Core Tests and Contract Validation queries for latest docs-inclusive head `957af03...` returned no pull_request/push runs; combined status has no contexts. **Exact-head CI and Ubuntu/macOS/Windows fixture runtime evidence are UNVERIFIED.** Historical earlier green runs do not validate this head.
+- Live PR #71 docs-inclusive head `cb373806e430c858cc286d066ba54873f009c00e`; compare #71 -> source #72 is diverged 32 ahead / 16 behind at merge base `dc5f514...`. PR #72 remains non-mergeable. Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation remains required.
+
+### Current review coverage
+
+- Latest complete branch census in this session remains **206 live refs / 206 unique names** (100 + 100 + 6), with 0 duplicate names; 206 unique names match the existing Coding Review register, with 0 missing and 0 stale names.
+- **All branches reviewed: NO.** The register covers every branch name, but exact head SHA refresh, source/diff review, inherited finding disposition, exact-head CI, independent review and ancestry/resolved-tree proof remain incomplete across the 206 branches.
+- PRs #65/#66/#67/#70/#71/#72 have scoped reviews recorded, but this is not equivalent to independent approval or final integration acceptance. No PRs were merged/closed; no branches were deleted, rebased or retargeted.
+
+### Next coding-review task
+
+1. Review PR #73 (`test/macos-firmlink-volume-boundary`) at its exact current head. Inspect the `getattrlistbulk` record parser bounds/flags, real `/Users` firmlink discovery, test assertion and platform-specific behavior; confirm its parent stack preserves the PR #72 ext4 and prior Linux/Windows cleanup fixes.
+2. Reconcile PR #71 -> #72 and PR #72 -> #73 ordered-parent/unique-commit/resolved trees in a Git-enabled environment. GitHub compare counts alone are insufficient.
+3. Obtain exact-head Rust Core Tests and Contract Validation for #72 and inspect Ubuntu ext4/bind, macOS APFS and Windows VHDX teardown logs; obtain independent Linux-native review.
+4. Continue the remaining Coding Review register in dependency order. Preserve **All branches reviewed: NO** until every current branch head has evidence-backed review and disposition.
+
+PR #72 remains draft/open. No merge, closure, rebase, retarget, force update, branch deletion or privileged runtime activation was performed.
