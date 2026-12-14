@@ -65,10 +65,10 @@ Review ID: `6326563671` (COMMENT; no approval).
 
 Required follow-ups before approval/merge:
 
-1. Add an explicit snapshot-digest version to the approval challenge protocol and persisted SQLite row, with a deliberate migration/expiry policy for v1 records. V2 verification should fail closed on legacy rows; this is not a substitute for lifecycle/version dispatch.
-2. Strengthen or explicitly version the shared WorkspaceSnapshot wire contract: file_identity remains an opaque string envelope parsed by v2 digest, rather than a typed serde field. Add serialization round-trip and non-approval consumer validation tests.
-3. Add adapter-level tests proving each native adapter emits its own domain and rejects a mismatched domain.
-4. Obtain exact-head Rust Core Tests, Contract Validation and applicable Linux/macOS/Windows CI; no local compile/test was available.
+1. **Implemented after review:** `ApprovalChallenge.snapshot_digest_version` now carries version 2; SQLite persists it; migration tags existing rows as v1; v2 verification rejects non-v2 records. A serialization test and legacy-row migration assertion were added. Operational expiry/revocation and mixed-version protocol compatibility still need release-level review.
+2. **Partially implemented:** a typed envelope round-trips through the existing `fileIdentity` string slot and v2 digest rejects legacy values. The shared struct is not yet a strongly typed serde field; any non-approval consumer must not treat the legacy v1 string as an authorization-grade identity.
+3. **Partially implemented:** native adapters now construct identities through `SnapshotFileIdentity::new` with explicit domain enum variants. Dedicated platform adapter emission/mismatch tests remain outstanding.
+4. **Validation:** the first current-source CI run found E0597 in the new SQLite schema iterator; commit `e8181fba...` fixes the borrow lifetime. On corrected head `e8181fba...`, Contract Validation run `49240390919` completed SUCCESS. Rust Core Tests run `49240390520` has passed ubuntu-22.04, ubuntu-26.04 and macos-15 jobs so far; remaining matrix jobs are still in progress/queued.
 5. Obtain independent security review of the final resolved tree.
 
 The exact-head Contract Validation run `49239576833` was in progress and Rust Core Tests run `49239576919` was queued at review time; no pass is claimed. PR remains draft. Do not deploy this prototype against live approval records.
