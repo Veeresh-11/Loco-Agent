@@ -301,7 +301,7 @@ Reviewed current branch head `05ef674b88cb0440a95cf63f4e896e41f4cefe56`. The lat
 - Current-head Rust Core Tests and Contract Validation lookups returned no workflow runs at #63 head; exact-head CI is **UNVERIFIED**. Formal review submissions: 0. No new fix is committed in this pass.
 
 ### PR #64 Windows x64 ABI source review
-- Re-read the unique Rust source hunk at current head `6968e3cebe25671d87ce9650f339c92d327ba68` from the PR metadata. It restricts the manually declared Windows native FFI implementation to x86_64 and includes compile-time size/alignment/offset assertions for its native structures.
+- Re-read the unique Rust source hunk at current head `0734e45ccc8c33fa5346aa1b51eb6382d2044893` from the PR metadata. It restricts the manually declared Windows native FFI implementation to x86_64 and includes compile-time size/alignment/offset assertions for its native structures.
 - The assertions are a useful architecture guard but do not by themselves verify all `NtCreateFile` parameter semantics, `IO_STATUS_BLOCK`/NTSTATUS handling, runtime `OBJ_DONT_REPARSE` behavior, handle ownership/lifetime, or all SDK variants. Windows x86/ARM64 remain unsupported by this implementation.
 - Current-head Rust Core Tests and Contract Validation lookups returned no workflow runs; exact-head CI is **UNVERIFIED**. Formal review submissions: 0; inline review threads: 0. Independent Windows SDK/FFI review remains required.
 
