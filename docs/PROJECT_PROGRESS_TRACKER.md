@@ -13410,3 +13410,38 @@ Continue with the next pending Coding Review row after PR #124 in the live regis
 
 ### Next coding-review task
 The next coding-review item after PR #128 in the live tracker is PR #129 / `design/rust-authority-snapshot-integration`. Refresh its head and inspect the one-file design against the current #125/#127/#128 and PR #130/#131/#201 implementation evidence, focusing on protocol-v2.1 integration, trusted adapter factory provenance, registration-generation binding/revoke lifecycle, capture-start timing, shared monotonic clock authority, identity namespace/version and issue/consume call path. Update the actual changed security design document and this tracker. Preserve the no-privileged-behavior boundary.
+
+
+## Coding review continuation — PR #129 authority-integration design and updated v2.1 stack — 2026-12-14
+
+### PR #129 — design review refreshed
+- Re-fetched PR #129 / `design/rust-authority-snapshot-integration` at source head `f0da7268a0a33a9bb1ad5d346403fc6ebfb82cda`. Sole changed path remains `docs/security/RUST_AUTHORITY_SNAPSHOT_INTEGRATION_DESIGN.md`. No exact-head pull_request/push runs or combined status contexts; documentation-only, no runtime CI claimed. Formal reviews and inline threads were empty before this pass.
+- Design remains appropriate: explicit selected root, no proposal-path-derived root, Rust-owned handles/captures, `allow` remains a policy decision only, and no writes/patch/commands.
+- Added a current implementation alignment review to that design file in commit `9279a63790cb2affd5b8a944fe3577fc8c6f93f7`.
+
+### Later component / integration branches checked (not merged to #129 or main)
+- PR #130 registry and #131 factory provide process-local native workspace components, but remain separate unmerged draft/open PRs.
+- PR #151 implements the protocol 2.1 component; PR #194 adds Rust-minted registration generation IDs, challenge lifecycle on EOF/shutdown, and store-before-adapter revocation ordering; PR #201 is the freshness/stack successor with shared pre-acquisition capture timing, post-lock store clock sampling, registration IDs and EOF/shutdown invalidation.
+- PR #201 live head re-fetched as `c1280d0a7069a048d99230808762083a7d7418dd`. Historical exact-head CI noted in its PR discussion predates the current head; do not inherit it without checking the current SHA. Earlier author-associated COMMENTED reviews on #201 are not independent security approval; no inline threads.
+- The source shows PR #201’s v2.1 revoke path must be reviewed for store invalidation-before-adapter-removal semantics; PR #194 explicitly documents this fail-closed correction. Do not treat the multiple components as a production-integrated/approved authority path.
+
+### Current design/source blockers
+1. Snapshot identity namespace/version remains unenforced. `WorkspaceSnapshot.file_identity` is a single opaque string checked only for non-empty; Linux/macOS identity formats share the same `dev:ino:captured_len` structure. Require a typed adapter/platform namespace and identity format version in contract and canonical digest, plus cross-platform collision/version vectors.
+2. The public snapshot digest function accepts bare `WorkspaceSnapshot` metadata and does not enforce payload/provenance validation itself. Narrow to a validated captured-snapshot API or make private.
+3. Retain mandatory pre-acquisition timing; the normal `new()` constructor still timestamps when invoked. Require the shared wrapper/sealed provenance route and deterministic slow acquisition tests.
+4. Require challenge-store invalidation to succeed before registry adapter removal; on DB failure retain adapter and fail closed. Add actual handler/SQLite failure injection coverage.
+5. Require a real child-process restart test: register handle in process A, terminate A, start process B, prove A's handle is rejected, then register anew and capture. Fake-child lifecycle tests alone are insufficient.
+6. Platform authenticator/user presence, same-user threat model, IPC peer identity, SQLite same-user tamper protections, immediate target revalidation, native platform acceptance, independent review and Git-enabled ancestry/resolved-tree audit remain open.
+
+### Ancestry / review status
+- PR #129 vs declared base `integration/snapshot-approval-native-stack`: diverged **6 ahead / 2 behind**, merge base `14ce4d420c401d3e5ddf4e1983e7816de8974444`. PR #129 vs main: diverged **456 ahead / 146 behind**, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`.
+- PR #201 vs declared v2.1 base: diverged **146 ahead / 1 behind**, merge base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`; vs PR #194: diverged **123 ahead / 2 behind**, merge base `5970c6492bd0d89cdaf7931812891d754d6eb224`. REST counts are not resolved-tree proof.
+- Keep PR #129, #130/#131, #151/#194/#201 draft/open pending corrections, exact-head CI, independent reviews and ordered-history/resolved-tree reconciliation. No PR merged/closed and no branches deleted.
+
+### Live branch inventory status
+- Last complete branch census re-fetched to terminal cursor: **205 live branches / 205 unique branch names** (100 + 100 + 5). This is inventory coverage, not evidence each exact current head has passed review.
+- **All branches reviewed: NO.** Full exact-current-head diff review, inherited risk disposition, CI applicability, no-PR branch disposition, ancestry/resolved-tree and independent security/platform approval remain incomplete.
+- Workspace writes, patch application, backup restore and command execution remain disabled.
+
+### Next coding-review task
+Continue the canonical Coding Review register after PR #129. The current tracker and latest completed queue point to the next unreviewed authority-stack integration / implementation branch; refresh the live row order and exact SHA first. Review the next candidate's complete unique delta, particularly the registration-generation and revoke cleanup path, EOF/shutdown handling, protocol-version/error integrity, capture freshness, identity domain, CI and ancestry. Update its linked security document and this tracker. Do not merge/close/delete branches before the separately planned secondary all-PR/all-branch audit.
