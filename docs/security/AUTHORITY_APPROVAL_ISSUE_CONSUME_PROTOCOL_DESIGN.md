@@ -771,3 +771,15 @@ A current-head review re-confirmed the outstanding cleanup finding:
 - Required correction: retain the initial status-inspection error, attempt kill even when status inspection fails, then poll `try_wait()` under the existing bounded cleanup deadline. Surface both the original inspection error and the cleanup/reap result; never call unbounded `wait()`.
 - Add an injected/factored regression that forces initial `try_wait()` failure and asserts that kill is attempted.
 - Scoped COMMENT review #6327560775 records this finding. PR #202 remains open/draft; exact-head Rust/Contract/TypeScript CI is unverified, ancestry is diverged from the live parent, and independent protocol/security review remains mandatory.
+
+## PR #202 cleanup status-error termination correction — 2026-12-14
+
+The bounded test harness cleanup helper was revised after the review finding:
+
+- Added a small `ManagedChildProcess` seam so process status inspection and kill attempts can be deterministically exercised without relying on OS scheduling.
+- `kill_and_reap_bounded` now retains an initial `try_wait` error and still attempts `kill`; if kill itself errors, it rechecks process state and reports the kill error, recheck result and original status error together.
+- When kill succeeds, it polls `try_wait` under the existing five-second cleanup deadline. If the initial status inspection failed, the returned diagnostic preserves that error and includes the bounded reap result.
+- Added `bounded_kill_attempts_termination_when_initial_status_check_fails`, using a synthetic process adapter to force status and kill errors and assert that kill was attempted and both errors are reported.
+- Source commits: `7292c8ee21e672c20e67102dd0068995aad351e7`, `81424dc923ee3fef1962e9a187a4f7469a776488`, and `5e84e9fb8d6a8fb1080291a2ac7a36023ffe31c3`.
+
+**Validation status:** this is a new source/test head; exact-head Rust Core Tests, Contract Validation and TypeScript CI have not yet been confirmed. No local compile/test result is claimed. Keep PR #202 draft/open until exact-head validation, a fresh source review, caller-level acceptance, independent protocol/security review and ordered ancestry/resolved-tree reconciliation are complete.
