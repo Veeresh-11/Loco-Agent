@@ -1,23 +1,62 @@
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
-use std::process::{Child, Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::mpsc::{self, Receiver};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 const SIDECAR_RESPONSE_TIMEOUT: Duration = Duration::from_secs(10);
 const SIDECAR_EXIT_TIMEOUT: Duration = Duration::from_secs(10);
+const SIDECAR_CLEANUP_TIMEOUT: Duration = Duration::from_secs(5);
 
 struct ManagedSidecar {
     child: Child,
     stderr_reader: Option<JoinHandle<Vec<u8>>>,
 }
 
+fn kill_and_reap_bounded(child: &mut Child, label: &str) -> Result<ExitStatus, String> {
+    match child.try_wait() {
+        Ok(Some(status)) => return Ok(status),
+        Ok(None) => {}
+        Err(error) => return Err(format!("failed checking {label} before kill: {error}")),
+    }
+
+    child
+        .kill()
+        .map_err(|error| format!("failed sending kill to {label}: {error}"))?;
+
+    let deadline = Instant::now() + SIDECAR_CLEANUP_TIMEOUT;
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => return Ok(status),
+            Ok(None) if Instant::now() < deadline => {
+                thread::sleep(Duration::from_millis(10));
+            }
+            Ok(None) => {
+                return Err(format!(
+                    "{label} was not reaped within {SIDECAR_CLEANUP_TIMEOUT:?} after kill"
+                ));
+            }
+            Err(error) => return Err(format!("failed reaping {label} after kill: {error}")),
+        }
+    }
+}
+
 impl Drop for ManagedSidecar {
     fn drop(&mut self) {
-        if self.child.try_wait().ok().flatten().is_none() {
-            let _ = self.child.kill();
-            let _ = self.child.wait();
+        match self.child.try_wait() {
+            Ok(Some(_)) => {}
+            Ok(None) => {
+                if let Err(error) = kill_and_reap_bounded(&mut self.child, "managed sidecar during drop") {
+                    eprintln!("best-effort sidecar cleanup failed: {error}");
+                }
+            }
+            Err(error) => {
+                eprintln!("could not inspect managed sidecar during drop: {error}");
+                if let Err(cleanup_error) = kill_and_reap_bounded(&mut self.child, "managed sidecar during drop") {
+                    eprintln!("best-effort sidecar cleanup failed: {cleanup_error}");
+                }
+            }
         }
     }
 }
@@ -78,9 +117,10 @@ fn wait_for_sidecar_exit(sidecar: &mut ManagedSidecar, label: &str) {
                 thread::sleep(Duration::from_millis(10));
             }
             Ok(None) => {
-                let _ = sidecar.child.kill();
-                let _ = sidecar.child.wait();
-                panic!("{label} did not exit within {SIDECAR_EXIT_TIMEOUT:?}");
+                let cleanup = kill_and_reap_bounded(&mut sidecar.child, label);
+                panic!(
+                    "{label} did not exit within {SIDECAR_EXIT_TIMEOUT:?}; bounded kill/reap result: {cleanup:?}"
+                );
             }
             Err(error) => panic!("failed waiting for {label}: {error}"),
         }
