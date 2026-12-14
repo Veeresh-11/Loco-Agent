@@ -14040,3 +14040,44 @@ These runs validate the current code head but do not close the adapter-specific 
 2. Run exact-head Rust Core Tests on all supported Linux/macOS/Windows targets and Contract Validation; record exact SHA and completed job matrix.
 3. Re-review the updated source and obtain independent security review, including mixed-version and v1 legacy challenge expiry/revocation behavior.
 4. Continue the remaining branch/PR review register. **All branches reviewed remains NO (206 inventoried).**
+
+
+## PR #204 native adapter identity emission tests — 2026-12-14
+
+### Task executed
+
+Continued the next open item from the preceding tracker entry. Added real adapter-capture regression tests to the existing platform-gated native adapter test modules:
+- `core/loco-core/src/linux_snapshot_adapter.rs`: capture a temporary file and assert parsed identity domain is Linux and identity format is `CURRENT_FORMAT_VERSION`.
+- `core/loco-core/src/macos_snapshot_adapter.rs`: capture a temporary file and assert parsed identity domain is MacOs and identity format is `CURRENT_FORMAT_VERSION`.
+- `core/loco-core/src/windows_root_handle.rs`: capture a temporary file using the test volume/workspace fixture and assert parsed identity domain is Windows and identity format is `CURRENT_FORMAT_VERSION`.
+
+Commits:
+- Linux test: `0dcb1e4469b29c094305fa3844319ccbab4ca294`.
+- macOS test: `c7cae222f9161c55477ab6aac118a567daf6b797`.
+- Windows test / current PR source head: `8316e41f89b07179c8a81887a3d1a232dae4a8eb`.
+- Security design follow-up documenting the test coverage and residual limitation: `906e63bfce339fa22c1719f6056e7af973880bc3`.
+
+### Supported-domain mismatch finding — still open
+
+The platform emission tests prove the three native adapters currently construct the expected domain. They do not prove that the v2 digest independently rejects a supported-domain relabel. Current `canonical_snapshot_binding_digest_v2` parses the domain from the `file_identity` envelope and includes it in the digest, but does not compare it with a second trusted platform-domain value. Although external callers cannot construct or mutate `CapturedWorkspaceSnapshot` through the public API and each adapter hardcodes its enum, a forged contract created inside the crate can carry a different supported domain and the digest has no independent provenance field to compare.
+
+This is a residual trust-boundary/design limitation. Do not mark the mismatch requirement complete. Before approval, either add a private native capture-provenance domain set only by each platform adapter and compare it during v2 digest validation, or narrow the threat model and obtain independent security approval. Add a regression test demonstrating rejection after the independent provenance binding is implemented.
+
+### Exact-head CI status
+
+Current PR #204 head: `8316e41f89b07179c8a81887a3d1a232dae4a8eb`.
+- Rust Core Tests run [#49242204527](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49242204527): QUEUED at tracker update time.
+- Contract Validation run [#49242204562](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49242204562): IN_PROGRESS at tracker update time.
+- No passing result is claimed for these changes yet. Inspect all native platform jobs and exact-head workflow conclusions before considering this task validated.
+- Previous successful runs `49240546793` and `49240546989` apply to the previous code head `69b0237...` and do not validate these new tests.
+
+### Coding Review register and branch census
+
+- Refreshed live branch census: **206 refs / 206 unique names** (100 + 100 + 6; terminal cursor `MjA2`).
+- The existing Coding Review register already represents all 206 current branch names; no missing names were found in this refresh. Keep their individual review dispositions pending unless an exact-head review has actually been completed.
+- **All branches reviewed: NO.** The repository-wide exact-head source/diff, unique-commit/inherited findings, CI applicability, no-PR branch disposition, ancestry/resolved-tree reconciliation and independent security review are incomplete. Reviewing PR #204 does not review the other 205 branch heads or its parent stack.
+
+### Disposition and next task order
+
+- PR #204 remains open/draft; no merge, close, rebase, branch deletion or production activation.
+- Next: (1) inspect exact-head Rust and Contract workflow results and all Linux/macOS/Windows jobs; (2) implement the independent private native-domain provenance binding and mismatch rejection test, or record a justified security decision; (3) re-review the resulting exact source head and obtain independent security review, including mixed-version and legacy challenge expiry/revocation; (4) continue the all-branch Coding Review backlog. **All branches reviewed remains NO (206 inventoried).**
