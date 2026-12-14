@@ -303,6 +303,25 @@ This is a pre-open metadata/path query: it does not acquire the target file desc
 **Disposition:** scoped static review is complete with two diagnostic-harness hardening recommendations. PR #102 remains draft/open and not security acceptance. Before integration, fix the malformed-attribute offset lower-bound check, tighten the concurrent-path assertion, reconcile the advanced base with a Git-enabled resolved-tree audit, run all applicable exact-head workflows, and obtain independent macOS-native security review. Keep firmlink-sensitive capture disabled unless the separate production adapter enforces the pre-open signal and retains fail-closed handle-relative checks.
 
 
+
+
+### PR #102 current-head review refresh — 2026-12-14
+
+Reviewed PR #102 at live head `32717a4d68f6e4ec19c7d57bf5eaa35d50744927`, including the current workflow, descriptor-path probe, extended attribute parser, sandbox probe and existing review history.
+
+#### Findings
+1. **APFS teardown is not fail-closed.** The nested APFS cleanup still uses `set +e`, ignores the result of `hdiutil detach -force`, removes the sparse-image file regardless of detach success, and exits zero unconditionally. A failed detach can therefore leave the volume mounted while the workflow reports success and removes the backing image. Cleanup must verify the mount is absent before removing the image and return nonzero if detach or verification fails.
+2. **Attribute payloads can overlap other fixed fields.** `attrref_payload_bounds()` ensures a payload begins after its own reference and stays inside the record. The callers do not consistently reserve the complete fixed-field region or reject payload intersections with later fields. In `dump_record()`, the name payload lower bound does not reserve the optional flags word. In bulk extended parsing, the name payload is not checked against the flags and no-firmlink-path reference region. Extend every parser to compute the checked fixed-field end first, reject every payload/fixed-field intersection and reject sibling payload overlap; add malformed synthetic fixtures.
+3. **Concurrent rename test does not prove reader/writer overlap.** The current test starts the writer with `pthread_create` and relies on `sched_yield`, but it has no synchronization proving at least one path observation happened while the writer was active. Add a deterministic start/active handshake and assert observed overlap, while retaining the exact absolute-path assertions.
+
+#### Validation and disposition
+- Exact-head Rust Core Tests lookup for `32717a4d68f6e4ec19c7d57bf5eaa35d50744927`: no `pull_request` run and no combined status context returned. Historical run #45343331492 is for older head `cdaf70e0...` and does not validate this current head. Exact-head CI is **UNVERIFIED**.
+- PR #102 remains draft/open and non-mergeable; the declared base has advanced. Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation is required.
+- No formal review submissions or inline review threads were present. The current findings were posted as PR conversation comment #7703316204. This self-review is not independent macOS security approval.
+- The Seatbelt probe establishes that a profile can deny command 102 while allowing `F_GETPATH`; it does not establish policies for all VS Code hosts/deployments. The returned path remains a diagnostic string, not an atomic ancestry capability. Issue #74 remains unresolved.
+
+**Disposition:** keep #102 draft/open and diagnostic-only until teardown safety, parser overlap validation, deterministic race-test synchronization, exact-head CI and independent native review are complete. Do not merge, close, rebase, retarget, force-update or delete the branch.
+
 ### PR #102 diagnostic parser and rename-oracle hardening — 2026-12-12
 
 - Addressed the two scoped test-harness findings recorded above in `scripts/macos-firmlink-record-probe.c`.
