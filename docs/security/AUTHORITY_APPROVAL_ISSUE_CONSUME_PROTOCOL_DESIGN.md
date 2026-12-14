@@ -664,3 +664,41 @@ Reviewed PR #202 / `test/v21-lifecycle-recovery-acceptance` at live PR head `0f5
 - REST comparison counts do not establish ordered-parent, unique-commit or resolved-tree correctness; a Git-enabled stack audit remains mandatory.
 
 **Disposition:** scoped current-head review complete with CI/ancestry/independent-review gates open. Keep PR #202 draft/open. No merge, rebase, retarget, force update, branch deletion or privileged operation is authorized.
+
+
+## PR #202 latest-head lifecycle harness review refresh — 2026-12-14
+
+Reviewed the live PR metadata and exact current test/design diff for `test/v21-lifecycle-recovery-acceptance`.
+
+### Exact refs and scope
+
+- Current PR head: `c41505b6dc6e8ac7516d824fe43eed91185c90b7`.
+- The immediately preceding head `0f5ab7e258fe964e95601b96550417c788742443` differs by one docs-only commit (+25 lines in this design document). The real Rust/TypeScript code-test head remains `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f`; no production runtime source change was found in the latest commit.
+- Reviewed all three PR paths: `core/loco-core/tests/sidecar_stdio.rs`, `src/__tests__/rustSidecarClient.test.ts`, and this design/review document.
+- Current PR is open/draft/non-mergeable. Live parent branch head is `0e1062dc809500f22ad626af10a168ecf488813b`; compare is diverged **16 ahead / 6 behind**, merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`. PR #202's recorded base SHA in its body/metadata remains stale relative to the live branch.
+
+### Confirmed strengths
+
+- The real Rust process-A/process-B test creates a temporary workspace, starts process A, registers it, issues a registration-bound challenge, closes A through EOF, starts process B, rejects A's handle with `WORKSPACE_NOT_FOUND`, registers the same root afresh, captures with the new handle and shuts down.
+- TypeScript fake-child tests separately cover bounded restart attempts, capability clearing, refusal to replace a child whose exit is unconfirmed, and fresh registration after restart.
+- The real-process regression is a valuable addition over fake-child-only coverage. It is tests/docs only; production protocol behavior is unchanged by PR #202.
+
+### New review finding — cleanup timeout is not actually bounded
+
+The new managed harness advertises a 10-second exit timeout, but both timeout/error cleanup paths call blocking `Child::wait()` without a second deadline:
+
+- In `wait_for_sidecar_exit`, after the 10-second deadline it calls `kill()` and then immediately calls `wait()` before panicking.
+- In `ManagedSidecar::drop`, an unconfirmed child is killed and synchronously waited on with no timeout.
+
+If a child does not terminate/reap promptly after the kill request (or the OS wait path stalls), the test can still hang indefinitely. Thus the harness bounds the initial graceful-exit wait, but does **not** bound the complete failure/cleanup path. This is a test reliability finding, not a production sidecar vulnerability.
+
+**Required correction:** after the graceful deadline, send kill, then poll `try_wait()` against a separate bounded cleanup deadline; do not call unbounded `wait()` on the timeout path. Make Drop best-effort/nonblocking (kill + bounded polling where feasible), and report a clear cleanup failure. Keep stdout/stderr draining and avoid leaving a live child silently detached. Add a deterministic harness-level test around the timeout/kill path where practical.
+
+### Other acceptance gaps retained
+
+- Exact current PR-head `pull_request`, `push` and `workflow_dispatch` workflow lookups for `c41505b6dc6e8ac7516d824fe43eed91185c90b7` returned zero runs; combined status has no contexts. Exact-head Rust Core Tests, Contract Validation and TypeScript CI remain **UNVERIFIED**. The code/test head `9b3f71a...` also has no current runs; historical runs on `f59b55c...` do not validate the real-process harness.
+- The process test proves old-handle rejection and fresh capture, but not full VS Code caller orchestration, cancellation/no-replay after restart, or cross-process consumption of an old challenge.
+- Review submissions are author-associated COMMENTED only; inline review threads: 0. Independent protocol/security review is not present.
+- REST compare counters do not prove ordered-parent ancestry, unique commits or resolved-tree equivalence. No rebase/retarget/merge is recommended.
+
+**Disposition:** scoped current-head review complete with one actionable test-harness finding and CI/ancestry/independent-review gates open. Keep PR #202 draft/open. No production runtime change or privileged authority is introduced.
