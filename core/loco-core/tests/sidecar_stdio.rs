@@ -210,7 +210,7 @@ fn bounded_reap_reports_timeout_when_child_never_exits() {
 }
 
 #[test]
-fn bounded_reap_retries_transient_status_errors_until_deadline() {
+fn bounded_reap_retries_status_errors_until_deadline() {
     let mut attempts = 0usize;
     let result = poll_until_reaped(
         || {
@@ -226,6 +226,7 @@ fn bounded_reap_retries_transient_status_errors_until_deadline() {
     assert!(error.contains("synthetic transient status failure"));
     assert!(error.contains("cleanup deadline"));
 }
+
 #[test]
 fn bounded_kill_attempts_termination_when_initial_status_check_fails() {
     struct StatusFailureChild {
