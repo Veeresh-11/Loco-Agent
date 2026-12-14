@@ -816,3 +816,31 @@ The bounded test harness cleanup helper was revised after the review finding:
 - Keep PR #202 open/draft pending exact-head CI, caller-level acceptance, independent protocol/security review and Git-enabled ancestry/resolved-tree audit. No merge, rebase, retarget, force update or branch deletion.
 
 **Next:** obtain exact-head Rust Core Tests, Contract Validation and TypeScript CI through a supported CI environment; then test the extension caller's cancellation/no-replay, fresh registration after restart and invalidation of old challenges. Preserve all privileged-operation restrictions.
+
+## Cross-process approval-challenge invalidation regression and extension caller audit — 2026-12-14
+
+### Cross-process challenge regression (PR #202)
+
+- Extended `protocol_v21_rejects_previous_process_handle_after_restart_and_allows_fresh_registration_capture` in `core/loco-core/tests/sidecar_stdio.rs`.
+- Process A now retains the `challengeId` returned by `issueBindingChallenge`, then exits through EOF cleanup.
+- Process B registers the same workspace root and receives a new valid handle. Before trying the old handle, it attempts `consumeBindingChallenge` for A's challenge using B's valid handle and the same action.
+- The test requires an error with code `BINDING_CHALLENGE_EXPIRED_OR_CONSUMED`, then separately verifies A's old workspace handle receives `WORKSPACE_NOT_FOUND` and B's fresh handle can capture the file.
+- This exercises the protocol-visible boundary: `run_v21` creates a fresh process-local `ApprovalStore::in_memory()` for B; the missing challenge is mapped to `BINDING_CHALLENGE_EXPIRED_OR_CONSUMED`. It does not simulate persistent cross-process challenge storage, because the sidecar currently uses an in-memory approval store.
+- Source/test commit: `0e4ca151981b62a19423ae4b6351e6f84dbde742`. PR #202 exact head is the same commit.
+
+### VS Code caller integration gap
+
+- Reviewed `src/extension.ts` and `src/core/locoAgent.ts` on the live PR #201 integration branch at `913035a3fcfef12f9b78acb1ff7f317c6af8bf1d`, plus `src/core/rustSidecarClient.ts`.
+- `extension.activate()` constructs `LOCOAgent` and `SidebarChatProvider`; it does not construct or inject `RustSidecarClient`.
+- `LOCOAgent` continues its provider/RAG/job-queue task path and does not call the sidecar client. The transport class exposes optional protocol 2.1 methods, but they remain isolated from the VS Code activation/task caller.
+- Therefore the Rust A/B integration test and TypeScript fake-child tests establish server/client component behavior only. They do not yet establish VS Code `CancellationToken` to `AbortSignal` bridging, selected-workspace root admission, actual caller-managed re-registration after restart, or end-to-end no-replay at the extension boundary.
+- Do not add sidecar launch to extension activation as part of this test PR. The separate runtime-verification trust decision, verified packaged executable selection, and independent security review are prerequisites. The caller adapter and its tests remain a later gated integration task.
+
+### Validation and disposition
+
+- GitHub exact-head pull_request and push workflow lookup for `0e4ca151981b62a19423ae4b6351e6f84dbde742` returned no runs; combined status returned no contexts. Rust Core Tests, Contract Validation and TypeScript CI are **UNVERIFIED** for this head. No local compilation/test execution is claimed.
+- The workflows are active and their configured path filters include the changed Rust/TypeScript paths, but no successful run may be inferred from that configuration.
+- PR #202 remains open/draft/non-mergeable against the stale declared base SHA `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`; Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation against live PR #201 is still required.
+- Review comment/review `6328355905` is a scoped author-associated COMMENT, not independent security approval. No independent reviewer is requested.
+
+**Disposition:** the old-challenge-on-restart regression is added but remains unvalidated by exact-head CI. Keep PR #202 draft/open pending current-head Rust/Contract/TypeScript checks, later gated VS Code caller integration, independent protocol/security review and complete stack reconciliation. No production runtime or privileged behavior changed.
