@@ -115,3 +115,15 @@ Reviewed PR #47's 26-line design refinement. It correctly separates root acquisi
 - Formal review submissions: 0; inline review threads: 0. One author-associated discussion review comment exists; it is not independent approval.
 
 **Disposition:** exact-current-head documentation review complete; no direct defect in this design-only delta. Keep PR #47 open/draft. Trusted-root implementation, mounted-folder proof, independent native API/FFI validation and Git-enabled ordered-parent/resolved-tree reconciliation remain outstanding. No merge, close, rebase, retarget, force update or branch deletion.
+
+
+## Current-head review refresh — PR #47 Windows root-acquisition dependency — 2026-12-15
+
+- Re-fetched PR #47 at exact head `2210f29dff2626e39fe43c0acdfe1db8669065cd`. Its unique delta remains documentation-only in `docs/security/WINDOWS_SNAPSHOT_ACQUISITION_DESIGN.md`; no runtime source, workflow or test file changed.
+- Re-reviewed the root-acquisition clarification: it correctly distinguishes a trusted initial volume-root handle from later component-wise traversal; requires a retained volume-GUID root, handle-bound NTFS-only admission, pinned parent handles, one-component `NtCreateFile` opens, post-open reparse/volume checks, rejection of a selected workspace that is itself a mounted-folder root, bounded capture and no path fallback.
+- The referenced detailed gate is on PR #51 / `security/windows-root-handle-proof`, not implemented by this PR. PR #51 remains a separate design-only branch; neither document proves native behavior or Windows security parity.
+- Exact-head pull_request workflows and combined status for `2210f29...` are empty. This docs-only change has no code CI result to claim. Formal review list is empty.
+- Current PR #44 head is `8c89e857e678ae02dce073ff5948791dea50a028`; PR #47 compare is **4 ahead / 7 behind**, diverged at `5df9f48048005a15234e18dc2dd6ded35c2e8ac5`. GitHub reports PR #47 open/draft/non-mergeable. Do not infer resolved-tree safety from branch metadata.
+- PR #51's current gate branch head is `74f128024ee678501b01b817dda31d8706f32d86`, compare 7 ahead / 0 behind its declared base `03c07d372193a38c5e40d34bb00da791fb52897b`; it is still design-only and its exact-head workflow lookup returned no runs.
+
+**Disposition:** No new defect in the PR #47 documentation delta. Keep draft/open; trusted-root implementation, mounted-folder-root adversarial proof, exact native API/FFI validation, Windows filesystem support and independent security review remain open.
