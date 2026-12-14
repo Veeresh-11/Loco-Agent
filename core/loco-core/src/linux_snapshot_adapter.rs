@@ -128,7 +128,7 @@ impl WorkspaceSnapshotAdapter for LinuxWorkspaceSnapshotAdapter {
                 return Err(SnapshotPayloadError::AcquisitionFailed);
                 }
                 
-                let identity = format!("dev:{}:ino:{}:captured_len:{}", metadata.dev(), metadata.ino(), bytes.len());
+                let identity = format!("loco-id:linux:1:dev:{}:ino:{}:captured_len:{}", metadata.dev(), metadata.ino(), bytes.len());
                 let contract = build_snapshot_contract(&self.workspace_id, request.relative_path(), &identity, &bytes)?;
                 Ok((contract, bytes))
             },
