@@ -43,7 +43,8 @@ fn kill_and_reap_bounded<P: ManagedChildProcess>(
         // The process may have exited between status inspection and kill.
         return match child.try_wait_status() {
             Ok(Some(status)) => Err(format!(
-                "failed sending kill to {label}: {kill_error}; process exited during cleanup with {status}"
+                "failed sending kill to {label}: {kill_error}; process exited during cleanup with {status:?}; initial status error: {}",
+                initial_status_error.as_deref().unwrap_or("none")
             )),
             Ok(None) => Err(format!(
                 "failed sending kill to {label}: {kill_error}; process is still running; initial status error: {}", initial_status_error.as_deref().unwrap_or("none")
