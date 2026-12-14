@@ -13703,3 +13703,34 @@ Completed the next queued task from the previous checkpoint: added deterministic
 4. Continue repository-wide branch and PR review. **All branches reviewed remains NO.**
 
 No merge, close, rebase, retarget, force update, branch deletion, production write, patch execution or command execution was performed.
+
+
+## PR #201 live-head source review refresh — 2026-12-14
+
+### Review executed
+
+- Re-fetched PR #201 and its declared/live branches. At review time, live integration branch head was `0e1062dc809500f22ad626af10a168ecf488813b`; previous exact source review covered `c1280d0a7069a048d99230808762083a7d7418dd`.
+- Compared c1280 -> 0e1062: exactly one commit ahead / zero behind, one changed path only: `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` (+34 lines). No Rust, TypeScript, platform adapter, schema or test source changed. The earlier exact source review of the 19 source/schema/test paths remains applicable to unchanged blobs.
+- Exact-head pull_request/push workflow lookups and combined status for 0e1062 returned zero runs/status contexts. Current-head CI remains **UNVERIFIED**; earlier green workflow runs apply to earlier SHAs only.
+- Compare with declared base `impl/authority-approval-protocol-v21`: diverged 147 ahead / 1 behind at merge base `17a34db9cf961337f7c7a59a3aed9c637ea9aa6e`. REST counters are not ordered-parent/unique-commit/resolved-tree proof.
+- Review history: three author-associated COMMENTED submissions, no independent security review and no inline review threads.
+- Refreshed `docs/security/AUTHORITY_APPROVAL_ISSUE_CONSUME_PROTOCOL_DESIGN.md` on #201 branch in commit `aedf20b9783079b511929dd4a2ede7c175fb854c`.
+
+### Open source/security gates
+
+1. Typed snapshot identity platform/adapter namespace and identity-format version must be represented and validated in the shared contract and canonical digest, with cross-domain collision/version vectors.
+2. Canonical digest API must consume validated captured-snapshot provenance or become private; bare `WorkspaceSnapshot` metadata must not be sufficient to mint a trusted digest.
+3. Restrict/remove completion-time `CapturedWorkspaceSnapshot::new`; require pre-acquisition monotonic start provenance through the shared capture wrapper.
+4. PR #202 real-process restart regression and bounded cleanup tests need exact-head Rust/Contract/TypeScript CI; caller-level VS Code re-registration/cancellation/no-replay remains distinct.
+5. Independent native/security review, human-presence/trusted-display design, IPC peer identity, same-user storage threat model, immediate target revalidation and Git-enabled parent-stack reconciliation remain required.
+
+### Repository branch-review status
+
+- Latest complete branch census remains **205 refs / 205 unique names** (100 + 100 + 5, terminal cursor reached).
+- **All branches reviewed: NO.** Exact-head branch review, unique diff/inherited finding disposition, applicable CI, ancestry and independent review are not complete repository-wide. Keep this explicit status in the existing coding-review section; do not infer branch coverage from PR reviews.
+
+### Next task
+
+- First verify the final PR #202 source SHA `a0ea42d9b9836decc8d876c4818bcbe045485fe6` with exact-head Rust Core Tests and Contract Validation; run TypeScript CI on the final PR head as applicable. No CI pass is currently evidenced.
+- Then reconcile #125/#201/#202 ordered parent chains and resolved trees with Git-enabled tooling. Do not rebase or merge based on REST ahead/behind counts.
+- Resume typed snapshot identity/version and validated digest-provenance implementation only on a reconciled base.
