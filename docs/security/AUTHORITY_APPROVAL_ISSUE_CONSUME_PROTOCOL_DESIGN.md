@@ -611,3 +611,18 @@ Implemented the previously identified test robustness improvement in `core/loco-
 **Validation limitation:** this change was committed through GitHub's file API. No local Cargo execution was available in this workflow, and exact-head Rust Core Tests, Contract Validation and TypeScript CI have not yet been observed for the resulting PR head. Do not claim the code compiles or the CI passes until those exact-head results are present.
 
 **Disposition:** bounded test I/O and child cleanup are implemented at source level; retain PR #202 draft/open pending exact-head CI, independent review and ordered ancestry reconciliation.
+
+
+## PR #202 bounded subprocess review refresh — 2026-12-14
+
+Reviewed the current code/test head `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f` and the complete three-path PR delta.
+
+- The real-process regression launches authority process A, performs a v2.1 handshake, registers a workspace and issues a registration-bound challenge; after EOF cleanup, process B starts, registers the same root, rejects A's handle with `WORKSPACE_NOT_FOUND`, captures via its fresh handle, and shuts down.
+- The test now uses a managed child wrapper. Stdout is consumed by a dedicated reader thread and bounded channel receive (10-second response deadline); stderr is drained concurrently; process exit is polled to a 10-second deadline; Drop attempts to kill and reap an unconfirmed child. This addresses the prior blocking stdout-read / unbounded wait finding at source level.
+- The process-A/process-B test is genuinely a Rust sidecar subprocess test, not only a TypeScript fake-child simulation. It establishes process-local handle invalidation and fresh registration/capture at the protocol boundary. It does not prove VS Code activation/caller orchestration, request cancellation/no-replay end-to-end, or cross-process challenge-store tampering; these remain separate integration/security gates.
+- Scoped review result: no new blocking defect confirmed in the bounded test harness or restart assertions. No production runtime code changed.
+- Exact-head Actions lookup for code/test head `9b3f71a0de0f477ce9c6dfdf5b4448bdb699477f` returned zero pull-request workflow runs and zero combined status contexts. The prior successful runs #48735953525, #48735953529 and #48735953517 apply to older code head `f59b55c6284faf57ad16173915442874060cdc4c`; they do not validate the real-process regression or bounded harness. **Current exact-head Rust, Contract and TypeScript CI remain unverified.**
+- PR #202 is open/draft and GitHub reports non-mergeable. Compare with live parent branch `integration/v21-approval-snapshot-freshness` (head `c1280d0a7069a048d99230808762083a7d7418dd`) is diverged: 13 ahead / 5 behind, merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`. A Git-enabled ordered-commit/unique-change/resolved-tree audit remains required before rebase, retarget or integration.
+- Formal review history contains only an author-associated COMMENTED review; no independent review submission or inline thread exists.
+
+**Disposition:** source/test robustness change reviewed at exact code head; keep PR #202 draft/open. Obtain exact-head Rust Core Tests, Contract Validation and TypeScript CI; reconcile the parent stack and resolved tree; obtain independent protocol/security review. No merge, rebase, force update, retarget, branch deletion or privileged capability enablement is authorized by this review.
