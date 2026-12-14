@@ -36,7 +36,7 @@ fn captured_length_matches(expected: u64, actual: usize) -> bool {
     u64::try_from(actual).map(|length| length == expected).unwrap_or(false)
 }
 
- // Keep the bounded read and exact-length check together so short-read behavior
+// Keep the bounded read and exact-length check together so short-read behavior
 // can be exercised with a deterministic reader in unit tests.
 fn read_bounded_exact<R: Read>(
     reader: R,
