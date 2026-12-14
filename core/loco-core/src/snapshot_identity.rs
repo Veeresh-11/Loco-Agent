@@ -29,6 +29,8 @@ pub enum SnapshotIdentityError {
     UnknownDomain,
     UnsupportedFormatVersion,
     EmptyOpaqueIdentity,
+    MissingProvenance,
+    DomainMismatch,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
