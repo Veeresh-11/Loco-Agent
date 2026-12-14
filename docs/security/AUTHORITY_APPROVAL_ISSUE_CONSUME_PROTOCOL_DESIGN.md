@@ -789,3 +789,10 @@ The bounded test harness cleanup helper was revised after the review finding:
 - Scoped COMMENT review #6327626949 reviewed the cleanup correction at docs-inclusive PR head `176782ee433f5c4c11b20530516c7288b91bdd0f`; the previous status-error-before-kill finding is addressed in the reviewed diff.
 - Exact-head Rust Core Tests, Contract Validation and TypeScript CI remain unverified: no pull_request or push workflow runs were returned for source head `5e84e9fb8d6a8fb1080291a2ac7a36023ffe31c3` or docs-inclusive head `176782ee433f5c4c11b20530516c7288b91bdd0f`.
 - Keep PR #202 draft/open. Caller-level cancellation/no-replay and old-challenge acceptance, independent protocol/security review, and ordered ancestry/resolved-tree reconciliation remain mandatory before merge.
+
+### Bounded status-error retry follow-up — 2026-12-14
+
+- The test-harness `poll_until_reaped` now retries transient `try_wait` errors until its existing bounded deadline rather than returning on the first post-kill status error.
+- At deadline, it reports that the process was not confirmed reaped and includes the last status-inspection error, when present. A successful `try_wait(Some(status))` still terminates the poll immediately.
+- Added `bounded_reap_retries_transient_status_errors_until_deadline`, which injects repeated status errors, verifies multiple attempts occur inside a short bounded window, and asserts the final diagnostic preserves the last error.
+- This is test-harness cleanup hardening only; no production sidecar runtime behavior changed. Exact-head Rust Core Tests, Contract Validation and TypeScript CI must be rechecked after this commit. No local Cargo execution is claimed.
