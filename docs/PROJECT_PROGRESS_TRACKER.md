@@ -12203,7 +12203,7 @@ Review PR #66 / `security/windows-file-id-info` at live head `6849135914ed131418
 | `test/macos-nested-firmlink-preflight` | `dfc70278c6e31c379cf3ca8dcee332a5dde89dca` | [108](https://github.com/Veeresh-11/Loco-Agent/pull/108) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/macos-nested-system-data-mappings` | `a464b84c21fba92fe4707281848392a4416ea105` | [173](https://github.com/Veeresh-11/Loco-Agent/pull/173) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/macos-openat-resolve-beneath-firmlink` | `4a1b05c562adc066b4a6edd82e6c07991f34dd1a` | [110](https://github.com/Veeresh-11/Loco-Agent/pull/110) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
-| `test/v21-lifecycle-recovery-acceptance` | `0f5ab7e258fe964e95601b96550417c788742443` | [202](https://github.com/Veeresh-11/Loco-Agent/pull/202) | Reviewed 2026-12-12; docs-inclusive head f729; source/test head f59 had Rust/Contract/TS CI pass; docs-only review-note commit has no rerun; real-process handle restart test needed; ancestry diverged 7/3; independent review pending  **Scoped source review 2026-12-14:** bounded real-process restart/old-handle rejection test inspected at code head `9b3f71a...`; current docs-inclusive head `443de525...`. Exact-head Rust/Contract/TypeScript CI unverified; 13 ahead / 5 behind live parent; no independent approval; keep PR #202 draft/open.  **Scoped review 2026-12-14:** Rust real-process restart regression reviewed at code/test head `9b3f71a...`; current docs-inclusive head `0f5ab7e258fe964e95601b96550417c788742443`. Workflow path-filter audit confirms Rust/Contract/TypeScript PR paths are included; no dispatch trigger exists; exact-head CI remains unverified. 13 ahead / 5 behind live parent; no independent approval; keep PR #202 draft/open. |
+| `test/v21-lifecycle-recovery-acceptance` | `4032225063082b33450e753f5cf08f06e5c40fde` (current at review; docs-only follow-up `4cead2c9e1ece1c385a14993cf61ab2886488416`) | [202](https://github.com/Veeresh-11/Loco-Agent/pull/202) | **Scoped review refreshed 2026-12-14** — COMMENT `6326882997`; additional cleanup finding: if initial `try_wait()` errors, `kill_and_reap_bounded` returns before attempting kill. No exact-head CI; diverged 23/7; independent review pending. Keep draft/open. | Real Rust process-A/process-B handle invalidation, bounded response/exit deadlines, bounded kill/reap and TS restart-budget/capability tests reviewed previously. Current source unchanged since last review; latest docs record notes the status-check-error cleanup gap. Required: attempt kill after status-check error, poll with bounded deadline, add injected regression; exact-head Rust/Contract/TS CI and Git-enabled ancestry/resolved-tree review remain open. |
 | `test/windows-final-file-mutation-race` | `36f6ee94a76176da57b10453ae28218340b0344b` | [59](https://github.com/Veeresh-11/Loco-Agent/pull/59) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/windows-intermediate-reparse-race` | `7d7763ed3f73a10ce18f8cb326df23c209f77bd4` | [57](https://github.com/Veeresh-11/Loco-Agent/pull/57) | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
 | `test/windows-junction-race-retry` | `2471e6ea950c6ca24895e02982c936f0dff47d20` | — | Pending exact-current-head source review, inherited-finding disposition, applicable CI and ancestry/resolved-tree audit |
@@ -14166,3 +14166,26 @@ Commits for the provenance implementation and fixture alignment:
 2. Submit a fresh scoped review on the final source head and obtain independent security review.
 3. Review the next pending coding-review item in the tracker, PR #202 lifecycle harness, at its current head; update its Coding Review row only for evidence actually rechecked.
 4. Continue the remaining branch backlog. **All branches reviewed remains NO (206 inventoried).**
+
+
+## Coding Review continuation — PR #202 bounded cleanup error-path review — 2026-12-14
+
+### Review executed
+
+- Re-fetched PR #202 current head `4032225063082b33450e753f5cf08f06e5c40fde`, current PR metadata, all three changed paths, and compared it to previously reviewed head `58f7674d7376c9f09c17dd1c8f086681cd768c87`.
+- The delta since the previous reviewed head is one documentation-only commit; Rust and TypeScript source/test files are unchanged. The current PR remains open/draft/non-mergeable.
+- Submitted scoped COMMENT review `6326882997` at the current head.
+- Found a cleanup error-path gap: `ManagedSidecar::drop` calls `kill_and_reap_bounded` after `try_wait()` error, but that helper returns on its own initial `try_wait()` error before attempting `kill()`. If status inspection persistently fails, the child may remain alive. Required: attempt kill despite status-inspection error, then bounded poll and surface both errors; do not introduce unbounded `wait()`.
+- Updated the PR #202 security design document in commit `4cead2c9e1ece1c385a14993cf61ab2886488416` with the finding and required correction.
+
+### CI and ancestry
+
+- Exact-head workflow lookup for `4032225063082b33450e753f5cf08f06e5c40fde` returned no pull_request runs. Do not reuse historical CI.
+- PR #202 vs live `integration/v21-approval-snapshot-freshness`: diverged **23 ahead / 7 behind**, merge base `c7bdaaaf3d498869b5bb1c71a574bbdbef63b200`; GitHub reports non-mergeable. REST counts do not prove resolved-tree equivalence.
+- PR #202 remains draft/open. No merge/rebase/retarget/branch deletion recommended until finding correction, exact-head CI, caller-level acceptance, independent protocol/security review and Git-enabled ordered ancestry/resolved-tree audit.
+
+### Branch inventory
+
+- The refreshed live branch census remains **206 refs / 206 unique names** (100 + 100 + 6; terminal cursor `MjA2`).
+- Updated the existing Coding Review row for `test/v21-lifecycle-recovery-acceptance` with current source head, new COMMENT review ID, error-path finding, docs commit and exact-head CI/ancestry disposition.
+- **All branches reviewed: NO.** All 206 names are represented in the register, but current-head review and evidence-based disposition are incomplete across the repository.
