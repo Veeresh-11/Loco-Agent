@@ -339,3 +339,98 @@ Both PRs remain open/draft/non-mergeable. This is a scoped source review, not in
 - The current #64 tree retains PR #63's Linux `RESOLVE_NO_XDEV` policy but omits PR #62's `read_bounded_exact` helper and deterministic short/exact/over-limit reader tests. This is a source-tree integration gap confirmed by the distinct Linux adapter blobs, not just an ahead/behind inference.
 
 **Disposition:** ABI layout gate reviewed; no new defect in the 53-line delta. It remains a partial gate on an older Windows source tree, not independent Windows-native approval. Next task is a separate reconciliation candidate based on current #64 that ports the #62 exact-read helper/tests while preserving #63's `RESOLVE_NO_XDEV`, then validates the resolved tree with exact-head Rust and Contract workflows. Keep PR #64 draft/open.
+
+
+## Reconciliation candidate — Linux exact reads and privileged mount-boundary tests — 2026-12-15
+
+### Parent/source reconciliation status
+- Created a separate candidate branch from the current PR #64 head `5f7e559d7763e7c058d4c034b858ebec090e0355` (`security/windows-ffi-x64-abi`). The original #62/#63/#64/#205 branches were not modified.
+- Current source heads inspected: PR #62 `dd8233b72ccf156148f5fed140ae1b2dc20bd13b`; PR #63 `271607e1a81d18bd60b6991e701bdb269fdba790`; PR #64 `5f7e559d7763e7c058d4c034b858ebec090e0355`; PR #205 `048ca749c032e3d2e4e2ddef0bcfbe38454c744c`.
+- REST compare evidence shows #62 -> #63 diverged 12 ahead / 46 behind, #63 -> #64 diverged 25 ahead / 8 behind, and #64 -> #205 diverged 4 ahead / 2 behind. These counts do not establish ordered-parent ancestry or a unique-commit resolved tree. A Git-enabled audit remains required; this candidate is a deliberate new source tree based on current #64, not a claim that the historical stack was merged cleanly.
+
+### Candidate source changes
+- Ported PR #62's `read_bounded_exact<R: Read>` into the current #64 Linux adapter. It rejects expected lengths above the effective limit, reads at most limit+1, rejects over-limit output, and requires exact equality with the initial opened-handle metadata length. Production capture still reads from the already-opened descriptor.
+- Ported deterministic Cursor tests for short, exact and over-limit reads.
+- Preserved PR #63/#64's descendant `RESOLVE_NO_XDEV` alongside `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`. Workspace-root acquisition remains without `NO_XDEV`, so the selected root may itself reside on a mount.
+- Hardened the existing bind-mount test: permission failures remain a local skip for ordinary developer runs, but become a hard failure when `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS` is set.
+- Added a real tmpfs distinct-filesystem descendant mount test with fail-closed capture assertion and verified unmount cleanup.
+- Added a Linux CI step that runs both privileged mount tests as root with `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS=1`. A missing capability now fails the required CI step instead of being counted as a passing skipped fixture.
+
+### Current candidate commits
+- Linux source/test changes: `845b49c8225070daf9ae7f9069ab411b4134f478` and `05bba22063ca95b3a2864f9c1b9e5c37758c3cff`.
+- Workflow privileged-mount gate: `d9b73c1a44c3a9ab8868924adbcbd9e02005cd89`.
+- Exact-head Rust/Contract CI has not yet been observed for this candidate; no privileged fixture result is claimed. Inspect the Linux job log and require both tests to execute without permission skip. Ubuntu/Windows/macOS matrix and Contract Validation must pass on the final docs-inclusive head.
+
+### Remaining acceptance gates
+- Git-enabled ordered-parent, unique-commit and resolved-tree comparison against #62/#63/#64/#205; preserve all unique source work and verify the candidate tree.
+- Exact-head CI and explicit successful execution of both privileged mount fixtures. If the hosted runner cannot mount, use a genuinely privileged Linux runner/VM; do not weaken the required flag or count a skip as success.
+- Independent Linux/Windows native security review; full Windows ABI/runtime and inherited filesystem review; no path fallback.
+- Keep PR #62/#63/#64/#205 open/draft until the candidate and complete stack are independently reviewed. No branch cleanup, merge or history rewrite is authorized by this candidate.
+
+**Disposition:** candidate source now combines exact-read coverage with the strict descendant NO_XDEV policy and adds mandatory privileged bind/tmpfs checks. It is not accepted until exact-head CI and privileged fixture logs are green, followed by Git-enabled resolved-tree and independent native review.
+
+
+## PR #207 current-head review — Linux exact reads and required mount-boundary fixtures — 2026-12-15
+
+Reviewed PR #207 exact head `cb370d39650c0bd210543626e407efd9bc62003b` (base #64 head `5f7e559d7763e7c058d4c034b858ebec090e0355`).
+
+### Source and test review
+- `read_bounded_exact<R: Read>` first rejects expected length above the effective limit, reserves only the expected length, reads at most limit+1, rejects output above limit and rejects any final byte count different from the initially observed opened-handle length. The production caller passes the already-open `File` descriptor obtained from `openat2`, not a reopened path.
+- Deterministic Cursor tests cover early EOF, exact EOF and over-limit data. The existing `captured_length_matches` unit test remains in place.
+- Descendant resolution preserves `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV`. The workspace root itself is still acquired without `NO_XDEV`, allowing the selected root to reside on a mount while rejecting descendant mount crossings.
+- The bind-mount test retains ordinary developer-mode EPERM/EACCES skip behavior but panics when `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS` is set. The added tmpfs test mounts a distinct filesystem below the workspace, writes a sentinel, verifies capture fails closed and uses a Drop guard that asserts unmount succeeds.
+- No direct defect was found in the reviewed bounded-read or mount-boundary delta. Metadata before/after checks remain best-effort mutation detection, not an atomic snapshot guarantee.
+
+### Exact-head validation
+- Rust Core Tests run `49481570733` succeeded on exact head `cb370d3...`: Ubuntu, macOS and Windows matrix jobs all passed. The Ubuntu privileged mount-boundary step also passed. Its conditional step was skipped on macOS/Windows as designed.
+- Contract Validation run `49481570814` succeeded on the same exact head, including schema/examples, TypeScript digest vectors and Rust core tests.
+- Formal PR review submissions: 0; inline review threads: 0. CI success is not independent security approval.
+
+### Ancestry and disposition
+- Compare #206 -> #207 is diverged 4 ahead / 5 behind at `5f7e559...`; compare #205 -> #207 is diverged 6 ahead / 4 behind at `593733c...`. The candidate is based on #64 and has mergeable=true against that declared base, but those facts do not prove all unique #205/#206 commits are preserved in a resolved integration tree.
+- Require Git-enabled ordered-parent, unique-commit and complete resolved-tree audit across #62/#63/#64/#205/#206/#207. Keep all these PRs draft/open until that audit and independent Linux/Windows native security review are complete.
+
+**Disposition:** scoped current-head source review complete; exact-head Rust Core Tests and Contract Validation passed, including the required privileged Linux bind/tmpfs test step. Integration acceptance remains pending Git-enabled ancestry/resolved-tree review and independent security review.
+
+
+## PR #207 current live-head correction and CI evidence refresh — 2026-12-15
+
+- Re-fetched the live PR metadata: exact current head is `35673c23a6757cd87e4c0a871dd453fec294296c`, not the earlier checkpoint `cb370d39650c0bd210543626e407efd9bc62003b`. Base remains PR #64 head `5f7e559d7763e7c058d4c034b858ebec090e0355`.
+- Exact-head Rust Core Tests run `49483349303` succeeded on Ubuntu, Windows and macOS. Contract Validation run `49483349241` succeeded.
+- Inspected Ubuntu job `152332017809`: the standard suite reported 107 passed / 0 failed. The privileged step ran with `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS=1` and explicitly reported both the bind-mount and distinct-filesystem tmpfs tests as `ok`; final result 2 passed / 0 failed. No permission skip was accepted in the required step.
+- The PR #207 source patch remains the scoped review target: bounded exact reads from the opened descriptor; deterministic short/exact/over-limit tests; descendant `RESOLVE_NO_XDEV`; required privileged bind/tmpfs fixtures and guarded unmount.
+- Current PR review submissions: 0; inline threads: 0. CI and scoped source review do not replace independent Linux/Windows native security approval.
+- Compare #64 → #207: 5 ahead / 0 behind, merge base equals #64 head. Compare #206 → #207: 5 ahead / 5 behind, diverged. Compare #205 → #207: 7 ahead / 4 behind, diverged. A Git-enabled ordered-parent/unique-commit/resolved-tree audit remains required.
+- **Disposition:** exact-head CI and both privileged Linux mount fixtures are now verified; PR #207 remains open/draft pending independent native review and full ancestry/resolved-tree reconciliation. No merge or branch cleanup.
+
+
+
+## Git object ancestry and resolved-tree reconciliation — 2026-12-15
+
+### Scope and method
+- Refreshed live PR metadata and current heads for #62, #63, #64, #205, #206 and #207. Retrieved GitHub compare commit lists, ordered parent metadata for each live head, and recursive Git trees for all six exact head SHAs.
+- All six recursive trees were complete and non-truncated (**179 entries each**). The tree snapshots were compared path-by-path; this is Git object/tree evidence, not a local checkout or a constructed/tested synthetic merge result.
+- Current heads: #62 `dd8233b72ccf156148f5fed140ae1b2dc20bd13b`; #63 `271607e1a81d18bd60b6991e701bdb269fdba790`; #64 `5f7e559d7763e7c058d4c034b858ebec090e0355`; #205 `048ca749c032e3d2e4e2ddef0bcfbe38454c744c`; #206 `959c9793fb6f50a1c3d62d8955529c838bc8b700`; #207 `6067c302bc1f59691d9a3dd091825e1acf9ec6a2`.
+
+### Ordered-history findings
+- #62 contains 22 commits after its declared base `edd19cce5eb441900d6348f5ee1daa3072a24c4d`; its history includes merge commits carrying earlier Windows/native review work.
+- #63 contains 12 commits after declared base `03a315d836b26aab043a26e849410664778defe9`. Comparing current #62 → #63 is **diverged, 12 ahead / 46 behind**, merge base `03a315d...`. #63's current head is not a descendant of #62's current head; the later #62 exact-read commits are not present in #63's current Linux source.
+- #64 contains 25 commits after declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`. Comparing current #63 → #64 is **diverged, 25 ahead / 8 behind**, merge base `31f7bc9...`. The #64 Linux adapter blob matches #63's Linux adapter blob, preserving `RESOLVE_NO_XDEV`; #64 adds the Windows x64 ABI-gate source and associated documentation, but this does not make the full branch history linear.
+- #205's recorded base SHA `593733c4d3e0bef82ddb872d4edef770ed75f79c` is behind current #64 head. Current #64 → #205 is **diverged, 4 ahead / 2 behind**, merge base `593733c...`. Its final Linux adapter source blob is `8d5bacd9caa427763287fc07f6b6dd9fc21ff788`.
+- #206 and #207 both start exactly at current #64 head `5f7e559...`; #206 is a clean 5-commit descendant and #207 a clean 6-commit descendant of that base. However, #206 → #207 is **diverged, 6 ahead / 5 behind**, merge base #64 head: these are sibling candidates, not a stacked parent-child sequence.
+- #205 and #206 final recursive trees differ only in documentation blobs; their Linux adapter source blob is identical (`8d5bacd9...`). #205 remains a stale-base/diverged history even though its source content matches #206.
+- #207's tree differs from #64 in three file blobs: `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/linux_snapshot_adapter.rs`, and this review document. It retains the #64 Windows source tree and adds the exact-read helper plus required privileged bind-mount/distinct-filesystem test workflow. Its Linux adapter blob is `7e049d884b1b9052e6ef9358ea9162a25cc7b5e7`.
+
+### Tree/content disposition
+- #62 Linux adapter blob: `893481974ba161ccebac648b740ee8f88ff43ea8` (bounded exact-read implementation).
+- #63 and #64 Linux adapter blob: `a57298b6894192cee7f8bf823a39c39922c72c8c` (NO_XDEV policy; later #62 exact-read helper absent).
+- #205 and #206 Linux adapter blob: `8d5bacd9caa427763287fc07f6b6dd9fc21ff788` (exact-read helper ported into the #64 tree while retaining NO_XDEV).
+- #207 Linux adapter blob: `7e049d884b1b9052e6ef9358ea9162a25cc7b5e7` (exact-read helper plus privileged fixture assertions); workflow adds the required privileged Linux test step.
+- Path-level tree comparisons: #62→#63 changes four file blobs; #63→#64 changes four file blobs; #64→#205 changes three file blobs; #64→#206 changes two file blobs; #64→#207 changes three file blobs; #205→#206 changes documentation only.
+- This confirms #207 is the most complete current Linux candidate among these heads, but does **not** establish an accepted integration result. No synthetic merge commit/tree was created, no branch was rewritten, and no PR was merged or closed.
+
+### Review and acceptance status
+- PR #62 has one author-associated COMMENTED review; #63/#64/#205/#206/#207 have zero formal review submissions in the queried review lists. Inline review threads: zero for all six.
+- Prior #207 source/workflow CI evidence passed on code head `35673c23a6757cd87e4c0a871dd453fec294296c`; current docs-inclusive head is `6067c302...`. Treat that CI as validation of the unchanged source/workflow tree only, not as a run on the docs-inclusive head.
+- Required next gates: independent Linux/Windows native security review; explicit confirmation of the final chosen tree; exact-head CI on the selected candidate after any source/workflow change; and local Git checkout/merge rehearsal before integration. Keep all six PRs open/draft until these gates pass.
+- **All branches reviewed: NO.** The 209-name inventory is complete, but this audit covers only six related PR heads and does not complete repository-wide current-head code review.
