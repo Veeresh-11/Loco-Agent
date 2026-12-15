@@ -299,3 +299,17 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - These observations are path-level tree evidence, not a full semantic review of every changed file or a proof that a final integration tree is safe. #107's distinct 422-line macOS adapter and both merge parents require dedicated review. Preserve all unique changes and do not automatically merge/rebase/close any branch.
 
 **Disposition:** #106's exact-head Rust validation is complete and green. #107/#175/#176 remain CI-unverified; all four branches remain unreconciled for integration. Issue #74 and independent native security review remain blockers. Snapshot authorization stays fail-closed/unsupported.
+
+
+## PR #176 live-head review refresh — 2026-12-15
+
+- Re-fetched PR #176 at live head `d5becf399f1b7130f013a3355cfaebc317b8b40c`. Compared with the previously reviewed head `6887f6e10e00e3f7dce3bb42b0b1655473b08b43`, the branch is 7 commits ahead / 0 behind and the complete unique delta is documentation/workflow-comment-only: `.github/workflows/rust-core-tests.yml` (+2 comment lines) and this evidence document (+86 lines at the time of review). No C parser, synthetic fixture, TypeScript client or TypeScript test source changed.
+- The unchanged source still enforces 8-byte bulk-record starts and 8-byte non-final record lengths, with the final-record padding exception. The fixture builder pads ordinary records and covers valid concatenated records, unpadded final records, malformed non-final lengths and predicate-level unaligned-start rejection.
+- `read_returned_flags()` checks returned attributes and reported length before reading `ATTR_CMN_FLAGS`. Path API syscall errors and omitted flags proceed to descriptor-based diagnostic observation; malformed successful results remain a hard stop. Parent-side proposal IDs use an explicit ASCII allowlist and response IDs are correlated to the submitted proposal ID.
+- No new direct parser memory-safety or field-offset defect was found in the current head's unique delta. The remaining descriptor-continuation test limitation is unchanged: the syscall-error branch is exercised through the policy helper, not by injecting a real `getattrlistat()` failure and observing the descriptor call.
+- Exact current head `d5becf399f1b7130f013a3355cfaebc317b8b40c`: no `pull_request` workflow run returned. Exact-head Rust Core Tests and TypeScript CI remain **UNVERIFIED**; previous green runs refer to older SHAs. Contract Validation is not applicable to this docs/workflow-comment-only delta.
+- Live PR #175 head is `6c63e7d3964756f3587bdc40b987ea680945a96a`. Compare #175 → #176 is **diverged 42 ahead / 6 behind**, merge base `53d9285c7b1410431c095b786f9e1434473ef6c9`. This does not prove ordered-parent ancestry, unique-commit completeness or a safe resolved tree.
+- Formal review submissions remain author-associated COMMENTED only; independent macOS-native security review is absent. Issue #74 and same-volume firmlink acceptance remain unresolved. All probes remain diagnostic-only; no production authorization or containment claim is made.
+- Review feedback posted to PR #176 as [comment #7740179054](https://github.com/Veeresh-11/Loco-Agent/pull/176#issuecomment-7740179054).
+
+**Disposition:** scoped current-head review refreshed with no new source finding in the docs/workflow-comment-only delta. Keep PR #176 open/draft. Require exact-head applicable CI, Git-enabled #175/#176 stack reconciliation, issue #74 resolution and independent macOS-native security review before acceptance.
