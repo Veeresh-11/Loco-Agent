@@ -38,17 +38,18 @@ static int probe_attrreference_bounds(void) {
     memset(&reference, 0, sizeof(reference));
     reference.attr_dataoffset = (int32_t)sizeof(reference);
     reference.attr_length = 2;
-    if (!attrref_payload_bounds(8, &reference, 32, 8, &payload_offset) ||
+    if (!attrref_payload_bounds(8, &reference, 32, 8, 16, &payload_offset) ||
         payload_offset != 8 + sizeof(reference)) return 1;
+    if (attrref_payload_bounds(8, &reference, 32, 8, 20, &payload_offset)) return 1;
     reference.attr_dataoffset = 0;
-    if (attrref_payload_bounds(8, &reference, 32, 8, &payload_offset)) return 1;
+    if (attrref_payload_bounds(8, &reference, 32, 8, 16, &payload_offset)) return 1;
     reference.attr_dataoffset = -1;
-    if (attrref_payload_bounds(8, &reference, 32, 8, &payload_offset)) return 1;
+    if (attrref_payload_bounds(8, &reference, 32, 8, 16, &payload_offset)) return 1;
     reference.attr_dataoffset = (int32_t)sizeof(reference);
     reference.attr_length = 25;
-    if (attrref_payload_bounds(8, &reference, 32, 32, &payload_offset)) return 1;
+    if (attrref_payload_bounds(8, &reference, 32, 32, 16, &payload_offset)) return 1;
     reference.attr_length = 0;
-    if (attrref_payload_bounds(8, &reference, 32, 8, &payload_offset)) return 1;
+    if (attrref_payload_bounds(8, &reference, 32, 8, 16, &payload_offset)) return 1;
     puts("attrref_fixture valid=1 overlap_rejected=1 negative_rejected=1 overrun_rejected=1 empty_rejected=1");
     return 0;
 }
@@ -85,7 +86,8 @@ static void dump_record(const unsigned char *record, size_t record_len) {
         memcpy(&name_ref, record + offset, sizeof(name_ref));
         size_t name_start = 0;
         if (!attrref_payload_bounds(offset, &name_ref, record_len,
-                                    sizeof(name), &name_start)) {
+                                    sizeof(name), offset + sizeof(name_ref) +
+                                    (has_flags ? sizeof(uint32_t) : 0), &name_start)) {
             fprintf(stderr, "invalid name reference: offset=%lld length=%u record=%zu\n",
                     (long long)name_start, name_ref.attr_length, record_len);
             exit(2);
@@ -988,7 +990,6 @@ static void *rename_race_writer(void *opaque) {
     struct rename_race_context *context = opaque;
     pthread_mutex_lock(&context->mutex);
     context->writer_started = 1;
-    context->writer_active = 1;
     pthread_cond_broadcast(&context->condition);
     while (!context->reader_started) {
         pthread_cond_wait(&context->condition, &context->mutex);
@@ -1000,6 +1001,15 @@ static void *rename_race_writer(void *opaque) {
             context->writer_error = 1;
             context->writer_errno = errno;
             break;
+        }
+        if (i == 0) {
+            pthread_mutex_lock(&context->mutex);
+            context->writer_active = 1;
+            pthread_cond_broadcast(&context->condition);
+            while (context->overlap_observations == 0) {
+                pthread_cond_wait(&context->condition, &context->mutex);
+            }
+            pthread_mutex_unlock(&context->mutex);
         }
         sched_yield();
         if (rename(context->right, context->left) != 0) {
@@ -1098,17 +1108,34 @@ static int probe_concurrent_rename_paths(void) {
     int unexpected_paths = 0;
     char visible_path[MAXPATHLEN];
     char nofirmlink_path[MAXPATHLEN];
+    pthread_mutex_lock(&context.mutex);
+    while (!context.writer_active && context.writer_error == 0) {
+        pthread_cond_wait(&context.condition, &context.mutex);
+    }
+    pthread_mutex_unlock(&context.mutex);
+
     for (int i = 0; i < context.iterations * 2; ++i) {
         pthread_mutex_lock(&context.mutex);
         int writer_active = context.writer_active;
+        if (writer_active) {
+            if (capture_descriptor_paths(fd, NULL, visible_path, nofirmlink_path) != 0) {
+                ++path_errors;
+            } else if (!is_exact_rename_path(visible_path, context.left, context.right) ||
+                       !is_exact_rename_path(nofirmlink_path, context.left, context.right)) {
+                ++unexpected_paths;
+            }
+            context.overlap_observations++;
+            pthread_cond_broadcast(&context.condition);
+        }
         pthread_mutex_unlock(&context.mutex);
-        if (writer_active) context.overlap_observations++;
 
-        if (capture_descriptor_paths(fd, NULL, visible_path, nofirmlink_path) != 0) {
-            ++path_errors;
-        } else if (!is_exact_rename_path(visible_path, context.left, context.right) ||
-                   !is_exact_rename_path(nofirmlink_path, context.left, context.right)) {
-            ++unexpected_paths;
+        if (!writer_active) {
+            if (capture_descriptor_paths(fd, NULL, visible_path, nofirmlink_path) != 0) {
+                ++path_errors;
+            } else if (!is_exact_rename_path(visible_path, context.left, context.right) ||
+                       !is_exact_rename_path(nofirmlink_path, context.left, context.right)) {
+                ++unexpected_paths;
+            }
         }
         sched_yield();
     }
