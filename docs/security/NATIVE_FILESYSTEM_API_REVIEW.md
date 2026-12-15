@@ -345,3 +345,11 @@ The hosted-runner labels remain moving targets. These records improve reproducib
 - Formal review submissions before this pass: 0; inline threads: 0; independent Linux-native security review absent.
 
 **Disposition:** the bind-mount cleanup query ambiguity is source-remediated. Keep PR #72 draft/open pending exact-head CI, inspection of Ubuntu ext4/bind, macOS APFS and Windows VHDX teardown logs, Git-enabled #71/#72 resolved-tree reconciliation, and independent Linux-native review. No source adapter behavior, PR state, base or branch history changed.
+
+
+## PR #72 documentation-only live-head refresh — 2026-12-15
+
+- Re-fetched PR #72 at exact head `957af03d51d0c76d197bfe735e3ee7d9cb543e02`, parent `f315fdeeff653db991a37d190d0980a14a48daa7`. GitHub commit details show the only changed path is this review document (+13 lines); no Rust adapter or workflow source changed in this commit. The prior scoped source/workflow review at `f315fde...` therefore remains applicable to the unchanged code blobs, but does not become a fresh runtime validation.
+- Reconfirmed live PR #71 head `cb373806e430c858cc286d066ba54873f009c00e`. Compare #71 -> #72 is diverged **33 ahead / 16 behind**, merge base `dc5f51419261011d4971076693457bcec7562e17`; PR #72 remains non-mergeable. Compare #72 -> `main` is diverged **242 ahead / 146 behind**, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`. These REST counts are not ordered-parent/unique-commit/resolved-tree proof.
+- Exact-head Actions query for `957af03...` returned **0 Rust Core Tests runs**, **0 Contract Validation runs**, and commit status has **0 contexts**. Exact-head CI is **UNVERIFIED**; do not transfer older run results. Formal review submissions: 0; inline review threads: 0; independent Linux-native security review absent.
+- **Disposition:** documentation-only refresh reviewed; no new source defect can be inferred because no source changed. Existing Linux ext4/bind fixture review remains scoped, while exact-head CI, Git-enabled #71/#72 ancestry/resolved-tree reconciliation, runtime confirmation of APFS/VHDX teardown, and independent Linux-native review remain acceptance gates. Keep PR #72 open/draft. No source behavior, base, PR state or branch history changed.
