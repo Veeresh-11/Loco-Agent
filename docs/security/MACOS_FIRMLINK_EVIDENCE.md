@@ -241,3 +241,14 @@ Re-fetched current source blobs at PR #107 head `d773e7da4ab77554520f167db210e5a
 - Issue #74 remains unresolved. The observed `SF_NOUNLINK` and no-firmlink path results must not be converted into an `SF_FIRMLINK` authorization signal. Independent macOS-native security review remains absent.
 
 **Disposition:** scoped current-head source review complete with no confirmed new defect; exact-head CI, ancestry/resolved-tree reconciliation, issue #74 and independent native review remain blockers. Keep PR #107 open/draft; do not merge or close it.
+
+
+## PR #107 current-head review refresh — 2026-12-15
+
+- Re-fetched PR #107 live head `4ac98051d5c882010aaa492c2b75d0150506c65d`. Source blobs reviewed: Rust adapter `9a8cc4d3bcde2bafca6077b5e2b7fab4f23c18eb`; native C probe `098d29440832896a3f41e7189b87a71a09b003c2`; C harness `7550bfc30a352b5480a413823c02057f83f1c7f2`; workflow `982db690ae2c9909668a97e0691bd5dc418fa239`.
+- Re-reviewed parser limits and returned-attribute validation, conditional entry error handling, attrreference bounds/alignment, fixed-field reservation, name/path disjointness, exact NUL termination, absolute-path restrictions, and 8-byte batch record framing. No direct parser memory-safety defect was confirmed in this scoped review.
+- Re-reviewed diagnostic probe and harness: framing validation, returned-bitmap-aware flags decoding, omitted/error continuation into descriptor query, malformed-success stop behavior, real opened descriptor callback test, and synthetic present/omitted/truncated/framing cases are present. No new direct diagnostic integrity defect was confirmed.
+- Exact-head Actions lookup for `4ac98051...` returned no workflow runs; strict macOS clang/harness execution and Rust Core Tests remain **UNVERIFIED**. Do not transfer historical green runs from prior heads.
+- Current compare against live #106 is 45 ahead / 12 behind, diverged at `c3f35dae2c628ff795869f7c62f26fb38913de2f`; declared #107 base is stale. Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation remains required.
+- Formal reviews and inline threads: 0; independent macOS-native security review absent. Issue #74 remains unresolved. No firmlink authorization signal is inferred from flags/path observations.
+- Disposition: scoped source review refreshed; exact-head CI, ancestry, issue #74 and independent security acceptance remain blockers. Keep PR #107 open/draft.
