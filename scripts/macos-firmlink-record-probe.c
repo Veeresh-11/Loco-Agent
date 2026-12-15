@@ -117,7 +117,7 @@ static void dump_record(const unsigned char *record, size_t record_len) {
         }
         if ((returned.commonattr & ATTR_CMN_NAME) &&
             (uint64_t)name_start + name_length > (uint64_t)path_start) {
-            fprintf(stderr, "name payload overlaps nofirmlink path payload\\n");
+            fprintf(stderr, "name payload overlaps nofirmlink path payload\n");
             exit(2);
         }
         memcpy(nofirmlink_path, path_bytes, path_ref.attr_length);
@@ -187,18 +187,18 @@ static void print_path_api_flags(int rootfd, const char *path) {
     int flags_status = -1;
     if (result != 0) {
         int path_error = errno;
-        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\\n",
+        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\n",
                path, path_error);
     } else {
         flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
         if (flags_status < 0) {
             memcpy(&length, buffer, sizeof(length));
-            printf("getattrlistat path=%s malformed_length=%u\\n", path, length);
+            printf("getattrlistat path=%s malformed_length=%u\n", path, length);
         } else if (flags_status == 0) {
-            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\\n",
+            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n",
                    path, returned.commonattr);
         } else {
-            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\\n",
+            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
                    path, flags, returned.commonattr);
         }
     }
@@ -208,7 +208,7 @@ static void print_path_api_flags(int rootfd, const char *path) {
 
     int childfd = openat(rootfd, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (childfd < 0) {
-        printf("openat path=%s O_NOFOLLOW error=%d\\n", path, errno);
+        printf("openat path=%s O_NOFOLLOW error=%d\n", path, errno);
         return;
     }
     memset(&attrs, 0, sizeof(attrs));
@@ -217,18 +217,18 @@ static void print_path_api_flags(int rootfd, const char *path) {
     memset(buffer, 0, sizeof(buffer));
     result = fgetattrlist(childfd, &attrs, buffer, sizeof(buffer), 0);
     if (result != 0) {
-        printf("fgetattrlist path=%s error=%d\\n", path, errno);
+        printf("fgetattrlist path=%s error=%d\n", path, errno);
     } else {
         flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
         if (flags_status > 0) {
-            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\\n",
+            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n",
                    path, flags, returned.commonattr);
         } else if (flags_status == 0) {
-            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\\n",
+            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\n",
                    path, returned.commonattr);
         } else {
             memcpy(&length, buffer, sizeof(length));
-            printf("fgetattrlist path=%s malformed_length=%u\\n", path, length);
+            printf("fgetattrlist path=%s malformed_length=%u\n", path, length);
         }
     }
     close(childfd);
