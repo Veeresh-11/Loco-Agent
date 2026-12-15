@@ -15630,3 +15630,38 @@ No PRs were merged or closed; no branches were deleted, rebased or retargeted; n
 3. Keep **All branches reviewed: NO** until all live branches have evidence-backed current-head dispositions. Keep all dependent PRs open/draft; do not merge, close, rebase, retarget or delete branches based on API compare counts alone.
 
 No PRs were merged/closed; no branches were deleted, rebased or retargeted; no production authority, workspace write, patch, approval or command capability was enabled.
+
+
+## Continuation execution — PR #42/#43 exact-live review and branch census refresh — 2026-12-15
+
+### PR #42 — `security/snapshot-rename-race-tests` (current head `aa677448f6230be2819d7a2578079b619667c143`)
+- Re-fetched PR #42 metadata, full patch, discussion, review state and exact-head Actions history. It remains open/draft, base `1c57f24a236ef945076060dd440d7841abdf360c`, with zero formal review submissions and zero inline review threads.
+- The unique Rust test uses a two-party `Barrier` to release the rename writer and capture reader. It checks every successful capture against one complete A/B payload, byte length and snapshot digest, but ignores acquisition errors and has no success-count assertion. The barrier does not establish that a capture is in flight during a rename; the writer can finish first.
+- Exact source-head Contract Validation `47621617408` and Rust Core Tests `47621617445` were successful on Windows, macOS and Ubuntu. Current docs-inclusive head `aa677448...` has no exact-head workflow run in the lookup. Do not describe the current documentation head as freshly CI-validated.
+- The review finding remains test-oracle scope only; no production snapshot defect is established. Retain the distinction between this stress test and PR #43's child-only deterministic test.
+
+### PR #43 — `security/snapshot-rename-race-assert-success` (current head `e5627a4006982780f613a662bcb81d29ae071f7e`)
+- Re-fetched current PR metadata and full patch. The PR remains open/draft/non-mergeable, base ref `security/snapshot-rename-race-tests` at pinned base SHA `461fde34878570099e4d1016b59ae29b50475c24`. Zero formal review submissions, zero inline review threads, and no requested reviewer are present.
+- The Rust patch adds a private `capture_with_after_open` callback seam. Production `capture` delegates with a no-op callback. The deterministic test signals after `openat2` descriptor acquisition and initial metadata, blocks before bounded read, atomically renames a complete replacement over the path, then resumes capture.
+- Because replacement removes the old inode's last directory entry, its descriptor-derived link count changes; the existing before/after metadata predicate rejects the in-flight capture with `AcquisitionFailed`. The test then proves a subsequent stable capture returns the expected replacement bytes, byte length and valid snapshot digest. The original stress test now also requires at least one successful capture. No new direct defect was confirmed in this scoped test patch.
+- Scope limitation: this proves the coordinated rename/unlink case only. It does not make metadata comparison atomic or establish correctness for every same-length in-place write, timestamp-restoration, filesystem or kernel interleaving.
+- Exact-head workflow lookup for `e5627a4...` returned no pull-request run. Existing Contract Validation `47780909117` and Rust Core Tests `47780909220` passed on the preceding reconciled source tree `e40433d2546fa80a1d18315a475c609f538308fc`; the current source blob remains unchanged in the current docs-inclusive branch, but those runs must not be relabeled as runs on `e5627a4...`.
+- PR #43's current declared base is stale relative to PR #42's live docs-inclusive head `aa677448...`. Compared to PR #42's current head, GitHub compare reports 2 ahead / 21 behind, diverged at `461fde34878570099e4d1016b59ae29b50475c24`; the only file difference in that direction is the security document. This is not a resolved-tree audit and does not establish a safe retarget.
+
+### PR #40–#43 stack disposition
+- Refreshed live heads: #40 `6413aa0fdac384d5a921947d3d6979cf4f6e7926`; #41 `4c7e5f1c17a9168ce22db925819a715f759a52d6`; #42 `aa677448f6230be2819d7a2578079b619667c143`; #43 `e5627a4006982780f613a662bcb81d29ae071f7e`.
+- Existing Git Data API evidence identifies a four-parent integration commit `e40433d...` whose ordered parents were historical #43, #40, #41 and #42 tips. The later current #40/#41/#42 documentation review commits are not all contained in the current #43 tree; #43's declared parent is also older than #42's live head.
+- The available connector evidence is not a local Git-enabled checkout. No complete local `git log --graph` / `git merge-base` walk, unique-commit inventory, conflict-resolved document review or complete staged resolved-tree verification was performed. **Ordered-parent/unique-commit/resolved-tree audit remains PARTIAL.**
+- Keep #40–#43 open/draft. Do not rebase, retarget, merge, close or delete any of them until a Git-enabled checkout preserves all unique source and security-document changes, the resolved tree is reviewed, applicable CI is rerun, and an independent Linux security reviewer signs off.
+
+### Repository-wide branch census / Coding Review register
+- Refreshed page 2 of GitHub's branch search (100 records, terminal cursor `MjAw`); combined with page 1 (100) and terminal page (8), the current census is **208 branch names**. The tracker's existing register has 208 unique names with 0 missing / 0 stale names at the last full name-level reconciliation.
+- This update does not complete a normalized current SHA/source diff review for every branch. Preserve all pending rows in the existing Coding Review register; do not add duplicate rows for already-present branch names.
+- **All branches reviewed: NO.** Name inventory coverage is complete, but exact-current-head source review, applicable CI, inherited finding disposition, ancestry/resolved-tree evidence and independent review remain incomplete for many branches.
+
+### Next execution
+1. Obtain a Git-enabled checkout or equivalent repository execution environment to finish the PR #40–#43 unique-commit and resolved-tree reconciliation; preserve distinct review-document addenda and rerun relevant tests on the final resolved source tree.
+2. Resume the existing register's next pending snapshot/authority item `security/sqlite-storage-bounds` after the #40–#43 gate, or continue only a non-dependent branch review if that gate remains unavailable.
+3. Keep all four PRs draft/open and **All branches reviewed: NO**. Secondary all-PR/all-branch audit, cleanup and main consolidation remain after the implementation/security acceptance gates.
+
+No PRs were merged or closed; no branches were deleted, rebased or retargeted; no production authority, workspace write, patch, approval or command capability was enabled.
