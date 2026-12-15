@@ -9,6 +9,12 @@
 #include <unistd.h>
 #include <errno.h>
 
+static int bulk_record_boundary_valid(size_t cursor, size_t record_len, int is_last) {
+    /* XNU aligns every record header to 8 bytes. Non-final record lengths
+       must preserve that alignment; the final record may be unpadded. */
+    return cursor % 8u == 0 && (is_last || record_len % 8u == 0);
+}
+
 static void dump_record(const unsigned char *record, size_t record_len) {
     uint32_t declared_len = 0;
     attribute_set_t returned;
@@ -111,7 +117,7 @@ static void dump_record(const unsigned char *record, size_t record_len) {
         }
         if ((returned.commonattr & ATTR_CMN_NAME) &&
             (uint64_t)name_start + name_length > (uint64_t)path_start) {
-            fprintf(stderr, "name payload overlaps nofirmlink path payload\\n");
+            fprintf(stderr, "name payload overlaps nofirmlink path payload\n");
             exit(2);
         }
         memcpy(nofirmlink_path, path_bytes, path_ref.attr_length);
@@ -179,18 +185,18 @@ static void print_path_api_flags(int rootfd, const char *path) {
     int flags_status = -1;
     if (result != 0) {
         int path_error = errno;
-        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\\n",
+        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\n",
                path, path_error);
     } else {
         flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
         if (flags_status < 0) {
             memcpy(&length, buffer, sizeof(length));
-            printf("getattrlistat path=%s malformed_length=%u\\n", path, length);
+            printf("getattrlistat path=%s malformed_length=%u\n", path, length);
         } else if (flags_status == 0) {
-            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\\n",
+            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n",
                    path, returned.commonattr);
         } else {
-            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\\n",
+            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
                    path, flags, returned.commonattr);
         }
     }
@@ -200,7 +206,7 @@ static void print_path_api_flags(int rootfd, const char *path) {
 
     int childfd = openat(rootfd, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (childfd < 0) {
-        printf("openat path=%s O_NOFOLLOW error=%d\\n", path, errno);
+        printf("openat path=%s O_NOFOLLOW error=%d\n", path, errno);
         return;
     }
     memset(&attrs, 0, sizeof(attrs));
@@ -209,18 +215,18 @@ static void print_path_api_flags(int rootfd, const char *path) {
     memset(buffer, 0, sizeof(buffer));
     result = fgetattrlist(childfd, &attrs, buffer, sizeof(buffer), 0);
     if (result != 0) {
-        printf("fgetattrlist path=%s error=%d\\n", path, errno);
+        printf("fgetattrlist path=%s error=%d\n", path, errno);
     } else {
         flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
         if (flags_status > 0) {
-            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\\n",
+            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n",
                    path, flags, returned.commonattr);
         } else if (flags_status == 0) {
-            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\\n",
+            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\n",
                    path, returned.commonattr);
         } else {
             memcpy(&length, buffer, sizeof(length));
-            printf("fgetattrlist path=%s malformed_length=%u\\n", path, length);
+            printf("fgetattrlist path=%s malformed_length=%u\n", path, length);
         }
     }
     close(childfd);
@@ -262,7 +268,8 @@ int main(void) {
             uint32_t record_len = 0;
             memcpy(&record_len, buffer + cursor, sizeof(record_len));
             if (record_len < sizeof(uint32_t) + sizeof(attribute_set_t) ||
-                record_len > sizeof(buffer) - cursor) {
+                record_len > sizeof(buffer) - cursor ||
+                !bulk_record_boundary_valid(cursor, record_len, i + 1 == count)) {
                 fprintf(stderr, "invalid bulk record length=%u remaining=%zu\n",
                         record_len, sizeof(buffer) - cursor);
                 close(dirfd);
