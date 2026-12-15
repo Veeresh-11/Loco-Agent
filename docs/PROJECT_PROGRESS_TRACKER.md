@@ -15665,3 +15665,36 @@ No PRs were merged/closed; no branches were deleted, rebased or retargeted; no p
 3. Keep all four PRs draft/open and **All branches reviewed: NO**. Secondary all-PR/all-branch audit, cleanup and main consolidation remain after the implementation/security acceptance gates.
 
 No PRs were merged or closed; no branches were deleted, rebased or retargeted; no production authority, workspace write, patch, approval or command capability was enabled.
+
+
+## Continuation execution — PR #190 SQLite storage bounds and approval expiry review — 2026-12-15
+
+### PR #90 — source baseline refresh
+- Re-fetched PR #90 `security/sqlite-storage-bounds` at head `28b6dedb25fc01037208891d717f6aead8bd07b0`; it remains open/draft/non-mergeable. The current head has no returned pull-request or push workflow runs. Its historical CI cannot be used as exact-head evidence for this branch tip.
+- Source review confirms both `issue()` and `consume()` acquire an IMMEDIATE SQLite write transaction and verify the active process epoch before reading wall and monotonic time. The two-connection busy-handler tests explicitly signal the lock wait, advance both clocks, release the lock, and verify that consumption fails after expiry and that issuance TTL begins after lock acquisition.
+- Page-aware `max_page_count` is set to a 16 MiB main-database page ceiling. `journal_size_limit=1 MiB` and `wal_autocheckpoint=128` are configured per connection. They are not a hard instantaneous WAL cap or an aggregate DB/WAL/SHM quota.
+
+### PR #190 — integrated SQLite bounds on retention stack
+- Re-fetched PR #190 at head `035337853037ea786be4c6cb5a540f8d8053609b`, base branch `integration/approval-retention-reconciled` at `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5`. PR remains open/draft/non-mergeable. It changes exactly `approval_store.rs`, `windows_root_handle.rs`, and `APPROVAL_TRUST_BOUNDARY.md`.
+- Reviewed the exact `approval_store.rs` source: post-lock wall/monotonic sampling is preserved; issue cleanup and deadlines use post-lock values; transaction→cache lock order is consistent; failed commit removes the provisional cache entry; consume verifies active process epoch, expiry, monotonic deadline and action digest before atomically marking consumed. Persistent rows are capped at 4,096 with one cleanup batch of at most 256; process-local monotonic deadlines are capped at 1,024.
+- PR #190 adds a subprocess restart test using a child test-harness process and the public `ApprovalStore::open()` path. It verifies that the new process rotates the persisted epoch, the child rejects the old challenge, and the parent's old store handle then returns `StaleRuntime`. This is valuable lifecycle coverage but has no current-head CI result.
+- The Windows junction-race test in this integration counts only raw Windows error 32 as an expected blocked rename, fails on other errors, requires both successful replacements and blocked attempts, and validates only in-workspace bytes. Its shared-start barrier does not prove that a particular sharing violation happened while the adapter held the relevant descendant handle; retain the description as concurrent stress evidence, not deterministic causality proof.
+- Review of the storage boundary: the 16 MiB `max_page_count` is a page-based main-database ceiling for this configured connection. `journal_size_limit` only truncates after a WAL reset/checkpoint; long-lived readers can delay reset, so WAL can temporarily exceed 1 MiB. The `-shm` file and aggregate directory use are not capped. Moreover, PRAGMAs are connection-scoped; other processes or unconfigured connections to the same DB file do not inherit these limits. No OS-level quota, private per-user directory ACL/DACL, custom VFS, same-user tamper/rollback boundary, or recovery/backup protection is implemented. PR #190's description correctly discloses the absence of a hard aggregate quota; do not market this as a total storage cap.
+- Exact-head workflow lookup for `0353378...` returned no pull-request or push runs. The PR body itself says exact-head Rust Core Tests and Contract Validation are required; no current-head CI success can be claimed. Formal review submissions: 0; inline review threads: 0; requested reviewers: none.
+
+### Ancestry and dependency disposition
+- PR #190 is 10 commits ahead / 0 behind its declared #189 base `a28e8d2...` with a clean merge base. However, comparison with current PR #90 head `28b6ded...` is diverged (14 ahead / 16 behind, merge base `f5ea3aa...`) because they sit on different stacks. GitHub reports #190 mergeable=false. API compare is not a complete local ordered-parent/resolved-tree review.
+- Keep PRs #88–#90 and #189–#190 open/draft. Do not merge or retarget the SQLite stack until a Git-enabled resolved-tree audit reconciles PR #89/#90 into #189/#190, exact-head Rust/Contract CI passes on the final tree, the Windows race test's expected sharing-violation causality is appropriately tested/described, and independent security review is recorded.
+- This is an author-associated source review; no independent approval exists. Approval remains a prototype, not authenticated human authorization. Protected storage, same-user tamper/rollback defense, aggregate storage quota/operational acceptance, backup/recovery, IPC peer identity and atomic coupling between approval consumption and a future filesystem commit remain open. No writes, patch application or command execution are enabled.
+
+### Repository-wide Coding Review status
+- The live branch-name census remains **208 branches** (100 + 100 + 8) from the last complete page walk. This turn reviewed #42/#43 and #90/#190 current heads only; it did not complete source reviews for every live branch.
+- **All branches reviewed: NO.** Preserve the existing Coding Review register. Complete branch-name coverage is not current-SHA source review, CI evidence or independent acceptance.
+
+### Next execution
+1. Complete the Git-enabled #189/#190 and #88–#90 dependency reconciliation and inspect the full resolved source/document tree; then run current-head Contract Validation and all Rust Core Tests platforms.
+2. Add or explicitly accept an operational storage policy for SQLite DB/WAL/SHM and cross-process access; do not present PRAGMA settings as an aggregate hard quota.
+3. Obtain an independent reviewer for the approval store, restart lifecycle and Windows native test boundary.
+4. Keep **All branches reviewed: NO** until every current live branch has evidence-backed disposition; do not merge/close/delete the stack before the later secondary audit.
+
+No PRs were merged or closed; no branches were deleted, rebased or retargeted; no privileged workspace or execution capability was enabled.
