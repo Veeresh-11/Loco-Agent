@@ -269,3 +269,16 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Issue #74 remains open and the observed `SF_NOUNLINK` values / no-firmlink path results remain diagnostic only. They do not establish `SF_FIRMLINK` semantics or a general same-volume authorization boundary.
 
 **Disposition:** scoped current-head review complete with no new confirmed defect; exact-head CI, ancestry/resolved-tree reconciliation, issue #74 and independent macOS-native security review remain blockers. Keep PR #176 open/draft; do not merge or close.
+
+
+## PR #176 current-head source review and CI refresh — 2026-12-15
+
+- Re-fetched live PR #176 head `8e451d7be104baa710d05aaa35755f8bcfd53796`. Current source blobs: C parser `3a42111932ef917a0aac2c792c7d1d1cbc99bc45`; C synthetic harness `f786bf487bcb69e961a3b5d2efb5d766e4fa561e`; TypeScript client `2601f02f41baa3804c95bf79369e839b5329bcd1`; TypeScript tests `1621c87cf819b02a552ee77eb43c31390bb60a95`.
+- Re-reviewed all six PR paths. The parser's 8-byte outer framing predicate and final-record exception are present; checked record/reference arithmetic, returned bitmap, optional entry errors, signed/aligned references, bounds, non-overlap, exact NUL termination and absolute path checks remain present. Synthetic harness covers valid/invalid framing, optional/missing attributes, errors, truncation, malformed offsets, overlap and string termination.
+- Returned-flags decoding checks the returned attribute bitmap before reading the flags field. The path API error/omitted-field path continues to descriptor-based `fgetattrlist`; malformed successful buffers stop. The harness exercises callback invocation with a real opened directory descriptor and a stubbed descriptor API.
+- TypeScript proposal ID validation uses explicit ASCII code-unit checks and enforces the 1–128 character range; LF, CR, U+2028 and U+2029 are rejected. The response proposal ID is correlated with the originally submitted ID.
+- No new direct parser memory-safety, framing, field-offset or proposal-ID validation defect was confirmed. Residual limitation: path syscall-error continuation is tested through the extracted control seam, not by injecting a real native `getattrlistat()` failure and observing `fgetattrlist`.
+- Exact-head Rust Core Tests lookup for `8e451d7...` returned zero runs; exact-head Rust/TypeScript CI remains **UNVERIFIED**. Do not transfer earlier successful runs to this SHA. No Contract Validation evidence is required/claimed for this C/TypeScript diagnostic-only diff.
+- PR #176 remains open/draft/non-mergeable. Compare #175 → #176 is 40/5 divergent; #106 base → #176 is 41/12 divergent. A Git-enabled ordered-parent, unique-commit and resolved-tree audit is required before integration.
+- No independent macOS-native security approval is recorded. Issue #74 remains open; no firmlink authorization/containment conclusion is inferred.
+- Disposition: scoped current-source review complete with no new confirmed defect; CI, ancestry, issue #74 and independent native review remain blockers. Keep #176 open/draft.
