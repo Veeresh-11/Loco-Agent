@@ -173,6 +173,66 @@ static int should_probe_descriptor_after_path_result(int syscall_result,
     return syscall_result != 0 || flags_status >= 0;
 }
 
+typedef int (*fgetattrlist_call_t)(int, struct attrlist *, void *, size_t, unsigned long);
+
+typedef struct {
+    int rootfd;
+    const char *path;
+    fgetattrlist_call_t fgetattrlist_call;
+} descriptor_query_context_t;
+
+static int perform_descriptor_query(void *opaque) {
+    descriptor_query_context_t *context = (descriptor_query_context_t *)opaque;
+    int childfd = openat(context->rootfd, context->path,
+                         O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
+    if (childfd < 0) {
+        printf("openat path=%s O_NOFOLLOW error=%d\\n", context->path, errno);
+        return 0;
+    }
+
+    struct attrlist attrs;
+    memset(&attrs, 0, sizeof(attrs));
+    attrs.bitmapcount = ATTR_BIT_MAP_COUNT;
+    attrs.commonattr = ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_FLAGS;
+
+    unsigned char buffer[256] __attribute__((aligned(8)));
+    memset(buffer, 0, sizeof(buffer));
+    uint32_t length = 0, flags = 0;
+    attribute_set_t returned = {0};
+    int result = context->fgetattrlist_call(childfd, &attrs, buffer,
+                                            sizeof(buffer), 0);
+    if (result != 0) {
+        printf("fgetattrlist path=%s error=%d\\n", context->path, errno);
+    } else {
+        int flags_status = read_returned_flags(buffer, sizeof(buffer),
+                                               &returned, &flags);
+        if (flags_status > 0) {
+            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\\n",
+                   context->path, flags, returned.commonattr);
+        } else if (flags_status == 0) {
+            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\\n",
+                   context->path, returned.commonattr);
+        } else {
+            memcpy(&length, buffer, sizeof(length));
+            printf("fgetattrlist path=%s malformed_length=%u\\n",
+                   context->path, length);
+        }
+    }
+    close(childfd);
+    return 1;
+}
+
+static int run_descriptor_query_after_path_result(int syscall_result,
+                                                  int flags_status,
+                                                  int (*query)(void *),
+                                                  void *context) {
+    if (!should_probe_descriptor_after_path_result(syscall_result, flags_status)) {
+        return 0;
+    }
+    (void)query(context);
+    return 1;
+}
+
 static void print_path_api_flags(int rootfd, const char *path) {
     struct attrlist attrs;
     memset(&attrs, 0, sizeof(attrs));
@@ -187,51 +247,29 @@ static void print_path_api_flags(int rootfd, const char *path) {
     int flags_status = -1;
     if (result != 0) {
         int path_error = errno;
-        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\n",
+        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\\n",
                path, path_error);
     } else {
         flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
         if (flags_status < 0) {
             memcpy(&length, buffer, sizeof(length));
-            printf("getattrlistat path=%s malformed_length=%u\n", path, length);
+            printf("getattrlistat path=%s malformed_length=%u\\n", path, length);
         } else if (flags_status == 0) {
-            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n",
+            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\\n",
                    path, returned.commonattr);
         } else {
-            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
+            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\\n",
                    path, flags, returned.commonattr);
         }
-    }
-    if (!should_probe_descriptor_after_path_result(result, flags_status)) {
-        return;
     }
 
-    int childfd = openat(rootfd, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
-    if (childfd < 0) {
-        printf("openat path=%s O_NOFOLLOW error=%d\n", path, errno);
-        return;
-    }
-    memset(&attrs, 0, sizeof(attrs));
-    attrs.bitmapcount = ATTR_BIT_MAP_COUNT;
-    attrs.commonattr = ATTR_CMN_RETURNED_ATTRS | ATTR_CMN_FLAGS;
-    memset(buffer, 0, sizeof(buffer));
-    result = fgetattrlist(childfd, &attrs, buffer, sizeof(buffer), 0);
-    if (result != 0) {
-        printf("fgetattrlist path=%s error=%d\n", path, errno);
-    } else {
-        flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
-        if (flags_status > 0) {
-            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n",
-                   path, flags, returned.commonattr);
-        } else if (flags_status == 0) {
-            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\n",
-                   path, returned.commonattr);
-        } else {
-            memcpy(&length, buffer, sizeof(length));
-            printf("fgetattrlist path=%s malformed_length=%u\n", path, length);
-        }
-    }
-    close(childfd);
+    descriptor_query_context_t context = {
+        .rootfd = rootfd,
+        .path = path,
+        .fgetattrlist_call = fgetattrlist
+    };
+    (void)run_descriptor_query_after_path_result(
+        result, flags_status, perform_descriptor_query, &context);
 }
 
 int main(void) {
