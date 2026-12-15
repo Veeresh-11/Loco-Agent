@@ -186,7 +186,7 @@ static int perform_descriptor_query(void *opaque) {
     int childfd = openat(context->rootfd, context->path,
                          O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW);
     if (childfd < 0) {
-        printf("openat path=%s O_NOFOLLOW error=%d\\n", context->path, errno);
+        printf("openat path=%s O_NOFOLLOW error=%d\n", context->path, errno);
         return 0;
     }
 
@@ -202,19 +202,19 @@ static int perform_descriptor_query(void *opaque) {
     int result = context->fgetattrlist_call(childfd, &attrs, buffer,
                                             sizeof(buffer), 0);
     if (result != 0) {
-        printf("fgetattrlist path=%s error=%d\\n", context->path, errno);
+        printf("fgetattrlist path=%s error=%d\n", context->path, errno);
     } else {
         int flags_status = read_returned_flags(buffer, sizeof(buffer),
                                                &returned, &flags);
         if (flags_status > 0) {
-            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\\n",
+            printf("fgetattrlist path=%s flags=0x%08x returned=0x%08x\n",
                    context->path, flags, returned.commonattr);
         } else if (flags_status == 0) {
-            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\\n",
+            printf("fgetattrlist path=%s flags=NOT_RETURNED returned=0x%08x\n",
                    context->path, returned.commonattr);
         } else {
             memcpy(&length, buffer, sizeof(length));
-            printf("fgetattrlist path=%s malformed_length=%u\\n",
+            printf("fgetattrlist path=%s malformed_length=%u\n",
                    context->path, length);
         }
     }
@@ -247,18 +247,18 @@ static void print_path_api_flags(int rootfd, const char *path) {
     int flags_status = -1;
     if (result != 0) {
         int path_error = errno;
-        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\\n",
+        printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH error=%d\n",
                path, path_error);
     } else {
         flags_status = read_returned_flags(buffer, sizeof(buffer), &returned, &flags);
         if (flags_status < 0) {
             memcpy(&length, buffer, sizeof(length));
-            printf("getattrlistat path=%s malformed_length=%u\\n", path, length);
+            printf("getattrlistat path=%s malformed_length=%u\n", path, length);
         } else if (flags_status == 0) {
-            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\\n",
+            printf("getattrlistat path=%s flags=NOT_RETURNED returned=0x%08x\n",
                    path, returned.commonattr);
         } else {
-            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\\n",
+            printf("getattrlistat path=%s options=NOFOLLOW_ANY|RESOLVE_BENEATH flags=0x%08x returned=0x%08x\n",
                    path, flags, returned.commonattr);
         }
     }
