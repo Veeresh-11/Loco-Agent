@@ -71,7 +71,24 @@ static void test_descriptor_probe_continuation(void) {
     puts("PASS descriptor query continuation policy");
 }
 
+static void test_bulk_record_boundaries(void) {
+    if (!bulk_record_boundary_valid(0, 60, 1)) {
+        fail("an unpadded final record may end at its payload boundary");
+    }
+    if (bulk_record_boundary_valid(0, 60, 0)) {
+        fail("an unpadded non-final record must be rejected");
+    }
+    if (!bulk_record_boundary_valid(64, 64, 0)) {
+        fail("an aligned non-final record must preserve the next start");
+    }
+    if (bulk_record_boundary_valid(4, 64, 1)) {
+        fail("an unaligned record start must be rejected");
+    }
+    puts("PASS 8-byte bulk record framing");
+}
+
 int main(void) {
+    test_bulk_record_boundaries();
     test_returned_flags();
     test_descriptor_probe_continuation();
     puts("All returned-attribute diagnostic tests passed.");
