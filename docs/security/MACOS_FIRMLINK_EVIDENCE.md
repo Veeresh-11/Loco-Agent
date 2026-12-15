@@ -206,3 +206,25 @@ Implemented a targeted diagnostic-only follow-up on the PR #107 branch after the
 - No production Rust adapter behavior or firmlink authorization semantics were changed. The Rust adapter source blob remains `9a8cc4d3bcde2bafca6077b5e2b7fab4f23c18eb`. Updated C source blob is `098d29440832896a3f41e7189b87a71a09b003c2`; updated C harness blob is `7550bfc30a352b5480a413823c02057f83f1c7f2`; workflow blob remains `3d4def04b73176593fe191e3ee748119a91146fb`.
 - Exact-head Rust Core Tests lookup at source head `71127531407bab487e6f1353a1ff59d7167284c0` returned no pull_request or push runs; combined status returned no contexts. **The new C framing/continuation changes are implemented but CI-UNVERIFIED.** The available GitHub actions interface in this pass did not expose a workflow-dispatch action, so no run was fabricated or treated as successful.
 - Keep PR #107 open/draft. Before accepting this follow-up, require strict macOS clang compilation, synthetic fixture execution, exact-head Rust Core Tests and inspection of native probe/APFS setup-test-teardown logs. The stale #106 base, ordered-parent/unique-commit/resolved-tree reconciliation, issue #74 and independent macOS-native security review remain blockers.
+
+## PR #107 C diagnostic current-head review — 2026-12-15
+
+Re-fetched current source blobs at PR #107 head `d773e7da4ab77554520f167db210e5a72f060118`:
+- Rust adapter `9a8cc4d3bcde2bafca6077b5e2b7fab4f23c18eb`.
+- C probe `098d29440832896a3f41e7189b87a71a09b003c2`.
+- C synthetic harness `7550bfc30a352b5480a413823c02057f83f1c7f2`.
+- Rust Core Tests workflow `3d4def04b73176593fe191e3ee748119a91146fb`.
+
+### Review result
+- The Rust bulk parser enforces the 64 KiB record limit, returned-attribute requirements, optional per-entry error, checked/aligned attrreferences, reserved fixed fields, payload disjointness, exact NUL termination, absolute no-dot/no-parent paths, and 8-byte batch record framing (including the unpadded final-record exception).
+- The C diagnostic loop now uses the same 8-byte batch record-start/non-final-length predicate. The returned-bitmap-aware flag decoder distinguishes present/omitted/malformed and avoids reading an omitted field. The descriptor-query callback runs after path syscall failure or omitted flags and stops after malformed successful data. Diagnostic output line endings are corrected.
+- The synthetic C harness executes the callback with a real opened directory descriptor and a stubbed `fgetattrlist`, and verifies returned/omitted/truncated flag cases plus 8-byte framing cases. This closes the prior gap where only the policy helper was exercised.
+- No new direct memory-safety or diagnostic-decoding defect was confirmed in this scoped review. This does not establish firmlink authorization or same-volume containment.
+
+### Validation and acceptance
+- Exact-head Rust Core Tests for `d773e7d...`: no run returned; combined commit status: zero contexts. **Strict macOS clang and the current synthetic fixture harness remain unverified on this exact head.**
+- Formal PR review submissions and inline threads: zero. Independent macOS-native review absent.
+- Current #106 → #107 compare: 42 ahead / 11 behind, diverged at `c3f35dae2c628ff795869f7c62f26fb38913de2f`; #107 declared base is stale. Require Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation.
+- Issue #74 remains open. Hosted `SF_NOUNLINK` observations and no-firmlink-path differences must not be treated as `SF_FIRMLINK` authorization.
+
+**Disposition:** scoped current-source review complete; CI, ancestry, issue #74 and independent review remain blockers. Keep PR #107 open/draft and all macOS workspace snapshot capability gates closed.
