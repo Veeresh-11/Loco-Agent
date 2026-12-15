@@ -12114,3 +12114,37 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 4. Keep final secondary all-PR/all-branch audit scheduled after implementation orders 0–9. Do not mass-close PRs or delete branches before each unique change has an integrated/superseded/rejected/retained disposition.
 
 **Repository disposition:** no PR merged/closed; no branch deleted, rebased, retargeted or force-updated; no privileged workspace capability enabled.
+
+
+## Execution update — 2026-12-15: active branch register reconciliation and PR #102 next-task review
+
+### Live branch census and Coding Review register
+- Re-paginated GitHub branches through terminal cursor exhaustion: **100 + 100 + 9 = 209 live branch names; 209 unique; 0 duplicate names**.
+- Compared the 209-name live set with the active Coding Review register (the first/current `Repository-wide branch review register` section, excluding historical snapshots). The active register had **207 unique rows**. Exactly two live names were missing; no stale names or duplicate rows were found.
+- Added the two missing branches to the existing Coding Review register:
+
+| Branch | PR association | Branch-level coding-review status | Next review |
+|---|---|---|---|
+| `reconcile/linux-exact-read-no-xdev` | #206 | Scoped source review and prior CI evidence are recorded; docs-inclusive current head and ancestry/resolved-tree review remain to be refreshed. Open/draft. | Verify current source blob against validated code head; exact-head CI applicability; ordered-parent/unique-commit/resolved-tree reconciliation across #62/#63/#64/#205/#206/#207; independent Linux/Windows native review. |
+| `reconcile/linux-no-xdev-exact-read-privileged-mounts` | #207 | Scoped source review and reported exact source-head Rust/Contract success are recorded; docs-inclusive current head and independent review remain pending. Open/draft. | Verify source-blob identity at current head; inspect privileged bind/tmpfs job logs; reconcile ordered parents and resolved tree across #62/#63/#64/#205/#206/#207; obtain independent native review. |
+
+- Register now contains **209 unique live branch names / 209 live names; 0 missing, 0 stale, 0 duplicates** for this snapshot. This is inventory completeness only.
+- **All branches reviewed: NO.** Many rows remain pending, scoped-only, stale-head, CI-unverified, ancestry-unverified or without independent review. Each branch needs exact-current-head unique-diff/source review, applicable CI, PR discussion/review-thread disposition, ordered-parent/unique-commit/resolved-tree audit and a recorded disposition. A moved head reopens review.
+
+### PR #102 — next pending macOS diagnostic review and remediation
+- Continued the next task explicitly retained by the tracker: PR #102 / `investigate/macos-fcntl-nofirmlink`. Refreshed live head: `fb8fcd948a3a97e2bd13c9e33060fc1267d8a8dd`; current C probe source blob `ee6e39932d225c652d5aa08961ea8a5f6d4ed34f`; pre-remediation workflow blob `aa513aa7456cb5131b2d0ee9d46c718030c78cf2`.
+- Re-reviewed the C probe. The prior three findings are addressed: shared attrreference validation reserves complete fixed-field regions; sibling payload overlaps are rejected; the synthetic self-check includes metadata and sibling overlap cases; concurrent rename now uses a condition-variable handshake and asserts at least one observation during the writer-active phase while checking exact absolute paths.
+- Found a new APFS cleanup defect: the current `hdiutil info | grep` check is inside an `if` condition, so a failed command or unparseable result is treated as “not attached”; `set -e` does not fail that conditional. This could delete the sparse image without proving the image is detached.
+- Remediated the workflow by porting the plist-backed fail-closed attachment-state check: check hdiutil exit and plist parsing/schema, match the canonical backing-image path, validate device entries, detach all matching devices including attached-but-unmounted images, re-query and require no attachment, independently verify mount-table absence, and only then remove fixture paths. Unknown state preserves the image and fails.
+- Workflow commit: `6cd9784037f1bc3efe05fb0decc1d341952045d7`; workflow blob: `7d2b0be10915465de1d3b43b6194b4663481a5f7`. Native C source unchanged in this workflow-only commit.
+- Exact-head Rust Core Tests/Contract Validation lookup on the prior head returned no runs; the new workflow commit has not yet been validated by hosted macOS execution. **Exact-head CI and runtime teardown validation remain pending; no pass is claimed.** Formal review submissions: 0; inline threads: 0; independent macOS-native review absent. PR #102 remains open/draft/non-mergeable with stale/diverged ancestry.
+- Updated `docs/security/MACOS_SNAPSHOT_ADAPTER.md` on the PR branch in commit `e45840dccf826f268b2b0dce25383a72f1e4f548` with the current-head review, finding, remediation and validation limits.
+- Issue #74, same-volume firmlink evidence, supported macOS/filesystem/sandbox matrix and independent native review remain unresolved. This diagnostic does not establish a pathname authorization boundary or atomic ancestry proof.
+
+### Next task
+1. Obtain exact-head Rust Core Tests and Contract Validation for PR #102 after workflow commit `6cd9784...`; inspect macOS logs to prove plist parsing, attachment detection, detach and mountpoint checks execute correctly.
+2. Continue the next dependency-ordered macOS branch in the active register (#106/#107/#176 parser chain), refreshing each exact head and checking unique diffs, CI and discussion threads separately.
+3. Continue the Linux #62/#63/#64/#205/#206/#207 resolved-tree audit and Windows #67/#70 handle-bound NTFS integration review.
+4. Keep the final secondary all-PR/all-branch audit after implementation orders 0–9. Do not merge/close PRs or delete branches before every unique change has an explicit integrated/superseded/rejected/retained disposition.
+
+**Disposition:** two missing branch rows added to the existing Coding Review register; register now name-complete at 209, but **All branches reviewed: NO**. PR #102's teardown unknown-state defect is source-remediated; hosted validation and independent native review remain pending. No PR merged/closed; no branch deleted/rebased/retargeted/force-updated; no privileged capability enabled.
