@@ -12081,3 +12081,36 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 - The review-document update on the PR branch created docs-inclusive head `048ca749c032e3d2e4e2ddef0bcfbe38454c744c`; the Linux adapter source blob remains unchanged at `8d5bacd9caa427763287fc07f6b6dd9fc21ff788`.
 - Exact-head Contract Validation run **49319755584 SUCCESS**. Exact-head Rust Core Tests run **49319755496 is still running** at this read: Ubuntu job passed; Windows job in progress; macOS job queued. Therefore the docs-inclusive head is **not yet fully CI-green**. Do not transfer the earlier source-head matrix pass to the docs-inclusive commit; wait for all three jobs to complete.
 - PR #205 remains open/draft. The source review is recorded; independent native review, privileged Linux bind-mount/distinct-filesystem fixtures and #62/#63/#64/#205 ancestry/resolved-tree reconciliation remain blockers.
+
+
+## Execution update — 2026-12-15: PR #70 Windows mount-boundary refresh and PR #207 Linux reconciliation review
+
+### Current branch census and review status
+- Live branch pagination refreshed on 2026-12-15. The first page returned 100 branch names, the next page returned 100, and the terminal page returned 9 names: **209 live branches** at this snapshot.
+- The prior register text in this tracker refers to 203/207 branches and is stale against the current live census. Reconcile all 209 live names and exact head SHAs into the active Coding Review table before claiming inventory completeness.
+- **All branches reviewed: NO.** Full current-head source/unique-diff, ancestry/resolved-tree, exact-head CI, review-thread and disposition review is not complete. Existing scoped PR reviews do not establish complete review of every live branch. Branches that move after review return to pending.
+
+### PR #70 — Windows secondary NTFS volume mount boundary
+- Refreshed PR #70 live metadata: open/draft, current head `f3b792342f2fce71e2d36a3472a5b69d23c1583a`, declared base `test/macos-nested-apfs-mount-boundary` at `b9159e4f41f4338c0386022f293743e41b45c94a`; GitHub reports non-mergeable.
+- Reviewed the current full PR patch, including Windows VHDX workflow, NTFS boundary tests, selected-mounted-folder root test, `FILE_ID_INFO` sentinel rejection, and APFS teardown.
+- Positive coverage: workflow prepares a real secondary NTFS VHDX mount, explicitly invokes descendant-volume-boundary and selected-mounted-folder-root tests, and cleanup checks VHDX attachment state, DiskPart detach result, mountvol state, post-detach absence and helper-script deletion. macOS teardown uses `hdiutil info -plist` to identify devices by backing-image path, verifies detachment and separately verifies mountpoint absence before deleting the image.
+- Integration blocker: PR #70's adapter still contains path-based `GetVolumeInformationW`; PR #67 uses `GetVolumeInformationByHandleW` on the retained root handle. Final Windows tree must preserve handle-bound NTFS admission together with real-volume tests and FILE_ID sentinel checks. Do not accept #70 alone as final root-admission policy.
+- Exact-head workflow lookup for PR #70 head `f3b792342f2fce71e2d36a3472a5b69d23c1583a` returned **0 pull_request workflow runs**. Exact-head Rust Core Tests and Contract Validation are **UNVERIFIED**. Earlier CI runs belong to earlier commits.
+- Formal reviews: one author-associated COMMENTED review; inline review threads: 0; no independent reviewer requested. Independent Windows-native/SDK review remains absent.
+- Disposition: scoped current-head review refreshed; retain PR #70 open/draft. Require exact-head CI, Git-enabled ancestry/unique-commit/resolved-tree reconciliation with #67/#69, and independent native review before acceptance.
+
+### PR #207 — Linux exact-read and privileged mount-boundary reconciliation
+- Refreshed PR #207 current head: `35673c23a6757cd87e4c0a871dd453fec294296c`; base PR #64 head `5f7e559d7763e7c058d4c034b858ebec090e0355`; open/draft, reported mergeable against its declared base.
+- Reviewed the current patch and technical record. Candidate ports bounded exact reads from an already-open file handle, preserves descendant `BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV`, and makes required privileged bind/tmpfs mount checks fail rather than skip when `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS=1`.
+- Exact-head Rust Core Tests run **49481570733 SUCCESS** and Contract Validation run **49481570814 SUCCESS** on source head `cb370d39650c0bd210543626e407efd9bc62003b`. Run record states Ubuntu privileged bind-mount and distinct-filesystem tmpfs fixtures executed successfully. Later docs-inclusive head is `35673c23...`; verify source blob unchanged before transferring validation to that head.
+- Formal reviews: 0; inline review threads: 0; independent Linux/Windows native review absent.
+- Git-enabled ordered-parent/unique-commit/resolved-tree audit remains required across #62/#63/#64/#205/#206/#207. REST ahead/behind and mergeable status do not prove resolved-tree correctness.
+- Disposition: scoped review and CI evidence recorded; keep #207 and source stack open/draft pending Git-enabled reconciliation and independent review.
+
+### Immediate next work
+1. Reconcile the active Coding Review table against all **209** live branch names and current head SHAs; the historical 203-row inventory is stale.
+2. Continue Windows chain: independently review combined #67/#70 resolved tree and validate exact-head CI. Do not merge based on REST compare or GitHub mergeability.
+3. Continue Linux #62/#63/#64/#205/#206/#207 ancestry/resolved-tree audit in a Git-enabled worktree and preserve privileged mount fixtures.
+4. Keep final secondary all-PR/all-branch audit scheduled after implementation orders 0–9. Do not mass-close PRs or delete branches before each unique change has an integrated/superseded/rejected/retained disposition.
+
+**Repository disposition:** no PR merged/closed; no branch deleted, rebased, retargeted or force-updated; no privileged workspace capability enabled.
