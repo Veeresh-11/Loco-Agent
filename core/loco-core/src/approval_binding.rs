@@ -26,6 +26,16 @@ pub enum ApprovalError {
     InvalidDigestFormat,
 }
 
+/// Challenge IDs are protocol tokens, not arbitrary user text. Keep them
+/// printable ASCII and bounded before any persistence or binding operation.
+pub const MAX_CHALLENGE_ID_BYTES: usize = 128;
+
+pub fn is_valid_challenge_id(challenge_id: &str) -> bool {
+    !challenge_id.is_empty()
+        && challenge_id.len() <= MAX_CHALLENGE_ID_BYTES
+        && challenge_id.bytes().all(|byte| (0x21..=0x7e).contains(&byte))
+}
+
 /// SHA-256 of canonical Action Digest v1 bytes. The encoding is language-neutral
 /// and defined in contracts/action-digest-v1.md.
 pub fn action_digest(action: &ProposedAction) -> Result<String, serde_json::Error> {
@@ -63,7 +73,7 @@ pub fn verify_approval_binding(
     action: &ProposedAction,
     now_unix: u64,
 ) -> Result<(), ApprovalError> {
-    if challenge.challenge_id.trim().is_empty() {
+    if !is_valid_challenge_id(&challenge.challenge_id) {
         return Err(ApprovalError::InvalidChallengeId);
     }
     if now_unix >= challenge.expires_at_unix {
@@ -126,6 +136,38 @@ mod tests {
         let action = sample();
         let challenge = create_challenge(" ".into(), &action, 500).unwrap();
         assert_eq!(verify_approval_binding(&challenge, &action, 499), Err(ApprovalError::InvalidChallengeId));
+    }
+
+    #[test]
+    fn challenge_id_accepts_maximum_printable_ascii_length() {
+        let action = sample();
+        let id = "a".repeat(MAX_CHALLENGE_ID_BYTES);
+        let challenge = create_challenge(id, &action, 500).unwrap();
+        assert_eq!(verify_approval_binding(&challenge, &action, 499), Ok(()));
+    }
+
+    #[test]
+    fn challenge_id_rejects_one_byte_over_limit() {
+        let action = sample();
+        let id = "a".repeat(MAX_CHALLENGE_ID_BYTES + 1);
+        let challenge = create_challenge(id, &action, 500).unwrap();
+        assert_eq!(verify_approval_binding(&challenge, &action, 499), Err(ApprovalError::InvalidChallengeId));
+    }
+
+    #[test]
+    fn challenge_id_rejects_multibyte_utf8() {
+        let action = sample();
+        let challenge = create_challenge("é".into(), &action, 500).unwrap();
+        assert_eq!(verify_approval_binding(&challenge, &action, 499), Err(ApprovalError::InvalidChallengeId));
+    }
+
+    #[test]
+    fn challenge_id_rejects_nul_and_control_characters() {
+        let action = sample();
+        for id in ["nul\0inside", "line\nfeed", "delete\u{007f}"] {
+            let challenge = create_challenge(id.into(), &action, 500).unwrap();
+            assert_eq!(verify_approval_binding(&challenge, &action, 499), Err(ApprovalError::InvalidChallengeId));
+        }
     }
 
     #[test]
