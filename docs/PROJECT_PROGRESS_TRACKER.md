@@ -1512,7 +1512,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `test/windows-symlink-reparse-coverage` — `d2123b5182a62f982897b57b92937a6c5def2ef3` — reviewed at exact head; symlink creation fails test rather than silently skipping; descendant PR #59 Windows matrix exercised both tests successfully; inherits unresolved PR #57 finding. Review comment #7410910842. **Current live head refreshed 2026-12-09; exact-head re-review pending because the prior reviewed SHA changed; prior findings remain historical/inherited until revalidated.**
 - `test/windows-volume-mountpoint-coverage` — `2fd4b08019b35471916885ad223f7b2024c00c98` — review state: reviewed at code head 92d9d75f3cb886da4849f3213f8465292fbab6cf; documentation-only review follow-up at current head 43b4397877885a8c5277bb83d642051468ab9a32; real two-volume mounted-folder test remains outstanding. **Current live head refreshed 2026-12-09; exact-head re-review pending because the prior reviewed SHA changed; prior findings remain historical/inherited until revalidated.**
 
-- `ci/harden-rust-core-tests-workflow` — `5c5233bcaa6d253c25558fb6471a59df9840841e` — **new live branch added to the Coding Review register on 2026-12-09; exact-current-head code review, inherited findings, CI and ancestry disposition pending.**
+- `ci/harden-rust-core-tests-workflow` — `f4fb1a19e9201c0cdf5659172d9c6c3e9d40aaf9` (docs-inclusive head; source/workflow code head `bc2085ec0ad67a16db64a11eceeb8382a1f14065`) — **scoped current-head workflow review completed 2026-12-15**. Reviewed the four-commit unique delta since `5c5233bcaa6d253c25558fb6471a59df9840841e`: Windows C-probe push trigger, duplicate path-filter cleanup, Cargo/toolchain/.cargo trigger parity, and documentation-only review update. No new direct workflow defect found; both path-filter blocks include the intended Rust manifests/lockfiles/toolchain/native C inputs. Exact-current-head Rust Core Tests #48949697600 and Authority Native Artifact Builds #48949697588 both completed **cancelled** at `f4fb1a19...`; no green exact-head validation. PR #199 remains open/draft/non-mergeable; review submissions are author-associated COMMENTs only, inline threads 0; independent review and ancestry/mainline reconciliation remain pending.
 - `ci/pin-rust-toolchain-version-reconciled` — `5c2c149e5f24d85842315ee63ce4bd36f1e8de94` — **new live branch added to the Coding Review register on 2026-12-09; exact-current-head code review, inherited findings, CI and ancestry disposition pending.**
 - `design/runtime-security-decision-freshness-v1` — `76a4e512fb489b2e53abbe49ee6fb7fd3a985e00` — **new live branch added to the Coding Review register on 2026-12-09; exact-current-head code review, inherited findings, CI and ancestry disposition pending.**
 - `design/rust-handle-relative-write-commit-v1` — `2fa53fb7e11c0178262c806368882dbdc30a201b` — **new live branch added to the Coding Review register on 2026-12-09; exact-current-head code review, inherited findings, CI and ancestry disposition pending.**
@@ -16003,3 +16003,35 @@ No PRs were merged or closed; no branches were deleted, rebased, retargeted or f
 - The review-note update on `reconcile/linux-no-xdev-exact-read-privileged-mounts` created documentation-only commit `6067c302bc1f59691d9a3dd091825e1acf9ec6a2`; this is now PR #207's live docs-inclusive head. Rust source and workflow files were not changed by this documentation commit.
 - Exact-head Rust Core Tests run `49483349303` and Contract Validation run `49483349241` were associated with the immediately preceding code head `35673c23a6757cd87e4c0a871dd453fec294296c`. They validate the unchanged Rust source/workflow tree, but are not represented as a workflow run on the new docs-inclusive SHA.
 - Re-fetched the tracker and security review document after writes; both new review entries are present. PR #207 remains open/draft/mergeable=true; no merge or branch cleanup.
+
+
+## Continuation execution — Git tree ancestry audit and next coding-review branch — 2026-12-15
+
+### Canonical tracker and branch census
+- Re-fetched this tracker before work from `docs/project-progress-tracker`; starting tracker commit was `50aac6fd7fde65ee39a539830aca708781deab49`.
+- Refreshed GitHub REST branch pages to exhaustion: **209 live branch refs / 209 unique names** (100 + 100 + 9), no duplicates. Compared every live branch name against the canonical tracker text: **0 live branch names missing**. This is inventory/register coverage, not review completion.
+- Updated the existing Coding Review row for `ci/harden-rust-core-tests-workflow` in place; no duplicate row added.
+- **All branches reviewed: NO.** Current-SHA code review, inherited finding disposition, exact-head CI, ancestry and independent review remain incomplete for many live branches.
+
+### PR #62/#63/#64/#205/#206/#207 Git object audit
+- Refreshed live metadata and exact heads. Retrieved ordered compare commit lists, head parent links, and complete recursive Git trees (179 entries per tree; none truncated). Path-level tree comparisons and exact source blob relationships are recorded in `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` on PR #207.
+- Confirmed the historical #62→#63→#64 stack is not linear at current heads: #62→#63 diverges 12/46 from merge base `03a315d...`; #63→#64 diverges 25/8 from merge base `31f7bc9...`. #64 retains #63's NO_XDEV Linux adapter blob and adds Windows x64 ABI source; the later #62 exact-read helper is absent from #64's Linux adapter.
+- #205 is based on stale #64 ancestor `593733c...` and diverges 4/2 from current #64. #206 and #207 are independent clean descendants of current #64 head, with 5 and 6 commits respectively; they are siblings and diverge 6/5 from each other.
+- #205 and #206 have identical Linux adapter source blobs and differ only in documentation tree entries. #207 preserves the #64 Windows source tree and adds the exact-read helper plus mandatory privileged bind-mount/distinct-filesystem test coverage and workflow. #207 is the most complete candidate among these six, but no synthetic merge tree or local merge rehearsal was produced; no integration acceptance is claimed.
+- Review lists: #62 has one author-associated COMMENTED review; #63/#64/#205/#206/#207 have no formal review submissions. Inline threads are zero for all six. Independent Linux/Windows native security approval remains outstanding.
+- All six PRs remain open/draft. No merge, close, rebase, retarget, force update or branch deletion was performed.
+
+### Next coding review — PR #199 / `ci/harden-rust-core-tests-workflow`
+- Current branch head `f4fb1a19e9201c0cdf5659172d9c6c3e9d40aaf9`; source/workflow correction commit `bc2085ec0ad67a16db64a11eceeb8382a1f14065`.
+- Reviewed the four-commit delta since prior review SHA `5c5233bcaa6d253c25558fb6471a59df9840841e`. Trigger parity now includes Cargo manifests/lockfiles, rust-toolchain files and .cargo configuration in both Rust Core Tests pull_request and main-push filters, plus Windows native C-probe push coverage and duplicate path cleanup in the artifact workflow.
+- No new direct workflow correctness defect found. Exact-head Rust Core Tests #48949697600 and Authority Native Artifact Builds #48949697588 both ended cancelled on the docs-inclusive current head; CI is **not green/verified** for the current head. Prior green runs on `50a2c0e6...` do not validate the later workflow correction.
+- PR #199 remains open/draft/non-mergeable; formal reviews are author-associated comments only, with no inline threads or independent approval. Source/workflow review is scoped complete; CI and independent security acceptance remain pending.
+
+### Next execution order
+1. Obtain independent Linux/Windows native security review and confirm the final selected filesystem tree; preserve #207's privileged mount coverage and #64's Windows ABI tree.
+2. Obtain fresh exact-head Rust Core Tests and Contract Validation for the chosen source/workflow tree; inspect privileged Linux fixture execution and cleanup logs.
+3. Perform a local Git checkout/merge rehearsal to validate the selected integration tree and preserve all unique commits before any integration action.
+4. Continue the Coding Review register with the next pending live branch head; maintain **All branches reviewed: NO** until all 209 refs have evidence-backed current-head dispositions.
+5. Keep all six filesystem PRs and PR #199 open/draft pending independent review, exact-head CI and final tree acceptance. Defer branch cleanup and mainline consolidation.
+
+No PRs were merged/closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approvals or command execution were enabled.
