@@ -12179,3 +12179,43 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 - No PR merged or closed; no branch deleted, rebased, retargeted or force-updated; no privileged capability enabled. Preserve the final secondary all-PR/all-branch audit until implementation orders 0–9 are complete.
 
 **Disposition:** PR #106's outer framing gap is source-remediated and covered by synthetic fixtures. CI is still in progress on the code/test head and absent on the docs-inclusive head; ancestry and independent review remain pending. **All branches reviewed: NO.**
+
+
+## Execution update — 2026-12-15: PR #207 exact-head Linux reconciliation review and live branch census
+
+### Current repository census
+- Refreshed GitHub REST branch pagination to exhaustion: page 1 = 100, page 2 = 100, page 3 = 9; **209 live branch names, 209 unique** at this snapshot.
+- Refreshed open pull requests: page 1 = 100, page 2 = 85; **185 open PRs** at this snapshot. This count includes PRs whose branch-level source review, exact-head CI, and merge disposition are incomplete; it is not a reviewed count.
+- The current Coding Review register's latest complete census already records 209 names, so no new missing names were detected in this count-only refresh. A complete row-by-row exact-SHA status reconciliation has not been performed in this entry.
+- **All branches reviewed: NO.** Inventory completeness is not code-review completeness. Branches must be reviewed against their current exact head, unique diff, parent/ancestry and resolved tree, PR comments/review threads, exact-head CI and explicit disposition. Any moved head returns to pending.
+
+### PR #207 — exact-head bounded-read / privileged mount acceptance review
+- Current branch: `reconcile/linux-no-xdev-exact-read-privileged-mounts`; head `96269fe308bd5cd0bdd171315ec1763ddfa3e3b3`; base branch `security/windows-ffi-x64-abi`, base SHA `5f7e559d7763e7c058d4c034b858ebec090e0355`. Open/draft; GitHub reports mergeable against its declared base.
+- Reviewed current full patch: Linux bounded exact-read helper, deterministic short/exact/over-limit reader tests, privileged bind-mount and distinct-filesystem tmpfs fixtures, mandatory privileged Linux workflow step, and native filesystem review documentation.
+- The helper limits allocation/read to effective cap plus one byte, rejects >limit output, and fails closed unless byte count equals the initially observed length on the already-open file handle. Production caller still uses the descriptor acquired through the no-follow/no-magiclink/beneath/no-xdev openat2 path.
+- Descendant traversal retains `BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV`; root admission intentionally does not apply NO_XDEV so an explicitly selected workspace root may itself be a mount.
+- Required privileged fixture step ran on Ubuntu with `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS=1` and succeeded. Job step list confirms the step executed and completed successfully; ordinary EPERM/EACCES developer-mode skips cannot satisfy this CI gate.
+- Exact-head workflows on `96269fe...`: Rust Core Tests run **49530886393 SUCCESS** (Ubuntu, Windows and macOS jobs all SUCCESS; Ubuntu privileged mount step SUCCESS) and Contract Validation run **49530886376 SUCCESS**.
+- No actionable defect was found in the bounded-read / mount-boundary delta in this scoped review. The pre/post metadata check remains best-effort mutation detection, not an atomic snapshot guarantee.
+- Formal independent review remains absent: PR #207 has no submitted review records or inline review threads in the retrieved review APIs. Keep PR #207 draft/open pending independent Linux/Windows native review and final stack reconciliation.
+
+### Linux branch ancestry and resolved-tree caveat
+- Live REST compare shows #207 is ahead of the early Linux root-handle branch by 92 commits with a common base, but the later integration comparisons are diverged: #205 -> #207 is 9 ahead / 4 behind, and #206 -> #207 is 7 ahead / 5 behind. #64 -> #206 is 30 ahead / 8 behind.
+- REST compare counts/file stats and GitHub mergeable=true do not prove that the ordered #62/#63/#64/#205/#206/#207 stack preserves every unique change or yields the intended resolved tree. A Git-enabled checkout/parent walk, unique-commit inventory and resolved-tree diff remains required before integration; do not merge or rebase blindly.
+- #206 is also open/draft and mergeable against the same base; its current head is `959c9793fb6f50a1c3d62d8955529c838bc8b700`. #205 is open/draft and non-mergeable at the last refreshed metadata. Keep all three candidate branches until the source tree and unique changes are reconciled.
+
+### Other refreshed priority PRs (metadata only; not code-reviewed by this entry)
+- PR #199 current head `72bca7ed00507557e8d1212712c416b764d95d54`, open/draft, GitHub mergeable=false. Earlier PR notes identify workflow path-filter and independent-validator limitations; this entry does not re-review the complete current workflow tree.
+- PR #190 current head `97720103229c9336b58c8be4bd0d99081f81e7bb`, open/draft, mergeable=false.
+- PR #201 current head `913035a3fcfef12f9b78acb1ff7f317c6af8bf1d`, open/draft, mergeable=false.
+- PR #202 current head `971b1cd0224ccb5608133f83a9fdf358b7041058`, open/draft, mergeable=false.
+- PR #204 current head `2049e8040d009d574b67bf5723c532aae01eb804`, open/draft, mergeable=true. Prior review records contain pending final exact-head matrix, adapter provenance, legacy v1 expiry/revocation, independent review and ancestry conditions; this entry does not mark those gates closed.
+
+### Next execution order
+1. Perform Git-enabled ordered-parent / unique-commit / resolved-tree reconciliation across Linux branches #62/#63/#64/#205/#206/#207. The REST compare output shows divergence and cannot substitute for that work.
+2. Obtain independent Linux/Windows native review of the final resolved tree; preserve the privileged bind-mount and distinct-filesystem tmpfs fixtures as required CI.
+3. Continue the coding-review queue on the next current-head security change only after refreshing its diff and exact-head workflow results; metadata-only PRs above are not marked reviewed.
+4. Reconcile the active Coding Review register against all **209** branch names and current SHAs; mark each branch's review status independently.
+5. Keep the final secondary all-PR/all-branch audit after implementation orders 0–9; close superseded PRs or delete branches only after their unique changes have an explicit integrated/superseded/rejected/retained disposition.
+
+**Disposition:** PR #207 scoped current-head source review and exact-head CI are green, including both privileged Linux mount fixtures. Independent native review and Git-enabled stack reconciliation remain pending. **All branches reviewed: NO.** No PR merged/closed; no branch deleted, rebased, retargeted or force-updated; no privileged workspace write/patch/command capability enabled.
