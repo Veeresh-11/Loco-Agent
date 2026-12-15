@@ -16041,3 +16041,33 @@ No PRs were merged/closed; no branches were deleted, rebased, retargeted or forc
 - The Git ancestry evidence update on `reconcile/linux-no-xdev-exact-read-privileged-mounts` created docs-only commit `96269fe308bd5cd0bdd171315ec1763ddfa3e3b3`; this is now PR #207's live head. Its Rust adapter and workflow blobs are unchanged from the reviewed/validated source tree. The previously recorded successful CI still applies only to code head `35673c23...`, not this new documentation-inclusive SHA.
 - The PR #199 workflow review note created docs-only commit `72bca7ed00507557e8d1212712c416b764d95d54`; this is now the branch's live head. Workflow source remains at code head `bc2085ec...`. Both Actions runs at immediately preceding docs head `f4fb1a19...` were cancelled; no green exact-head run is available for either `f4fb1a19...` or `72bca7ed...`.
 - Re-fetched the tracker, native filesystem review document and PR #199 roadmap after the updates; all appended audit/review sections and the refreshed coding-review row are present. No PR was merged or closed.
+
+
+## Continuation execution — PR #107 current-head refresh, coding-review register and live branch census — 2026-12-15
+
+### Canonical tracker and repository inventory
+- Re-fetched the canonical tracker from `docs/project-progress-tracker` before work; starting tracker blob: `3f7e1d40e2f2b6cb95e9f2d22c0165f35eabb306`. The file contains the existing Coding Review inventory and the PR #107 current-head review row. No duplicate row was created.
+- Re-paginated branch search: **200 live branch records currently returned across the first two pages** (100 + 100). The second page returned cursor `MjAw`, so this connector response does not establish pagination exhaustion or a final total. The tracker's previous 209-branch exhaustive snapshot remains the last complete census; record the live count as at least 200, with final completeness pending a supported terminal-page/listing check.
+- **All branches reviewed: NO.** Branch inventory coverage is not code review. Exact current-head source review, inherited finding disposition, applicable exact-head CI, ancestry/resolved-tree analysis and independent review remain outstanding for branches in the register.
+
+### PR #107 — exact live state and source review
+- Re-fetched PR #107: `test/macos-bulk-record-parser-hardening-v2`, live head `4ac98051d5c882010aaa492c2b75d0150506c65d`, base branch `test/macos-firmlink-extended-bulk-evidence` at declared base SHA `8c4a2d0bced52c76fa528a3aab2ecc13328a3cde`; open/draft, GitHub mergeable=false. Changed files: Rust macOS adapter, macOS native C probe, C synthetic harness, Rust Core Tests workflow and firmlink evidence document.
+- Re-reviewed the live source blobs: Rust adapter `9a8cc4d3bcde2bafca6077b5e2b7fab4f23c18eb`; C probe `098d29440832896a3f41e7189b87a71a09b003c2`; C harness `7550bfc30a352b5480a413823c02057f83f1c7f2`; workflow `982db690ae2c9909668a97e0691bd5dc418fa239`.
+- Rust parser review confirms bounded record length, returned-attribute requirements, conditional `ATTR_CMN_ERROR`, checked signed offsets, aligned attrreferences/payloads, reserved fixed fields, disjoint name/path ranges, NUL/path validation and batch framing (including unpadded final-record handling). No new direct out-of-bounds/offset issue was confirmed in this scoped review.
+- C diagnostic review confirms 8-byte record-start/non-final-record framing checks, returned-bitmap-aware flags parsing (present/omitted/malformed), and descriptor-based `fgetattrlist` continuation after path syscall errors or omitted flags while stopping on malformed successful data. The synthetic harness invokes the production descriptor-query callback with an actual opened directory descriptor and stubbed `fgetattrlist`, and tests present/omitted/truncated fields and framing boundaries. No new direct diagnostic decoding defect was confirmed.
+- This remains a diagnostic/parser correctness review, not authorization acceptance. Raw flags, `SF_NOUNLINK`, or no-firmlink path strings are not an `SF_FIRMLINK` authorization signal. Issue #74 and independent macOS-native security review remain blockers.
+
+### Exact-head CI, review and ancestry status
+- Exact-head pull-request workflow lookup for `4ac98051d5c882010aaa492c2b75d0150506c65d` returned **zero workflow runs**. Exact-head CI is **UNVERIFIED**; historical runs on earlier heads do not validate this commit. Strict macOS clang probe/harness execution and Rust Core Tests must run on the exact current head.
+- Formal PR review submissions: 0; inline review threads: 0; requested reviewers: none. No independent macOS-native review is recorded.
+- Compare current #106 base branch with #107: **45 ahead / 12 behind**, diverged at merge base `c3f35dae2c628ff795869f7c62f26fb38913de2f`. The declared #107 base SHA is stale. This summary is not proof of ordered-parent history or the final resolved tree. Obtain a Git-enabled checkout to inspect parent order, unique commits and resolved tree before integration.
+- PR #107 remains open/draft/non-mergeable. Do not merge, close, rebase, retarget, force-update or delete the branch based on this review.
+
+### Next execution queue
+1. Trigger/obtain exact-head Contract Validation and Rust Core Tests on #107 head `4ac98051...`; inspect macOS logs for strict clang compile and execution of both C probes, parser tests and APFS fixture setup/test/teardown.
+2. Reconcile #106 → #107 → downstream #175/#176 with a Git-enabled worktree: ordered parents, unique commit IDs and final resolved-tree inspection. Preserve all unique work; do not rely only on ahead/behind counts.
+3. Obtain independent macOS-native security review and resolve issue #74 authoritatively, or keep affected workspace snapshot capability unsupported/fail-closed.
+4. Continue the existing Coding Review register with the next pending branch after refreshing an exhaustive branch inventory. Keep **All branches reviewed: NO** until every live branch has an evidence-backed current-head disposition.
+5. Defer PR closure, branch deletion and final-main consolidation until implementation orders and independent security/release gates are complete.
+
+No PRs were merged or closed; no branches were deleted or rewritten. No production authority, workspace writes, patch application, authenticated approvals or command execution were enabled.
