@@ -71,26 +71,6 @@ static void test_descriptor_probe_continuation(void) {
     puts("PASS descriptor query continuation policy");
 }
 
-static int fake_fgetattrlist(int fd, struct attrlist *attrs, void *buffer,
-                              size_t capacity, unsigned long options) {
-    (void)fd;
-    (void)attrs;
-    (void)options;
-    static int calls = 0;
-    calls++;
-    if (capacity < sizeof(uint32_t) + sizeof(attribute_set_t) + sizeof(uint32_t)) {
-        return -1;
-    }
-    uint32_t length = (uint32_t)(sizeof(uint32_t) + sizeof(attribute_set_t) + sizeof(uint32_t));
-    attribute_set_t returned = {0};
-    returned.commonattr = ATTR_CMN_FLAGS;
-    uint32_t flags = 0x00100000u;
-    memcpy(buffer, &length, sizeof(length));
-    memcpy((unsigned char *)buffer + sizeof(length), &returned, sizeof(returned));
-    memcpy((unsigned char *)buffer + sizeof(length) + sizeof(returned), &flags, sizeof(flags));
-    return calls > 0 ? 0 : -1;
-}
-
 static int fake_fgetattrlist_calls = 0;
 static int counted_fake_fgetattrlist(int fd, struct attrlist *attrs, void *buffer,
                                      size_t capacity, unsigned long options) {
