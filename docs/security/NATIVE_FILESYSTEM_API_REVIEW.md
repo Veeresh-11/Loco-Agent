@@ -368,3 +368,26 @@ Both PRs remain open/draft/non-mergeable. This is a scoped source review, not in
 - Keep PR #62/#63/#64/#205 open/draft until the candidate and complete stack are independently reviewed. No branch cleanup, merge or history rewrite is authorized by this candidate.
 
 **Disposition:** candidate source now combines exact-read coverage with the strict descendant NO_XDEV policy and adds mandatory privileged bind/tmpfs checks. It is not accepted until exact-head CI and privileged fixture logs are green, followed by Git-enabled resolved-tree and independent native review.
+
+
+## PR #207 current-head review — Linux exact reads and required mount-boundary fixtures — 2026-12-15
+
+Reviewed PR #207 exact head `cb370d39650c0bd210543626e407efd9bc62003b` (base #64 head `5f7e559d7763e7c058d4c034b858ebec090e0355`).
+
+### Source and test review
+- `read_bounded_exact<R: Read>` first rejects expected length above the effective limit, reserves only the expected length, reads at most limit+1, rejects output above limit and rejects any final byte count different from the initially observed opened-handle length. The production caller passes the already-open `File` descriptor obtained from `openat2`, not a reopened path.
+- Deterministic Cursor tests cover early EOF, exact EOF and over-limit data. The existing `captured_length_matches` unit test remains in place.
+- Descendant resolution preserves `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV`. The workspace root itself is still acquired without `NO_XDEV`, allowing the selected root to reside on a mount while rejecting descendant mount crossings.
+- The bind-mount test retains ordinary developer-mode EPERM/EACCES skip behavior but panics when `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS` is set. The added tmpfs test mounts a distinct filesystem below the workspace, writes a sentinel, verifies capture fails closed and uses a Drop guard that asserts unmount succeeds.
+- No direct defect was found in the reviewed bounded-read or mount-boundary delta. Metadata before/after checks remain best-effort mutation detection, not an atomic snapshot guarantee.
+
+### Exact-head validation
+- Rust Core Tests run `49481570733` succeeded on exact head `cb370d3...`: Ubuntu, macOS and Windows matrix jobs all passed. The Ubuntu privileged mount-boundary step also passed. Its conditional step was skipped on macOS/Windows as designed.
+- Contract Validation run `49481570814` succeeded on the same exact head, including schema/examples, TypeScript digest vectors and Rust core tests.
+- Formal PR review submissions: 0; inline review threads: 0. CI success is not independent security approval.
+
+### Ancestry and disposition
+- Compare #206 -> #207 is diverged 4 ahead / 5 behind at `5f7e559...`; compare #205 -> #207 is diverged 6 ahead / 4 behind at `593733c...`. The candidate is based on #64 and has mergeable=true against that declared base, but those facts do not prove all unique #205/#206 commits are preserved in a resolved integration tree.
+- Require Git-enabled ordered-parent, unique-commit and complete resolved-tree audit across #62/#63/#64/#205/#206/#207. Keep all these PRs draft/open until that audit and independent Linux/Windows native security review are complete.
+
+**Disposition:** scoped current-head source review complete; exact-head Rust Core Tests and Contract Validation passed, including the required privileged Linux bind/tmpfs test step. Integration acceptance remains pending Git-enabled ancestry/resolved-tree review and independent security review.
