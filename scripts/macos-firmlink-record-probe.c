@@ -459,6 +459,13 @@ static int probe_bulk_symlink_vs_directory(void) {
                 continue;
             }
             attrreference_t name_ref;
+            if (offset > record_len || sizeof(name_ref) > record_len - offset) {
+                close(dirfd);
+                unlink(alias);
+                rmdir(ordinary);
+                rmdir(root);
+                return 1;
+            }
             memcpy(&name_ref, record + offset, sizeof(name_ref));
             size_t name_start = 0;
             size_t fixed_fields_end = offset + sizeof(name_ref) +
