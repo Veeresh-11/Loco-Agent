@@ -245,3 +245,5 @@ jobs:
           fi
           rm -f "$image"
           exit 0
+
+# Exact-head validation refresh after the 2026-12-15 parser review.
