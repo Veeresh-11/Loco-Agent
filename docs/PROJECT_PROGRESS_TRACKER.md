@@ -15549,3 +15549,27 @@ No PRs were merged/closed; no branches were deleted, rebased or retargeted; no p
 - Against live PR #40 head 6413aa0fdac384d5a921947d3d6979cf4f6e7926, PR #42 is 5 ahead / 5 behind, diverged at 450f2968af7294a8d8f2e8a92cd2779aede630db.
 - PR #43 head 2c078e4947a57b96b94d66a813cedef92518e32a compared with the latest PR #42 head aa677448f6230be2819d7a2578079b619667c143 is 20 ahead / 2 behind, diverged at 461fde34878570099e4d1016b59ae29b50475c24. PR #43 is therefore based on an older #42 source head and does not contain the two later #42 documentation commits.
 - These compare endpoints establish ancestry divergence and changed-file summaries, but do not provide a complete local Git checkout or independently verified resolved tree. The ordered-parent/resolved-tree audit remains unexecuted and is a hard blocker; do not rebase, merge or close any PR based on these comparisons alone.
+
+
+## Continuation execution — PR #206 exact-read/no-xdev review and branch census refresh — 2026-12-15
+
+### PR #206 — current-head source review and validation
+- Re-fetched PR #206 at docs-inclusive head `81562e9daacfd349280fab2cd754df960a9840ae`, based on PR #64 head `5f7e559d7763e7c058d4c034b858ebec090e0355`; remains open/draft and GitHub reports mergeable=true.
+- Reviewed the complete source diff in `core/loco-core/src/linux_snapshot_adapter.rs`: `read_bounded_exact<R: Read>` rejects an initial opened-handle length above the effective cap before allocation, reads at most cap+1, rejects over-limit data, and fails closed unless captured length equals the initial metadata length. Capture now uses this helper.
+- Deterministic regression covers short EOF, exact-length bytes and over-limit data. The actual `openat2` capture call retains `RESOLVE_NO_XDEV`, `RESOLVE_BENEATH`, `RESOLVE_NO_SYMLINKS` and `RESOLVE_NO_MAGICLINKS`. No existing Linux no-xdev or symlink/hard-link checks were removed in the reviewed patch. No new direct defect was confirmed in this narrow source delta.
+- Exact-head Contract Validation run **49370385905: SUCCESS**. Exact-head Rust Core Tests run **49370386092: SUCCESS**, with all three configured jobs successful: Ubuntu, Windows and macOS. The Ubuntu job ran the Linux adapter regression; Windows/macOS jobs validate cross-platform compilation/test compatibility, not Linux kernel mount semantics.
+- Formal review submissions: 0; inline review threads: 0. This is an author-side scoped review, not independent Linux/Windows security approval.
+- PR #206 is a candidate port, not a full #62/#63/#64 stack reconciliation. GitHub compare/mergeability and source patch review do not prove ordered parent history or the resolved combined tree. Privileged Linux bind-mount and distinct-filesystem tests, independent native review, and a Git-enabled unique-commit/resolved-tree audit remain outstanding. Keep #206 open/draft; do not merge or rewrite source branches.
+
+### Repository branch inventory / Coding Review register
+- Refreshed every page of the GitHub branch listing: **208 live branch records / 208 unique names** (100 + 100 + 8), terminal cursor reached, no duplicate names.
+- The tracker’s prior Coding Review register had 208 unique branch-name rows in the latest complete name-level census; this pass did not complete a normalized exact-SHA comparison for every row. PR #206's existing branch row is retained; no duplicate row is added. A name census is not a complete code review.
+- **All branches reviewed: NO.** Many branches still lack current-head source review, inherited-finding disposition, applicable exact-head CI, PR/no-PR disposition, ancestry/resolved-tree proof, and independent security/platform review.
+
+### Next execution
+1. Continue the tracker-ordered snapshot mutation-detection stack at PR #41/#42/#43 only after re-fetching their exact live heads and parent refs; preserve the separately recorded review-document commits and do not infer inheritance from compare counts.
+2. Complete a Git-enabled ordered-parent, unique-commit and resolved-tree audit across PRs #62/#63/#64/#206 before integration; no rebase, merge, retarget or force update based only on GitHub mergeability/ahead-behind counts.
+3. Continue exact-head coding review from the existing register and keep **All branches reviewed: NO** until all live heads have evidence-backed dispositions.
+4. Keep #206 and the dependent native stack draft/open pending independent review and remaining native acceptance tests. Defer secondary audit, cleanup and main consolidation until implementation/security gates are complete.
+
+No PRs were merged or closed; no branches were deleted, rebased or retargeted; no production authority, workspace write, patch, approval or command capability was enabled.
