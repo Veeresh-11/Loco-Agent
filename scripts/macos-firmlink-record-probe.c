@@ -227,9 +227,13 @@ static int probe_bulk_entry_identity(void) {
             }
             memcpy(&name_ref, record + offset, sizeof(name_ref));
             size_t name_start = 0;
-            if (!attrref_payload_bounds(offset, &name_ref, record_len,
-                                        NAME_MAX + 1, &name_start)) {
-                printf("bulk_identity invalid_name_ref\n");
+            size_t fixed_fields_end = offset + sizeof(name_ref) +
+                                      sizeof(fsid_t) + sizeof(uint32_t) +
+                                      sizeof(uint64_t) + sizeof(uint64_t);
+            if (fixed_fields_end > record_len ||
+                !attrref_payload_bounds(offset, &name_ref, record_len,
+                                        NAME_MAX + 1, fixed_fields_end, &name_start)) {
+                printf("bulk_identity invalid_or_overlapping_name_ref\n");
                 close(rootfd);
                 return 1;
             }
@@ -401,8 +405,12 @@ static int probe_bulk_symlink_vs_directory(void) {
             attrreference_t name_ref;
             memcpy(&name_ref, record + offset, sizeof(name_ref));
             size_t name_start = 0;
-            if (!attrref_payload_bounds(offset, &name_ref, record_len,
-                                        NAME_MAX + 1, &name_start)) {
+            size_t fixed_fields_end = offset + sizeof(name_ref) +
+                                      sizeof(uint32_t) + sizeof(attrreference_t);
+            if (!(returned.commonattr & ATTR_CMN_FLAGS) ||
+                fixed_fields_end > record_len ||
+                !attrref_payload_bounds(offset, &name_ref, record_len,
+                                        NAME_MAX + 1, fixed_fields_end, &name_start)) {
                 close(dirfd);
                 unlink(alias);
                 rmdir(ordinary);
@@ -424,7 +432,9 @@ static int probe_bulk_symlink_vs_directory(void) {
             memcpy(&path_ref, record + offset, sizeof(path_ref));
             size_t path_start = 0;
             if (!attrref_payload_bounds(offset, &path_ref, record_len,
-                                        PATH_MAX, &path_start) ||
+                                        PATH_MAX, fixed_fields_end, &path_start) ||
+                !payload_ranges_disjoint(name_start, name_ref.attr_length,
+                                         path_start, path_ref.attr_length) ||
                 record[path_start + path_ref.attr_length - 1] != '\\0') {
                 close(dirfd);
                 unlink(alias);
@@ -518,9 +528,13 @@ static int probe_bulk_extended_nofirmlink_paths(void) {
             }
             memcpy(&name_ref, record + offset, sizeof(name_ref));
             size_t name_start = 0;
-            if (!attrref_payload_bounds(offset, &name_ref, record_len,
-                                        NAME_MAX + 1, &name_start)) {
-                printf("bulk_extended invalid_name_ref\n");
+            size_t fixed_fields_end = offset + sizeof(name_ref) +
+                                      sizeof(uint32_t) + sizeof(attrreference_t);
+            if (!(returned.commonattr & ATTR_CMN_FLAGS) ||
+                fixed_fields_end > record_len ||
+                !attrref_payload_bounds(offset, &name_ref, record_len,
+                                        NAME_MAX + 1, fixed_fields_end, &name_start)) {
+                printf("bulk_extended invalid_or_overlapping_name_ref\n");
                 close(dirfd);
                 return 1;
             }
@@ -551,7 +565,9 @@ static int probe_bulk_extended_nofirmlink_paths(void) {
             memcpy(&path_ref, record + offset, sizeof(path_ref));
             size_t path_start = 0;
             if (!attrref_payload_bounds(offset, &path_ref, record_len,
-                                        PATH_MAX, &path_start) ||
+                                        PATH_MAX, fixed_fields_end, &path_start) ||
+                !payload_ranges_disjoint(name_start, name_ref.attr_length,
+                                         path_start, path_ref.attr_length) ||
                 record[path_start + path_ref.attr_length - 1] != '\\0') {
                 printf("bulk_extended invalid_path_ref name=%s\n", name);
                 close(dirfd);
@@ -640,8 +656,10 @@ static int probe_extended_nofirmlink_path_at(int rootfd, const char *path, const
     attrreference_t path_ref;
     memcpy(&path_ref, buffer + offset, sizeof(path_ref));
     size_t path_start = 0;
-    if (!attrref_payload_bounds(offset, &path_ref, record_len,
-                                PATH_MAX, &path_start) ||
+    size_t fixed_fields_end = offset + sizeof(path_ref);
+    if (fixed_fields_end > record_len ||
+        !attrref_payload_bounds(offset, &path_ref, record_len,
+                                PATH_MAX, fixed_fields_end, &path_start) ||
         buffer[path_start + path_ref.attr_length - 1] != '\\0') {
         printf("extended_nofirmlink path=%s invalid_path_ref\n", path);
         return 1;
@@ -719,9 +737,11 @@ static int probe_getdirentriesattr_firmlink_flags(void) {
             attrreference_t name_ref;
             memcpy(&name_ref, record + offset, sizeof(name_ref));
             size_t name_start = 0;
-            if (!attrref_payload_bounds(offset, &name_ref, record_len,
-                                        NAME_MAX + 1, &name_start)) {
-                printf("getdirentriesattr invalid_name_ref\n");
+            size_t fixed_fields_end = offset + sizeof(name_ref) + sizeof(uint32_t);
+            if (fixed_fields_end > record_len ||
+                !attrref_payload_bounds(offset, &name_ref, record_len,
+                                        NAME_MAX + 1, fixed_fields_end, &name_start)) {
+                printf("getdirentriesattr invalid_or_overlapping_name_ref\n");
                 close(dirfd);
                 return 1;
             }
@@ -954,26 +974,46 @@ struct rename_race_context {
     char left[MAXPATHLEN];
     char right[MAXPATHLEN];
     int iterations;
+    pthread_mutex_t mutex;
+    pthread_cond_t condition;
+    int writer_started;
+    int reader_started;
+    int writer_active;
+    int overlap_observations;
     int writer_error;
     int writer_errno;
 };
 
 static void *rename_race_writer(void *opaque) {
     struct rename_race_context *context = opaque;
+    pthread_mutex_lock(&context->mutex);
+    context->writer_started = 1;
+    context->writer_active = 1;
+    pthread_cond_broadcast(&context->condition);
+    while (!context->reader_started) {
+        pthread_cond_wait(&context->condition, &context->mutex);
+    }
+    pthread_mutex_unlock(&context->mutex);
+
     for (int i = 0; i < context->iterations; ++i) {
         if (rename(context->left, context->right) != 0) {
             context->writer_error = 1;
             context->writer_errno = errno;
-            return NULL;
+            break;
         }
         sched_yield();
         if (rename(context->right, context->left) != 0) {
             context->writer_error = 1;
             context->writer_errno = errno;
-            return NULL;
+            break;
         }
         sched_yield();
     }
+
+    pthread_mutex_lock(&context->mutex);
+    context->writer_active = 0;
+    pthread_cond_broadcast(&context->condition);
+    pthread_mutex_unlock(&context->mutex);
     return NULL;
 }
 
@@ -1025,21 +1065,45 @@ static int probe_concurrent_rename_paths(void) {
         return 1;
     }
 
-    pthread_t writer;
-    int thread_error = pthread_create(&writer, NULL, rename_race_writer, &context);
-    if (thread_error != 0) {
-        printf("rename_race pthread_create_error=%d\n", thread_error);
+    if (pthread_mutex_init(&context.mutex, NULL) != 0 ||
+        pthread_cond_init(&context.condition, NULL) != 0) {
+        printf("rename_race synchronization_init_error\n");
         close(fd);
         rmdir(context.left);
         rmdir(root);
         return 1;
     }
 
+    pthread_t writer;
+    int thread_error = pthread_create(&writer, NULL, rename_race_writer, &context);
+    if (thread_error != 0) {
+        printf("rename_race pthread_create_error=%d\n", thread_error);
+        pthread_cond_destroy(&context.condition);
+        pthread_mutex_destroy(&context.mutex);
+        close(fd);
+        rmdir(context.left);
+        rmdir(root);
+        return 1;
+    }
+
+    pthread_mutex_lock(&context.mutex);
+    while (!context.writer_started) {
+        pthread_cond_wait(&context.condition, &context.mutex);
+    }
+    context.reader_started = 1;
+    pthread_cond_broadcast(&context.condition);
+    pthread_mutex_unlock(&context.mutex);
+
     int path_errors = 0;
     int unexpected_paths = 0;
     char visible_path[MAXPATHLEN];
     char nofirmlink_path[MAXPATHLEN];
     for (int i = 0; i < context.iterations * 2; ++i) {
+        pthread_mutex_lock(&context.mutex);
+        int writer_active = context.writer_active;
+        pthread_mutex_unlock(&context.mutex);
+        if (writer_active) context.overlap_observations++;
+
         if (capture_descriptor_paths(fd, NULL, visible_path, nofirmlink_path) != 0) {
             ++path_errors;
         } else if (!is_exact_rename_path(visible_path, context.left, context.right) ||
@@ -1050,16 +1114,18 @@ static int probe_concurrent_rename_paths(void) {
     }
 
     int join_error = pthread_join(writer, NULL);
+    pthread_cond_destroy(&context.condition);
+    pthread_mutex_destroy(&context.mutex);
     struct stat after;
     int fstat_error = fstat(fd, &after);
     int identity_same = fstat_error == 0 &&
                         before.st_dev == after.st_dev &&
                         before.st_ino == after.st_ino;
     printf("rename_race iterations=%d path_errors=%d unexpected_paths=%d "
-           "writer_error=%d writer_errno=%d join_error=%d identity_same=%s\n",
+           "overlap_observations=%d writer_error=%d writer_errno=%d join_error=%d identity_same=%s\n",
            context.iterations * 2, path_errors, unexpected_paths,
-           context.writer_error, context.writer_errno, join_error,
-           identity_same ? "yes" : "no");
+           context.overlap_observations, context.writer_error,
+           context.writer_errno, join_error, identity_same ? "yes" : "no");
 
     close(fd);
     int cleanup_error = 0;
@@ -1068,6 +1134,7 @@ static int probe_concurrent_rename_paths(void) {
     if (rmdir(root) != 0 && cleanup_error == 0) cleanup_error = errno;
 
     return path_errors == 0 && unexpected_paths == 0 &&
+           context.overlap_observations > 0 &&
            context.writer_error == 0 && join_error == 0 &&
            identity_same && cleanup_error == 0 ? 0 : 1;
 }
