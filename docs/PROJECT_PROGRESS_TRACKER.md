@@ -15698,3 +15698,28 @@ No PRs were merged or closed; no branches were deleted, rebased or retargeted; n
 4. Keep **All branches reviewed: NO** until every current live branch has evidence-backed disposition; do not merge/close/delete the stack before the later secondary audit.
 
 No PRs were merged or closed; no branches were deleted, rebased or retargeted; no privileged workspace or execution capability was enabled.
+
+
+## Continuation execution — PR #207 Linux exact-read / privileged mount review — 2026-12-15
+
+### PR #207 — `reconcile/linux-no-xdev-exact-read-privileged-mounts`
+- Re-fetched exact live PR head `cb370d39650c0bd210543626e407efd9bc62003b`, base `security/windows-ffi-x64-abi` at `5f7e559d7763e7c058d4c034b858ebec090e0355`. PR #207 remains open/draft; GitHub reports mergeable=true. It changes `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/linux_snapshot_adapter.rs`, and `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`.
+- Source review: `read_bounded_exact` rejects expected length above effective cap, reads no more than cap+1 from the already-open file handle, rejects over-cap output and requires exact equality with the pre-read handle length. Cursor tests cover early EOF, exact read and over-limit output. The production capture path still uses the descriptor returned by `openat2`; descendant resolution retains `BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV`.
+- Privileged fixture review: the existing bind-mount test now fails rather than skips on EPERM/EACCES when `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS` is set. A separate tmpfs mount test creates a distinct-filesystem descendant, writes its sentinel after mount, asserts capture fails closed, and unmounts through a guard. The guard asserts successful unmount; a cleanup failure therefore fails the test rather than silently leaving the fixture mounted.
+- Workflow review: Linux CI runs `cargo test ... privileged_` as root with `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS=1`. Exact-head Rust Core Tests run `49481570733` and Contract Validation run `49481570814` both completed successfully at `cb370d3...`. Rust job matrix: Ubuntu, macOS and Windows core-test jobs succeeded; Ubuntu's privileged-mount step succeeded; the conditional privileged step was skipped on macOS/Windows as intended. Contract validation schema, TypeScript digest vectors and Rust tests all passed.
+- No direct defect found in the reviewed exact-read or mount-boundary delta. Scope remains Linux adapter/test/CI only; this does not prove other platform boundaries or complete #62/#63/#64 ancestry preservation. Formal review submissions: 0; inline review threads: 0; independent Linux/Windows security review remains absent.
+- Ancestry warning: compare #206 -> #207 is diverged 4 ahead / 5 behind at merge base `5f7e559...`; compare #205 -> #207 is diverged 6 ahead / 4 behind at merge base `593733c...`. GitHub reports #207 mergeable=true against its declared #64 base, but the REST compare results do not establish that all unique commits from #205/#206 are preserved. A Git-enabled ordered-parent/unique-commit/resolved-tree audit is still required before integration/cleanup.
+- Keep #205/#206/#207 and #62/#63/#64 open/draft pending full stack reconciliation and independent review. No merge, rebase, retarget, force update, closure or branch deletion performed.
+
+### Existing Coding Review register update and branch census
+- Added the previously unregistered live branch `reconcile/linux-no-xdev-exact-read-privileged-mounts` with current head `cb370d39650c0bd210543626e407efd9bc62003b`, PR #207, scoped review complete, exact-head Rust/Contract CI passed, ancestry reconciliation partial, independent review pending.
+- Fresh branch pagination: **209 live branch records / 209 unique names** (100 + 100 + 9), zero duplicates. The prior tracker had 208 unique registered names; the new PR #207 branch was the sole missing live name. This update adds it to the existing register, resulting in 209 registered unique names and 0 missing / 0 stale names by name. This is not 209 completed code reviews or a full current-SHA reconciliation.
+- **All branches reviewed: NO.** The 209-name inventory is now reconciled, but many current branch heads still lack dated source review, inherited-finding disposition, exact-head CI, ancestry/resolved-tree proof and/or independent platform/security review.
+
+### Next execution
+1. Obtain a Git-enabled checkout to reconcile #205/#206/#207 with #62/#63/#64 by ordered parents and unique commits; inspect the complete resolved Linux source, workflow and docs tree rather than relying on compare counts.
+2. Preserve exact-head CI evidence for #207 and rerun Rust Core Tests/Contract Validation on any final reconciled head; retain explicit privileged Linux fixture execution as a release gate.
+3. Continue the existing Coding Review register with the next unreviewed current-head branch after refreshing its head and inherited findings. Keep **All branches reviewed: NO** until every branch has evidence-backed disposition.
+4. Defer secondary audit, obsolete PR/branch cleanup and `main` consolidation until implementation, platform CI, resolved-tree and independent security gates are complete.
+
+No PRs were merged or closed; no branches were deleted, rebased or retargeted; no production write, patch, approval or command capability was enabled.
