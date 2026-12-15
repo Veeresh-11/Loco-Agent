@@ -15932,3 +15932,32 @@ No PRs merged/closed; no branches deleted, rebased, retargeted or force-updated;
 - Source blobs are unchanged from the reviewed values: Rust `9a8cc4d3bcde2bafca6077b5e2b7fab4f23c18eb`; C probe `098d29440832896a3f41e7189b87a71a09b003c2`; C harness `7550bfc30a352b5480a413823c02057f83f1c7f2`; workflow `3d4def04b73176593fe191e3ee748119a91146fb`.
 - Source review remains scoped complete; exact-head CI is unverified, formal reviews/threads absent, ancestry diverged (42/11), and issue #74 / independent macOS review remain blockers.
 - All branches reviewed: NO; branch-name inventory remains 209/209.
+
+
+## Continuation execution — PR #53 Windows bounded snapshot adapter review and live branch census — 2026-12-15
+
+### PR #53 — current live head/source review
+- Re-fetched PR #53: open/draft, non-mergeable; head `867ace9da8466cf4f95440970b0d0fe0efd5679c`, base `security/windows-native-root-prototype`. Changed files: `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/windows_root_handle.rs`, `docs/security/WINDOWS_NATIVE_ROOT_PROTOTYPE.md`.
+- Current Rust source blob `8f2036c0ced772d4748ea3ab7869d301dd8364d5`; workflow blob `df2785a8418d7cd76a2091d9d842309339701f4c`.
+- Source review confirms x86_64 compile gate; local size/alignment/offset assertions for handwritten Windows ABI structures; full 128-bit `FILE_ID_INFO` identity with all-zero/all-0xFF sentinel rejection; handle-bound NTFS admission; one-component `NtCreateFile` directory/final-file opens relative to retained handles; `OBJ_DONT_REPARSE` plus post-open reparse checks; function NTSTATUS + IOSB status + `FILE_OPENED` validation; regular-file, hard-link and volume checks; read-only sharing; request/global cap+1 bounded read; exact-length enforcement; before/after file metadata comparison; and shared snapshot digest/payload construction.
+- Workflow statically includes a secondary NTFS VHDX fixture, explicit selected-mounted-root and cross-volume mount-point tests, and a fail-closed teardown classifier with positive/negative fixtures. These controls have not been executed on the current head in Actions.
+- No direct memory-safety or bounds defect was confirmed in this scoped static read. Explicit limitations remain: metadata comparison is best-effort mutation detection, not an atomic workspace snapshot; tested support is limited to x86_64 Windows + NTFS; path-based `GetDriveTypeW` is only an early volume-type precheck, while filesystem admission is queried from the opened handle; and the user-mode `NtCreateFile`/`OBJ_DONT_REPARSE` supported-contract/scope question still needs independent native review.
+- Snapshot identity integration is not authorization-ready: the adapter emits a legacy free-form `file_identity` string, while typed identity/provenance v2 and approval integration are tracked separately in PR #204 and dependent approval work. Do not treat this adapter output as authenticated approval evidence.
+- Exact-head `pull_request` workflow lookup for `867ace9da8466cf4f95440970b0d0fe0efd5679c` returned zero runs; combined commit status returned zero contexts. **Exact-head Rust Core Tests and Contract Validation are UNVERIFIED.** Historical successful runs on earlier heads are not transferred.
+- Formal PR review submissions: 0; inline review threads: 0; requested independent reviewers: none. Independent Windows-native ABI/FFI/API review remains outstanding.
+- PR #53 remains open/draft/non-mergeable. Keep Windows snapshot capture unavailable. Do not merge, close, rebase, retarget, force-update or delete the branch pending exact-head CI, API support-scope decision, typed identity integration, independent review and Git-enabled parent/resolved-tree reconciliation.
+
+### Existing Coding Review register and live branch census
+- Refreshed branch search across all pages: **200 records / 200 unique names currently returned** (100 + 100; page 2 cursor `MjAw`, no next cursor surfaced). This is a partial current listing only: previous tracker snapshot had 209 branches. The branch API search result currently returned page-1 and page-2 entries but does not prove the inventory is complete beyond those results; reconcile against pagination/REST listing before claiming total completeness.
+- The current #53 branch entry already exists in the tracker register; update it in place. Branch-name inventory coverage must not be represented as code-review completion.
+- **All branches reviewed: NO.** Current live branch heads still lack complete exact-SHA source review, inherited-finding disposition, applicable exact-head CI, ancestry/resolved-tree evidence and/or independent security review. The latest result set contains 200 unique branch names; it is not a complete source review and does not supersede the earlier 209-name baseline until pagination is authoritatively reconciled.
+
+### Next execution queue
+1. Obtain exact-head Rust Core Tests and Contract Validation for #53; inspect Windows job logs for VHDX provisioning, both ignored mount-point tests, PowerShell cleanup classifier and verified detach/absence.
+2. Obtain independent Windows-native review of `NtCreateFile`, `OBJ_DONT_REPARSE`, RootDirectory scope, ABI, IOSB/NTSTATUS, sharing and handle lifetime; resolve/explicitly bound supported Windows/NTFS versions.
+3. Reconcile #52 → #53 → downstream Windows branches with ordered parents, unique commit IDs and resolved tree in a Git-enabled worktree; do not infer this from mergeability/ahead-behind counts.
+4. Integrate typed snapshot identity/provenance v2 and approval boundaries before any authorization use; maintain no-write/no-command status.
+5. Continue the existing Coding Review register with the next pending branch after a fresh exhaustive inventory. Keep **All branches reviewed: NO** until every live branch has current-head, evidence-backed disposition.
+6. Keep secondary all-PR/all-branch audit, PR closure, branch deletion and final-main consolidation deferred until implementation and independent security/release gates are satisfied.
+
+No PRs were merged or closed; no branches were deleted or rewritten; no production authority, workspace writes, patch application, approval grants or command execution was enabled.
