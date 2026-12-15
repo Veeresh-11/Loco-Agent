@@ -403,3 +403,34 @@ Reviewed PR #207 exact head `cb370d39650c0bd210543626e407efd9bc62003b` (base #64
 - Compare #64 → #207: 5 ahead / 0 behind, merge base equals #64 head. Compare #206 → #207: 5 ahead / 5 behind, diverged. Compare #205 → #207: 7 ahead / 4 behind, diverged. A Git-enabled ordered-parent/unique-commit/resolved-tree audit remains required.
 - **Disposition:** exact-head CI and both privileged Linux mount fixtures are now verified; PR #207 remains open/draft pending independent native review and full ancestry/resolved-tree reconciliation. No merge or branch cleanup.
 
+
+
+## Git object ancestry and resolved-tree reconciliation — 2026-12-15
+
+### Scope and method
+- Refreshed live PR metadata and current heads for #62, #63, #64, #205, #206 and #207. Retrieved GitHub compare commit lists, ordered parent metadata for each live head, and recursive Git trees for all six exact head SHAs.
+- All six recursive trees were complete and non-truncated (**179 entries each**). The tree snapshots were compared path-by-path; this is Git object/tree evidence, not a local checkout or a constructed/tested synthetic merge result.
+- Current heads: #62 `dd8233b72ccf156148f5fed140ae1b2dc20bd13b`; #63 `271607e1a81d18bd60b6991e701bdb269fdba790`; #64 `5f7e559d7763e7c058d4c034b858ebec090e0355`; #205 `048ca749c032e3d2e4e2ddef0bcfbe38454c744c`; #206 `959c9793fb6f50a1c3d62d8955529c838bc8b700`; #207 `6067c302bc1f59691d9a3dd091825e1acf9ec6a2`.
+
+### Ordered-history findings
+- #62 contains 22 commits after its declared base `edd19cce5eb441900d6348f5ee1daa3072a24c4d`; its history includes merge commits carrying earlier Windows/native review work.
+- #63 contains 12 commits after declared base `03a315d836b26aab043a26e849410664778defe9`. Comparing current #62 → #63 is **diverged, 12 ahead / 46 behind**, merge base `03a315d...`. #63's current head is not a descendant of #62's current head; the later #62 exact-read commits are not present in #63's current Linux source.
+- #64 contains 25 commits after declared base `31f7bc93702ba393d87ce9650f339c92d327ba68`. Comparing current #63 → #64 is **diverged, 25 ahead / 8 behind**, merge base `31f7bc9...`. The #64 Linux adapter blob matches #63's Linux adapter blob, preserving `RESOLVE_NO_XDEV`; #64 adds the Windows x64 ABI-gate source and associated documentation, but this does not make the full branch history linear.
+- #205's recorded base SHA `593733c4d3e0bef82ddb872d4edef770ed75f79c` is behind current #64 head. Current #64 → #205 is **diverged, 4 ahead / 2 behind**, merge base `593733c...`. Its final Linux adapter source blob is `8d5bacd9caa427763287fc07f6b6dd9fc21ff788`.
+- #206 and #207 both start exactly at current #64 head `5f7e559...`; #206 is a clean 5-commit descendant and #207 a clean 6-commit descendant of that base. However, #206 → #207 is **diverged, 6 ahead / 5 behind**, merge base #64 head: these are sibling candidates, not a stacked parent-child sequence.
+- #205 and #206 final recursive trees differ only in documentation blobs; their Linux adapter source blob is identical (`8d5bacd9...`). #205 remains a stale-base/diverged history even though its source content matches #206.
+- #207's tree differs from #64 in three file blobs: `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/linux_snapshot_adapter.rs`, and this review document. It retains the #64 Windows source tree and adds the exact-read helper plus required privileged bind-mount/distinct-filesystem test workflow. Its Linux adapter blob is `7e049d884b1b9052e6ef9358ea9162a25cc7b5e7`.
+
+### Tree/content disposition
+- #62 Linux adapter blob: `893481974ba161ccebac648b740ee8f88ff43ea8` (bounded exact-read implementation).
+- #63 and #64 Linux adapter blob: `a57298b6894192cee7f8bf823a39c39922c72c8c` (NO_XDEV policy; later #62 exact-read helper absent).
+- #205 and #206 Linux adapter blob: `8d5bacd9caa427763287fc07f6b6dd9fc21ff788` (exact-read helper ported into the #64 tree while retaining NO_XDEV).
+- #207 Linux adapter blob: `7e049d884b1b9052e6ef9358ea9162a25cc7b5e7` (exact-read helper plus privileged fixture assertions); workflow adds the required privileged Linux test step.
+- Path-level tree comparisons: #62→#63 changes four file blobs; #63→#64 changes four file blobs; #64→#205 changes three file blobs; #64→#206 changes two file blobs; #64→#207 changes three file blobs; #205→#206 changes documentation only.
+- This confirms #207 is the most complete current Linux candidate among these heads, but does **not** establish an accepted integration result. No synthetic merge commit/tree was created, no branch was rewritten, and no PR was merged or closed.
+
+### Review and acceptance status
+- PR #62 has one author-associated COMMENTED review; #63/#64/#205/#206/#207 have zero formal review submissions in the queried review lists. Inline review threads: zero for all six.
+- Prior #207 source/workflow CI evidence passed on code head `35673c23a6757cd87e4c0a871dd453fec294296c`; current docs-inclusive head is `6067c302...`. Treat that CI as validation of the unchanged source/workflow tree only, not as a run on the docs-inclusive head.
+- Required next gates: independent Linux/Windows native security review; explicit confirmation of the final chosen tree; exact-head CI on the selected candidate after any source/workflow change; and local Git checkout/merge rehearsal before integration. Keep all six PRs open/draft until these gates pass.
+- **All branches reviewed: NO.** The 209-name inventory is complete, but this audit covers only six related PR heads and does not complete repository-wide current-head code review.
