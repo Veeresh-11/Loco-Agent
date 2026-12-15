@@ -340,6 +340,8 @@ pub mod patch_validation;
 
 pub mod workspace_snapshot;
 
+pub mod snapshot_identity;
+
 
 pub mod snapshot_payload;
 

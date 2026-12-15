@@ -439,8 +439,9 @@ impl MacOsWorkspaceSnapshotAdapter {
 
 impl WorkspaceSnapshotAdapter for MacOsWorkspaceSnapshotAdapter {
  fn capture(&self,request:&SnapshotCaptureRequest)->Result<CapturedWorkspaceSnapshot,SnapshotPayloadError>{
-        crate::snapshot_payload::capture_snapshot_with_start_time(
+        crate::snapshot_payload::capture_snapshot_with_start_time_and_domain(
             crate::approval_clock::process_monotonic_now,
+            crate::snapshot_identity::SnapshotIdentityDomain::MacOs,
             || {
             use std::os::unix::fs::MetadataExt;
             let parts:Vec<&str>=request.relative_path().split('/').collect();
@@ -483,7 +484,10 @@ impl WorkspaceSnapshotAdapter for MacOsWorkspaceSnapshotAdapter {
             if bytes.len() as u64!=before.len(){return Err(SnapshotPayloadError::AcquisitionFailed)}
             let after=file.metadata().map_err(|_|SnapshotPayloadError::AcquisitionFailed)?;
             if !metadata_matches(&before,&after){return Err(SnapshotPayloadError::AcquisitionFailed)}
-            let identity=format!("dev:{}:ino:{}:captured_len:{}",before.dev(),before.ino(),bytes.len());
+            let identity=crate::snapshot_identity::SnapshotFileIdentity::new(
+                crate::snapshot_identity::SnapshotIdentityDomain::MacOs,
+                format!("dev:{}:ino:{}:captured_len:{}",before.dev(),before.ino(),bytes.len()),
+            ).map_err(|_| SnapshotPayloadError::AcquisitionFailed)?.encode();
             let contract=build_snapshot_contract(&self.workspace_id,request.relative_path(),&identity,&bytes)?;
             Ok((contract, bytes))
             },
@@ -1190,6 +1194,21 @@ mod tests {
   // target must still be readable through the retained workspace root.
   let final_capture=adapter.capture(&request).unwrap();
   assert_eq!(final_capture.bytes(),b"inside-workspace");
+ }
+
+
+ #[test]
+ fn capture_emits_macos_identity_domain_and_current_format_version() {
+  let dir = tempfile::tempdir().unwrap();
+  std::fs::write(dir.path().join("identity.txt"), b"macOS identity").unwrap();
+  let root = std::fs::canonicalize(dir.path()).unwrap();
+  let adapter = MacOsWorkspaceSnapshotAdapter::new(root, "identity-workspace").unwrap();
+  let captured = adapter.capture(&SnapshotCaptureRequest::new("identity.txt", 64).unwrap()).unwrap();
+  let identity = crate::snapshot_identity::SnapshotFileIdentity::parse(
+   captured.snapshot().file_identity.as_deref().expect("adapter must emit file identity"),
+  ).unwrap();
+  assert_eq!(identity.domain, crate::snapshot_identity::SnapshotIdentityDomain::MacOs);
+  assert_eq!(identity.format_version, crate::snapshot_identity::SnapshotFileIdentity::CURRENT_FORMAT_VERSION);
  }
 
 }

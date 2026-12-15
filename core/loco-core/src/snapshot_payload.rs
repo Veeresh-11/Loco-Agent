@@ -7,6 +7,7 @@ use sha2::{Digest, Sha256};
 use std::time::Duration;
 use crate::workspace_snapshot::{WorkspaceSnapshot, SnapshotContractError};
 use crate::portable_path::is_safe_portable_relative_path;
+use crate::snapshot_identity::{SnapshotFileIdentity, SnapshotIdentityDomain};
 
 pub const MAX_SNAPSHOT_BYTES: usize = 10 * 1024 * 1024;
 
@@ -20,6 +21,7 @@ pub enum SnapshotPayloadError {
     FirmlinkBoundary,
     InvalidFileType,
     HardLinkNotAllowed,
+    IdentityDomainMismatch,
 }
 
 
@@ -95,6 +97,7 @@ pub struct CapturedWorkspaceSnapshot {
     snapshot: WorkspaceSnapshot,
     bytes: Vec<u8>,
     captured_at_monotonic: Duration,
+    identity_domain_provenance: Option<SnapshotIdentityDomain>,
 }
 
 impl CapturedWorkspaceSnapshot {
@@ -108,7 +111,34 @@ impl CapturedWorkspaceSnapshot {
         captured_at_monotonic: Duration,
     ) -> Result<Self, SnapshotPayloadError> {
         validate_snapshot_payload(&snapshot, &bytes)?;
-        Ok(Self { snapshot, bytes, captured_at_monotonic })
+        Ok(Self { snapshot, bytes, captured_at_monotonic, identity_domain_provenance: None })
+    }
+
+    /// Constructs a capture with a platform claim supplied independently by the native adapter.
+    /// The envelope is checked against this claim before the provenance is retained.
+    pub(crate) fn new_at_with_domain(
+        snapshot: WorkspaceSnapshot,
+        bytes: Vec<u8>,
+        captured_at_monotonic: Duration,
+        expected_domain: SnapshotIdentityDomain,
+    ) -> Result<Self, SnapshotPayloadError> {
+        validate_snapshot_payload(&snapshot, &bytes)?;
+        let identity = SnapshotFileIdentity::parse(
+            snapshot.file_identity.as_deref().ok_or(SnapshotPayloadError::IdentityDomainMismatch)?,
+        ).map_err(|_| SnapshotPayloadError::IdentityDomainMismatch)?;
+        if identity.domain != expected_domain {
+            return Err(SnapshotPayloadError::IdentityDomainMismatch);
+        }
+        Ok(Self {
+            snapshot,
+            bytes,
+            captured_at_monotonic,
+            identity_domain_provenance: Some(expected_domain),
+        })
+    }
+
+    pub(crate) fn identity_domain_provenance(&self) -> Option<SnapshotIdentityDomain> {
+        self.identity_domain_provenance
     }
 
     pub(crate) fn captured_at_monotonic(&self) -> Duration {
@@ -139,6 +169,22 @@ where
     let captured_at_monotonic = clock();
     let (snapshot, bytes) = acquire()?;
     CapturedWorkspaceSnapshot::new_at(snapshot, bytes, captured_at_monotonic)
+}
+
+/// Native adapter capture wrapper. The platform domain is supplied independently
+/// from the identity envelope and retained as private capture provenance.
+pub(crate) fn capture_snapshot_with_start_time_and_domain<C, A>(
+    clock: C,
+    expected_domain: SnapshotIdentityDomain,
+    acquire: A,
+) -> Result<CapturedWorkspaceSnapshot, SnapshotPayloadError>
+where
+    C: FnOnce() -> Duration,
+    A: FnOnce() -> Result<(WorkspaceSnapshot, Vec<u8>), SnapshotPayloadError>,
+{
+    let captured_at_monotonic = clock();
+    let (snapshot, bytes) = acquire()?;
+    CapturedWorkspaceSnapshot::new_at_with_domain(snapshot, bytes, captured_at_monotonic, expected_domain)
 }
 
 /// Read-only adapter boundary. Implementations must acquire bytes through

@@ -523,8 +523,9 @@ impl crate::snapshot_payload::WorkspaceSnapshotAdapter for WindowsWorkspaceSnaps
         &self,
         request: &crate::snapshot_payload::SnapshotCaptureRequest,
     ) -> Result<crate::snapshot_payload::CapturedWorkspaceSnapshot, crate::snapshot_payload::SnapshotPayloadError> {
-        crate::snapshot_payload::capture_snapshot_with_start_time(
+        crate::snapshot_payload::capture_snapshot_with_start_time_and_domain(
             crate::approval_clock::process_monotonic_now,
+            crate::snapshot_identity::SnapshotIdentityDomain::Windows,
             || {
             use crate::snapshot_payload::{build_snapshot_contract, SnapshotPayloadError, MAX_SNAPSHOT_BYTES};
             
@@ -575,12 +576,13 @@ impl crate::snapshot_payload::WorkspaceSnapshotAdapter for WindowsWorkspaceSnaps
             return Err(SnapshotPayloadError::AcquisitionFailed);
             }
             
-            let identity = format!(
-            "windows:volume:{:016x}:file:{}:captured_len:{}",
-            before.identity.volume_serial,
-            before.identity.file_id.iter().map(|byte| format!("{byte:02x}")).collect::<String>(),
-            bytes.len()
-            );
+            let identity = crate::snapshot_identity::SnapshotFileIdentity::new(
+                crate::snapshot_identity::SnapshotIdentityDomain::Windows,
+                format!("volume:{:016x}:file:{}:captured_len:{}",
+                    before.identity.volume_serial,
+                    before.identity.file_id.iter().map(|byte| format!("{byte:02x}")).collect::<String>(),
+                    bytes.len()),
+            ).map_err(|_| SnapshotPayloadError::AcquisitionFailed)?.encode();
             let snapshot = build_snapshot_contract(
             &self.workspace_id,
             request.relative_path(),
@@ -1634,6 +1636,25 @@ mod tests {
             adapter.capture(&SnapshotCaptureRequest::new("mounted/probe.txt", 128).unwrap()),
             Err(SnapshotPayloadError::AcquisitionFailed)
         ), "capture must fail closed when traversal reaches a real secondary-volume mountpoint");
+    }
+
+
+    #[test]
+    fn capture_emits_windows_identity_domain_and_current_format_version() {
+        use crate::snapshot_payload::{SnapshotCaptureRequest, WorkspaceSnapshotAdapter};
+        let workspace = tempfile::tempdir().unwrap();
+        std::fs::write(workspace.path().join("identity.txt"), b"windows identity").unwrap();
+        let adapter = WindowsWorkspaceSnapshotAdapter::new(
+            &test_volume_root_for(workspace.path()),
+            &test_workspace_relative_path(workspace.path()),
+            "identity-workspace",
+        ).unwrap();
+        let captured = adapter.capture(&SnapshotCaptureRequest::new("identity.txt", 64).unwrap()).unwrap();
+        let identity = crate::snapshot_identity::SnapshotFileIdentity::parse(
+            captured.snapshot().file_identity.as_deref().expect("adapter must emit file identity"),
+        ).unwrap();
+        assert_eq!(identity.domain, crate::snapshot_identity::SnapshotIdentityDomain::Windows);
+        assert_eq!(identity.format_version, crate::snapshot_identity::SnapshotFileIdentity::CURRENT_FORMAT_VERSION);
     }
 
 }
