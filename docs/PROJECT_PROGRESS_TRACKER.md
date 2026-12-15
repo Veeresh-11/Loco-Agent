@@ -16101,3 +16101,32 @@ No PRs were merged or closed; no branches were deleted or rewritten. No producti
 5. Defer PR closure, branch deletion and final-main consolidation until implementation and independent security/release gates are complete.
 
 No PRs were merged/closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approvals or command execution were enabled.
+
+
+## Continuation execution — PR #175 next dependency review and live branch census — 2026-12-15
+
+### Canonical tracker / exhaustive branch register
+- Re-fetched the canonical tracker from `docs/project-progress-tracker` before this update (blob `094bcfa4760c2463e2f2d194ab200dbf298d6a6f`).
+- Re-paginated live branches to terminal cursor `MjA5`: page sizes 100 + 100 + 9 = **209 branch refs / 209 unique names**, no duplicates. Compared every live name against the existing tracker text: **0 missing names**. The branch-name inventory remains complete as of this check.
+- **All branches reviewed: NO.** The 209-name inventory is not 209 source reviews. Current-head source review, inherited finding disposition, applicable exact-head CI, ordered ancestry/resolved-tree proof and independent native security review remain incomplete across the full register. Do not change this status until each live ref has an evidence-backed disposition.
+
+### Next dependency reviewed — PR #175 / `fix/macos-diagnostic-probe-record-bounds-v2`
+- Re-fetched PR #175: open/draft/non-mergeable, live head `8840ecf608760453789d80bc2f7dc5ea6c91e339`, declared base `test/macos-firmlink-extended-bulk-evidence`. Its latest head is a docs-only continuation after the reviewed C source; the C parser blob is unchanged at `1a90803f6a5a0b4df6441f347d59a7c6bfa6a649`.
+- Re-fetched both PR #175 and descendant PR #176 parser source. PR #175 requests `ATTR_CMN_NAME`, `ATTR_CMN_FLAGS`, optional `ATTR_CMN_ERROR`, and `ATTR_CMNEXT_NOFIRMLINKPATH` with `FSOPT_ATTR_CMN_EXTENDED`; it validates required returned attributes, per-entry errors, checked/signed attrreference offsets, alignment, payload bounds, exact NUL termination, absolute paths and name/path non-overlap. Those checks are useful, but do not cover the issues below.
+- **Finding 1 — missing outer 8-byte record framing:** PR #175's `getattrlistbulk` loop checks minimum record size, remaining-buffer bound and checked cursor addition, but never validates 8-byte record-start alignment or 8-byte alignment of non-final record lengths. A malformed non-final length can leave the next cursor unaligned. PR #176 includes the boundary predicate and valid unpadded-final / malformed non-final / unaligned-start fixtures; this fix is absent from #175.
+- **Finding 2 — returned-flags decoding is not robust:** PR #175's `print_path_api_flags()` checks the returned bitmap for `getattrlistat`, but immediately returns when flags are omitted, skipping the independent descriptor query. Its `fgetattrlist` success path copies the returned bitmap and then reads the flags word without checking that `ATTR_CMN_FLAGS` was returned. It can therefore label an absent/unreturned field as flags. PR #176's shared `read_returned_flags` validates returned bitmap and reported length and continues descriptor observation after path API errors/omissions while stopping on malformed successful data.
+- **Finding 3 — incomplete independent diagnostic collection:** on `getattrlistat()` syscall failure, PR #175 returns before `openat()`/`fgetattrlist()`; the descriptor observation is not collected. PR #176 carries the continuation policy and synthetic tests for present/omitted/malformed states. This is diagnostic evidence completeness, not a production authorization finding.
+- These are concrete diagnostic correctness/evidence-integrity gaps in #175, not proof of an authorization bypass. Preserve the #176 returned-flags/framing/continuation fixes in the eventual reconciled tree; do not accept #175 independently.
+- PR #175 current-head pull_request workflow lookup returned **zero runs** and commit status is pending with zero contexts. **Exact-head CI UNVERIFIED**; historical Rust Core Tests #46455375665 applies only to the earlier code head `53d9285...`.
+- PR #175 → #176 compare is **41 ahead / 5 behind**, diverged at merge base `53d9285c7b1410431c095b786f9e1434473ef6c9`. This confirms divergence, not ordered-parent or final-tree equivalence. Git-enabled ordered commit/unique diff/resolved tree review remains required.
+- Formal review submissions on #175 are author-associated COMMENTED reviews; no independent macOS-native security approval. Issue #74 remains unresolved; `SF_NOUNLINK`/path observations remain diagnostic only.
+- **Disposition:** keep #175 open/draft and unaccepted. No merge, close, rebase, retarget, force-update or branch deletion.
+
+### Next execution order
+1. Obtain exact-head Rust Core Tests and TypeScript CI for #176 and exact-head Rust Core Tests for #175; this connector currently exposes no workflow-dispatch action, so no new run was started. Recheck run/status APIs later.
+2. Perform Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation across #106/#107/#175/#176; retain #176's framing, returned-flags and descriptor-continuation corrections exactly once.
+3. Resolve issue #74 from authoritative macOS-native semantics and obtain independent native security review; keep snapshot authorization fail-closed/unsupported meanwhile.
+4. Continue the existing Coding Review register with the next pending live branch after this dependency review. **All branches reviewed: NO** (209 names inventoried; 0 missing names; current-head reviews not complete).
+5. Defer PR closure, branch deletion and final-main consolidation until implementation, ancestry, independent security and release gates are complete.
+
+No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approvals or command execution were enabled.
