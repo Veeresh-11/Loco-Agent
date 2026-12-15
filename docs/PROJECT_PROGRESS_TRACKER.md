@@ -15889,26 +15889,42 @@ No PRs were merged or closed; no branches were deleted, rebased or retargeted. N
 No production authorization signal, workspace write, patch, approval or command capability was enabled.
 
 
-## Continuation execution — PR #107 C diagnostic follow-up implementation — 2026-12-15
+## Continuation execution — PR #107 current-head C diagnostic review, live branch census and tracker reconciliation — 2026-12-15
 
-### Changes executed
-- Added an 8-byte bulk-record framing predicate to the C diagnostic probe and applied it to the live record loop. The parser rejects unaligned record starts and unpadded non-final records while retaining the valid unpadded-final-record case.
-- Added synthetic C tests for final/non-final framing and aligned/unaligned record starts.
-- Refactored the descriptor-query continuation through the production callback used by `print_path_api_flags()`. Tests now execute the production callback with a real opened directory descriptor and a stubbed `fgetattrlist`, confirming descriptor-query invocation after path syscall error and omitted flags, and suppression after malformed successful data.
-- Corrected C diagnostic strings to emit actual line breaks. No Rust adapter or authorization behavior changed.
-- Source commits: framing helper `c3e4366d36c5ba831c3dc91325d4b7af6a9b8ac6`; framing fixtures `b1cfbc4c9dc65bf239ed1a2c724ca6b3964785ef`; descriptor-query seam `749f9c017896035b0c153852a21d3f4e6ab80305`; descriptor tests `294a49049e9b2003ddf40457e401f0d0be962d27`; unused test-helper cleanup `f9c665422d056d9557dde3ab81d173ba1f64df12`; final line-break correction `71127531407bab487e6f1353a1ff59d7167284c0`.
-- Latest source blobs: C probe `098d29440832896a3f41e7189b87a71a09b003c2`, C test harness `7550bfc30a352b5480a413823c02057f83f1c7f2`; Rust adapter remains `9a8cc4d3bcde2bafca6077b5e2b7fab4f23c18eb`; workflow remains `3d4def04b73176593fe191e3ee748119a91146fb`.
-- Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` on the PR #107 branch; documentation commit/current PR head is `d773e7da4ab77554520f167db210e5a72f060118`. Updated the existing Coding Review row in place; no duplicate row was added.
-- Exact-head Actions lookup and combined status at `d773e7d...` returned no runs/status contexts. **CI-UNVERIFIED.** No workflow dispatch action was available in this pass, and no CI success is claimed. The new tests require strict macOS clang execution.
-- PR #107 remains open/draft/non-mergeable. Current #106 → #107 comparison remains diverged 33 ahead / 8 behind from merge base `c3f35dae...`; the declared base is stale. Git-enabled ancestry/unique-commit/resolved-tree audit and independent macOS-native security review remain blockers. Issue #74 remains unresolved.
+### PR #107 — current source review and findings
 
-### Branch review status
-- Fresh branch pagination: **209 records / 209 unique live branch names**, zero duplicates; terminal cursor `MjA5`.
-- Every live branch name is present in the canonical tracker text (**0 missing names**). This is name/register coverage, not evidence that every branch's current source has been reviewed.
-- **All branches reviewed: NO.** Exact-current-head review, inherited findings, CI, ancestry/resolved-tree evidence and/or independent platform/security review remain outstanding on other branches.
-- No PR was merged or closed; no branch was deleted, rebased, retargeted or force-updated.
+- Re-fetched PR #107. Live docs-inclusive head: `d773e7da4ab77554520f167db210e5a72f060118`; base branch `test/macos-firmlink-extended-bulk-evidence`, declared base SHA `8c4a2d0bced52c76fa528a3aab2ecc13328a3cde`; PR remains open/draft and GitHub reports `mergeable=false`.
+- Current source blobs verified directly: Rust adapter `9a8cc4d3bcde2bafca6077b5e2b7fab4f23c18eb`, C probe `098d29440832896a3f41e7189b87a71a09b003c2`, C fixture harness `7550bfc30a352b5480a413823c02057f83f1c7f2`, workflow `3d4def04b73176593fe191e3ee748119a91146fb`, and evidence document `2f4fbc4131d2a7fd84efdcf6f5025b17e10f2382`.
+- Re-reviewed the current Rust parser and C probe. Rust retains the 64 KiB record bound, exact declared-length check, returned-attribute gates, optional ATTR_CMN_ERROR handling with nonzero error rejection, checked signed offsets, 4-byte reference/payload alignment, fixed-field reservation, payload non-overlap, exact NUL termination, absolute path checks, 8-byte batch record-start/non-final framing with unpadded-final exception, 16K entry cap, and fresh open-file-description scan descriptor.
+- The C probe now applies the 8-byte record-boundary predicate before parsing, distinguishes present/omitted/malformed returned flags without overwriting the sentinel when omitted, continues to the descriptor query after path syscall failure or omitted flags, stops after malformed successful data, and emits actual newlines. No unrelated flag or path observation is reinterpreted as SF_FIRMLINK.
+- The synthetic C harness tests returned/omitted/truncated flag states, descriptor callback invocation using a real opened directory FD and stubbed fgetattrlist, and 8-byte framing boundaries. This is stronger than the earlier pure-policy-only test.
+- Scoped source disposition: the previously recorded C framing/logging defects and descriptor-query coverage limitation are addressed in the current source and harness. No new direct memory-safety or diagnostic-field decoding defect was confirmed.
+- Exact-head validation remains UNVERIFIED: PR #107 current head `d773e7d...` has zero pull_request workflow runs and zero combined status contexts. Strict-clang execution on this head has not been demonstrated. Do not transfer older #106 or #107 runs. Contract Validation is also absent.
+- Formal review submissions: 0; inline review threads: 0; independent macOS-native security review absent. Issue #74 and the documented/observed SF_FIRMLINK / hosted SF_NOUNLINK discrepancy remain open. This is scoped author-side review, not independent security acceptance.
+- Compare live #106 head `4aaeae14fb8d5f97dce2af6b4b0961db99334667` to #107 head `d773e7da...`: 42 ahead / 11 behind, diverged at `c3f35dae2c628ff795869f7c62f26fb38913de2f`. #107's declared base is stale. Compare counters do not prove ordered-parent preservation, unique-commit completeness or resolved-tree correctness; Git-enabled reconciliation is still required.
 
-### Next execution
-1. Obtain strict macOS CI for PR #107's latest head and inspect the C probe, synthetic framing/continuation fixtures, Rust parser tests and APFS setup/verification/teardown logs.
-2. Reconcile the live #106 → #107 → #175 → #176 history by ordered parents, unique commit IDs and full resolved tree in a Git-enabled checkout; do not infer merge safety from compare counters.
-3. Continue independent macOS-native review and issue #74 investigation. Keep **All branches reviewed: NO** until all live branches have evidence-backed dispositions.
+### Existing Coding Review register and live branch audit
+
+- Re-paginated branches to exhaustion: 209 live records / 209 unique names (100 + 100 + 9), terminal cursor `MjA5`, no duplicate names.
+- Compared live branch names with the tracker: 0 live branch names missing. A token-based possible-stale scan finds documentation/security paths and historical branch-like names, so it is not reliable proof of stale branch rows; retain historical entries until the secondary audit.
+- The existing Coding Review register already has the `test/macos-bulk-record-parser-hardening-v2` row; no duplicate row is needed. Update its head and disposition in place.
+- All branches reviewed: NO. 209/209 name coverage is not current-head source review. Completion still requires current SHA, unique-diff review, inherited-finding disposition, applicable exact-head CI, PR/review-thread state, ordered-parent/resolved-tree analysis and independent platform/security approval.
+- PR #107 formal reviews and inline threads remain zero. Keep it draft/open. No merge, close, retarget, rebase, force-update or branch deletion.
+
+### Tracker/mainline reconciliation — PR #172
+
+- Refreshed PR #172 `docs/tracker-mainline-reconciliation`: open, non-draft, head `38d8b1e1da84124f1ecee2b59feead2e557fc05e`, base `main` at `b402ac9f9c846418112f25f26225f355c236354b`, GitHub `mergeable=true`, 559 commits and 4 changed files.
+- Live compare with current `main` tip `51b3ad3848eb89c40a4c41a94eb5cc7a0fdd69bd`: 559 ahead / 140 behind, diverged, merge base `b402ac9f9c846418112f25f26225f355c236354b`. Exact-head pull_request workflow lookup has zero runs.
+- PR changes README and adds `docs/PROJECT_PROGRESS_TRACKER.md` plus two security review documents. Current `main` tree has `docs/PROJECT_ROADMAP.md` but not `docs/PROJECT_PROGRESS_TRACKER.md`; main README still contains auto-apply wording and a historical production-readiness claim. Canonical tracker path/source-of-truth collision remains unresolved.
+- Do not merge PR #172 based on the mergeable flag. A Git-enabled ordered-parent, unique-commit and resolved-tree audit is required for 559/140 divergent history. Resolve the canonical path decision and preserve unique tracker content from main's roadmap before integration. PR #148 remains a separate tracker branch and must be reconciled rather than dropped.
+
+### Next execution order
+
+1. Obtain a Git-enabled worktree and reconcile #106 → #107 → #175 → #176 by ordered parents, unique commits and final resolved tree. Preserve unique source/test/evidence changes.
+2. Obtain exact-head macOS Rust Core Tests for #107 at `d773e7d...`; inspect strict clang for both C files, Rust parser tests, and APFS setup/test/detach cleanup logs. Obtain Contract Validation where applicable.
+3. Obtain independent macOS-native filesystem/security review and resolve issue #74 with authoritative guidance or keep the affected feature unsupported/fail-closed.
+4. Reconcile PR #172/#148/main tracker-path collision in a Git-enabled worktree; do not merge until canonical path choice and exact-tree preservation are verified.
+5. Continue the next pending current-head branch in the existing Coding Review register. Keep All branches reviewed: NO until all 209 live refs have evidence-backed current-head dispositions.
+6. Keep secondary all-PR/all-branch audit, unwanted PR closure, branch deletion and final-main consolidation until implementation orders 0–9 and independent security/release gates are complete.
+
+No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated; no production authority, filesystem writes, patch application, approval grants or command execution were enabled.
