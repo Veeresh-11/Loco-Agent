@@ -254,3 +254,23 @@ No production privileged capability was enabled. Metadata comparison remains bes
 - Formal review submissions: 0; inline review threads: 0; independent Linux security review absent. No PR or branch state was changed.
 
 **Disposition:** deterministic in-flight replacement test reviewed; no new direct defect confirmed. Keep PR #43 open/draft pending exact current-head CI (or verified tree-equivalence evidence), Git-enabled ancestry/resolved-tree reconciliation preserving #40/#41 review addenda, and independent Linux security review. Preserve the best-effort/non-atomic snapshot limitation.
+
+## PR #40–#43 Git Data API ancestry/tree audit — 2026-12-15
+
+### Current refs and ordered parents
+- Re-fetched live PR heads: #40 `6413aa0fdac384d5a921947d3d6979cf4f6e7926`; #41 `4c7e5f1c17a9168ce22db925819a715f759a52d6`; #42 `aa677448f6230be2819d7a2578079b619667c143`; #43 `2c078e4947a57b96b94d66a813cedef92518e32a`. All four remain open/draft/non-mergeable.
+- Git Data API parent inspection: #40 current docs head parent `6212b750...`; #41 current docs head parent `899c1fda...`; #42 current docs head parent `d5295736...`; #43 current docs head parent `c36d9e1d...`. The #43 chain continues `c36d9e1d...` → `66112e485...` → four-parent merge commit `e40433d2546fa80a1d18315a475c609f538308fc`.
+- The four-parent merge commit `e40433d...` has ordered parents: prior #43 head `0832dead...`, PR #40 head `6212b750...`, PR #41 head `3358b6d5...`, and PR #42 source/docs head `461fde348...`. It therefore preserves those historical stack tips, not the later current review-document descendants.
+
+### Recursive tree comparison
+- Retrieved non-truncated recursive Git trees for `e40433d...` and current #43 head `2c078e4...`: 170 entries each. The complete tree comparison found one changed file path: `docs/security/CONTROLLED_WRITE_DESIGN.md` (the parent directory tree object IDs change as a consequence). The Linux adapter source blob is identical at both trees: `0f932e371562fec149bd62521d4165947b0ae8d4`.
+- Thus #43's current source/test tree is unchanged from the four-parent validated source tree. Exact source-tree Rust Core Tests `47780909220` and Contract Validation `47780909117` passed on `e40433d...`; no current docs-inclusive head run was returned. Do not label the docs head as freshly CI-tested.
+- Current branch source blobs: #40 `2958083de5d8c72a618e6b77f9880b97ad6f259f`; #41 `0716ac6b3b113f0bc95f96ba139a28cb23d99eab`; #42 `35ddc5706d40c581d2360e85327df820cdf7b8d5`; #43 `0f932e371562fec149bd62521d4165947b0ae8d4`. These are cumulative source snapshots; #43 contains the #40–#42 code changes plus the deterministic after-open replacement test.
+
+### Outstanding documentation ancestry drift
+- Current #40/#41/#42 heads each contain later documentation-only commits not ancestral to #43: #40 is 1 commit beyond the #40 parent included in `e40433d...`; #41 is 2 commits beyond its included parent; #42 is 2 commits beyond its included parent. REST compares confirm divergence; current #43 compares 1 behind #40, 2 behind #41 and 2 behind #42. Their unique changed path is the shared security design document.
+- The #43 document tree does not contain all latest #40/#41/#42 review addenda. The source tree is consistent, but the review record is incomplete on #43. The shared document has overlapping edits, so do not cherry-pick or merge these documentation commits by ahead/behind counts alone.
+
+### Audit limitation and disposition
+- This was a GitHub Git Data API commit-parent and complete recursive-tree audit, not a local Git-enabled checkout. No full commit walk with `git merge-base`, `git log --graph`, merge conflict resolution, staged resolved-tree review or reproducible local test run was available in this execution environment. The API evidence is sufficient to establish the recorded parent graph and that #43's post-merge unique tree delta is docs-only; it is **not** a substitute for the required Git-enabled ordered-parent/unique-commit/resolved-tree audit across all current branch tips.
+- Keep #40–#43 open/draft. Preserve all distinct review notes, perform the final document merge in a Git-enabled checkout, inspect the resolved file and entire tree, rerun source CI on the resulting source tree, and obtain independent Linux security review. Do not rebase, merge, close or delete any PR based on this partial audit.
