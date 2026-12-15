@@ -9,6 +9,12 @@
 #include <unistd.h>
 #include <errno.h>
 
+static int bulk_record_boundary_valid(size_t cursor, size_t record_len, int is_last) {
+    /* XNU aligns every record header to 8 bytes. Non-final record lengths
+       must preserve that alignment; the final record may be unpadded. */
+    return cursor % 8u == 0 && (is_last || record_len % 8u == 0);
+}
+
 static void dump_record(const unsigned char *record, size_t record_len) {
     uint32_t declared_len = 0;
     attribute_set_t returned;
@@ -264,7 +270,8 @@ int main(void) {
             uint32_t record_len = 0;
             memcpy(&record_len, buffer + cursor, sizeof(record_len));
             if (record_len < sizeof(uint32_t) + sizeof(attribute_set_t) ||
-                record_len > sizeof(buffer) - cursor) {
+                record_len > sizeof(buffer) - cursor ||
+                !bulk_record_boundary_valid(cursor, record_len, i + 1 == count)) {
                 fprintf(stderr, "invalid bulk record length=%u remaining=%zu\n",
                         record_len, sizeof(buffer) - cursor);
                 close(dirfd);
