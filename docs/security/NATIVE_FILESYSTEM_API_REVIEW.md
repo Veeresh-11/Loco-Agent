@@ -290,3 +290,15 @@ Disposition: current source/test review refreshed; no new direct defect in the W
 - Formal review submissions: 0; inline threads: 0; independent Windows SDK/FFI and macOS-native security reviews absent. Keep support claims limited to the tested NTFS fixture; no non-NTFS support is established.
 
 **Disposition:** scoped source/workflow review complete with no new direct defect confirmed. Keep PR #70 draft/open pending exact-head CI, resolved-tree integration of #67's handle-bound NTFS admission, independent Windows/macOS native review and F-10 resolution. No source, PR state, base or branch history changed.
+
+
+## PR #70 current-head refresh — 2026-12-15
+
+- Re-fetched PR #70 at head `f3b792342f2fce71e2d36a3472a5b69d23c1583a`; reviewed the current full patch, including VHDX fixture preparation, descendant volume-boundary test, selected-mounted-folder-root test, FILE_ID_INFO sentinel rejection and APFS teardown.
+- The current workflow explicitly invokes both Windows ignored tests and checks VHDX attachment separately from mountpoint state. It requires exactly one `Get-DiskImage` object with a boolean `Attached` property, checks DiskPart detach, classifies mountvol exit/stdout/stderr, verifies post-detach absence, and verifies fixture/helper removal. macOS cleanup parses `hdiutil info -plist`, matches image backing path, detaches discovered devices, verifies attachment absence and separately checks mountpoint absence before image deletion.
+- The Windows adapter still uses path-based `GetVolumeInformationW`; PR #67's `GetVolumeInformationByHandleW` decision on the retained root handle is not present in this branch. Integrate both only after Git-enabled unique-commit/ordered-parent/resolved-tree review. The real-volume tests are complementary; they do not substitute for handle-bound root admission.
+- Exact-head Rust Core Tests and Contract Validation for `f3b792342f2fce71e2d36a3472a5b69d23c1583a`: no pull_request workflow runs returned; exact-head validation is **UNVERIFIED**. Do not inherit prior CI on older commits.
+- Formal review submissions: one author-associated COMMENTED review; inline review threads: 0; independent Windows-native/SDK review absent. PR remains open/draft/non-mergeable.
+- No source change was made in this review. No PR merged/closed, no rebase/retarget/force update and no branch deletion.
+
+**Disposition:** retain PR #70 as draft/open. Exact-head CI, PR #67/#69 ancestry/resolved-tree reconciliation, handle-bound NTFS admission and independent Windows-native review remain acceptance gates.
