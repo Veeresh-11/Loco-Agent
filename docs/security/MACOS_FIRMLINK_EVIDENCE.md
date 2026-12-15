@@ -137,3 +137,20 @@ Exact code-head Rust Core Tests #46455375665 passed Ubuntu/macOS/Windows; macOS 
 - Compare from prior head `8e27b53...` to current `553a3ac...` is one commit ahead / zero behind, docs-only. The current PR is still divergent/non-mergeable against the live #106 base (per prior comparison, 4 ahead / 7 behind); #176 contains the record-framing fix and test harness, but source-level differences and compare counts are not a parent-chain/resolved-tree proof. No independent macOS-native review; issue #74 remains open.
 
 **Disposition:** PR #175 remains unaccepted due to the missing 8-byte bulk-record framing checks, no exact-head CI, divergent stack and absent independent macOS-native review. Keep open/draft; do not merge or close it. Preserve the #176 framing correction and fixtures in any eventual reconciled tree.
+
+
+## PR #175 follow-up source review — 2026-12-15
+
+Reviewed current PR #175 branch source blob `1a90803f6a5a0b4df6441f347d59a7c6bfa6a649` and compared it directly with PR #176 parser source blob `3a42111932ef917a0aac2c792c7d1d1cbc99bc45`. PR #175's live branch head is `8840ecf608760453789d80bc2f7dc5ea6c91e339`; the head update since its prior source review is documentation-only.
+
+### Findings on PR #175
+1. **Outer record framing:** the bulk loop validates minimum record size, remaining-buffer bounds and checked cursor addition, but omits 8-byte record-start alignment and 8-byte alignment of non-final record lengths. The next record can therefore begin at a malformed unaligned cursor. PR #176 has the 8-byte boundary predicate and fixtures for malformed non-final records, unaligned starts and the valid unpadded final record.
+2. **Returned flags:** `getattrlistat` checks the returned bitmap, but returns immediately when `ATTR_CMN_FLAGS` is omitted, preventing the independent descriptor observation. In the `fgetattrlist` success path, PR #175 reads the flags word after copying the returned bitmap without checking that the flags bit is present. This can turn an omitted field into a misleading diagnostic value. PR #176's shared reader validates both returned bitmap and reported length.
+3. **Independent descriptor observation:** PR #175 returns immediately on `getattrlistat()` syscall failure instead of continuing to `openat()`/`fgetattrlist()`. PR #176 implements the continuation policy and tests present/omitted/malformed states.
+
+The request/parser pairing in #175 is otherwise aligned: the request includes NAME/FLAGS/ERROR, requests NOFIRMLINKPATH in `forkattr`, and uses `FSOPT_ATTR_CMN_EXTENDED`; parser checks required returned attributes, optional per-entry errors, checked/signed offsets, alignment, bounds, exact NUL termination, absolute path and name/path non-overlap.
+
+### Validation / disposition
+- Exact-head pull_request workflow lookup at `8840ecf608760453789d80bc2f7dc5ea6c91e339` returned zero runs; commit status is pending with zero contexts. Exact-head CI is **UNVERIFIED**. Historical run #46455375665 is for an earlier source head and does not validate this branch head.
+- #175 → #176 compare is 41 ahead / 5 behind, diverged at `53d9285c7b1410431c095b786f9e1434473ef6c9`; no ordered-parent/resolved-tree proof is implied.
+- Keep #175 open/draft and unaccepted. Preserve #176's framing, returned-flags and descriptor-continuation fixes in the eventual reconciled tree. This is diagnostic correctness/evidence integrity only; it does not resolve issue #74 or establish production authorization. Independent macOS-native review remains required.
