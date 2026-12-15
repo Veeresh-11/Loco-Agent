@@ -16130,3 +16130,53 @@ No PRs were merged/closed; no branches were deleted, rebased, retargeted or forc
 5. Defer PR closure, branch deletion and final-main consolidation until implementation, ancestry, independent security and release gates are complete.
 
 No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approvals or command execution were enabled.
+
+
+## Continuation execution — firmlink PR-chain CI and Git object reconciliation — 2026-12-15
+
+### Current heads and exact-head validation
+Refreshed live PR metadata for #106, #107, #175 and #176, then queried exact commit workflow runs and commit statuses.
+
+| PR | Current head | Exact-head Rust Core Tests | Exact-head status |
+|---|---|---|---|
+| #106 | `a6dd6b360b2fdcf20c4a167119086fb3bbad0c3f` | **PASS** — run [#49534383717](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49534383717) | completed/success |
+| #107 | `a27d312234e4a806de210351bf665f8bcd51532e` | No run returned for pull_request, push or workflow_dispatch | pending; zero status contexts |
+| #175 | `6c63e7d3964756f3587bdc40b987ea680945a96a` | No run returned for pull_request, push or workflow_dispatch | pending; zero status contexts |
+| #176 | `d370a407d0732ca787b917fbc0c616330be391a3` | No run returned for pull_request, push or workflow_dispatch | pending; zero status contexts |
+
+- Inspected all three jobs of #106 exact-head run #49534383717: Ubuntu, macOS and Windows completed successfully. macOS job log confirms strict clang builds of the bulk parser, synthetic parser harness and APFS identity probe; native metadata probe ran; focused framing/returned-flags/descriptor-continuation fixtures all passed; Rust tests reported 130 passed / 0 failed / 1 ignored in the regular suite, then the ignored real nested-APFS mount-boundary test was explicitly run and passed. Nested APFS fixture setup and detach step both completed successfully. The Linux bind-mount and distinct-filesystem fixtures passed on Ubuntu; NTFS mountpoint fixture and boundary test passed on Windows.
+- #106 changes are C/Rust/workflow/evidence only; no separate TypeScript CI is required for this diff. This exact-head success validates #106's current head only. It does not transfer to #107/#175/#176 or resolve firmlink authorization semantics.
+- No workflow-dispatch capability is exposed by the connected GitHub tools; no new CI run was started. Keep exact-head CI UNVERIFIED for #107/#175/#176.
+
+### Ordered commit ancestry and path-level resolved-tree comparison
+Used GitHub commit objects, parent lists, PR commit lists, compare endpoints and complete (non-truncated) recursive trees for the four current heads. This is Git object evidence, but not a full content-level review of every path in the final merged tree.
+
+- **#106:** 24 PR commits. Its current head `a6dd6b3...` is a docs-only commit whose parent is `4aaeae1...`; that parent follows code/test head `64cb0e2...`. Exact current-head Rust CI passed as above.
+- **#107:** 53 PR commits. It shares seven earlier commits with #106 (through `c3f35dae...`) but diverges after that point. Current #107 head `a27d312...` follows `4ac9805...`; compare #106 → #107 is **46 ahead / 12 behind**, diverged at `c3f35dae...`. The PR commit list contains two explicit merge commits (`e013d8e...` and `3241f0b...`), each with two parents; retain both parent edges in any full DAG audit. Do not treat the branch as a simple linear replay of #106.
+- **#175:** 7 PR commits, beginning at `53d9285...` on the shared `c3f35dae...` ancestry. Current head `6c63e7d...` is a documentation-only descendant of `8840ecf...`; its C parser source blob remains `1a90803...`. Compare #106 → #175 is **7 ahead / 12 behind**, diverged at `c3f35dae...`.
+- **#176:** 41 PR commits, beginning at `0db2f999...` whose parent is #175's initial code commit `53d9285...`. It forked from that point, not from #175's current docs-inclusive head. Current head `d370a40...` is a docs-only child of `8e451d7...`. Compare #175 → #176 is **41 ahead / 6 behind**, diverged at `53d9285...`.
+- PR commit SHA-set overlap: #106/#107 share seven commits; #106/#175, #175/#176 and #107/#176 have no shared commits within their respective PR commit lists (their common ancestry is represented by base/merge commits, not duplicate PR-list entries). Preserve this distinction when counting unique work.
+
+Path-level blob comparison at current heads (recursive tree responses were not truncated):
+- `core/loco-core/src/macos_snapshot_adapter.rs`: #106, #175 and #176 share blob `26ef8f1...`; #107 has distinct blob `9a8cc4d...` and needs a separate semantic diff/review before any integration.
+- `scripts/macos-firmlink-record-probe.c`: all four differ (#106 `5e9c733...`, #107 `098d294...`, #175 `1a90803...`, #176 `3a42111...`). Do not select a parser based on branch age alone; preserve the reviewed framing/returned-flags/descriptor-continuation behavior and reconcile the differences at source level.
+- `scripts/macos-firmlink-record-probe-tests.c`: #106 `0ecf952...`, #107 `7550bfc...`, #175 absent, #176 `f786bf4...`.
+- `src/core/rustSidecarClient.ts` and its test: #106/#107/#175 share the same blobs; #176 has distinct blobs containing proposal-ID binding/ASCII validation changes.
+- `.github/workflows/rust-core-tests.yml`: #107/#176 share blob `982db69...`; #106 and #175 differ. Workflow changes require separate supply-chain and test-trigger review.
+
+### Reconciliation disposition
+- The current Git object/compare evidence confirms these branches are divergent and contain distinct work. It does **not** establish a safe final resolved tree or authorize an automatic merge. #107's two merge commits and distinct macOS adapter implementation need a full second-parent/unique-diff review; #175's parser is stale relative to #176/#106 diagnostic corrections; #176's code fixes are not yet exact-head CI-validated at its current docs-inclusive head.
+- Keep #106/#107/#175/#176 open and draft as currently configured. No merge, close, rebase, retarget, force-update or branch deletion performed.
+- Issue #74 and independent macOS-native security review remain unresolved. Do not convert observed flags/path metadata into a production authorization claim; keep affected snapshot capability fail-closed/unsupported until authoritative semantics and review exist.
+
+### Exhaustive branch review register refresh
+- Re-paginated live branches: 100 + 100 + 9 = **209 refs / 209 unique names**, terminal cursor `MjA5`, no duplicates. Every live branch name is present in this tracker (**0 missing names**).
+- **All branches reviewed: NO.** The 209-name inventory is complete, but evidence-backed current-head review is not complete for every branch. Keep this status unchanged until every live ref has a source review, inherited-finding disposition and applicable validation record.
+
+### Next tasks
+1. Perform a file-level semantic review of #107's distinct `macos_snapshot_adapter.rs` against the shared #106/#175/#176 adapter blob, including the 422-line change and both merge parents; record each unique behavior and any regressions.
+2. Obtain exact-head CI for #107, #175 and #176; do not infer success from #106 or older run IDs.
+3. Reconcile the four parser source blobs and test/workflow differences into a proposed resolved tree without merging or rewriting branches; require independent macOS-native review and issue #74 resolution before acceptance.
+4. Continue the Coding Review register for remaining live branches; **All branches reviewed: NO** until all 209 have current-head dispositions.
+
+No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approvals or command execution were enabled.
