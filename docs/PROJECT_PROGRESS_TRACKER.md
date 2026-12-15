@@ -12148,3 +12148,34 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 4. Keep the final secondary all-PR/all-branch audit after implementation orders 0–9. Do not merge/close PRs or delete branches before every unique change has an explicit integrated/superseded/rejected/retained disposition.
 
 **Disposition:** two missing branch rows added to the existing Coding Review register; register now name-complete at 209, but **All branches reviewed: NO**. PR #102's teardown unknown-state defect is source-remediated; hosted validation and independent native review remain pending. No PR merged/closed; no branch deleted/rebased/retargeted/force-updated; no privileged capability enabled.
+
+
+## Execution update — 2026-12-15: PR #106 macOS diagnostic parser framing review
+
+### Existing Coding Review register — branch status update
+| Branch | Current head | PR association | Coding review status | Next review / exit gate |
+|---|---|---|---|---|
+| `test/macos-firmlink-extended-bulk-evidence` | `4aaeae14fb8d5f97dce2af6b4b0961db99334667` (docs-inclusive; parser/test code head `64cb0e2f6449ed566b56d8b7d901e68fd4a3fceb)) | PR #106 | Scoped parser review completed; 8-byte outer bulk-record framing gap and literal backslash-n diagnostics remediated with synthetic tests. Rust Core Tests #49500425288 is still running on the code/test head; no run is associated with the docs-inclusive current head. No formal reviews/threads; ancestry and independent native review pending. | Obtain and inspect exact-current-head Rust Core Tests; verify macOS strict clang, synthetic framing fixtures, native probe and APFS teardown. Reconcile ordered-parent/unique-commit/resolved-tree with #104/#107/#176. Obtain independent macOS-native security review; keep issue #74 open. |
+
+### PR #106 — current-head source review and remediation
+- Refreshed PR #106 at current docs-inclusive head `4aaeae14fb8d5f97dce2af6b4b0961db99334667`; parser/test code head is `64cb0e2f6449ed566b56d8b7d901e68fd4a3fceb`. Source/test blobs are `5e9c7335d653b2b90a94061c9b8b662693a30e35` / `0ecf952f2455f3292543631b7207dc120af15399`.
+- Found that the outer `getattrlistbulk` loop checked minimum length and remaining-buffer bounds but did not enforce 8-byte record-start alignment or 8-byte alignment of non-final record lengths. The inner 4-byte attrreference alignment is not a substitute.
+- Added `bulk_record_boundary_valid(cursor, record_len, is_last)`; every start must be 8-byte aligned, non-final record lengths must be 8-byte aligned, and the final record may be unpadded. Invalid framing is rejected before record decoding.
+- Added synthetic fixtures for the valid unpadded-final case, invalid unpadded non-final record, valid aligned non-final record, and invalid unaligned start. Also corrected diagnostic strings that emitted literal backslash-n instead of line breaks.
+- Parser commit: `d31ed2f1bf4e2620c17afa5c42917c31db638096`; fixture commit: `64cb0e2f6449ed566b56d8b7d901e68fd4a3fceb`; evidence-document commit: `4aaeae14fb8d5f97dce2af6b4b0961db99334667`.
+- Rust Core Tests run [#49500425288](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49500425288) was queued for the code/test head and is now in progress. It is not complete. The docs-inclusive current head has no associated run at this poll. **Exact-current-head CI remains unverified**; do not transfer a run from a different SHA.
+- PR #106 remains open/draft. It has 0 formal review submissions and 0 inline review threads. GitHub currently reports non-mergeable; the declared base/stack still needs Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation. Independent macOS-native review is absent.
+- PR #107 current head `d773e7da4ab77554520f167db210e5a72f060118` and PR #176 current head `8df06baccfd1f7b4c244a971735d67305c5014ea` remain separate branches. Their CI lookups returned no exact-current-head runs; do not infer that the #106 changes are inherited or validated there. The #107 source has its own framing/descriptor-continuation follow-ups; #176 has prior parser fixtures but a stale/diverged base and no exact-current-head CI.
+- Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` on the PR #106 branch in commit `4aaeae14fb8d5f97dce2af6b4b0961db99334667`.
+
+### PR #102 validation status retained
+- PR #102 current head remains `e45840dccf826f268b2b0dce25383a72f1e4f548`; its `pull_request` workflow lookup still returns 0 runs. No workflow result is claimed. The plist-backed APFS teardown remediation remains source-reviewed but hosted macOS execution is pending.
+- PR #102 is open/draft/non-mergeable with 0 formal reviews and 0 inline threads; issue #74, same-volume firmlink evidence, supported macOS/filesystem/sandbox matrix, ancestry reconciliation and independent native review remain blockers.
+
+### Repository-wide branch review status and next task
+- The latest complete live branch census recorded above remains **209 unique branch names**, with 209 names represented in the active Coding Review register. This is inventory coverage only; this pass did not perform a new branch-page census.
+- **All branches reviewed: NO.** The current task is a scoped review/remediation of PR #106, not a repository-wide line-by-line review. Other branches still need exact-current-head source/unique-diff review, PR discussion/review-thread disposition, applicable exact-head CI, ordered-parent/resolved-tree reconciliation and independent review. A moved head reopens review.
+- Next: finish run #49500425288 and inspect the macOS logs; then obtain exact-current-head CI for the docs-inclusive #106 head, continue the dependent #107/#176 review separately, and resume the remaining branch register in dependency order.
+- No PR merged or closed; no branch deleted, rebased, retargeted or force-updated; no privileged capability enabled. Preserve the final secondary all-PR/all-branch audit until implementation orders 0–9 are complete.
+
+**Disposition:** PR #106's outer framing gap is source-remediated and covered by synthetic fixtures. CI is still in progress on the code/test head and absent on the docs-inclusive head; ancestry and independent review remain pending. **All branches reviewed: NO.**
