@@ -274,3 +274,27 @@ No production privileged capability was enabled. Metadata comparison remains bes
 ### Audit limitation and disposition
 - This was a GitHub Git Data API commit-parent and complete recursive-tree audit, not a local Git-enabled checkout. No full commit walk with `git merge-base`, `git log --graph`, merge conflict resolution, staged resolved-tree review or reproducible local test run was available in this execution environment. The API evidence is sufficient to establish the recorded parent graph and that #43's post-merge unique tree delta is docs-only; it is **not** a substitute for the required Git-enabled ordered-parent/unique-commit/resolved-tree audit across all current branch tips.
 - Keep #40–#43 open/draft. Preserve all distinct review notes, perform the final document merge in a Git-enabled checkout, inspect the resolved file and entire tree, rerun source CI on the resulting source tree, and obtain independent Linux security review. Do not rebase, merge, close or delete any PR based on this partial audit.
+
+
+## PR #42/#43 exact-current-head review refresh — 2026-12-15
+
+### PR #42 — shared-start rename stress test
+Current docs-inclusive head: `aa677448f6230be2819d7a2578079b619667c143`; source test remains on the reviewed `Barrier`-based writer/reader stress implementation.
+- Checks each successful capture for a complete A/B payload, declared byte length and snapshot contract/digest.
+- Does not require at least one successful capture; all 100 attempts may fail without failing the test.
+- The two-party `Barrier` releases both workers but does not prove an in-flight capture overlaps any rename. A fast writer may finish before the reader is scheduled.
+- Source-head Contract Validation `47621617408` and Rust Core Tests `47621617445` passed on Windows, macOS and Ubuntu. No pull-request workflow run was returned for current docs-inclusive head `aa677448...`.
+- Review conclusion: test-oracle/synchronization gap, not a confirmed production defect. Do not attribute PR #43's child-only successful-capture count or deterministic seam to #42.
+
+### PR #43 — deterministic in-flight replacement test
+Current docs-inclusive head: `e5627a4006982780f613a662bcb81d29ae071f7e`; source blob `0f932e371562fec149bd62521d4165947b0ae8d4`.
+- `capture_with_after_open` is private; production trait `capture` supplies a no-op callback. In the test the callback executes after the descriptor is open and initial metadata has been recorded, before bounded reading begins.
+- Channel coordination ensures the writer replaces the target name while this capture is paused. Resuming the read then exercises the descriptor metadata check; replacing the path removes the old inode's last link, so changed link count causes fail-closed `AcquisitionFailed`. The follow-up capture verifies stable replacement bytes, length and digest.
+- The stress loop additionally fails when no capture succeeds. These changes close the specific start-barrier/all-fail test-oracle gaps; they do not establish atomic snapshots for all mutation or filesystem races.
+- Existing Rust Core Tests `47780909220` and Contract Validation `47780909117` passed on reconciled source tree `e40433d2546fa80a1d18315a475c609f538308fc`. There is no exact-head run returned for current docs-inclusive `e5627a4...`.
+- Formal review submissions: 0; inline review threads: 0; independent Linux security review absent.
+
+### Ancestry / release disposition
+- PR #43 base SHA remains `461fde34878570099e4d1016b59ae29b50475c24`, the earlier #42 source head, while #42 currently points to `aa677448f6230be2819d7a2578079b619667c143`. GitHub compare shows divergence (2 ahead / 21 behind) and the only reverse-direction file diff is this shared security document. This is not a complete local Git merge/resolved-tree verification.
+- Preserve the separate #40/#41/#42 review-document addenda. Keep #40–#43 open/draft until a Git-enabled ordered-parent, unique-commit and resolved-tree audit is complete, current resolved-tree CI is green, and an independent Linux security review is recorded.
+- No production adapter behavior changed in these test-only branches. Metadata comparison remains best-effort, not atomic snapshot authorization.
