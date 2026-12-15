@@ -193,3 +193,16 @@ Reviewed PR #107 at live head `aa6b99f7df3ecdef2cc97700bc6d2e4fab54f58b`. Curren
 - PR #107 has no formal review submissions or inline review threads in the current GitHub review listing. Independent macOS-native security approval remains absent. Issue #74 and the SF_FIRMLINK/SF_NOUNLINK discrepancy remain unresolved.
 
 **Disposition:** scoped Rust parser review is complete for this head, with C diagnostic framing/logging findings and a syscall-injection coverage limitation. Keep PR #107 open/draft and unaccepted. Require a targeted C diagnostic correction, exact-head Rust Core Tests, current #106/#107 ordered-parent and unique-commit/resolved-tree reconciliation, and independent macOS-native security review. Do not merge, rebase, retarget, force-update or delete branches.
+
+
+## PR #107 C diagnostic follow-up — framing, output and descriptor-query test seam — 2026-12-15
+
+Implemented a targeted diagnostic-only follow-up on the PR #107 branch after the scoped review above:
+
+- Added `bulk_record_boundary_valid()` to the C probe and applied it in the `getattrlistbulk` record loop. The C loop now requires every record start to be 8-byte aligned and every non-final record length to preserve the next aligned start, while allowing the unpadded final record.
+- Added synthetic tests for the valid unpadded final record, rejection of an unpadded non-final record, acceptance of an aligned non-final record, and rejection of an unaligned record start.
+- Refactored descriptor-query continuation through the same production callback used by `print_path_api_flags()`. The harness now opens a real test directory descriptor, injects a path-API error/omitted/malformed result state, and verifies whether the production descriptor-query callback actually invokes its injected `fgetattrlist` function. The callback test confirms invocation after syscall error and omitted flags, and no invocation after malformed successful data. This tests the branch/control flow with a stubbed `fgetattrlist`; it is not a real kernel `getattrlistat()` failure injection.
+- Corrected the C diagnostic output strings so they emit actual line breaks rather than literal backslash-n text.
+- No production Rust adapter behavior or firmlink authorization semantics were changed. The Rust adapter source blob remains `9a8cc4d3bcde2bafca6077b5e2b7fab4f23c18eb`. Updated C source blob is `098d29440832896a3f41e7189b87a71a09b003c2`; updated C harness blob is `7550bfc30a352b5480a413823c02057f83f1c7f2`; workflow blob remains `3d4def04b73176593fe191e3ee748119a91146fb`.
+- Exact-head Rust Core Tests lookup at source head `71127531407bab487e6f1353a1ff59d7167284c0` returned no pull_request or push runs; combined status returned no contexts. **The new C framing/continuation changes are implemented but CI-UNVERIFIED.** The available GitHub actions interface in this pass did not expose a workflow-dispatch action, so no run was fabricated or treated as successful.
+- Keep PR #107 open/draft. Before accepting this follow-up, require strict macOS clang compilation, synthetic fixture execution, exact-head Rust Core Tests and inspection of native probe/APFS setup-test-teardown logs. The stale #106 base, ordered-parent/unique-commit/resolved-tree reconciliation, issue #74 and independent macOS-native security review remain blockers.
