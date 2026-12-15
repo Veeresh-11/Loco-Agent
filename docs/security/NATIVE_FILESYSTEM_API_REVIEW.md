@@ -170,3 +170,13 @@ The declared base test/macos-nested-system-data-mappings advanced to cc18d013ef4
 - No PR-event workflow runs were returned for #174's latest head. No exact-head native CI pass is claimed.
 - Declared parent branch `test/macos-nested-system-data-mappings` is now `b432bb3b801863fa1801e034e5f5395eb5744347`. Compare: 2 ahead / 3 behind, diverged at merge base `262194542fba081285a1b2ffbdde209c14d2fd65`; GitHub reports `mergeable=false`.
 - Disposition: unaccepted/superseded by PR #175. Keep the PR and branch until the secondary unique-diff/ancestry audit confirms all changes are preserved; do not merge or delete now. This remains a diagnostic-only branch, not filesystem authorization evidence.
+
+## PR #174 exact-current-head review refresh — 2026-12-15
+
+- Re-fetched PR #174 current head `14471ad8bdf5b0b4c84c6134398d621bb1e9fb08`; source blob `0b83c6f882b5884ecd8daf95390d0cce27c34c34`. The PR diff includes the C probe and this security document; the C source is still the same uncorrected implementation previously reviewed.
+- Re-read the complete live C source. The parser requires returned `ATTR_CMN_NAME`, `ATTR_CMN_FLAGS` and `ATTR_CMNEXT_NOFIRMLINKPATH`. The live request in `main()` sets only common attributes NAME/FLAGS/ERROR; it does not set `attrs.forkattr = ATTR_CMNEXT_NOFIRMLINKPATH` and calls `getattrlistbulk(..., 0)` rather than `FSOPT_ATTR_CMN_EXTENDED`. The request therefore does not match the parser's required returned fields. This is a blocking evidence-integrity defect, not a cosmetic omission.
+- The C parser also lacks 8-byte bulk-record start/non-final-length validation; the loop advances by unvalidated `record_len` after bounds checks. Descendant PR #175 fixes the request/parser mismatch but still lacks 8-byte framing; later #176 adds framing validation and fixtures. These descendant changes are not present in #174.
+- Exact-head Rust Core Tests lookup for `14471ad...` returned no PR workflow runs. No exact-head native CI pass is claimed. Existing author-associated COMMENTED review submissions record the same blocking request/parser mismatch; inline threads: 0. PR remains open/draft/non-mergeable.
+- The PR's base `test/macos-nested-system-data-mappings` is `262194542fba081285a1b2ffbdde209c14d2fd65`; current compare ancestry and unique-change disposition remain unverified by an ordered Git parent/tree audit. Do not close this branch as superseded until its unique changes are accounted for.
+
+**Disposition:** PR #174 is not accepted and must not be merged. Keep it open/draft pending the secondary unique-diff/ancestry audit; preserve the corrected request contract from #175 and the framing tests/fix from #176 in any eventual final tree. Diagnostic-only; no filesystem authorization conclusion is supported.
