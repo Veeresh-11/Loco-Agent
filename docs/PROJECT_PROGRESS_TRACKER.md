@@ -15853,3 +15853,10 @@ No PRs were merged or closed; no branches were deleted, rebased or retargeted. N
 - Exact-head CI remains unverified for #176 current head `49f3d541...`; prior passing runs apply to older SHAs. Issue #74 remains open. No production firmlink authorization or containment claim is accepted.
 
 **Overall branch review status remains: All branches reviewed — NO.** Inventory is complete (209/209 names present in the tracker); current-head source review and acceptance evidence are not complete for every live branch.
+
+
+### Post-update head correction — PR #176 — 2026-12-15
+- The evidence-document update above created commit `8df06baccfd1f7b4c244a971735d67305c5014ea` on `test/macos-diagnostic-c-record-fixtures`; this is now PR #176's live head (the previously recorded `49f3d541...` is its immediate documentation-only predecessor).
+- PR #176 remains open/draft/non-mergeable with declared base `53d9285c7b1410431c095b786f9e1434473ef6c9`. Parser, harness and workflow source blobs remain unchanged by this documentation-only commit.
+- Exact-head `pull_request` Actions lookup at `8df06ba...` returned no runs; combined status returned no contexts. **Exact-head CI remains UNVERIFIED.**
+- The PR #175 → #176 compare figures above were calculated immediately before the latest documentation-only commit. They describe the prior #176 head `49f3d541...`; rerun compare at `8df06ba...` in the Git-enabled reconciliation. The unresolved four #175-only commits and final tree status remain unclassified.
