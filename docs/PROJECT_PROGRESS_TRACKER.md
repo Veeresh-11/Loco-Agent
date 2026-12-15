@@ -15825,3 +15825,31 @@ No PRs were merged or closed; no branches were deleted, rebased or retargeted; n
 5. Defer secondary all-PR/all-branch audit, superseded PR closure, branch deletion and mainline consolidation until implementation, CI, ancestry and independent security gates are complete.
 
 No PRs were merged or closed; no branches were deleted, rebased or retargeted. No production authority, workspace writes, patch application, authenticated approval or command execution were enabled.
+
+
+
+## Continuation execution — PR #175/#176 GitHub-side dependency audit — 2026-12-15
+
+### Existing Coding Review register — branch census refresh
+- Re-fetched all branch-search pages: **209 live branch refs / 209 unique names** (100 + 100 + 9), terminal cursor `MjA5`, zero duplicate names.
+- Checked every live branch name against the existing tracker Coding Review register: **0 live branch names missing** from the tracker text. This confirms name/inventory coverage only; it does not establish a fresh source review of every branch head.
+- **All branches reviewed: NO.** The tracker must continue to distinguish branch inventory coverage from current-head source review, inherited finding disposition, exact-head CI, ancestry/resolved-tree verification and independent security/platform review.
+- Existing PR #176 row is refreshed with the dependency result below; no duplicate branch row was added.
+
+### PR #175 → #176 dependency audit
+- PR #175 live head `553a3acb54ad9f42b403916dcb5a298f1beaf2e6`, base `c3f35dae2c628ff795869f7c62f26fb38913de2f`, open/draft/non-mergeable. Current parser blob `1a90803f6a5a0b4df6441f347d59a7c6bfa6a649`; evidence blob `271137c666572bb4aa3c660dffb6a58a9d22cd57`.
+- PR #176 live head `49f3d541b5975c826603b1a8ce6d64e31ee6c935`, base `53d9285c7b1410431c095b786f9e1434473ef6c9`, open/draft/non-mergeable. Current parser blob `3a42111932ef917a0aac2c792c7d1d1cbc99bc45`; evidence blob `2b6def140620eb244536e400b4507eeb9acf0735`.
+- GitHub compare #175 head → #176 head: **37 ahead / 4 behind**, merge base `53d9285c7b1410431c095b786f9e1434473ef6c9`, which is exactly #176's declared base and the #175 code head before its later documentation-only follow-up. This is consistent with #176 building on #175's code head while omitting four later #175 branch commits. The available connector does not expose a full ordered commit list to classify each omitted commit, so do not mark every unique #175 commit as reconciled.
+- Parser source blobs differ. #176 contains the extracted bulk-record parser flow, 8-byte outer framing predicate, checked cursor handling and synthetic fixture harness; #175's current parser blob does not contain the framing predicate or harness. #176 is the later parser/test candidate, but the #175 post-code documentation changes still need a unique-diff disposition.
+- PR #175 → declared base compare: 5 ahead / 0 behind, merge base equals base. PR #176 → declared base compare: 37 ahead / 0 behind, merge base equals base. #175 → #176 compare reports divergence (37 ahead / 4 behind). Aggregate compare metadata does not prove ordered-parent correctness, unique-commit preservation or final resolved-tree equivalence.
+- Historical #106 → #107 compare reports 16 ahead / 0 behind, merge base equal to the supplied #106 code head; only the macOS snapshot adapter source appears in that comparison file summary. This is not a full Git-enabled audit of #106/#107/#175/#176.
+- Review history: #175 has five author-associated COMMENTED reviews and no inline threads; #176 has four author-associated COMMENTED reviews and two inline review-thread records. No independent macOS-native security approval is evidenced. Both PRs remain open/draft/non-mergeable.
+- Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` on the #176 branch; commit `8df06baccfd1f7b4c244a971735d67305c5014ea`. No PR was merged/closed and no branch was deleted, rebased, retargeted or force-updated.
+
+### Execution result and blocker
+- **Completed:** GitHub-side compare, current branch/blob refresh, parser-delta identification, review-history refresh, branch census and register-name coverage check.
+- **Not completed:** full ancestry/unique-commit/resolved-tree reconciliation. The available GitHub connector exposes compare summaries and file blobs, but not a Git-enabled checkout or complete ordered commit graph/tree diff. No safe merge/rebase/close decision can be made from these counters alone.
+- **Next task:** obtain a Git-enabled checkout and audit #106 → #107 → #175 → #176 by ordered parents, unique commit IDs, path-level diffs and final resolved tree; explicitly classify the four #175-only commits and preserve all unique security evidence. Then run exact-head Rust/TypeScript/Contract Validation as applicable, inspect macOS native CI logs, and obtain independent macOS-native security review. Keep #175/#176 open and draft until these gates pass.
+- Exact-head CI remains unverified for #176 current head `49f3d541...`; prior passing runs apply to older SHAs. Issue #74 remains open. No production firmlink authorization or containment claim is accepted.
+
+**Overall branch review status remains: All branches reviewed — NO.** Inventory is complete (209/209 names present in the tracker); current-head source review and acceptance evidence are not complete for every live branch.
