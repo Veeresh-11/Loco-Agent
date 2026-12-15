@@ -211,3 +211,15 @@ Reviewed the live PR #204 implementation branch at docs-inclusive head `344dbda9
 5. Obtain independent protocol/security review of the final resolved tree.
 
 **Disposition:** keep PR #204 draft/open. No merge, retarget, rebase, force update, branch deletion or production authority activation is authorized by this scoped review.
+
+
+## Exact-current-head refresh — PR #204 — 2026-12-15
+
+- Re-fetched PR #204 at docs-inclusive head `de93c65087573b506f80c0c240d03bec323c906a`. Compared with the previously reviewed head `3af1c3ede866ecb8bfc5bece8d0baf4fc084382a`, the branch is 2 commits ahead / 0 behind and the only changed path is this security document. The `snapshot_identity.rs` source blob is byte-identical at both heads (`998ccc182196b8ebc9289223e1fd1a14517210a5`); no source delta was introduced by this documentation refresh.
+- Re-read the exact current identity parser and the approval-binding/store implementation. The parser retains the closed Linux/macOS/Windows domain allowlist, exact canonical decimal version token, bounded split preserving colons in opaque identity, and fail-closed unknown/empty/unsupported cases. The v2 digest requires a provenance-bearing `CapturedWorkspaceSnapshot`, compares parsed envelope domain to private retained provenance, and leaves the v1 encoder/golden vector unchanged. Approval issue/consume persist an explicit digest version; legacy rows migrate as v1 and are rejected by v2 verification.
+- Exact-head Rust Core Tests run [#49363125932](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49363125932): **SUCCESS, all 9/9 jobs** (Ubuntu 22.04/24.04/26.04, Windows 2022/2025, macOS 15/26 and Intel variants). Exact-head Contract Validation run [#49363125949](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49363125949): **SUCCESS**. Both run metadata records identify head `de93c650...`.
+- No inline review threads are open. Existing submitted reviews are COMMENTED and author-associated; there is no independent protocol/security approval. This scoped refresh is not independent approval.
+- The declared base is `integration/v21-approval-snapshot-freshness`, currently at `913035a3fcfef12f9b78acb1ff7f317c6af8bf1d`. GitHub compare reports 45 ahead / 1 behind, merge base `aedf20b9783079b511929dd4a2ede7c175fb854c`. This counter is not a Git-enabled ordered-parent, unique-commit or resolved-tree audit. PR #201 remains an open parent stack; preserve all parent-side commits during later reconciliation.
+- Release gates remain: define/test mixed protocol-version behavior; operational expiry/revocation for persisted v1 rows; ensure non-approval consumers never treat the legacy `fileIdentity` string as authorization-grade without v2 provenance; independent protocol/security review; and Git-enabled #201/#202/#204 ancestry/resolved-tree reconciliation.
+
+**Disposition:** current source review is refreshed and the exact docs-inclusive head is CI-green. PR #204 remains open/draft and is not approved for merge or production authority activation.
