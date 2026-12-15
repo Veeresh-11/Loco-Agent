@@ -15573,3 +15573,29 @@ No PRs were merged/closed; no branches were deleted, rebased or retargeted; no p
 4. Keep #206 and the dependent native stack draft/open pending independent review and remaining native acceptance tests. Defer secondary audit, cleanup and main consolidation until implementation/security gates are complete.
 
 No PRs were merged or closed; no branches were deleted, rebased or retargeted; no production authority, workspace write, patch, approval or command capability was enabled.
+
+
+## Continuation execution — PR #41 current-head review and full branch-name register reconciliation — 2026-12-15
+
+### PR #41 — metadata mutation predicate test refactor
+- Re-fetched and reviewed PR #41 at source/test head `cc65add2c8c72990281c015666368f8a2cbaaefa`, with the current docs-inclusive head before this review update `899c1fda352d3e478c064b9fc357449cd82293a5`. The review added to `docs/security/CONTROLLED_WRITE_DESIGN.md` creates docs-only head `4c7e5f1c17a9168ce22db925819a715f759a52d6`; the Rust source/test blob did not change.
+- Reviewed the unique source delta: extracts `metadata_matches` for device, inode, length, link count, mtime seconds/nanoseconds and ctime seconds/nanoseconds; the Linux capture path uses it after the bounded read and fails closed on mismatch.
+- Regression coverage: changed-length content mutation returns false; unchanged metadata returns true. Tests do not separately exercise timestamp-only mismatches or same-length in-place writes. This is a test coverage limitation, not proof of a production defect.
+- Exact source/test-head Contract Validation **47621672736: SUCCESS**; Rust Core Tests **47621672742: SUCCESS**, with Ubuntu, Windows and macOS jobs all successful. The docs-inclusive head `899c1fda...` and the subsequent docs-only review head `4c7e5f1...` have no separate exact-head CI runs. No source/test code changed after the tested source head.
+- Compared with declared base `450f2968af7294a8d8f2e8a92cd2779aede630db`: 5 ahead / 0 behind, clean merge base. Compared with live PR #40 head `6413aa0fdac384d5a921947d3d6979cf4f6e7926`: 5 ahead / 5 behind, diverged at `450f296...`. Compared with live PR #42 head `aa677448f6230be2819d7a2578079b619667c143`: 4 ahead / 4 behind, diverged at `1c57f24...`. These API comparisons do not prove an ordered resolved tree.
+- Formal reviews: 0; inline review threads: 0. PR #41 remains open/draft/non-mergeable. No independent Linux security review is recorded.
+- **Disposition:** scoped source/test review complete; no new direct defect confirmed. Keep #41 open/draft pending Git-enabled #40–#43 ordered-parent/unique-commit/resolved-tree reconciliation and independent Linux security review. Preserve the best-effort/non-atomic metadata limitation. No merge/rebase/close/delete action taken.
+- Added the full scoped review to `docs/security/CONTROLLED_WRITE_DESIGN.md` on branch `security/snapshot-mutation-detection-tests`; documentation commit: `4c7e5f1c17a9168ce22db925819a715f759a52d6`.
+
+### Complete live branch-name census and existing Coding Review register
+- Re-fetched every page of the GitHub branch listing: **208 live branch records / 208 unique branch names** (100 + 100 + 8); no duplicates and terminal cursor reached.
+- Parsed the existing Coding Review register in this tracker: **821 historical row occurrences / 208 unique branch names**. Name-level reconciliation: **0 missing live names / 0 stale register names**. Existing rows cover the branch-name inventory; no duplicate branch row was added. The PR #41 row's review result and current docs-inclusive head are recorded in this continuation.
+- The branch-list API returns branch names, not a normalized current-head SHA for every branch. This census does not certify all 208 branch heads have current source review, applicable exact-head CI, ancestry/resolved-tree proof or independent approval.
+- **All branches reviewed: NO.** Retain every pending branch in the existing Coding Review register. Review completion must be evidenced per current head, including inherited findings, PR/no-PR disposition, exact-head validation and independent security/platform review where applicable.
+
+### Next execution
+1. Continue the mutation-detection stack with PR #42/#43 at their exact live heads, preserve their deterministic overlap-test evidence and the distinct #40/#41 documentation addenda, then perform a Git-enabled ordered-parent, unique-commit and resolved-tree audit for #40–#43. Do not rebase/merge from REST compare counts or GitHub mergeability alone.
+2. Continue current-head reviews from the existing Coding Review register after re-fetching each branch's live head; keep **All branches reviewed: NO** until all 208 have evidence-backed dispositions.
+3. Keep #40–#43 open/draft pending resolved-tree reconciliation and independent Linux security review. Defer secondary audit, obsolete PR/branch cleanup and main consolidation until implementation and security gates are complete.
+
+No PRs were merged or closed; no branches were deleted, rebased or retargeted; no production authority, workspace write, patch, approval or command capability was enabled.
