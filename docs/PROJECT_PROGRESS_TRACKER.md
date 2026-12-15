@@ -15741,7 +15741,7 @@ No PRs were merged or closed; no branches were deleted, rebased or retargeted; n
 - #207's exact-head validation and privileged fixtures are now green, but this does **not** prove that all unique commits/documentation from #62/#63/#64/#205/#206 are preserved in one accepted tree. Keep #62/#63/#64/#205/#206/#207 open/draft; do not rebase, retarget, merge, close or delete branches until a Git-enabled checkout verifies ordered parents, unique commits, full resolved files and final tests, followed by independent native review.
 
 ### Existing Coding Review register and branch census
-- Refreshed the live branch-name census using three pages: **209 branch records / 209 unique names** (100 + 100 + 9), zero duplicates; terminal cursor `MjA5`. The existing register already includes the newly added `reconcile/linux-no-xdev-exact-read-privileged-mounts` row from the prior entry; preserve it and refresh its current head from the prior `cb370d3...` to `35673c2...`, with exact-head Rust/Contract CI and privileged Linux fixture evidence now passed.
+- Refreshed the live branch-name census using three pages: **209 branch records / 209 unique names** (100 + 100 + 9), zero duplicates; terminal cursor `MjA5`. The existing register already includes `reconcile/linux-no-xdev-exact-read-privileged-mounts`; preserve that row and refresh its docs-inclusive head to `96269fe308bd5cd0bdd171315ec1763ddfa3e3b3`. Its source/workflow code head remains `35673c23a6757cd87e4c0a871dd453fec294296c`; the two successor commits `6067c30...` and `96269fe...` change only `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`. Rust Core Tests #49483349303 and Contract Validation #49483349241 passed on the unchanged code head; no CI run is claimed for the docs-inclusive head.
 - **All branches reviewed: NO.** Name inventory coverage is complete for this snapshot, but branch names are not source review. Many live current heads still lack dated review of their unique diff, inherited finding dispositions, relevant exact-head CI, ordered ancestry/resolved-tree verification and/or independent platform/security review. Do not report 209/209 as reviewed.
 
 ### Next execution
@@ -16230,3 +16230,37 @@ No PRs were merged/closed; no branches were deleted, rebased, retargeted or forc
 5. Keep secondary all-PR/all-branch audit, PR closure, branch deletion and final-main consolidation deferred until implementation, CI, ancestry, independent security and release gates are complete.
 
 No PRs were merged/closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, approval grants or command execution were enabled.
+
+
+## Continuation execution — PR #179 Git ancestry/tree audit and PR #207 exact-head register refresh — 2026-12-15
+
+### PR #179 — current CI and ancestry disposition
+- Re-fetched live PR #179: head `93804740750a37d364361691ff040afb49ab46cb`, open/draft/non-mergeable. The PR metadata still declares base SHA `e5783e853dc47c5d0c51517485c11e4c81643b41`, while its named parent branch `build/authority-native-artifact-matrix` is live at `d5133c1e58e54982173035c223a993d6eab8b09f`.
+- Exact-head workflow lookup for `93804740750a37d364361691ff040afb49ab46cb` returned zero runs for `pull_request`, `push` and `workflow_dispatch`; combined status has zero contexts. The connected GitHub controls do not expose a workflow-dispatch operation, so no run was triggered. Rust Core Tests, TypeScript CI, Contract Validation and Native Artifact Builds remain **UNVERIFIED** for this mutation-window remediation.
+- Reconstructed both histories from GitHub's ordered commit lists. PR #179 has 16 linear commits after merge base `e5783e8...`; the live parent has 9 linear commits after the same merge base. There are no merge commits in either unique sequence. Compare from live parent `d5133c1...` to PR head remains **16 ahead / 9 behind**, diverged at `e5783e8...`.
+- Compared complete, non-truncated recursive trees: merge-base tree 218 entries, PR code-head tree (parent of docs-only head) 219 entries, and live-parent tree 218 entries. The combined path delta comprises seven paths:
+  - PR side: new `contracts/proposal-id-vectors.json`; modifications to `contracts/security-decision.schema.json`, `core/loco-core/src/lib.rs`, `src/__tests__/rustSidecarClient.test.ts`, `src/core/rustSidecarClient.ts`, and `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+  - Live-parent side: modification to `.github/workflows/authority-native-artifact-builds.yml` and a separate modification to the same `docs/security/CONTROLLED_WRITE_DESIGN.md`.
+  - The controlled-write design document is the one overlapping path changed on both sides and requires deliberate content reconciliation. The parent-only artifact workflow change must be preserved. The other PR source/test/contract changes are distinct from the live-parent changes in this tree comparison.
+- This is Git object and path/blob evidence, not a local checkout or a synthetic merge rehearsal. No clean resolved merge tree is claimed; GitHub still reports `mergeable=false`. The ancestry/tree audit is **partially complete**: commit ordering and path-level overlap are now understood, but the overlapping design document still needs a content-level resolution and the result needs validation in a Git-enabled checkout before integration.
+- Review submissions remain two author-associated `COMMENTED` reviews; inline review threads: 0. No independent security review. Keep PR #179 open/draft; do not merge, retarget, rebase or close it.
+  
+### PR #207 — refreshed existing Coding Review row
+- Re-fetched the live branch and PR: `reconcile/linux-no-xdev-exact-read-privileged-mounts` is at docs-inclusive head `96269fe308bd5cd0bdd171315ec1763ddfa3e3b3`, PR #207, still open/draft, based on #64.
+- Ordered parents show `96269fe...` is a docs-only child of `6067c302...`; that predecessor is itself a docs-only child of code head `35673c23...`. The two-commit compare `35673c2...` → `96269fe...` changes only `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` (+43 lines, no deletions). The reviewed Linux adapter, privileged fixtures and workflow blobs are unchanged.
+- Exact code-head Rust Core Tests #49483349303 and Contract Validation #49483349241 passed; the Ubuntu privileged bind-mount and distinct-filesystem tmpfs fixtures were explicitly executed and passed on that code head. No workflow runs are claimed for the newer docs-only head. The new documentation delta was checked for consistency with the existing review record; no new source or workflow finding was introduced.
+- Updated the existing Coding Review register entry in place to docs-inclusive head `96269fe...`, while retaining `35673c2...` as the validated source/workflow head. Independent Linux/Windows native security review and the broader #62/#63/#64/#205/#206/#207 resolved-tree acceptance remain pending.
+
+### Live branch inventory and review completion
+- Re-paginated all branch pages: **209 live refs / 209 unique names**, no duplicates. Checked every live branch name against the full canonical tracker text (not only pipe-table rows): **0 missing live names**. Historical register entries are retained for traceability.
+- **All branches reviewed: NO.** Name coverage is complete, but not all 209 current heads have an evidence-backed unique-diff review, inherited-finding disposition, applicable exact-head CI, ancestry/tree decision and independent security/platform review.
+- The missing CI dispatch capability is a tooling blocker, not a passing result. Continue to treat the #179 exact-head validation gate as blocked/unverified until CI is run on the exact SHA through an authorized workflow path.
+
+### Next execution
+1. Resolve the overlapping `docs/security/CONTROLLED_WRITE_DESIGN.md` content between PR #179 and the live artifact-parent branch; preserve the parent workflow filter change and all six PR-side files. Perform a Git-enabled merge rehearsal and inspect the complete resolved tree.
+2. Obtain exact-head Rust Core Tests, TypeScript CI, Contract Validation and Native Artifact Builds for #179 using an authorized CI trigger; inspect the immutable-snapshot mutation regression and all package targets.
+3. Obtain independent security review of proposal/decision binding and the broader authority lifecycle before enabling approval or write capability.
+4. Continue the Coding Review register at the next pending live current-head branch after refreshing its SHA and inherited findings. Keep **All branches reviewed: NO** until every live ref has an evidence-backed disposition.
+5. Keep secondary all-PR audit, PR closure, branch deletion and final-main consolidation deferred until implementation, CI, ancestry, independent security and release gates are complete.
+
+No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, approval grants or command execution were enabled.
