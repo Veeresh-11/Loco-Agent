@@ -94,3 +94,16 @@ The test refactor preserves the production metadata predicate and adds determini
 - Keep the best-effort/non-atomic limitation explicit. The PR #41 test branch is not a proven resolved descendant of the current PR #40 head; preserve both unique changes in a Git-enabled ordered-parent/resolved-tree audit before integration.
 
 **Disposition:** Scoped source/test review remains valid, with no new direct defect found. Current docs-only delta reviewed; exact docs-head CI and parent-stack reconciliation remain outstanding. No privileged filesystem operation is enabled.
+
+
+## Current-head review — PR #41 metadata predicate test refactor — 2026-12-15
+
+- Re-fetched PR #41 at docs-inclusive head `899c1fda352d3e478c064b9fc357449cd82293a5`; the source/test implementation remains the previously reviewed `cc65add2c8c72990281c015666368f8a2cbaaefa` (the current head's additional changes are documentation-only).
+- Reviewed the complete current PR patch. The production refactor extracts `metadata_matches`, comparing device, inode, length, link count, mtime seconds/nanoseconds and ctime seconds/nanoseconds, then rejects capture when the same opened descriptor's before/after metadata differs. The helper is Linux-gated and is used by the Linux adapter.
+- The changed-content test writes a longer payload and deterministically exercises the length mismatch; the unchanged-file test covers the positive predicate path. They do not separately exercise timestamp-only mismatches or same-length in-place writes. This is a coverage limitation; do not claim the tests prove detection of every mutation.
+- The metadata predicate remains best-effort and non-atomic. A captured-byte digest identifies the returned bytes but does not prove those bytes were one atomic filesystem version. This PR adds no write or privileged capability.
+- Exact source/test-head Contract Validation **47621672736: SUCCESS** and Rust Core Tests **47621672742: SUCCESS**. The Rust test jobs all passed: Ubuntu, Windows and macOS. Current docs-inclusive head `899c1fda...` has no separate workflow runs; no source/test code changed after the tested source head.
+- Compared with declared base `450f2968af7294a8d8f2e8a92cd2779aede630db`: **5 ahead / 0 behind**, clean merge base. Compared with live PR #40 head `6413aa0fdac384d5a921947d3d6979cf4f6e7926`: **5 ahead / 5 behind**, diverged at `450f296...`. Compared with live PR #42 head `aa677448f6230be2819d7a2578079b619667c143`: **4 ahead / 4 behind**, diverged at `1c57f24...`. These REST comparisons do not prove an ordered resolved tree.
+- Formal review submissions: 0; inline review threads: 0. GitHub reports PR #41 open/draft/non-mergeable. No independent Linux security review is recorded.
+
+**Disposition:** scoped source/test review complete; no new direct defect confirmed. Keep PR #41 open/draft. Preserve the test-coverage limitation and best-effort/non-atomic boundary. The PR #40–#43 stack still requires a Git-enabled ordered-parent, unique-commit and resolved-tree audit that preserves all distinct review-document addenda, followed by independent Linux security review. No merge, rebase, close or branch deletion is authorized by this review.
