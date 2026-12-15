@@ -282,3 +282,20 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - PR #176 remains open/draft/non-mergeable. Compare #175 → #176 is 40/5 divergent; #106 base → #176 is 41/12 divergent. A Git-enabled ordered-parent, unique-commit and resolved-tree audit is required before integration.
 - No independent macOS-native security approval is recorded. Issue #74 remains open; no firmlink authorization/containment conclusion is inferred.
 - Disposition: scoped current-source review complete with no new confirmed defect; CI, ancestry, issue #74 and independent native review remain blockers. Keep #176 open/draft.
+
+
+## Firmlink PR-chain validation and Git-object reconciliation — 2026-12-15
+
+### Exact-head CI
+- PR #106 current head `a6dd6b360b2fdcf20c4a167119086fb3bbad0c3f`: Rust Core Tests run [#49534383717](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49534383717) completed successfully on exact head. Ubuntu, macOS and Windows jobs passed. macOS log confirms strict clang compilation of the C parser, fixture harness and APFS identity probe; native metadata probe; all focused framing/returned-flags/descriptor-continuation fixtures; Rust tests (130 passed, 0 failed, 1 ignored); and explicit execution/pass of the ignored nested-APFS boundary test. APFS fixture setup and detach steps completed successfully.
+- PR #107 head `a27d312...`, #175 head `6c63e7d...`, and #176 head `d370a40...`: no exact-head Rust Core Tests run returned for pull_request, push or workflow_dispatch; commit statuses are pending with zero contexts. Exact-head CI remains UNVERIFIED for these three heads. No workflow-dispatch tool is exposed; no run was initiated.
+- The #106 run does not validate other PR heads and does not resolve the SF_FIRMLINK/SF_NOUNLINK discrepancy.
+
+### Git ancestry and resolved-tree evidence
+- Current PR commit lists: #106 24 commits; #107 53; #175 7; #176 41.
+- #106/#107 share seven commits through `c3f35dae...`, then diverge. #107 has two two-parent merge commits (`e013d8e...`, `3241f0b...`). Compare #106 → #107: 46 ahead / 12 behind, merge base `c3f35dae...`.
+- #175 begins with `53d9285...` on the same ancestry; #176 begins with `0db2f999...` whose parent is `53d9285...`. #176 forked from #175's initial code commit, not its later docs-inclusive head. Compare #106 → #175: 7 ahead / 12 behind at `c3f35dae...`; #175 → #176: 41 ahead / 6 behind at `53d9285...`.
+- Complete recursive tree reads (not truncated) show the Rust macOS adapter blob is identical on #106/#175/#176 (`26ef8f1...`) but distinct on #107 (`9a8cc4d...`). The four C parser blobs differ; #175 has no synthetic C harness; #106/#107/#176 have distinct harness blobs. #106/#107/#175 share sidecar TypeScript blobs; #176 contains distinct proposal-ID validation changes. #107/#176 share the Rust Core Tests workflow blob, while #106 and #175 differ.
+- These observations are path-level tree evidence, not a full semantic review of every changed file or a proof that a final integration tree is safe. #107's distinct 422-line macOS adapter and both merge parents require dedicated review. Preserve all unique changes and do not automatically merge/rebase/close any branch.
+
+**Disposition:** #106's exact-head Rust validation is complete and green. #107/#175/#176 remain CI-unverified; all four branches remain unreconciled for integration. Issue #74 and independent native security review remain blockers. Snapshot authorization stays fail-closed/unsupported.
