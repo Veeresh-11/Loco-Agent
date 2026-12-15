@@ -389,7 +389,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_bind_mount_crossing_when_kernel_allows_mount_setup() {
+    fn rejects_privileged_bind_mount_boundary_when_kernel_allows_mount_setup() {
         use std::ffi::CString;
         use std::os::unix::ffi::OsStrExt;
 
