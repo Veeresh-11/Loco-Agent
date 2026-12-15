@@ -8,13 +8,25 @@
 
 static void require(int condition, const char *message) {
     if (!condition) {
-        fprintf(stderr, "FAIL %s\\n", message);
+        fprintf(stderr, "FAIL %s\n", message);
         exit(1);
     }
-    printf("PASS %s\\n", message);
+    printf("PASS %s\n", message);
+}
+
+static void test_bulk_record_boundaries(void) {
+    require(bulk_record_boundary_valid(0, 60, 1),
+            "an unpadded final record may end at its payload boundary");
+    require(!bulk_record_boundary_valid(0, 60, 0),
+            "an unpadded non-final record must be rejected");
+    require(bulk_record_boundary_valid(64, 64, 0),
+            "an aligned non-final record must preserve the next start");
+    require(!bulk_record_boundary_valid(4, 64, 1),
+            "an unaligned record start must be rejected");
 }
 
 int main(void) {
+    test_bulk_record_boundaries();
     const size_t header_size = sizeof(uint32_t) + sizeof(attribute_set_t);
     unsigned char buffer[sizeof(uint32_t) + sizeof(attribute_set_t) + sizeof(uint32_t)] = {0};
     uint32_t length = (uint32_t)sizeof(buffer);
