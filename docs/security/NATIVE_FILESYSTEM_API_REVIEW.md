@@ -391,3 +391,15 @@ Reviewed PR #207 exact head `cb370d39650c0bd210543626e407efd9bc62003b` (base #64
 - Require Git-enabled ordered-parent, unique-commit and complete resolved-tree audit across #62/#63/#64/#205/#206/#207. Keep all these PRs draft/open until that audit and independent Linux/Windows native security review are complete.
 
 **Disposition:** scoped current-head source review complete; exact-head Rust Core Tests and Contract Validation passed, including the required privileged Linux bind/tmpfs test step. Integration acceptance remains pending Git-enabled ancestry/resolved-tree review and independent security review.
+
+
+## PR #207 current live-head correction and CI evidence refresh — 2026-12-15
+
+- Re-fetched the live PR metadata: exact current head is `35673c23a6757cd87e4c0a871dd453fec294296c`, not the earlier checkpoint `cb370d39650c0bd210543626e407efd9bc62003b`. Base remains PR #64 head `5f7e559d7763e7c058d4c034b858ebec090e0355`.
+- Exact-head Rust Core Tests run `49483349303` succeeded on Ubuntu, Windows and macOS. Contract Validation run `49483349241` succeeded.
+- Inspected Ubuntu job `152332017809`: the standard suite reported 107 passed / 0 failed. The privileged step ran with `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS=1` and explicitly reported both the bind-mount and distinct-filesystem tmpfs tests as `ok`; final result 2 passed / 0 failed. No permission skip was accepted in the required step.
+- The PR #207 source patch remains the scoped review target: bounded exact reads from the opened descriptor; deterministic short/exact/over-limit tests; descendant `RESOLVE_NO_XDEV`; required privileged bind/tmpfs fixtures and guarded unmount.
+- Current PR review submissions: 0; inline threads: 0. CI and scoped source review do not replace independent Linux/Windows native security approval.
+- Compare #64 → #207: 5 ahead / 0 behind, merge base equals #64 head. Compare #206 → #207: 5 ahead / 5 behind, diverged. Compare #205 → #207: 7 ahead / 4 behind, diverged. A Git-enabled ordered-parent/unique-commit/resolved-tree audit remains required.
+- **Disposition:** exact-head CI and both privileged Linux mount fixtures are now verified; PR #207 remains open/draft pending independent native review and full ancestry/resolved-tree reconciliation. No merge or branch cleanup.
+
