@@ -362,3 +362,30 @@ Reviewed PR #190 at source/head 63f2fe2ecf424bb23951cbdd0cca677991a61c7c, includ
 - Do not infer that the separate PR #194 generation-binding lifecycle or PR #193 pre-acquisition snapshot freshness is integrated into this PR #190 branch. Those branches require a resolved-tree integration review.
 
 **Disposition:** scoped approval-store source review complete at the recorded head and exact-head Rust/Contract CI green; Windows rename-blocking causality is not deterministically proven; branch ancestry is stale/divergent; no independent security approval. Keep PR #190 draft/open and all privileged capabilities disabled.
+
+
+## PR #190 current-head source review refresh — SQLite bounds and approval lifecycle — 2026-12-15
+
+Reviewed current PR #190 head `035337853037ea786be4c6cb5a540f8d8053609b` against the declared base `a28e8d2172774c1deb6d1ab559626a8c85c6c0d5`. The PR changes `core/loco-core/src/approval_store.rs`, `core/loco-core/src/windows_root_handle.rs`, and this security note.
+
+### Approval-store review
+- `issue()` and `consume()` start `TransactionBehavior::Immediate` and verify the persisted process epoch before sampling wall-clock or monotonic time. This keeps the five-second SQLite busy wait outside the TTL/expiry sample. Tests synchronize two connections through a busy-handler signal, advance test clocks during lock wait, and assert post-lock expiry and TTL semantics.
+- `issue()` validates TTL, generates the nonce and action digest, begins the write transaction, samples both clocks after acquisition, performs one bounded cleanup batch, checks the 4,096-row persistent cap, locks the process-global monotonic cache, checks its 1,024-entry cap, inserts the row and cache deadline, and removes that cache entry if commit fails.
+- `consume()` begins the write transaction before sampling, checks persisted epoch, row epoch, monotonic deadline and wall expiry, validates action binding, marks the challenge consumed with a conditional update, commits, and only then removes the in-memory deadline. Exact expiry boundaries reject when current time is equal to the deadline.
+- New subprocess test exercises the public `open()` path in a child test-harness process. It confirms the child rotates the stored epoch, cannot consume the old process's challenge, and the parent's stale handle is rejected. No source defect was confirmed in these reviewed ordering paths.
+
+### Storage-bound interpretation and residual finding
+- `PRAGMA max_page_count` is page-size-aware and limits main DB page allocation to at most 16 MiB (rounded down to a whole page). It is set on each `ApprovalStore` connection and checked at initialization.
+- `journal_size_limit=1 MiB` only truncates the WAL when SQLite resets it after checkpointing. Long-lived readers can delay a reset/checkpoint, so instantaneous WAL size may exceed this target. `wal_autocheckpoint=128` is a per-connection checkpoint trigger, not an absolute byte cap.
+- These connection-scoped PRAGMAs do not enforce a quota against other processes/unconfigured connections opening the same DB file. The SHM sidecar and aggregate store-directory usage are also not bounded. No OS quota, private per-user ACL/DACL or custom VFS is present. The PR body correctly calls this out as not a hard aggregate DB/WAL/SHM quota; product docs and release criteria must maintain that limitation.
+
+### Windows junction test review
+- The test counts raw OS error 32 as an expected blocked rename, fails on other errors, requires both completed replacements and blocked attempts, and verifies successful captures return only the in-workspace sentinel with a valid snapshot payload.
+- The shared-start barrier does not by itself prove that each observed error 32 occurs while the adapter holds the relevant descendant directory handle. Retain this as stress evidence of observed outcomes, not deterministic proof of causal share-mode enforcement. Existing adapter behavior is not modified in this PR.
+
+### Current validation and ancestry
+- PR #190 current head `0353378...`: no pull-request or push workflow runs were returned. Do not claim exact-head CI green. Prior PR #90 runs also do not validate this reconciled PR #190 head.
+- Compared with declared base `a28e8d2...`: 10 ahead / 0 behind, clean merge base. Compared with PR #90 current head `28b6ded...`: 14 ahead / 16 behind, diverged at `f5ea3aa...`; this is a different branch ancestry, not a safe instruction to retarget or merge. GitHub reports PR #190 mergeable=false.
+- Formal review submissions: 0; inline review threads: 0; requested reviewers: none. Independent security review remains absent.
+
+**Disposition:** scoped current-source review completed; no blocking defect confirmed in the post-lock clock / single-use consume ordering. The storage protection is partial (main DB page ceiling only; WAL/SHM/other connections not hard bounded). Exact-head CI, Git-enabled stack reconciliation, Windows test-causality evidence, independent security review and authentication/storage gates remain outstanding. Keep PR #190 draft/open; approval store remains prototype-only and cannot authorize production writes or commands.
