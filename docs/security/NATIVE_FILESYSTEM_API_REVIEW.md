@@ -366,3 +366,14 @@ Both PRs remain open/draft/non-mergeable. This is a scoped source review, not in
 - PR #206 remains open/draft; do not merge or close it yet. Keep independent Linux/Windows native review, privileged mount-boundary validation, full stack reconciliation and the final secondary all-PR/all-branch audit as explicit gates.
 
 **Disposition:** exact bounded-read source port is reviewed and its exact code head passed the configured cross-platform Rust and Contract checks. The security acceptance stack remains incomplete.
+
+
+## PR #206 current-head scoped review refresh — 2026-12-15
+
+- Re-fetched PR #206 at exact docs-inclusive head `959c9793fb6f50a1c3d62d8955529c838bc8b700`, declared base PR #64 head `5f7e559d7763e7c058d4c034b858ebec090e0355`. The current patch contains the Linux adapter exact-read helper/test delta plus this review-document update; formal reviews: 0; inline review threads: 0.
+- Re-read the full source patch. `read_bounded_exact<R: Read>` rejects an expected size above the effective cap before allocation, reads no more than cap+1, rejects over-limit output and rejects a short read unless the byte count exactly matches the initial opened-handle metadata length. The capture path delegates to the helper. Existing `BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV` resolution and best-effort before/after metadata comparison remain in place. The short/exact/over-limit Cursor regression is deterministic. No new defect was confirmed in this narrow source delta.
+- Exact-current-head workflows for `959c979...`: Contract Validation #49479935524 SUCCESS; Rust Core Tests #49479935532 SUCCESS on Ubuntu, macOS and Windows. These are exact-head runs, not inherited results from the earlier code-only SHA.
+- Important acceptance limitation: PR #206's inherited bind-mount fixture can treat EPERM/EACCES as a skip and this PR does not provide the mandatory privileged bind-mount + distinct-filesystem tmpfs CI gate. Therefore its green cross-platform CI does not establish real privileged mount-boundary execution. PR #207 is the stronger candidate and records successful required privileged fixtures; do not infer that its full unique commit history or resolved tree is identical to #206.
+- GitHub compare #207 -> #206 reports 5 ahead / 7 behind with common base `5f7e559...`; source blobs differ (`8d5bacd9...` on #206 vs `7e049d88...` on #207). This is a divergence finding, not proof that one candidate contains every unique commit from the other. Keep both branches until Git-enabled ordered-parent, unique-commit and resolved-tree review establishes preservation/disposition.
+
+**Disposition:** PR #206 exact-head bounded-read source and cross-platform CI are reviewed/passed. Privileged mount acceptance, independent native review and stack ancestry/resolved-tree reconciliation remain open. Keep draft/open; no merge or branch cleanup.
