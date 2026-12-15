@@ -16071,3 +16071,33 @@ No PRs were merged/closed; no branches were deleted, rebased, retargeted or forc
 5. Defer PR closure, branch deletion and final-main consolidation until implementation orders and independent security/release gates are complete.
 
 No PRs were merged or closed; no branches were deleted or rewritten. No production authority, workspace writes, patch application, authenticated approvals or command execution were enabled.
+
+
+## Continuation execution — PR #176 current-head code review and exhaustive branch census — 2026-12-15
+
+### Canonical tracker / branch inventory
+- Re-fetched canonical tracker before execution; starting tracker blob `4504906904a40a210c206aae018daf84ac45e396`.
+- Exhaustive paginated branch search returned **209 refs / 209 unique branch names** (100 + 100 + 9; terminal cursor `MjA5`; no duplicates).
+- Compared every live branch name against the existing tracker content: **0 missing branch names, 0 untracked live names**. This confirms coding-review register name coverage only; it does not certify source review.
+- **All branches reviewed: NO.** Exact-current-SHA code review, inherited finding disposition, exact-head CI, ancestry/resolved-tree review and independent security acceptance remain incomplete across the live branch set. Keep this status until every branch has evidence-backed review disposition.
+
+### PR #176 — current live head/source review
+- Re-fetched PR #176 (`test/macos-diagnostic-c-record-fixtures`): head `8e451d7be104baa710d05aaa35755f8bcfd53796`, declared base `fix/macos-diagnostic-probe-record-bounds-v2` at `53d9285c7b1410431c095b786f9e1434473ef6c9`; open/draft/non-mergeable. Six changed paths: Rust Core Tests workflow, firmlink evidence document, C parser, C synthetic harness, TypeScript sidecar client and tests.
+- Re-fetched current blobs: C parser `3a42111932ef917a0aac2c792c7d1d1cbc99bc45`; C harness `f786bf487bcb69e961a3b5d2efb5d766e4fa561e`; TypeScript client `2601f02f41baa3804c95bf79369e839b5329bcd1`; TypeScript tests `1621c87cf819b02a552ee77eb43c31390bb60a95`.
+- Re-reviewed all six paths and the C parser/harness. Outer bulk framing requires 8-byte record starts and 8-byte non-final record lengths while allowing an unpadded final record; parser validates bounded record lengths, returned-attribute bitmap, optional per-entry errors, checked/signed attrreference offsets, alignment, payload bounds/non-overlap, exact NUL termination and absolute path constraints. Synthetic fixtures cover valid concatenated records, final-record exception, malformed framing, truncation, invalid offsets, overlap, terminators and attribute omissions/errors.
+- Returned `ATTR_CMN_FLAGS` is decoded only when present in the returned bitmap; omitted and malformed data remain distinct. Path API syscall errors or omitted flags continue to the descriptor-based query; malformed successful data stops. Harness invokes the descriptor-query callback with an opened directory descriptor and stubbed `fgetattrlist`.
+- TypeScript proposal IDs use explicit ASCII code-unit validation and a 1–128 length bound, reject LF/CR/U+2028/U+2029, and require the returned decision proposal ID to match the submitted ID. Tests cover those cases and mismatched responses.
+- No new direct parser memory-safety, framing, field-offset or proposal-ID validation defect was confirmed in this scoped current-source review. Residual limitation: the descriptor-query continuation harness injects the path syscall result at the extracted control seam; it does not induce a real macOS `getattrlistat()` syscall failure in the native environment. This is a diagnostic test-coverage limitation, not authorization evidence.
+- Exact-head Rust Core Tests lookup for `8e451d7be104baa710d05aaa35755f8bcfd53796` returned **zero runs**. Exact-head TypeScript CI also has no run evidence in the current record. **Exact-head CI UNVERIFIED**; prior green runs on earlier SHAs are not transferred. The workflow statically compiles/runs the probe and harness with `clang -Wall -Wextra -Werror`, but this is not proof of execution on the current head.
+- Formal reviews are author-associated COMMENTED submissions only; no independent macOS-native security approval. Historical 8-byte framing threads are recorded resolved/outdated. PR #176 remains open/draft/non-mergeable.
+- Compare #175 → #176: **40 ahead / 5 behind**, diverged at `53d9285c7b1410431c095b786f9e1434473ef6c9`. Compare live #106 base branch → #176: **41 ahead / 12 behind**, diverged at `c3f35dae2c628ff795869f7c62f26fb38913de2f`. These GitHub summaries do not establish ordered-parent correctness or the final resolved tree. Require Git-enabled unique-commit and resolved-tree reconciliation across #106/#107/#175/#176 before integration.
+- Issue #74 remains open. `SF_NOUNLINK`, no-firmlink path observations and synthetic parser results do not establish `SF_FIRMLINK` semantics or a production authorization/containment boundary.
+
+### Next execution order
+1. Obtain exact-head Rust Core Tests and TypeScript CI for #176; inspect macOS logs for strict clang compilation, native probe, synthetic harness and APFS fixture teardown.
+2. Perform Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation across #106/#107/#175/#176; preserve all unique changes and explicitly disposition #175's missing returned-flags/framing descendants before integration.
+3. Resolve issue #74 from authoritative macOS-native semantics and obtain independent native security review; keep snapshot authorization fail-closed meanwhile.
+4. Continue the existing Coding Review register with the next pending branch/PR after this dependency-chain review. Maintain **All branches reviewed: NO** until all 209 live refs have evidence-backed current-head dispositions.
+5. Defer PR closure, branch deletion and final-main consolidation until implementation and independent security/release gates are complete.
+
+No PRs were merged/closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approvals or command execution were enabled.
