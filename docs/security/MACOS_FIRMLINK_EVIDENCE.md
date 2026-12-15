@@ -124,3 +124,29 @@ The implementation and synthetic harness passed exact-code-head Rust Core Tests 
 
 This validates the diagnostic parser/test change on the hosted macOS runner and the Rust matrix on this exact code head. It does not validate the documented `SF_FIRMLINK` semantics discrepancy, establish a general firmlink confinement guarantee, or replace independent native security review. The subsequent evidence-document update is documentation-only.
 
+
+## PR #106 current-head parser framing review and remediation — 2026-12-15
+
+Reviewed PR #106 at code/test head `64cb0e2f6449ed566b56d8b7d901e68fd4a3fceb`, including the native bulk-record parser and synthetic C harness.
+
+### Finding and correction
+- The outer `getattrlistbulk` loop validated minimum record size and remaining-buffer bounds but did not enforce 8-byte record-start alignment or 8-byte alignment of non-final record lengths. The inner `attrreference_t` 4-byte alignment checks do not substitute for the outer framing contract.
+- Added `bulk_record_boundary_valid(cursor, record_len, is_last)`: every record cursor must be 8-byte aligned; every non-final record length must preserve 8-byte alignment; the final record may end without trailing padding.
+- The parser rejects invalid framing before calling `dump_record`.
+- Added synthetic cases for the unpadded-final exception, rejection of unpadded non-final records, acceptance of aligned non-final records, and rejection of an unaligned record start.
+- Corrected diagnostic strings that emitted literal backslash-n sequences instead of line breaks.
+
+### Commits and validation
+- Parser change: `d31ed2f1bf4e2620c17afa5c42917c31db638096`.
+- Synthetic tests: `64cb0e2f6449ed566b56d8b7d901e68fd4a3fceb`.
+- Current parser/test blobs: `5e9c7335d653b2b90a94061c9b8b662693a30e35` / `0ecf952f2455f3292543631b7207dc120af15399`.
+- Exact-head Rust Core Tests run [#49500425288](https://github.com/Veeresh-11/Loco-Agent/actions/runs/49500425288) was queued for code/test head `64cb0e2f6449ed566b56d8b7d901e68fd4a3fceb` at the last poll. It is not yet a pass; inspect all three jobs and the macOS strict-clang/parser/APFS teardown logs before changing the status.
+- This is diagnostic parser framing/evidence hardening only. It does not resolve issue #74, explain the documented `SF_FIRMLINK` versus observed `SF_NOUNLINK` discrepancy, or establish an authorization/ancestry capability.
+
+### Remaining gates
+- PR #106 remains open/draft. No formal reviews or inline review threads are recorded; independent macOS-native security review is absent.
+- GitHub reports mergeable=true against `feat/macos-bulk-firmlink-preflight`, but the branch remains divergent in the stacked history. A Git-enabled ordered-parent, unique-commit and complete resolved-tree audit is still required.
+- PR #107 and #176 are separate descendants/alternatives. Do not infer that this parent fix is present in either branch until their exact current source blobs and ancestry are compared.
+- Keep issue #74, same-volume firmlink evidence, supported macOS/filesystem/sandbox matrix and independent native review open.
+
+**Disposition:** the 8-byte outer-record framing gap and malformed diagnostic line endings are source-remediated with synthetic coverage. Exact-head CI is queued/unverified; PR #106 remains draft/open and is not accepted for integration.
