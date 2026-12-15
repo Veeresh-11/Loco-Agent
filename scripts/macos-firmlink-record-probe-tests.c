@@ -71,6 +71,84 @@ static void test_descriptor_probe_continuation(void) {
     puts("PASS descriptor query continuation policy");
 }
 
+static int fake_fgetattrlist(int fd, struct attrlist *attrs, void *buffer,
+                              size_t capacity, unsigned long options) {
+    (void)fd;
+    (void)attrs;
+    (void)options;
+    static int calls = 0;
+    calls++;
+    if (capacity < sizeof(uint32_t) + sizeof(attribute_set_t) + sizeof(uint32_t)) {
+        return -1;
+    }
+    uint32_t length = (uint32_t)(sizeof(uint32_t) + sizeof(attribute_set_t) + sizeof(uint32_t));
+    attribute_set_t returned = {0};
+    returned.commonattr = ATTR_CMN_FLAGS;
+    uint32_t flags = 0x00100000u;
+    memcpy(buffer, &length, sizeof(length));
+    memcpy((unsigned char *)buffer + sizeof(length), &returned, sizeof(returned));
+    memcpy((unsigned char *)buffer + sizeof(length) + sizeof(returned), &flags, sizeof(flags));
+    return calls > 0 ? 0 : -1;
+}
+
+static int fake_fgetattrlist_calls = 0;
+static int counted_fake_fgetattrlist(int fd, struct attrlist *attrs, void *buffer,
+                                     size_t capacity, unsigned long options) {
+    fake_fgetattrlist_calls++;
+    (void)fd;
+    (void)attrs;
+    (void)options;
+    if (capacity < sizeof(uint32_t) + sizeof(attribute_set_t) + sizeof(uint32_t)) {
+        return -1;
+    }
+    uint32_t length = (uint32_t)(sizeof(uint32_t) + sizeof(attribute_set_t) + sizeof(uint32_t));
+    attribute_set_t returned = {0};
+    returned.commonattr = ATTR_CMN_FLAGS;
+    uint32_t flags = 0x00100000u;
+    memcpy(buffer, &length, sizeof(length));
+    memcpy((unsigned char *)buffer + sizeof(length), &returned, sizeof(returned));
+    memcpy((unsigned char *)buffer + sizeof(length) + sizeof(returned), &flags, sizeof(flags));
+    return 0;
+}
+
+static void test_descriptor_query_invocation(void) {
+    int rootfd = open(".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (rootfd < 0) fail("open current directory for descriptor-query test");
+
+    descriptor_query_context_t context = {
+        .rootfd = rootfd,
+        .path = ".",
+        .fgetattrlist_call = counted_fake_fgetattrlist
+    };
+
+    fake_fgetattrlist_calls = 0;
+    if (run_descriptor_query_after_path_result(-1, -1,
+                                               perform_descriptor_query, &context) != 1 ||
+        fake_fgetattrlist_calls != 1) {
+        close(rootfd);
+        fail("path syscall error must invoke descriptor fgetattrlist query");
+    }
+
+    fake_fgetattrlist_calls = 0;
+    if (run_descriptor_query_after_path_result(0, 0,
+                                               perform_descriptor_query, &context) != 1 ||
+        fake_fgetattrlist_calls != 1) {
+        close(rootfd);
+        fail("omitted path flags must invoke descriptor fgetattrlist query");
+    }
+
+    fake_fgetattrlist_calls = 0;
+    if (run_descriptor_query_after_path_result(0, -1,
+                                               perform_descriptor_query, &context) != 0 ||
+        fake_fgetattrlist_calls != 0) {
+        close(rootfd);
+        fail("malformed successful path response must not invoke descriptor query");
+    }
+
+    close(rootfd);
+    puts("PASS descriptor fgetattrlist invocation after path error/omission");
+}
+
 static void test_bulk_record_boundaries(void) {
     if (!bulk_record_boundary_valid(0, 60, 1)) {
         fail("an unpadded final record may end at its payload boundary");
@@ -88,6 +166,7 @@ static void test_bulk_record_boundaries(void) {
 }
 
 int main(void) {
+    test_descriptor_query_invocation();
     test_bulk_record_boundaries();
     test_returned_flags();
     test_descriptor_probe_continuation();
