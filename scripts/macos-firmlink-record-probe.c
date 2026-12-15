@@ -13,23 +13,40 @@
 #include <pthread.h>
 #include <sched.h>
 
+static int ranges_overlap(size_t left_start, size_t left_length,
+                          size_t right_start, size_t right_length) {
+    if (left_length == 0 || right_length == 0) return 0;
+    if (left_start > SIZE_MAX - left_length ||
+        right_start > SIZE_MAX - right_length) return 1;
+    return left_start < right_start + right_length &&
+           right_start < left_start + left_length;
+}
+
 static int attrref_payload_bounds(size_t reference_offset,
-                                    const attrreference_t *reference,
-                                    size_t record_length,
-                                    size_t maximum_payload,
-                                    size_t *payload_offset) {
+                                  const attrreference_t *reference,
+                                  size_t record_length,
+                                  size_t maximum_payload,
+                                  size_t fixed_fields_end,
+                                  size_t *payload_offset) {
     if (reference_offset > record_length ||
         sizeof(*reference) > record_length - reference_offset ||
+        fixed_fields_end > record_length ||
         reference->attr_dataoffset < (int32_t)sizeof(*reference) ||
         reference->attr_length == 0 ||
         reference->attr_length > maximum_payload) return 0;
     int64_t start = (int64_t)reference_offset + (int64_t)reference->attr_dataoffset;
     size_t minimum_start = reference_offset + sizeof(*reference);
     if (start < 0 || (uint64_t)start < minimum_start ||
+        (uint64_t)start < fixed_fields_end ||
         (uint64_t)start > record_length ||
         reference->attr_length > record_length - (size_t)start) return 0;
     *payload_offset = (size_t)start;
     return 1;
+}
+
+static int payload_ranges_disjoint(size_t first_start, size_t first_length,
+                                   size_t second_start, size_t second_length) {
+    return !ranges_overlap(first_start, first_length, second_start, second_length);
 }
 
 static int probe_attrreference_bounds(void) {
@@ -38,19 +55,51 @@ static int probe_attrreference_bounds(void) {
     memset(&reference, 0, sizeof(reference));
     reference.attr_dataoffset = (int32_t)sizeof(reference);
     reference.attr_length = 2;
-    if (!attrref_payload_bounds(8, &reference, 32, 8, 16, &payload_offset) ||
+    if (!attrref_payload_bounds(8, &reference, 64, 8, 16, &payload_offset) ||
         payload_offset != 8 + sizeof(reference)) return 1;
-    if (attrref_payload_bounds(8, &reference, 32, 8, 20, &payload_offset)) return 1;
+    if (attrref_payload_bounds(8, &reference, 64, 8, 20, &payload_offset)) return 1;
     reference.attr_dataoffset = 0;
-    if (attrref_payload_bounds(8, &reference, 32, 8, 16, &payload_offset)) return 1;
+    if (attrref_payload_bounds(8, &reference, 64, 8, 16, &payload_offset)) return 1;
     reference.attr_dataoffset = -1;
-    if (attrref_payload_bounds(8, &reference, 32, 8, 16, &payload_offset)) return 1;
+    if (attrref_payload_bounds(8, &reference, 64, 8, 16, &payload_offset)) return 1;
     reference.attr_dataoffset = (int32_t)sizeof(reference);
-    reference.attr_length = 25;
-    if (attrref_payload_bounds(8, &reference, 32, 32, 16, &payload_offset)) return 1;
+    reference.attr_length = 57;
+    if (attrref_payload_bounds(8, &reference, 64, 64, 16, &payload_offset)) return 1;
     reference.attr_length = 0;
-    if (attrref_payload_bounds(8, &reference, 32, 8, 16, &payload_offset)) return 1;
-    puts("attrref_fixture valid=1 overlap_rejected=1 negative_rejected=1 overrun_rejected=1 empty_rejected=1");
+    if (attrref_payload_bounds(8, &reference, 64, 8, 16, &payload_offset)) return 1;
+
+    reference.attr_dataoffset = (int32_t)sizeof(reference);
+    reference.attr_length = 2;
+    if (attrref_payload_bounds(8, &reference, 64, 8,
+                               8 + sizeof(reference) + sizeof(uint32_t),
+                               &payload_offset)) return 1;
+    if (attrref_payload_bounds(8, &reference, 64, 8,
+                               8 + sizeof(reference) + sizeof(uint32_t) +
+                               sizeof(attrreference_t), &payload_offset)) return 1;
+
+    size_t identity_fixed_end = 8 + sizeof(reference) + sizeof(fsid_t) +
+                                sizeof(uint32_t) + sizeof(uint64_t) +
+                                sizeof(uint64_t);
+    if (attrref_payload_bounds(8, &reference, 128, 8,
+                               identity_fixed_end, &payload_offset)) return 1;
+
+    attrreference_t name_ref, path_ref;
+    memset(&name_ref, 0, sizeof(name_ref));
+    memset(&path_ref, 0, sizeof(path_ref));
+    name_ref.attr_dataoffset = 20;
+    name_ref.attr_length = 4;
+    path_ref.attr_dataoffset = 8;
+    path_ref.attr_length = 4;
+    size_t name_start = 0, path_start = 0;
+    size_t fixed_end = 8 + sizeof(name_ref) + sizeof(uint32_t) +
+                       sizeof(path_ref);
+    if (!attrref_payload_bounds(8, &name_ref, 64, 8, fixed_end, &name_start) ||
+        !attrref_payload_bounds(20, &path_ref, 64, 8, fixed_end, &path_start) ||
+        payload_ranges_disjoint(name_start, name_ref.attr_length,
+                                path_start, path_ref.attr_length)) return 1;
+    if (payload_ranges_disjoint(32, 8, 36, 4)) return 1;
+    if (!payload_ranges_disjoint(32, 4, 36, 4)) return 1;
+    puts("attrref_fixture fixed_field_overlap_rejected=1 sibling_payload_overlap_rejected=1 negative_rejected=1 overrun_rejected=1 empty_rejected=1");
     return 0;
 }
 
@@ -58,8 +107,10 @@ static void dump_record(const unsigned char *record, size_t record_len) {
     uint32_t declared_len = 0;
     attribute_set_t returned;
     memcpy(&declared_len, record, sizeof(declared_len));
-    if (declared_len != record_len || record_len < sizeof(uint32_t) + sizeof(attribute_set_t)) {
-        fprintf(stderr, "invalid record length: declared=%u available=%zu\n", declared_len, record_len);
+    if (declared_len != record_len ||
+        record_len < sizeof(uint32_t) + sizeof(attribute_set_t)) {
+        fprintf(stderr, "invalid record length: declared=%u available=%zu\\n",
+                declared_len, record_len);
         exit(2);
     }
 
@@ -67,8 +118,8 @@ static void dump_record(const unsigned char *record, size_t record_len) {
     size_t offset = sizeof(uint32_t) + sizeof(returned);
     uint32_t entry_error = 0;
     if (returned.commonattr & ATTR_CMN_ERROR) {
-        if (offset + sizeof(entry_error) > record_len) {
-            fprintf(stderr, "truncated ATTR_CMN_ERROR\n");
+        if (offset > record_len || sizeof(entry_error) > record_len - offset) {
+            fprintf(stderr, "truncated ATTR_CMN_ERROR\\n");
             exit(2);
         }
         memcpy(&entry_error, record + offset, sizeof(entry_error));
@@ -76,28 +127,18 @@ static void dump_record(const unsigned char *record, size_t record_len) {
     }
 
     char name[NAME_MAX * 3 + 1];
-    name[0] = '\0';
-    if (returned.commonattr & ATTR_CMN_NAME) {
-        attrreference_t name_ref;
-        if (offset + sizeof(name_ref) > record_len) {
-            fprintf(stderr, "truncated ATTR_CMN_NAME reference\n");
+    name[0] = '\\0';
+    attrreference_t name_ref;
+    size_t name_reference_offset = 0;
+    size_t name_start = 0;
+    int has_name = (returned.commonattr & ATTR_CMN_NAME) != 0;
+    if (has_name) {
+        name_reference_offset = offset;
+        if (offset > record_len || sizeof(name_ref) > record_len - offset) {
+            fprintf(stderr, "truncated ATTR_CMN_NAME reference\\n");
             exit(2);
         }
         memcpy(&name_ref, record + offset, sizeof(name_ref));
-        size_t name_start = 0;
-        if (!attrref_payload_bounds(offset, &name_ref, record_len,
-                                    sizeof(name), offset + sizeof(name_ref) +
-                                    (has_flags ? sizeof(uint32_t) : 0), &name_start)) {
-            fprintf(stderr, "invalid name reference: offset=%lld length=%u record=%zu\n",
-                    (long long)name_start, name_ref.attr_length, record_len);
-            exit(2);
-        }
-        const unsigned char *name_bytes = record + (size_t)name_start;
-        if (name_bytes[name_ref.attr_length - 1] != '\0') {
-            fprintf(stderr, "name is not NUL terminated\n");
-            exit(2);
-        }
-        memcpy(name, name_bytes, name_ref.attr_length);
         offset += sizeof(name_ref);
     }
 
@@ -105,11 +146,26 @@ static void dump_record(const unsigned char *record, size_t record_len) {
     int has_flags = (returned.commonattr & ATTR_CMN_FLAGS) != 0;
     size_t flags_offset = offset;
     if (has_flags) {
-        if (offset + sizeof(flags) > record_len) {
-            fprintf(stderr, "truncated ATTR_CMN_FLAGS\n");
+        if (offset > record_len || sizeof(flags) > record_len - offset) {
+            fprintf(stderr, "truncated ATTR_CMN_FLAGS\\n");
             exit(2);
         }
         memcpy(&flags, record + offset, sizeof(flags));
+        offset += sizeof(flags);
+    }
+
+    if (has_name) {
+        if (!attrref_payload_bounds(name_reference_offset, &name_ref, record_len,
+                                    sizeof(name), offset, &name_start)) {
+            fprintf(stderr, "invalid/overlapping name payload\\n");
+            exit(2);
+        }
+        const unsigned char *name_bytes = record + name_start;
+        if (name_bytes[name_ref.attr_length - 1] != '\\0') {
+            fprintf(stderr, "name is not NUL terminated\\n");
+            exit(2);
+        }
+        memcpy(name, name_bytes, name_ref.attr_length);
     }
 
     if (strcmp(name, "Users") == 0 || strcmp(name, "Applications") == 0 ||
@@ -123,10 +179,8 @@ static void dump_record(const unsigned char *record, size_t record_len) {
         }
         printf("raw=");
         size_t dump_len = record_len < 64 ? record_len : 64;
-        for (size_t i = 0; i < dump_len; ++i) {
-            printf("%02x", record[i]);
-        }
-        printf("\n");
+        for (size_t i = 0; i < dump_len; ++i) printf("%02x", record[i]);
+        printf("\\n");
     }
 }
 
@@ -998,8 +1052,12 @@ static void *rename_race_writer(void *opaque) {
 
     for (int i = 0; i < context->iterations; ++i) {
         if (rename(context->left, context->right) != 0) {
+            int error = errno;
+            pthread_mutex_lock(&context->mutex);
             context->writer_error = 1;
-            context->writer_errno = errno;
+            context->writer_errno = error;
+            pthread_cond_broadcast(&context->condition);
+            pthread_mutex_unlock(&context->mutex);
             break;
         }
         if (i == 0) {
@@ -1013,8 +1071,12 @@ static void *rename_race_writer(void *opaque) {
         }
         sched_yield();
         if (rename(context->right, context->left) != 0) {
+            int error = errno;
+            pthread_mutex_lock(&context->mutex);
             context->writer_error = 1;
-            context->writer_errno = errno;
+            context->writer_errno = error;
+            pthread_cond_broadcast(&context->condition);
+            pthread_mutex_unlock(&context->mutex);
             break;
         }
         sched_yield();
@@ -1075,9 +1137,18 @@ static int probe_concurrent_rename_paths(void) {
         return 1;
     }
 
-    if (pthread_mutex_init(&context.mutex, NULL) != 0 ||
-        pthread_cond_init(&context.condition, NULL) != 0) {
-        printf("rename_race synchronization_init_error\n");
+    int mutex_error = pthread_mutex_init(&context.mutex, NULL);
+    if (mutex_error != 0) {
+        printf("rename_race mutex_init_error=%d\\n", mutex_error);
+        close(fd);
+        rmdir(context.left);
+        rmdir(root);
+        return 1;
+    }
+    int condition_error = pthread_cond_init(&context.condition, NULL);
+    if (condition_error != 0) {
+        printf("rename_race condition_init_error=%d\\n", condition_error);
+        pthread_mutex_destroy(&context.mutex);
         close(fd);
         rmdir(context.left);
         rmdir(root);
