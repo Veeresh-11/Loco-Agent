@@ -15797,3 +15797,31 @@ No PRs were merged or closed; no branches were deleted, rebased or retargeted; n
 4. Continue the existing Coding Review register at the next unreviewed current-head branch only after this dependency gate. Keep **All branches reviewed: NO** until every live branch has an evidence-backed disposition.
 
 No PRs were merged or closed; no branches were deleted, rebased or retargeted; no production authority, workspace write, patch, approval or command capability was enabled.
+
+
+## Continuation execution — PR #176 current-head parser review and branch census refresh — 2026-12-15
+
+### PR #176 — `test/macos-diagnostic-c-record-fixtures`
+- Re-fetched the live PR at head `0bcd3c7961eb44ab4c5e2d5bcbcdf69736d2e72f`. The head is documentation-only; code blobs are unchanged: parser `3a42111932ef917a0aac2c792c7d1d1cbc99bc45`, synthetic harness `f786bf487bcb69e961a3b5d2efb5d766e4fa561e`, workflow `3d4def04b73176593fe191e3ee748119a91146fb`.
+- Re-reviewed the C diagnostic parser and complete synthetic fixture harness. Confirmed checked size/cursor arithmetic, 8-byte outer record framing (aligned starts and non-final lengths; unpadded final record allowed), returned-attribute gating, optional per-entry errors, signed/aligned attrreference validation, fixed-field and payload bounds/overlap checks, exact NUL termination, absolute no-firmlink path validation and bounded cursor advancement.
+- The harness covers valid optional-error variants, truncated/mismatched records, missing attributes, nonzero entry errors, negative/extreme offsets, unaligned references, oversized lengths, fixed-field/name/path overlap, embedded/missing NULs, relative paths, concatenated records, malformed non-final framing, unpadded final record, unaligned cursor, count/header/buffer boundary cases, and returned ATTR_CMN_FLAGS present/omitted/truncated behavior.
+- Re-reviewed the TypeScript sidecar proposal ID binding. It uses explicit ASCII code-unit validation and compares the returned decision ID with the submitted ID; LF, CR, U+2028/U+2029, mismatch and length-boundary regression cases are present.
+- No new direct parser memory-safety or field-offset defect was confirmed in this scoped current-source review. Residual diagnostic coverage limitation: syscall-error continuation is exercised through an extracted policy helper; it does not inject a real `getattrlistat()` error and observe the subsequent `fgetattrlist()` call.
+- Exact-head validation: pull_request/push Actions lookup at `0bcd3c7...` returned no Rust Core Tests or TypeScript CI runs; combined commit status returned no contexts. Earlier successful runs #47501765259 (Rust) and #47501765254 (TypeScript) apply to older SHA `8d828b37...`, not this head. Contract Validation is not evidenced. **Exact-head CI UNVERIFIED.**
+- GitHub compare against the declared base `53d9285c7b1410431c095b786f9e1434473ef6c9` reports 36 ahead / 0 behind with merge base equal to base; PR metadata remains non-mergeable. This comparison does not prove ordered-parent, unique-commit and resolved-tree correctness. A Git-enabled checkout is required before integration.
+- Formal review submissions are author-associated COMMENTs only; no independent macOS-native security approval exists. Issue #74 and the SF_FIRMLINK/hosted-runner discrepancy remain open.
+- Updated `docs/security/MACOS_FIRMLINK_EVIDENCE.md` on the PR #176 branch; commit `49f3d541b5975c826603b1a8ce6d64e31ee6c935`. Updated PR #176 description with current head, source blobs, exact-head CI status, review scope and acceptance gates. PR #176 remains open/draft/non-mergeable.
+
+### Existing Coding Review register and live branch census
+- Refreshed branch search with all pages: **209 records / 209 unique branch names** (100 + 100 + 9), terminal cursor `MjA5`, zero duplicate names. Inventory count is unchanged from the prior tracker entry.
+- The PR #176 branch already has a Coding Review entry; this pass refreshes its latest review status rather than adding a duplicate branch row. Its current source review is scoped first-pass complete, while exact-head CI, independent macOS review and ancestry/resolved-tree acceptance remain pending.
+- **All branches reviewed: NO.** The 209-name census is complete for this snapshot, but numerous branch heads lack a current-SHA source review, inherited-finding disposition, relevant exact-head CI, ancestry/resolved-tree evidence and/or independent platform/security review. Enumeration is not code review.
+
+### Next execution queue
+1. Obtain a Git-enabled checkout and perform ordered-parent, unique-commit and resolved-tree reconciliation for PR #175 -> #176 and the earlier #106/#107 diagnostic chain; preserve all unique parser, probe, tests and evidence changes.
+2. Trigger or otherwise obtain relevant exact-head Rust Core Tests and TypeScript CI for the current PR #176 head; inspect macOS strict-clang, synthetic fixtures, native probe, APFS setup/test/teardown logs. Do not reuse older-SHA green results.
+3. Continue the existing Coding Review register with the next pending current-head branch after refreshing its exact SHA and inherited findings. Keep **All branches reviewed: NO** until every live branch has evidence-backed disposition.
+4. Obtain independent macOS-native security review and continue issue #74 investigation. Diagnostic parser success does not establish an authorization signal.
+5. Defer secondary all-PR/all-branch audit, superseded PR closure, branch deletion and mainline consolidation until implementation, CI, ancestry and independent security gates are complete.
+
+No PRs were merged or closed; no branches were deleted, rebased or retargeted. No production authority, workspace writes, patch application, authenticated approval or command execution were enabled.
