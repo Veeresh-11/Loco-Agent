@@ -333,3 +333,38 @@ Reviewed PR #102 at live head `32717a4d68f6e4ec19c7d57bf5eaa35d50744927`, includ
 - PR #102 remains open/draft/non-mergeable, has no formal review submissions or inline review threads, and retains a stale/diverged base. The change hardens diagnostic parsing and test assertions only; it does not make path strings an authorization boundary or establish universal firmlink containment. Independent macOS security review and Git-enabled ancestry/resolved-tree audit remain required.
 
 **Disposition:** both previously recorded test-harness findings are addressed in source; exact-head macOS CI and independent review remain pending. Keep PR #102 draft/open.
+
+
+### PR #102 — exact-current-head remediation pass — 2026-12-15
+
+The current diagnostic branch has been updated in response to the three findings recorded in PR conversation comment #7703316204.
+
+#### APFS fixture teardown
+- The Detach nested APFS volume fixture step now uses set -euo pipefail; it no longer masks hdiutil detach failures or exits successfully unconditionally.
+- If the expected mount remains after detach, the step exits nonzero and preserves the sparse-image backing file.
+- Before removing the backing image, it checks hdiutil info and fails closed if the image remains attached. The mountpoint/workspace are removed only after the mount is absent.
+
+#### Diagnostic record parser layout validation
+- attrref_payload_bounds now receives the final fixed-field end for the record variant. It rejects payloads that begin before that boundary, in addition to negative/backward offsets, empty payloads, record overruns and caller-limit overruns.
+- Every diagnostic attrreference_t consumer now reserves its complete fixed metadata layout before accepting a payload:
+  - root dump_record: optional entry error, name reference and optional flags;
+  - bulk identity: name reference, FSID, flags, file ID and parent ID;
+  - bulk alias and extended no-firmlink records: name reference, flags and path reference;
+  - single-entry extended-path query: flags and path reference;
+  - deprecated getdirentriesattr: name reference and flags.
+- Bulk alias/extended records additionally reject overlap between the name and path payload ranges. The range-overlap helper treats arithmetic overflow as overlap/failure.
+- The synthetic self-check now covers payload overlap with flags, later path-reference metadata, the bulk identity metadata region, sibling name/path payload overlap, negative offsets, record overrun and empty payloads. It runs before the native probe.
+
+#### Deterministic rename reader/writer coordination
+- The writer and reader now use a mutex/condition-variable start handshake.
+- The writer completes its first rename before marking the mutation phase active, then waits for a reader observation while active. The reader waits for that active signal, performs the descriptor-path observation under the synchronization lock, increments overlap_observations and wakes the writer.
+- The remaining bounded rename loop and path observations continue concurrently. The test fails unless at least one observation was recorded while the writer-active phase was set, and still requires exact expected absolute paths, zero path errors, zero unexpected paths, successful writer/join and stable descriptor identity.
+
+#### Commits and validation
+- Source hardening commits: d4a63165b02275acdc05efa975960ed699098bf7 and d2b3518b7f9b1ad8794d9293594953337a4961a4.
+- APFS teardown workflow commit: 628a1fbd25d3e3c1b520fc3a6ac561a87e77516b.
+- These are diagnostic/test-harness changes only. They do not establish a pathname authorization boundary, universal firmlink containment or an atomic ancestry proof.
+- Exact-head Actions lookup for the implementation commits returned no pull-request workflow runs at the time of this record. A docs-inclusive follow-up commit is being used to request fresh validation. No macOS native compile/runtime success is claimed until the exact current head's macOS job completes and its logs are inspected.
+- PR #102 remains draft/open. Independent macOS security review, supported macOS/filesystem/sandbox matrix, same-volume firmlink evidence, issue #74 disposition and Git-enabled ordered-parent/unique-commit/resolved-tree reconciliation remain outstanding.
+
+**Disposition:** the three requested source/workflow remediations are implemented in the branch. Acceptance remains pending exact-head Rust/Contract CI and independent native review; keep PR #102 draft/open.
