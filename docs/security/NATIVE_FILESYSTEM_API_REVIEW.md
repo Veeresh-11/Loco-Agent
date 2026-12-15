@@ -339,3 +339,32 @@ Both PRs remain open/draft/non-mergeable. This is a scoped source review, not in
 - The current #64 tree retains PR #63's Linux `RESOLVE_NO_XDEV` policy but omits PR #62's `read_bounded_exact` helper and deterministic short/exact/over-limit reader tests. This is a source-tree integration gap confirmed by the distinct Linux adapter blobs, not just an ahead/behind inference.
 
 **Disposition:** ABI layout gate reviewed; no new defect in the 53-line delta. It remains a partial gate on an older Windows source tree, not independent Windows-native approval. Next task is a separate reconciliation candidate based on current #64 that ports the #62 exact-read helper/tests while preserving #63's `RESOLVE_NO_XDEV`, then validates the resolved tree with exact-head Rust and Contract workflows. Keep PR #64 draft/open.
+
+
+## Reconciliation candidate — Linux exact reads and privileged mount-boundary tests — 2026-12-15
+
+### Parent/source reconciliation status
+- Created a separate candidate branch from the current PR #64 head `5f7e559d7763e7c058d4c034b858ebec090e0355` (`security/windows-ffi-x64-abi`). The original #62/#63/#64/#205 branches were not modified.
+- Current source heads inspected: PR #62 `dd8233b72ccf156148f5fed140ae1b2dc20bd13b`; PR #63 `271607e1a81d18bd60b6991e701bdb269fdba790`; PR #64 `5f7e559d7763e7c058d4c034b858ebec090e0355`; PR #205 `048ca749c032e3d2e4e2ddef0bcfbe38454c744c`.
+- REST compare evidence shows #62 -> #63 diverged 12 ahead / 46 behind, #63 -> #64 diverged 25 ahead / 8 behind, and #64 -> #205 diverged 4 ahead / 2 behind. These counts do not establish ordered-parent ancestry or a unique-commit resolved tree. A Git-enabled audit remains required; this candidate is a deliberate new source tree based on current #64, not a claim that the historical stack was merged cleanly.
+
+### Candidate source changes
+- Ported PR #62's `read_bounded_exact<R: Read>` into the current #64 Linux adapter. It rejects expected lengths above the effective limit, reads at most limit+1, rejects over-limit output, and requires exact equality with the initial opened-handle metadata length. Production capture still reads from the already-opened descriptor.
+- Ported deterministic Cursor tests for short, exact and over-limit reads.
+- Preserved PR #63/#64's descendant `RESOLVE_NO_XDEV` alongside `BENEATH | NO_SYMLINKS | NO_MAGICLINKS`. Workspace-root acquisition remains without `NO_XDEV`, so the selected root may itself reside on a mount.
+- Hardened the existing bind-mount test: permission failures remain a local skip for ordinary developer runs, but become a hard failure when `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS` is set.
+- Added a real tmpfs distinct-filesystem descendant mount test with fail-closed capture assertion and verified unmount cleanup.
+- Added a Linux CI step that runs both privileged mount tests as root with `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS=1`. A missing capability now fails the required CI step instead of being counted as a passing skipped fixture.
+
+### Current candidate commits
+- Linux source/test changes: `845b49c8225070daf9ae7f9069ab411b4134f478` and `05bba22063ca95b3a2864f9c1b9e5c37758c3cff`.
+- Workflow privileged-mount gate: `d9b73c1a44c3a9ab8868924adbcbd9e02005cd89`.
+- Exact-head Rust/Contract CI has not yet been observed for this candidate; no privileged fixture result is claimed. Inspect the Linux job log and require both tests to execute without permission skip. Ubuntu/Windows/macOS matrix and Contract Validation must pass on the final docs-inclusive head.
+
+### Remaining acceptance gates
+- Git-enabled ordered-parent, unique-commit and resolved-tree comparison against #62/#63/#64/#205; preserve all unique source work and verify the candidate tree.
+- Exact-head CI and explicit successful execution of both privileged mount fixtures. If the hosted runner cannot mount, use a genuinely privileged Linux runner/VM; do not weaken the required flag or count a skip as success.
+- Independent Linux/Windows native security review; full Windows ABI/runtime and inherited filesystem review; no path fallback.
+- Keep PR #62/#63/#64/#205 open/draft until the candidate and complete stack are independently reviewed. No branch cleanup, merge or history rewrite is authorized by this candidate.
+
+**Disposition:** candidate source now combines exact-read coverage with the strict descendant NO_XDEV policy and adds mandatory privileged bind/tmpfs checks. It is not accepted until exact-head CI and privileged fixture logs are green, followed by Git-enabled resolved-tree and independent native review.
