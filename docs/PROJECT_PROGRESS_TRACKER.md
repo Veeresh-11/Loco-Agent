@@ -15961,3 +15961,39 @@ No PRs merged/closed; no branches deleted, rebased, retargeted or force-updated;
 6. Keep secondary all-PR/all-branch audit, PR closure, branch deletion and final-main consolidation deferred until implementation and independent security/release gates are satisfied.
 
 No PRs were merged or closed; no branches were deleted or rewritten; no production authority, workspace writes, patch application, approval grants or command execution was enabled.
+
+
+## Continuation execution — PR #207 current-head review, CI log verification and branch census — 2026-12-15
+
+### PR #207 — exact live head and scoped review
+- Re-fetched live PR #207: `reconcile/linux-no-xdev-exact-read-privileged-mounts`, head `35673c23a6757cd87e4c0a871dd453fec294296c`, base `security/windows-ffi-x64-abi` at `5f7e559d7763e7c058d4c034b858ebec090e0355`; open/draft, GitHub mergeable=true. Changed files: `.github/workflows/rust-core-tests.yml`, `core/loco-core/src/linux_snapshot_adapter.rs`, `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md`.
+- Reviewed the complete three-file patch. `read_bounded_exact<R: Read>` rejects expected length above cap, reads at most cap+1 from the already-open descriptor, rejects over-limit output and requires exact equality with the initially observed file length. Deterministic Cursor coverage checks early EOF, exact EOF and over-limit data.
+- Descendant openat2 resolution preserves `RESOLVE_BENEATH | RESOLVE_NO_SYMLINKS | RESOLVE_NO_MAGICLINKS | RESOLVE_NO_XDEV`; root acquisition remains without `NO_XDEV`, so a selected workspace root can reside on a mount while descendant mount crossings are rejected.
+- Required privileged bind-mount fixture fails rather than skips on EPERM/EACCES when `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS=1`. The added tmpfs fixture mounts a distinct filesystem below the workspace, writes a sentinel, requires capture rejection, and asserts unmount cleanup.
+- No new direct defect was found in the scoped bounded-read, mount-policy or workflow delta. Existing before/after metadata checks remain best-effort mutation detection, not an atomic filesystem snapshot.
+
+### Exact-head CI and Linux job-log evidence
+- Exact-head Rust Core Tests run **49483349303** succeeded on Ubuntu, Windows and macOS; Contract Validation run **49483349241** succeeded on the same queried head `35673c23a6757cd87e4c0a871dd453fec294296c`.
+- Inspected Ubuntu job `152332017809` logs. Standard Rust test suite: **107 passed, 0 failed**. The separate privileged step executed with `LOCO_REQUIRE_PRIVILEGED_MOUNT_TESTS=1`; both `rejects_privileged_bind_mount_boundary_when_kernel_allows_mount_setup` and `rejects_privileged_distinct_filesystem_mount_boundary` reported `ok`; privileged step result: **2 passed, 0 failed**. This is positive runtime evidence that both fixtures executed rather than being skipped.
+- Windows/macOS jobs passed the core matrix; the Linux-only privileged step was skipped on those platforms by its OS condition, as intended. Contract validation passed schema/examples, TypeScript digest vectors and Rust core tests.
+- The existing review document contained an earlier checkpoint naming head `cb370d39650c0bd210543626e407efd9bc62003b` and runs `49481570733`/`49481570814`. The live PR metadata now reports `35673c23...`; the newly queried run set and inspected logs are recorded as the current evidence. Do not conflate the earlier checkpoint with this refreshed head.
+
+### Review / ancestry disposition
+- Formal review submissions: **0**; inline review threads: **0**. Independent Linux/Windows native security approval remains outstanding.
+- Compare PR #64 base branch → #207 head: **5 ahead / 0 behind**, merge base equals #64 head `5f7e559...`; this supports the declared base relationship but is not a complete resolved-tree audit.
+- Compare PR #206 branch → #207 branch: **5 ahead / 5 behind**, diverged at `5f7e559...`. Compare PR #205 branch → #207 branch: **7 ahead / 4 behind**, diverged at `593733c...`. These REST summaries do not prove all unique commits or final tree content are reconciled.
+- PR #207 remains open/draft. Do not merge, close or delete #62/#63/#64/#205/#206/#207 branches until Git-enabled ordered-parent, unique-commit and final resolved-tree review plus independent native review are complete.
+
+### Existing Coding Review register and live branch census
+- Re-paginated branch search to exhaustion: **209 live branch refs / 209 unique names** (100 + 100 + 9), cursors `MTAw`, `MjAw`, terminal `MjA5`; zero duplicates.
+- Compared every live branch name with the canonical tracker text: **0 live branch names missing**. This is register-name coverage, not current-head source-review completion.
+- **All branches reviewed: NO.** Every live branch still requires current-SHA diff review, inherited-finding disposition, applicable exact-head CI, ancestry/resolved-tree analysis and independent review where security-sensitive.
+
+### Next execution queue
+1. Obtain independent Linux/Windows native security review for the selected final tree, including openat2 mount semantics, Windows ABI/runtime behavior and cross-platform filesystem assumptions.
+2. Perform Git-enabled ordered-parent, unique-commit and resolved-tree audit across #62/#63/#64/#205/#206/#207. Preserve all unique work; do not rely on ahead/behind counts alone.
+3. Reconcile PR #207 with #206/#205 and the wider platform stack only after the tree audit; keep all source PRs open/draft pending acceptance.
+4. Continue the existing Coding Review register with the next pending current-head branch. Maintain **All branches reviewed: NO** until all 209 live refs have evidence-backed dispositions.
+5. Defer secondary all-PR/all-branch cleanup, branch deletion and final-main consolidation until implementation, independent security and release gates pass.
+
+No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approval or command execution was enabled.
