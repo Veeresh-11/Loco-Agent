@@ -345,3 +345,13 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Exact-head CI and strict macOS clang/native probe execution are pending. This diagnostic-only correction does not establish firmlink authorization or resolve issue #74. PR #176's fail-visible cleanup and ancestry/security gates remain separate acceptance requirements.
 
 **Disposition:** source and paired C fixtures updated; await exact-head Rust Core Tests and TypeScript CI, inspect native macOS logs, and reconcile the PR #175/#176 stack before integration.
+
+
+## PR #209 Windows mountpoint classifier correction — 2026-12-22
+
+- First exact-head Rust Core Tests run #51031841525 exposed a Windows cleanup classifier mismatch. Core tests and the real secondary NTFS mount-boundary test passed; teardown then called `mountvol <path> /L` after successful `mountvol /D`. Windows returned exit code 1 with stdout `The file or directory is not a reparse point.`, which is the expected confirmed-not-mounted state, not an unknown command failure.
+- Updated the inherited Windows cleanup classifier to accept only that exact exit-1/message combination as `NotMounted`; a successful volume GUID response remains `Mounted`, while all other exit/output/stderr combinations remain unknown and fail closed.
+- Added PowerShell classifier fixtures for mounted, confirmed-not-mounted and unknown/error responses. The VHDX attachment-state checks, detach verification, final attachment recheck and fixture-preservation behavior remain intact.
+- This is a workflow correction based on the observed Windows runner log, not a change to production filesystem code. Re-run exact-head CI and inspect Windows teardown plus native macOS C/harness logs before acceptance.
+
+**Disposition:** initial Windows failure is understood and source-remediated; validation of the revised workflow is pending.
