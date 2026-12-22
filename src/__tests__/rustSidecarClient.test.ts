@@ -10,7 +10,7 @@ class FakeChild extends EventEmitter {
   exitCode: number | null = null;
   signalCode: NodeJS.Signals | null = null;
   killed = false;
-  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' = 'normal';
+  mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'bad-handshake-envelope' = 'normal';
   decisionProposalId: string | null = null;
   capabilities = ['proposal_evaluation'];
 
@@ -23,7 +23,7 @@ class FakeChild extends EventEmitter {
       let response: Record<string, unknown>;
       if (request.messageType === 'hello') {
         response = {
-          protocolVersion: '1.0', messageType: 'hello', requestId: request.requestId,
+          protocolVersion: this.mode === 'bad-handshake-envelope' ? '2.0' : '1.0', messageType: 'hello', requestId: request.requestId,
           server: { name: 'loco-rust-authority', version: '0.1.0', capabilities: this.capabilities }
         };
       } else if (request.messageType === 'evaluate') {
@@ -106,6 +106,13 @@ describe('RustSidecarClient', () => {
   it('fails closed when the sidecar advertises malformed capabilities', async () => {
     child.capabilities = ['proposal_evaluation', 'bad-capability'];
     await expect(client.start()).rejects.toThrow(/handshake/i);
+  });
+
+  it('terminates the child when the handshake envelope is invalid', async () => {
+    child.mode = 'bad-handshake-envelope';
+    await expect(client.start()).rejects.toThrow(/invalid protocol envelope/i);
+    expect(child.killed).toBe(true);
+    expect(client.hasCapability('proposal_evaluation')).toBe(false);
   });
 
   it('clears runtime capabilities when the sidecar exits unexpectedly', async () => {
