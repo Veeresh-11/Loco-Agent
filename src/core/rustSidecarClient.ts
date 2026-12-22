@@ -109,6 +109,7 @@ export class RustSidecarClient implements vscodeDisposable {
   private async startProcess(signal?: AbortSignal): Promise<void> {
     if (this.closed) throw new Error('Sidecar client has been disposed.');
     if (this.terminating) await this.terminating;
+    if (this.terminationFailure) throw this.terminationFailure;
     if (this.closed) throw new Error('Sidecar client has been disposed.');
     if (this.started && this.child) return;
     if (this.starts >= MAX_STARTS) throw new Error('Sidecar restart budget exhausted.');
@@ -162,6 +163,7 @@ export class RustSidecarClient implements vscodeDisposable {
   async shutdown(): Promise<void> {
     if (!this.child) {
       if (this.terminating) await this.terminating;
+      if (this.terminationFailure) throw this.terminationFailure;
       return;
     }
     if (this.started && !this.busy) {
@@ -280,13 +282,15 @@ export class RustSidecarClient implements vscodeDisposable {
     this.serverCapabilities.clear();
     // Protocol failures can arrive without an outstanding request. Terminate
     // the child here so a later start cannot orphan and replace a live process.
-    void this.terminate();
+    void this.terminate().catch(() => undefined);
   }
 
   private terminating?: Promise<void>;
+  private terminationFailure?: Error;
 
   private async terminate(): Promise<void> {
     if (this.terminating) return this.terminating;
+    if (this.terminationFailure) throw this.terminationFailure;
     const child = this.child;
     this.child = undefined;
     this.started = false;
@@ -313,6 +317,9 @@ export class RustSidecarClient implements vscodeDisposable {
     this.terminating = termination;
     try {
       await termination;
+    } catch (error) {
+      this.terminationFailure = error instanceof Error ? error : new Error('Sidecar termination failed.');
+      throw this.terminationFailure;
     } finally {
       if (this.terminating === termination) this.terminating = undefined;
     }
