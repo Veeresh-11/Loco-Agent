@@ -366,3 +366,12 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - This is a source-level correction pending exact-head TypeScript/Rust Core CI. Do not mark validated until the relevant workflow runs complete. It does not change the diagnostic-only status of the macOS probe or resolve issue #74.
 
 **Disposition:** confirmed direct-start failed-handshake process-lifecycle defect corrected with a regression test; CI pending. Keep PR #176 open/draft pending exact-head CI, ancestry/tree reconciliation and independent macOS-native security review.
+
+
+## Sidecar handshake cleanup review correction — 2026-12-22
+
+- Re-reviewed the current #176 sidecar implementation after checking the direct-start regression. Found that commit `868a3af3` had accidentally placed handshake logic inside `evaluate()` and removed the public `start()` method, leaving evaluation unable to send an evaluate request or return a decision. This was a blocking source regression; the earlier tracker entry incorrectly described the change as an isolated start() cleanup wrapper.
+- Corrected `src/core/rustSidecarClient.ts` in commit `68eb336c823fabd00d44ab4a5191015c925dc2d3`: restored the proposal evaluation request/decision validation and finally-reset of the busy flag; restored public `start()` with the original spawn/handshake flow; wrapped handshake exchange and validation in awaited `terminate()` on failure. `terminate()` clears child, started state, capabilities and pending request, then performs bounded termination.
+- Source-level review confirms the public `evaluate`, `start` and `shutdown` methods are present again and the direct-start invalid-handshake test remains in `src/__tests__/rustSidecarClient.test.ts`. No exact-head CI run has been returned for this correction; TypeScript compilation and regression tests remain unverified until CI.
+
+**Disposition:** blocking regression identified and corrected in source. Keep PR #176 open; require exact-head TypeScript/Rust workflow run and review logs before treating the handshake fix as validated.
