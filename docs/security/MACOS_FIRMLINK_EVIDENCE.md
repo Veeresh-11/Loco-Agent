@@ -333,3 +333,12 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Re-reviewed corrected fixture: `/LongerX` payload leaves exactly seven bytes of synthetic trailing padding; truncating seven bytes preserves the complete path attribute payload, then updates record length. Parser assertion expects `/LongerX`; this addresses the prior InvalidRoot caused by truncating actual payload bytes.
 
 **Disposition:** Contract Validation passes on corrected head; Ubuntu Rust Core Tests pass; exact-head macOS retry pending; Windows job cancelled and needs a separate retry if required. Keep PR open pending full exact-head CI and native macOS review.
+
+
+## PR #208 exact-head CI rerun and C probe framing review — 2026-12-22
+
+- Latest exact-head Contract Validation run `51091469435` SUCCESS. Rust Core Tests run `51091469579`: Ubuntu job `157777264089` SUCCESS; Windows job `157777171569` SUCCESS; macOS job `157762349280` was CANCELLED. Requested retry of that exact-head macOS job; GitHub accepted and created job `157777169072`, currently QUEUED. Native macOS result remains pending.
+- Re-reviewed changed C probe `scripts/macos-firmlink-record-probe.c` at blob `ea72d9f4816f37114dde5034f4df01ef31ce5f27`: bulk loop validates header availability, minimum/maximum record length, cursor 8-byte alignment, non-final record alignment and final unpadded exception only when rounded padding cannot fit; increments cursor by declared record length; per-record parser bounds-checks attr references, NUL termination and name/path non-overlap. `read_returned_flags` validates returned length and uses returned bitmap; descriptor query is attempted after path syscall errors or omitted flags, but not after malformed successful result. No new source defect identified in this pass. This is a source review only, not native runtime validation.
+- Branch inventory refreshed: 211 live entries, 211 unique, zero missing from tracker. **All branches reviewed: NO.** Full individual branch review/ancestry and independent approval remain incomplete.
+
+**Disposition:** exact-head Contract Validation, Ubuntu and Windows pass; macOS retry queued. C probe source review completed for the changed framing/attribute parsing path; native macOS validation remains pending. No merge.
