@@ -305,3 +305,13 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - The failed run did not execute the synthetic harness or APFS identity probe. The cleanup step ran and exited successfully. The exact new head must rerun the macOS job; inspect strict compilation of the production probe, synthetic harness, APFS probe, harness output and APFS fixture result separately.
 
 **Disposition:** second ABI-aligned test-seam correction committed; exact-head CI pending. PR #208 remains open/draft. No native firmlink authorization or independent security acceptance is claimed.
+
+
+## PR #208 macOS CI retry result and unpadded-record fixture failure — 2026-12-22
+
+- Re-ran the cancelled macOS job `157618779905` from Rust Core Tests run `51035386759`. GitHub created retry job `157716433821`; it completed with FAILURE. Ubuntu job `157716436215` and Windows job `157618782678` completed SUCCESS. Contract Validation run `51035386696` remains SUCCESS.
+- Inspected the macOS job log. Rust unit suite: 130 passed, 1 failed, 1 ignored. Failure: `macos_snapshot_adapter::tests::bulk_entry_record_parser_accepts_unpadded_final_record` at `core/loco-core/src/macos_snapshot_adapter.rs:658`; panic is `called Result::unwrap() on an Err value: InvalidRoot`. The remaining real nested APFS mount-boundary test is explicitly ignored in the Rust test binary and is handled separately by the workflow's real APFS mount setup; the job teardown detached the test image successfully.
+- This is a real native macOS test failure, not a compile or environment cancellation. The failing synthetic unpadded-record fixture needs correction and rerun. Do not mark PR #208 native macOS validation passed.
+- Exact current #176 and #209 pull_request workflow lookups returned no runs. #176 source/test work remains unverified by CI. #209 latest head also unverified.
+
+**Disposition:** PR #208 Ubuntu/Windows and Contract Validation pass; macOS retry failed on the unpadded-final-record parser fixture. Investigate and fix fixture/parser semantics before another macOS retry. No merge.
