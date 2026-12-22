@@ -75,7 +75,13 @@ describe('RustSidecarClient', () => {
     });
   });
 
-  afterEach(async () => client.shutdown());
+  afterEach(async () => {
+    // The forced-termination failure case intentionally leaves its fake child
+    // alive and asserts the persistent failure; do not re-run shutdown as
+    // implicit cleanup and turn that expected failure into a teardown failure.
+    if (child.ignoreForcedKill) return;
+    await client.shutdown();
+  });
 
   it('requires handshake and correlates a proposal decision', async () => {
     const decision = await client.evaluate({ contractVersion: '1.0', proposalId: 'p-1' });
