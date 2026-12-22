@@ -73,6 +73,15 @@ describe('RustSidecarClient', () => {
     expect(decision.proposalId).toBe('p-1');
   });
 
+  it('terminates an idle child after an unsolicited invalid protocol frame', async () => {
+    await client.evaluate({ contractVersion: '1.0', proposalId: 'p-idle' });
+    expect(child.killed).toBe(false);
+    child.stdout.write(Buffer.from('{"protocolVersion":"2.0","requestId":"unsolicited"}\\n'));
+    await new Promise(resolve => setImmediate(resolve));
+    expect(child.killed).toBe(true);
+    expect(client.hasCapability('proposal_evaluation')).toBe(false);
+  });
+
   it('shares one in-flight startup handshake across concurrent start calls', async () => {
     let spawnCount = 0;
     const concurrentClient = new RustSidecarClient({
