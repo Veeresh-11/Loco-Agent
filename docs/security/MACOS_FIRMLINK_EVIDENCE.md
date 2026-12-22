@@ -269,3 +269,13 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Issue #74 and the documented `SF_FIRMLINK` / `SF_NOUNLINK` discrepancy remain unresolved. Diagnostic flags and no-firmlink path observations are not authorization evidence.
 
 **Disposition:** scoped source review refreshed with the final-record padding condition as an open contract finding. Keep PR #107 open/draft/non-mergeable. Require authoritative XNU semantics, targeted fixture correction, exact-head CI, Git-enabled ancestry/resolved-tree reconciliation and independent macOS-native security review before acceptance.
+
+## PR #107 final-record padding contract correction — 2026-12-22
+
+- Confirmed the contract against Apple's XNU source: `bsd/vfs/vfs_attrlist.c` rounds bulk attribute records to 8 bytes only when the rounded length fits in the remaining buffer; otherwise it leaves the record unpadded. The public `getattrlistbulk(2)` man page independently specifies 8-byte-aligned record starts. Sources: https://github.com/apple-oss-distributions/xnu/blob/main/bsd/vfs/vfs_attrlist.c and https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/getattrlistbulk.2.
+- Corrected Rust and C framing predicates to accept an unpadded final record only when its rounded-up length exceeds the remaining output capacity. Both now reject records larger than remaining capacity and retain aligned-start/non-final-record checks.
+- Replaced the unconditional-unpadded-final tests with paired cases: 60-byte final record in 64 bytes (reject; padding fits), and 60-byte final record in 60 bytes (accept; padding cannot fit). Added oversized-record rejection in both test suites.
+- Source edits are prepared on `fix/macos-bulk-final-record-padding`, based on PR #107 head `493c4e27ca4d80e0a80159c169ac43f6b630884a`. This is a scoped contract correction, not a firmlink authorization change.
+- Validation remains pending until the new branch's exact-head CI runs. No macOS-native execution or independent security review is claimed.
+
+**Disposition:** the previously open final-record padding finding is addressed in source and paired fixtures; keep acceptance gated on exact-head Rust tests, strict macOS C probe/harness execution, full CI and the existing PR #107 ancestry/security blockers.
