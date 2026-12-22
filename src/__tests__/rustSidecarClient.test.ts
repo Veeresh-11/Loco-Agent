@@ -81,7 +81,7 @@ describe('RustSidecarClient', () => {
   it('terminates an idle child after an unsolicited invalid protocol frame', async () => {
     await client.evaluate({ contractVersion: '1.0', proposalId: 'p-idle' });
     expect(child.killed).toBe(false);
-    child.stdout.write(Buffer.from('{"protocolVersion":"2.0","requestId":"unsolicited"}\\n'));
+    child.stdout.write(Buffer.from('{"protocolVersion":"2.0","requestId":"unsolicited"}\n'));
     await new Promise(resolve => setImmediate(resolve));
     expect(child.killed).toBe(true);
     expect(client.hasCapability('proposal_evaluation')).toBe(false);
@@ -90,7 +90,7 @@ describe('RustSidecarClient', () => {
   it('awaits an already-running termination when shutdown is called', async () => {
     child.killDelayMs = 30;
     await client.evaluate({ contractVersion: '1.0', proposalId: 'p-shutdown-race' });
-    child.stdout.write(Buffer.from('{"protocolVersion":"2.0","requestId":"unsolicited"}\\n'));
+    child.stdout.write(Buffer.from('{"protocolVersion":"2.0","requestId":"unsolicited"}\n'));
     await new Promise(resolve => setImmediate(resolve));
     expect(child.killed).toBe(true);
     expect(child.exitCode).toBeNull();
