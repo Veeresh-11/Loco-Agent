@@ -9,10 +9,15 @@
 #include <unistd.h>
 #include <errno.h>
 
-static int bulk_record_boundary_valid(size_t cursor, size_t record_len, int is_last) {
-    /* XNU aligns every record header to 8 bytes. Non-final record lengths
-       must preserve that alignment; the final record may be unpadded. */
-    return cursor % 8u == 0 && (is_last || record_len % 8u == 0);
+static int bulk_record_boundary_valid(size_t cursor, size_t record_len,
+                                        size_t remaining_capacity, int is_last) {
+    /* XNU rounds bulk records to 8 bytes only when the rounded length fits
+       in the remaining output buffer. A short final record may be unpadded. */
+    if (cursor % 8u != 0 || record_len > remaining_capacity) return 0;
+    if (record_len % 8u == 0) return 1;
+    if (!is_last || record_len > SIZE_MAX - 7u) return 0;
+    size_t rounded = (record_len + 7u) & ~(size_t)7u;
+    return rounded > remaining_capacity;
 }
 
 static void dump_record(const unsigned char *record, size_t record_len) {
@@ -309,7 +314,7 @@ int main(void) {
             memcpy(&record_len, buffer + cursor, sizeof(record_len));
             if (record_len < sizeof(uint32_t) + sizeof(attribute_set_t) ||
                 record_len > sizeof(buffer) - cursor ||
-                !bulk_record_boundary_valid(cursor, record_len, i + 1 == count)) {
+                !bulk_record_boundary_valid(cursor, record_len, sizeof(buffer) - cursor, i + 1 == count)) {
                 fprintf(stderr, "invalid bulk record length=%u remaining=%zu\n",
                         record_len, sizeof(buffer) - cursor);
                 close(dirfd);
