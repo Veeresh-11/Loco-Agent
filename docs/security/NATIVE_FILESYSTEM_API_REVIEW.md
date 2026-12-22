@@ -243,3 +243,10 @@ The test constructs an adapter directly from the root handle only inside the tes
 - Added self-test cases for a valid name, overlap into the fixed fields, negative offset, extreme positive offset, truncated payload and missing NUL. The test is invoked alongside the existing outer-frame self-test.
 - Exact current PR head is `262c49dd0d0694b1956b495543f9eba5ccef9344`; source blob `9c651767f51ba7c5c68d8f7e997387c27cb573da`. Exact-head pull_request workflow lookup returned no runs. **macOS CI UNVERIFIED**; no local macOS compiler/runtime execution was available in this workflow.
 - Scope limitation: this change validates the name payload boundary but does not yet add an explicit missing-returned-attribute-bit fixture or refactor all parser error paths into structured return values. The malformed fixture coverage is therefore improved, not comprehensive. Independent macOS-native review and issue #74's authoritative signal remain outstanding. Keep diagnostic-only; no production firmlink signal or containment claim.
+
+
+## PR #75 required-attribute fixture follow-up — 2026-12-22
+
+- Added `has_required_record_attributes` and `required_attributes_self_test` to `scripts/macos-firmlink-record-probe.c`. The record parser now rejects a bulk record when any of `ATTR_CMN_NAME`, `ATTR_CMN_FSID` or `ATTR_CMN_FLAGS` is absent from the returned common-attribute mask. Self-tests cover the complete required mask and omission of each required bit.
+- Implementation commit: `630656f8c95ec20bb9d74db3dbaae37e10698c9a`; source blob `de7f749c6727763d71198f360e528acbd1b978c2`.
+- Exact-head pull_request workflow lookup returned no runs. **macOS CI UNVERIFIED**; no macOS-native compile/run result is claimed. This parser remains diagnostic-only; it does not establish a production firmlink signal or containment guarantee. Independent macOS-native review remains outstanding.
