@@ -365,3 +365,12 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Test-data correction commit: `779dd5cbc37df965d4eb765e8f6330dc5eddf026`. The latest PR #209 head is this commit. Exact-head CI has not yet returned a run at this poll; native validation remains pending.
 
 **Disposition:** test fixture corrected after a reproducible macOS-only assertion failure; rerun exact-head CI and inspect all C harness cases and APFS identity/cleanup output. No production parser change made in this correction.
+
+
+## PR #209 C probe and CI teardown source review — 2026-12-22
+
+- Re-reviewed PR #209 changed C probe and synthetic parser tests. Bulk framing predicate checks 8-byte cursor alignment, rejects oversized records, accepts aligned lengths, rejects unaligned non-final records, and permits unaligned final length only when rounded padding exceeds remaining capacity. The parser checks returned attribute bitmap, fixed-field bounds, signed attrreference offsets, payload bounds, exact NUL termination, absolute no-firmlink path and name/path non-overlap. Synthetic fixtures cover malformed references, truncated fields, embedded NUL, overlapping payloads, non-final unaligned length, and both final-record padding cases.
+- Re-reviewed Windows NTFS teardown classifier and Linux mountpoint classifiers in `.github/workflows/rust-core-tests.yml` at blob `c2f7f16c8a921acb76a54644089e29f53e062c95`: only confirmed not-mounted exit/message statuses are treated as absent; unknown/error statuses fail closed and preserve fixture/image. macOS cleanup discovers attachment by backing-image identity, validates plist structure, detaches devices, rechecks attachment, independently checks mount table and only then removes fixtures. No new source defect identified in this pass.
+- PR #209 exact-head workflow lookup returned no run; CI remains unverified. This review is source-level only, not native macOS execution. Review threads: zero returned.
+
+**Disposition:** PR #209 changed C parser/test and teardown workflow reviewed; no new defect found. Exact-head CI and independent approval remain pending.
