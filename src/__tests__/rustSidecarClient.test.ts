@@ -73,6 +73,24 @@ describe('RustSidecarClient', () => {
     expect(decision.proposalId).toBe('p-1');
   });
 
+  it('shares one in-flight startup handshake across concurrent start calls', async () => {
+    let spawnCount = 0;
+    const concurrentClient = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority',
+      extensionVersion: '0.1.0',
+      spawnProcess: () => {
+        spawnCount += 1;
+        return child as unknown as cp.ChildProcessWithoutNullStreams;
+      },
+      sleep: async () => undefined
+    });
+
+    await Promise.all([concurrentClient.start(), concurrentClient.start()]);
+    expect(spawnCount).toBe(1);
+    expect(child.killed).toBe(false);
+    await concurrentClient.shutdown();
+  });
+
   it.each(['p-1\n', 'p-1\r', 'p-1\u2028', 'p-1\u2029'])(
     'rejects proposal IDs with trailing line terminators before transport (%s)',
     async proposalId => {
