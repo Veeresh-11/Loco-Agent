@@ -11,6 +11,7 @@ class FakeChild extends EventEmitter {
   signalCode: NodeJS.Signals | null = null;
   killed = false;
   killDelayMs = 0;
+  ignoreGracefulKill = false;
   mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'bad-handshake-envelope' = 'normal';
   decisionProposalId: string | null = null;
   capabilities = ['proposal_evaluation'];
@@ -45,6 +46,7 @@ class FakeChild extends EventEmitter {
 
   kill(signal?: NodeJS.Signals): boolean {
     this.killed = true;
+    if (!signal && this.ignoreGracefulKill) return true;
     this.signalCode = signal ?? null;
     const finish = () => {
       this.exitCode = 0;
@@ -95,6 +97,15 @@ describe('RustSidecarClient', () => {
     expect(child.killed).toBe(true);
     expect(child.exitCode).toBeNull();
     await client.shutdown();
+    expect(child.exitCode).toBe(0);
+  });
+
+  it('waits for child exit after forced termination escalation', async () => {
+    child.ignoreGracefulKill = true;
+    child.killDelayMs = 30;
+    await client.start();
+    await client.shutdown();
+    expect(child.signalCode).toBe('SIGKILL');
     expect(child.exitCode).toBe(0);
   });
 
