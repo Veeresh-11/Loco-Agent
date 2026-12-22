@@ -12509,3 +12509,23 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 - **All branches reviewed: NO.** This pass adds one scoped #176 sidecar review; it does not finish every branch's source, unique-diff, review-thread and CI assessment. Keep branch inventory completeness separate from completed code-review status.
 
 **Disposition:** PR #176 proposal-ID correlation path scoped-reviewed with no new finding; C final-record framing defect remains open on #176. PR #208/#209 native macOS jobs remain queued. #175/#176 tree/evidence reconciliation, issue #74 and independent macOS-native security review remain blockers. No PR merged or closed; no branch deleted or force-updated.
+
+
+## Execution update — 2026-12-22: PR #176 sidecar handshake cleanup defect fixed
+
+### Next scoped review: sidecar startup/handshake lifecycle
+- Re-fetched current #176 sidecar source and reviewed `start()`, `exchange()`, `onStdout()`, `fail()` and `terminate()`. Confirmed a lifecycle gap for direct public `start()` callers: an invalid protocol envelope causes `onStdout()` → `fail()` to reject the handshake and clear state, but does not itself terminate the child. The outer `evaluate()` path had its own catch/cleanup; direct `start()` did not.
+- Fixed by wrapping handshake exchange/contract validation in `start()` with awaited `terminate()` on any failure before rethrowing. Added fake-child mode returning a bad protocol version and regression test requiring rejection, child termination and cleared capabilities.
+- Source commit `868a3af3a472b874b49a1bbb8fa6fd0a3eb875ea`; test commit `a9572260dcd3ef0a6b2eb6daf63407581e1be5cc`; evidence doc commit `17dd692f044f47c04e548551bc91f7245977641f`. Current #176 head is `17dd692f044f47c04e548551bc91f7245977641f`.
+- Exact-head workflow lookup for the latest evidence head returned no push workflow runs at this poll. **CI pending/unverified**; do not infer the new test passed. The code/test/evidence are committed, but no CI run is associated yet.
+
+### Current PR #208/#209 native CI poll
+- #208 run #51035386759: Ubuntu SUCCESS, Windows SUCCESS, macOS job #157569875340 QUEUED.
+- #209 run #51032288466: Ubuntu SUCCESS, Windows SUCCESS, macOS retry job #157570835507 QUEUED.
+- Native macOS strict-Clang, C harness and APFS fixture validation remain unverified on both exact heads.
+
+### Branch census and coding review status
+- Re-paginated the live branch search: 211 entries, 211 unique names; compared each unique branch name against tracker content and found 0 missing.
+- **All branches reviewed: NO.** The branch-name inventory remains complete, but full individual current-head source review, unique-diff/parent reconciliation, review-thread disposition and exact-head CI are incomplete. This pass adds a new scoped lifecycle review/fix for #176; it does not close the remaining branch review queue.
+
+**Disposition:** direct-start handshake cleanup defect fixed with regression test, awaiting CI. #176 still has the separate C final-record padding issue on its parent source; #209 contains that correction as a descendant. PR #175/#176 evidence/tree reconciliation, issue #74 and independent macOS-native security review remain blockers. No PR merged/closed and no branch deleted or force-updated.
