@@ -429,3 +429,14 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Exact-head CI is not available yet. Treat source and tests as unvalidated until TypeScript build and sidecar unit tests pass.
 
 **Disposition:** restart/shutdown cleanup race corrected with regression coverage; CI pending. Keep PR #176 open/draft pending exact-head CI and independent review.
+
+
+## PR #176 forced-termination exit confirmation review — 2026-12-22
+
+- Reviewed the bounded termination escalation. The previous implementation sent SIGKILL after the graceful-exit timeout but did not await the resulting exit event; `terminate()` could resolve while the child remained alive, and callers such as `shutdown()` could report completion prematurely.
+- Updated the escalation path to await the child exit event for a further bounded interval after SIGKILL. If the child still has neither exitCode nor signalCode after that interval, termination now rejects with an explicit error rather than reporting success.
+- Extended the fake child with a mode that ignores graceful termination and only exits after SIGKILL. Added a regression test asserting shutdown observes forced termination and the child's exit before resolving.
+- Source commit `549755250cf8d9a07a27d1a670342f00dde5f5e6`; test commit `0460da6b278d51ea97010ec3fc4bcc0902906736`.
+- Exact-head CI not yet available; compile and test remain unverified.
+
+**Disposition:** forced-termination completion gap corrected with regression test; CI pending. Keep PR #176 open/draft pending exact-head CI and independent review.
