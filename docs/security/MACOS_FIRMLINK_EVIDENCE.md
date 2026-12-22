@@ -357,3 +357,10 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Exact-head Contract Validation run `51104769554` SUCCESS. Exact-head Rust Core Tests run `51104769609` concluded FAILURE because macOS job `157809108684` was CANCELLED; Ubuntu `157809109399` SUCCESS and Windows `157809109629` SUCCESS. This was a cancellation, not a test failure.
 - Requested another retry of macOS job `157809108684`; GitHub accepted. Retry result is pending. Native macOS validation remains unverified.
 - The prior retry job `157807841185` is now terminal CANCELLED. Do not report either as passed.
+
+
+## PR #208 repeated macOS cancellation — 2026-12-22
+
+- Exact-head Contract Validation `51108936561` SUCCESS. Rust Core Tests `51108936418`: Ubuntu `157823781639` SUCCESS; Windows `157823782074` SUCCESS; macOS `157823781283` CANCELLED. Earlier retry jobs also cancelled. macOS job logs were unavailable (BlobNotFound), so cancellation root cause is not established.
+- Reviewed current workflow concurrency setting `cancel-in-progress: true`; a newer same-ref workflow run can cancel an active run, but there is no log evidence proving it caused these cancellations. Keep this as a workflow risk, not confirmed cause.
+- Native macOS validation remains unverified.
