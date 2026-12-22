@@ -12,6 +12,7 @@ class FakeChild extends EventEmitter {
   killed = false;
   killDelayMs = 0;
   ignoreGracefulKill = false;
+  ignoreForcedKill = false;
   exitListenersAtKill: number[] = [];
   mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'bad-handshake-envelope' = 'normal';
   decisionProposalId: string | null = null;
@@ -48,7 +49,7 @@ class FakeChild extends EventEmitter {
   kill(signal?: NodeJS.Signals): boolean {
     this.exitListenersAtKill.push(this.listenerCount('exit'));
     this.killed = true;
-    if (!signal && this.ignoreGracefulKill) return true;
+    if ((!signal && this.ignoreGracefulKill) || (signal === 'SIGKILL' && this.ignoreForcedKill)) return true;
     this.signalCode = signal ?? null;
     const finish = () => {
       this.exitCode = 0;
@@ -117,6 +118,14 @@ describe('RustSidecarClient', () => {
     await client.shutdown();
     expect(child.exitListenersAtKill.length).toBe(2);
     expect(child.exitListenersAtKill.every(count => count >= 2)).toBe(true);
+  });
+
+  it('retains failed termination and refuses restart when the child will not exit', async () => {
+    child.ignoreGracefulKill = true;
+    child.ignoreForcedKill = true;
+    await client.start();
+    await expect(client.shutdown()).rejects.toThrow(/did not exit after forced termination/i);
+    await expect(client.start()).rejects.toThrow(/did not exit after forced termination/i);
   });
 
   it('waits for failed-child termination before starting a replacement', async () => {
