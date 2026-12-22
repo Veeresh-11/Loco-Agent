@@ -54,9 +54,9 @@ static int name_payload_self_test(void) {
     const size_t fixed_end = ref_offset + sizeof(attrreference_t) + sizeof(fsid_t) + sizeof(uint32_t);
     attrreference_t ref;
     char name[32];
-    memcpy(record + fixed_end, "Users", 5);
+    memcpy(record + fixed_end, "Users", 6);
     ref.attr_dataoffset = (int32_t)(fixed_end - ref_offset);
-    ref.attr_length = 5;
+    ref.attr_length = 6;
     memcpy(record + ref_offset, &ref, sizeof(ref));
     if (!validate_name_payload(record, sizeof(record), ref_offset, fixed_end, name, sizeof(name)) ||
         strcmp(name, "Users") != 0) return 0;
