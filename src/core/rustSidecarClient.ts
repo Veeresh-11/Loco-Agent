@@ -273,6 +273,9 @@ export class RustSidecarClient implements vscodeDisposable {
     this.pending = undefined;
     this.started = false;
     this.serverCapabilities.clear();
+    // Protocol failures can arrive without an outstanding request. Terminate
+    // the child here so a later start cannot orphan and replace a live process.
+    void this.terminate();
   }
 
   private async terminate(): Promise<void> {
