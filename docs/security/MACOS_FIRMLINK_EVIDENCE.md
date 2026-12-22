@@ -279,3 +279,9 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Validation remains pending until the new branch's exact-head CI runs. No macOS-native execution or independent security review is claimed.
 
 **Disposition:** the previously open final-record padding finding is addressed in source and paired fixtures; keep acceptance gated on exact-head Rust tests, strict macOS C probe/harness execution, full CI and the existing PR #107 ancestry/security blockers.
+
+
+## PR #208 exact-head handoff — 2026-12-22
+- PR #208 is open/draft against the exact #107 source branch; head checked: `416bd244c597df416ab827955d8ee6aa1a9ff87d`. The change is isolated to the Rust parser, C diagnostic probe, paired synthetic tests, this evidence record and tracker.
+- Exact-head Actions lookup returned zero pull_request runs; combined status has zero contexts. Rust and native macOS test execution are therefore unverified. Do not merge based on source review alone.
+- Review disposition: conditional final-record padding contract implemented with paired positive/negative capacity tests. Await exact-head CI and independent native review. Parent #107's ancestry reconciliation and issue #74 remain separate blockers.
