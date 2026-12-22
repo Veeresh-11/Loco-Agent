@@ -59,3 +59,13 @@ The Rust Core Tests workflow now triggers when `scripts/macos-*.c` changes. Prev
 - Keep issue #74 open until the documented flag discrepancy is explained by authoritative Apple guidance or a supported OS-provided fixture is available.
 - Keep the workspace-read capability unsupported/unverified for the unresolved property. Preserve existing fail-closed behavior and the separately tested distinct-volume boundary.
 - Require independent security review before merging the workspace-read stack.
+
+
+## CI workflow Linux mount teardown hardening — 2026-12-22
+
+- Follow-up review found Linux cleanup blocks treated `mountpoint -q` as a boolean. Under shell conditionals, every nonzero exit (including query/tool errors) was treated as not-mounted, allowing fixture deletion without proving mount absence. The real bind cleanup also used `set +e` and unconditionally exited zero.
+- Hardened all five Linux cleanup steps (real bind mount, tmpfs child, tmpfs workspace root, bind-mounted workspace root, loop-mounted ext4) with `set -euo pipefail` and explicit exit classification: 0 = mounted, 1 = not mounted, any other status = unknown/error and preserve fixture. After `umount`, each step rechecks and deletes only when state is explicitly not-mounted.
+- Helper preserves the command status safely under errexit using `mountpoint -q "$1" || status=$?`. Re-fetched current workflow blob `549454b1a7682024df40ace57afddaebb1d0093f` and confirmed all five cleanup blocks contain the strict helper and post-detach recheck.
+- Commit `8a1515b4a048184050dfe56fc218db71e330bae3`. Exact-head push workflow lookup returned no run yet; CI remains pending.
+
+**Disposition:** Linux unknown-state cleanup gap corrected at source across all five fixture teardown steps. Source verified; CI not yet run/verified.
