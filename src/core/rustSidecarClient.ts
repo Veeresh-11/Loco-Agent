@@ -303,7 +303,16 @@ export class RustSidecarClient implements vscodeDisposable {
         new Promise<void>(resolve => child.once('exit', () => resolve())),
         delay(1000)
       ]);
-      if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+      if (child.exitCode === null && child.signalCode === null) {
+        child.kill('SIGKILL');
+        await Promise.race([
+          new Promise<void>(resolve => child.once('exit', () => resolve())),
+          delay(1000)
+        ]);
+      }
+      if (child.exitCode === null && child.signalCode === null) {
+        throw new Error('Sidecar process did not exit after forced termination.');
+      }
     });
     this.terminating = termination;
     try {
