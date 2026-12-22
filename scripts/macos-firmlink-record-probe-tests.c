@@ -72,8 +72,8 @@ static void test_descriptor_probe_continuation(void) {
 }
 
 static int fake_fgetattrlist_calls = 0;
-static int counted_fake_fgetattrlist(int fd, struct attrlist *attrs, void *buffer,
-                                     size_t capacity, unsigned long options) {
+static int counted_fake_fgetattrlist(int fd, void *attrs, void *buffer,
+                                     size_t capacity, unsigned int options) {
     fake_fgetattrlist_calls++;
     (void)fd;
     (void)attrs;
