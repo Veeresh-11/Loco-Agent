@@ -166,3 +166,13 @@ The request/parser pairing in #175 is otherwise aligned: the request includes NA
 - Exact-head validation for #175's current SHA was not established in this pass. The historical successful CI recorded above applies to an older code head only. No independent macOS-native security approval is present; issue #74 remains unresolved.
 
 **Disposition:** PR #175 still has three confirmed source-level diagnostic gaps (bulk framing; returned-flags validation; descriptor continuation). The fixes are present in the #176 descendant line and #209 follow-up, but the branches are diverged and not yet reconciled. Keep #175 open/draft pending unique-commit/resolved-tree audit and explicit disposition; do not merge it independently or claim that the child fixes are inherited.
+
+
+## PR #175 / #176 ordered-parent reconciliation refresh — 2026-12-22
+
+- Re-fetched current PR heads: #175 `28d8e6923dc8390334779ff50c272f3730a04e43` (first parent `6c63e7d3964756f3587bdc40b987ea680945a96a`); #176 `be9cc1c2cf2529be7ab802e2a9523f4437745556` (first parent `4197fa913208dfebbf80a859c6b2a20963f3303f`). #176's declared base is `53d9285c7b1410431c095b786f9e1434473ef6c9`, not #175's current head.
+- GitHub compare confirms #175 declared base `c3f35dae2c628ff795869f7c62f26fb38913de2f` → current head is 8 ahead / 0 behind (merge base equals declared base). #176 declared base `53d9285c7b1410431c095b786f9e1434473ef6c9` → current head is 46 ahead / 0 behind. Comparing current #175 head to current #176 head is **diverged: 46 ahead / 7 behind**, merge base `53d9285c7b1410431c095b786f9e1434473ef6c9`.
+- Therefore #176 is not a child of the current #175 tip. The #175 current head contains seven commits not in #176's merge-base line; #176 has 46 commits on its own line. The compare result's file summary is not a resolved-tree proof, and commit-count arithmetic must not be used to choose cherry-picks. Preserve each unique source/workflow/test change and explicitly reconcile the ordered parents and final tree before integration.
+- The #176 C final-record padding gap remains present in its current source; PR #209's capacity-aware fix is based on #176's current head and is a separate descendant. Do not close #175/#176 or merge either stack until the source fixes and parent order are reconciled and independent review is recorded.
+
+**Disposition:** ancestry divergence confirmed; no merge or close action. Continue Git-enabled commit/tree reconciliation with exact parent and tree SHAs, then rerun exact-head CI on the resulting candidate.
