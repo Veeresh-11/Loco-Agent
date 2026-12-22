@@ -315,3 +315,12 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Exact current #176 and #209 pull_request workflow lookups returned no runs. #176 source/test work remains unverified by CI. #209 latest head also unverified.
 
 **Disposition:** PR #208 Ubuntu/Windows and Contract Validation pass; macOS retry failed on the unpadded-final-record parser fixture. Investigate and fix fixture/parser semantics before another macOS retry. No merge.
+
+
+## PR #208 unpadded-final-record fixture correction — 2026-12-22
+
+- Followed up the native macOS CI failure in `bulk_entry_record_parser_accepts_unpadded_final_record`. Root cause was the synthetic fixture, not the production parser: the test truncated a fixed four bytes from a rounded record, but on the macOS ABI used by CI the generated payload length was already 8-byte aligned. The truncation therefore removed four bytes of the actual path payload, and `parse_bulk_entry_record()` correctly returned `InvalidRoot`.
+- Corrected fixture payload from `/Longer` to `/LongerX`, making the unrounded payload end 7 bytes before the helper's rounded record length, and now truncate exactly those seven trailing padding bytes. Updated expected parsed path to `/LongerX`. The test now preserves the full attrreference payload and removes only synthetic trailing padding.
+- Fix commit: `57edbbeffed6583cb661a6ce2966cd16863e7722`. Exact-head workflow lookup immediately after push returned no run yet; macOS rerun remains pending. Do not claim CI success until the new exact-head run completes.
+
+**Disposition:** identified and corrected faulty test fixture truncation. Production parser unchanged. Await exact-head Ubuntu/Windows/macOS CI, especially native macOS rerun.
