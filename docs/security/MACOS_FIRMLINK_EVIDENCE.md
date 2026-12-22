@@ -334,3 +334,24 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Only the four teardown step bodies were replaced; fixture preparation, native probe, C parser/harness and TypeScript test paths remain unchanged. Re-fetched workflow blob confirms the committed content. Exact-head Rust Core Tests / TypeScript CI lookup for `4197fa913208dfebbf80a859c6b2a20963f3303f` returned no runs; **CI UNVERIFIED**. This is source-level cleanup remediation, not proof of successful native execution.
 - PR #176 remains open/draft/non-mergeable. Independent macOS-native review, issue #74, and Git-enabled ordered-parent/unique-commit/resolved-tree audit remain outstanding. Diagnostic-only disposition unchanged; no production firmlink signal or containment claim.
 - Review comment: PR #176 cleanup remediation posted 2026-12-22.
+
+
+## PR #176 conditional final-record padding correction — 2026-12-22
+
+- Ported the XNU capacity-aware final-record framing rule to the C diagnostic parser on `fix/macos-diagnostic-final-record-padding`, based on PR #176 head `be9cc1c2cf2529be7ab802e2a9523f4437745556`.
+- The C predicate now receives remaining output capacity, rejects records larger than that capacity, requires aligned record starts and non-final lengths, and accepts an unaligned final record only when its rounded-up 8-byte length cannot fit.
+- Updated predicate fixtures for aligned/non-final, unaligned start, unaligned non-final, oversized record, and paired final-record cases: 7 bytes in 8 bytes (reject because padding fits) versus 7 bytes in 7 bytes (accept because padding cannot fit).
+- Updated the bulk parser fixture to test both capacity states against the actual parser, not only the predicate.
+- Exact-head CI and strict macOS clang/native probe execution are pending. This diagnostic-only correction does not establish firmlink authorization or resolve issue #74. PR #176's fail-visible cleanup and ancestry/security gates remain separate acceptance requirements.
+
+**Disposition:** source and paired C fixtures updated; await exact-head Rust Core Tests and TypeScript CI, inspect native macOS logs, and reconcile the PR #175/#176 stack before integration.
+
+
+## PR #209 Windows mountpoint classifier correction — 2026-12-22
+
+- First exact-head Rust Core Tests run #51031841525 exposed a Windows cleanup classifier mismatch. Core tests and the real secondary NTFS mount-boundary test passed; teardown then called `mountvol <path> /L` after successful `mountvol /D`. Windows returned exit code 1 with stdout `The file or directory is not a reparse point.`, which is the expected confirmed-not-mounted state, not an unknown command failure.
+- Updated the inherited Windows cleanup classifier to accept only that exact exit-1/message combination as `NotMounted`; a successful volume GUID response remains `Mounted`, while all other exit/output/stderr combinations remain unknown and fail closed.
+- Added PowerShell classifier fixtures for mounted, confirmed-not-mounted and unknown/error responses. The VHDX attachment-state checks, detach verification, final attachment recheck and fixture-preservation behavior remain intact.
+- This is a workflow correction based on the observed Windows runner log, not a change to production filesystem code. Re-run exact-head CI and inspect Windows teardown plus native macOS C/harness logs before acceptance.
+
+**Disposition:** initial Windows failure is understood and source-remediated; validation of the revised workflow is pending.

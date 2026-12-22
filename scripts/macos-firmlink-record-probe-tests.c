@@ -204,14 +204,16 @@ static void test_read_returned_flags(void) {
 }
 
 static void test_bulk_record_framing_predicate(void) {
-    if (!bulk_record_boundary_valid(0, 8, 0) ||
-        bulk_record_boundary_valid(0, 7, 0) ||
-        bulk_record_boundary_valid(4, 8, 1) ||
-        !bulk_record_boundary_valid(0, 7, 1)) {
-        fprintf(stderr, "FAIL bulk record 8-byte framing predicate\\n");
+    if (!bulk_record_boundary_valid(0, 8, 16, 0) ||
+        bulk_record_boundary_valid(0, 7, 16, 0) ||
+        bulk_record_boundary_valid(4, 8, 8, 1) ||
+        bulk_record_boundary_valid(0, 7, 8, 1) ||
+        !bulk_record_boundary_valid(0, 7, 7, 1) ||
+        bulk_record_boundary_valid(0, 9, 8, 1)) {
+        fprintf(stderr, "FAIL conditional bulk record 8-byte framing predicate\\n");
         exit(1);
     }
-    puts("PASS bulk record starts and non-final lengths use 8-byte framing");
+    puts("PASS conditional bulk record framing and final padding capacity");
 }
 
 int main(void) {
@@ -415,7 +417,9 @@ int main(void) {
             uint32_t final_record_length = (uint32_t)final_length;
             uint32_t padded_record_length = (uint32_t)f.length;
             memcpy(f.bytes, &final_record_length, sizeof(final_record_length));
-            expect_bulk_case("valid unpadded final bulk record",
+            expect_bulk_case("reject unpadded final record when padding fits",
+                             f.bytes, f.length, 1, 2);
+            expect_bulk_case("accept unpadded final record when padding cannot fit",
                              f.bytes, final_length, 1, 0);
             memcpy(f.bytes, &padded_record_length, sizeof(padded_record_length));
         }
