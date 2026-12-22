@@ -28,6 +28,25 @@ static int record_frame_self_test(void) {
            !valid_record_frame(SIZE_MAX - 3, 8, 0);
 }
 
+static int has_required_record_attributes(attribute_set_t returned) {
+    const uint32_t required = ATTR_CMN_NAME | ATTR_CMN_FSID | ATTR_CMN_FLAGS;
+    return (returned.commonattr & required) == required;
+}
+
+static int required_attributes_self_test(void) {
+    attribute_set_t returned;
+    memset(&returned, 0, sizeof(returned));
+    returned.commonattr = ATTR_CMN_NAME | ATTR_CMN_FSID | ATTR_CMN_FLAGS;
+    if (!has_required_record_attributes(returned)) return 0;
+    returned.commonattr &= ~ATTR_CMN_NAME;
+    if (has_required_record_attributes(returned)) return 0;
+    returned.commonattr = ATTR_CMN_NAME | ATTR_CMN_FLAGS;
+    if (has_required_record_attributes(returned)) return 0;
+    returned.commonattr = ATTR_CMN_NAME | ATTR_CMN_FSID;
+    if (has_required_record_attributes(returned)) return 0;
+    return 1;
+}
+
 static int validate_name_payload(const unsigned char *record, size_t record_len,
                                  size_t ref_offset, size_t fixed_fields_end,
                                  char *name, size_t name_capacity) {
@@ -90,6 +109,10 @@ static void dump_record(const unsigned char *record, size_t record_len) {
     }
 
     memcpy(&returned, record + sizeof(uint32_t), sizeof(returned));
+    if (!has_required_record_attributes(returned)) {
+        fprintf(stderr, "required common attributes were not returned\\n");
+        exit(2);
+    }
     size_t offset = sizeof(uint32_t) + sizeof(returned);
     uint32_t entry_error = 0;
     if (returned.commonattr & ATTR_CMN_ERROR) {
@@ -259,7 +282,7 @@ static void print_path_api_flags(int rootfd, const char *path) {
 
 
 int main(void) {
-    if (!record_frame_self_test() || !name_payload_self_test()) {
+    if (!record_frame_self_test() || !name_payload_self_test() || !required_attributes_self_test()) {
         fprintf(stderr, "record-frame validation self-test failed\n");
         return 3;
     }
