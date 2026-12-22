@@ -342,3 +342,10 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Branch inventory refreshed: 211 live entries, 211 unique, zero missing from tracker. **All branches reviewed: NO.** Full individual branch review/ancestry and independent approval remain incomplete.
 
 **Disposition:** exact-head Contract Validation, Ubuntu and Windows pass; macOS retry queued. C probe source review completed for the changed framing/attribute parsing path; native macOS validation remains pending. No merge.
+
+
+## PR #208 macOS retry — 2026-12-22
+
+- Re-ran only the cancelled macOS job from Rust Core Tests run `51096048062` using GitHub's per-job rerun. GitHub accepted the retry.
+- Latest job inventory: macOS job `157807841185` has no terminal conclusion yet (in progress); Ubuntu `157807843288` SUCCESS; Windows `157807922736` SUCCESS. Contract Validation run `51096048101` SUCCESS.
+- This is an active retry, not a native validation pass. Inspect the terminal job and logs before changing status.
