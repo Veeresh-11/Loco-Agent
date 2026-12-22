@@ -375,3 +375,14 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Source-level review confirms the public `evaluate`, `start` and `shutdown` methods are present again and the direct-start invalid-handshake test remains in `src/__tests__/rustSidecarClient.test.ts`. No exact-head CI run has been returned for this correction; TypeScript compilation and regression tests remain unverified until CI.
 
 **Disposition:** blocking regression identified and corrected in source. Keep PR #176 open; require exact-head TypeScript/Rust workflow run and review logs before treating the handshake fix as validated.
+
+
+## PR #176 concurrent sidecar startup lifecycle review — 2026-12-22
+
+- Reviewed the current `start()` / `startProcess()` lifecycle after correcting the prior method-body regression. Found that two concurrent direct `start()` calls could both observe `started === false`, spawn separate child processes and race while replacing `this.child`. The first child could become orphaned and the second handshake could collide with the single pending-request slot.
+- Added a shared in-flight startup promise (`starting`) so concurrent callers await one `startProcess()` attempt. The reference is cleared in `finally` only by the attempt that installed it; successful startup continues to use the existing `started && child` fast path.
+- Added a regression test that calls `start()` twice concurrently, asserts only one spawn occurred, confirms the child remains alive after handshake, and shuts down the client.
+- Source commit: `f7fd4fee269799feaaa4f3382d819081f5562a30`; test commit: `2417f56a46b9aeeec9c202d374d9a8954029a226`.
+- Exact-head CI has not yet been returned. Treat this as source/test review only until TypeScript compile and the sidecar unit suite pass on the current PR head.
+
+**Disposition:** concurrent-start race fixed with a regression test; CI pending. Keep PR #176 open/draft and do not treat the sidecar lifecycle review as complete until exact-head CI passes and an independent reviewer evaluates the changes.
