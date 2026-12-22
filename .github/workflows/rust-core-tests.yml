@@ -447,8 +447,8 @@ jobs:
           workspace="$RUNNER_TEMP/loco-linux-workspace"
           mountpoint="$workspace/mounted"
           get_mount_state() {
-            mountpoint -q "$1"
-            status=$?
+            local status=0
+            mountpoint -q "$1" || status=$?
             case "$status" in
               0) printf 'mounted' ;;
               1) printf 'not-mounted' ;;
@@ -485,8 +485,8 @@ jobs:
           workspace="$RUNNER_TEMP/loco-linux-tmpfs-workspace"
           mountpoint="$workspace/mounted"
           get_mount_state() {
-            mountpoint -q "$1"
-            status=$?
+            local status=0
+            mountpoint -q "$1" || status=$?
             case "$status" in
               0) printf 'mounted' ;;
               1) printf 'not-mounted' ;;
@@ -510,8 +510,8 @@ jobs:
           set -euo pipefail
           workspace="$RUNNER_TEMP/loco-linux-tmpfs-root-workspace"
           get_mount_state() {
-            mountpoint -q "$1"
-            status=$?
+            local status=0
+            mountpoint -q "$1" || status=$?
             case "$status" in
               0) printf 'mounted' ;;
               1) printf 'not-mounted' ;;
@@ -535,8 +535,8 @@ jobs:
           set -euo pipefail
           workspace="$RUNNER_TEMP/loco-linux-bind-root-workspace"
           get_mount_state() {
-            mountpoint -q "$1"
-            status=$?
+            local status=0
+            mountpoint -q "$1" || status=$?
             case "$status" in
               0) printf 'mounted' ;;
               1) printf 'not-mounted' ;;
@@ -562,8 +562,8 @@ jobs:
           mountpoint="$workspace/mounted"
           image="$RUNNER_TEMP/loco-linux-ext4-mount-test.img"
           get_mount_state() {
-            mountpoint -q "$1"
-            status=$?
+            local status=0
+            mountpoint -q "$1" || status=$?
             case "$status" in
               0) printf 'mounted' ;;
               1) printf 'not-mounted' ;;
