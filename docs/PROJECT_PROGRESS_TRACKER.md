@@ -12331,3 +12331,12 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 - Branch review status: reviewed this focused code change only; **All branches reviewed: NO**. Do not represent the 209-branch inventory as 209 completed code reviews.
 
 **Next:** wait for exact-head CI on `fix/macos-bulk-final-record-padding`; inspect all results; open/update the PR with the fix; then continue the remaining branch review register and final secondary audit.
+
+
+## 2026-12-22 PR #208 execution and exact-head status
+- Opened draft PR #208: https://github.com/Veeresh-11/Loco-Agent/pull/208, targeting the exact #107 source branch `test/macos-bulk-record-parser-hardening-v2` so the change is isolated to the five intended files (Rust adapter, C probe, C fixtures, security evidence and tracker). The PR is 5 commits / 5 changed files; no merge performed.
+- PR #208 head at this check: `416bd244c597df416ab827955d8ee6aa1a9ff87d`. GitHub returned no pull_request workflow runs and no combined status contexts for this exact SHA. **Exact-head CI is UNVERIFIED**, not passed. Native macOS clang/probe and Rust tests have not been run in this session.
+- The GitHub branch listing has been paginated to exhaustion: 209 branch names across 3 pages (100 + 100 + 10); the register's latest 209-name inventory has 0 missing and 0 stale names. **All branches reviewed: NO**; code review completion is separate from name coverage. Continue the coding-review register without marking untouched branches reviewed.
+- Keep #208 draft/open until exact-head Rust Core Tests, strict macOS clang probe and synthetic harness, full CI, and a source review pass. The parent #107 remains open/draft pending ancestry/resolved-tree reconciliation, issue #74 and independent macOS-native security review. No branch deletion or unrelated PR closure is authorized by this execution.
+
+**Next execution order:** (1) investigate why #208 exact-head workflow/status lookup returns no checks and obtain supported CI; (2) inspect exact-head test results and address failures; (3) continue the next unreviewed branch/PR in the coding-review register; (4) after all TODOs, perform the separately scheduled full secondary audit before consolidating main or closing superseded PRs.
