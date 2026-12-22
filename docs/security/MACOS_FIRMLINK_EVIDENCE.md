@@ -295,3 +295,13 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - The failure prevented strict compilation of the bulk-record probe, synthetic C harness and APFS identity probe on that head; no native probe result is claimed. Exact-head CI must be rerun and all three clang/harness steps inspected.
 
 **Disposition:** source-level signature mismatch corrected; strict native macOS compilation and fixture execution pending on the new head.
+
+
+## PR #208 second native macOS strict-Clang callback fixture correction — 2026-12-22
+
+- Corrected-head Rust Core Tests run #51032939123 completed Ubuntu SUCCESS and Windows SUCCESS but macOS FAILED during the synthetic C fixture compilation. The production diagnostic probe itself compiled and executed first: the runner emitted the six target directory records and independent getattrlistat/fgetattrlist observations. This is diagnostic output only, not firmlink authorization evidence.
+- The synthetic harness callback `counted_fake_fgetattrlist` retained the old signature `int (int, struct attrlist *, void *, size_t, unsigned long)`, while the corrected `fgetattrlist_call_t` now requires `int (int, void *, void *, size_t, unsigned int)`. Strict Clang rejected the incompatible function pointer at `scripts/macos-firmlink-record-probe-tests.c:101`.
+- Updated the fake callback to use the exact typedef signature: `int (int, void *, void *, size_t, unsigned int)`. The fixture still treats the attributes argument as opaque and does not change the behavior under test. Source commit: `13599d1927de1e47166514e18c35d12565a49ed5`.
+- The failed run did not execute the synthetic harness or APFS identity probe. The cleanup step ran and exited successfully. The exact new head must rerun the macOS job; inspect strict compilation of the production probe, synthetic harness, APFS probe, harness output and APFS fixture result separately.
+
+**Disposition:** second ABI-aligned test-seam correction committed; exact-head CI pending. PR #208 remains open/draft. No native firmlink authorization or independent security acceptance is claimed.
