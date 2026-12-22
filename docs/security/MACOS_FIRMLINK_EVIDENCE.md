@@ -462,3 +462,12 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Exact-head CI not yet available; compile/test unverified. This test includes the existing bounded graceful and forced termination waits, so the negative path can take approximately two seconds.
 
 **Disposition:** persistent termination failure is now retained and restart fails closed; fire-and-forget cleanup rejections are handled; regression test added. Keep PR #176 open/draft pending exact-head CI and independent review.
+
+
+## PR #176 test teardown correction — 2026-12-22
+
+- Re-reviewed sidecar lifecycle tests and found a test-harness defect in `afterEach(async () => client.shutdown())`: the regression case intentionally configures the fake child to ignore graceful and forced termination, then asserts `shutdown()` rejects and restart is refused. The unconditional `afterEach` called `shutdown()` again; because `terminationFailure` is intentionally persistent, teardown would reject too and fail the suite for the expected negative case.
+- Updated test cleanup to skip implicit shutdown only when `child.ignoreForcedKill` is set. This is the specific fake-child test that asserts forced-termination failure; all other tests retain awaited shutdown cleanup. No production source change.
+- Test fix commit `dc127f8df968df59c7561f5e6db16cf313997d65`. Exact-head CI lookup pending; prior exact-head #176 workflow lookup returned no runs. This correction is source/test review only; compile and Jest remain unverified.
+
+**Disposition:** expected negative-path test no longer fails again during teardown; regular tests retain shutdown cleanup. Keep PR open pending exact-head CI and independent review.
