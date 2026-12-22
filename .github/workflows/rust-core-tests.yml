@@ -282,29 +282,159 @@ jobs:
         if: always() && runner.os == 'Windows'
         shell: pwsh
         run: |
-          $ErrorActionPreference = 'Continue'
+          $ErrorActionPreference = 'Stop'
           $workspace = Join-Path $env:RUNNER_TEMP 'loco-windows-workspace'
-          $mountpoint = (Join-Path $workspace 'mounted') + '\'
+          $mountpoint = Join-Path $workspace 'mounted'
           $vhd = Join-Path $env:RUNNER_TEMP 'loco-ntfs-mount-test.vhdx'
-          $scriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-detach.txt'
+          $attachScriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-attach.txt'
+          $detachScriptPath = Join-Path $env:RUNNER_TEMP 'loco-ntfs-detach.txt'
+
+          function Get-VhdAttachmentState {
+            param($Image)
+            if ($null -eq $Image) { throw 'Get-DiskImage returned no image object; preserving fixture' }
+            $attachedProperty = $Image.PSObject.Properties['Attached']
+            if ($null -eq $attachedProperty -or $attachedProperty.Value -isnot [bool]) {
+              throw 'Get-DiskImage returned an unknown attachment state; preserving fixture'
+            }
+            if ($attachedProperty.Value) { return 'Attached' }
+            return 'Detached'
+          }
+
+          # Exercise both known states and reject absent/ambiguous state before
+          # querying or removing the real fixture.
+          if ((Get-VhdAttachmentState ([pscustomobject]@{ Attached = $true })) -ne 'Attached') {
+            throw 'attached VHDX classifier regression failed'
+          }
+          if ((Get-VhdAttachmentState ([pscustomobject]@{ Attached = $false })) -ne 'Detached') {
+            throw 'detached VHDX classifier regression failed'
+          }
+          foreach ($badImage in @($null, [pscustomobject]@{}, [pscustomobject]@{ Attached = $null }, [pscustomobject]@{ Attached = 'false' })) {
+            $rejected = $false
+            try { [void](Get-VhdAttachmentState $badImage) } catch { $rejected = $true }
+            if (-not $rejected) { throw 'unknown VHDX attachment state was not rejected' }
+          }
+
+          function Get-ActualVhdAttachmentState {
+            param([string]$ImagePath)
+            try {
+              $images = @(Get-DiskImage -ImagePath $ImagePath -ErrorAction Stop)
+            } catch {
+              throw "Get-DiskImage failed for '$ImagePath'; preserving fixture: $($_.Exception.Message)"
+            }
+            if ($images.Count -ne 1) {
+              throw "Get-DiskImage returned $($images.Count) objects for '$ImagePath'; attachment state is unknown and fixture will be preserved"
+            }
+            return Get-VhdAttachmentState $images[0]
+          }
+
           if (Test-Path $vhd) {
             $detachCommands = @(
               "select vdisk file=`"$vhd`"",
               "detach vdisk",
               "exit"
             )
-            $detachCommands | Set-Content -Encoding ascii $scriptPath
-            $detachOutput = & diskpart /s $scriptPath 2>&1
+            $detachCommands | Set-Content -Encoding ascii $detachScriptPath
+            $detachOutput = & diskpart /s $detachScriptPath 2>&1
             $detachOutput | Write-Host
-            if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX' }
+            if ($LASTEXITCODE -ne 0) { throw 'diskpart failed to detach the secondary VHDX; preserving fixture' }
+
+            # DiskPart success and mountpoint absence do not prove that the
+            # virtual disk is detached. Query the image object independently.
+            $attachmentState = Get-ActualVhdAttachmentState $vhd
+            if ($attachmentState -ne 'Detached') {
+              throw "VHDX remains attached after DiskPart detach ($attachmentState); preserving fixture"
+            }
           }
-          & mountvol $mountpoint /D
-          $remainingMount = & mountvol $mountpoint /L 2>$null
-          if ($LASTEXITCODE -eq 0 -and $remainingMount) {
-            throw 'secondary NTFS volume mountpoint remains; refusing to delete its directory'
+
+          function Invoke-MountVol {
+            param([string[]]$Arguments)
+            $mountvolPath = Join-Path $env:SystemRoot 'System32\mountvol.exe'
+            $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+            $startInfo.FileName = $mountvolPath
+            $startInfo.UseShellExecute = $false
+            $startInfo.RedirectStandardOutput = $true
+            $startInfo.RedirectStandardError = $true
+            foreach ($argument in $Arguments) { $startInfo.ArgumentList.Add($argument) }
+            $process = [System.Diagnostics.Process]::new()
+            $process.StartInfo = $startInfo
+            [void]$process.Start()
+            $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+            $stderrTask = $process.StandardError.ReadToEndAsync()
+            $process.WaitForExit()
+            $output = $stdoutTask.GetAwaiter().GetResult()
+            $errorOutput = $stderrTask.GetAwaiter().GetResult()
+            $result = [pscustomobject]@{ ExitCode = $process.ExitCode; Output = $output; Error = $errorOutput }
+            $process.Dispose()
+            return $result
           }
-          if (Test-Path $workspace) { Remove-Item -Recurse -Force $workspace }
-          if (Test-Path $vhd) { Remove-Item -Force $vhd }
+          function Get-MountState {
+            param($Result, [string]$Operation)
+            if (-not [string]::IsNullOrWhiteSpace($Result.Error)) { throw "$Operation wrote to stderr; preserving fixture. stderr=$($Result.Error)" }
+            if ($Result.ExitCode -eq 0 -and [string]$Result.Output -match 'Volume\{[0-9a-fA-F-]+\}') { return 'Mounted' }
+            # mountvol /L returns exit 1 and this exact message when the existing
+            # directory is not a volume mount-point. Other errors remain unknown.
+            if ($Result.ExitCode -eq 1 -and
+                ([string]$Result.Output).Trim() -eq 'The file or directory is not a reparse point.') {
+              return 'NotMounted'
+            }
+            throw "$Operation returned an unknown response (exit $($Result.ExitCode)); preserving fixture. stdout=$($Result.Output)"
+          }
+
+          # Lock down the observed runner response: volume GUID is Mounted; the
+          # exact non-reparse-point response is NotMounted; all other results fail.
+          if ((Get-MountState ([pscustomobject]@{ ExitCode = 0; Output = '\\?\Volume{00000000-0000-0000-0000-000000000000}\'; Error = '' }) 'classifier mounted fixture') -ne 'Mounted') {
+            throw 'mountvol mounted-state classifier regression failed'
+          }
+          if ((Get-MountState ([pscustomobject]@{ ExitCode = 1; Output = 'The file or directory is not a reparse point.'; Error = '' }) 'classifier not-mounted fixture') -ne 'NotMounted') {
+            throw 'mountvol not-mounted-state classifier regression failed'
+          }
+          $unknownMountStateRejected = $false
+          try {
+            [void](Get-MountState ([pscustomobject]@{ ExitCode = 1; Output = 'The system cannot find the path specified.'; Error = '' }) 'classifier unknown fixture')
+          } catch {
+            $unknownMountStateRejected = $true
+          }
+          if (-not $unknownMountStateRejected) {
+            throw 'mountvol unknown-state classifier did not fail closed'
+          }
+          $mountInfo = Invoke-MountVol -Arguments @($mountpoint, '/L')
+          Write-Host "mountvol /L after DiskPart detach: exit=$($mountInfo.ExitCode); output=$($mountInfo.Output); error=$($mountInfo.Error)"
+          $mountState = Get-MountState $mountInfo 'mountvol /L after DiskPart detach'
+          if ($mountState -eq 'Mounted') {
+            $detachMount = Invoke-MountVol -Arguments @($mountpoint, '/D')
+            Write-Host "mountvol /D: exit=$($detachMount.ExitCode); output=$($detachMount.Output); error=$($detachMount.Error)"
+            if ($detachMount.ExitCode -ne 0 -or -not [string]::IsNullOrWhiteSpace($detachMount.Error)) {
+              throw "mountvol /D failed; preserving fixture. exit=$($detachMount.ExitCode); stderr=$($detachMount.Error)"
+            }
+            $remainingMount = Invoke-MountVol -Arguments @($mountpoint, '/L')
+            Write-Host "mountvol /L after mountvol /D: exit=$($remainingMount.ExitCode); output=$($remainingMount.Output); error=$($remainingMount.Error)"
+            $remainingState = Get-MountState $remainingMount 'mountvol /L after mountvol /D'
+            if ($remainingState -ne 'NotMounted') { throw "mountpoint remains; refusing to delete workspace: $($remainingMount.Output)" }
+          }
+
+          # Recheck image attachment immediately before deleting the VHDX. This
+          # catches an attached-but-unmounted disk even when mountvol is empty.
+          if (Test-Path $vhd) {
+            $finalAttachmentState = Get-ActualVhdAttachmentState $vhd
+            if ($finalAttachmentState -ne 'Detached') {
+              throw "VHDX is still attached ($finalAttachmentState); preserving workspace and image"
+            }
+          }
+
+          if (Test-Path $workspace) {
+            Remove-Item -Recurse -Force $workspace
+            if (Test-Path $workspace) { throw 'workspace fixture directory remains after cleanup' }
+          }
+          if (Test-Path $vhd) {
+            Remove-Item -Force $vhd
+            if (Test-Path $vhd) { throw 'secondary NTFS VHDX file remains after cleanup' }
+          }
+          foreach ($script in @($attachScriptPath, $detachScriptPath)) {
+            if (Test-Path $script) {
+              Remove-Item -Force $script
+              if (Test-Path $script) { throw "DiskPart helper script remains after cleanup: $script" }
+            }
+          }
           exit 0
       - name: Verify real Linux bind mount boundary
         if: runner.os == 'Linux'
