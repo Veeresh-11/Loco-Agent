@@ -397,3 +397,14 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Exact-head CI not yet available; the test and source compile remain unverified. Independent reviewer approval remains outstanding.
 
 **Disposition:** idle-child protocol failure leak corrected with regression coverage; exact-head CI pending. Keep PR #176 open/draft until validation and independent review complete.
+
+
+## PR #176 concurrent termination completion review — 2026-12-22
+
+- Reviewed the interaction between asynchronous `fail()` cleanup and explicit `shutdown()` / evaluation-error cleanup. Found that `fail()` initiates `terminate()` without awaiting it; the first call immediately detaches `this.child` then awaits process exit. A concurrent second call previously saw no child and returned immediately, allowing `shutdown()` to resolve while the original process was still terminating.
+- Added a shared in-flight `terminating` promise. It is installed before invoking `kill()` (using a deferred microtask to avoid synchronous exit-callback reentrancy), and all concurrent termination callers await the same promise. The field is cleared in a guarded `finally` after the process exit/timeout and escalation path completes.
+- Added a delayed-exit fake child and regression test: trigger idle invalid-frame failure, then call `shutdown()` while termination is in flight; assert shutdown does not resolve until the child exit is observed.
+- Source commit `20fd49554e8f9ef9f51bd772796feebb9044ac22`; test commit `390f256f67f19703eefb92823a0a56fb39d739f1`.
+- Exact-head CI remains unavailable; source/test are not yet validated by the workflow. Independent review remains outstanding.
+
+**Disposition:** concurrent termination completion race corrected with regression test; exact-head CI pending. Keep PR #176 open/draft pending CI and independent review.
