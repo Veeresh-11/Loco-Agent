@@ -12458,3 +12458,23 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 4. Continue exact-current-head reviews across the remaining branch register and retain the final secondary all-branch/all-PR audit.
 
 **Disposition:** PR #208's second callback mismatch was source-corrected; latest exact-head CI is in progress. PR #209 macOS retry is queued. PR #176's unconditional final-record exception is confirmed as an outstanding current-head finding and recorded in its evidence doc. Live branch inventory 211/211, 0 missing. **All branches reviewed: NO.** No PR merged/closed; no branch deleted, rebased, retargeted or force-updated; no privileged capability enabled.
+
+
+## Execution update — 2026-12-22: PR #175/#176 ordered-parent divergence confirmed
+
+- Re-fetched current PR heads and first-parent commit metadata through GitHub's commit API:
+  - PR #107 head `493c4e27ca4d80e0a80159c169ac43f6b630884a`, first parent `a27d312234e4a806de210351bf665f8bcd51532e`.
+  - PR #175 head `28d8e6923dc8390334779ff50c272f3730a04e43`, first parent `6c63e7d3964756f3587bdc40b987ea680945a96a`.
+  - PR #176 head `be9cc1c2cf2529be7ab802e2a9523f4437745556`, first parent `4197fa913208dfebbf80a859c6b2a20963f3303f`.
+  - PR #208 latest evidence head `fe4f42d41f166371b73ba676f0b2745d7448f196`, first parent `13599d1927de1e47166514e18c35d12565a49ed5`; PR #209 head `d10ac25be9d7d0abe1604bbcc65bddf695d65031`, first parent `02ce9933451b0d9ced1bbb33f1a92f43b2efe915`.
+- Exact GitHub compare results:
+  - #107 declared base `8c4a2d0bced52c76fa528a3aab2ecc13328a3cde` → head: 54 ahead / 0 behind; merge base equals declared base.
+  - #175 declared base `c3f35dae2c628ff795869f7c62f26fb38913de2f` → head: 8 ahead / 0 behind; merge base equals declared base.
+  - #176 declared base `53d9285c7b1410431c095b786f9e1434473ef6c9` → head: 46 ahead / 0 behind; merge base equals declared base.
+  - #208 base #107 current head → head: 14 ahead / 0 behind; merge base equals #107 head.
+  - #209 base #176 current head → head: 5 ahead / 0 behind; merge base equals #176 head.
+  - Comparing #175 current head to #176 current head is **diverged: 46 ahead / 7 behind**, merge base `53d9285c7b1410431c095b786f9e1434473ef6c9`.
+- The #176 current first parent is `4197fa9...`, while its declared base is `53d9285...`; #175 current head is `28d8e692...`, with first parent `6c63e7d...`. #176 is not a child of the current #175 tip. The seven #175-side commits since the common merge base and the 46 #176-side commits must be individually reconciled; aggregate compare counts do not establish the final resolved tree.
+- Updated PR #175's security evidence doc with the precise divergence and parent metadata in commit `6f1d497ded1e4a8dc8fafd4e975c723e9097e907`. The current #176 C parser framing gap and #209 descendant correction remain separately tracked. No cherry-pick, rebase, merge, close or branch deletion was performed.
+
+**Disposition:** ordered-parent divergence confirmed; integration is blocked pending commit-by-commit unique-change and resolved-tree review. Exact-head #208/#209 macOS jobs remain queued. **All branches reviewed: NO** (211 live / 211 unique / 0 missing names; individual review completion remains incomplete).
