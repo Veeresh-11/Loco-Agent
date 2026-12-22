@@ -221,7 +221,7 @@ int main(void) {
     test_read_returned_flags();
     test_descriptor_probe_continues_after_path_api_error();
     static const unsigned char valid_name[] = "System";
-    static const unsigned char valid_path[] = "/System";
+    static const unsigned char valid_path[] = "/SystemX";
     static const unsigned char no_nul_name[] = {'S','y','s','t','e','m'};
     static const unsigned char no_nul_path[] = {'/','S','y','s','t','e','m'};
 
