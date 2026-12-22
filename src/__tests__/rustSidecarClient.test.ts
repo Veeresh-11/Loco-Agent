@@ -10,6 +10,7 @@ class FakeChild extends EventEmitter {
   exitCode: number | null = null;
   signalCode: NodeJS.Signals | null = null;
   killed = false;
+  killDelayMs = 0;
   mode: 'normal' | 'wrong-id' | 'oversized' | 'stall-evaluate' | 'stall-hello' | 'bad-handshake-envelope' = 'normal';
   decisionProposalId: string | null = null;
   capabilities = ['proposal_evaluation'];
@@ -44,9 +45,13 @@ class FakeChild extends EventEmitter {
 
   kill(signal?: NodeJS.Signals): boolean {
     this.killed = true;
-    this.exitCode = 0;
     this.signalCode = signal ?? null;
-    this.emit('exit', this.exitCode, this.signalCode);
+    const finish = () => {
+      this.exitCode = 0;
+      this.emit('exit', this.exitCode, this.signalCode);
+    };
+    if (this.killDelayMs > 0) setTimeout(finish, this.killDelayMs);
+    else finish();
     return true;
   }
 }
@@ -80,6 +85,17 @@ describe('RustSidecarClient', () => {
     await new Promise(resolve => setImmediate(resolve));
     expect(child.killed).toBe(true);
     expect(client.hasCapability('proposal_evaluation')).toBe(false);
+  });
+
+  it('awaits an already-running termination when shutdown is called', async () => {
+    child.killDelayMs = 30;
+    await client.evaluate({ contractVersion: '1.0', proposalId: 'p-shutdown-race' });
+    child.stdout.write(Buffer.from('{"protocolVersion":"2.0","requestId":"unsolicited"}\\n'));
+    await new Promise(resolve => setImmediate(resolve));
+    expect(child.killed).toBe(true);
+    expect(child.exitCode).toBeNull();
+    await client.shutdown();
+    expect(child.exitCode).toBe(0);
   });
 
   it('shares one in-flight startup handshake across concurrent start calls', async () => {
