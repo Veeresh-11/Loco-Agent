@@ -12155,7 +12155,7 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 ### Existing Coding Review register — branch status update
 | Branch | Current head | PR association | Coding review status | Next review / exit gate |
 |---|---|---|---|---|
-| `fix/macos-bulk-final-record-padding` | Current head `416bd244c597df416ab827955d8ee6aa1a9ff87d`; Rust/C parser framing and paired fixtures reviewed against Apple XNU bulk packing rule. | Draft PR #208 | **Scoped code review complete; exact-head CI unverified** (0 workflow runs / 0 status contexts); native macOS execution pending. Not yet merged. | Run exact-head Rust Core Tests and strict macOS clang probe/harness; inspect failures; then independent macOS security review. |
+| `fix/macos-bulk-final-record-padding` | Code-bearing source commit `5c1274c54bb8072285e53e46df6d5bc5e3c7fbcf` (later commits on the branch update the evidence/tracker only); Rust/C parser framing and paired fixtures reviewed against Apple XNU bulk packing rule. | Draft PR #208 | **Scoped code review complete; exact-head CI unverified** (0 workflow runs / 0 status contexts); native macOS execution pending. Not yet merged. | Run exact-head Rust Core Tests and strict macOS clang probe/harness; inspect failures; then independent macOS security review. |
 | `test/macos-firmlink-extended-bulk-evidence` | PR #106 latest docs-inclusive head `a6dd6b360b2fdcf20c4a167119086fb3bbad0c3f` passed exact-head Rust Core Tests #49534383717 SUCCESS (Ubuntu/Windows/macOS). macOS strict clang probe/harness, returned-flags/framing fixtures, native metadata probe, sandbox capability, nested APFS boundary/cleanup passed; Ubuntu bind+distinct ext4 and Windows secondary NTFS boundary tests passed. `docs/security/MACOS_FIRMLINK_EVIDENCE.md` includes exact run/log findings. No formal reviews/threads; PR open/draft. Issue #74, firmlink semantics, ancestry and independent macOS review remain. |
 
 ### PR #106 — current-head source review and remediation
@@ -12344,6 +12344,6 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 
 
 ### Branch-register reconciliation after PR #208 creation — 2026-12-22
-- Live branch census is now 210 unique branch names (100 + 100 + 10). The prior 209-name census predates creation of `fix/macos-bulk-final-record-padding`; this branch has now been added to the existing Coding Review table with exact head `416bd244c597df416ab827955d8ee6aa1a9ff87d`, scoped source review complete, and CI/native validation pending.
+- Live branch census is now 210 unique branch names (100 + 100 + 10). The prior 209-name census predates creation of `fix/macos-bulk-final-record-padding`; this branch has now been added to the existing Coding Review table with code-bearing source commit `5c1274c54bb8072285e53e46df6d5bc5e3c7fbcf`, scoped source review complete, and CI/native validation pending.
 - Open PR count is now at least 186 after opening #208; do not carry forward the previous 185 snapshot as current.
 - **All branches reviewed: NO.** Only the new branch's scoped code delta was reviewed in this execution; the remaining 209 branch histories still require their own exact-head and unique-diff reviews. Branch inventory coverage is not code-review completion.
