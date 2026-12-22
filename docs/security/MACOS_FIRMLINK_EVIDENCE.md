@@ -451,3 +451,14 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Exact-head CI not yet available; compile/test unverified.
 
 **Disposition:** exit-listener ordering corrected with regression coverage; CI pending. Keep PR #176 open/draft pending exact-head CI and independent review.
+
+
+## PR #176 persistent termination failure / background cleanup review — 2026-12-22
+
+- Reviewed fire-and-forget cleanup paths in `fail()`, request abort/timeout callbacks and VS Code `dispose()`. Forced termination now rejects if the child remains alive after SIGKILL, but background callers previously used `void terminate()`; a rejected cleanup could become an unhandled promise rejection. In addition, once the child reference was detached, later `start()`/shutdown calls could otherwise lose the prior failure and proceed as if cleanup succeeded.
+- Added persistent `terminationFailure` state. A failed termination is retained and subsequent start/shutdown attempts fail closed rather than spawning a replacement. Fire-and-forget cleanup paths now attach rejection handlers; the persistent failure remains available to explicit lifecycle operations.
+- Added regression coverage with a fake child that ignores both graceful and SIGKILL requests. The test asserts shutdown reports failure and a subsequent start is refused with the retained termination error.
+- Source commits `faed3775090e934110a350503a55bd3458a4dad3` and `cb3d9c73c897838d2cb71726b1bbfb4352dd3006`; test commit `9ed72288b4334f5c2029427cbe01074ba75e760f`.
+- Exact-head CI not yet available; compile/test unverified. This test includes the existing bounded graceful and forced termination waits, so the negative path can take approximately two seconds.
+
+**Disposition:** persistent termination failure is now retained and restart fails closed; fire-and-forget cleanup rejections are handled; regression test added. Keep PR #176 open/draft pending exact-head CI and independent review.
