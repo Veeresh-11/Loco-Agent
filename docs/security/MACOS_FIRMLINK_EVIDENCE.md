@@ -334,3 +334,14 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Only the four teardown step bodies were replaced; fixture preparation, native probe, C parser/harness and TypeScript test paths remain unchanged. Re-fetched workflow blob confirms the committed content. Exact-head Rust Core Tests / TypeScript CI lookup for `4197fa913208dfebbf80a859c6b2a20963f3303f` returned no runs; **CI UNVERIFIED**. This is source-level cleanup remediation, not proof of successful native execution.
 - PR #176 remains open/draft/non-mergeable. Independent macOS-native review, issue #74, and Git-enabled ordered-parent/unique-commit/resolved-tree audit remain outstanding. Diagnostic-only disposition unchanged; no production firmlink signal or containment claim.
 - Review comment: PR #176 cleanup remediation posted 2026-12-22.
+
+
+## PR #176 current-head C parser review refresh — 2026-12-22
+
+- Re-fetched the current PR #176 branch and reviewed C probe blob `3a42111932ef917a0aac2c792c7d1d1cbc99bc45`, C fixture blob `f786bf487bcb69e961a3b5d2efb5d766e4fa561e`, and workflow blob `13d39930f4b6b1ec4a5ec816c73e15a334c172e2`.
+- The C bulk parser still calls `bulk_record_boundary_valid(cursor, record_len, is_last)`; the predicate requires 8-byte starts and non-final lengths but accepts every unaligned final record without receiving remaining output capacity. The current C fixture explicitly expects an unpadded final record to pass unconditionally. This contradicts the capacity-aware XNU rule now implemented in PR #209.
+- PR #209's C descendant changes the predicate to accept an unaligned final record only when rounded-up padding cannot fit, rejects records larger than remaining capacity, and adds paired predicate and parser-level tests. Those fixes are not present in PR #176's current source blob. Do not transfer PR #209 CI to #176.
+- The current #176 workflow contains the fail-visible Linux, Windows and APFS fixture cleanup logic. That is source review only; no exact-head #176 native execution is established by this review.
+- PR #176 remains open/draft, no independent review threads were returned, and issue #74 / independent macOS-native security review remain unresolved. The #175/#176 parent relationship still requires ordered-parent, unique-commit and resolved-tree reconciliation.
+
+**Disposition:** PR #176 has one confirmed current-head C framing gap; the #209 descendant has a scoped correction but is not integrated. Keep #176 unaccepted until stack reconciliation, exact-head CI and independent security review are complete.
