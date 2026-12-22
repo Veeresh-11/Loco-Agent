@@ -185,7 +185,7 @@ export class RustSidecarClient implements vscodeDisposable {
 
   dispose(): void {
     this.closed = true;
-    void this.terminate();
+    void this.terminate().catch(() => undefined);
   }
 
   private async ensureStarted(signal?: AbortSignal): Promise<void> {
@@ -208,14 +208,14 @@ export class RustSidecarClient implements vscodeDisposable {
         this.pending = undefined;
         cleanup();
         reject(new Error('Sidecar request cancelled.'));
-        void this.terminate();
+        void this.terminate().catch(() => undefined);
       };
       const timer = setTimeout(() => {
         if (this.pending?.requestId !== requestId) return;
         this.pending = undefined;
         cleanup();
         reject(new Error('Sidecar request timed out.'));
-        void this.terminate();
+        void this.terminate().catch(() => undefined);
       }, timeoutMs);
       signal?.addEventListener('abort', onAbort, { once: true });
       this.pending = {
