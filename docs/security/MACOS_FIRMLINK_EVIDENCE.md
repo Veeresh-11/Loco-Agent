@@ -324,3 +324,12 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Fix commit: `57edbbeffed6583cb661a6ce2966cd16863e7722`. Exact-head workflow lookup immediately after push returned no run yet; macOS rerun remains pending. Do not claim CI success until the new exact-head run completes.
 
 **Disposition:** identified and corrected faulty test fixture truncation. Production parser unchanged. Await exact-head Ubuntu/Windows/macOS CI, especially native macOS rerun.
+
+
+## PR #208 corrected-head CI and macOS retry — 2026-12-22
+
+- Exact corrected PR #208 head: `51187b33a25f39e45816a37da91c3cd2700a5416` (includes fixture correction and evidence update). Exact-head workflow lookup returned Contract Validation run `51085339901` SUCCESS and Rust Core Tests run `51085336992` initially CANCELLED.
+- Rust Core Tests jobs: macOS `157740932355` CANCELLED, Ubuntu `157740932964` SUCCESS, Windows `157740933028` CANCELLED. Requested a retry of the exact-head macOS job `157740932355`; GitHub accepted the retry. Retry result is pending. No native macOS pass claimed.
+- Re-reviewed corrected fixture: `/LongerX` payload leaves exactly seven bytes of synthetic trailing padding; truncating seven bytes preserves the complete path attribute payload, then updates record length. Parser assertion expects `/LongerX`; this addresses the prior InvalidRoot caused by truncating actual payload bytes.
+
+**Disposition:** Contract Validation passes on corrected head; Ubuntu Rust Core Tests pass; exact-head macOS retry pending; Windows job cancelled and needs a separate retry if required. Keep PR open pending full exact-head CI and native macOS review.
