@@ -443,16 +443,28 @@ jobs:
         if: always() && runner.os == 'Linux'
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           workspace="$RUNNER_TEMP/loco-linux-workspace"
           mountpoint="$workspace/mounted"
-          if mountpoint -q "$mountpoint"; then
+          get_mount_state() {
+            mountpoint -q "$1"
+            status=$?
+            case "$status" in
+              0) printf 'mounted' ;;
+              1) printf 'not-mounted' ;;
+              *) echo "mountpoint query failed ($status); preserving fixture: $1" >&2; return "$status" ;;
+            esac
+          }
+          state="$(get_mount_state "$mountpoint")"
+          if [ "$state" = mounted ]; then
             sudo umount "$mountpoint"
+            state="$(get_mount_state "$mountpoint")"
           fi
-          if ! mountpoint -q "$mountpoint"; then
-            rm -rf "$workspace" "$RUNNER_TEMP/loco-linux-external"
+          if [ "$state" != not-mounted ]; then
+            echo "bind mount state is not confirmed absent; preserving fixture" >&2
+            exit 1
           fi
-          exit 0
+          rm -rf "$workspace" "$RUNNER_TEMP/loco-linux-external"
       - name: Verify distinct Linux filesystem mount boundary
         if: runner.os == 'Linux'
         run: cargo test --locked --manifest-path core/loco-core/Cargo.toml -- --ignored rejects_ci_prepared_distinct_filesystem_mount_crossing
@@ -472,11 +484,22 @@ jobs:
           set -euo pipefail
           workspace="$RUNNER_TEMP/loco-linux-tmpfs-workspace"
           mountpoint="$workspace/mounted"
-          if mountpoint -q "$mountpoint"; then
+          get_mount_state() {
+            mountpoint -q "$1"
+            status=$?
+            case "$status" in
+              0) printf 'mounted' ;;
+              1) printf 'not-mounted' ;;
+              *) echo "mountpoint query failed ($status); preserving fixture: $1" >&2; return "$status" ;;
+            esac
+          }
+          state="$(get_mount_state "$mountpoint")"
+          if [ "$state" = mounted ]; then
             sudo umount "$mountpoint"
+            state="$(get_mount_state "$mountpoint")"
           fi
-          if mountpoint -q "$mountpoint"; then
-            echo "tmpfs mount is still active; refusing to remove fixture" >&2
+          if [ "$state" != not-mounted ]; then
+            echo "tmpfs mount state is not confirmed absent; preserving fixture" >&2
             exit 1
           fi
           rm -rf "$workspace"
@@ -486,11 +509,22 @@ jobs:
         run: |
           set -euo pipefail
           workspace="$RUNNER_TEMP/loco-linux-tmpfs-root-workspace"
-          if mountpoint -q "$workspace"; then
+          get_mount_state() {
+            mountpoint -q "$1"
+            status=$?
+            case "$status" in
+              0) printf 'mounted' ;;
+              1) printf 'not-mounted' ;;
+              *) echo "mountpoint query failed ($status); preserving fixture: $1" >&2; return "$status" ;;
+            esac
+          }
+          state="$(get_mount_state "$workspace")"
+          if [ "$state" = mounted ]; then
             sudo umount "$workspace"
+            state="$(get_mount_state "$workspace")"
           fi
-          if mountpoint -q "$workspace"; then
-            echo "tmpfs workspace root is still mounted; refusing to remove fixture" >&2
+          if [ "$state" != not-mounted ]; then
+            echo "tmpfs workspace root state is not confirmed absent; preserving fixture" >&2
             exit 1
           fi
           rm -rf "$workspace"
@@ -500,11 +534,22 @@ jobs:
         run: |
           set -euo pipefail
           workspace="$RUNNER_TEMP/loco-linux-bind-root-workspace"
-          if mountpoint -q "$workspace"; then
+          get_mount_state() {
+            mountpoint -q "$1"
+            status=$?
+            case "$status" in
+              0) printf 'mounted' ;;
+              1) printf 'not-mounted' ;;
+              *) echo "mountpoint query failed ($status); preserving fixture: $1" >&2; return "$status" ;;
+            esac
+          }
+          state="$(get_mount_state "$workspace")"
+          if [ "$state" = mounted ]; then
             sudo umount "$workspace"
+            state="$(get_mount_state "$workspace")"
           fi
-          if mountpoint -q "$workspace"; then
-            echo "bind-mounted workspace root is still mounted; refusing to remove fixture" >&2
+          if [ "$state" != not-mounted ]; then
+            echo "bind-mounted workspace root state is not confirmed absent; preserving fixture" >&2
             exit 1
           fi
           rm -rf "$workspace" "$RUNNER_TEMP/loco-linux-bind-root-source"
@@ -516,11 +561,22 @@ jobs:
           workspace="$RUNNER_TEMP/loco-linux-loop-workspace"
           mountpoint="$workspace/mounted"
           image="$RUNNER_TEMP/loco-linux-ext4-mount-test.img"
-          if mountpoint -q "$mountpoint"; then
+          get_mount_state() {
+            mountpoint -q "$1"
+            status=$?
+            case "$status" in
+              0) printf 'mounted' ;;
+              1) printf 'not-mounted' ;;
+              *) echo "mountpoint query failed ($status); preserving fixture: $1" >&2; return "$status" ;;
+            esac
+          }
+          state="$(get_mount_state "$mountpoint")"
+          if [ "$state" = mounted ]; then
             sudo umount "$mountpoint"
+            state="$(get_mount_state "$mountpoint")"
           fi
-          if mountpoint -q "$mountpoint"; then
-            echo "loop-mounted filesystem is still active; refusing to remove fixture" >&2
+          if [ "$state" != not-mounted ]; then
+            echo "loop filesystem mount state is not confirmed absent; preserving fixture" >&2
             exit 1
           fi
           rm -rf "$workspace"
