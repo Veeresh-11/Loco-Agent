@@ -108,6 +108,8 @@ export class RustSidecarClient implements vscodeDisposable {
 
   private async startProcess(signal?: AbortSignal): Promise<void> {
     if (this.closed) throw new Error('Sidecar client has been disposed.');
+    if (this.terminating) await this.terminating;
+    if (this.closed) throw new Error('Sidecar client has been disposed.');
     if (this.started && this.child) return;
     if (this.starts >= MAX_STARTS) throw new Error('Sidecar restart budget exhausted.');
     if (this.starts > 0) await (this.options.sleep ?? delay)(250 * (2 ** (this.starts - 1)));
@@ -158,7 +160,10 @@ export class RustSidecarClient implements vscodeDisposable {
   }
 
   async shutdown(): Promise<void> {
-    if (!this.child) return;
+    if (!this.child) {
+      if (this.terminating) await this.terminating;
+      return;
+    }
     if (this.started && !this.busy) {
       try {
         const response = await this.exchange({
