@@ -278,21 +278,33 @@ export class RustSidecarClient implements vscodeDisposable {
     void this.terminate();
   }
 
+  private terminating?: Promise<void>;
+
   private async terminate(): Promise<void> {
+    if (this.terminating) return this.terminating;
     const child = this.child;
     this.child = undefined;
     this.started = false;
     this.serverCapabilities.clear();
     this.pending?.reject(new Error('Sidecar process terminated.'));
     this.pending = undefined;
-    if (!child) return;
-    if (child.exitCode === null && child.signalCode === null) {
+
+    // Install the shared promise before invoking kill(), which can synchronously
+    // trigger an exit callback in test doubles and race another cleanup caller.
+    const termination = Promise.resolve().then(async () => {
+      if (!child || child.exitCode !== null || child.signalCode !== null) return;
       child.kill();
       await Promise.race([
         new Promise<void>(resolve => child.once('exit', () => resolve())),
         delay(1000)
       ]);
       if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+    });
+    this.terminating = termination;
+    try {
+      await termination;
+    } finally {
+      if (this.terminating === termination) this.terminating = undefined;
     }
   }
 }
