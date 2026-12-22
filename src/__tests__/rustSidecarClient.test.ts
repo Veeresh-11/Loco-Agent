@@ -98,6 +98,29 @@ describe('RustSidecarClient', () => {
     expect(child.exitCode).toBe(0);
   });
 
+  it('waits for failed-child termination before starting a replacement', async () => {
+    const first = new FakeChild();
+    const second = new FakeChild();
+    first.killDelayMs = 30;
+    let spawnCount = 0;
+    const restartClient = new RustSidecarClient({
+      resolveExecutable: () => '/extension/bin/loco-authority',
+      extensionVersion: '0.1.0',
+      spawnProcess: () => (++spawnCount === 1 ? first : second) as unknown as cp.ChildProcessWithoutNullStreams,
+      sleep: async () => undefined
+    });
+    await restartClient.start();
+    first.stdout.write(Buffer.from('{"protocolVersion":"2.0","requestId":"unsolicited"}\n'));
+    await new Promise(resolve => setImmediate(resolve));
+    expect(first.killed).toBe(true);
+    expect(first.exitCode).toBeNull();
+    await restartClient.start();
+    expect(first.exitCode).toBe(0);
+    expect(spawnCount).toBe(2);
+    expect(second.killed).toBe(false);
+    await restartClient.shutdown();
+  });
+
   it('shares one in-flight startup handshake across concurrent start calls', async () => {
     let spawnCount = 0;
     const concurrentClient = new RustSidecarClient({
