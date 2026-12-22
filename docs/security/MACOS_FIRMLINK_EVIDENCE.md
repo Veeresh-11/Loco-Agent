@@ -440,3 +440,14 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Exact-head CI not yet available; compile and test remain unverified.
 
 **Disposition:** forced-termination completion gap corrected with regression test; CI pending. Keep PR #176 open/draft pending exact-head CI and independent review.
+
+
+## PR #176 termination exit-listener ordering review — 2026-12-22
+
+- Re-reviewed graceful and forced termination exit waits. Found both paths registered the one-shot `exit` listener after calling `child.kill()`. A child implementation/test double that emits exit synchronously can complete before listener registration, causing a false timeout wait and weakening the bounded shutdown contract.
+- Corrected ordering: create the graceful-exit promise/listener before sending the graceful kill; if escalation is needed, create the forced-exit listener before sending SIGKILL. Both waits remain bounded and the post-escalation explicit non-exit error is preserved.
+- Added fake-child instrumentation recording exit-listener count at each kill signal and a regression test requiring the exit listener to be installed before both graceful and forced signals.
+- Source commit `dbd348201a4c89a1820671af197a2b46eace5ee1`; test commit `b6957aa65e703751b3c9d4f011cb3b4a769040e2`.
+- Exact-head CI not yet available; compile/test unverified.
+
+**Disposition:** exit-listener ordering corrected with regression coverage; CI pending. Keep PR #176 open/draft pending exact-head CI and independent review.
