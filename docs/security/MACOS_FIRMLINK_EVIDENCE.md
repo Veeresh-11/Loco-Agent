@@ -408,3 +408,13 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Exact-head CI remains unavailable; source/test are not yet validated by the workflow. Independent review remains outstanding.
 
 **Disposition:** concurrent termination completion race corrected with regression test; exact-head CI pending. Keep PR #176 open/draft pending CI and independent review.
+
+
+## PR #176 regression-test fixture correction — 2026-12-22
+
+- Re-fetched current source and test blobs after the shared termination change. Confirmed the source contains `private terminating?: Promise<void>` and `terminate()` returns the shared in-flight promise to concurrent callers.
+- During review of the new unsolicited-frame and delayed-shutdown regression tests, found that the injected malformed-frame strings used a double-escaped newline (`\\n` in the TypeScript source), which emits literal backslash+n instead of a line terminator. The test would therefore not exercise the stdout line parser as intended.
+- Corrected both malformed-frame fixtures to use an actual newline escape (`\n` in TypeScript source). This ensures the unsolicited invalid protocol-v2 JSON is delivered as a complete frame and exercises `onStdout()` → `fail()` → `terminate()`.
+- Test fixture correction commit: `6bbec9819c392a32e4a10224b7542a73fa6b1167`. Current PR #176 head is this commit. Exact-head pull_request workflow lookup returned no runs; CI remains unverified.
+
+**Disposition:** shared termination implementation confirmed in source; regression-test framing corrected. Exact-head CI still required before acceptance.
