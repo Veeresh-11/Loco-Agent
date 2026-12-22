@@ -285,3 +285,13 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - PR #208 is open/draft against the exact #107 source branch; code-bearing source commit: `5c1274c54bb8072285e53e46df6d5bc5e3c7fbcf` (the PR tip subsequently advanced with evidence/tracker-only commits). The change is isolated to the Rust parser, C diagnostic probe, paired synthetic tests, this evidence record and tracker.
 - Exact-head Actions lookup returned zero pull_request runs; combined status has zero contexts. Rust and native macOS test execution are therefore unverified. Do not merge based on source review alone.
 - Review disposition: conditional final-record padding contract implemented with paired positive/negative capacity tests. Await exact-head CI and independent native review. Parent #107's ancestry reconciliation and issue #74 remain separate blockers.
+
+
+## PR #208 native macOS strict-Clang callback signature correction — 2026-12-22
+
+- Exact-head Rust Core Tests run #51030637589 completed Ubuntu and Windows successfully but failed the macOS job during the first strict-Clang command, before the C probe or fixture harness could execute.
+- Compiler diagnostic: `fgetattrlist_call_t` was declared as `int (*)(int, struct attrlist *, void *, size_t, unsigned long)`, while the macOS SDK declares `fgetattrlist` with parameter types `int (int, void *, void *, size_t, unsigned int)`. Clang correctly rejected assignment of the SDK function to the incompatible callback pointer.
+- Corrected the callback typedef to match the SDK declaration exactly: `int (*)(int, void *, void *, size_t, unsigned int)`. The call site continues to pass the same `struct attrlist *` object through the SDK's `void *` parameter; this is an ABI/type declaration correction, not a change in requested attributes or runtime behavior.
+- The failure prevented strict compilation of the bulk-record probe, synthetic C harness and APFS identity probe on that head; no native probe result is claimed. Exact-head CI must be rerun and all three clang/harness steps inspected.
+
+**Disposition:** source-level signature mismatch corrected; strict native macOS compilation and fixture execution pending on the new head.
