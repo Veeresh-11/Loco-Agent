@@ -355,3 +355,14 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - In this scoped review of the proposal-ID path, no additional confirmed defect was identified. This is not a complete review of the TypeScript sidecar lifecycle, nor independent security approval. The existing parser final-record capacity finding remains open on #176 and is addressed only in #209's descendant.
 
 **Disposition:** proposal-ID correlation path scoped-reviewed with no new confirmed finding; current-head C final-record framing issue remains open. Exact-head CI and independent native security review remain separate gates.
+
+
+## PR #176 sidecar failed-handshake child cleanup review — 2026-12-22
+
+- Scoped review of the public `start()` handshake lifecycle found a cleanup gap: `onStdout()` routes malformed protocol envelopes through `fail()`, which rejects the pending handshake and clears state but does not terminate the child. A direct caller of `start()` therefore received a rejection while the spawned sidecar could remain alive. The `evaluate()` caller had an outer cleanup catch, but direct `start()` did not.
+- Corrected `start()` to wrap handshake exchange and contract validation in a catch that awaits `terminate()` before rethrowing. The cleanup is safe when timeout/abort has already initiated termination.
+- Added a synthetic invalid-handshake-envelope mode and regression test asserting that direct `start()` rejects, the child is killed, and no capabilities remain advertised.
+- Source commit: `868a3af3a472b874b49a1bbb8fa6fd0a3eb875ea`; test commit: `a9572260dcd3ef0a6b2eb6daf63407581e1be5cc`.
+- This is a source-level correction pending exact-head TypeScript/Rust Core CI. Do not mark validated until the relevant workflow runs complete. It does not change the diagnostic-only status of the macOS probe or resolve issue #74.
+
+**Disposition:** confirmed direct-start failed-handshake process-lifecycle defect corrected with a regression test; CI pending. Keep PR #176 open/draft pending exact-head CI, ancestry/tree reconciliation and independent macOS-native security review.
