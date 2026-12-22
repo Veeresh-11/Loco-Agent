@@ -252,3 +252,20 @@ Re-fetched current source blobs at PR #107 head `d773e7da4ab77554520f167db210e5a
 - Current compare against live #106 is 45 ahead / 12 behind, diverged at `c3f35dae2c628ff795869f7c62f26fb38913de2f`; declared #107 base is stale. Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation remains required.
 - Formal reviews and inline threads: 0; independent macOS-native security review absent. Issue #74 remains unresolved. No firmlink authorization signal is inferred from flags/path observations.
 - Disposition: scoped source review refreshed; exact-head CI, ancestry, issue #74 and independent security acceptance remain blockers. Keep PR #107 open/draft.
+
+
+## PR #107 exact-current-head review refresh — 2026-12-22
+
+Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fetched source blobs: Rust adapter `9a8cc4d3bcde2bafca6077b5e2b7fab4f23c18eb`; C probe `098d29440832896a3f41e7189b87a71a09b003c2`; C fixture harness `7550bfc30a352b5480a413823c02057f83f1c7f2`; workflow `982db690ae2c9909668a97e0691bd5dc418fa239`.
+
+### Review result
+- Rust parser: revalidated bounded/exact record lengths, returned NAME/FLAGS/NOFIRMLINKPATH checks, optional ATTR_CMN_ERROR handling, checked signed attrreference ranges, 4-byte reference/payload alignment, fixed-field reservation, name/path disjointness, exact NUL termination, absolute path and no dot/parent components.
+- Rust batch loop: checks each record start is 8-byte aligned, non-final record lengths preserve alignment, and the final record may be unpadded. The C diagnostic loop has the corresponding start/non-final-length predicate. Existing synthetic Rust/C fixtures exercise valid and malformed framing, attrreference overlap, missing attributes, terminators, maximum name bounds and descriptor-query diagnostic continuation.
+- **Finding OPEN / contract clarification:** both Rust `bulk_record_boundary_is_valid` and C `bulk_record_boundary_valid` accept any unaligned final record solely because it is last. Their comments justify an unpadded final record only when the remaining output buffer cannot fit its rounded-up padding, but neither predicate receives remaining capacity nor checks that condition. The Rust/C tests currently assert unconditional acceptance of an unpadded final record. Confirm the exact XNU/API rule and either enforce the buffer-capacity condition or document authoritative evidence that final records may always be unpadded. Add paired tests where padding would and would not fit. Do not silently broaden the exception based only on the current comments.
+- The `getattrlistbulk` caller uses a 64 KiB buffer aligned by a `Vec<u64>` allocation and bounds record slices before parsing. No new direct out-of-bounds or attrreference field-offset defect was confirmed in this scoped review.
+- The C harness exercises decoder and descriptor-query callback behavior with a stubbed fgetattrlist; this is not a real kernel syscall-failure injection. Treat it as a scoped test seam, not proof of kernel behavior.
+- Exact-head pull_request workflow lookup for `a27d312...` returned no runs. **Exact-head CI UNVERIFIED**; historical runs on older heads do not validate this SHA. No formal review threads were returned; independent macOS-native security review remains absent.
+- Current PR #106 head `a6dd6b360b2fdcf20c4a167119086fb3bbad0c3f` compared with #107 head is **diverged 46 ahead / 12 behind**, merge base `c3f35dae2c628ff795869f7c62f26fb38913de2f`. The declared base is stale. Aggregate compare data is not an ordered-parent/unique-commit/resolved-tree proof.
+- Issue #74 and the documented `SF_FIRMLINK` / `SF_NOUNLINK` discrepancy remain unresolved. Diagnostic flags and no-firmlink path observations are not authorization evidence.
+
+**Disposition:** scoped source review refreshed with the final-record padding condition as an open contract finding. Keep PR #107 open/draft/non-mergeable. Require authoritative XNU semantics, targeted fixture correction, exact-head CI, Git-enabled ancestry/resolved-tree reconciliation and independent macOS-native security review before acceptance.
