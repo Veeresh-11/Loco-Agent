@@ -234,3 +234,12 @@ The test constructs an adapter directly from the root handle only inside the tes
 - Only the four teardown step bodies were changed; the C probe and fixture setup/test invocations were preserved. Committed workflow was re-fetched. Exact-head Rust Core Tests lookup for `ab002f8...` returned no runs; **exact-head CI UNVERIFIED**.
 - PR #75 remains open/draft/non-mergeable. The previously recorded C parser finding (name payload must not overlap subsequent fixed FSID/FLAGS fields) remains open on this branch; this workflow-only change does not resolve it. Issue #74 remains open, and no production firmlink signal or containment guarantee is established. Independent macOS-native review and Git-enabled ancestry/resolved-tree audit remain outstanding.
 - Review comment: PR #75 cleanup remediation posted 2026-12-22.
+
+
+## PR #75 parser fixed-field overlap remediation — 2026-12-22
+
+- Updated `scripts/macos-firmlink-record-probe.c` on the PR #75 branch. Implementation commits: `ece1f553ffc31bafcaeb3277b9ba1c0ac1ff40aa` (checked name-payload validation and synthetic tests) and `262c49dd0d0694b1956b495543f9eba5ccef9344` (corrected the synthetic NUL-terminated name fixture).
+- Extracted name-reference validation into `validate_name_payload`. It uses subtraction-based record bounds checks, rejects negative offsets and checked-add overflow, requires the payload to begin after the complete fixed FSID/FLAGS region, bounds the payload length, and requires a trailing NUL before copying.
+- Added self-test cases for a valid name, overlap into the fixed fields, negative offset, extreme positive offset, truncated payload and missing NUL. The test is invoked alongside the existing outer-frame self-test.
+- Exact current PR head is `262c49dd0d0694b1956b495543f9eba5ccef9344`; source blob `9c651767f51ba7c5c68d8f7e997387c27cb573da`. Exact-head pull_request workflow lookup returned no runs. **macOS CI UNVERIFIED**; no local macOS compiler/runtime execution was available in this workflow.
+- Scope limitation: this change validates the name payload boundary but does not yet add an explicit missing-returned-attribute-bit fixture or refactor all parser error paths into structured return values. The malformed fixture coverage is therefore improved, not comprehensive. Independent macOS-native review and issue #74's authoritative signal remain outstanding. Keep diagnostic-only; no production firmlink signal or containment claim.
