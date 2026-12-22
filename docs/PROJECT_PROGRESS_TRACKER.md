@@ -1394,7 +1394,7 @@ Every branch below remains pending unless the dated review register explicitly r
 - `integration/snapshot-approval-native-stack` — `14ce4d420c401d3e5ddf4e1983e7816de8974444` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review.
 - `investigate/macos-apfs-volume-identity` — `dc3de28df3b7e4ad19db5f01ddd7f4664cc862a5` — reviewed at exact head; native macOS probe shows `f_fsid`/mount source distinguishes System and Data volumes although `st_dev` matches; diagnostic-only, no enforcement. Review comment #7411014525; issue #74 remains open.
 - `investigate/macos-fcntl-nofirmlink` — `cdaf70e0fa835f8df61ae13148721f782bcbe779` — reviewed at exact head; F_GETPATH/F_GETPATH_NOFIRMLINK rename stress and ATTR_CMNEXT_NOFIRMLINKPATH outputs verified; sandbox denies command 102; diagnostic only. Inherits APFS detach cleanup finding #7411356671. Review comment #7411376589.
-- `investigate/macos-firmlink-native-records` — `b976318e5e3975e0c686ce985c451473ed1c80e4` — **Scoped exact-current-head parser/workflow review updated 2026-12-22 (PR #75).** C probe blob `9c651767f51ba7c5c68d8f7e997387c27cb573da`; workflow blob `13e1a783712a0138ae9566bbb59c69d249e6e843`. Remediated name-payload overlap: checked fixed FSID/FLAGS end, checked offset/range arithmetic, NUL requirement; added synthetic valid, overlap, negative/extreme offset, truncation and missing-NUL self-tests. **Coverage limitation:** no explicit missing-returned-attribute-bit fixture yet; parser not fully refactored to structured errors. Exact-head macOS CI unverified (no pull_request run); independent macOS-native review absent. Prior workflow cleanup remediation remains in place. Issue #74 remains open; diagnostic-only, no production firmlink signal or containment claim. Evidence doc updated at `b976318e5e3975e0c686ce985c451473ed1c80e4`.
+- `investigate/macos-firmlink-native-records` — `3c24dd0fa5f03fa19ac27a3a46154365fd0bed86` — **Scoped exact-current-head parser/workflow review updated 2026-12-22 (PR #75).** Parser blob `de7f749c6727763d71198f360e528acbd1b978c2`; evidence doc commit `3c24dd0fa5f03fa19ac27a3a46154365fd0bed86`; workflow blob `13e1a783712a0138ae9566bbb59c69d249e6e843`. Name payload overlap remediation and synthetic malformed offset/truncation/NUL cases are present. Added required-returned-attribute mask validation for NAME, FSID and FLAGS with omission tests for each. Exact-head macOS CI UNVERIFIED (no pull_request run); independent macOS-native review absent. Prior fail-visible workflow cleanup remediation remains in place. Issue #74 remains open; diagnostic-only, no production firmlink signal or containment claim.
 - `investigate/macos-stat-firmlink-flags` — `52202489cb1deafe0cadf8e45b6c4a906a5ce7b2` — reviewed at exact head; BSD `fstatat`/opened-handle flags also report `0x00100000`, not `SF_FIRMLINK`; diagnostic only. APFS cleanup still suppresses detach failure; finding #7411356671.
 - `main` — `940cd9a183a349767157055888c84c11b8ab219b` — live default-branch tip refreshed 2026-12-09; baseline reference, not a product feature branch and not a PR candidate.
 - `security/action-approval-binding` — `73c59fe3141f568ae48144793e10a76f671541ba` — review state: pending unless a dated coding-review entry explicitly records this exact head SHA; branch census alone is not a code review. **Current live head refreshed 2026-12-09; exact-head re-review pending because the prior reviewed SHA changed; prior findings remain historical/inherited until revalidated.**
@@ -16672,5 +16672,25 @@ No PRs were merged or closed; no branches were deleted, rebased, retargeted or f
 1. Add the missing-returned-attribute-bit parser fixture and complete exact-head macOS validation for PR #75; request independent native review before considering acceptance.
 2. Continue the next pending branch in the existing Coding Review register, updating its row in place.
 3. Keep issue #74 and security-sensitive macOS capture blocked/fail-closed until authoritative Apple semantics and deterministic native evidence prove a reliable pre-open firmlink signal.
+
+No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approval or command execution was enabled.
+
+
+## Continuation execution — PR #75 required-attribute parser coverage — 2026-12-22
+
+### Next queued task executed
+- Continued the tracker’s PR #75 parser follow-up. Added `has_required_record_attributes` to require returned `ATTR_CMN_NAME`, `ATTR_CMN_FSID` and `ATTR_CMN_FLAGS` bits before decoding a bulk record. Added synthetic tests for the complete mask and omission of each required bit.
+- Parser implementation commit: `630656f8c95ec20bb9d74db3dbaae37e10698c9a`; source blob: `de7f749c6727763d71198f360e528acbd1b978c2`.
+- Updated `docs/security/NATIVE_FILESYSTEM_API_REVIEW.md` in commit `3c24dd0fa5f03fa19ac27a3a46154365fd0bed86`. Updated the existing branch Coding Review row in place.
+- PR #75 exact head after evidence-doc update: `3c24dd0fa5f03fa19ac27a3a46154365fd0bed86`. Exact-head pull_request workflow lookup returned no runs; **macOS CI UNVERIFIED**. No local macOS compiler/runtime result is claimed. PR #75 remains open/draft/non-mergeable; independent macOS-native review and authoritative issue #74 signal remain outstanding.
+
+### Live branch inventory and completion
+- Re-paginated the live branch search: page 1 = 100, page 2 = 100, page 3 = 9, terminal page = 0; **209 unique branch names**, no duplicate names and an empty terminal page.
+- **All branches reviewed: NO.** The complete name inventory does not mean every branch has an exact-head source review, CI reconciliation, ancestry/resolved-tree validation and independent-review disposition. Keep pending branches in this existing Coding Review register.
+
+### Next queue
+1. Obtain exact-head macOS Rust Core Tests for PR #75 and inspect compiler/test output; if Actions remains absent, preserve the explicit UNVERIFIED status and request a native macOS run.
+2. Continue the next pending current-head branch in the Coding Review register, reviewing its full patch and updating the existing row in place.
+3. Keep issue #74 and production macOS security-sensitive capture blocked until authoritative Apple semantics and deterministic native evidence establish a reliable pre-open firmlink signal.
 
 No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approval or command execution was enabled.
