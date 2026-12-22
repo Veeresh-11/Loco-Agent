@@ -28,6 +28,58 @@ static int record_frame_self_test(void) {
            !valid_record_frame(SIZE_MAX - 3, 8, 0);
 }
 
+static int validate_name_payload(const unsigned char *record, size_t record_len,
+                                 size_t ref_offset, size_t fixed_fields_end,
+                                 char *name, size_t name_capacity) {
+    if (ref_offset > record_len || sizeof(attrreference_t) > record_len - ref_offset ||
+        fixed_fields_end > record_len || name == NULL || name_capacity == 0) return 0;
+    attrreference_t ref;
+    memcpy(&ref, record + ref_offset, sizeof(ref));
+    if (ref.attr_dataoffset < 0 || ref.attr_length == 0 || ref.attr_length > name_capacity) return 0;
+    size_t delta = (size_t)ref.attr_dataoffset;
+    if (delta > SIZE_MAX - ref_offset) return 0;
+    size_t start = ref_offset + delta;
+    if (start < fixed_fields_end || start > record_len ||
+        (size_t)ref.attr_length > record_len - start) return 0;
+    const unsigned char *bytes = record + start;
+    if (bytes[ref.attr_length - 1] != '\0') return 0;
+    memcpy(name, bytes, ref.attr_length);
+    return 1;
+}
+
+static int name_payload_self_test(void) {
+    unsigned char record[128];
+    memset(record, 0, sizeof(record));
+    const size_t ref_offset = 16;
+    const size_t fixed_end = ref_offset + sizeof(attrreference_t) + sizeof(fsid_t) + sizeof(uint32_t);
+    attrreference_t ref;
+    char name[32];
+    memcpy(record + fixed_end, "Users", 5);
+    ref.attr_dataoffset = (int32_t)(fixed_end - ref_offset);
+    ref.attr_length = 5;
+    memcpy(record + ref_offset, &ref, sizeof(ref));
+    if (!validate_name_payload(record, sizeof(record), ref_offset, fixed_end, name, sizeof(name)) ||
+        strcmp(name, "Users") != 0) return 0;
+    ref.attr_dataoffset = (int32_t)sizeof(ref);
+    memcpy(record + ref_offset, &ref, sizeof(ref));
+    if (validate_name_payload(record, sizeof(record), ref_offset, fixed_end, name, sizeof(name))) return 0;
+    ref.attr_dataoffset = -1;
+    memcpy(record + ref_offset, &ref, sizeof(ref));
+    if (validate_name_payload(record, sizeof(record), ref_offset, fixed_end, name, sizeof(name))) return 0;
+    ref.attr_dataoffset = INT32_MAX;
+    memcpy(record + ref_offset, &ref, sizeof(ref));
+    if (validate_name_payload(record, sizeof(record), ref_offset, fixed_end, name, sizeof(name))) return 0;
+    ref.attr_dataoffset = (int32_t)(fixed_end - ref_offset);
+    ref.attr_length = 8;
+    memcpy(record + ref_offset, &ref, sizeof(ref));
+    if (validate_name_payload(record, sizeof(record), ref_offset, fixed_end, name, sizeof(name))) return 0;
+    ref.attr_length = 5;
+    memcpy(record + fixed_end + 4, "X", 1);
+    memcpy(record + ref_offset, &ref, sizeof(ref));
+    if (validate_name_payload(record, sizeof(record), ref_offset, fixed_end, name, sizeof(name))) return 0;
+    return 1;
+}
+
 static void dump_record(const unsigned char *record, size_t record_len) {
     uint32_t declared_len = 0;
     attribute_set_t returned;
@@ -52,27 +104,26 @@ static void dump_record(const unsigned char *record, size_t record_len) {
     char name[NAME_MAX * 3 + 1];
     name[0] = '\0';
     if (returned.commonattr & ATTR_CMN_NAME) {
-        attrreference_t name_ref;
-        if (offset + sizeof(name_ref) > record_len) {
-            fprintf(stderr, "truncated ATTR_CMN_NAME reference\n");
+        size_t ref_offset = offset;
+        size_t fixed_end = offset;
+        if (sizeof(attrreference_t) > record_len - fixed_end) {
+            fprintf(stderr, "truncated ATTR_CMN_NAME reference\\n");
             exit(2);
         }
-        memcpy(&name_ref, record + offset, sizeof(name_ref));
-        int64_t name_start = (int64_t)offset + (int64_t)name_ref.attr_dataoffset;
-        if (name_start < 0 || name_ref.attr_length == 0 ||
-            (uint64_t)name_start + name_ref.attr_length > record_len ||
-            name_ref.attr_length > sizeof(name)) {
-            fprintf(stderr, "invalid name reference: offset=%lld length=%u record=%zu\n",
-                    (long long)name_start, name_ref.attr_length, record_len);
+        fixed_end += sizeof(attrreference_t);
+        if ((returned.commonattr & ATTR_CMN_FSID) != 0) {
+            if (sizeof(fsid_t) > record_len - fixed_end) { fprintf(stderr, "truncated ATTR_CMN_FSID\\n"); exit(2); }
+            fixed_end += sizeof(fsid_t);
+        }
+        if ((returned.commonattr & ATTR_CMN_FLAGS) != 0) {
+            if (sizeof(uint32_t) > record_len - fixed_end) { fprintf(stderr, "truncated ATTR_CMN_FLAGS\\n"); exit(2); }
+            fixed_end += sizeof(uint32_t);
+        }
+        if (!validate_name_payload(record, record_len, ref_offset, fixed_end, name, sizeof(name))) {
+            fprintf(stderr, "invalid or overlapping name reference\\n");
             exit(2);
         }
-        const unsigned char *name_bytes = record + (size_t)name_start;
-        if (name_bytes[name_ref.attr_length - 1] != '\0') {
-            fprintf(stderr, "name is not NUL terminated\n");
-            exit(2);
-        }
-        memcpy(name, name_bytes, name_ref.attr_length);
-        offset += sizeof(name_ref);
+        offset += sizeof(attrreference_t);
     }
 
     fsid_t entry_fsid = {{0, 0}};
@@ -208,7 +259,7 @@ static void print_path_api_flags(int rootfd, const char *path) {
 
 
 int main(void) {
-    if (!record_frame_self_test()) {
+    if (!record_frame_self_test() || !name_payload_self_test()) {
         fprintf(stderr, "record-frame validation self-test failed\n");
         return 3;
     }
