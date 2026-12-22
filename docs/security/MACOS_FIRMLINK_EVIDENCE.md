@@ -323,3 +323,14 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Exact-head Rust Core Tests and TypeScript CI lookup for `fba01833...` returned no runs. Exact-head CI **UNVERIFIED**. PR #176 is open/draft/non-mergeable; compare to live PR #175 is diverged **43 ahead / 6 behind** at `53d9285c7b1410431c095b786f9e1434473ef6c9`. Git-enabled ordered-parent/unique-commit/resolved-tree audit remains required. Formal reviews remain author-associated; independent macOS-native approval absent.
 - **Disposition:** retain parser/test work as scoped-reviewed, but keep PR #176 draft/open and diagnostic-only until cleanup is fail-visible, exact-head CI passes, stack ancestry/tree is reconciled and independent native review is recorded. Issue #74 remains unresolved; no production firmlink signal or containment claim is made.
 - Review comment: PR #176 current-head refresh posted in the conversation thread on 2026-12-22.
+
+
+## PR #176 fail-visible native fixture cleanup remediation — 2026-12-22
+
+- Reconciled the four cleanup steps in `.github/workflows/rust-core-tests.yml` with PR #72's fail-visible teardown semantics. Workflow commit: `4197fa913208dfebbf80a859c6b2a20963f3303f`; workflow blob: `13d39930f4b6b1ec4a5ec816c73e15a334c172e2`.
+- Windows VHDX cleanup now uses strict PowerShell error handling, typed attachment-state classification (unknown state fails and preserves artifacts), checked DiskPart detach, independent `Get-DiskImage` state verification, mountvol exit/stdout/stderr classification, post-detach mountpoint absence and final attachment recheck before deleting fixtures.
+- Linux bind and ext4 cleanup classify mountpoint status 0 as mounted, 32 as confirmed not-mounted, and all other statuses as unknown; failed unmount or unknown/residual state exits nonzero and preserves fixtures. Successful cleanup rechecks absence and verifies workspace/image removal.
+- macOS APFS cleanup identifies attached devices by backing-image identity using hdiutil plist, checks each detach, re-queries attachment state, independently verifies the mountpoint is absent from the mount table, and only then removes workspace/image with post-removal checks.
+- Only the four teardown step bodies were replaced; fixture preparation, native probe, C parser/harness and TypeScript test paths remain unchanged. Re-fetched workflow blob confirms the committed content. Exact-head Rust Core Tests / TypeScript CI lookup for `4197fa913208dfebbf80a859c6b2a20963f3303f` returned no runs; **CI UNVERIFIED**. This is source-level cleanup remediation, not proof of successful native execution.
+- PR #176 remains open/draft/non-mergeable. Independent macOS-native review, issue #74, and Git-enabled ordered-parent/unique-commit/resolved-tree audit remain outstanding. Diagnostic-only disposition unchanged; no production firmlink signal or containment claim.
+- Review comment: PR #176 cleanup remediation posted 2026-12-22.
