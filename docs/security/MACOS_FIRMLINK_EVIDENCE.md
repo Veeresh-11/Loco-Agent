@@ -418,3 +418,14 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Test fixture correction commit: `6bbec9819c392a32e4a10224b7542a73fa6b1167`. Current PR #176 head is this commit. Exact-head pull_request workflow lookup returned no runs; CI remains unverified.
 
 **Disposition:** shared termination implementation confirmed in source; regression-test framing corrected. Exact-head CI still required before acceptance.
+
+
+## PR #176 restart/shutdown during in-flight termination review — 2026-12-22
+
+- Re-reviewed `startProcess()` and `shutdown()` after introducing the shared `terminating` promise. Found two callers bypassed that shared completion: `shutdown()` returned immediately when `this.child` was already detached, even if termination remained in flight; `startProcess()` could spawn a replacement while the old child was still exiting.
+- Corrected `shutdown()` to await `this.terminating` when no child is currently attached. Corrected `startProcess()` to await prior termination and re-check `closed` before spawning a replacement.
+- Added regression test with delayed first-child exit: inject an unsolicited invalid protocol frame, call `start()` while cleanup is running, assert the first child exits before the second spawn and the replacement remains live. The existing delayed-exit shutdown test now exercises the corrected no-child/in-flight-termination branch.
+- Source commit `a013f3204950c3708d510bc5c6d3dc0eb51f03fb`; test commit `8b2c45c52993f8eb1c6364829455cd0d66a71f12`.
+- Exact-head CI is not available yet. Treat source and tests as unvalidated until TypeScript build and sidecar unit tests pass.
+
+**Disposition:** restart/shutdown cleanup race corrected with regression coverage; CI pending. Keep PR #176 open/draft pending exact-head CI and independent review.
