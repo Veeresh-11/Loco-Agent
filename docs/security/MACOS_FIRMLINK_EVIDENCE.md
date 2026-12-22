@@ -355,3 +355,13 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - This is a workflow correction based on the observed Windows runner log, not a change to production filesystem code. Re-run exact-head CI and inspect Windows teardown plus native macOS C/harness logs before acceptance.
 
 **Disposition:** initial Windows failure is understood and source-remediated; validation of the revised workflow is pending.
+
+
+## PR #209 native macOS fixture failure and test-data correction — 2026-12-22
+
+- Inspected the native macOS job log for run #51032288466, job #157570835507. Strict Clang successfully compiled the production C probe, synthetic parser harness and APFS identity probe. The synthetic harness then failed at `reject unpadded final record when padding fits: expected exit 2, got 0`; subsequent parser fixtures passed. The APFS teardown step ran afterward; the overall job failure is attributable to the synthetic parser fixture assertion, not a Clang compile error.
+- Root cause: the shared `valid_path` fixture was `/System` (including NUL, 8 bytes). With the aligned path payload offset, the supposed unpadded final record length was already 8-byte aligned, so it did not exercise the conditional-padding branch. The assertion was invalid test data, not evidence that the capacity-aware predicate accepted a malformed unaligned final record.
+- Changed the synthetic absolute path fixture to `/SystemX` (including NUL, 9 bytes), making the final record end unaligned while keeping the payload valid and NUL-terminated. This exercises the intended paired cases: backing buffer has room for rounded padding (reject) versus buffer ends at the unpadded record boundary (accept).
+- Test-data correction commit: `779dd5cbc37df965d4eb765e8f6330dc5eddf026`. The latest PR #209 head is this commit. Exact-head CI has not yet returned a run at this poll; native validation remains pending.
+
+**Disposition:** test fixture corrected after a reproducible macOS-only assertion failure; rerun exact-head CI and inspect all C harness cases and APFS identity/cleanup output. No production parser change made in this correction.
