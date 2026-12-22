@@ -345,3 +345,13 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - PR #176 remains open/draft, no independent review threads were returned, and issue #74 / independent macOS-native security review remain unresolved. The #175/#176 parent relationship still requires ordered-parent, unique-commit and resolved-tree reconciliation.
 
 **Disposition:** PR #176 has one confirmed current-head C framing gap; the #209 descendant has a scoped correction but is not integrated. Keep #176 unaccepted until stack reconciliation, exact-head CI and independent security review are complete.
+
+
+## PR #176 sidecar proposal-ID correlation current-source review — 2026-12-22
+
+- Re-fetched `src/core/rustSidecarClient.ts` blob `2601f02f41baa3804c95bf79369e839b5329bcd1` and `src/__tests__/rustSidecarClient.test.ts` blob `1621c87cf819b02a552ee77eb43c31390bb60a95` from the current PR #176 branch.
+- `evaluate()` captures the submitted proposal ID, validates it before transport, compares the returned decision's proposal ID to the captured value, validates the decision schema, and terminates the sidecar on malformed/mismatched response. The source uses a single in-flight request guard; the response exchange separately correlates protocol request IDs.
+- The test fake echoes the submitted ID by default and has a mismatch mode. Tests cover invalid line terminators (LF, CR, U+2028, U+2029), valid ASCII boundaries, response proposal-ID correlation, and concurrent request rejection. The current source and tests align with the previously recorded exact-ASCII and proposal binding remediation.
+- In this scoped review of the proposal-ID path, no additional confirmed defect was identified. This is not a complete review of the TypeScript sidecar lifecycle, nor independent security approval. The existing parser final-record capacity finding remains open on #176 and is addressed only in #209's descendant.
+
+**Disposition:** proposal-ID correlation path scoped-reviewed with no new confirmed finding; current-head C final-record framing issue remains open. Exact-head CI and independent native security review remain separate gates.
