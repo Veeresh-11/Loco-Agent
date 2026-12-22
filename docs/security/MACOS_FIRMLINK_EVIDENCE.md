@@ -386,3 +386,14 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Exact-head CI has not yet been returned. Treat this as source/test review only until TypeScript compile and the sidecar unit suite pass on the current PR head.
 
 **Disposition:** concurrent-start race fixed with a regression test; CI pending. Keep PR #176 open/draft and do not treat the sidecar lifecycle review as complete until exact-head CI passes and an independent reviewer evaluates the changes.
+
+
+## PR #176 idle-child protocol failure cleanup review — 2026-12-22
+
+- Reviewed the current `fail()` path and stdout framing behavior. Confirmed that an invalid or unsolicited protocol envelope received when no request is pending called `fail()`, which rejected any pending request and cleared `started`/capabilities but did not terminate the child. With no caller awaiting an exchange rejection, the process remained alive; a subsequent `start()` could spawn a replacement and overwrite the child reference, orphaning the original process.
+- Updated `fail()` to initiate `terminate()` after clearing/rejecting protocol state. `terminate()` detaches the child reference and clears pending/capability state before issuing bounded process termination, so repeated cleanup attempts are idempotent with respect to the stored child reference.
+- Added a regression test: complete an evaluation, inject an unsolicited protocol-v2 frame while idle, wait for the failure handler, and assert the child is killed and runtime capability is cleared.
+- Source commit `f2f98c6d1b6f4bea603f292713730e7e5eed8131`; test commit `a0dee5cc5ec8b7d1537e60034127ec0b5a7c73a8`.
+- Exact-head CI not yet available; the test and source compile remain unverified. Independent reviewer approval remains outstanding.
+
+**Disposition:** idle-child protocol failure leak corrected with regression coverage; exact-head CI pending. Keep PR #176 open/draft until validation and independent review complete.
