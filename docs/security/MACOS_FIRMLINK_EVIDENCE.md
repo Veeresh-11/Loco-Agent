@@ -349,3 +349,11 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Re-ran only the cancelled macOS job from Rust Core Tests run `51096048062` using GitHub's per-job rerun. GitHub accepted the retry.
 - Latest job inventory: macOS job `157807841185` has no terminal conclusion yet (in progress); Ubuntu `157807843288` SUCCESS; Windows `157807922736` SUCCESS. Contract Validation run `51096048101` SUCCESS.
 - This is an active retry, not a native validation pass. Inspect the terminal job and logs before changing status.
+
+
+## PR #208 second macOS retry — 2026-12-22
+
+- Refreshed exact current PR head: `6fd2e7c09028799b5c4ce9c1fb2ae4178bdde551` (this head includes security evidence update).
+- Exact-head Contract Validation run `51104769554` SUCCESS. Exact-head Rust Core Tests run `51104769609` concluded FAILURE because macOS job `157809108684` was CANCELLED; Ubuntu `157809109399` SUCCESS and Windows `157809109629` SUCCESS. This was a cancellation, not a test failure.
+- Requested another retry of macOS job `157809108684`; GitHub accepted. Retry result is pending. Native macOS validation remains unverified.
+- The prior retry job `157807841185` is now terminal CANCELLED. Do not report either as passed.
