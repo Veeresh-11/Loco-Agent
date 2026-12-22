@@ -178,7 +178,7 @@ static int should_probe_descriptor_after_path_result(int syscall_result,
     return syscall_result != 0 || flags_status >= 0;
 }
 
-typedef int (*fgetattrlist_call_t)(int, struct attrlist *, void *, size_t, unsigned long);
+typedef int (*fgetattrlist_call_t)(int, void *, void *, size_t, unsigned int);
 
 typedef struct {
     int rootfd;
