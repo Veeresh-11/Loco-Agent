@@ -532,16 +532,20 @@ jobs:
         if: always() && runner.os == 'macOS'
         shell: bash
         run: |
-          set +e
+          set -euo pipefail
           workspace="$RUNNER_TEMP/loco-apfs-workspace"
           mountpoint="$workspace/mounted"
           image="$RUNNER_TEMP/loco-apfs-mount-test.sparseimage"
           if mount | grep -F " on $mountpoint (" >/dev/null; then
-            sudo hdiutil detach -force "$mountpoint"
+            if ! sudo hdiutil detach -force "$mountpoint"; then
+              echo "APFS detach failed; preserving mounted fixture and backing image" >&2
+              exit 1
+            fi
           fi
-          if ! mount | grep -F " on $mountpoint (" >/dev/null; then
-            rmdir "$mountpoint" 2>/dev/null
-            rmdir "$workspace" 2>/dev/null
+          if mount | grep -F " on $mountpoint (" >/dev/null; then
+            echo "APFS mount remains active; refusing to remove fixture or backing image" >&2
+            exit 1
           fi
-          rm -f "$image"
-          exit 0
+          if [ -d "$mountpoint" ]; then rmdir "$mountpoint"; fi
+          if [ -d "$workspace" ]; then rmdir "$workspace"; fi
+          if [ -e "$image" ]; then rm -f "$image"; fi
