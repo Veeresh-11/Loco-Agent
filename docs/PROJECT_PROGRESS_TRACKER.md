@@ -1,6 +1,6 @@
 # LOCO Agent — Project Progress Tracker
 
-**Last reconciled:** 2026-12-11  
+**Last reconciled:** 2026-12-22  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
 
 ## How to use this tracker
@@ -1412,8 +1412,10 @@ A review unit is one code-bearing PR, including changed source, tests, fixtures,
 | `feat/typescript-rust-sidecar-client` | PR #94 exact head `d30c70c5f485b2905aed78dd16bb593af3089d8b`; scoped source review #6202209891. TS parent spawns direct shell:false, NDJSON 12MiB frames, one outstanding request, correlation, timeouts/cancel, 16KiB stderr tail and 3-start budget. Exact-head TS CI #45331451761 passed Node20/22. Blocking: decision.proposalId not bound to outbound proposal; public start() may leave child on malformed hello/stream failure; duplicate JSON keys accepted; isValidId `# LOCO Agent — Project Progress Tracker
 | `integration/linux-exact-read-with-no-xdev` | PR #205 scoped current-head source review completed at head `26de15fd56798be30b7d81477ca2d6fe43e832cf`; reviewed complete two-file PR diff and Linux adapter source blob `8d5bacd9caa427763287fc07f6b6dd9fc21ff788`. `read_bounded_exact<R: Read>` caps allocation/read at the request/10 MiB limit, reads at most limit+1, rejects over-limit and short/long reads, and retains deterministic Cursor tests; `BENEATH | NO_SYMLINKS | NO_MAGICLINKS | NO_XDEV` remains in the opened-handle resolver. Exact-head Rust Core Tests #49290505936 passed Ubuntu/Windows/macOS; Contract Validation #49290505917 passed. Compare to declared base `security/windows-ffi-x64-abi` (`593733c4...`) = 3 ahead / 0 behind. Formal review submissions 0; inline threads 0; no independent native approval. Scoped review found no new defect in the port; metadata-before/after remains best-effort, not atomic snapshot proof. Keep PR #205 draft/open pending privileged Linux bind-mount + distinct-filesystem fixtures, independent Linux/Windows review and final #62/#63/#64 resolved-tree/unique-commit audit. |
 | `security/typed-snapshot-identity-v2` | PR #204 scoped review at source head `690e0ab4fef79d6b4572bd741c00f20edbf5ae23`; exact-head Rust #49243500335 and Contract #49243500282 passed. Review comment #7703449665 identified noncanonical version-token acceptance; remediated in `snapshot_identity.rs` commit `f9b402b53ecfbd5d914996c2350d1cae229748a5` with tests for `01`, `+1`, whitespace and overflow. Security doc updated in `3af1c3ede866ecb8bfc5bece8d0baf4fc084382a`. Latest PR head is docs commit `3af1c3e...`; no exact-head pull_request/push Actions runs or combined status contexts returned yet; CI pending/unverified. Mixed-version protocol compatibility, legacy-row expiry/revocation, independent security review and parent-stack ancestry/resolved-tree reconciliation remain. Keep draft/open. |
+| `fix/macos-bulk-final-record-padding` | PR #208 current head `b4b9eca32ba02cc6981bb4873a8f17f3e944090d`; scoped Rust/C source and paired capacity-boundary fixtures reviewed. Exact-head Contract Validation #51030637307 SUCCESS; Rust Core Tests #51030637589 Ubuntu and Windows SUCCESS, macOS job queued at last poll. Exact native macOS probe/harness execution remains pending; no formal reviews/threads or independent macOS approval. Open/draft. Require macOS job completion, independent native review, issue #74 and #107 ancestry/resolved-tree reconciliation. |
+| `fix/macos-diagnostic-final-record-padding` | PR #209 current head `9ac84fd7bc513ecbcce0bef41b090ea0d0d3112b`; scoped C parser and fixture review completed. The C predicate now checks remaining capacity and has paired parser-level tests for padding-fit/padding-does-not-fit plus oversized rejection. Exact-head Rust/macOS workflow results not yet returned; no independent review. Open/draft/non-mergeable. Require exact-head CI, strict macOS clang/harness logs, and #175/#176 ancestry/resolved-tree plus issue #74 review. |
 
-**Last reconciled:** 2026-12-14  
+**Last reconciled:** 2026-12-22  
 **Canonical tracker:** This file is the source of truth for roadmap status, task ordering, acceptance criteria, dependencies, and estimates. Update it in the same PR whenever scope or task status changes.
 
 ## How to use this tracker
@@ -12318,3 +12320,36 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 5. Continue the full branch review register and preserve the secondary all-PR/all-branch audit before closing superseded PRs or deleting branches.
 
 **Disposition:** PR #106 exact-head CI complete/pass. PR #175 has a confirmed outstanding framing gap; PR #174 retains a blocking request/parser mismatch. PR #107/#176 exact-head CI remains unverified. **All branches reviewed: NO.** No PR merged/closed; no branch deleted, rebased, retargeted or force-updated.
+
+
+## Execution update — 2026-12-22: macOS final-record framing follow-up and branch-register refresh
+
+### Live branch census and Coding Review register
+- Re-paginated the live GitHub branch search through terminal cursor exhaustion: **100 + 100 + 11 = 211 live branches, 211 unique names**. The prior tracker content mentioned 209 distinct branch names; the two new live branches were `fix/macos-bulk-final-record-padding` (PR #208) and `fix/macos-diagnostic-final-record-padding` (PR #209). Added both to the existing Coding Review register above; no duplicate branch rows were added.
+- **All branches reviewed: NO.** All 211 branch names are now represented in the tracker, but inventory coverage is not completion of 211 exact-current-head source reviews. Each branch still requires current SHA and unique-diff review, parent/ancestry and resolved-tree reconciliation, PR conversation/review-thread disposition, exact-head CI where applicable, and security acceptance. A changed head reopens its review.
+- PR #208 and #209 are separate diagnostic/parser branches based on divergent PR #107 and #176 histories. Do not assume the conditional padding fix in one branch is inherited by the other.
+
+### PR #208 — exact-head validation refresh
+- Current PR #208 head: `b4b9eca32ba02cc6981bb4873a8f17f3e944090d`; open/draft, no merge. Exact-head Contract Validation run [#51030637307](https://github.com/Veeresh-11/Loco-Agent/actions/runs/51030637307) completed SUCCESS.
+- Exact-head Rust Core Tests run [#51030637589](https://github.com/Veeresh-11/Loco-Agent/actions/runs/51030637589): Ubuntu and Windows jobs completed SUCCESS. At the last poll, the macOS job remained QUEUED; therefore the full matrix and native macOS C probe/harness are not yet validated. Linux privileged bind and distinct-filesystem fixture steps passed; Windows secondary NTFS fixture and boundary steps passed. Do not mark the full matrix green until macOS completes.
+- Workflow path filters were inspected: Rust Core Tests listens to pull requests changing `core/loco-core/**`, `scripts/macos-*.c`, or its workflow; Contract Validation listens to `contracts/**`, `core/loco-core/**`, or its workflow. The PR #208 changes match both relevant filters; the observed runs are exact-head and not transferred from older commits.
+
+### PR #176 — current-head review and follow-up
+- Re-fetched current PR #176 head `be9cc1c2cf2529be7ab802e2a9523f4437745556` and all six changed paths. The C parser still accepted any unaligned final record because the predicate received no remaining-buffer capacity. Its predicate fixture also asserted unconditional acceptance. This is inconsistent with the documented comment and the capacity-aware correction in PR #208.
+- Re-reviewed the current Rust Core Tests workflow blob `13d39930f4b6b1ec4a5ec816c73e15a334c172e2`. Windows VHDX, Linux bind/ext4 and macOS APFS cleanup now use fail-visible state classification, detach/unmount checks, post-detach verification and fixture-preservation on unknown/failure. This is source review only; it is not runtime evidence on PR #176's current head.
+- Exact-head pull_request workflow lookup for `be9cc1c2cf2529be7ab802e2a9523f4437745556` returned zero runs and combined status returned zero contexts. The workflow's path filters match the changed C/workflow files, but no successful CI is claimed. Existing review submissions are author-associated comments; the two inline threads returned are resolved (one outdated). Independent macOS-native review is absent.
+- Created PR #209 from the current #176 head with the matching capacity-aware C predicate and paired predicate/parser-level tests. PR #209 is open/draft; exact-head CI is pending. The source update is limited to the C diagnostic parser, fixture harness and this evidence record. Issue #74 and #175/#176 ancestry/resolved-tree reconciliation remain open.
+
+### PR #209 — scoped source remediation
+- Branch `fix/macos-diagnostic-final-record-padding` starts from PR #176 head `be9cc1c2cf2529be7ab802e2a9523f4437745556`; code/evidence head is `9ac84fd7bc513ecbcce0bef41b090ea0d0d3112b`.
+- The C predicate now rejects records larger than remaining capacity, requires 8-byte-aligned starts and non-final lengths, and accepts an unaligned final record only when its rounded-up length cannot fit. Tests cover 7-byte final records with 8 bytes remaining (reject) and 7 bytes remaining (accept), plus non-final, unaligned-start and oversized cases.
+- Exact-head Rust/macOS CI has not yet been confirmed. Strict clang compilation and execution of the synthetic harness on a native macOS runner remain required. This remains diagnostic-only and does not resolve firmlink authorization.
+
+### Next execution order
+1. Poll PR #208 Rust Core Tests run #51030637589 until the macOS job reaches a terminal conclusion; inspect its clang, synthetic fixture and native/APFS logs.
+2. Refresh PR #209 exact-head workflow runs and inspect the native macOS job/logs; do not transfer #208's CI to this different branch/head.
+3. Continue the PR #107/#175/#176 Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation. REST compare counters and GitHub mergeability do not prove the intended final tree.
+4. Continue issue #74 evidence resolution and independent macOS-native security review; keep all diagnostic flags/path observations out of authorization policy.
+5. Continue the full 211-branch exact-head review register. Preserve the final secondary all-PR/all-branch audit until implementation orders 0–9 are complete; do not merge/close/delete branches before every unique change has an explicit disposition.
+
+**Disposition:** two newly created branches added to the existing Coding Review register; **211 live branches / 211 unique names / 0 missing / 0 stale / 0 duplicate names in the live census**. **All branches reviewed: NO.** PR #208 has Contract Validation plus Ubuntu/Windows Rust success, with macOS queued at last poll. PR #209's C capacity fix is source-reviewed with CI pending. No PR merged or closed; no branch deleted, rebased, retargeted or force-updated; no privileged capability enabled.
