@@ -12428,3 +12428,33 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 - PR #208 corrected descendant head \`72af49659117a065f1812e8449efeb214ec8b771\` includes the capacity-aware Rust/C final padding correction and the SDK callback signature fix. Its Contract Validation #51032939051 passed; Rust Core Tests #51032939123 has Ubuntu/Windows success and macOS queued at last poll. This does not validate PR #107's separate head.
 - **Disposition:** PR #107 remains blocked on both source defects in its own branch; fixes are present in a child PR but require unique-commit/ordered-parent/resolved-tree reconciliation. Do not merge #107 independently or transfer #208 CI results to #107.
 
+
+
+## Execution update — 2026-12-22: second PR #208 native ABI fixture fix and PR #176 review refresh
+
+### PR #208 — second strict-Clang failure identified and corrected
+- Re-polled corrected PR #208 head `72af49659117a065f1812e8449efeb214ec8b771`. Rust Core Tests run [#51032939123](https://github.com/Veeresh-11/Loco-Agent/actions/runs/51032939123) completed Ubuntu SUCCESS and Windows SUCCESS, but macOS FAILED while compiling the synthetic C fixture. The production C diagnostic probe compiled and executed before the failure; it emitted target directory records and separate path/descriptor API observations. This output is diagnostic only.
+- Strict Clang found that the synthetic callback `counted_fake_fgetattrlist` in `scripts/macos-firmlink-record-probe-tests.c` still used `int (int, struct attrlist *, void *, size_t, unsigned long)`, while the corrected callback typedef requires `int (int, void *, void *, size_t, unsigned int)`. This is the second incompatible callback assignment exposed after the production typedef correction.
+- Corrected the fake callback signature to `int (int, void *, void *, size_t, unsigned int)` in commit `13599d1927de1e47166514e18c35d12565a49ed5`; updated the PR #208 security evidence document in commit `fe4f42d41f166371b73ba676f0b2745d7448f196`. PR #208 current head is now `fe4f42d41f166371b73ba676f0b2745d7448f196`.
+- Exact-head Contract Validation run #51035386696 SUCCESS. Exact-head Rust Core Tests run #51035386759: Ubuntu SUCCESS; Windows IN PROGRESS and macOS QUEUED at this update. The native compile/harness result for the latest head is still pending. Do not call PR #208 CI green.
+
+### PR #209 — macOS retry
+- Exact-head Rust Core Tests run #51032288466 had Ubuntu SUCCESS and Windows SUCCESS; the first macOS job was cancelled. Re-ran the cancelled macOS job using the same run; retry job ID `157570835507` is QUEUED. No macOS result is claimed. The Windows teardown classifier remains validated on the prior successful Windows job.
+
+### PR #176 — current-head C parser review
+- Re-fetched PR #176 head `be9cc1c2cf2529be7ab802e2a9523f4437745556`. Current C probe blob `3a42111932ef917a0aac2c792c7d1d1cbc99bc45`, C fixture blob `f786bf487bcb69e961a3b5d2efb5d766e4fa561e`, and workflow blob `13d39930f4b6b1ec4a5ec816c73e15a334c172e2` were inspected.
+- Confirmed the C bulk predicate still accepts every unaligned final record without receiving remaining capacity, and the fixture still asserts unconditional acceptance. PR #209 contains the capacity-aware C correction and paired parser/predicate tests, but those fixes are not present in #176's current source. PR #209 CI must not be transferred to #176.
+- The fail-visible Linux/Windows/APFS fixture cleanup workflow is present on #176; this is source review, not native runtime validation. Updated #176's security evidence document in commit `53c1e3b3c7ed0ad47b0e50392759ece00afdc4cc`. No independent review threads were returned. The #175/#176 ancestry and resolved-tree relationship remains unresolved.
+
+### Live branch census and review status
+- Re-paginated branch search through terminal cursor exhaustion: **211 live branches, 211 unique names**. Compared all live names against the tracker content: **0 missing**. No branch name needs a new inventory row in this pass; the existing Coding Review register already covers all live branch names.
+- **All branches reviewed: NO.** Name inventory coverage is not completion of each branch's current-head source review, unique-diff and parent/resolved-tree reconciliation, review-thread disposition, exact-head CI and security acceptance. The PR #176 source finding above is one incremental review, not a claim that the 211-branch review is complete.
+- PR #208 and #209 remain open/draft. PR #175/#176/#107/#208/#209 are not approved for merge. Issue #74 and independent macOS-native security review remain open blockers.
+
+### Next execution order
+1. Poll PR #208 run #51035386759 through terminal completion; inspect the macOS strict-Clang production probe, synthetic fixture, APFS identity probe and harness output. If another SDK mismatch appears, fix it on the same branch and rerun exact-head CI.
+2. Poll PR #209 macOS retry job #157570835507; inspect native C probe, parser harness and APFS output.
+3. Continue ordered-parent/unique-commit/resolved-tree reconciliation for #107/#175/#176/#208/#209; do not merge or close until the resulting tree preserves all accepted fixes and independent review gates are satisfied.
+4. Continue exact-current-head reviews across the remaining branch register and retain the final secondary all-branch/all-PR audit.
+
+**Disposition:** PR #208's second callback mismatch was source-corrected; latest exact-head CI is in progress. PR #209 macOS retry is queued. PR #176's unconditional final-record exception is confirmed as an outstanding current-head finding and recorded in its evidence doc. Live branch inventory 211/211, 0 missing. **All branches reviewed: NO.** No PR merged/closed; no branch deleted, rebased, retargeted or force-updated; no privileged capability enabled.
