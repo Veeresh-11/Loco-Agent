@@ -12489,3 +12489,23 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 - **Tree reconciliation remains pending:** the commit lists establish linearity within #208 and #209 and identify the seven documentation-only #175 commits missing from #176 ancestry. They do not yet prove that all #175 evidence content is semantically retained in #176's current evidence file or that a combined resolved tree has no conflicts/regressions. Before integration, compare the two evidence-doc versions and all unique source/workflow/test patches, then validate the candidate tree. Do not cherry-pick blindly.
 
 **Disposition:** unique-commit inventory completed for the active #107/#208 and #176/#209 chains and the #175/#176 sibling divergence. No merge, cherry-pick, rebase, close or branch deletion performed. **All branches reviewed: NO** (211 live/unique, 0 missing names; full individual reviews remain incomplete).
+
+
+## Execution update — 2026-12-22: PR #176 sidecar correlation review and final CI poll
+
+### PR #176 — next scoped source review completed
+- Re-fetched current #176 branch files: `src/core/rustSidecarClient.ts` blob `2601f02f41baa3804c95bf79369e839b5329bcd1` and `src/__tests__/rustSidecarClient.test.ts` blob `1621c87cf819b02a552ee77eb43c31390bb60a95`.
+- Reviewed `evaluate()` proposal-ID path: validates submitted ID before transport, captures the submitted ID, verifies the response decision ID matches, validates decision schema and terminates the sidecar on invalid/mismatched response. The fake sidecar and tests cover proposal-ID mismatch, LF/CR/U+2028/U+2029 line terminators, valid ASCII boundaries and concurrent request rejection. The response exchange has separate request-ID correlation.
+- No additional confirmed defect was identified in this scoped proposal-ID correlation review. This is not a full TypeScript sidecar lifecycle review and is not independent security approval. The current #176 C final-record capacity defect remains confirmed and open; #209 is the child containing the capacity-aware C correction.
+- Updated #176 security evidence document in commit `a3a62a0e23ce53289700ea5060c1d79969128d1d`.
+
+### Exact-head CI re-poll
+- PR #208 Rust Core Tests run #51035386759: Ubuntu SUCCESS, Windows SUCCESS (real NTFS fixture, volume boundary and detach steps passed), macOS job #157569875340 still QUEUED. Contract Validation #51035386696 SUCCESS. No native macOS probe/harness/APFS result is available yet.
+- PR #209 Rust Core Tests run #51032288466: Ubuntu SUCCESS, Windows SUCCESS (real NTFS fixture, boundary and detach steps passed), macOS retry job #157570835507 still QUEUED. No native macOS probe/harness/APFS result is available yet.
+- Do not infer macOS completion from other platform success; both PRs remain unvalidated on native macOS at this poll.
+
+### Branch inventory / coding review register
+- Re-paginated live branches through terminal cursor: 211 entries, 211 unique names; compared every name against tracker content and found 0 missing. Existing Coding Review register already has rows for all live branch names, so no duplicate inventory rows were added in this pass.
+- **All branches reviewed: NO.** This pass adds one scoped #176 sidecar review; it does not finish every branch's source, unique-diff, review-thread and CI assessment. Keep branch inventory completeness separate from completed code-review status.
+
+**Disposition:** PR #176 proposal-ID correlation path scoped-reviewed with no new finding; C final-record framing defect remains open on #176. PR #208/#209 native macOS jobs remain queued. #175/#176 tree/evidence reconciliation, issue #74 and independent macOS-native security review remain blockers. No PR merged or closed; no branch deleted or force-updated.
