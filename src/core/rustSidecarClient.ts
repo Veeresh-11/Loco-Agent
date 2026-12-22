@@ -62,79 +62,32 @@ export class RustSidecarClient implements vscodeDisposable {
     try {
       throwIfAborted(signal);
       await this.ensureStarted(signal);
+    try {
       const requestId = randomUUID();
       const response = await this.exchange({
         protocolVersion: PROTOCOL_VERSION,
-        messageType: 'evaluate',
+        messageType: 'hello',
         requestId,
-        proposal
-      }, this.options.requestTimeoutMs ?? 30_000, signal);
-      if (response.messageType !== 'decision' || !isObject(response.decision)) {
-        throw new Error('Unexpected sidecar response.');
+        client: { name: 'loco-vscode-extension', version: this.options.extensionVersion }
+      }, this.options.handshakeTimeoutMs ?? 5000, signal);
+      if (response.messageType !== 'hello' || !isObject(response.server) ||
+          response.server.name !== 'loco-rust-authority' ||
+          typeof response.server.version !== 'string' || response.server.version.length < 1 ||
+          response.server.version.length > 64 ||
+          !Array.isArray(response.server.capabilities) ||
+          response.server.capabilities.some(capability =>
+            typeof capability !== 'string' || !/^[a-z0-9_]{1,64}$/.test(capability)) ||
+          !response.server.capabilities.includes('proposal_evaluation')) {
+        throw new Error('Rust sidecar handshake did not satisfy the v1 contract.');
       }
-      const decision = response.decision;
-      if (decision.proposalId !== submittedProposalId) {
-        throw new Error('Sidecar decision proposal ID did not match the submitted proposal.');
-      }
-      if (decision.contractVersion !== PROTOCOL_VERSION ||
-          typeof decision.proposalId !== 'string' ||
-          !['deny', 'approval_required', 'allow'].includes(String(decision.decision)) ||
-          typeof decision.reasonCode !== 'string' || !/^[A-Z0-9_]{1,64}$/.test(decision.reasonCode) ||
-          typeof decision.message !== 'string' || decision.message.length > 2000) {
-        throw new Error('Invalid sidecar decision payload.');
-      }
-      return decision as unknown as SidecarDecision;
+      this.serverCapabilities = new Set(response.server.capabilities as string[]);
+      this.started = true;
     } catch (error) {
+      // A failed handshake must not leave an untrusted child running when start()
+      // is called directly (evaluate() also has its own fail-closed cleanup).
       await this.terminate();
       throw error;
-    } finally {
-      this.busy = false;
     }
-  }
-
-  async start(signal?: AbortSignal): Promise<void> {
-    if (this.closed) throw new Error('Sidecar client has been disposed.');
-    if (this.started && this.child) return;
-    if (this.starts >= MAX_STARTS) throw new Error('Sidecar restart budget exhausted.');
-    if (this.starts > 0) await (this.options.sleep ?? delay)(250 * (2 ** (this.starts - 1)));
-    this.starts += 1;
-    throwIfAborted(signal);
-    const executable = this.options.resolveExecutable();
-    if (!executable || executable.includes('\0')) throw new Error('Packaged sidecar executable is unavailable.');
-    const spawnProcess = this.options.spawnProcess ?? ((path: string) =>
-      cp.spawn(path, [], { shell: false, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] }) as cp.ChildProcessWithoutNullStreams);
-    const child = spawnProcess(executable);
-    this.child = child;
-    this.stdoutBuffer = Buffer.alloc(0);
-    this.stderrTail = Buffer.alloc(0);
-    child.stdout.on('data', (chunk: Buffer) => this.onStdout(Buffer.from(chunk)));
-    child.stderr.on('data', (chunk: Buffer) => this.onStderr(Buffer.from(chunk)));
-    child.on('error', error => this.fail(error));
-    child.on('exit', (code, signal) => {
-      this.started = false;
-      this.fail(new Error(`Sidecar exited unexpectedly (code=${code ?? 'null'}, signal=${signal ?? 'null'}).`));
-    });
-
-    const requestId = randomUUID();
-    const response = await this.exchange({
-      protocolVersion: PROTOCOL_VERSION,
-      messageType: 'hello',
-      requestId,
-      client: { name: 'loco-vscode-extension', version: this.options.extensionVersion }
-    }, this.options.handshakeTimeoutMs ?? 5000, signal);
-    if (response.messageType !== 'hello' || !isObject(response.server) ||
-        response.server.name !== 'loco-rust-authority' ||
-        typeof response.server.version !== 'string' || response.server.version.length < 1 ||
-        response.server.version.length > 64 ||
-        !Array.isArray(response.server.capabilities) ||
-        response.server.capabilities.some(capability =>
-          typeof capability !== 'string' || !/^[a-z0-9_]{1,64}$/.test(capability)) ||
-        !response.server.capabilities.includes('proposal_evaluation')) {
-      await this.terminate();
-      throw new Error('Rust sidecar handshake did not satisfy the v1 contract.');
-    }
-    this.serverCapabilities = new Set(response.server.capabilities as string[]);
-    this.started = true;
   }
 
   async shutdown(): Promise<void> {
