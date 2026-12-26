@@ -269,3 +269,110 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Issue #74 and the documented `SF_FIRMLINK` / `SF_NOUNLINK` discrepancy remain unresolved. Diagnostic flags and no-firmlink path observations are not authorization evidence.
 
 **Disposition:** scoped source review refreshed with the final-record padding condition as an open contract finding. Keep PR #107 open/draft/non-mergeable. Require authoritative XNU semantics, targeted fixture correction, exact-head CI, Git-enabled ancestry/resolved-tree reconciliation and independent macOS-native security review before acceptance.
+
+## PR #107 final-record padding contract correction — 2026-12-22
+
+- Confirmed the contract against Apple's XNU source: `bsd/vfs/vfs_attrlist.c` rounds bulk attribute records to 8 bytes only when the rounded length fits in the remaining buffer; otherwise it leaves the record unpadded. The public `getattrlistbulk(2)` man page independently specifies 8-byte-aligned record starts. Sources: https://github.com/apple-oss-distributions/xnu/blob/main/bsd/vfs/vfs_attrlist.c and https://github.com/apple-oss-distributions/xnu/blob/main/bsd/man/man2/getattrlistbulk.2.
+- Corrected Rust and C framing predicates to accept an unpadded final record only when its rounded-up length exceeds the remaining output capacity. Both now reject records larger than remaining capacity and retain aligned-start/non-final-record checks.
+- Replaced the unconditional-unpadded-final tests with paired cases: 60-byte final record in 64 bytes (reject; padding fits), and 60-byte final record in 60 bytes (accept; padding cannot fit). Added oversized-record rejection in both test suites.
+- Source edits are prepared on `fix/macos-bulk-final-record-padding`, based on PR #107 head `493c4e27ca4d80e0a80159c169ac43f6b630884a`. This is a scoped contract correction, not a firmlink authorization change.
+- Validation remains pending until the new branch's exact-head CI runs. No macOS-native execution or independent security review is claimed.
+
+**Disposition:** the previously open final-record padding finding is addressed in source and paired fixtures; keep acceptance gated on exact-head Rust tests, strict macOS C probe/harness execution, full CI and the existing PR #107 ancestry/security blockers.
+
+
+## PR #208 exact-head handoff — 2026-12-22
+- PR #208 is open/draft against the exact #107 source branch; code-bearing source commit: `5c1274c54bb8072285e53e46df6d5bc5e3c7fbcf` (the PR tip subsequently advanced with evidence/tracker-only commits). The change is isolated to the Rust parser, C diagnostic probe, paired synthetic tests, this evidence record and tracker.
+- Exact-head Actions lookup returned zero pull_request runs; combined status has zero contexts. Rust and native macOS test execution are therefore unverified. Do not merge based on source review alone.
+- Review disposition: conditional final-record padding contract implemented with paired positive/negative capacity tests. Await exact-head CI and independent native review. Parent #107's ancestry reconciliation and issue #74 remain separate blockers.
+
+
+## PR #208 native macOS strict-Clang callback signature correction — 2026-12-22
+
+- Exact-head Rust Core Tests run #51030637589 completed Ubuntu and Windows successfully but failed the macOS job during the first strict-Clang command, before the C probe or fixture harness could execute.
+- Compiler diagnostic: `fgetattrlist_call_t` was declared as `int (*)(int, struct attrlist *, void *, size_t, unsigned long)`, while the macOS SDK declares `fgetattrlist` with parameter types `int (int, void *, void *, size_t, unsigned int)`. Clang correctly rejected assignment of the SDK function to the incompatible callback pointer.
+- Corrected the callback typedef to match the SDK declaration exactly: `int (*)(int, void *, void *, size_t, unsigned int)`. The call site continues to pass the same `struct attrlist *` object through the SDK's `void *` parameter; this is an ABI/type declaration correction, not a change in requested attributes or runtime behavior.
+- The failure prevented strict compilation of the bulk-record probe, synthetic C harness and APFS identity probe on that head; no native probe result is claimed. Exact-head CI must be rerun and all three clang/harness steps inspected.
+
+**Disposition:** source-level signature mismatch corrected; strict native macOS compilation and fixture execution pending on the new head.
+
+
+## PR #208 second native macOS strict-Clang callback fixture correction — 2026-12-22
+
+- Corrected-head Rust Core Tests run #51032939123 completed Ubuntu SUCCESS and Windows SUCCESS but macOS FAILED during the synthetic C fixture compilation. The production diagnostic probe itself compiled and executed first: the runner emitted the six target directory records and independent getattrlistat/fgetattrlist observations. This is diagnostic output only, not firmlink authorization evidence.
+- The synthetic harness callback `counted_fake_fgetattrlist` retained the old signature `int (int, struct attrlist *, void *, size_t, unsigned long)`, while the corrected `fgetattrlist_call_t` now requires `int (int, void *, void *, size_t, unsigned int)`. Strict Clang rejected the incompatible function pointer at `scripts/macos-firmlink-record-probe-tests.c:101`.
+- Updated the fake callback to use the exact typedef signature: `int (int, void *, void *, size_t, unsigned int)`. The fixture still treats the attributes argument as opaque and does not change the behavior under test. Source commit: `13599d1927de1e47166514e18c35d12565a49ed5`.
+- The failed run did not execute the synthetic harness or APFS identity probe. The cleanup step ran and exited successfully. The exact new head must rerun the macOS job; inspect strict compilation of the production probe, synthetic harness, APFS probe, harness output and APFS fixture result separately.
+
+**Disposition:** second ABI-aligned test-seam correction committed; exact-head CI pending. PR #208 remains open/draft. No native firmlink authorization or independent security acceptance is claimed.
+
+
+## PR #208 macOS CI retry result and unpadded-record fixture failure — 2026-12-22
+
+- Re-ran the cancelled macOS job `157618779905` from Rust Core Tests run `51035386759`. GitHub created retry job `157716433821`; it completed with FAILURE. Ubuntu job `157716436215` and Windows job `157618782678` completed SUCCESS. Contract Validation run `51035386696` remains SUCCESS.
+- Inspected the macOS job log. Rust unit suite: 130 passed, 1 failed, 1 ignored. Failure: `macos_snapshot_adapter::tests::bulk_entry_record_parser_accepts_unpadded_final_record` at `core/loco-core/src/macos_snapshot_adapter.rs:658`; panic is `called Result::unwrap() on an Err value: InvalidRoot`. The remaining real nested APFS mount-boundary test is explicitly ignored in the Rust test binary and is handled separately by the workflow's real APFS mount setup; the job teardown detached the test image successfully.
+- This is a real native macOS test failure, not a compile or environment cancellation. The failing synthetic unpadded-record fixture needs correction and rerun. Do not mark PR #208 native macOS validation passed.
+- Exact current #176 and #209 pull_request workflow lookups returned no runs. #176 source/test work remains unverified by CI. #209 latest head also unverified.
+
+**Disposition:** PR #208 Ubuntu/Windows and Contract Validation pass; macOS retry failed on the unpadded-final-record parser fixture. Investigate and fix fixture/parser semantics before another macOS retry. No merge.
+
+
+## PR #208 unpadded-final-record fixture correction — 2026-12-22
+
+- Followed up the native macOS CI failure in `bulk_entry_record_parser_accepts_unpadded_final_record`. Root cause was the synthetic fixture, not the production parser: the test truncated a fixed four bytes from a rounded record, but on the macOS ABI used by CI the generated payload length was already 8-byte aligned. The truncation therefore removed four bytes of the actual path payload, and `parse_bulk_entry_record()` correctly returned `InvalidRoot`.
+- Corrected fixture payload from `/Longer` to `/LongerX`, making the unrounded payload end 7 bytes before the helper's rounded record length, and now truncate exactly those seven trailing padding bytes. Updated expected parsed path to `/LongerX`. The test now preserves the full attrreference payload and removes only synthetic trailing padding.
+- Fix commit: `57edbbeffed6583cb661a6ce2966cd16863e7722`. Exact-head workflow lookup immediately after push returned no run yet; macOS rerun remains pending. Do not claim CI success until the new exact-head run completes.
+
+**Disposition:** identified and corrected faulty test fixture truncation. Production parser unchanged. Await exact-head Ubuntu/Windows/macOS CI, especially native macOS rerun.
+
+
+## PR #208 corrected-head CI and macOS retry — 2026-12-22
+
+- Exact corrected PR #208 head: `51187b33a25f39e45816a37da91c3cd2700a5416` (includes fixture correction and evidence update). Exact-head workflow lookup returned Contract Validation run `51085339901` SUCCESS and Rust Core Tests run `51085336992` initially CANCELLED.
+- Rust Core Tests jobs: macOS `157740932355` CANCELLED, Ubuntu `157740932964` SUCCESS, Windows `157740933028` CANCELLED. Requested a retry of the exact-head macOS job `157740932355`; GitHub accepted the retry. Retry result is pending. No native macOS pass claimed.
+- Re-reviewed corrected fixture: `/LongerX` payload leaves exactly seven bytes of synthetic trailing padding; truncating seven bytes preserves the complete path attribute payload, then updates record length. Parser assertion expects `/LongerX`; this addresses the prior InvalidRoot caused by truncating actual payload bytes.
+
+**Disposition:** Contract Validation passes on corrected head; Ubuntu Rust Core Tests pass; exact-head macOS retry pending; Windows job cancelled and needs a separate retry if required. Keep PR open pending full exact-head CI and native macOS review.
+
+
+## PR #208 exact-head CI rerun and C probe framing review — 2026-12-22
+
+- Latest exact-head Contract Validation run `51091469435` SUCCESS. Rust Core Tests run `51091469579`: Ubuntu job `157777264089` SUCCESS; Windows job `157777171569` SUCCESS; macOS job `157762349280` was CANCELLED. Requested retry of that exact-head macOS job; GitHub accepted and created job `157777169072`, currently QUEUED. Native macOS result remains pending.
+- Re-reviewed changed C probe `scripts/macos-firmlink-record-probe.c` at blob `ea72d9f4816f37114dde5034f4df01ef31ce5f27`: bulk loop validates header availability, minimum/maximum record length, cursor 8-byte alignment, non-final record alignment and final unpadded exception only when rounded padding cannot fit; increments cursor by declared record length; per-record parser bounds-checks attr references, NUL termination and name/path non-overlap. `read_returned_flags` validates returned length and uses returned bitmap; descriptor query is attempted after path syscall errors or omitted flags, but not after malformed successful result. No new source defect identified in this pass. This is a source review only, not native runtime validation.
+- Branch inventory refreshed: 211 live entries, 211 unique, zero missing from tracker. **All branches reviewed: NO.** Full individual branch review/ancestry and independent approval remain incomplete.
+
+**Disposition:** exact-head Contract Validation, Ubuntu and Windows pass; macOS retry queued. C probe source review completed for the changed framing/attribute parsing path; native macOS validation remains pending. No merge.
+
+
+## PR #208 macOS retry — 2026-12-22
+
+- Re-ran only the cancelled macOS job from Rust Core Tests run `51096048062` using GitHub's per-job rerun. GitHub accepted the retry.
+- Latest job inventory: macOS job `157807841185` has no terminal conclusion yet (in progress); Ubuntu `157807843288` SUCCESS; Windows `157807922736` SUCCESS. Contract Validation run `51096048101` SUCCESS.
+- This is an active retry, not a native validation pass. Inspect the terminal job and logs before changing status.
+
+
+## PR #208 second macOS retry — 2026-12-22
+
+- Refreshed exact current PR head: `6fd2e7c09028799b5c4ce9c1fb2ae4178bdde551` (this head includes security evidence update).
+- Exact-head Contract Validation run `51104769554` SUCCESS. Exact-head Rust Core Tests run `51104769609` concluded FAILURE because macOS job `157809108684` was CANCELLED; Ubuntu `157809109399` SUCCESS and Windows `157809109629` SUCCESS. This was a cancellation, not a test failure.
+- Requested another retry of macOS job `157809108684`; GitHub accepted. Retry result is pending. Native macOS validation remains unverified.
+- The prior retry job `157807841185` is now terminal CANCELLED. Do not report either as passed.
+
+
+## PR #208 repeated macOS cancellation — 2026-12-22
+
+- Exact-head Contract Validation `51108936561` SUCCESS. Rust Core Tests `51108936418`: Ubuntu `157823781639` SUCCESS; Windows `157823782074` SUCCESS; macOS `157823781283` CANCELLED. Earlier retry jobs also cancelled. macOS job logs were unavailable (BlobNotFound), so cancellation root cause is not established.
+- Reviewed current workflow concurrency setting `cancel-in-progress: true`; a newer same-ref workflow run can cancel an active run, but there is no log evidence proving it caused these cancellations. Keep this as a workflow risk, not confirmed cause.
+- Native macOS validation remains unverified.
+
+
+## PR #208 current-head review and macOS CI retry — 2026-12-26
+
+- Re-fetched PR #208 head `91df48f121b9e811163ff9a6061a8bfc40b12a7c` and reviewed current C probe, C parser fixtures and Rust adapter test changes. The C framing predicate rejects unaligned starts, unaligned non-final records, oversized records, and unaligned final records when rounded padding fits; it accepts an unaligned final record only when rounded padding cannot fit in remaining capacity. The C fixture suite exercises these cases. No new blocking defect found in this scoped framing review.
+- Prior exact-head Contract Validation #51116374313 passed. Rust Core Tests #51116374330 had Ubuntu and Windows success but macOS job `157850009807` was cancelled. Re-ran the cancelled macOS job; latest jobs fetch shows macOS job `160615125314` queued, Ubuntu/Windows remain successful. This is pending, not a native macOS pass.
+- PR remains open/draft; review-thread endpoint returned no inline threads. Native macOS review and independent security approval remain outstanding.
+
+
+### Follow-up poll — 2026-12-26
+
+- Retried macOS job `157850009807`; replacement job `160615125314` transitioned from queued to **cancelled**. Ubuntu and Windows remained successful. Attempt to retrieve cancelled-job logs returned GitHub `BlobNotFound`, so the cancellation reason cannot be established from available logs. No macOS native pass is claimed. The retry therefore did not complete the platform gate; investigate cancellation source/runner availability and obtain a completed macOS run.

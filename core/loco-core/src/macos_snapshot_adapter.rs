@@ -147,10 +147,26 @@ struct BulkEntryRecord {
 
 
 #[cfg(target_os="macos")]
-fn bulk_record_boundary_is_valid(cursor: usize, record_len: usize, is_last: bool) -> bool {
- // XNU aligns each record header to 8 bytes, but may omit trailing padding when
- // the remaining output buffer cannot fit the rounded-up final record.
- cursor % 8 == 0 && (is_last || record_len % 8 == 0)
+fn bulk_record_boundary_is_valid(
+ cursor: usize,
+ record_len: usize,
+ remaining_capacity: usize,
+ is_last: bool,
+) -> bool {
+ // XNU rounds bulk records to 8 bytes only when the rounded length fits in
+ // the remaining output buffer. A short final record may therefore be unpadded.
+ if cursor % 8 != 0 || record_len > remaining_capacity {
+  return false;
+ }
+ if record_len % 8 == 0 {
+  return true;
+ }
+ if !is_last {
+  return false;
+ }
+ record_len.checked_add(7)
+  .map(|rounded| rounded & !7)
+  .is_some_and(|rounded| rounded > remaining_capacity)
 }
 
 #[cfg(target_os="macos")]
@@ -321,7 +337,12 @@ fn bulk_entry_path_no_firmlink(parent: &File, name: &std::ffi::OsStr) -> Result<
    let record_end = cursor.checked_add(record_len).ok_or(MacOsSnapshotAdapterError::InvalidRoot)?;
    if record_len < 4 + std::mem::size_of::<libc::attribute_set_t>()
     || record_end > buffer.len()
-    || !bulk_record_boundary_is_valid(cursor, record_len, index + 1 == count as usize)
+    || !bulk_record_boundary_is_valid(
+     cursor,
+     record_len,
+     buffer.len() - cursor,
+     index + 1 == count as usize,
+    )
    {
     return Err(MacOsSnapshotAdapterError::InvalidRoot);
    }
@@ -626,25 +647,29 @@ mod tests {
  #[test]
  fn bulk_entry_record_parser_accepts_unpadded_final_record() {
   let mut record = synthetic_bulk_entry_record(
-   b"System\0", b"/Longer\0", 0, 0, true,
+   b"System\0", b"/LongerX\0", 0, 0, true,
   );
   // XNU may omit 8-byte trailing padding when this is the final record in
   // the returned batch and the caller's remaining buffer cannot fit padding.
-  record.truncate(record.len() - 4);
+  // This payload ends 7 bytes before the helper's rounded record length, so
+  // truncate only synthetic trailing padding, never attribute payload bytes.
+  record.truncate(record.len() - 7);
   let record_len = record.len() as u32;
   record[..4].copy_from_slice(&record_len.to_ne_bytes());
   assert_eq!(record.len() % 8, 4);
   let parsed = parse_bulk_entry_record(&record).unwrap();
   assert_eq!(parsed.name, b"System");
-  assert_eq!(parsed.no_firmlink_path, PathBuf::from("/Longer"));
+  assert_eq!(parsed.no_firmlink_path, PathBuf::from("/LongerX"));
  }
 
  #[test]
- fn bulk_record_boundaries_require_aligned_starts_and_nonfinal_lengths() {
-  assert!(bulk_record_boundary_is_valid(0, 60, true));
-  assert!(!bulk_record_boundary_is_valid(0, 60, false));
-  assert!(bulk_record_boundary_is_valid(64, 64, false));
-  assert!(!bulk_record_boundary_is_valid(4, 64, true));
+ fn bulk_record_boundaries_only_omit_padding_when_it_cannot_fit() {
+  assert!(!bulk_record_boundary_is_valid(0, 60, 64, true));
+  assert!(bulk_record_boundary_is_valid(0, 60, 60, true));
+  assert!(!bulk_record_boundary_is_valid(0, 60, 60, false));
+  assert!(bulk_record_boundary_is_valid(64, 64, 128, false));
+  assert!(!bulk_record_boundary_is_valid(4, 64, 64, true));
+  assert!(!bulk_record_boundary_is_valid(0, 65, 64, true));
  }
 
  #[test]

@@ -72,8 +72,8 @@ static void test_descriptor_probe_continuation(void) {
 }
 
 static int fake_fgetattrlist_calls = 0;
-static int counted_fake_fgetattrlist(int fd, struct attrlist *attrs, void *buffer,
-                                     size_t capacity, unsigned long options) {
+static int counted_fake_fgetattrlist(int fd, void *attrs, void *buffer,
+                                     size_t capacity, unsigned int options) {
     fake_fgetattrlist_calls++;
     (void)fd;
     (void)attrs;
@@ -130,19 +130,25 @@ static void test_descriptor_query_invocation(void) {
 }
 
 static void test_bulk_record_boundaries(void) {
-    if (!bulk_record_boundary_valid(0, 60, 1)) {
-        fail("an unpadded final record may end at its payload boundary");
+    if (bulk_record_boundary_valid(0, 60, 64, 1)) {
+        fail("reject unpadded final record when rounded padding fits");
     }
-    if (bulk_record_boundary_valid(0, 60, 0)) {
+    if (!bulk_record_boundary_valid(0, 60, 60, 1)) {
+        fail("accept unpadded final record when padding cannot fit");
+    }
+    if (bulk_record_boundary_valid(0, 60, 60, 0)) {
         fail("an unpadded non-final record must be rejected");
     }
-    if (!bulk_record_boundary_valid(64, 64, 0)) {
+    if (!bulk_record_boundary_valid(64, 64, 128, 0)) {
         fail("an aligned non-final record must preserve the next start");
     }
-    if (bulk_record_boundary_valid(4, 64, 1)) {
+    if (bulk_record_boundary_valid(4, 64, 64, 1)) {
         fail("an unaligned record start must be rejected");
     }
-    puts("PASS 8-byte bulk record framing");
+    if (bulk_record_boundary_valid(0, 65, 64, 1)) {
+        fail("a record larger than remaining capacity must be rejected");
+    }
+    puts("PASS conditional 8-byte bulk record framing");
 }
 
 int main(void) {
