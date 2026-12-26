@@ -12812,3 +12812,9 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 - **All branches reviewed: NO.** All 211 branch names remain registered, but individual review/CI/ancestry/independent approval are incomplete.
 
 **Disposition:** PR #208 source review refreshed and cancelled macOS job retried. Native macOS result pending. No PR merged/closed; no branch deleted/force-updated.
+
+
+## PR #208 macOS retry result — 2026-12-26
+
+- Follow-up poll: replacement macOS job `160615125314` ended **cancelled**. Ubuntu/Windows remain successful. Fetching the cancelled-job log returned `BlobNotFound`; cancellation cause is not established. No native macOS pass is claimed. Platform gate remains blocked pending an actionable completed macOS run and log inspection.
+- PR #208 source review remains scoped and no new framing defect was found. **All branches reviewed: NO** (211 registered; individual review incomplete).
