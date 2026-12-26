@@ -224,3 +224,14 @@ Reviewed current branch head `219219c61bf2caf056d83c3782f4f494361170d5`; the sco
 - Against declared base `fac19f4c2aaef0bfd5e570dd3b93ff741760db61`: 3 ahead / 0 behind.
 - Against live `test/macos-15-firmlink-matrix` head `6bce0058cf2caba55478c7d9c398c5cc1cc20e4f`: 3 ahead / 11 behind, diverged. GitHub reports mergeable=false.
 - No formal independent review/approval is present. Keep PR #191 draft/open pending live-base ancestry/resolved-tree reconciliation, authorized push-only trigger verification after integration, and independent Windows-native review. This does not resolve the separate `OBJ_DONT_REPARSE` API-contract limitation or authorize production capability changes.
+
+
+## Exact-current-head workflow trigger review — PR #191 (2026-12-26)
+
+- Refreshed PR #191 metadata; current head is `8b63cb4a6f09c70bd6845ee9b0a624fc1389fad7`, superseding older heads cited above.
+- Re-fetched `.github/workflows/rust-core-tests.yml`: `scripts/windows-*.c` is present in both `pull_request.paths` and `push.paths`; push remains restricted to `main`. The exact PR diff against declared base contains one workflow-line change plus this audit documentation. Compare: 4 ahead / 0 behind; merge base equals declared base `fac19f4c2aaef0bfd5e570dd3b93ff741760db61`.
+- Exact-head pull_request workflow lookup returned no run. The prior successful run #47621018217 is for an older head and is not current evidence. No current-head CI pass claimed.
+- The push-only path behavior is still unverified: a pull_request event does not execute the main-only push trigger. It requires authorized integration followed by a push that changes only `scripts/windows-*.c`.
+- No formal review threads were returned. Existing author-associated review comments do not constitute independent approval. Comparison against live `main` is diverged 459 ahead / 146 behind, merge base `270ff96dfb500bcd0e2629c0d43f3317f72ba0f0`; this does not substitute for ordered-parent/unique-commit/resolved-tree reconciliation.
+
+**Disposition:** no new defect found in the narrow path-filter change. Keep PR #191 open/draft pending exact-head CI, authorized push-only verification after integration, ancestry/resolved-tree reconciliation and independent Windows-native review. The separate `OBJ_DONT_REPARSE` API-contract limitation remains unresolved.
