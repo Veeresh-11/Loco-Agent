@@ -69,3 +69,11 @@ The Rust Core Tests workflow now triggers when `scripts/macos-*.c` changes. Prev
 - Commit `8a1515b4a048184050dfe56fc218db71e330bae3`. Exact-head push workflow lookup returned no run yet; CI remains pending.
 
 **Disposition:** Linux unknown-state cleanup gap corrected at source across all five fixture teardown steps. Source verified; CI not yet run/verified.
+
+
+## PR #199 CI concurrency cancellation guard — 2026-12-26
+
+- Reviewed workflow concurrency after repeated macOS jobs were cancelled. Prior configuration used `cancel-in-progress: true` for the per-ref Rust Core Tests group, so a newer run on the same ref could cancel an active nine-platform matrix. This is a real cancellation mechanism and risk; it is not proof that it caused any specific earlier macOS cancellation.
+- Changed `cancel-in-progress` to `false` and documented intent. Active native matrix jobs will no longer be cancelled by a newer same-ref run; newer runs may wait/replace pending work according to GitHub concurrency semantics.
+- Commit/current PR #199 head `6935edd887e6e1b97ca0afda1e2fedf4e3549d38`; workflow blob `ff52e06b19e0f43b56bf465f81d5e6bd94dced15`. Re-fetched current PR metadata and workflow, confirming exact head and setting.
+- Exact-head `pull_request` and `push` workflow lookups returned no runs yet. No CI pass claimed. PR #199 remains open/draft. Its declared base `57e7c982fb6f7a192318cb84c3bee8d064cb2217` compare is 22 ahead / 0 behind (status ahead, merge base equals declared base); this is not a mainline resolved-tree audit. Review threads endpoint returned no threads; prior review evidence is author-associated only, independent review pending.
