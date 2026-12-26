@@ -29,7 +29,8 @@ permissions:
 
 concurrency:
   group: rust-core-tests-${{ github.ref }}
-  cancel-in-progress: true
+  # Do not cancel an active native OS matrix when a newer same-ref run starts.
+  cancel-in-progress: false
 
 jobs:
   test:
