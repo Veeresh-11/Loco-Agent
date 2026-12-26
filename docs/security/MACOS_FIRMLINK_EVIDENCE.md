@@ -364,3 +364,10 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Exact-head Contract Validation `51108936561` SUCCESS. Rust Core Tests `51108936418`: Ubuntu `157823781639` SUCCESS; Windows `157823782074` SUCCESS; macOS `157823781283` CANCELLED. Earlier retry jobs also cancelled. macOS job logs were unavailable (BlobNotFound), so cancellation root cause is not established.
 - Reviewed current workflow concurrency setting `cancel-in-progress: true`; a newer same-ref workflow run can cancel an active run, but there is no log evidence proving it caused these cancellations. Keep this as a workflow risk, not confirmed cause.
 - Native macOS validation remains unverified.
+
+
+## PR #208 current-head review and macOS CI retry — 2026-12-26
+
+- Re-fetched PR #208 head `91df48f121b9e811163ff9a6061a8bfc40b12a7c` and reviewed current C probe, C parser fixtures and Rust adapter test changes. The C framing predicate rejects unaligned starts, unaligned non-final records, oversized records, and unaligned final records when rounded padding fits; it accepts an unaligned final record only when rounded padding cannot fit in remaining capacity. The C fixture suite exercises these cases. No new blocking defect found in this scoped framing review.
+- Prior exact-head Contract Validation #51116374313 passed. Rust Core Tests #51116374330 had Ubuntu and Windows success but macOS job `157850009807` was cancelled. Re-ran the cancelled macOS job; latest jobs fetch shows macOS job `160615125314` queued, Ubuntu/Windows remain successful. This is pending, not a native macOS pass.
+- PR remains open/draft; review-thread endpoint returned no inline threads. Native macOS review and independent security approval remain outstanding.
