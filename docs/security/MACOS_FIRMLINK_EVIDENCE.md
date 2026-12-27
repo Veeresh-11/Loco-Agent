@@ -471,3 +471,10 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - Test fix commit `dc127f8df968df59c7561f5e6db16cf313997d65`. Exact-head CI lookup pending; prior exact-head #176 workflow lookup returned no runs. This correction is source/test review only; compile and Jest remain unverified.
 
 **Disposition:** expected negative-path test no longer fails again during teardown; regular tests retain shutdown cleanup. Keep PR open pending exact-head CI and independent review.
+
+
+## PR #176 current-head TypeScript sidecar lifecycle review — 2026-12-27
+
+- Reviewed `src/core/rustSidecarClient.ts` blob `9335c4d7a223904a29e952483bb2279943c360a9` and `src/__tests__/rustSidecarClient.test.ts` blob `978ac76029bd01871c8ed340517b9098962a0f23` at current PR #176 head `414446c276af05c2b8c9334d479abb623c0c10b5`.
+- Confirmed response framing validates UTF-8/JSON/protocol version/request ID and bounds stdout; stderr is retained only as a bounded diagnostic tail; protocol errors terminate the child; termination promise is installed before kill to avoid synchronous exit-callback races; graceful then forced termination waits for exit; unresolved forced termination is retained as a failure and blocks restart. Tests explicitly cover unsolicited invalid frames, forced termination escalation, listener ordering, stuck-child fail-closed restart, unexpected exit, wrong request IDs, oversized frames, cancellation and handshake timeout.
+- No additional defect found in this scoped TypeScript lifecycle review. This does not close the independent macOS security review. PR #176's branch currently contains 33 commits ahead of PR #209's declared base; PR #209 has 11 divergent commits from that merge base and overlaps the C parser/test/workflow files. Preserve and reconcile these unique commits explicitly; do not merge either PR based only on the compare status.
