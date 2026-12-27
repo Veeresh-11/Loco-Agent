@@ -374,3 +374,10 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 - PR #209 exact-head workflow lookup returned no run; CI remains unverified. This review is source-level only, not native macOS execution. Review threads: zero returned.
 
 **Disposition:** PR #209 changed C parser/test and teardown workflow reviewed; no new defect found. Exact-head CI and independent approval remain pending.
+
+
+## PR #209 CI concurrency cancellation guard — 2026-12-27
+
+- Rechecked PR #209's inherited Rust Core Tests workflow after PR #208's repeated macOS cancellations. PR #209 also had `concurrency.cancel-in-progress: true`, allowing a newer same-ref run to cancel an active native matrix.
+- Changed to `cancel-in-progress: false` with an explanatory comment. Commit/current PR head `acde70a51abbbc24aa8943a01f4293e538940952`; workflow blob `2f3e29d8139f64a632d36766c9c736ccde6b4606`. Re-fetched workflow and PR metadata to verify.
+- Exact-head pull_request workflow lookup returned no run immediately after push. No CI pass claimed; run fresh exact-head validation before accepting. This removes the cancellation mechanism but does not establish the cause of prior cancelled jobs on other branches.
