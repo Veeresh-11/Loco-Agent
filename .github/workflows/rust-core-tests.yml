@@ -19,7 +19,8 @@ permissions:
 
 concurrency:
   group: rust-core-tests-${{ github.ref }}
-  cancel-in-progress: true
+  # Keep active native OS matrix jobs running when a newer same-ref run starts.
+  cancel-in-progress: false
 
 jobs:
   test:
@@ -251,11 +252,33 @@ jobs:
           }
           function Get-MountState {
             param($Result, [string]$Operation)
-            if ($Result.ExitCode -ne 0) { throw "$Operation failed (exit $($Result.ExitCode)); preserving fixture. stdout=$($Result.Output); stderr=$($Result.Error)" }
             if (-not [string]::IsNullOrWhiteSpace($Result.Error)) { throw "$Operation wrote to stderr; preserving fixture. stderr=$($Result.Error)" }
-            if ([string]$Result.Output -match 'Volume\{[0-9a-fA-F-]+\}') { return 'Mounted' }
-            if ([string]::IsNullOrWhiteSpace([string]$Result.Output)) { return 'NotMounted' }
-            throw "$Operation returned an unknown response; preserving fixture. stdout=$($Result.Output)"
+            if ($Result.ExitCode -eq 0 -and [string]$Result.Output -match 'Volume\{[0-9a-fA-F-]+\}') { return 'Mounted' }
+            # mountvol /L returns exit 1 and this exact message when the existing
+            # directory is not a volume mount-point. Other errors remain unknown.
+            if ($Result.ExitCode -eq 1 -and
+                ([string]$Result.Output).Trim() -eq 'The file or directory is not a reparse point.') {
+              return 'NotMounted'
+            }
+            throw "$Operation returned an unknown response (exit $($Result.ExitCode)); preserving fixture. stdout=$($Result.Output)"
+          }
+
+          # Lock down the observed runner response: volume GUID is Mounted; the
+          # exact non-reparse-point response is NotMounted; all other results fail.
+          if ((Get-MountState ([pscustomobject]@{ ExitCode = 0; Output = '\\?\Volume{00000000-0000-0000-0000-000000000000}\'; Error = '' }) 'classifier mounted fixture') -ne 'Mounted') {
+            throw 'mountvol mounted-state classifier regression failed'
+          }
+          if ((Get-MountState ([pscustomobject]@{ ExitCode = 1; Output = 'The file or directory is not a reparse point.'; Error = '' }) 'classifier not-mounted fixture') -ne 'NotMounted') {
+            throw 'mountvol not-mounted-state classifier regression failed'
+          }
+          $unknownMountStateRejected = $false
+          try {
+            [void](Get-MountState ([pscustomobject]@{ ExitCode = 1; Output = 'The system cannot find the path specified.'; Error = '' }) 'classifier unknown fixture')
+          } catch {
+            $unknownMountStateRejected = $true
+          }
+          if (-not $unknownMountStateRejected) {
+            throw 'mountvol unknown-state classifier did not fail closed'
           }
 
           $mountInfo = Invoke-MountVol -Arguments @($mountpoint, '/L')
@@ -434,6 +457,7 @@ jobs:
             /usr/bin/python3 - "$image" "$info_file" <<'PY'
           import os
           import plistlib
+          import re
           import sys
 
           image_path = os.path.realpath(sys.argv[1])
@@ -463,13 +487,21 @@ jobs:
                       raise SystemExit("matching image entry has a malformed system entity; attachment state is unknown")
                   device = entity.get("dev-entry")
                   if device is not None:
-                      if not isinstance(device, str) or not device:
+                      if not isinstance(device, str) or not re.fullmatch(r"/dev/disk[0-9]+(?:s[0-9]+)*", device):
                           raise SystemExit("matching image entry has an invalid device identity; attachment state is unknown")
                       devices.add(device)
 
-          if matches and not devices:
-              raise SystemExit("matching image entry has no device identity; attachment state is unknown")
-          for device in sorted(devices):
+          whole_devices = {device for device in devices if re.fullmatch(r"/dev/disk[0-9]+", device)}
+          if matches and not whole_devices:
+              raise SystemExit("matching image entry has no whole-disk device identity; attachment state is unknown")
+          for device in devices:
+              parent = re.match(r"^(/dev/disk[0-9]+)", device).group(1)
+              if parent not in whole_devices:
+                  raise SystemExit("matching image entry has a partition without its whole-disk identity; attachment state is unknown")
+          # Detaching the whole disk ejects all child slices. Emitting both
+          # /dev/diskN and /dev/diskNsM races: the second detach targets a
+          # device already removed by the first command.
+          for device in sorted(whole_devices):
               print(device)
           PY
           }
@@ -485,8 +517,22 @@ jobs:
             if [ -n "$devices" ]; then
               while IFS= read -r device; do
                 [ -n "$device" ] || continue
+                # APFS may expose both a backing disk and a synthesized child
+                # disk for one image. Detaching the backing disk can eject the
+                # child too; re-query before each detach to avoid stale-device
+                # retries while still failing closed on query errors.
+                if ! current_devices="$(attached_devices_for_image)"; then
+                  echo "Unable to refresh APFS attachment state before detach; preserving image" >&2
+                  hdiutil info || true
+                  mount || true
+                  exit 1
+                fi
+                if ! grep -Fxq "$device" <<< "$current_devices"; then
+                  echo "APFS device $device was already ejected with its parent; skipping stale detach"
+                  continue
+                fi
                 if ! sudo hdiutil detach -force "$device"; then
-                  echo "Failed to detach attached APFS image device $device; preserving image" >&2
+                  echo "Failed to detach still-attached APFS image device $device; preserving image" >&2
                   hdiutil info || true
                   mount || true
                   exit 1
