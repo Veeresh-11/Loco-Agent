@@ -16736,3 +16736,41 @@ No PRs were merged or closed; no branches were deleted, rebased, retargeted or f
 3. Continue the next pending live branch in the existing Coding Review register; keep issue #74 and production macOS capture blocked pending independent native security review.
 
 No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approval or command execution was enabled.
+
+
+## Continuation execution — PR #107/#208/#209 conditional final-record padding review and branch census — 2026-12-27
+
+### Canonical tracker and current branch census
+- Re-fetched the canonical tracker from `docs/project-progress-tracker` (pre-update blob `f77c7f3cb6077141ce6a9a98fe95cc7e4dc1d16c`) before execution.
+- Re-paginated live GitHub branch refs: page 1 = 100, page 2 = 100, page 3 = 11; terminal cursor `MjEx` returned an empty page. **211 unique live branches**, zero duplicate names.
+- Previous tracker census of 209 is stale; update the existing inventory count to 211. The register remains an inventory, not proof of complete branch review.
+- **All branches reviewed: NO.** The 211 live refs still require exact-head source review, inherited-finding disposition, applicable CI, ancestry/resolved-tree evidence, and independent review where security-sensitive. All live branch names are represented by the existing register according to the tracker’s prior reconciliation; refresh current SHAs rather than duplicating rows.
+
+### PR #107 — current-head review and stack gate
+- Live head: `493c4e27ca4d80e0a80159c169ac43f6b630884a`; branch `test/macos-bulk-record-parser-hardening-v2`; open/draft/non-mergeable.
+- Re-reviewed the full known parser and fixture changes in the current dependency chain. The outstanding framing ambiguity is the conditional unpadded final-record rule: an unaligned final record is only valid when its rounded 8-byte length cannot fit in the remaining output buffer.
+- No current-head Actions run or combined status evidence was returned for #107. **Exact-head CI UNVERIFIED.** Review submissions and inline threads: none. Do not carry earlier green CI to this head.
+- Compare #107 → #208: #208 is 24 commits ahead / 0 behind, merge base equals #107 head. This proves the declared base relationship only at compare metadata level, not full resolved-tree semantics.
+
+### PR #208 — Rust adapter + C diagnostic framing correction
+- Live head: `f7d87b9eadf2df6e457225fa16e9668af0d329b7`; branch `fix/macos-bulk-final-record-padding`; open/draft; GitHub marks it non-mergeable.
+- Reviewed all five changed paths: Rust macOS adapter, C diagnostic probe, C synthetic harness, evidence document and tracker.
+- The Rust and C framing predicates now check aligned record starts, record length within remaining capacity, aligned record lengths except the conditional final case, and checked rounding arithmetic. Paired tests distinguish 60 bytes in 64 bytes (reject because padding fits) from 60 bytes in 60 bytes (accept because padding cannot fit); oversized records and unaligned non-final records are rejected.
+- The Rust final-record fixture was corrected to truncate only synthetic padding, preserving its complete path attrreference payload.
+- Exact-head Contract Validation run `51948997051`: **passed**. Rust Core Tests run `51948997066`: Ubuntu passed including both privileged mount fixtures and cleanup; Windows passed including real NTFS mount test and teardown; macOS job `160616427138` was **cancelled**. Overall Rust workflow failed due to cancellation, not a reported macOS test assertion failure. Native macOS compilation/harness/APFS result is therefore **UNVERIFIED** on this head.
+- No formal review submissions or inline threads returned for #208. Independent macOS-native review remains absent. The padding fix does not resolve issue #74 or establish firmlink authorization.
+
+### PR #209 — separate C diagnostic branch
+- Live head: `2d0b1e6ed76084fc3259361a1d8013e009442a65`; branch `fix/macos-diagnostic-final-record-padding`; open/draft/non-mergeable.
+- Reviewed its C predicate, direct predicate and parser-level fixtures, and workflow changes including fail-visible fixture teardown. No new defect was confirmed in this scoped source review.
+- No exact-head Actions runs were returned for #209; **CI UNVERIFIED**. Review submissions and inline threads: none.
+- Compare #176 → #209 is diverged 8 ahead / 33 behind at merge base `be9cc1c2cf2529be7ab802e2a9523f4437745556`. Do not rebase/merge mechanically: the branch requires Git-enabled ordered-parent, unique-commit and resolved-tree reconciliation with #176 and the relevant #175/#208 work before integration.
+
+### Review disposition and next queue
+1. Obtain a completed exact-head macOS Rust Core Tests run for #208; inspect strict Clang probe compilation, synthetic C harness, APFS identity probe, test output and cleanup individually. If the hosted job continues to cancel, record the cancellation cause where available and use a controlled native macOS runner; do not claim a pass.
+2. Reconcile #209 with #176 and #208 using a Git-enabled checkout, ordered parent history, unique commit IDs and final resolved-tree inspection. Preserve unique changes; do not force-update, rebase or retarget the remote branches based only on compare counts.
+3. Obtain exact-head CI for #209 and #107 after reconciliation; review every new source delta on the final head.
+4. Keep issue #74 open and the macOS security-sensitive capture path unsupported/fail-closed until authoritative pre-open firmlink semantics and independent native security review are satisfied.
+5. Continue the existing Coding Review register at the next pending branch; **All branches reviewed: NO** until all 211 live heads have evidence-backed dispositions.
+
+No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approval or command execution was enabled.
