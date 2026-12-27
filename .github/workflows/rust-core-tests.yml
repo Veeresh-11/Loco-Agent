@@ -517,8 +517,22 @@ jobs:
             if [ -n "$devices" ]; then
               while IFS= read -r device; do
                 [ -n "$device" ] || continue
+                # APFS may expose both a backing disk and a synthesized child
+                # disk for one image. Detaching the backing disk can eject the
+                # child too; re-query before each detach to avoid stale-device
+                # retries while still failing closed on query errors.
+                if ! current_devices="$(attached_devices_for_image)"; then
+                  echo "Unable to refresh APFS attachment state before detach; preserving image" >&2
+                  hdiutil info || true
+                  mount || true
+                  exit 1
+                fi
+                if ! grep -Fxq "$device" <<< "$current_devices"; then
+                  echo "APFS device $device was already ejected with its parent; skipping stale detach"
+                  continue
+                fi
                 if ! sudo hdiutil detach -force "$device"; then
-                  echo "Failed to detach attached APFS image device $device; preserving image" >&2
+                  echo "Failed to detach still-attached APFS image device $device; preserving image" >&2
                   hdiutil info || true
                   mount || true
                   exit 1
