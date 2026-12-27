@@ -393,3 +393,10 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - PR #176 → #209 compare is diverged 8 ahead / 33 behind at merge base `be9cc1c2cf2529be7ab802e2a9523f4437745556`; a Git-enabled ancestry/unique-commit/resolved-tree audit is required before integration. This review does not imply a safe rebase or merge.
 
 **Disposition:** scoped framing source review complete; #208 macOS CI and #209 exact-head CI remain unverified. Issue #74 and independent macOS-native security review remain open. Both PRs remain draft/open; no firmlink authorization signal is established.
+
+
+## PR #208 CI concurrency cancellation guard — 2026-12-27
+
+- Rechecked PR #208 current head and the inherited Rust Core Tests workflow after repeated macOS matrix cancellations. The branch still had `concurrency.cancel-in-progress: true`, which permits a newer run on the same ref to cancel an active native matrix. This is a plausible cancellation mechanism, not proof of the cause of any particular prior cancellation.
+- Changed the PR #208 workflow to `cancel-in-progress: false`, with a comment preserving active native OS matrix jobs. Commit/current PR head `320fb77bc0249dadba66815b2c14fe5ea3dfc4b3`; workflow blob `f01ae2b0303bc549608738be1abdfe03b4fae91b`. Re-fetched workflow and PR metadata to verify exact head and setting.
+- Exact-head pull_request workflow lookup returned no run immediately after push. No CI pass claimed. The prior exact-head matrix at `f7d87b9...` had Ubuntu/Windows success and macOS cancelled; it does not validate this workflow change. Keep PR #208 open/draft pending fresh exact-head Contract Validation and all native matrix jobs, including macOS strict Clang, C harness and APFS probe logs.
