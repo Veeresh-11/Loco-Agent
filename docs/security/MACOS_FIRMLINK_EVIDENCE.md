@@ -508,3 +508,11 @@ The harness covers optional/missing returned attributes, per-entry errors, malfo
 
 - After the second APFS teardown correction, exact commit `1e91fc9d8ec82bee482768ec19040b07f56729d5` triggered Rust Core Tests run `52067722616`, but GitHub marked the run `cancelled` before creating any jobs (`fetch_workflow_run_jobs` returned an empty job list). Run metadata identifies the intended PR #210 head/base correctly. The workflow was re-fetched and still has `cancel-in-progress: false`. No cancellation cause is established; do not claim the retry ran or passed.
 - Current PR #210 head is `5cb7600447c0c856d70481f0e0baa62845dabacf` after evidence documentation commit. Latest source/workflow changes remain unvalidated. Need a fresh non-cancelled exact-head run and inspect macOS teardown.
+
+
+## PR #210 native matrix passed after APFS cleanup re-query fix — 2026-12-27
+
+- Exact PR head `d71c9c7bf4774f699045fab33974caf8686f9ca9`; Rust Core Tests run `52068137036` completed SUCCESS. Jobs: macOS `160996549589`, Ubuntu `160996549842`, Windows `160996549889`; all three SUCCESS. Run metadata head exactly matches current PR #210 head.
+- Inspected macOS log: strict Clang compiled both production diagnostic probe and synthetic parser harness with `-Wall -Wextra -Werror`; all synthetic fixtures passed, including reject-final-padding-fits and accept-final-padding-cannot-fit. Rust core tests 121 passed, 0 failed, 1 ignored; separately executed ignored `rejects_nested_apfs_volume_mount` passed. APFS probe emitted native volume identity records. Teardown ejected `/dev/disk7`, then fresh hdiutil query confirmed synthesized child `/dev/disk8` had already been ejected; cleanup skipped stale detach and continued successfully.
+- Inspected Windows log: Rust 121 passed, 0 failed, 1 ignored; real secondary NTFS mount boundary passed; mountvol observed exit 0 + volume GUID while mounted, then exit 1 + exact not-reparse-point text after `/D`; teardown succeeded. Ubuntu Linux mount tests/cleanup succeeded.
+- Exact-head pull_request workflow lookup shows Rust Core Tests SUCCESS. No Contract Validation run was returned for this head; do not claim it passed. PR #210 remains draft/open; native CI is now green, but independent security approval and final resolved-tree/integration review are still required.
