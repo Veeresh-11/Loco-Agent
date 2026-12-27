@@ -269,3 +269,12 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 - Issue #74 and the documented `SF_FIRMLINK` / `SF_NOUNLINK` discrepancy remain unresolved. Diagnostic flags and no-firmlink path observations are not authorization evidence.
 
 **Disposition:** scoped source review refreshed with the final-record padding condition as an open contract finding. Keep PR #107 open/draft/non-mergeable. Require authoritative XNU semantics, targeted fixture correction, exact-head CI, Git-enabled ancestry/resolved-tree reconciliation and independent macOS-native security review before acceptance.
+
+
+## PR #107 current-head review and capacity-framing remediation — 2026-12-27
+
+- Re-fetched live PR #107 head `a3b0984130c9af46dca49a27d96846e4ced86504` (branch `test/macos-bulk-record-parser-hardening-v2`), Rust adapter blob `9a8cc4d3bcde2bafca6077b5e2b7fab4f23c18eb`, C probe blob `098d29440832896a3f41e7189b87a71a09b003c2`, C harness blob `7550bfc30a352b5480a413823c02057f83f1c7f2`.
+- Confirmed the previous review finding remained in the current code: Rust and C accepted any unaligned final record merely because it was last, despite comments saying padding may be omitted only when the rounded record cannot fit remaining output capacity. Also confirmed C `fgetattrlist_call_t` still used an SDK-incompatible signature `(int, struct attrlist *, ..., unsigned long)`; PR #208's corrected SDK signature is `(int, void *, void *, size_t, unsigned int)`.
+- Remediated on PR #107 branch: Rust and C predicates now receive remaining buffer capacity, reject records larger than capacity, preserve aligned/non-final framing, and permit an unaligned final record only when round-up-to-8 padding cannot fit. Added paired predicate tests for padding-fits rejection and no-room acceptance, plus oversized/start/non-final/aligned cases. Updated C callback typedef to the actual macOS SDK ABI shape. Source commits: Rust `ec2bd64a748924736a3319cac17c53da4d063f52`, C `55a141f86914fea51e46cf8ab206e3f4322d3881`, C harness `a3b0984130c9af46dca49a27d96846e4ced86504`.
+- These are source changes only until exact-head CI runs. Strict macOS Clang and synthetic harness, Rust Core Tests on all OSes, and Contract Validation must be checked against the resulting docs-inclusive head. Historical #208 CI is not transferable to PR #107.
+- PR #107 remains open/draft and diverged from its live dependency stack; no merge/rebase performed. Independent macOS security review and issue #74 remain open.
