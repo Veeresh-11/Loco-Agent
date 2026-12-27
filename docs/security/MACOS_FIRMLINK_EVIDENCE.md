@@ -376,3 +376,20 @@ Reviewed live PR #107 at head `a27d312234e4a806de210351bf665f8bcd51532e`. Re-fet
 ### Follow-up poll — 2026-12-26
 
 - Retried macOS job `157850009807`; replacement job `160615125314` transitioned from queued to **cancelled**. Ubuntu and Windows remained successful. Attempt to retrieve cancelled-job logs returned GitHub `BlobNotFound`, so the cancellation reason cannot be established from available logs. No macOS native pass is claimed. The retry therefore did not complete the platform gate; investigate cancellation source/runner availability and obtain a completed macOS run.
+
+
+## PR #208 / #209 conditional final-record padding source review — 2026-12-27
+
+### PR #208 — Rust + C padding fix
+- Reviewed current PR #208 head `f7d87b9eadf2df6e457225fa16e9668af0d329b7`, including `core/loco-core/src/macos_snapshot_adapter.rs`, `scripts/macos-firmlink-record-probe.c`, `scripts/macos-firmlink-record-probe-tests.c`, and the evidence/tracker deltas.
+- The framing predicate rejects unaligned starts and records larger than remaining capacity; accepts aligned record lengths; rejects unaligned non-final records; and permits an unaligned final record only when checked round-up to 8 bytes exceeds the remaining capacity. Rust and C tests use paired capacity values and oversized-record controls.
+- The Rust malformed fixture was adjusted to use a longer NUL-terminated path so truncation removes only synthetic record padding, not the attrreference payload.
+- Exact-head Contract Validation run `51948997051` passed. Rust Core Tests run `51948997066`: Ubuntu and Windows passed; macOS job `160616427138` was cancelled. Strict macOS Clang/harness/APFS execution remains unverified on this head. No macOS pass is claimed.
+- No formal review submissions/inline threads returned. Independent macOS-native review remains pending.
+
+### PR #209 — separate diagnostic parser path
+- Reviewed current PR #209 C predicate and fixtures plus workflow teardown corrections. The tests cover both conditional final-record capacity states, unaligned non-final rejection, oversized records, parser-level boundary handling and fail-visible fixture cleanup. No new defect confirmed in this scoped review.
+- PR #209 exact-head workflow lookup returned no runs; CI is unverified. No formal review submissions/inline threads returned.
+- PR #176 → #209 compare is diverged 8 ahead / 33 behind at merge base `be9cc1c2cf2529be7ab802e2a9523f4437745556`; a Git-enabled ancestry/unique-commit/resolved-tree audit is required before integration. This review does not imply a safe rebase or merge.
+
+**Disposition:** scoped framing source review complete; #208 macOS CI and #209 exact-head CI remain unverified. Issue #74 and independent macOS-native security review remain open. Both PRs remain draft/open; no firmlink authorization signal is established.
