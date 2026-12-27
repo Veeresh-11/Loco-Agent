@@ -176,3 +176,14 @@ The request/parser pairing in #175 is otherwise aligned: the request includes NA
 - The #176 C final-record padding gap remains present in its current source; PR #209's capacity-aware fix is based on #176's current head and is a separate descendant. Do not close #175/#176 or merge either stack until the source fixes and parent order are reconciled and independent review is recorded.
 
 **Disposition:** ancestry divergence confirmed; no merge or close action. Continue Git-enabled commit/tree reconciliation with exact parent and tree SHAs, then rerun exact-head CI on the resulting candidate.
+
+
+## PR #175 exact-current-head review refresh — 2026-12-27
+
+- Re-fetched PR #175 current head `6f1d497ded1e4a8dc8fafd4e975c723e9097e907`, full changed-file list (C diagnostic probe + evidence document), formal reviews and inline threads. Source blob is `1a90803f6a5a0b4df6441f347d59a7c6bfa6a649`, identical to the previously reviewed source blob; current head adds documentation-only changes to the evidence file. No exact-head pull_request workflow run returned for this head; CI remains unverified. No independent review submission or inline thread is present; existing reviews are author-associated COMMENTED notes.
+- Reconfirmed three source gaps in the unchanged C source:
+  1. `getattrlistbulk` cursor loop checks minimum/remaining lengths and checked cursor addition but has no 8-byte record-start or non-final record-length alignment predicate.
+  2. `getattrlistat` syscall failure returns immediately; the independent descriptor query is therefore not performed on that path. The same early return occurs when returned flags are omitted.
+  3. `fgetattrlist` validates the returned buffer length and copies the returned bitmap, but copies/reports the flags field without requiring `returned.commonattr & ATTR_CMN_FLAGS`.
+- Descendant PR #176 contains the returned-bitmap/length-aware flags helper and descriptor continuation; PR #210 carries the capacity-aware 8-byte framing predicate and C fixtures on the #176 line. Those fixes are not in PR #175's unchanged source blob. Do not transfer descendant CI to this branch.
+- Compare PR #175 current head → PR #176 current head `248519572c630ca053194d38d7e0ef050b91ebb7` is divergent 80 ahead / 8 behind at merge base `53d9285c...`; full tree/ordered-parent reconciliation remains required. Keep PR #175 open/draft; diagnostic-only; issue #74 and independent macOS security review remain open.
