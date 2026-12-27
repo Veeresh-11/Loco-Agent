@@ -16774,3 +16774,11 @@ No PRs were merged or closed; no branches were deleted, rebased, retargeted or f
 5. Continue the existing Coding Review register at the next pending branch; **All branches reviewed: NO** until all 211 live heads have evidence-backed dispositions.
 
 No PRs were merged or closed; no branches were deleted, rebased, retargeted or force-updated. No production authority, workspace writes, patch application, authenticated approval or command execution was enabled.
+
+
+### PR #208 docs-inclusive head clarification — 2026-12-27
+- Evidence document and tracker updates advanced PR #208 to docs-inclusive head `3c5d5d63ff78b2a429b7fc43c1eb4adbc1d7f04f` (source code head remains `f7d87b9eadf2df6e457225fa16e9668af0d329b7`).
+- Exact-head Actions lookup for docs-inclusive head `3c5d5d63ff78b2a429b7fc43c1eb4adbc1d7f04f` has not yet established a new workflow run. The previous successful Contract Validation and Ubuntu/Windows Rust job results belong to source head `f7d87b9...`; the macOS job for that source run was cancelled. **The current docs-inclusive PR head is CI UNVERIFIED.**
+- Refreshed PR #208 metadata reports open/draft and mergeable=true; mergeability is not acceptance. No merge was performed.
+- PR #209 remains at head `2d0b1e6ed76084fc3259361a1d8013e009442a65`, open/draft/non-mergeable, with no exact-head Actions run returned.
+- Branch census remains 211 unique refs (100 + 100 + 11; empty terminal page). **All branches reviewed: NO.**
