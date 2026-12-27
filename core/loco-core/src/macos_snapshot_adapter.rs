@@ -656,7 +656,7 @@ mod tests {
   record.truncate(record.len() - 7);
   let record_len = record.len() as u32;
   record[..4].copy_from_slice(&record_len.to_ne_bytes());
-  assert_eq!(record.len() % 8, 4);
+  assert_eq!(record.len() % 8, 1, "truncating seven bytes from an aligned record leaves a one-byte remainder");
   let parsed = parse_bulk_entry_record(&record).unwrap();
   assert_eq!(parsed.name, b"System");
   assert_eq!(parsed.no_firmlink_path, PathBuf::from("/LongerX"));
