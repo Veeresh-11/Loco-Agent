@@ -12892,3 +12892,13 @@ Disposition: PR #71 Linux bind-mount path remains clean in scoped review; APFS p
 
 - Current PR heads re-fetched: #208 `03426d4204f2b46f03cec3499ac6768532ce9488`; #209 `f323cba77d2dd079caaf23a0dc6015f3cc17031f`; #176 `248519572c630ca053194d38d7e0ef050b91ebb7`.
 - Live branch inventory: 211 entries, 211 unique, 0 branch names missing from register. **All branches reviewed: NO.**
+
+
+## Execution update — 2026-12-27: PR #209 capacity-aware framing reconciled onto PR #176
+
+- Refreshed tracker and compared current heads: PR #176 `248519572c630ca053194d38d7e0ef050b91ebb7`; PR #209 `f323cba77d2dd079caaf23a0dc6015f3cc17031f`. Compare reports divergent (merge base `be9cc1c2...`, 11 commits on #209 and 34 on #176); four changed files overlap in C parser, C fixtures, workflow and evidence.
+- Created branch `reconcile/pr209-capacity-framing-onto-pr176` from exact PR #176 head. Transplanted capacity-aware final-record predicate and fixtures from PR #209 into #176 C parser/harness. Confirmed parser blob `4313b44920124f6513dba81fe4900f55b377c408`, test blob `d52a4a1089cc5200d9f5f77a38247f9d3bf4a648`. Retained #176's existing parser behavior and diagnostic helpers.
+- Merged the specific PR #209 workflow deltas into #176's newer workflow: exact Windows mountvol NotMounted classifier + mounted/not-mounted/unknown fixtures, while preserving #176's other teardown hardening and setting `cancel-in-progress: false`. Workflow blob `93123770e25d04786f84e6c472ba29e35f25f835`.
+- Updated integration evidence on the new branch in commit `0e08b7abb8aad90284b47c8dd8bf560d3ba2f9c1`. This branch has not yet received exact-head CI. Do not claim validation until its Contract Validation and full OS matrix complete, especially macOS strict Clang and C parser fixtures, and Windows teardown.
+- PR #209 remains open; this branch carries the relevant code delta rather than all 11 original commits. No PR merged/closed and no branch force-updated/deleted.
+- Branch inventory last refreshed: 211 live / 211 unique / 0 missing names. **All branches reviewed: NO.**
